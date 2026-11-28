@@ -1,0 +1,464 @@
+[
+{
+"s": "Imperial College London",
+"c": "London",
+"co": "United Kingdom",
+"r": "uk",
+"n": "MSc AI, Economics and Policy",
+"d": "MSc",
+"u": "https://www.imperial.ac.uk/business-school/study/masters/ai-economics-policy/",
+"fee": 51000,
+"cur": "GBP",
+"per": "total",
+"mo": 12,
+"ielts": 7.0,
+"toefl": 100,
+"en": "IELTS Academic 7.0 with at least 6.5 in every part, or TOEFL iBT 100 with at least 22 in every part (tests before 21 January 2026).",
+"tp": "optional",
+"tn": "GMAT or GRE isn't required for most Business School MScs but can strengthen an application.",
+"dl": [
+[
+"Next application deadline",
+"2027-01-06",
+"September 2027",
+"Imperial Business School runs several rounds; this is the next one listed."
+]
+],
+"ff": "rare",
+"fs": "International tuition for 2027 entry. Length: 12 months. Business School scholarships include the Global Future Leaders Scholarship (£20,000, overseas students) and others listed on the programme page. Application fee £125.",
+"af": 125,
+"moi": "unknown",
+"src": [
+"https://www.imperial.ac.uk/business-school/study/masters/ai-economics-policy/"
+]
+},
+{
+"s": "Imperial College London",
+"c": "London",
+"co": "United Kingdom",
+"r": "uk",
+"n": "MSc Business Analytics",
+"d": "MSc",
+"u": "https://www.imperial.ac.uk/business-school/study/masters/business-analytics/",
+"fee": 51000,
+"cur": "GBP",
+"per": "total",
+"mo": 12,
+"ielts": 7.0,
+"toefl": 100,
+"en": "IELTS Academic 7.0 with at least 6.5 in every part, or TOEFL iBT 100 with at least 22 in every part (tests before 21 January 2026).",
+"tp": "optional",
+"tn": "GMAT or GRE isn't required for most Business School MScs but can strengthen an application.",
+"dl": [
+[
+"Next application deadline",
+"2027-01-06",
+"August 2027",
+"Imperial Business School runs several rounds; this is the next one listed."
+]
+],
+"ff": "rare",
+"fs": "International tuition for 2027 entry. Length: 12 or 16 months. Business School scholarships include the Global Future Leaders Scholarship (£20,000, overseas students) and others listed on the programme page. Application fee £125.",
+"af": 125,
+"moi": "unknown",
+"src": [
+"https://www.imperial.ac.uk/business-school/study/masters/business-analytics/"
+]
+},
+{
+"s": "Imperial College London",
+"c": "London",
+"co": "United Kingdom",
+"r": "uk",
+"n": "MSc Climate Change, Management and Finance",
+"d": "MSc",
+"u": "https://www.imperial.ac.uk/business-school/study/masters/climate-change-management-finance/",
+"fee": 48000,
+"cur": "GBP",
+"per": "total",
+"mo": 12,
+"ielts": 7.0,
+"toefl": 100,
+"en": "IELTS Academic 7.0 with at least 6.5 in every part, or TOEFL iBT 100 with at least 22 in every part (tests before 21 January 2026).",
+"tp": "optional",
+"tn": "GMAT or GRE isn't required for most Business School MScs but can strengthen an application.",
+"dl": [
+[
+"Next application deadline",
+"2027-01-06",
+"August 2027",
+"Imperial Business School runs several rounds; this is the next one listed."
+]
+],
+"ff": "rare",
+"fs": "International tuition for 2027 entry. Length: 12 or 16 months. Business School scholarships include the Global Future Leaders Scholarship (£20,000, overseas students) and others listed on the programme page. Application fee £125.",
+"af": 125,
+"moi": "unknown",
+"src": [
+"https://www.imperial.ac.uk/business-school/study/masters/climate-change-management-finance/"
+]
+},
+{
+"s": "Imperial College London",
+"c": "London",
+"co": "United Kingdom",
+"r": "uk",
+"n": "MSc Economics and Strategy for Business",
+"d": "MSc",
+"u": "https://www.imperial.ac.uk/business-school/study/masters/economics-strategy-business/",
+"fee": 48000,
+"cur": "GBP",
+"per": "total",
+"mo": 12,
+"ielts": 7.0,
+"toefl": 100,
+"en": "IELTS Academic 7.0 with at least 6.5 in every part, or TOEFL iBT 100 with at least 22 in every part (tests before 21 January 2026).",
+"tp": "optional",
+"tn": "GMAT or GRE isn't required for most Business School MScs but can strengthen an application.",
+"dl": [
+[
+"Next application deadline",
+"2027-01-06",
+"August 2027",
+"Imperial Business School runs several rounds; this is the next one listed."
+]
+],
+"ff": "rare",
+"fs": "International tuition for 2027 entry. Length: 12 or 16 months. Business School scholarships include the Global Future Leaders Scholarship (£20,000, overseas students) and others listed on the programme page. Application fee £125.",
+"af": 125,
+"moi": "unknown",
+"src": [
+"https://www.imperial.ac.uk/business-school/study/masters/economics-strategy-business/"
+]
+},
+{
+"s": "Imperial College London",
+"c": "London",
+"co": "United Kingdom",
+"r": "uk",
+"n": "MSc Finance",
+"d": "MSc",
+"u": "https://www.imperial.ac.uk/business-school/study/masters/finance/",
+"fee": 54000,
+"cur": "GBP",
+"per": "total",
+"mo": 12,
+"ielts": 7.0,
+"toefl": 100,
+"en": "IELTS Academic 7.0 with at least 6.5 in every part, or TOEFL iBT 100 with at least 22 in every part (tests before 21 January 2026).",
+"tp": "optional",
+"tn": "GMAT or GRE isn't required for most Business School MScs but can strengthen an application.",
+"dl": [
+[
+"Next application deadline",
+"2027-01-06",
+"August 2027",
+"Imperial Business School runs several rounds; this is the next one listed."
+]
+],
+"ff": "rare",
+"fs": "International tuition for 2027 entry. Length: 12 or 16 months. Business School scholarships include the Global Future Leaders Scholarship (£20,000, overseas students) and others listed on the programme page. Application fee £125.",
+"af": 125,
+"moi": "unknown",
+"src": [
+"https://www.imperial.ac.uk/business-school/study/masters/finance/"
+]
+},
+{
+"s": "Imperial College London",
+"c": "London",
+"co": "United Kingdom",
+"r": "uk",
+"n": "MSc Finance and Accounting",
+"d": "MSc",
+"u": "https://www.imperial.ac.uk/business-school/study/masters/finance-accounting/",
+"fee": 54000,
+"cur": "GBP",
+"per": "total",
+"mo": 12,
+"ielts": 7.0,
+"toefl": 100,
+"en": "IELTS Academic 7.0 with at least 6.5 in every part, or TOEFL iBT 100 with at least 22 in every part (tests before 21 January 2026).",
+"tp": "optional",
+"tn": "GMAT or GRE isn't required for most Business School MScs but can strengthen an application.",
+"dl": [
+[
+"Next application deadline",
+"2027-01-06",
+"August 2027",
+"Imperial Business School runs several rounds; this is the next one listed."
+]
+],
+"ff": "rare",
+"fs": "International tuition for 2027 entry. Length: 12 or 16 months. Business School scholarships include the Global Future Leaders Scholarship (£20,000, overseas students) and others listed on the programme page. Application fee £125.",
+"af": 125,
+"moi": "unknown",
+"src": [
+"https://www.imperial.ac.uk/business-school/study/masters/finance-accounting/"
+]
+},
+{
+"s": "Imperial College London",
+"c": "London",
+"co": "United Kingdom",
+"r": "uk",
+"n": "MSc Financial Technology",
+"d": "MSc",
+"u": "https://www.imperial.ac.uk/business-school/study/masters/financial-technology/",
+"fee": 54000,
+"cur": "GBP",
+"per": "total",
+"mo": 12,
+"ielts": 7.0,
+"toefl": 100,
+"en": "IELTS Academic 7.0 with at least 6.5 in every part, or TOEFL iBT 100 with at least 22 in every part (tests before 21 January 2026).",
+"tp": "optional",
+"tn": "GMAT or GRE isn't required for most Business School MScs but can strengthen an application.",
+"dl": [
+[
+"Next application deadline",
+"2027-01-06",
+"August 2027",
+"Imperial Business School runs several rounds; this is the next one listed."
+]
+],
+"ff": "rare",
+"fs": "International tuition for 2027 entry. Length: 12 or 16 months. Business School scholarships include the Global Future Leaders Scholarship (£20,000, overseas students) and others listed on the programme page. Application fee £125.",
+"af": 125,
+"moi": "unknown",
+"src": [
+"https://www.imperial.ac.uk/business-school/study/masters/financial-technology/"
+]
+},
+{
+"s": "Imperial College London",
+"c": "London",
+"co": "United Kingdom",
+"r": "uk",
+"n": "MSc Global Health Management",
+"d": "MSc",
+"u": "https://www.imperial.ac.uk/business-school/study/masters/global-health-management/",
+"fee": 48000,
+"cur": "GBP",
+"per": "total",
+"mo": 12,
+"ielts": 7.0,
+"toefl": 100,
+"en": "IELTS Academic 7.0 with at least 6.5 in every part, or TOEFL iBT 100 with at least 22 in every part (tests before 21 January 2026).",
+"tp": "optional",
+"tn": "GMAT or GRE isn't required for most Business School MScs but can strengthen an application.",
+"dl": [
+[
+"Next application deadline",
+"2027-01-06",
+"August 2027",
+"Imperial Business School runs several rounds; this is the next one listed."
+]
+],
+"ff": "rare",
+"fs": "International tuition for 2027 entry. Length: 12 or 16 months. Business School scholarships include the Global Future Leaders Scholarship (£20,000, overseas students) and others listed on the programme page. Application fee £125.",
+"af": 125,
+"moi": "unknown",
+"src": [
+"https://www.imperial.ac.uk/business-school/study/masters/global-health-management/"
+]
+},
+{
+"s": "Imperial College London",
+"c": "London",
+"co": "United Kingdom",
+"r": "uk",
+"n": "MSc Management",
+"d": "MSc",
+"u": "https://www.imperial.ac.uk/business-school/study/masters/management/",
+"fee": 51000,
+"cur": "GBP",
+"per": "total",
+"mo": 12,
+"ielts": 7.0,
+"toefl": 100,
+"en": "IELTS Academic 7.0 with at least 6.5 in every part, or TOEFL iBT 100 with at least 22 in every part (tests before 21 January 2026).",
+"tp": "optional",
+"tn": "GMAT or GRE isn't required for most Business School MScs but can strengthen an application.",
+"dl": [
+[
+"Next application deadline",
+"2027-01-06",
+"August 2027",
+"Imperial Business School runs several rounds; this is the next one listed."
+]
+],
+"ff": "rare",
+"fs": "International tuition for 2027 entry. Length: 12 or 16 months. Business School scholarships include the Global Future Leaders Scholarship (£20,000, overseas students) and others listed on the programme page. Application fee £125.",
+"af": 125,
+"moi": "unknown",
+"src": [
+"https://www.imperial.ac.uk/business-school/study/masters/management/"
+]
+},
+{
+"s": "Imperial College London",
+"c": "London",
+"co": "United Kingdom",
+"r": "uk",
+"n": "MSc Innovation, Entrepreneurship & Management",
+"d": "MSc",
+"u": "https://www.imperial.ac.uk/business-school/study/masters/innovation-entrepreneurship-management/",
+"fee": 48000,
+"cur": "GBP",
+"per": "total",
+"mo": 12,
+"ielts": 7.0,
+"toefl": 100,
+"en": "IELTS Academic 7.0 with at least 6.5 in every part, or TOEFL iBT 100 with at least 22 in every part (tests before 21 January 2026).",
+"tp": "optional",
+"tn": "GMAT or GRE isn't required for most Business School MScs but can strengthen an application.",
+"dl": [
+[
+"Next application deadline",
+"2027-01-06",
+"August 2027",
+"Imperial Business School runs several rounds; this is the next one listed."
+]
+],
+"ff": "rare",
+"fs": "International tuition for 2027 entry. Length: 12 or 16 months. Business School scholarships include the Global Future Leaders Scholarship (£20,000, overseas students) and others listed on the programme page. Application fee £125.",
+"af": 125,
+"moi": "unknown",
+"src": [
+"https://www.imperial.ac.uk/business-school/study/masters/innovation-entrepreneurship-management/"
+]
+},
+{
+"s": "Imperial College London",
+"c": "London",
+"co": "United Kingdom",
+"r": "uk",
+"n": "MSc Investment and Wealth Management",
+"d": "MSc",
+"u": "https://www.imperial.ac.uk/business-school/study/masters/investment-wealth-management/",
+"fee": 54000,
+"cur": "GBP",
+"per": "total",
+"mo": 12,
+"ielts": 7.0,
+"toefl": 100,
+"en": "IELTS Academic 7.0 with at least 6.5 in every part, or TOEFL iBT 100 with at least 22 in every part (tests before 21 January 2026).",
+"tp": "optional",
+"tn": "GMAT or GRE isn't required for most Business School MScs but can strengthen an application.",
+"dl": [
+[
+"Next application deadline",
+"2027-01-06",
+"August 2027",
+"Imperial Business School runs several rounds; this is the next one listed."
+]
+],
+"ff": "rare",
+"fs": "International tuition for 2027 entry. Length: 12 or 16 months. Business School scholarships include the Global Future Leaders Scholarship (£20,000, overseas students) and others listed on the programme page. Application fee £125.",
+"af": 125,
+"moi": "unknown",
+"src": [
+"https://www.imperial.ac.uk/business-school/study/masters/investment-wealth-management/"
+]
+},
+{
+"s": "Imperial College London",
+"c": "London",
+"co": "United Kingdom",
+"r": "uk",
+"n": "MSc Risk Management and Financial Engineering",
+"d": "MSc",
+"u": "https://www.imperial.ac.uk/business-school/study/masters/risk-management/",
+"fee": 54000,
+"cur": "GBP",
+"per": "total",
+"mo": 12,
+"ielts": 7.0,
+"toefl": 100,
+"en": "IELTS Academic 7.0 with at least 6.5 in every part, or TOEFL iBT 100 with at least 22 in every part (tests before 21 January 2026).",
+"tp": "optional",
+"tn": "GMAT or GRE isn't required for most Business School MScs but can strengthen an application.",
+"dl": [
+[
+"Next application deadline",
+"2027-01-06",
+"August 2027",
+"Imperial Business School runs several rounds; this is the next one listed."
+]
+],
+"ff": "rare",
+"fs": "International tuition for 2027 entry. Length: 12 or 16 months. Business School scholarships include the Global Future Leaders Scholarship (£20,000, overseas students) and others listed on the programme page. Application fee £125.",
+"af": 125,
+"moi": "unknown",
+"src": [
+"https://www.imperial.ac.uk/business-school/study/masters/risk-management/"
+]
+},
+{
+"s": "Imperial College London",
+"c": "London",
+"co": "United Kingdom",
+"r": "uk",
+"n": "MSc Strategic Marketing",
+"d": "MSc",
+"u": "https://www.imperial.ac.uk/business-school/study/masters/strategic-marketing/",
+"fee": 48000,
+"cur": "GBP",
+"per": "total",
+"mo": 12,
+"ielts": 7.0,
+"toefl": 100,
+"en": "IELTS Academic 7.0 with at least 6.5 in every part, or TOEFL iBT 100 with at least 22 in every part (tests before 21 January 2026).",
+"tp": "optional",
+"tn": "GMAT or GRE isn't required for most Business School MScs but can strengthen an application.",
+"dl": [
+[
+"Next application deadline",
+"2027-01-06",
+"September 2027",
+"Imperial Business School runs several rounds; this is the next one listed."
+]
+],
+"ff": "rare",
+"fs": "International tuition for 2027 entry. Length: 12 or 16 months. Business School scholarships include the Global Future Leaders Scholarship (£20,000, overseas students) and others listed on the programme page. Application fee £125.",
+"af": 125,
+"moi": "unknown",
+"src": [
+"https://www.imperial.ac.uk/business-school/study/masters/strategic-marketing/"
+]
+},
+{
+"s": "Imperial College London",
+"c": "London",
+"co": "United Kingdom",
+"r": "uk",
+"n": "Full-Time MBA",
+"d": "MBA",
+"u": "https://www.imperial.ac.uk/business-school/study/mba/full-time-mba/",
+"fee": 81000,
+"cur": "GBP",
+"per": "total",
+"mo": 12,
+"ielts": 7.0,
+"toefl": 100,
+"en": "IELTS Academic 7.0 with at least 6.5 in every part, or TOEFL iBT 100 with at least 22 in every part (tests before 21 January 2026).",
+"tp": "optional",
+"tn": "See the programme page for GMAT/GRE guidance.",
+"dl": [
+[
+"Next application deadline",
+"2027-01-12",
+"September 2027",
+"Imperial Business School runs several rounds; this is the next one listed."
+]
+],
+"ff": "rare",
+"fs": "International tuition for 2027 entry. Length: 12 or 16 months. Business School scholarships include the Global Future Leaders Scholarship (£20,000, overseas students) and others listed on the programme page. Application fee £150.",
+"af": 150,
+"moi": "unknown",
+"src": [
+"https://www.imperial.ac.uk/business-school/study/mba/full-time-mba/"
+]
+}
+]
