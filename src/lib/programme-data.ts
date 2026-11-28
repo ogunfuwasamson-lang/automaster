@@ -11,15 +11,23 @@ export async function publicProgrammes(): Promise<PublicProgramme[]> {
   if (cache && Date.now() - cache.at < 3600_000) return cache.rows;
   // local design preview only: a saved copy of the library instead of the database
   const fixture = process.env.NODE_ENV !== "production" && process.env.AM_PREVIEW === "1" ? process.env.AM_PREVIEW_LIBRARY : undefined;
-  const { data } = fixture
-    ? { data: JSON.parse((await import("node:fs")).readFileSync(fixture, "utf8")) as unknown[] }
-    : await admin()
-    .from("programs")
-    .select("id, name, degree, url, kind, deadlines, funding_signals, test_policy, tuition_usd, verified_at, schools!inner(name, country, region)")
-    .not("schools.region", "is", null)
-    // checked programmes only: one added from an applicant's admission letter isn't researched yet (agents/admission)
-    .not("verified_at", "is", null)
-    .limit(10000);
+  // the API returns at most 1,000 rows a request, and the library is far bigger: page through it
+  let data: unknown[] = [];
+  if (fixture) data = JSON.parse((await import("node:fs")).readFileSync(fixture, "utf8")) as unknown[];
+  else
+    for (let from = 0; ; from += 1000) {
+      const { data: page, error } = await admin()
+        .from("programs")
+        .select("id, name, degree, url, kind, deadlines, funding_signals, test_policy, tuition_usd, verified_at, schools!inner(name, country, region)")
+        .not("schools.region", "is", null)
+        // checked programmes only: one added from an applicant's admission letter isn't researched yet (agents/admission)
+        .not("verified_at", "is", null)
+        .order("id")
+        .range(from, from + 999);
+      if (error) throw new Error(error.message);
+      data = data.concat(page ?? []);
+      if (!page || page.length < 1000) break;
+    }
   const rows: PublicProgramme[] = [];
   for (const r of (data ?? []) as unknown as {
     id: string;

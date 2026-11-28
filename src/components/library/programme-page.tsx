@@ -10,6 +10,8 @@ const money = (n: number) => `$${Math.round(n).toLocaleString("en")}`;
 const GRE: Record<string, string> = { not_required: "Not required", optional: "Optional", waivable: "Can be waived", required: "Required" };
 const MOI: Record<string, string> = { accepted: "Accepted", case_by_case: "Case by case", not_accepted: "Not accepted" };
 const FUND: Record<string, string> = { likely: "Realistic", possible: "Possible", rare: "Rare" };
+// a page lists at most this many rows (Australia alone has thousands of checked programmes); the rest are one search away
+const SHOWN = 300;
 
 // the table: one row per programme, linked to the school's own page. "—" where the agents found nothing clear.
 export function ProgrammeTable({ rows, today, showDate }: { rows: PublicProgramme[]; today: string; showDate?: (p: PublicProgramme) => string | null }) {
@@ -123,7 +125,12 @@ export function ProgrammePage(props: {
         <div className="max-w-3xl">
           <ShortAnswer>{props.answer}</ShortAnswer>
         </div>
-        <ProgrammeTable rows={props.rows} today={props.today} showDate={props.showDate} />
+        <ProgrammeTable rows={props.rows.slice(0, SHOWN)} today={props.today} showDate={props.showDate} />
+        {props.rows.length > SHOWN && (
+          <p className="mt-3 max-w-3xl text-[14px] leading-relaxed">
+            Showing the first {SHOWN} of {props.rows.length}, soonest deadline first. Use <Link href={`/match${q.size ? `?${q}` : ""}`}>Find my matches</Link> to search all of them.
+          </p>
+        )}
         <p className="mt-3 max-w-3xl text-[13px] leading-relaxed text-muted">
           Tuition in US dollars, as published. Deadlines, fees and rules change every cycle. Each programme links to its official page: confirm there before you apply. &ldquo;—&rdquo; means the official pages didn&apos;t say clearly. Funding is how realistic full funding looked for an international student, not a promise.
         </p>
