@@ -1,0 +1,4682 @@
+[
+ {
+  "key": "us-190150",
+  "country": "US",
+  "name": "Columbia University in the City of New York",
+  "website": "https://www.columbia.edu",
+  "city": "New York",
+  "state": "NY",
+  "registry_id": "190150",
+  "intl_grad_students": 12142,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.columbia.edu/content/admissions",
+  "application_url": "https://www.columbia.edu/content/admissions-offices"
+ },
+ {
+  "key": "us-193900",
+  "country": "US",
+  "name": "New York University",
+  "website": "https://www.nyu.edu",
+  "city": "New York",
+  "state": "NY",
+  "registry_id": "193900",
+  "intl_grad_students": 11549,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.nyu.edu/admissions.html",
+  "application_url": "https://www.nyu.edu/admissions/undergraduate-admissions/how-to-apply.html"
+ },
+ {
+  "key": "us-139755",
+  "country": "US",
+  "name": "Georgia Institute of Technology-Main Campus",
+  "website": "https://www.gatech.edu",
+  "city": "Atlanta",
+  "state": "GA",
+  "registry_id": "139755",
+  "intl_grad_students": 10935,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.admission.gatech.edu/",
+  "application_url": "www.admission.gatech.edu/apply/"
+ },
+ {
+  "key": "us-123961",
+  "country": "US",
+  "name": "University of Southern California",
+  "website": "https://www.usc.edu",
+  "city": "Los Angeles",
+  "state": "CA",
+  "registry_id": "123961",
+  "intl_grad_students": 9777,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://admission.usc.edu/",
+  "application_url": "https://www.commonapp.org/"
+ },
+ {
+  "key": "us-167358",
+  "country": "US",
+  "name": "Northeastern University",
+  "website": "https://www.northeastern.edu",
+  "city": "Boston",
+  "state": "MA",
+  "registry_id": "167358",
+  "intl_grad_students": 9725,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.northeastern.edu/admissions/",
+  "application_url": "https://www.commonapp.org/"
+ },
+ {
+  "key": "us-414878",
+  "country": "US",
+  "name": "Trine University-Regional/Non-Traditional Campuses",
+  "website": "https://trine.edu",
+  "city": "Angola",
+  "state": "IN",
+  "registry_id": "414878",
+  "intl_grad_students": 7657,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.trine.edu/online/admission/",
+  "application_url": "www.trine.edu/online/admission/index.aspx"
+ },
+ {
+  "key": "us-227216",
+  "country": "US",
+  "name": "University of North Texas",
+  "website": "https://www.unt.edu",
+  "city": "Denton",
+  "state": "TX",
+  "registry_id": "227216",
+  "intl_grad_students": 7520,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.unt.edu/admissions/index.html",
+  "application_url": "apply.unt.edu/"
+ },
+ {
+  "key": "us-145637",
+  "country": "US",
+  "name": "University of Illinois Urbana-Champaign",
+  "website": "https://www.illinois.edu",
+  "city": "Champaign",
+  "state": "IL",
+  "registry_id": "145637",
+  "intl_grad_students": 7355,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "illinois.edu/admissions",
+  "application_url": "admissions.illinois.edu/apply"
+ },
+ {
+  "key": "us-104151",
+  "country": "US",
+  "name": "Arizona State University Campus Immersion",
+  "website": "https://www.asu.edu",
+  "city": "Tempe",
+  "state": "AZ",
+  "registry_id": "104151",
+  "intl_grad_students": 7295,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://admission.asu.edu/contact",
+  "application_url": "https://webapp4.asu.edu/uga_admissionsapp/"
+ },
+ {
+  "key": "us-162928",
+  "country": "US",
+  "name": "Johns Hopkins University",
+  "website": "https://www.jhu.edu",
+  "city": "Baltimore",
+  "state": "MD",
+  "registry_id": "162928",
+  "intl_grad_students": 6899,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://apply.jhu.edu/",
+  "application_url": "https://apply.commonapp.org/"
+ },
+ {
+  "key": "us-166027",
+  "country": "US",
+  "name": "Harvard University",
+  "website": "https://www.harvard.edu",
+  "city": "Cambridge",
+  "state": "MA",
+  "registry_id": "166027",
+  "intl_grad_students": 6590,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "college.harvard.edu/admissions",
+  "application_url": "college.harvard.edu/admissions/apply/application-requirements"
+ },
+ {
+  "key": "us-164988",
+  "country": "US",
+  "name": "Boston University",
+  "website": "https://www.bu.edu",
+  "city": "Boston",
+  "state": "MA",
+  "registry_id": "164988",
+  "intl_grad_students": 6411,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.bu.edu/admissions",
+  "application_url": "www.bu.edu/admissions/apply"
+ },
+ {
+  "key": "us-170976",
+  "country": "US",
+  "name": "University of Michigan-Ann Arbor",
+  "website": "https://umich.edu",
+  "city": "Ann Arbor",
+  "state": "MI",
+  "registry_id": "170976",
+  "intl_grad_students": 6027,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://admissions.umich.edu/",
+  "application_url": "https://admissions.umich.edu/apply"
+ },
+ {
+  "key": "us-228787",
+  "country": "US",
+  "name": "The University of Texas at Dallas",
+  "website": "https://www.utdallas.edu",
+  "city": "Richardson",
+  "state": "TX",
+  "registry_id": "228787",
+  "intl_grad_students": 5883,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "enroll.utdallas.edu/",
+  "application_url": "enroll.utdallas.edu/freshman/"
+ },
+ {
+  "key": "us-243780",
+  "country": "US",
+  "name": "Purdue University-Main Campus",
+  "website": "https://www.purdue.edu",
+  "city": "West Lafayette",
+  "state": "IN",
+  "registry_id": "243780",
+  "intl_grad_students": 5363,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.purdue.edu/purdue/admissions/",
+  "application_url": "https://www.admissions.purdue.edu/apply/apply.php"
+ },
+ {
+  "key": "us-215062",
+  "country": "US",
+  "name": "University of Pennsylvania",
+  "website": "https://www.upenn.edu",
+  "city": "Philadelphia",
+  "state": "PA",
+  "registry_id": "215062",
+  "intl_grad_students": 5319,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.upenn.edu/admissions/",
+  "application_url": "www.admissions.upenn.edu/apply/"
+ },
+ {
+  "key": "us-211440",
+  "country": "US",
+  "name": "Carnegie Mellon University",
+  "website": "https://www.cmu.edu",
+  "city": "Pittsburgh",
+  "state": "PA",
+  "registry_id": "211440",
+  "intl_grad_students": 5218,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "admission.enrollment.cmu.edu/",
+  "application_url": "admission.enrollment.cmu.edu/pages/apply-now"
+ },
+ {
+  "key": "us-190415",
+  "country": "US",
+  "name": "Cornell University",
+  "website": "https://www.cornell.edu",
+  "city": "Ithaca",
+  "state": "NY",
+  "registry_id": "190415",
+  "intl_grad_students": 5096,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://admissions.cornell.edu/",
+  "application_url": "https://www.commonapp.org/"
+ },
+ {
+  "key": "us-228723",
+  "country": "US",
+  "name": "Texas A&M University-College Station",
+  "website": "https://www.tamu.edu",
+  "city": "College Station",
+  "state": "TX",
+  "registry_id": "228723",
+  "intl_grad_students": 4764,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://admissions.tamu.edu/",
+  "application_url": "https://admissions.tamu.edu/apply/freshman"
+ },
+ {
+  "key": "us-228769",
+  "country": "US",
+  "name": "The University of Texas at Arlington",
+  "website": "https://www.uta.edu",
+  "city": "Arlington",
+  "state": "TX",
+  "registry_id": "228769",
+  "intl_grad_students": 4542,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.uta.edu/admissions",
+  "application_url": "https://www.applytexas.org/"
+ },
+ {
+  "key": "us-144050",
+  "country": "US",
+  "name": "University of Chicago",
+  "website": "https://www.uchicago.edu",
+  "city": "Chicago",
+  "state": "IL",
+  "registry_id": "144050",
+  "intl_grad_students": 4349,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "collegeadmissions.uchicago.edu/",
+  "application_url": "https://collegeadmissions.uchicago.edu/apply/"
+ },
+ {
+  "key": "us-156365",
+  "country": "US",
+  "name": "Campbellsville University",
+  "website": "https://www.campbellsville.edu",
+  "city": "Campbellsville",
+  "state": "KY",
+  "registry_id": "156365",
+  "intl_grad_students": 4153,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.campbellsville.edu/admission-and-aid/index.html",
+  "application_url": "https://www.campbellsville.edu/admission-and-aid/apply-now/index.html"
+ },
+ {
+  "key": "us-134130",
+  "country": "US",
+  "name": "University of Florida",
+  "website": "https://www.ufl.edu",
+  "city": "Gainesville",
+  "state": "FL",
+  "registry_id": "134130",
+  "intl_grad_students": 4085,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.admissions.ufl.edu/",
+  "application_url": "https://admissions.ufl.edu/apply/freshman"
+ },
+ {
+  "key": "us-196088",
+  "country": "US",
+  "name": "University at Buffalo",
+  "website": "https://www.buffalo.edu",
+  "city": "Buffalo",
+  "state": "NY",
+  "registry_id": "196088",
+  "intl_grad_students": 4032,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://admissions.buffalo.edu/",
+  "application_url": "https://admissions.buffalo.edu/apply/index.php"
+ },
+ {
+  "key": "us-110635",
+  "country": "US",
+  "name": "University of California-Berkeley",
+  "website": "https://www.berkeley.edu",
+  "city": "Berkeley",
+  "state": "CA",
+  "registry_id": "110635",
+  "intl_grad_students": 4012,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "admissions.berkeley.edu/",
+  "application_url": "admission.universityofcalifornia.edu/apply-now.html"
+ },
+ {
+  "key": "us-147767",
+  "country": "US",
+  "name": "Northwestern University",
+  "website": "https://www.northwestern.edu",
+  "city": "Evanston",
+  "state": "IL",
+  "registry_id": "147767",
+  "intl_grad_students": 4011,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.northwestern.edu/admissions/",
+  "application_url": "www.northwestern.edu/admissions/"
+ },
+ {
+  "key": "us-236948",
+  "country": "US",
+  "name": "University of Washington-Seattle Campus",
+  "website": "https://www.washington.edu",
+  "city": "Seattle",
+  "state": "WA",
+  "registry_id": "236948",
+  "intl_grad_students": 3962,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://admit.washington.edu/",
+  "application_url": "https://admit.washington.edu/apply/"
+ },
+ {
+  "key": "us-110680",
+  "country": "US",
+  "name": "University of California-San Diego",
+  "website": "https://www.ucsd.edu",
+  "city": "La Jolla",
+  "state": "CA",
+  "registry_id": "110680",
+  "intl_grad_students": 3830,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "admissions.ucsd.edu/index.html",
+  "application_url": "admission.universityofcalifornia.edu/apply-now.html"
+ },
+ {
+  "key": "us-179867",
+  "country": "US",
+  "name": "Washington University in St Louis",
+  "website": "https://washu.edu",
+  "city": "St. Louis",
+  "state": "MO",
+  "registry_id": "179867",
+  "intl_grad_students": 3813,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://admissions.washu.edu/",
+  "application_url": "https://admissions.washu.edu/"
+ },
+ {
+  "key": "us-110662",
+  "country": "US",
+  "name": "University of California-Los Angeles",
+  "website": "https://www.ucla.edu",
+  "city": "Los Angeles",
+  "state": "CA",
+  "registry_id": "110662",
+  "intl_grad_students": 3805,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.admissions.ucla.edu/",
+  "application_url": "admission.universityofcalifornia.edu/apply-now.html"
+ },
+ {
+  "key": "us-145725",
+  "country": "US",
+  "name": "Illinois Institute of Technology",
+  "website": "https://www.iit.edu",
+  "city": "Chicago",
+  "state": "IL",
+  "registry_id": "145725",
+  "intl_grad_students": 3792,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.iit.edu/admissions-aid",
+  "application_url": "https://www.iit.edu/admissions-aid/apply"
+ },
+ {
+  "key": "us-240444",
+  "country": "US",
+  "name": "University of Wisconsin-Madison",
+  "website": "https://www.wisc.edu",
+  "city": "Madison",
+  "state": "WI",
+  "registry_id": "240444",
+  "intl_grad_students": 3721,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.admissions.wisc.edu/",
+  "application_url": "https://www.commonapp.org/"
+ },
+ {
+  "key": "us-176965",
+  "country": "US",
+  "name": "University of Central Missouri",
+  "website": "https://www.ucmo.edu",
+  "city": "Warrensburg",
+  "state": "MO",
+  "registry_id": "176965",
+  "intl_grad_students": 3718,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.ucmo.edu/future-students/admissions/",
+  "application_url": "https://www.ucmo.edu/future-students/apply-to-ucm/"
+ },
+ {
+  "key": "us-198419",
+  "country": "US",
+  "name": "Duke University",
+  "website": "https://www.duke.edu",
+  "city": "Durham",
+  "state": "NC",
+  "registry_id": "198419",
+  "intl_grad_students": 3718,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.admissions.duke.edu/",
+  "application_url": "admissions.duke.edu/application/instructions"
+ },
+ {
+  "key": "us-243744",
+  "country": "US",
+  "name": "Stanford University",
+  "website": "https://www.stanford.edu",
+  "city": "Stanford",
+  "state": "CA",
+  "registry_id": "243744",
+  "intl_grad_students": 3712,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "admission.stanford.edu/",
+  "application_url": "commonapp.org/"
+ },
+ {
+  "key": "us-163286",
+  "country": "US",
+  "name": "University of Maryland-College Park",
+  "website": "https://www.umd.edu",
+  "city": "College Park",
+  "state": "MD",
+  "registry_id": "163286",
+  "intl_grad_students": 3629,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.admissions.umd.edu/",
+  "application_url": "www.admissions.umd.edu/apply/"
+ },
+ {
+  "key": "us-490133",
+  "country": "US",
+  "name": "Westcliff University",
+  "website": "https://www.westcliff.edu",
+  "city": "Irvine",
+  "state": "CA",
+  "registry_id": "490133",
+  "intl_grad_students": 3559,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.westcliff.edu/admissions/",
+  "application_url": "www.westcliff.edu/admissions/apply/"
+ },
+ {
+  "key": "us-129941",
+  "country": "US",
+  "name": "University of New Haven",
+  "website": "https://www.newhaven.edu",
+  "city": "West Haven",
+  "state": "CT",
+  "registry_id": "129941",
+  "intl_grad_students": 3516,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.newhaven.edu/admissions/undergraduate/",
+  "application_url": "https://www.newhaven.edu/admissions/apply/"
+ },
+ {
+  "key": "us-214777",
+  "country": "US",
+  "name": "Pennsylvania State University-Main Campus",
+  "website": "https://www.psu.edu",
+  "city": "University Park",
+  "state": "PA",
+  "registry_id": "214777",
+  "intl_grad_students": 3479,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://admissions.psu.edu/",
+  "application_url": "https://admissions.psu.edu/apply/"
+ },
+ {
+  "key": "us-151351",
+  "country": "US",
+  "name": "Indiana University-Bloomington",
+  "website": "https://bloomington.iu.edu",
+  "city": "Bloomington",
+  "state": "IN",
+  "registry_id": "151351",
+  "intl_grad_students": 3414,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://bloomington.iu.edu/admissions/",
+  "application_url": "https://online.iu.edu/get-started/index.html"
+ },
+ {
+  "key": "us-201885",
+  "country": "US",
+  "name": "University of Cincinnati-Main Campus",
+  "website": "https://www.uc.edu",
+  "city": "Cincinnati",
+  "state": "OH",
+  "registry_id": "201885",
+  "intl_grad_students": 3342,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "admissions.uc.edu/",
+  "application_url": "admissions.uc.edu/apply.html"
+ },
+ {
+  "key": "us-174066",
+  "country": "US",
+  "name": "University of Minnesota-Twin Cities",
+  "website": "https://twin-cities.umn.edu",
+  "city": "Minneapolis",
+  "state": "MN",
+  "registry_id": "174066",
+  "intl_grad_students": 3313,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://admissions.tc.umn.edu/",
+  "application_url": "https://admissions.tc.umn.edu/apply/how-apply"
+ },
+ {
+  "key": "us-228778",
+  "country": "US",
+  "name": "The University of Texas at Austin",
+  "website": "https://www.utexas.edu",
+  "city": "Austin",
+  "state": "TX",
+  "registry_id": "228778",
+  "intl_grad_students": 3171,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.admissions.utexas.edu/",
+  "application_url": "https://www.utexas.edu/apply"
+ },
+ {
+  "key": "us-186867",
+  "country": "US",
+  "name": "Stevens Institute of Technology",
+  "website": "https://www.stevens.edu",
+  "city": "Hoboken",
+  "state": "NJ",
+  "registry_id": "186867",
+  "intl_grad_students": 3092,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.stevens.edu/admission-aid/undergraduate-admissions/how-to-apply",
+  "application_url": "www.stevens.edu/admission-aid/undergraduate-admissions/how-to-apply"
+ },
+ {
+  "key": "us-199193",
+  "country": "US",
+  "name": "North Carolina State University at Raleigh",
+  "website": "https://www.ncsu.edu",
+  "city": "Raleigh",
+  "state": "NC",
+  "registry_id": "199193",
+  "intl_grad_students": 3082,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "admissions.ncsu.edu/",
+  "application_url": "admissions.ncsu.edu/apply/"
+ },
+ {
+  "key": "us-482705",
+  "country": "US",
+  "name": "Northeastern University Professional Programs",
+  "website": "https://www.northeastern.edu",
+  "city": "Boston",
+  "state": "MA",
+  "registry_id": "482705",
+  "intl_grad_students": 3060,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.northeastern.edu/admissions/",
+  "application_url": "https://www.commonapp.org/"
+ },
+ {
+  "key": "us-166683",
+  "country": "US",
+  "name": "Massachusetts Institute of Technology",
+  "website": "https://web.mit.edu",
+  "city": "Cambridge",
+  "state": "MA",
+  "registry_id": "166683",
+  "intl_grad_students": 3000,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://mitadmissions.org/",
+  "application_url": "mitadmissions.org/apply/"
+ },
+ {
+  "key": "us-232186",
+  "country": "US",
+  "name": "George Mason University",
+  "website": "https://www.gmu.edu",
+  "city": "Fairfax",
+  "state": "VA",
+  "registry_id": "232186",
+  "intl_grad_students": 2913,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.gmu.edu/admissions-aid",
+  "application_url": "https://www2.gmu.edu/admissions-aid/apply-now"
+ },
+ {
+  "key": "us-130794",
+  "country": "US",
+  "name": "Yale University",
+  "website": "https://www.yale.edu",
+  "city": "New Haven",
+  "state": "CT",
+  "registry_id": "130794",
+  "intl_grad_students": 2840,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://admissions.yale.edu/",
+  "application_url": "https://admissions.yale.edu/first-year-application-process"
+ },
+ {
+  "key": "us-179159",
+  "country": "US",
+  "name": "Saint Louis University",
+  "website": "https://www.slu.edu",
+  "city": "Saint Louis",
+  "state": "MO",
+  "registry_id": "179159",
+  "intl_grad_students": 2839,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.slu.edu/admission/index.php",
+  "application_url": "www.slu.edu/apply.php"
+ },
+ {
+  "key": "us-446640",
+  "country": "US",
+  "name": "Harrisburg University of Science and Technology",
+  "website": "https://www.harrisburgu.edu",
+  "city": "Harrisburg",
+  "state": "PA",
+  "registry_id": "446640",
+  "intl_grad_students": 2758,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.harrisburgu.edu/admissions/",
+  "application_url": "https://www.harrisburgu.edu/apply-at-hu/"
+ },
+ {
+  "key": "us-131469",
+  "country": "US",
+  "name": "George Washington University",
+  "website": "https://www.gwu.edu",
+  "city": "Washington",
+  "state": "DC",
+  "registry_id": "131469",
+  "intl_grad_students": 2731,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.gwu.edu/admissions-aid",
+  "application_url": "https://undergraduate.admissions.gwu.edu/apply-gw"
+ },
+ {
+  "key": "us-225511",
+  "country": "US",
+  "name": "University of Houston",
+  "website": "https://www.uh.edu",
+  "city": "Houston",
+  "state": "TX",
+  "registry_id": "225511",
+  "intl_grad_students": 2727,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.uh.edu/undergraduate-admissions/",
+  "application_url": "uh.edu/undergraduate-admissions/apply/index"
+ },
+ {
+  "key": "us-488679",
+  "country": "US",
+  "name": "Indiana Wesleyan University-National & Global",
+  "website": "https://www.indwes.edu",
+  "city": "Marion",
+  "state": "IN",
+  "registry_id": "488679",
+  "intl_grad_students": 2715,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.indwes.edu/admissions/online/",
+  "application_url": "https://www.indwes.edu/contact/apply"
+ },
+ {
+  "key": "us-204796",
+  "country": "US",
+  "name": "Ohio State University-Main Campus",
+  "website": "https://www.osu.edu",
+  "city": "Columbus",
+  "state": "OH",
+  "registry_id": "204796",
+  "intl_grad_students": 2656,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "undergrad.osu.edu/",
+  "application_url": "undergrad.osu.edu/apply"
+ },
+ {
+  "key": "us-137351",
+  "country": "US",
+  "name": "University of South Florida",
+  "website": "https://www.usf.edu",
+  "city": "Tampa",
+  "state": "FL",
+  "registry_id": "137351",
+  "intl_grad_students": 2637,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "usf.edu/admission/apply.aspx",
+  "application_url": "https://admissions.usf.edu/application"
+ },
+ {
+  "key": "us-233921",
+  "country": "US",
+  "name": "Virginia Polytechnic Institute and State University",
+  "website": "https://www.vt.edu",
+  "city": "Blacksburg",
+  "state": "VA",
+  "registry_id": "233921",
+  "intl_grad_students": 2633,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "vt.edu/admissions/undergraduate.html",
+  "application_url": "vt.edu/apply.html"
+ },
+ {
+  "key": "us-166629",
+  "country": "US",
+  "name": "University of Massachusetts-Amherst",
+  "website": "https://www.umass.edu",
+  "city": "Amherst",
+  "state": "MA",
+  "registry_id": "166629",
+  "intl_grad_students": 2623,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.umass.edu/admissions/",
+  "application_url": "www.commonapp.org/"
+ },
+ {
+  "key": "us-145600",
+  "country": "US",
+  "name": "University of Illinois Chicago",
+  "website": "https://www.uic.edu",
+  "city": "Chicago",
+  "state": "IL",
+  "registry_id": "145600",
+  "intl_grad_students": 2484,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.admissions.uic.edu/",
+  "application_url": "www.admissions.uic.edu/apply-now"
+ },
+ {
+  "key": "us-186380",
+  "country": "US",
+  "name": "Rutgers University-New Brunswick",
+  "website": "https://newbrunswick.rutgers.edu",
+  "city": "New Brunswick",
+  "state": "NJ",
+  "registry_id": "186380",
+  "intl_grad_students": 2475,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://admissions.rutgers.edu/",
+  "application_url": "https://admissions.rutgers.edu/apply"
+ },
+ {
+  "key": "us-179894",
+  "country": "US",
+  "name": "Webster University",
+  "website": "https://www.webster.edu",
+  "city": "Saint Louis",
+  "state": "MO",
+  "registry_id": "179894",
+  "intl_grad_students": 2453,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.webster.edu/admissions/",
+  "application_url": "applywu.webster.edu/apply/"
+ },
+ {
+  "key": "us-196413",
+  "country": "US",
+  "name": "Syracuse University",
+  "website": "https://www.syracuse.edu",
+  "city": "Syracuse",
+  "state": "NY",
+  "registry_id": "196413",
+  "intl_grad_students": 2379,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.syracuse.edu/admissions/",
+  "application_url": "https://www.syracuse.edu/admissions/apply/"
+ },
+ {
+  "key": "us-229115",
+  "country": "US",
+  "name": "Texas Tech University",
+  "website": "https://www.ttu.edu",
+  "city": "Lubbock",
+  "state": "TX",
+  "registry_id": "229115",
+  "intl_grad_students": 2374,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.gototexastech.com/",
+  "application_url": "www.depts.ttu.edu/admissions/apply/"
+ },
+ {
+  "key": "us-126614",
+  "country": "US",
+  "name": "University of Colorado Boulder",
+  "website": "https://www.colorado.edu",
+  "city": "Boulder",
+  "state": "CO",
+  "registry_id": "126614",
+  "intl_grad_students": 2370,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.colorado.edu/admissions",
+  "application_url": "https://www.colorado.edu/admissions/process/first-year/apply"
+ },
+ {
+  "key": "us-131496",
+  "country": "US",
+  "name": "Georgetown University",
+  "website": "https://www.georgetown.edu",
+  "city": "Washington",
+  "state": "DC",
+  "registry_id": "131496",
+  "intl_grad_students": 2350,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://uadmissions.georgetown.edu/",
+  "application_url": "https://uapply.georgetown.edu/register/firstyearapplication"
+ },
+ {
+  "key": "us-194310",
+  "country": "US",
+  "name": "Pace University",
+  "website": "https://www.pace.edu",
+  "city": "New York",
+  "state": "NY",
+  "registry_id": "194310",
+  "intl_grad_students": 2272,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.pace.edu/admissions-and-aid",
+  "application_url": "https://www.pace.edu/apply-now"
+ },
+ {
+  "key": "us-195030",
+  "country": "US",
+  "name": "University of Rochester",
+  "website": "https://www.rochester.edu",
+  "city": "Rochester",
+  "state": "NY",
+  "registry_id": "195030",
+  "intl_grad_students": 2272,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://enrollment.rochester.edu/",
+  "application_url": "https://www.commonapp.org/explore/university-rochester"
+ },
+ {
+  "key": "us-110653",
+  "country": "US",
+  "name": "University of California-Irvine",
+  "website": "https://www.uci.edu",
+  "city": "Irvine",
+  "state": "CA",
+  "registry_id": "110653",
+  "intl_grad_students": 2193,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "admissions.uci.edu/",
+  "application_url": "admission.universityofcalifornia.edu/apply-now.html"
+ },
+ {
+  "key": "us-171100",
+  "country": "US",
+  "name": "Michigan State University",
+  "website": "https://www.msu.edu",
+  "city": "East Lansing",
+  "state": "MI",
+  "registry_id": "171100",
+  "intl_grad_students": 2181,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://admissions.msu.edu/",
+  "application_url": "https://admissions.msu.edu/apply"
+ },
+ {
+  "key": "us-215293",
+  "country": "US",
+  "name": "University of Pittsburgh-Pittsburgh Campus",
+  "website": "https://www.pitt.edu",
+  "city": "Pittsburgh",
+  "state": "PA",
+  "registry_id": "215293",
+  "intl_grad_students": 2139,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "admissions.pitt.edu/",
+  "application_url": "pitt.mycollegeapplication.org/Login.aspx"
+ },
+ {
+  "key": "us-185828",
+  "country": "US",
+  "name": "New Jersey Institute of Technology",
+  "website": "https://www.njit.edu",
+  "city": "Newark",
+  "state": "NJ",
+  "registry_id": "185828",
+  "intl_grad_students": 2112,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.njit.edu/admissions",
+  "application_url": "https://apply.njit.edu/"
+ },
+ {
+  "key": "us-163268",
+  "country": "US",
+  "name": "University of Maryland-Baltimore County",
+  "website": "https://umbc.edu",
+  "city": "Baltimore",
+  "state": "MD",
+  "registry_id": "163268",
+  "intl_grad_students": 2031,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "undergraduate.umbc.edu/",
+  "application_url": "undergraduate.umbc.edu/apply/index.php"
+ },
+ {
+  "key": "us-196097",
+  "country": "US",
+  "name": "Stony Brook University",
+  "website": "https://www.stonybrook.edu",
+  "city": "Stony Brook",
+  "state": "NY",
+  "registry_id": "196097",
+  "intl_grad_students": 1903,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.stonybrook.edu/sb/admissions.shtml",
+  "application_url": "https://www.stonybrook.edu/undergraduate-admissions/apply/freshman/application-procedures/"
+ },
+ {
+  "key": "us-130253",
+  "country": "US",
+  "name": "Sacred Heart University",
+  "website": "https://www.sacredheart.edu",
+  "city": "Fairfield",
+  "state": "CT",
+  "registry_id": "130253",
+  "intl_grad_students": 1896,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.sacredheart.edu/admissions--aid/",
+  "application_url": "https://www.sacredheart.edu/admissions--aid/undergraduate-admissions/"
+ },
+ {
+  "key": "us-139959",
+  "country": "US",
+  "name": "University of Georgia",
+  "website": "https://www.uga.edu",
+  "city": "Athens",
+  "state": "GA",
+  "registry_id": "139959",
+  "intl_grad_students": 1876,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.admissions.uga.edu/",
+  "application_url": "https://apply.uga.edu/apply/"
+ },
+ {
+  "key": "us-144740",
+  "country": "US",
+  "name": "DePaul University",
+  "website": "https://www.depaul.edu",
+  "city": "Chicago",
+  "state": "IL",
+  "registry_id": "144740",
+  "intl_grad_students": 1860,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.depaul.edu/admission-and-aid/types-of-admission/Pages/default.aspx",
+  "application_url": "https://www.depaul.edu/apply/Pages/default.aspx"
+ },
+ {
+  "key": "us-153603",
+  "country": "US",
+  "name": "Iowa State University",
+  "website": "https://www.iastate.edu",
+  "city": "Ames",
+  "state": "IA",
+  "registry_id": "153603",
+  "intl_grad_students": 1843,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.iastate.edu/admission-and-aid/admissions",
+  "application_url": "https://apps.admissions.iastate.edu/myaccount/"
+ },
+ {
+  "key": "us-110644",
+  "country": "US",
+  "name": "University of California-Davis",
+  "website": "https://ucdavis.edu",
+  "city": "Davis",
+  "state": "CA",
+  "registry_id": "110644",
+  "intl_grad_students": 1825,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "ucdavis.edu/admissions/",
+  "application_url": "admission.universityofcalifornia.edu/apply-now.html"
+ },
+ {
+  "key": "us-129020",
+  "country": "US",
+  "name": "University of Connecticut",
+  "website": "https://uconn.edu",
+  "city": "Storrs",
+  "state": "CT",
+  "registry_id": "129020",
+  "intl_grad_students": 1818,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://admissions.uconn.edu/",
+  "application_url": "https://admissions.uconn.edu/apply"
+ },
+ {
+  "key": "us-199139",
+  "country": "US",
+  "name": "University of North Carolina at Charlotte",
+  "website": "https://www.charlotte.edu",
+  "city": "Charlotte",
+  "state": "NC",
+  "registry_id": "199139",
+  "intl_grad_students": 1768,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://admissions.charlotte.edu/",
+  "application_url": "https://admissions.charlotte.edu/apply"
+ },
+ {
+  "key": "us-139940",
+  "country": "US",
+  "name": "Georgia State University",
+  "website": "https://www.gsu.edu",
+  "city": "Atlanta",
+  "state": "GA",
+  "registry_id": "139940",
+  "intl_grad_students": 1762,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "admissions.gsu.edu/",
+  "application_url": "admissions.gsu.edu/bachelors-degree/apply/"
+ },
+ {
+  "key": "us-122755",
+  "country": "US",
+  "name": "San Jose State University",
+  "website": "https://www.sjsu.edu",
+  "city": "San Jose",
+  "state": "CA",
+  "registry_id": "122755",
+  "intl_grad_students": 1760,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.sjsu.edu/admissions/",
+  "application_url": "https://www2.calstate.edu/apply"
+ },
+ {
+  "key": "us-104179",
+  "country": "US",
+  "name": "University of Arizona",
+  "website": "https://www.arizona.edu",
+  "city": "Tucson",
+  "state": "AZ",
+  "registry_id": "104179",
+  "intl_grad_students": 1742,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.arizona.edu/admissions",
+  "application_url": "https://slate.admissions.arizona.edu/apply"
+ },
+ {
+  "key": "us-134097",
+  "country": "US",
+  "name": "Florida State University",
+  "website": "https://www.fsu.edu",
+  "city": "Tallahassee",
+  "state": "FL",
+  "registry_id": "134097",
+  "intl_grad_students": 1719,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://admissions.fsu.edu/",
+  "application_url": "https://admissions.fsu.edu/undergradapp/"
+ },
+ {
+  "key": "us-202134",
+  "country": "US",
+  "name": "Cleveland State University",
+  "website": "https://www.csuohio.edu",
+  "city": "Cleveland",
+  "state": "OH",
+  "registry_id": "202134",
+  "intl_grad_students": 1693,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.csuohio.edu/admissions/",
+  "application_url": "go.csuohio.edu/portal/apply"
+ },
+ {
+  "key": "us-227757",
+  "country": "US",
+  "name": "Rice University",
+  "website": "https://www.rice.edu",
+  "city": "Houston",
+  "state": "TX",
+  "registry_id": "227757",
+  "intl_grad_students": 1680,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "futureowls.rice.edu/home.aspx",
+  "application_url": "admission.rice.edu/apply"
+ },
+ {
+  "key": "us-140951",
+  "country": "US",
+  "name": "Savannah College of Art and Design",
+  "website": "https://www.scad.edu",
+  "city": "Savannah",
+  "state": "GA",
+  "registry_id": "140951",
+  "intl_grad_students": 1610,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.scad.edu/admission",
+  "application_url": "www.scad.edu/admission/apply"
+ },
+ {
+  "key": "us-234076",
+  "country": "US",
+  "name": "University of Virginia-Main Campus",
+  "website": "https://www.virginia.edu",
+  "city": "Charlottesville",
+  "state": "VA",
+  "registry_id": "234076",
+  "intl_grad_students": 1605,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://admission.virginia.edu/",
+  "application_url": "https://www.virginia.edu/apply"
+ },
+ {
+  "key": "us-217882",
+  "country": "US",
+  "name": "Clemson University",
+  "website": "https://www.clemson.edu",
+  "city": "Clemson",
+  "state": "SC",
+  "registry_id": "217882",
+  "intl_grad_students": 1598,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.clemson.edu/admissions/index.html",
+  "application_url": "www.clemson.edu/admissions/undergraduate/index.html"
+ },
+ {
+  "key": "us-130943",
+  "country": "US",
+  "name": "University of Delaware",
+  "website": "https://www.udel.edu",
+  "city": "Newark",
+  "state": "DE",
+  "registry_id": "130943",
+  "intl_grad_students": 1589,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.udel.edu/apply/undergraduate-admissions/",
+  "application_url": "https://www.commonapp.org/explore/university-delaware"
+ },
+ {
+  "key": "us-196079",
+  "country": "US",
+  "name": "Binghamton University",
+  "website": "https://www.binghamton.edu",
+  "city": "Vestal",
+  "state": "NY",
+  "registry_id": "196079",
+  "intl_grad_students": 1583,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.binghamton.edu/admissions",
+  "application_url": "www.binghamton.edu/admissions/apply"
+ },
+ {
+  "key": "us-230764",
+  "country": "US",
+  "name": "University of Utah",
+  "website": "https://www.utah.edu",
+  "city": "Salt Lake City",
+  "state": "UT",
+  "registry_id": "230764",
+  "intl_grad_students": 1576,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "admissions.utah.edu/",
+  "application_url": "admissions.utah.edu/apply/"
+ },
+ {
+  "key": "us-195173",
+  "country": "US",
+  "name": "St. Francis College",
+  "website": "https://www.sfc.edu",
+  "city": "Brooklyn",
+  "state": "NY",
+  "registry_id": "195173",
+  "intl_grad_students": 1549,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.sfc.edu/admissions-aid",
+  "application_url": "https://www.sfc.edu/admissions/apply"
+ },
+ {
+  "key": "us-133951",
+  "country": "US",
+  "name": "Florida International University",
+  "website": "https://www.fiu.edu",
+  "city": "Miami",
+  "state": "FL",
+  "registry_id": "133951",
+  "intl_grad_students": 1535,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "onestop.fiu.edu/",
+  "application_url": "onestop.fiu.edu/"
+ },
+ {
+  "key": "us-220862",
+  "country": "US",
+  "name": "University of Memphis",
+  "website": "https://www.memphis.edu",
+  "city": "Memphis",
+  "state": "TN",
+  "registry_id": "220862",
+  "intl_grad_students": 1529,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.memphis.edu/admissions/",
+  "application_url": "https://www.memphis.edu/admissions/apply/index.php"
+ },
+ {
+  "key": "us-182980",
+  "country": "US",
+  "name": "New England College",
+  "website": "https://www.nec.edu",
+  "city": "Henniker",
+  "state": "NH",
+  "registry_id": "182980",
+  "intl_grad_students": 1496,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.nec.edu/admission",
+  "application_url": "https://www.nec.edu/admissions/undergraduate-online-admission/"
+ },
+ {
+  "key": "us-110671",
+  "country": "US",
+  "name": "University of California-Riverside",
+  "website": "https://www.ucr.edu",
+  "city": "Riverside",
+  "state": "CA",
+  "registry_id": "110671",
+  "intl_grad_students": 1495,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "admissions.ucr.edu/",
+  "application_url": "admission.universityofcalifornia.edu/apply-now.html"
+ },
+ {
+  "key": "us-131113",
+  "country": "US",
+  "name": "Wilmington University",
+  "website": "https://www.wilmu.edu",
+  "city": "New Castle",
+  "state": "DE",
+  "registry_id": "131113",
+  "intl_grad_students": 1487,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.wilmu.edu/admission/index.aspx",
+  "application_url": "www.wilmu.edu/admission/applyonline.aspx"
+ },
+ {
+  "key": "us-196468",
+  "country": "US",
+  "name": "Teachers College at Columbia University",
+  "website": "https://www.tc.columbia.edu",
+  "city": "New York",
+  "state": "NY",
+  "registry_id": "196468",
+  "intl_grad_students": 1478,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.tc.columbia.edu/admissions/admission/",
+  "application_url": "https://apply.tc.edu/apply/"
+ },
+ {
+  "key": "us-151111",
+  "country": "US",
+  "name": "Indiana University-Indianapolis",
+  "website": "https://indianapolis.iu.edu",
+  "city": "Indianapolis",
+  "state": "IN",
+  "registry_id": "151111",
+  "intl_grad_students": 1468,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://indianapolis.iu.edu/admissions",
+  "application_url": "https://online.iu.edu/apply/index.html"
+ },
+ {
+  "key": "us-201645",
+  "country": "US",
+  "name": "Case Western Reserve University",
+  "website": "https://www.case.edu",
+  "city": "Cleveland",
+  "state": "OH",
+  "registry_id": "201645",
+  "intl_grad_students": 1457,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "admission.case.edu/",
+  "application_url": "admission.case.edu/apply/"
+ },
+ {
+  "key": "us-139658",
+  "country": "US",
+  "name": "Emory University",
+  "website": "https://www.emory.edu",
+  "city": "Atlanta",
+  "state": "GA",
+  "registry_id": "139658",
+  "intl_grad_students": 1448,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://apply.emory.edu/",
+  "application_url": "https://apply.emory.edu/apply/first-year/how-to-apply.html"
+ },
+ {
+  "key": "us-156125",
+  "country": "US",
+  "name": "Wichita State University",
+  "website": "https://www.wichita.edu",
+  "city": "Wichita",
+  "state": "KS",
+  "registry_id": "156125",
+  "intl_grad_students": 1444,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.wichita.edu/admissions/index.php",
+  "application_url": "https://wsu-info.org/go/split.htm"
+ },
+ {
+  "key": "us-100663",
+  "country": "US",
+  "name": "University of Alabama at Birmingham",
+  "website": "https://www.uab.edu",
+  "city": "Birmingham",
+  "state": "AL",
+  "registry_id": "100663",
+  "intl_grad_students": 1432,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.uab.edu/admissions/",
+  "application_url": "https://www.uab.edu/admissions/apply"
+ },
+ {
+  "key": "us-169248",
+  "country": "US",
+  "name": "Central Michigan University",
+  "website": "https://www.cmich.edu",
+  "city": "Mount Pleasant",
+  "state": "MI",
+  "registry_id": "169248",
+  "intl_grad_students": 1420,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.cmich.edu/admissions-aid",
+  "application_url": "https://fireup.cmich.edu/apply/"
+ },
+ {
+  "key": "us-203517",
+  "country": "US",
+  "name": "Kent State University at Kent",
+  "website": "https://www.kent.edu",
+  "city": "Kent",
+  "state": "OH",
+  "registry_id": "203517",
+  "intl_grad_students": 1417,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.kent.edu/admissions",
+  "application_url": "https://www.kent.edu/admissions/apply"
+ },
+ {
+  "key": "us-186131",
+  "country": "US",
+  "name": "Princeton University",
+  "website": "https://www.princeton.edu",
+  "city": "Princeton",
+  "state": "NJ",
+  "registry_id": "186131",
+  "intl_grad_students": 1412,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": null,
+  "application_url": null
+ },
+ {
+  "key": "us-128744",
+  "country": "US",
+  "name": "University of Bridgeport",
+  "website": "https://www.bridgeport.edu",
+  "city": "Bridgeport",
+  "state": "CT",
+  "registry_id": "128744",
+  "intl_grad_students": 1403,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.bridgeport.edu/admissions",
+  "application_url": "www.bridgeport.edu/admissions/online/"
+ },
+ {
+  "key": "us-199120",
+  "country": "US",
+  "name": "University of North Carolina at Chapel Hill",
+  "website": "https://www.unc.edu",
+  "city": "Chapel Hill",
+  "state": "NC",
+  "registry_id": "199120",
+  "intl_grad_students": 1403,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.admissions.unc.edu/",
+  "application_url": "https://www.admissions.unc.edu/Apply"
+ },
+ {
+  "key": "us-195003",
+  "country": "US",
+  "name": "Rochester Institute of Technology",
+  "website": "https://www.rit.edu",
+  "city": "Rochester",
+  "state": "NY",
+  "registry_id": "195003",
+  "intl_grad_students": 1397,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.rit.edu/admissions/",
+  "application_url": "www.rit.edu/admissions/apply"
+ },
+ {
+  "key": "us-157216",
+  "country": "US",
+  "name": "Lindsey Wilson College",
+  "website": "https://www.lindsey.edu",
+  "city": "Columbia",
+  "state": "KY",
+  "registry_id": "157216",
+  "intl_grad_students": 1392,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.lindsey.edu/admissions",
+  "application_url": "https://lindsey.elluciancrmrecruit.com/Admissions/Pages/Login.aspx"
+ },
+ {
+  "key": "us-226091",
+  "country": "US",
+  "name": "Lamar University",
+  "website": "https://www.lamar.edu",
+  "city": "Beaumont",
+  "state": "TX",
+  "registry_id": "226091",
+  "intl_grad_students": 1360,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.lamar.edu/admissions/",
+  "application_url": "www.applytexas.org/"
+ },
+ {
+  "key": "us-133669",
+  "country": "US",
+  "name": "Florida Atlantic University",
+  "website": "https://www.fau.edu",
+  "city": "Boca Raton",
+  "state": "FL",
+  "registry_id": "133669",
+  "intl_grad_students": 1330,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.fau.edu/admissions/",
+  "application_url": "www.fau.edu/apply/"
+ },
+ {
+  "key": "us-165334",
+  "country": "US",
+  "name": "Clark University",
+  "website": "https://www.clarku.edu",
+  "city": "Worcester",
+  "state": "MA",
+  "registry_id": "165334",
+  "intl_grad_students": 1324,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.clarku.edu/undergraduate-admissions/",
+  "application_url": "www.clarku.edu/admissions/apply/"
+ },
+ {
+  "key": "us-193654",
+  "country": "US",
+  "name": "The New School",
+  "website": "https://www.newschool.edu",
+  "city": "New York",
+  "state": "NY",
+  "registry_id": "193654",
+  "intl_grad_students": 1318,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.newschool.edu/admission/",
+  "application_url": "https://www.newschool.edu/apply/"
+ },
+ {
+  "key": "us-146612",
+  "country": "US",
+  "name": "Lewis University",
+  "website": "https://www.lewisu.edu",
+  "city": "Romeoville",
+  "state": "IL",
+  "registry_id": "146612",
+  "intl_grad_students": 1277,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.lewisu.edu/admissions/index.htm",
+  "application_url": "www.lewisu.edu/admissions/application.htm"
+ },
+ {
+  "key": "us-178402",
+  "country": "US",
+  "name": "University of Missouri-Kansas City",
+  "website": "https://www.umkc.edu",
+  "city": "Kansas City",
+  "state": "MO",
+  "registry_id": "178402",
+  "intl_grad_students": 1266,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.umkc.edu/admissions/",
+  "application_url": "https://www.umkc.edu/admissions/how-to-apply/"
+ },
+ {
+  "key": "us-217156",
+  "country": "US",
+  "name": "Brown University",
+  "website": "https://www.brown.edu",
+  "city": "Providence",
+  "state": "RI",
+  "registry_id": "217156",
+  "intl_grad_students": 1255,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.brown.edu/admission",
+  "application_url": "https://www.commonapp.org/"
+ },
+ {
+  "key": "us-132903",
+  "country": "US",
+  "name": "University of Central Florida",
+  "website": "https://www.ucf.edu",
+  "city": "Orlando",
+  "state": "FL",
+  "registry_id": "132903",
+  "intl_grad_students": 1251,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://ucf.edu/admissions/",
+  "application_url": "https://ucf.edu/admissions/undergraduate/"
+ },
+ {
+  "key": "us-100858",
+  "country": "US",
+  "name": "Auburn University",
+  "website": "https://www.auburn.edu",
+  "city": "Auburn",
+  "state": "AL",
+  "registry_id": "100858",
+  "intl_grad_students": 1226,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.auburn.edu/admissions/",
+  "application_url": "www.auburn.edu/admissions/"
+ },
+ {
+  "key": "us-196060",
+  "country": "US",
+  "name": "University at Albany",
+  "website": "https://www.albany.edu",
+  "city": "Albany",
+  "state": "NY",
+  "registry_id": "196060",
+  "intl_grad_students": 1217,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.albany.edu/admissions",
+  "application_url": "www.albany.edu/admissions"
+ },
+ {
+  "key": "us-209542",
+  "country": "US",
+  "name": "Oregon State University",
+  "website": "https://oregonstate.edu",
+  "city": "Corvallis",
+  "state": "OR",
+  "registry_id": "209542",
+  "intl_grad_students": 1213,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://admissions.oregonstate.edu/",
+  "application_url": "https://oregonstate.force.com/AppLogin"
+ },
+ {
+  "key": "us-126818",
+  "country": "US",
+  "name": "Colorado State University-Fort Collins",
+  "website": "https://colostate.edu",
+  "city": "Fort Collins",
+  "state": "CO",
+  "registry_id": "126818",
+  "intl_grad_students": 1211,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "admissions.colostate.edu/",
+  "application_url": "admissions.colostate.edu/apply/"
+ },
+ {
+  "key": "us-155317",
+  "country": "US",
+  "name": "University of Kansas",
+  "website": "https://ku.edu",
+  "city": "Lawrence",
+  "state": "KS",
+  "registry_id": "155317",
+  "intl_grad_students": 1197,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://admissions.ku.edu/",
+  "application_url": "https://admissions.ku.edu/apply"
+ },
+ {
+  "key": "us-207388",
+  "country": "US",
+  "name": "Oklahoma State University-Main Campus",
+  "website": "https://www.okstate.edu",
+  "city": "Stillwater",
+  "state": "OK",
+  "registry_id": "207388",
+  "intl_grad_students": 1193,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://admissions.okstate.edu/",
+  "application_url": "admissions.okstate.edu/apply/"
+ },
+ {
+  "key": "us-152080",
+  "country": "US",
+  "name": "University of Notre Dame",
+  "website": "https://www.nd.edu",
+  "city": "Notre Dame",
+  "state": "IN",
+  "registry_id": "152080",
+  "intl_grad_students": 1190,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "admissions.nd.edu/",
+  "application_url": "www.commonapp.org/"
+ },
+ {
+  "key": "us-212054",
+  "country": "US",
+  "name": "Drexel University",
+  "website": "https://drexel.edu",
+  "city": "Philadelphia",
+  "state": "PA",
+  "registry_id": "212054",
+  "intl_grad_students": 1189,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://drexel.edu/admissions/overview/",
+  "application_url": "https://drexel.edu/admissions/apply/"
+ },
+ {
+  "key": "us-164368",
+  "country": "US",
+  "name": "Hult International Business School",
+  "website": "https://www.hult.edu",
+  "city": "Cambridge",
+  "state": "MA",
+  "registry_id": "164368",
+  "intl_grad_students": 1181,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.hult.edu/",
+  "application_url": "www.hult.edu/"
+ },
+ {
+  "key": "us-135726",
+  "country": "US",
+  "name": "University of Miami",
+  "website": "https://www.miami.edu",
+  "city": "Coral Gables",
+  "state": "FL",
+  "registry_id": "135726",
+  "intl_grad_students": 1165,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://welcome.miami.edu/admissions/index.html",
+  "application_url": "miami.edu/admission/index.php/undergraduate_admission/apply/"
+ },
+ {
+  "key": "us-178396",
+  "country": "US",
+  "name": "University of Missouri-Columbia",
+  "website": "https://missouri.edu",
+  "city": "Columbia",
+  "state": "MO",
+  "registry_id": "178396",
+  "intl_grad_students": 1156,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://admissions.missouri.edu/",
+  "application_url": "https://admissions.missouri.edu/apply/"
+ },
+ {
+  "key": "us-153658",
+  "country": "US",
+  "name": "University of Iowa",
+  "website": "https://uiowa.edu",
+  "city": "Iowa City",
+  "state": "IA",
+  "registry_id": "153658",
+  "intl_grad_students": 1154,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://admissions.uiowa.edu/",
+  "application_url": "https://admissions.uiowa.edu/apply"
+ },
+ {
+  "key": "us-159391",
+  "country": "US",
+  "name": "Louisiana State University and Agricultural & Mechanical College",
+  "website": "https://www.lsu.edu",
+  "city": "Baton Rouge",
+  "state": "LA",
+  "registry_id": "159391",
+  "intl_grad_students": 1148,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.lsu.edu/admissions/index.php",
+  "application_url": "https://www.lsu.edu/admissions/apply/index.php"
+ },
+ {
+  "key": "us-240453",
+  "country": "US",
+  "name": "University of Wisconsin-Milwaukee",
+  "website": "https://uwm.edu",
+  "city": "Milwaukee",
+  "state": "WI",
+  "registry_id": "240453",
+  "intl_grad_students": 1142,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "uwm.edu/admission/",
+  "application_url": "https://apply.wisconsin.edu/"
+ },
+ {
+  "key": "us-202480",
+  "country": "US",
+  "name": "University of Dayton",
+  "website": "https://udayton.edu",
+  "city": "Dayton",
+  "state": "OH",
+  "registry_id": "202480",
+  "intl_grad_students": 1133,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://udayton.edu/apply/",
+  "application_url": "https://udayton.edu/apply/undergraduate/"
+ },
+ {
+  "key": "us-193308",
+  "country": "US",
+  "name": "Monroe University",
+  "website": "https://www.monroecollege.edu",
+  "city": "Bronx",
+  "state": "NY",
+  "registry_id": "193308",
+  "intl_grad_students": 1124,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.monroecollege.edu/",
+  "application_url": "www.monroecollege.edu/"
+ },
+ {
+  "key": "us-168148",
+  "country": "US",
+  "name": "Tufts University",
+  "website": "https://www.tufts.edu",
+  "city": "Medford",
+  "state": "MA",
+  "registry_id": "168148",
+  "intl_grad_students": 1103,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://admissions.tufts.edu/",
+  "application_url": "https://www.commonapp.org/"
+ },
+ {
+  "key": "us-153861",
+  "country": "US",
+  "name": "Maharishi International University",
+  "website": "https://www.miu.edu",
+  "city": "Fairfield",
+  "state": "IA",
+  "registry_id": "153861",
+  "intl_grad_students": 1076,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.miu.edu/admissions/",
+  "application_url": "https://www.miu.edu/application/"
+ },
+ {
+  "key": "us-216339",
+  "country": "US",
+  "name": "Temple University",
+  "website": "https://www.temple.edu",
+  "city": "Philadelphia",
+  "state": "PA",
+  "registry_id": "216339",
+  "intl_grad_students": 1076,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.temple.edu/admissions",
+  "application_url": "www.temple.edu/apply"
+ },
+ {
+  "key": "us-100830",
+  "country": "US",
+  "name": "Auburn University at Montgomery",
+  "website": "https://www.aum.edu",
+  "city": "Montgomery",
+  "state": "AL",
+  "registry_id": "100830",
+  "intl_grad_students": 1074,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.aum.edu/admissions",
+  "application_url": "www.aum.edu/apply#apply-now-back-btn-row"
+ },
+ {
+  "key": "us-218663",
+  "country": "US",
+  "name": "University of South Carolina-Columbia",
+  "website": "https://www.sc.edu",
+  "city": "Columbia",
+  "state": "SC",
+  "registry_id": "218663",
+  "intl_grad_students": 1071,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.sc.edu/admissions/",
+  "application_url": "www.sc.edu/apply/index.php"
+ },
+ {
+  "key": "us-181464",
+  "country": "US",
+  "name": "University of Nebraska-Lincoln",
+  "website": "https://www.unl.edu",
+  "city": "Lincoln",
+  "state": "NE",
+  "registry_id": "181464",
+  "intl_grad_students": 1067,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://admissions.unl.edu/",
+  "application_url": "https://admissions.unl.edu/apply/"
+ },
+ {
+  "key": "us-221759",
+  "country": "US",
+  "name": "The University of Tennessee-Knoxville",
+  "website": "https://www.utk.edu",
+  "city": "Knoxville",
+  "state": "TN",
+  "registry_id": "221759",
+  "intl_grad_students": 1063,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "admissions.utk.edu/",
+  "application_url": "vip.utk.edu/"
+ },
+ {
+  "key": "us-186432",
+  "country": "US",
+  "name": "Saint Peter's University",
+  "website": "https://www.saintpeters.edu",
+  "city": "Jersey City",
+  "state": "NJ",
+  "registry_id": "186432",
+  "intl_grad_students": 1055,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.saintpeters.edu/admission/",
+  "application_url": "www.saintpeters.edu/admissions/applying-to-saint-peters/"
+ },
+ {
+  "key": "us-206604",
+  "country": "US",
+  "name": "Wright State University-Main Campus",
+  "website": "https://www.wright.edu",
+  "city": "Dayton",
+  "state": "OH",
+  "registry_id": "206604",
+  "intl_grad_students": 1028,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.wright.edu/admissions",
+  "application_url": "https://go.wright.edu/portal/applytoday"
+ },
+ {
+  "key": "us-221999",
+  "country": "US",
+  "name": "Vanderbilt University",
+  "website": "https://www.vanderbilt.edu",
+  "city": "Nashville",
+  "state": "TN",
+  "registry_id": "221999",
+  "intl_grad_students": 1017,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.vanderbilt.edu/Admissions/",
+  "application_url": "admissions.vanderbilt.edu/apply/"
+ },
+ {
+  "key": "us-191241",
+  "country": "US",
+  "name": "Fordham University",
+  "website": "https://www.fordham.edu",
+  "city": "Bronx",
+  "state": "NY",
+  "registry_id": "191241",
+  "intl_grad_students": 1001,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.fordham.edu/admissions/",
+  "application_url": "https://www.fordham.edu/info/20541/how_to_apply"
+ },
+ {
+  "key": "us-164924",
+  "country": "US",
+  "name": "Boston College",
+  "website": "https://www.bc.edu",
+  "city": "Chestnut Hill",
+  "state": "MA",
+  "registry_id": "164924",
+  "intl_grad_students": 998,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.bc.edu/content/bc-web/admission.html",
+  "application_url": "www.commonapp.org/"
+ },
+ {
+  "key": "us-207500",
+  "country": "US",
+  "name": "University of Oklahoma-Norman Campus",
+  "website": "https://www.ou.edu",
+  "city": "Norman",
+  "state": "OK",
+  "registry_id": "207500",
+  "intl_grad_students": 995,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.ou.edu/admissions",
+  "application_url": "https://www.ou.edu/admissions/apply"
+ },
+ {
+  "key": "us-190576",
+  "country": "US",
+  "name": "CUNY Graduate School and University Center",
+  "website": "https://www.gc.cuny.edu",
+  "city": "New York",
+  "state": "NY",
+  "registry_id": "190576",
+  "intl_grad_students": 994,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "www.gc.cuny.edu/Admissions",
+  "application_url": "https://app.applyyourself.com/AYApplicantLogin/fl_ApplicantConnectLogin.asp?id=cunygc"
+ },
+ {
+  "key": "us-133881",
+  "country": "US",
+  "name": "Florida Institute of Technology",
+  "website": "https://www.fit.edu",
+  "city": "Melbourne",
+  "state": "FL",
+  "registry_id": "133881",
+  "intl_grad_students": 977,
+  "rank_source": "IPEDS fall enrolment, graduate nonresident",
+  "admissions_url": "https://www.fit.edu/admissions/",
+  "application_url": "https://www.fit.edu/apply/"
+ },
+ {
+  "key": "gb-www.ucl.ac.uk",
+  "country": "GB",
+  "name": "University College London",
+  "website": "https://www.ucl.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.manchester.ac.uk",
+  "country": "GB",
+  "name": "University of Manchester",
+  "website": "https://www.manchester.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.herts.ac.uk",
+  "country": "GB",
+  "name": "University of Hertfordshire",
+  "website": "https://www.herts.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.ed.ac.uk",
+  "country": "GB",
+  "name": "University of Edinburgh",
+  "website": "https://www.ed.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.kcl.ac.uk",
+  "country": "GB",
+  "name": "King's College London",
+  "website": "https://www.kcl.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.gla.ac.uk",
+  "country": "GB",
+  "name": "University of Glasgow",
+  "website": "https://www.gla.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.coventry.ac.uk",
+  "country": "GB",
+  "name": "Coventry University",
+  "website": "https://www.coventry.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.uel.ac.uk",
+  "country": "GB",
+  "name": "University of East London",
+  "website": "https://www.uel.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.arts.ac.uk",
+  "country": "GB",
+  "name": "University of the Arts London",
+  "website": "https://www.arts.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.birmingham.ac.uk",
+  "country": "GB",
+  "name": "University of Birmingham",
+  "website": "https://www.birmingham.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.imperial.ac.uk",
+  "country": "GB",
+  "name": "Imperial College London",
+  "website": "https://www.imperial.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.leeds.ac.uk",
+  "country": "GB",
+  "name": "University of Leeds",
+  "website": "https://www.leeds.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.bristol.ac.uk",
+  "country": "GB",
+  "name": "University of Bristol",
+  "website": "https://www.bristol.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.ulster.ac.uk",
+  "country": "GB",
+  "name": "Ulster University",
+  "website": "https://www.ulster.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-warwick.ac.uk",
+  "country": "GB",
+  "name": "University of Warwick",
+  "website": "https://warwick.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.gre.ac.uk",
+  "country": "GB",
+  "name": "University of Greenwich",
+  "website": "https://www.gre.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.southampton.ac.uk",
+  "country": "GB",
+  "name": "University of Southampton",
+  "website": "https://www.southampton.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.uwe.ac.uk",
+  "country": "GB",
+  "name": "University of the West of England",
+  "website": "https://www.uwe.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.ox.ac.uk",
+  "country": "GB",
+  "name": "University of Oxford",
+  "website": "https://www.ox.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.lse.ac.uk",
+  "country": "GB",
+  "name": "London School of Economics and Political Science",
+  "website": "https://www.lse.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.qmul.ac.uk",
+  "country": "GB",
+  "name": "Queen Mary University of London",
+  "website": "https://www.qmul.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.nottingham.ac.uk",
+  "country": "GB",
+  "name": "University of Nottingham",
+  "website": "https://www.nottingham.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.sheffield.ac.uk",
+  "country": "GB",
+  "name": "University of Sheffield",
+  "website": "https://www.sheffield.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.dmu.ac.uk",
+  "country": "GB",
+  "name": "De Montfort University",
+  "website": "https://www.dmu.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.sunderland.ac.uk",
+  "country": "GB",
+  "name": "University of Sunderland",
+  "website": "https://www.sunderland.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.cam.ac.uk",
+  "country": "GB",
+  "name": "University of Cambridge",
+  "website": "https://www.cam.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.northumbria.ac.uk",
+  "country": "GB",
+  "name": "Northumbria University",
+  "website": "https://www.northumbria.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.liverpool.ac.uk",
+  "country": "GB",
+  "name": "University of Liverpool",
+  "website": "https://www.liverpool.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.exeter.ac.uk",
+  "country": "GB",
+  "name": "University of Exeter",
+  "website": "https://www.exeter.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.durham.ac.uk",
+  "country": "GB",
+  "name": "Durham University",
+  "website": "https://www.durham.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.aru.ac.uk",
+  "country": "GB",
+  "name": "Anglia Ruskin University",
+  "website": "https://www.aru.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.citystgeorges.ac.uk",
+  "country": "GB",
+  "name": "City St George's, University of London",
+  "website": "https://www.citystgeorges.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.ncl.ac.uk",
+  "country": "GB",
+  "name": "Newcastle University",
+  "website": "https://www.ncl.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.tees.ac.uk",
+  "country": "GB",
+  "name": "Teesside University",
+  "website": "https://www.tees.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.uws.ac.uk",
+  "country": "GB",
+  "name": "University of the West of Scotland",
+  "website": "https://www.uws.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.port.ac.uk",
+  "country": "GB",
+  "name": "University of Portsmouth",
+  "website": "https://www.port.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.ntu.ac.uk",
+  "country": "GB",
+  "name": "Nottingham Trent University",
+  "website": "https://www.ntu.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.roehampton.ac.uk",
+  "country": "GB",
+  "name": "University of Roehampton",
+  "website": "https://www.roehampton.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.westminster.ac.uk",
+  "country": "GB",
+  "name": "University of Westminster",
+  "website": "https://www.westminster.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.st-andrews.ac.uk",
+  "country": "GB",
+  "name": "University of St Andrews",
+  "website": "https://www.st-andrews.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.salford.ac.uk",
+  "country": "GB",
+  "name": "University of Salford",
+  "website": "https://www.salford.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.qub.ac.uk",
+  "country": "GB",
+  "name": "Queen's University Belfast",
+  "website": "https://www.qub.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.gcu.ac.uk",
+  "country": "GB",
+  "name": "Glasgow Caledonian University",
+  "website": "https://www.gcu.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.bcu.ac.uk",
+  "country": "GB",
+  "name": "Birmingham City University",
+  "website": "https://www.bcu.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.bath.ac.uk",
+  "country": "GB",
+  "name": "University of Bath",
+  "website": "https://www.bath.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.uwl.ac.uk",
+  "country": "GB",
+  "name": "University of West London",
+  "website": "https://www.uwl.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.cardiff.ac.uk",
+  "country": "GB",
+  "name": "Cardiff University",
+  "website": "https://www.cardiff.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.essex.ac.uk",
+  "country": "GB",
+  "name": "University of Essex",
+  "website": "https://www.essex.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.yorksj.ac.uk",
+  "country": "GB",
+  "name": "York St John University",
+  "website": "https://www.yorksj.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.lancashire.ac.uk",
+  "country": "GB",
+  "name": "University of Lancashire",
+  "website": "https://www.lancashire.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.southwales.ac.uk",
+  "country": "GB",
+  "name": "University of South Wales",
+  "website": "https://www.southwales.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.sussex.ac.uk",
+  "country": "GB",
+  "name": "University of Sussex",
+  "website": "https://www.sussex.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.brunel.ac.uk",
+  "country": "GB",
+  "name": "Brunel University of London",
+  "website": "https://www.brunel.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.aston.ac.uk",
+  "country": "GB",
+  "name": "Aston University",
+  "website": "https://www.aston.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.shu.ac.uk",
+  "country": "GB",
+  "name": "Sheffield Hallam University",
+  "website": "https://www.shu.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.york.ac.uk",
+  "country": "GB",
+  "name": "University of York",
+  "website": "https://www.york.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.lancaster.ac.uk",
+  "country": "GB",
+  "name": "Lancaster University",
+  "website": "https://www.lancaster.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.mdx.ac.uk",
+  "country": "GB",
+  "name": "Middlesex University",
+  "website": "https://www.mdx.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.lincoln.ac.uk",
+  "country": "GB",
+  "name": "University of Lincoln",
+  "website": "https://www.lincoln.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.leedsbeckett.ac.uk",
+  "country": "GB",
+  "name": "Leeds Beckett University",
+  "website": "https://www.leedsbeckett.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.chester.ac.uk",
+  "country": "GB",
+  "name": "University of Chester",
+  "website": "https://www.chester.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.hull.ac.uk",
+  "country": "GB",
+  "name": "University of Hull",
+  "website": "https://www.hull.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.kingston.ac.uk",
+  "country": "GB",
+  "name": "Kingston University",
+  "website": "https://www.kingston.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-le.ac.uk",
+  "country": "GB",
+  "name": "University of Leicester",
+  "website": "https://le.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.strath.ac.uk",
+  "country": "GB",
+  "name": "University of Strathclyde",
+  "website": "https://www.strath.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.reading.ac.uk",
+  "country": "GB",
+  "name": "University of Reading",
+  "website": "https://www.reading.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.wlv.ac.uk",
+  "country": "GB",
+  "name": "University of Wolverhampton",
+  "website": "https://www.wlv.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.mmu.ac.uk",
+  "country": "GB",
+  "name": "Manchester Metropolitan University",
+  "website": "https://www.mmu.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.lboro.ac.uk",
+  "country": "GB",
+  "name": "Loughborough University",
+  "website": "https://www.lboro.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.napier.ac.uk",
+  "country": "GB",
+  "name": "Edinburgh Napier University",
+  "website": "https://www.napier.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.surrey.ac.uk",
+  "country": "GB",
+  "name": "University of Surrey",
+  "website": "https://www.surrey.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.greatermanchester.ac.uk",
+  "country": "GB",
+  "name": "University of Greater Manchester",
+  "website": "https://www.greatermanchester.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.gold.ac.uk",
+  "country": "GB",
+  "name": "Goldsmiths, University of London",
+  "website": "https://www.gold.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.londonmet.ac.uk",
+  "country": "GB",
+  "name": "London Metropolitan University",
+  "website": "https://www.londonmet.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.hw.ac.uk",
+  "country": "GB",
+  "name": "Heriot-Watt University",
+  "website": "https://www.hw.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.brookes.ac.uk",
+  "country": "GB",
+  "name": "Oxford Brookes University",
+  "website": "https://www.brookes.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.bournemouth.ac.uk",
+  "country": "GB",
+  "name": "Bournemouth University",
+  "website": "https://www.bournemouth.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.abdn.ac.uk",
+  "country": "GB",
+  "name": "University of Aberdeen",
+  "website": "https://www.abdn.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.bradford.ac.uk",
+  "country": "GB",
+  "name": "University of Bradford",
+  "website": "https://www.bradford.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.hud.ac.uk",
+  "country": "GB",
+  "name": "University of Huddersfield",
+  "website": "https://www.hud.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.swansea.ac.uk",
+  "country": "GB",
+  "name": "Swansea University",
+  "website": "https://www.swansea.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.kent.ac.uk",
+  "country": "GB",
+  "name": "University of Kent",
+  "website": "https://www.kent.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.beds.ac.uk",
+  "country": "GB",
+  "name": "University of Bedfordshire",
+  "website": "https://www.beds.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.uea.ac.uk",
+  "country": "GB",
+  "name": "University of East Anglia",
+  "website": "https://www.uea.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.dundee.ac.uk",
+  "country": "GB",
+  "name": "University of Dundee",
+  "website": "https://www.dundee.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.lsbu.ac.uk",
+  "country": "GB",
+  "name": "London South Bank University",
+  "website": "https://www.lsbu.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.uca.ac.uk",
+  "country": "GB",
+  "name": "University for the Creative Arts",
+  "website": "https://www.uca.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.brighton.ac.uk",
+  "country": "GB",
+  "name": "University of Brighton",
+  "website": "https://www.brighton.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.royalholloway.ac.uk",
+  "country": "GB",
+  "name": "Royal Holloway, University of London",
+  "website": "https://www.royalholloway.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.bangor.ac.uk",
+  "country": "GB",
+  "name": "Bangor University",
+  "website": "https://www.bangor.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.plymouth.ac.uk",
+  "country": "GB",
+  "name": "University of Plymouth",
+  "website": "https://www.plymouth.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.cardiffmet.ac.uk",
+  "country": "GB",
+  "name": "Cardiff Metropolitan University",
+  "website": "https://www.cardiffmet.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.northampton.ac.uk",
+  "country": "GB",
+  "name": "University of Northampton",
+  "website": "https://www.northampton.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.rgu.ac.uk",
+  "country": "GB",
+  "name": "Robert Gordon University",
+  "website": "https://www.rgu.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.stir.ac.uk",
+  "country": "GB",
+  "name": "University of Stirling",
+  "website": "https://www.stir.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-wrexham.ac.uk",
+  "country": "GB",
+  "name": "Wrexham University",
+  "website": "https://wrexham.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.regents.ac.uk",
+  "country": "GB",
+  "name": "Regent's University London",
+  "website": "https://www.regents.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.derby.ac.uk",
+  "country": "GB",
+  "name": "University of Derby",
+  "website": "https://www.derby.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.ljmu.ac.uk",
+  "country": "GB",
+  "name": "Liverpool John Moores University",
+  "website": "https://www.ljmu.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "gb-www.soas.ac.uk",
+  "country": "GB",
+  "name": "SOAS University of London",
+  "website": "https://www.soas.ac.uk",
+  "rank_source": "HESA 2024/25 international students"
+ },
+ {
+  "key": "ca-www.utoronto.ca",
+  "country": "CA",
+  "name": "University of Toronto",
+  "website": "https://www.utoronto.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.ubc.ca",
+  "country": "CA",
+  "name": "University of British Columbia",
+  "website": "https://www.ubc.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.mcgill.ca",
+  "country": "CA",
+  "name": "McGill University",
+  "website": "https://www.mcgill.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.yorku.ca",
+  "country": "CA",
+  "name": "York University",
+  "website": "https://www.yorku.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.concordia.ca",
+  "country": "CA",
+  "name": "Concordia University",
+  "website": "https://www.concordia.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-uwaterloo.ca",
+  "country": "CA",
+  "name": "University of Waterloo",
+  "website": "https://uwaterloo.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.umontreal.ca",
+  "country": "CA",
+  "name": "Université de Montréal",
+  "website": "https://www.umontreal.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.uottawa.ca",
+  "country": "CA",
+  "name": "University of Ottawa",
+  "website": "https://www.uottawa.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.uwo.ca",
+  "country": "CA",
+  "name": "Western University",
+  "website": "https://www.uwo.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.ualberta.ca",
+  "country": "CA",
+  "name": "University of Alberta",
+  "website": "https://www.ualberta.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.ucalgary.ca",
+  "country": "CA",
+  "name": "University of Calgary",
+  "website": "https://www.ucalgary.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.mcmaster.ca",
+  "country": "CA",
+  "name": "McMaster University",
+  "website": "https://www.mcmaster.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.uwindsor.ca",
+  "country": "CA",
+  "name": "University of Windsor",
+  "website": "https://www.uwindsor.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-umanitoba.ca",
+  "country": "CA",
+  "name": "University of Manitoba",
+  "website": "https://umanitoba.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.usask.ca",
+  "country": "CA",
+  "name": "University of Saskatchewan",
+  "website": "https://www.usask.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.dal.ca",
+  "country": "CA",
+  "name": "Dalhousie University",
+  "website": "https://www.dal.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-carleton.ca",
+  "country": "CA",
+  "name": "Carleton University",
+  "website": "https://carleton.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.torontomu.ca",
+  "country": "CA",
+  "name": "Toronto Metropolitan University",
+  "website": "https://www.torontomu.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.queensu.ca",
+  "country": "CA",
+  "name": "Queen's University",
+  "website": "https://www.queensu.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.sfu.ca",
+  "country": "CA",
+  "name": "Simon Fraser University",
+  "website": "https://www.sfu.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.uvic.ca",
+  "country": "CA",
+  "name": "University of Victoria",
+  "website": "https://www.uvic.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.uoguelph.ca",
+  "country": "CA",
+  "name": "University of Guelph",
+  "website": "https://www.uoguelph.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.ulaval.ca",
+  "country": "CA",
+  "name": "Université Laval",
+  "website": "https://www.ulaval.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-uqam.ca",
+  "country": "CA",
+  "name": "Université du Québec à Montréal",
+  "website": "https://uqam.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.usherbrooke.ca",
+  "country": "CA",
+  "name": "Université de Sherbrooke",
+  "website": "https://www.usherbrooke.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.uregina.ca",
+  "country": "CA",
+  "name": "University of Regina",
+  "website": "https://www.uregina.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.mun.ca",
+  "country": "CA",
+  "name": "Memorial University of Newfoundland",
+  "website": "https://www.mun.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.unb.ca",
+  "country": "CA",
+  "name": "University of New Brunswick",
+  "website": "https://www.unb.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.lakeheadu.ca",
+  "country": "CA",
+  "name": "Lakehead University",
+  "website": "https://www.lakeheadu.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-laurentian.ca",
+  "country": "CA",
+  "name": "Laurentian University",
+  "website": "https://laurentian.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-brocku.ca",
+  "country": "CA",
+  "name": "Brock University",
+  "website": "https://brocku.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.wlu.ca",
+  "country": "CA",
+  "name": "Wilfrid Laurier University",
+  "website": "https://www.wlu.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-ontariotechu.ca",
+  "country": "CA",
+  "name": "Ontario Tech University",
+  "website": "https://ontariotechu.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.trentu.ca",
+  "country": "CA",
+  "name": "Trent University",
+  "website": "https://www.trentu.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.ucanwest.ca",
+  "country": "CA",
+  "name": "University Canada West",
+  "website": "https://www.ucanwest.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.tru.ca",
+  "country": "CA",
+  "name": "Thompson Rivers University",
+  "website": "https://www.tru.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.cbu.ca",
+  "country": "CA",
+  "name": "Cape Breton University",
+  "website": "https://www.cbu.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.unbc.ca",
+  "country": "CA",
+  "name": "University of Northern British Columbia",
+  "website": "https://www.unbc.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.ulethbridge.ca",
+  "country": "CA",
+  "name": "University of Lethbridge",
+  "website": "https://www.ulethbridge.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.smu.ca",
+  "country": "CA",
+  "name": "Saint Mary's University",
+  "website": "https://www.smu.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.stfx.ca",
+  "country": "CA",
+  "name": "St. Francis Xavier University",
+  "website": "https://www.stfx.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www2.acadiau.ca",
+  "country": "CA",
+  "name": "Acadia University",
+  "website": "https://www2.acadiau.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.upei.ca",
+  "country": "CA",
+  "name": "University of Prince Edward Island",
+  "website": "https://www.upei.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.uwinnipeg.ca",
+  "country": "CA",
+  "name": "University of Winnipeg",
+  "website": "https://www.uwinnipeg.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.brandonu.ca",
+  "country": "CA",
+  "name": "Brandon University",
+  "website": "https://www.brandonu.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.macewan.ca",
+  "country": "CA",
+  "name": "MacEwan University",
+  "website": "https://www.macewan.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.royalroads.ca",
+  "country": "CA",
+  "name": "Royal Roads University",
+  "website": "https://www.royalroads.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-algomau.ca",
+  "country": "CA",
+  "name": "Algoma University",
+  "website": "https://algomau.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.nipissingu.ca",
+  "country": "CA",
+  "name": "Nipissing University",
+  "website": "https://www.nipissingu.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.ubishops.ca",
+  "country": "CA",
+  "name": "Bishop's University",
+  "website": "https://www.ubishops.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.uqtr.ca",
+  "country": "CA",
+  "name": "Université du Québec à Trois-Rivières",
+  "website": "https://www.uqtr.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.etsmtl.ca",
+  "country": "CA",
+  "name": "École de technologie supérieure",
+  "website": "https://www.etsmtl.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.polymtl.ca",
+  "country": "CA",
+  "name": "Polytechnique Montréal",
+  "website": "https://www.polymtl.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-www.hec.ca",
+  "country": "CA",
+  "name": "HEC Montréal",
+  "website": "https://www.hec.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ca-inrs.ca",
+  "country": "CA",
+  "name": "Institut national de la recherche scientifique",
+  "website": "https://inrs.ca",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.unimelb.edu.au",
+  "country": "AU",
+  "name": "University of Melbourne",
+  "website": "https://www.unimelb.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.sydney.edu.au",
+  "country": "AU",
+  "name": "University of Sydney",
+  "website": "https://www.sydney.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.unsw.edu.au",
+  "country": "AU",
+  "name": "UNSW Sydney",
+  "website": "https://www.unsw.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.monash.edu",
+  "country": "AU",
+  "name": "Monash University",
+  "website": "https://www.monash.edu",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.anu.edu.au",
+  "country": "AU",
+  "name": "Australian National University",
+  "website": "https://www.anu.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.uq.edu.au",
+  "country": "AU",
+  "name": "University of Queensland",
+  "website": "https://www.uq.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.adelaide.edu.au",
+  "country": "AU",
+  "name": "Adelaide University",
+  "website": "https://www.adelaide.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.uwa.edu.au",
+  "country": "AU",
+  "name": "University of Western Australia",
+  "website": "https://www.uwa.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.uts.edu.au",
+  "country": "AU",
+  "name": "University of Technology Sydney",
+  "website": "https://www.uts.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.rmit.edu.au",
+  "country": "AU",
+  "name": "RMIT University",
+  "website": "https://www.rmit.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.deakin.edu.au",
+  "country": "AU",
+  "name": "Deakin University",
+  "website": "https://www.deakin.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.mq.edu.au",
+  "country": "AU",
+  "name": "Macquarie University",
+  "website": "https://www.mq.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.qut.edu.au",
+  "country": "AU",
+  "name": "Queensland University of Technology",
+  "website": "https://www.qut.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.westernsydney.edu.au",
+  "country": "AU",
+  "name": "Western Sydney University",
+  "website": "https://www.westernsydney.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.latrobe.edu.au",
+  "country": "AU",
+  "name": "La Trobe University",
+  "website": "https://www.latrobe.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.griffith.edu.au",
+  "country": "AU",
+  "name": "Griffith University",
+  "website": "https://www.griffith.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.curtin.edu.au",
+  "country": "AU",
+  "name": "Curtin University",
+  "website": "https://www.curtin.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.swinburne.edu.au",
+  "country": "AU",
+  "name": "Swinburne University of Technology",
+  "website": "https://www.swinburne.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.flinders.edu.au",
+  "country": "AU",
+  "name": "Flinders University",
+  "website": "https://www.flinders.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.newcastle.edu.au",
+  "country": "AU",
+  "name": "University of Newcastle",
+  "website": "https://www.newcastle.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.uow.edu.au",
+  "country": "AU",
+  "name": "University of Wollongong",
+  "website": "https://www.uow.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.vu.edu.au",
+  "country": "AU",
+  "name": "Victoria University",
+  "website": "https://www.vu.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-federation.edu.au",
+  "country": "AU",
+  "name": "Federation University Australia",
+  "website": "https://federation.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.cdu.edu.au",
+  "country": "AU",
+  "name": "Charles Darwin University",
+  "website": "https://www.cdu.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.csu.edu.au",
+  "country": "AU",
+  "name": "Charles Sturt University",
+  "website": "https://www.csu.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.jcu.edu.au",
+  "country": "AU",
+  "name": "James Cook University",
+  "website": "https://www.jcu.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.une.edu.au",
+  "country": "AU",
+  "name": "University of New England",
+  "website": "https://www.une.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.scu.edu.au",
+  "country": "AU",
+  "name": "Southern Cross University",
+  "website": "https://www.scu.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.unisq.edu.au",
+  "country": "AU",
+  "name": "University of Southern Queensland",
+  "website": "https://www.unisq.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.usc.edu.au",
+  "country": "AU",
+  "name": "University of the Sunshine Coast",
+  "website": "https://www.usc.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.cqu.edu.au",
+  "country": "AU",
+  "name": "CQUniversity",
+  "website": "https://www.cqu.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.utas.edu.au",
+  "country": "AU",
+  "name": "University of Tasmania",
+  "website": "https://www.utas.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.ecu.edu.au",
+  "country": "AU",
+  "name": "Edith Cowan University",
+  "website": "https://www.ecu.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.murdoch.edu.au",
+  "country": "AU",
+  "name": "Murdoch University",
+  "website": "https://www.murdoch.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.acu.edu.au",
+  "country": "AU",
+  "name": "Australian Catholic University",
+  "website": "https://www.acu.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.canberra.edu.au",
+  "country": "AU",
+  "name": "University of Canberra",
+  "website": "https://www.canberra.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-bond.edu.au",
+  "country": "AU",
+  "name": "Bond University",
+  "website": "https://bond.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.torrens.edu.au",
+  "country": "AU",
+  "name": "Torrens University Australia",
+  "website": "https://www.torrens.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "au-www.notredame.edu.au",
+  "country": "AU",
+  "name": "University of Notre Dame Australia",
+  "website": "https://www.notredame.edu.au",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.tum.de",
+  "country": "DE",
+  "name": "Technical University of Munich",
+  "website": "https://www.tum.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.rwth-aachen.de",
+  "country": "DE",
+  "name": "RWTH Aachen University",
+  "website": "https://www.rwth-aachen.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.tu.berlin",
+  "country": "DE",
+  "name": "Technische Universität Berlin",
+  "website": "https://www.tu.berlin",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.fu-berlin.de",
+  "country": "DE",
+  "name": "Freie Universität Berlin",
+  "website": "https://www.fu-berlin.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.hu-berlin.de",
+  "country": "DE",
+  "name": "Humboldt-Universität zu Berlin",
+  "website": "https://www.hu-berlin.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.lmu.de",
+  "country": "DE",
+  "name": "Ludwig-Maximilians-Universität München",
+  "website": "https://www.lmu.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.uni-heidelberg.de",
+  "country": "DE",
+  "name": "Heidelberg University",
+  "website": "https://www.uni-heidelberg.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.uni-frankfurt.de",
+  "country": "DE",
+  "name": "Goethe University Frankfurt",
+  "website": "https://www.uni-frankfurt.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.uni-koeln.de",
+  "country": "DE",
+  "name": "University of Cologne",
+  "website": "https://www.uni-koeln.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.uni-hamburg.de",
+  "country": "DE",
+  "name": "University of Hamburg",
+  "website": "https://www.uni-hamburg.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-tu-dresden.de",
+  "country": "DE",
+  "name": "TU Dresden",
+  "website": "https://tu-dresden.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.kit.edu",
+  "country": "DE",
+  "name": "Karlsruhe Institute of Technology",
+  "website": "https://www.kit.edu",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.uni-stuttgart.de",
+  "country": "DE",
+  "name": "University of Stuttgart",
+  "website": "https://www.uni-stuttgart.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.tu-darmstadt.de",
+  "country": "DE",
+  "name": "Technische Universität Darmstadt",
+  "website": "https://www.tu-darmstadt.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.ruhr-uni-bochum.de",
+  "country": "DE",
+  "name": "Ruhr University Bochum",
+  "website": "https://www.ruhr-uni-bochum.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.uni-due.de",
+  "country": "DE",
+  "name": "University of Duisburg-Essen",
+  "website": "https://www.uni-due.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.uni-hannover.de",
+  "country": "DE",
+  "name": "Leibniz University Hannover",
+  "website": "https://www.uni-hannover.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.uni-goettingen.de",
+  "country": "DE",
+  "name": "University of Göttingen",
+  "website": "https://www.uni-goettingen.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.uni-bonn.de",
+  "country": "DE",
+  "name": "University of Bonn",
+  "website": "https://www.uni-bonn.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.uni-muenster.de",
+  "country": "DE",
+  "name": "University of Münster",
+  "website": "https://www.uni-muenster.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-uni-freiburg.de",
+  "country": "DE",
+  "name": "University of Freiburg",
+  "website": "https://uni-freiburg.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-uni-tuebingen.de",
+  "country": "DE",
+  "name": "University of Tübingen",
+  "website": "https://uni-tuebingen.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.uni-leipzig.de",
+  "country": "DE",
+  "name": "Leipzig University",
+  "website": "https://www.uni-leipzig.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.uni-mainz.de",
+  "country": "DE",
+  "name": "Johannes Gutenberg University Mainz",
+  "website": "https://www.uni-mainz.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.uni-wuerzburg.de",
+  "country": "DE",
+  "name": "University of Würzburg",
+  "website": "https://www.uni-wuerzburg.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.fau.eu",
+  "country": "DE",
+  "name": "Friedrich-Alexander-Universität Erlangen-Nürnberg",
+  "website": "https://www.fau.eu",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.ovgu.de",
+  "country": "DE",
+  "name": "Otto von Guericke University Magdeburg",
+  "website": "https://www.ovgu.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.tu-chemnitz.de",
+  "country": "DE",
+  "name": "Chemnitz University of Technology",
+  "website": "https://www.tu-chemnitz.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.tu-braunschweig.de",
+  "country": "DE",
+  "name": "Technische Universität Braunschweig",
+  "website": "https://www.tu-braunschweig.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.uni-kiel.de",
+  "country": "DE",
+  "name": "Kiel University",
+  "website": "https://www.uni-kiel.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.uni-bremen.de",
+  "country": "DE",
+  "name": "University of Bremen",
+  "website": "https://www.uni-bremen.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-constructor.university",
+  "country": "DE",
+  "name": "Constructor University",
+  "website": "https://constructor.university",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.uni-saarland.de",
+  "country": "DE",
+  "name": "Saarland University",
+  "website": "https://www.uni-saarland.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.uni-paderborn.de",
+  "country": "DE",
+  "name": "Paderborn University",
+  "website": "https://www.uni-paderborn.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.uni-siegen.de",
+  "country": "DE",
+  "name": "University of Siegen",
+  "website": "https://www.uni-siegen.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.uni-kassel.de",
+  "country": "DE",
+  "name": "University of Kassel",
+  "website": "https://www.uni-kassel.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.tu-dortmund.de",
+  "country": "DE",
+  "name": "TU Dortmund University",
+  "website": "https://www.tu-dortmund.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.tu-ilmenau.de",
+  "country": "DE",
+  "name": "Technische Universität Ilmenau",
+  "website": "https://www.tu-ilmenau.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.uni-halle.de",
+  "country": "DE",
+  "name": "Martin Luther University Halle-Wittenberg",
+  "website": "https://www.uni-halle.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.uni-jena.de",
+  "country": "DE",
+  "name": "Friedrich Schiller University Jena",
+  "website": "https://www.uni-jena.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.uni-potsdam.de",
+  "country": "DE",
+  "name": "University of Potsdam",
+  "website": "https://www.uni-potsdam.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.uni-ulm.de",
+  "country": "DE",
+  "name": "Ulm University",
+  "website": "https://www.uni-ulm.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.uni-mannheim.de",
+  "country": "DE",
+  "name": "University of Mannheim",
+  "website": "https://www.uni-mannheim.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.tuhh.de",
+  "country": "DE",
+  "name": "Hamburg University of Technology",
+  "website": "https://www.tuhh.de",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "de-www.iu.org",
+  "country": "DE",
+  "name": "IU International University of Applied Sciences",
+  "website": "https://www.iu.org",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "fr-www.sorbonne-universite.fr",
+  "country": "FR",
+  "name": "Sorbonne Université",
+  "website": "https://www.sorbonne-universite.fr",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "fr-u-paris.fr",
+  "country": "FR",
+  "name": "Université Paris Cité",
+  "website": "https://u-paris.fr",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "fr-www.pantheonsorbonne.fr",
+  "country": "FR",
+  "name": "Université Paris 1 Panthéon-Sorbonne",
+  "website": "https://www.pantheonsorbonne.fr",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "fr-psl.eu",
+  "country": "FR",
+  "name": "PSL University",
+  "website": "https://psl.eu",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "fr-www.universite-paris-saclay.fr",
+  "country": "FR",
+  "name": "Université Paris-Saclay",
+  "website": "https://www.universite-paris-saclay.fr",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "fr-www.univ-amu.fr",
+  "country": "FR",
+  "name": "Aix-Marseille Université",
+  "website": "https://www.univ-amu.fr",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "fr-www.unistra.fr",
+  "country": "FR",
+  "name": "Université de Strasbourg",
+  "website": "https://www.unistra.fr",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "fr-www.univ-lyon1.fr",
+  "country": "FR",
+  "name": "Université Claude Bernard Lyon 1",
+  "website": "https://www.univ-lyon1.fr",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "fr-www.univ-lyon2.fr",
+  "country": "FR",
+  "name": "Université Lumière Lyon 2",
+  "website": "https://www.univ-lyon2.fr",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "fr-www.umontpellier.fr",
+  "country": "FR",
+  "name": "Université de Montpellier",
+  "website": "https://www.umontpellier.fr",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "fr-www.u-bordeaux.fr",
+  "country": "FR",
+  "name": "Université de Bordeaux",
+  "website": "https://www.u-bordeaux.fr",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "fr-www.ut-capitole.fr",
+  "country": "FR",
+  "name": "Université Toulouse Capitole",
+  "website": "https://www.ut-capitole.fr",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "fr-www.univ-lille.fr",
+  "country": "FR",
+  "name": "Université de Lille",
+  "website": "https://www.univ-lille.fr",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "fr-www.univ-grenoble-alpes.fr",
+  "country": "FR",
+  "name": "Université Grenoble Alpes",
+  "website": "https://www.univ-grenoble-alpes.fr",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "fr-univ-cotedazur.fr",
+  "country": "FR",
+  "name": "Université Côte d'Azur",
+  "website": "https://univ-cotedazur.fr",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "fr-www.univ-nantes.fr",
+  "country": "FR",
+  "name": "Nantes Université",
+  "website": "https://www.univ-nantes.fr",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "fr-www.univ-rennes.fr",
+  "country": "FR",
+  "name": "Université de Rennes",
+  "website": "https://www.univ-rennes.fr",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "fr-www.univ-lorraine.fr",
+  "country": "FR",
+  "name": "Université de Lorraine",
+  "website": "https://www.univ-lorraine.fr",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "fr-www.ip-paris.fr",
+  "country": "FR",
+  "name": "Institut Polytechnique de Paris",
+  "website": "https://www.ip-paris.fr",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "fr-www.sciencespo.fr",
+  "country": "FR",
+  "name": "Sciences Po",
+  "website": "https://www.sciencespo.fr",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "fr-www.hec.edu",
+  "country": "FR",
+  "name": "HEC Paris",
+  "website": "https://www.hec.edu",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "fr-www.essec.edu",
+  "country": "FR",
+  "name": "ESSEC Business School",
+  "website": "https://www.essec.edu",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "fr-escp.eu",
+  "country": "FR",
+  "name": "ESCP Business School",
+  "website": "https://escp.eu",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "fr-en.grenoble-em.com",
+  "country": "FR",
+  "name": "Grenoble Ecole de Management",
+  "website": "https://en.grenoble-em.com",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "fr-neoma-bs.com",
+  "country": "FR",
+  "name": "NEOMA Business School",
+  "website": "https://neoma-bs.com",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "fr-www.skema.edu",
+  "country": "FR",
+  "name": "SKEMA Business School",
+  "website": "https://www.skema.edu",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "fr-kedge.edu",
+  "country": "FR",
+  "name": "KEDGE Business School",
+  "website": "https://kedge.edu",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "fr-em-lyon.com",
+  "country": "FR",
+  "name": "emlyon business school",
+  "website": "https://em-lyon.com",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "fr-www.edhec.edu",
+  "country": "FR",
+  "name": "EDHEC Business School",
+  "website": "https://www.edhec.edu",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "fr-www.ieseg.fr",
+  "country": "FR",
+  "name": "IÉSEG School of Management",
+  "website": "https://www.ieseg.fr",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "fr-www.tbs-education.com",
+  "country": "FR",
+  "name": "TBS Education",
+  "website": "https://www.tbs-education.com",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "fr-www.audencia.com",
+  "country": "FR",
+  "name": "Audencia",
+  "website": "https://www.audencia.com",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "nl-www.uva.nl",
+  "country": "NL",
+  "name": "University of Amsterdam",
+  "website": "https://www.uva.nl",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "nl-vu.nl",
+  "country": "NL",
+  "name": "Vrije Universiteit Amsterdam",
+  "website": "https://vu.nl",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "nl-www.universiteitleiden.nl",
+  "country": "NL",
+  "name": "Leiden University",
+  "website": "https://www.universiteitleiden.nl",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "nl-www.uu.nl",
+  "country": "NL",
+  "name": "Utrecht University",
+  "website": "https://www.uu.nl",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "nl-www.rug.nl",
+  "country": "NL",
+  "name": "University of Groningen",
+  "website": "https://www.rug.nl",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "nl-www.eur.nl",
+  "country": "NL",
+  "name": "Erasmus University Rotterdam",
+  "website": "https://www.eur.nl",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "nl-www.tudelft.nl",
+  "country": "NL",
+  "name": "Delft University of Technology",
+  "website": "https://www.tudelft.nl",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "nl-www.tue.nl",
+  "country": "NL",
+  "name": "Eindhoven University of Technology",
+  "website": "https://www.tue.nl",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "nl-www.utwente.nl",
+  "country": "NL",
+  "name": "University of Twente",
+  "website": "https://www.utwente.nl",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "nl-www.maastrichtuniversity.nl",
+  "country": "NL",
+  "name": "Maastricht University",
+  "website": "https://www.maastrichtuniversity.nl",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "nl-www.ru.nl",
+  "country": "NL",
+  "name": "Radboud University",
+  "website": "https://www.ru.nl",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "nl-www.tilburguniversity.edu",
+  "country": "NL",
+  "name": "Tilburg University",
+  "website": "https://www.tilburguniversity.edu",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "nl-www.wur.nl",
+  "country": "NL",
+  "name": "Wageningen University & Research",
+  "website": "https://www.wur.nl",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ie-www.tcd.ie",
+  "country": "IE",
+  "name": "Trinity College Dublin",
+  "website": "https://www.tcd.ie",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ie-www.ucd.ie",
+  "country": "IE",
+  "name": "University College Dublin",
+  "website": "https://www.ucd.ie",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ie-www.ucc.ie",
+  "country": "IE",
+  "name": "University College Cork",
+  "website": "https://www.ucc.ie",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ie-www.universityofgalway.ie",
+  "country": "IE",
+  "name": "University of Galway",
+  "website": "https://www.universityofgalway.ie",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ie-www.dcu.ie",
+  "country": "IE",
+  "name": "Dublin City University",
+  "website": "https://www.dcu.ie",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ie-www.ul.ie",
+  "country": "IE",
+  "name": "University of Limerick",
+  "website": "https://www.ul.ie",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ie-www.maynoothuniversity.ie",
+  "country": "IE",
+  "name": "Maynooth University",
+  "website": "https://www.maynoothuniversity.ie",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ie-www.tudublin.ie",
+  "country": "IE",
+  "name": "Technological University Dublin",
+  "website": "https://www.tudublin.ie",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "nz-www.auckland.ac.nz",
+  "country": "NZ",
+  "name": "University of Auckland",
+  "website": "https://www.auckland.ac.nz",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "nz-www.otago.ac.nz",
+  "country": "NZ",
+  "name": "University of Otago",
+  "website": "https://www.otago.ac.nz",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "nz-www.wgtn.ac.nz",
+  "country": "NZ",
+  "name": "Victoria University of Wellington",
+  "website": "https://www.wgtn.ac.nz",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "nz-www.canterbury.ac.nz",
+  "country": "NZ",
+  "name": "University of Canterbury",
+  "website": "https://www.canterbury.ac.nz",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "nz-www.massey.ac.nz",
+  "country": "NZ",
+  "name": "Massey University",
+  "website": "https://www.massey.ac.nz",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "nz-www.waikato.ac.nz",
+  "country": "NZ",
+  "name": "University of Waikato",
+  "website": "https://www.waikato.ac.nz",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "nz-www.aut.ac.nz",
+  "country": "NZ",
+  "name": "Auckland University of Technology",
+  "website": "https://www.aut.ac.nz",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "nz-www.lincoln.ac.nz",
+  "country": "NZ",
+  "name": "Lincoln University",
+  "website": "https://www.lincoln.ac.nz",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ch-ethz.ch",
+  "country": "CH",
+  "name": "ETH Zurich",
+  "website": "https://ethz.ch",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ch-www.epfl.ch",
+  "country": "CH",
+  "name": "EPFL",
+  "website": "https://www.epfl.ch",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ch-www.uzh.ch",
+  "country": "CH",
+  "name": "University of Zurich",
+  "website": "https://www.uzh.ch",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ch-www.unige.ch",
+  "country": "CH",
+  "name": "University of Geneva",
+  "website": "https://www.unige.ch",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ch-www.unil.ch",
+  "country": "CH",
+  "name": "University of Lausanne",
+  "website": "https://www.unil.ch",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ch-www.unibas.ch",
+  "country": "CH",
+  "name": "University of Basel",
+  "website": "https://www.unibas.ch",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ch-www.unibe.ch",
+  "country": "CH",
+  "name": "University of Bern",
+  "website": "https://www.unibe.ch",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ch-www.unisg.ch",
+  "country": "CH",
+  "name": "University of St. Gallen",
+  "website": "https://www.unisg.ch",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "sg-www.nus.edu.sg",
+  "country": "SG",
+  "name": "National University of Singapore",
+  "website": "https://www.nus.edu.sg",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "sg-www.ntu.edu.sg",
+  "country": "SG",
+  "name": "Nanyang Technological University",
+  "website": "https://www.ntu.edu.sg",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "sg-www.smu.edu.sg",
+  "country": "SG",
+  "name": "Singapore Management University",
+  "website": "https://www.smu.edu.sg",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "sg-www.sutd.edu.sg",
+  "country": "SG",
+  "name": "Singapore University of Technology and Design",
+  "website": "https://www.sutd.edu.sg",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "hk-www.hku.hk",
+  "country": "HK",
+  "name": "University of Hong Kong",
+  "website": "https://www.hku.hk",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "hk-www.cuhk.edu.hk",
+  "country": "HK",
+  "name": "Chinese University of Hong Kong",
+  "website": "https://www.cuhk.edu.hk",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "hk-hkust.edu.hk",
+  "country": "HK",
+  "name": "Hong Kong University of Science and Technology",
+  "website": "https://hkust.edu.hk",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "hk-www.polyu.edu.hk",
+  "country": "HK",
+  "name": "Hong Kong Polytechnic University",
+  "website": "https://www.polyu.edu.hk",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "hk-www.cityu.edu.hk",
+  "country": "HK",
+  "name": "City University of Hong Kong",
+  "website": "https://www.cityu.edu.hk",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "se-www.kth.se",
+  "country": "SE",
+  "name": "KTH Royal Institute of Technology",
+  "website": "https://www.kth.se",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "se-www.lunduniversity.lu.se",
+  "country": "SE",
+  "name": "Lund University",
+  "website": "https://www.lunduniversity.lu.se",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "se-www.uu.se",
+  "country": "SE",
+  "name": "Uppsala University",
+  "website": "https://www.uu.se",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "se-www.su.se",
+  "country": "SE",
+  "name": "Stockholm University",
+  "website": "https://www.su.se",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "se-www.chalmers.se",
+  "country": "SE",
+  "name": "Chalmers University of Technology",
+  "website": "https://www.chalmers.se",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "dk-www.ku.dk",
+  "country": "DK",
+  "name": "University of Copenhagen",
+  "website": "https://www.ku.dk",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "dk-www.dtu.dk",
+  "country": "DK",
+  "name": "Technical University of Denmark",
+  "website": "https://www.dtu.dk",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "dk-international.au.dk",
+  "country": "DK",
+  "name": "Aarhus University",
+  "website": "https://international.au.dk",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "fi-www.aalto.fi",
+  "country": "FI",
+  "name": "Aalto University",
+  "website": "https://www.aalto.fi",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "fi-www.helsinki.fi",
+  "country": "FI",
+  "name": "University of Helsinki",
+  "website": "https://www.helsinki.fi",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "no-www.uio.no",
+  "country": "NO",
+  "name": "University of Oslo",
+  "website": "https://www.uio.no",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "no-www.ntnu.edu",
+  "country": "NO",
+  "name": "Norwegian University of Science and Technology",
+  "website": "https://www.ntnu.edu",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "be-www.kuleuven.be",
+  "country": "BE",
+  "name": "KU Leuven",
+  "website": "https://www.kuleuven.be",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "be-www.ugent.be",
+  "country": "BE",
+  "name": "Ghent University",
+  "website": "https://www.ugent.be",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "it-www.polimi.it",
+  "country": "IT",
+  "name": "Politecnico di Milano",
+  "website": "https://www.polimi.it",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "it-www.unibocconi.it",
+  "country": "IT",
+  "name": "Bocconi University",
+  "website": "https://www.unibocconi.it",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "it-www.unibo.it",
+  "country": "IT",
+  "name": "University of Bologna",
+  "website": "https://www.unibo.it",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "it-www.uniroma1.it",
+  "country": "IT",
+  "name": "Sapienza University of Rome",
+  "website": "https://www.uniroma1.it",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "es-www.ie.edu",
+  "country": "ES",
+  "name": "IE University",
+  "website": "https://www.ie.edu",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "es-www.ub.edu",
+  "country": "ES",
+  "name": "University of Barcelona",
+  "website": "https://www.ub.edu",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "at-www.univie.ac.at",
+  "country": "AT",
+  "name": "University of Vienna",
+  "website": "https://www.univie.ac.at",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "at-www.tuwien.at",
+  "country": "AT",
+  "name": "TU Wien",
+  "website": "https://www.tuwien.at",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "jp-www.u-tokyo.ac.jp",
+  "country": "JP",
+  "name": "University of Tokyo",
+  "website": "https://www.u-tokyo.ac.jp",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "kr-www.kaist.ac.kr",
+  "country": "KR",
+  "name": "KAIST",
+  "website": "https://www.kaist.ac.kr",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "kr-en.snu.ac.kr",
+  "country": "KR",
+  "name": "Seoul National University",
+  "website": "https://en.snu.ac.kr",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "cn-www.tsinghua.edu.cn",
+  "country": "CN",
+  "name": "Tsinghua University",
+  "website": "https://www.tsinghua.edu.cn",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "cn-english.pku.edu.cn",
+  "country": "CN",
+  "name": "Peking University",
+  "website": "https://english.pku.edu.cn",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "my-www.um.edu.my",
+  "country": "MY",
+  "name": "Universiti Malaya",
+  "website": "https://www.um.edu.my",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "ae-www.ku.ac.ae",
+  "country": "AE",
+  "name": "Khalifa University",
+  "website": "https://www.ku.ac.ae",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "sa-www.kaust.edu.sa",
+  "country": "SA",
+  "name": "King Abdullah University of Science and Technology",
+  "website": "https://www.kaust.edu.sa",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "za-uct.ac.za",
+  "country": "ZA",
+  "name": "University of Cape Town",
+  "website": "https://uct.ac.za",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "za-www.wits.ac.za",
+  "country": "ZA",
+  "name": "University of the Witwatersrand",
+  "website": "https://www.wits.ac.za",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "za-www.sun.ac.za",
+  "country": "ZA",
+  "name": "Stellenbosch University",
+  "website": "https://www.sun.ac.za",
+  "rank_source": "main destinations"
+ },
+ {
+  "key": "us-www.babson.edu",
+  "country": "US",
+  "name": "Babson College",
+  "website": "https://www.babson.edu",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "us-www.swarthmore.edu",
+  "country": "US",
+  "name": "Swarthmore College",
+  "website": "https://www.swarthmore.edu",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "us-wayne.edu",
+  "country": "US",
+  "name": "Wayne State University",
+  "website": "https://wayne.edu",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "us-www.oberlin.edu",
+  "country": "US",
+  "name": "Oberlin College",
+  "website": "https://www.oberlin.edu",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "us-www.csulb.edu",
+  "country": "US",
+  "name": "California State University, Long Beach",
+  "website": "https://www.csulb.edu",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "us-www.csus.edu",
+  "country": "US",
+  "name": "California State University, Sacramento",
+  "website": "https://www.csus.edu",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "us-www.utsa.edu",
+  "country": "US",
+  "name": "University of Texas at San Antonio",
+  "website": "https://www.utsa.edu",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "us-www.unlv.edu",
+  "country": "US",
+  "name": "University of Nevada, Las Vegas",
+  "website": "https://www.unlv.edu",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "us-www.bsu.edu",
+  "country": "US",
+  "name": "Ball State University",
+  "website": "https://www.bsu.edu",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "us-www.pepperdine.edu",
+  "country": "US",
+  "name": "Pepperdine University",
+  "website": "https://www.pepperdine.edu",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "us-www.rushu.rush.edu",
+  "country": "US",
+  "name": "Rush University",
+  "website": "https://www.rushu.rush.edu",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "us-www.wiu.edu",
+  "country": "US",
+  "name": "Western Illinois University",
+  "website": "https://www.wiu.edu",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "us-www.wesleyan.edu",
+  "country": "US",
+  "name": "Wesleyan University",
+  "website": "https://www.wesleyan.edu",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "us-olemiss.edu",
+  "country": "US",
+  "name": "University of Mississippi",
+  "website": "https://olemiss.edu",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "us-illinoisstate.edu",
+  "country": "US",
+  "name": "Illinois State University",
+  "website": "https://illinoisstate.edu",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "us-www.carleton.edu",
+  "country": "US",
+  "name": "Carleton College",
+  "website": "https://www.carleton.edu",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "us-www.indiana.edu",
+  "country": "US",
+  "name": "Indiana University Bloomington",
+  "website": "https://www.indiana.edu",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "us-www.uah.edu",
+  "country": "US",
+  "name": "University of Alabama in Huntsville",
+  "website": "https://www.uah.edu",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "us-www.uark.edu",
+  "country": "US",
+  "name": "University of Arkansas",
+  "website": "https://www.uark.edu",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "us-www.brandeis.edu",
+  "country": "US",
+  "name": "Brandeis University",
+  "website": "https://www.brandeis.edu",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "us-www.umaryland.edu",
+  "country": "US",
+  "name": "University of Maryland, Baltimore",
+  "website": "https://www.umaryland.edu",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "us-semo.edu",
+  "country": "US",
+  "name": "Southeast Missouri State University",
+  "website": "https://semo.edu",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "us-www.stthomas.edu",
+  "country": "US",
+  "name": "University of St. Thomas",
+  "website": "https://www.stthomas.edu",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "se-ki.se",
+  "country": "SE",
+  "name": "Karolinska Institutet",
+  "website": "https://ki.se",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "il-www.technion.ac.il",
+  "country": "IL",
+  "name": "Technion – Israel Institute of Technology",
+  "website": "https://www.technion.ac.il",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "co-uniandes.edu.co",
+  "country": "CO",
+  "name": "Universidad de los Andes",
+  "website": "https://uniandes.edu.co",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "cl-uchile.cl",
+  "country": "CL",
+  "name": "Universidad de Chile",
+  "website": "https://uchile.cl",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "eg-www.aucegypt.edu",
+  "country": "EG",
+  "name": "American University in Cairo",
+  "website": "https://www.aucegypt.edu",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "cn-www.cuhk.edu.cn",
+  "country": "CN",
+  "name": "The Chinese University of Hong Kong, Shenzhen",
+  "website": "https://www.cuhk.edu.cn",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "jp-www.kyoto-u.ac.jp",
+  "country": "JP",
+  "name": "Kyoto University",
+  "website": "https://www.kyoto-u.ac.jp",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "cz-www.muni.cz",
+  "country": "CZ",
+  "name": "Masaryk University",
+  "website": "https://www.muni.cz",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "at-www.wu.ac.at",
+  "country": "AT",
+  "name": "WU Vienna University of Economics and Business",
+  "website": "https://www.wu.ac.at",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "fr-www.isae-supaero.fr",
+  "country": "FR",
+  "name": "ISAE-SUPAERO",
+  "website": "https://www.isae-supaero.fr",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "br-ufrj.br",
+  "country": "BR",
+  "name": "Universidade Federal do Rio de Janeiro",
+  "website": "https://ufrj.br",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "my-www.upm.edu.my",
+  "country": "MY",
+  "name": "Universiti Putra Malaysia",
+  "website": "https://www.upm.edu.my",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "ca-www.athabascau.ca",
+  "country": "CA",
+  "name": "Athabasca University",
+  "website": "https://www.athabascau.ca",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "ca-www.kpu.ca",
+  "country": "CA",
+  "name": "Kwantlen Polytechnic University",
+  "website": "https://www.kpu.ca",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "gb-www.harper-adams.ac.uk",
+  "country": "GB",
+  "name": "Harper Adams University",
+  "website": "https://www.harper-adams.ac.uk",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "gb-www.stmarys.ac.uk",
+  "country": "GB",
+  "name": "St Mary's University, Twickenham",
+  "website": "https://www.stmarys.ac.uk",
+  "rank_source": "chosen by Ivyward applicants"
+ },
+ {
+  "key": "de-www.sfu-berlin.de",
+  "country": "DE",
+  "name": "Sigmund Freud University Berlin",
+  "website": "https://www.sfu-berlin.de",
+  "rank_source": "chosen by Ivyward applicants"
+ }
+]
