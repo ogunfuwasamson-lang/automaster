@@ -13,7 +13,8 @@ import { ourSide } from "@/lib/portal-progress";
 import { REPEAT_NOTE, stuckBudget, stuckMark } from "@/lib/runner-guard";
 import { recordQuestions } from "@/lib/portal-questions";
 import { askToPay, paymentNeeded } from "@/lib/billing";
-import { learn, knownRoute, learnRoute } from "@/lib/school-memory";
+import { applicationBrief, learn, knownRoute, learnRoute } from "@/lib/school-memory";
+import { levelOf } from "@/lib/portal-check";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -150,7 +151,9 @@ export async function POST(req: NextRequest) {
     }
   }
   const told = ["navigate", "decide", "see"].includes(b.op) ? await instructions(b.application).catch(() => []) : [];
-  const deps = serverDeps({ userId: uid, applicationId: b.application, jobId: null, sheet, readMail, host: () => host, instructions: told });
+  const prog = app.programs as unknown as { name: string; degree: string | null; school_id: string };
+  const schoolNotes = b.op === "navigate" ? await applicationBrief(prog.school_id, levelOf(prog.degree, prog.name)).catch(() => "") : "";
+  const deps = serverDeps({ userId: uid, applicationId: b.application, jobId: null, sheet, readMail, host: () => host, instructions: told, schoolNotes });
 
   if (b.op === "login_get") return NextResponse.json({ login: await deps.existingLogin() });
   if (b.op === "login_create") return NextResponse.json({ login: await deps.createLogin(b.email || deps.accountEmail) });

@@ -147,6 +147,71 @@ export async function schoolBrief(schoolId: string | null | undefined): Promise<
   return briefText(facts, (pb?.content as Record<string, unknown> | undefined) ?? null);
 }
 
+// what the school's own how-to-apply pages say, gathered for the ~500 schools international students apply to most
+// (scripts/apply-seed): where each level's application starts, the system it runs on, and what the pages list.
+// kept on the school's playbook as `application`; a hint for the agents, never a substitute for the live form
+const DOC_LABEL: Record<string, string> = {
+  transcripts: "transcripts",
+  degree_certificate: "degree certificate",
+  cv: "CV",
+  statement_of_purpose: "statement of purpose",
+  personal_statement: "personal statement",
+  motivation_letter: "motivation letter",
+  research_proposal: "research proposal",
+  writing_sample: "writing sample",
+  portfolio: "portfolio",
+  references: "references",
+  english_test: "English test",
+  gre_gmat: "GRE/GMAT",
+  passport: "passport",
+  financial_proof: "proof of funds",
+  interview: "interview",
+  video: "video",
+  aps_certificate: "APS certificate",
+  uni_assist: "uni-assist check",
+};
+type LevelWay = { portal?: string | null; platform?: string | null; how_to_apply?: string | null };
+export type SchoolApplication = {
+  checked?: string;
+  master?: LevelWay;
+  doctoral?: LevelWay;
+  asks_for?: string[];
+  references?: number | null;
+  fee?: string[];
+  fee_waiver_mentioned?: boolean;
+  english?: { ielts?: string | null; toefl?: string | null; duolingo?: string | null; pte?: string | null };
+  pages?: string[];
+};
+
+export function applicationText(app: SchoolApplication | null | undefined, level?: string | null): string {
+  if (!app) return "";
+  const lines: string[] = [];
+  const ways = (level === "master" || level === "doctoral" ? [level] : ["master", "doctoral"]) as ("master" | "doctoral")[];
+  for (const l of ways) {
+    const w = app[l];
+    if (!w) continue;
+    const who = l === "master" ? "master's" : "doctoral";
+    if (w.portal) lines.push(`- ${who} applications start at ${w.portal}${w.platform ? ` (${w.platform})` : ""}`);
+    if (w.how_to_apply) lines.push(`- ${who} how-to-apply page: ${w.how_to_apply}`);
+  }
+  const asks = (app.asks_for ?? []).map((d) => DOC_LABEL[d] ?? d).filter(Boolean);
+  const eng = app.english ? Object.entries(app.english).filter(([, v]) => v).map(([k, v]) => `${k.toUpperCase()} ${v}`) : [];
+  const bits = [
+    asks.length ? `the pages mention ${asks.join(", ")}` : "",
+    app.references ? `${app.references} references` : "",
+    eng.length ? `English scores named: ${eng.join(", ")}` : "",
+    app.fee?.length ? `application fee ${app.fee.join(" or ")}${app.fee_waiver_mentioned ? " (a fee waiver is mentioned)" : ""}` : app.fee_waiver_mentioned ? "a fee waiver is mentioned" : "",
+  ].filter(Boolean);
+  if (bits.length) lines.push(`- ${bits.join("; ")}`);
+  return lines.length ? `how to apply here, from the school's own pages${app.checked ? ` (checked ${app.checked})` : ""}; a hint, the live form decides:\n${lines.join("\n")}` : "";
+}
+
+export async function applicationBrief(schoolId: string | null | undefined, level?: string | null): Promise<string> {
+  if (!schoolId) return "";
+  const { data } = await admin().from("playbooks").select("content").eq("school_id", schoolId).order("version", { ascending: false }).limit(1).maybeSingle();
+  return applicationText(((data?.content as Record<string, unknown> | undefined)?.application as SchoolApplication | undefined) ?? null, level);
+}
+
 export function briefText(facts: Fact[], playbook: Record<string, unknown> | null): string {
   const lines: string[] = [];
   const n = (f: Fact) => `${f.contributors.length} applicant${f.contributors.length === 1 ? "" : "s"}`;
@@ -167,8 +232,11 @@ export function briefText(facts: Fact[], playbook: Record<string, unknown> | nul
     if (p.key.endsWith(":cloud_blocked")) lines.push(`- the portal blocked cloud browsers (${n(p)})`);
   }
   if (playbook) {
-    const s = JSON.stringify(playbook);
+    const { application, ...notes } = playbook;
+    const s = JSON.stringify(notes);
     if (s.length > 2) lines.push(`- research notes: ${s.slice(0, 900)}`);
+    const how = applicationText(application as SchoolApplication | undefined);
+    if (how) lines.push(how.replace(/^/gm, "  ").replace(/^ {2}/, "- "));
   }
   return lines.length ? `what earlier Ivyward applicants found at this school (hints: check before relying on them):\n${lines.join("\n")}` : "";
 }

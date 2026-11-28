@@ -15,7 +15,7 @@ import { ourSide } from "@/lib/portal-progress";
 import { netError } from "@/lib/net-errors";
 import { instructionBlock, instructions } from "@/lib/instructions";
 import { reviewSubmit, decideFields, loadApp, loadSheet, looseSheet, mapFields, sheetFile, submitDecision, type MapMemory } from "@/lib/runner";
-import { bareLink, fieldHints, host as hostOf, knownApplyUrls, knownRoute, learn, learnRoute, learnWaiver, portalNeedsChrome } from "@/lib/school-memory";
+import { applicationBrief, bareLink, fieldHints, host as hostOf, knownApplyUrls, knownRoute, learn, learnRoute, learnWaiver, portalNeedsChrome } from "@/lib/school-memory";
 import { createLogin, getLogin, markLogin, rotatePassword, saveIssuedLogin } from "@/lib/vault";
 import { canReadMail, recentMail } from "@/lib/gmail";
 import { extractCredentials, extractVerification, fromPortal, hostRoot } from "@/lib/verify-mail";
@@ -113,12 +113,12 @@ const SeeOut = z.object({
   note: z.string(),
 });
 
-function navPrompt(n: NavInput, sheet: FillSheet, goal?: string, told: { text: string }[] = []) {
+function navPrompt(n: NavInput, sheet: FillSheet, goal?: string, told: { text: string }[] = [], schoolNotes = "") {
   const s = n.snapshot;
   const fields = s.fields.slice(0, 60).map((f) => `${f.id} | ${f.type}${f.required ? " required" : ""} | ${f.label.slice(0, 90)}${f.options?.length ? ` | options: ${f.options.slice(0, 10).join(" / ").slice(0, 160)}` : ""}`);
   const buttons = s.buttons.slice(0, 80).map((b) => `${b.id} | ${b.label.slice(0, 60)}${b.href ? ` | ${b.href.slice(0, 100)}` : ""}${b.row && b.row !== b.label ? ` | row: ${b.row.slice(0, 110)}` : ""}`);
   return `${goal ? `task: ${goal}\n` : ""}${instructionBlock(told)}program: ${sheet.program} at ${sheet.school}
-why you're being asked: ${n.why}
+${schoolNotes ? `${schoolNotes}\n` : ""}why you're being asked: ${n.why}
 signed in: ${n.signedIn ? "yes" : "not yet"}; login on file: ${n.haveLogin ? "yes" : "no"}
 recent steps: ${n.history.join(" → ") || "none"}
 
@@ -205,6 +205,7 @@ export interface DepsCtx {
   memory?: MapMemory; // field labels learned on this portal, and the model's picks this run
   routes?: Record<string, string>; // the way through this school's portal, from earlier runs
   instructions?: { text: string }[]; // what the applicant told the agents about this application
+  schoolNotes?: string; // where this school's application starts and what its own pages say it asks for (school-memory)
 }
 // the navigator has repeated itself in its last few steps, or has been at it a long while on this page
 export const navCircling = (history: string[]) => {
@@ -270,7 +271,7 @@ export function serverDeps(c: DepsCtx): EngineDeps {
           ...(tier === "expert" ? { think: "high" as const } : {}),
           system: NAV_SYSTEM,
           cachePrefix: `fill sheet keys (fill only from these):\n${keyMenu(c.sheet)}`,
-          prompt: navPrompt(n, c.sheet, c.goal, c.instructions),
+          prompt: navPrompt(n, c.sheet, c.goal, c.instructions, c.schoolNotes),
           schema: NavOut,
           maxTokens: 400,
         }).then((r) => r.output);
@@ -850,6 +851,8 @@ export const runner: Record<string, Handler> = {
     const memory: MapMemory = { hints: await fieldHints(schoolId, portalHost).catch(() => new Map()), picks: { ...(state.picks ?? {}) } };
     const routes = await knownRoute(schoolId).catch(() => ({}));
     const told = await instructions(applicationId).catch(() => []);
+    const prog = app.programs as unknown as { name: string; degree: string | null };
+    const schoolNotes = await applicationBrief(schoolId, levelOf(prog.degree, prog.name)).catch(() => "");
 
     await setRunner(applicationId, { runner_status: "running", runner_note: "working on the portal" });
     state.leadBacks = 0;
@@ -894,7 +897,7 @@ export const runner: Record<string, Handler> = {
           })
           .catch(() => {});
       });
-      const engineDeps = serverDeps({ userId: job.user_id, applicationId, jobId: job.id, sheet, readMail, host, memory, routes, instructions: told });
+      const engineDeps = serverDeps({ userId: job.user_id, applicationId, jobId: job.id, sheet, readMail, host, memory, routes, instructions: told, schoolNotes });
       engineDeps.netErrors = async () => refused.splice(0);
       const progress = engineDeps.progress;
       engineDeps.progress = async (n: string) => {

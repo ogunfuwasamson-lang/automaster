@@ -227,13 +227,15 @@ export async function upsertProgram(f: ProgramFacts, sources: string[]) {
   }
 
   // playbook: append a version when recon learns something
-  const { data: last } = await db.from("playbooks").select("version").eq("school_id", school.id).order("version", { ascending: false }).limit(1).maybeSingle();
+  // (what's known about how to apply here, from the school's own pages, carries over to the new version)
+  const { data: last } = await db.from("playbooks").select("version, content").eq("school_id", school.id).order("version", { ascending: false }).limit(1).maybeSingle();
+  const application = (last?.content as Record<string, unknown> | null)?.application;
   await db.from("playbooks").insert({
     school_id: school.id,
     version: (last?.version ?? 0) + 1,
     author: "agent:recon",
     change_note: `researched ${f.program_name}`,
-    content: { portal_notes: f.portal_notes, fee_waiver: f.fee_waiver_notes, funding: f.funding_summary, sources: sources.slice(0, 10) },
+    content: { portal_notes: f.portal_notes, fee_waiver: f.fee_waiver_notes, funding: f.funding_summary, sources: sources.slice(0, 10), ...(application ? { application } : {}) },
   });
   return { schoolId: school.id as string, programId: program.id as string };
 }
