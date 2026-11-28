@@ -48,8 +48,34 @@ def slate_root(u):
     return u
 
 
-GRAD = re.compile(r"grad|postgrad|master|phd|doctor|research|gsas|pgr|pgt", re.I)
-UNDER = re.compile(r"undergrad|first-?year|freshm|admissions\.[a-z]+\.edu/apply/?$", re.I)
+GRAD = re.compile(r"grad|postgrad|master|phd|doctor|research|gsas|pgr|pgt|\bsgs\b|\bfgs\b|\bgps\b", re.I)
+UNDER = re.compile(r"undergrad|first-?year|freshm|cao\.ie|GENUG|navitas|admissions\.[a-z]+\.edu/apply/?$", re.I)
+# application systems that live on their own domains: a link there can belong to the school
+SYSTEM_HOSTS = re.compile(r"(my\.site\.com|force\.com|elluciancrmrecruit\.com|liaisoncas\.com|applyweb\.com|embark\.com|studylink\.com|ouac\.on\.ca|educationplannerbc\.ca|uni-assist\.de|dreamapply\.com|technolutions\.net|myliaison\.com)$", re.I)
+NOT_AN_APPLICATION = re.compile(r"audit|collegecreditplus|elite-student|request-?info|inquir|enquir|/visit|/event|how-to-apply", re.I)
+
+
+def actionable(portal, verdict, starts, country, school_domain):
+    """an application site the form-filling agent can start from: not an undergraduate system, not another school's,
+    not the main website's own how-to-apply page, not an enquiry or event form"""
+    if verdict not in ("application", "platform", "signin", "signup") or UNDER.search(portal) or NOT_AN_APPLICATION.search(portal):
+        return False
+    u = urllib.parse.urlsplit(portal)
+    host = u.netloc.lower()
+    if reg(portal) != school_domain and not SYSTEM_HOSTS.search(host):
+        return False
+    # the school's main website: an information page about applying, unless it has a sign-in form itself
+    if (host.startswith("www.") or host == school_domain) and verdict not in ("signin", "signup"):
+        return False
+    if re.match(r"(ug|choose|undergrad\w*|admissions?)\.", host) and not GRAD.search(portal):
+        return False
+    # slate's /register/ pages are enquiry and event forms; its accounts are under /account/
+    if re.search(r"(?<!account)/register/", u.path):
+        return False
+    if country in ("US", "CA") and not (starts or GRAD.search(portal)):
+        return False
+    return True
+
 
 out = []
 for line in open(results_path):
@@ -65,10 +91,11 @@ for line in open(results_path):
         portal = slate_root(L["portal"]) if L.get("portal") else None
         # acted on by the form-filling agent: an application site, found from the school's graduate pages (or naming
         # graduate study itself), and not an undergraduate one. anything less is left out, the brief included
-        if portal and L.get("verdict") in ("application", "platform", "signin", "signup") and not UNDER.search(portal):
-            if L.get("starts") or GRAD.search(portal) or country not in ("US", "CA"):
-                seeds[lv] = {"url": portal, "platform": L.get("platform"), "verdict": L.get("verdict")}
-        way = {"portal": portal if lv in seeds else None, "platform": L.get("platform") if lv in seeds else None, "how_to_apply": L.get("how_to_apply")}
+        if portal and actionable(portal, L.get("verdict"), L.get("starts"), country, reg(r["website"])):
+            seeds[lv] = {"url": portal, "platform": L.get("platform"), "verdict": L.get("verdict")}
+        # a page that isn't the application itself but is the school's own page about applying still helps
+        info = L.get("how_to_apply") or (portal if portal and lv not in seeds and reg(portal) == reg(r["website"]) and not UNDER.search(portal) else None)
+        way = {"portal": portal if lv in seeds else None, "platform": L.get("platform") if lv in seeds else None, "how_to_apply": info}
         if any(way.values()):
             app[lv] = way
     docs, refs, fees, waiver, eng, pages = collections.Counter(), collections.Counter(), [], False, {}, []
