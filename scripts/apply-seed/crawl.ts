@@ -151,6 +151,11 @@ async function research(s: School) {
   return out;
 }
 
+// a malformed answer from one school's server can trip an assertion inside node's http client and take the whole
+// run down: note it and carry on with the other schools
+process.on("uncaughtException", (e) => console.error(`uncaught: ${String(e).slice(0, 160)}`));
+process.on("unhandledRejection", (e) => console.error(`unhandled: ${String(e).slice(0, 160)}`));
+
 async function main() {
   const todo = schools.filter((s) => !done.has(s.key));
   console.log(`${todo.length} schools to research (${done.size} already done)`);

@@ -38,7 +38,10 @@ jobs:
           rm -rf out/raw/hd out/raw/ef out/raw/*.zip
       - name: Crawl
         timeout-minutes: 160
-        run: npx tsx --conditions=react-server scripts/apply-seed/crawl.ts out/schools.json out/results.jsonl 16
+        run: |
+          # carry on from the last run's results (the crawl skips schools already done), and restart it if it dies
+          git fetch -q origin apply-seed-data && git show origin/apply-seed-data:results.jsonl > out/results.jsonl || true
+          for i in 1 2 3 4 5; do npx tsx --conditions=react-server scripts/apply-seed/crawl.ts out/schools.json out/results.jsonl 16 && break; echo "restart $i"; done
       - name: Save to the apply-seed-data branch
         if: always()
         run: |
