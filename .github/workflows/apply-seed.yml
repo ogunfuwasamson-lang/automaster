@@ -1,0 +1,53 @@
+# where each of ~500 schools' master's and doctoral applications start, which application system they run, and what
+# their how-to-apply pages say the application asks for. the list: IPEDS (US institutions with the most international
+# graduate students), HESA (UK), the main other destinations and the schools Ivyward applicants chose
+# (scripts/apply-seed/*.tsv). the crawl is the same code the form-filling agent uses (src/lib/apply-crawl,
+# portal-check): plain http, no browser, no model. results go to the apply-seed-data branch and are reviewed before
+# anything is loaded. runs on pushes to the apply-seed branch only (never main: no deploy) or by hand.
+name: Seed application knowledge
+on:
+  push:
+    branches: [apply-seed]
+    paths: [.github/workflows/apply-seed.yml, scripts/apply-seed/**]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: apply-seed, cancel-in-progress: false }
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - name: Install
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1" }
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: List the schools
+        run: |
+          set -euo pipefail
+          mkdir -p out/raw && cd out/raw
+          get() { curl -fsSL --retry 3 -A "ivyward-apply-seed (+https://tryivyward.com)" -o "$1" "$2" && echo "$1	$2	$(date -u +%FT%TZ)	$(sha256sum "$1" | cut -c1-64)" >> ../SOURCES.tsv; }
+          get hd.zip https://nces.ed.gov/ipeds/datacenter/data/HD2024.zip
+          get ef.zip https://nces.ed.gov/ipeds/datacenter/data/EF2024A.zip || get ef.zip https://nces.ed.gov/ipeds/datacenter/data/EF2023A.zip
+          unzip -o -q hd.zip -d hd && unzip -o -q ef.zip -d ef
+          ls hd ef
+          cd ../..
+          ef=$(ls out/raw/ef/*.csv | sort -r | head -1); hd=$(ls out/raw/hd/*.csv | head -1)
+          python3 -I scripts/apply-seed/list.py "$ef" "$hd" scripts/apply-seed/intl.tsv scripts/apply-seed/extra.tsv out/schools.json 150
+          rm -rf out/raw/hd out/raw/ef out/raw/*.zip
+      - name: Crawl
+        timeout-minutes: 160
+        run: npx tsx --conditions=react-server scripts/apply-seed/crawl.ts out/schools.json out/results.jsonl 16
+      - name: Save to the apply-seed-data branch
+        if: always()
+        run: |
+          set -euo pipefail
+          cd out
+          wc -l results.jsonl || true
+          git init -q -b apply-seed-data
+          git config user.name "apply-seed"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Application knowledge crawled $(date -u +%F)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" apply-seed-data

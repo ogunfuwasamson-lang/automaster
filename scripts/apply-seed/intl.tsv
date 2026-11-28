@@ -1,0 +1,351 @@
+# country	name	website	source of the ranking (see README)
+GB	University College London	https://www.ucl.ac.uk	hesa
+GB	University of Manchester	https://www.manchester.ac.uk	hesa
+GB	University of Hertfordshire	https://www.herts.ac.uk	hesa
+GB	University of Edinburgh	https://www.ed.ac.uk	hesa
+GB	King's College London	https://www.kcl.ac.uk	hesa
+GB	University of Glasgow	https://www.gla.ac.uk	hesa
+GB	Coventry University	https://www.coventry.ac.uk	hesa
+GB	University of East London	https://www.uel.ac.uk	hesa
+GB	University of the Arts London	https://www.arts.ac.uk	hesa
+GB	University of Birmingham	https://www.birmingham.ac.uk	hesa
+GB	Imperial College London	https://www.imperial.ac.uk	hesa
+GB	University of Leeds	https://www.leeds.ac.uk	hesa
+GB	University of Bristol	https://www.bristol.ac.uk	hesa
+GB	Ulster University	https://www.ulster.ac.uk	hesa
+GB	University of Warwick	https://warwick.ac.uk	hesa
+GB	University of Greenwich	https://www.gre.ac.uk	hesa
+GB	University of Southampton	https://www.southampton.ac.uk	hesa
+GB	University of the West of England	https://www.uwe.ac.uk	hesa
+GB	University of Oxford	https://www.ox.ac.uk	hesa
+GB	London School of Economics and Political Science	https://www.lse.ac.uk	hesa
+GB	Queen Mary University of London	https://www.qmul.ac.uk	hesa
+GB	University of Nottingham	https://www.nottingham.ac.uk	hesa
+GB	University of Sheffield	https://www.sheffield.ac.uk	hesa
+GB	De Montfort University	https://www.dmu.ac.uk	hesa
+GB	University of Sunderland	https://www.sunderland.ac.uk	hesa
+GB	University of Cambridge	https://www.cam.ac.uk	hesa
+GB	Northumbria University	https://www.northumbria.ac.uk	hesa
+GB	University of Liverpool	https://www.liverpool.ac.uk	hesa
+GB	University of Exeter	https://www.exeter.ac.uk	hesa
+GB	Durham University	https://www.durham.ac.uk	hesa
+GB	Anglia Ruskin University	https://www.aru.ac.uk	hesa
+GB	City St George's, University of London	https://www.citystgeorges.ac.uk	hesa
+GB	Newcastle University	https://www.ncl.ac.uk	hesa
+GB	Teesside University	https://www.tees.ac.uk	hesa
+GB	University of the West of Scotland	https://www.uws.ac.uk	hesa
+GB	University of Portsmouth	https://www.port.ac.uk	hesa
+GB	Nottingham Trent University	https://www.ntu.ac.uk	hesa
+GB	University of Roehampton	https://www.roehampton.ac.uk	hesa
+GB	University of Westminster	https://www.westminster.ac.uk	hesa
+GB	University of St Andrews	https://www.st-andrews.ac.uk	hesa
+GB	University of Salford	https://www.salford.ac.uk	hesa
+GB	Queen's University Belfast	https://www.qub.ac.uk	hesa
+GB	Glasgow Caledonian University	https://www.gcu.ac.uk	hesa
+GB	Birmingham City University	https://www.bcu.ac.uk	hesa
+GB	University of Bath	https://www.bath.ac.uk	hesa
+GB	University of West London	https://www.uwl.ac.uk	hesa
+GB	Cardiff University	https://www.cardiff.ac.uk	hesa
+GB	University of Essex	https://www.essex.ac.uk	hesa
+GB	York St John University	https://www.yorksj.ac.uk	hesa
+GB	University of Lancashire	https://www.lancashire.ac.uk	hesa
+GB	University of South Wales	https://www.southwales.ac.uk	hesa
+GB	University of Sussex	https://www.sussex.ac.uk	hesa
+GB	Brunel University of London	https://www.brunel.ac.uk	hesa
+GB	Aston University	https://www.aston.ac.uk	hesa
+GB	Sheffield Hallam University	https://www.shu.ac.uk	hesa
+GB	University of York	https://www.york.ac.uk	hesa
+GB	Lancaster University	https://www.lancaster.ac.uk	hesa
+GB	Middlesex University	https://www.mdx.ac.uk	hesa
+GB	University of Lincoln	https://www.lincoln.ac.uk	hesa
+GB	Leeds Beckett University	https://www.leedsbeckett.ac.uk	hesa
+GB	University of Chester	https://www.chester.ac.uk	hesa
+GB	University of Hull	https://www.hull.ac.uk	hesa
+GB	Kingston University	https://www.kingston.ac.uk	hesa
+GB	University of Leicester	https://le.ac.uk	hesa
+GB	University of Strathclyde	https://www.strath.ac.uk	hesa
+GB	University of Reading	https://www.reading.ac.uk	hesa
+GB	University of Wolverhampton	https://www.wlv.ac.uk	hesa
+GB	Manchester Metropolitan University	https://www.mmu.ac.uk	hesa
+GB	Loughborough University	https://www.lboro.ac.uk	hesa
+GB	Edinburgh Napier University	https://www.napier.ac.uk	hesa
+GB	University of Surrey	https://www.surrey.ac.uk	hesa
+GB	University of Greater Manchester	https://www.greatermanchester.ac.uk	hesa
+GB	Goldsmiths, University of London	https://www.gold.ac.uk	hesa
+GB	London Metropolitan University	https://www.londonmet.ac.uk	hesa
+GB	Heriot-Watt University	https://www.hw.ac.uk	hesa
+GB	Oxford Brookes University	https://www.brookes.ac.uk	hesa
+GB	Bournemouth University	https://www.bournemouth.ac.uk	hesa
+GB	University of Aberdeen	https://www.abdn.ac.uk	hesa
+GB	University of Bradford	https://www.bradford.ac.uk	hesa
+GB	University of Huddersfield	https://www.hud.ac.uk	hesa
+GB	Swansea University	https://www.swansea.ac.uk	hesa
+GB	University of Kent	https://www.kent.ac.uk	hesa
+GB	University of Bedfordshire	https://www.beds.ac.uk	hesa
+GB	University of East Anglia	https://www.uea.ac.uk	hesa
+GB	University of Dundee	https://www.dundee.ac.uk	hesa
+GB	London South Bank University	https://www.lsbu.ac.uk	hesa
+GB	University for the Creative Arts	https://www.uca.ac.uk	hesa
+GB	University of Brighton	https://www.brighton.ac.uk	hesa
+GB	Royal Holloway, University of London	https://www.royalholloway.ac.uk	hesa
+GB	Bangor University	https://www.bangor.ac.uk	hesa
+GB	University of Plymouth	https://www.plymouth.ac.uk	hesa
+GB	Cardiff Metropolitan University	https://www.cardiffmet.ac.uk	hesa
+GB	University of Northampton	https://www.northampton.ac.uk	hesa
+GB	Robert Gordon University	https://www.rgu.ac.uk	hesa
+GB	University of Stirling	https://www.stir.ac.uk	hesa
+GB	Wrexham University	https://wrexham.ac.uk	hesa
+GB	Regent's University London	https://www.regents.ac.uk	hesa
+GB	University of Derby	https://www.derby.ac.uk	hesa
+GB	Liverpool John Moores University	https://www.ljmu.ac.uk	hesa
+GB	SOAS University of London	https://www.soas.ac.uk	hesa
+CA	University of Toronto	https://www.utoronto.ca	list
+CA	University of British Columbia	https://www.ubc.ca	list
+CA	McGill University	https://www.mcgill.ca	list
+CA	York University	https://www.yorku.ca	list
+CA	Concordia University	https://www.concordia.ca	list
+CA	University of Waterloo	https://uwaterloo.ca	list
+CA	Université de Montréal	https://www.umontreal.ca	list
+CA	University of Ottawa	https://www.uottawa.ca	list
+CA	Western University	https://www.uwo.ca	list
+CA	University of Alberta	https://www.ualberta.ca	list
+CA	University of Calgary	https://www.ucalgary.ca	list
+CA	McMaster University	https://www.mcmaster.ca	list
+CA	University of Windsor	https://www.uwindsor.ca	list
+CA	University of Manitoba	https://umanitoba.ca	list
+CA	University of Saskatchewan	https://www.usask.ca	list
+CA	Dalhousie University	https://www.dal.ca	list
+CA	Carleton University	https://carleton.ca	list
+CA	Toronto Metropolitan University	https://www.torontomu.ca	list
+CA	Queen's University	https://www.queensu.ca	list
+CA	Simon Fraser University	https://www.sfu.ca	list
+CA	University of Victoria	https://www.uvic.ca	list
+CA	University of Guelph	https://www.uoguelph.ca	list
+CA	Université Laval	https://www.ulaval.ca	list
+CA	Université du Québec à Montréal	https://uqam.ca	list
+CA	Université de Sherbrooke	https://www.usherbrooke.ca	list
+CA	University of Regina	https://www.uregina.ca	list
+CA	Memorial University of Newfoundland	https://www.mun.ca	list
+CA	University of New Brunswick	https://www.unb.ca	list
+CA	Lakehead University	https://www.lakeheadu.ca	list
+CA	Laurentian University	https://laurentian.ca	list
+CA	Brock University	https://brocku.ca	list
+CA	Wilfrid Laurier University	https://www.wlu.ca	list
+CA	Ontario Tech University	https://ontariotechu.ca	list
+CA	Trent University	https://www.trentu.ca	list
+CA	University Canada West	https://www.ucanwest.ca	list
+CA	Thompson Rivers University	https://www.tru.ca	list
+CA	Cape Breton University	https://www.cbu.ca	list
+CA	University of Northern British Columbia	https://www.unbc.ca	list
+CA	University of Lethbridge	https://www.ulethbridge.ca	list
+CA	Saint Mary's University	https://www.smu.ca	list
+CA	St. Francis Xavier University	https://www.stfx.ca	list
+CA	Acadia University	https://www2.acadiau.ca	list
+CA	University of Prince Edward Island	https://www.upei.ca	list
+CA	University of Winnipeg	https://www.uwinnipeg.ca	list
+CA	Brandon University	https://www.brandonu.ca	list
+CA	MacEwan University	https://www.macewan.ca	list
+CA	Royal Roads University	https://www.royalroads.ca	list
+CA	Algoma University	https://algomau.ca	list
+CA	Nipissing University	https://www.nipissingu.ca	list
+CA	Bishop's University	https://www.ubishops.ca	list
+CA	Université du Québec à Trois-Rivières	https://www.uqtr.ca	list
+CA	École de technologie supérieure	https://www.etsmtl.ca	list
+CA	Polytechnique Montréal	https://www.polymtl.ca	list
+CA	HEC Montréal	https://www.hec.ca	list
+CA	Institut national de la recherche scientifique	https://inrs.ca	list
+AU	University of Melbourne	https://www.unimelb.edu.au	list
+AU	University of Sydney	https://www.sydney.edu.au	list
+AU	UNSW Sydney	https://www.unsw.edu.au	list
+AU	Monash University	https://www.monash.edu	list
+AU	Australian National University	https://www.anu.edu.au	list
+AU	University of Queensland	https://www.uq.edu.au	list
+AU	Adelaide University	https://www.adelaide.edu.au	list
+AU	University of Western Australia	https://www.uwa.edu.au	list
+AU	University of Technology Sydney	https://www.uts.edu.au	list
+AU	RMIT University	https://www.rmit.edu.au	list
+AU	Deakin University	https://www.deakin.edu.au	list
+AU	Macquarie University	https://www.mq.edu.au	list
+AU	Queensland University of Technology	https://www.qut.edu.au	list
+AU	Western Sydney University	https://www.westernsydney.edu.au	list
+AU	La Trobe University	https://www.latrobe.edu.au	list
+AU	Griffith University	https://www.griffith.edu.au	list
+AU	Curtin University	https://www.curtin.edu.au	list
+AU	Swinburne University of Technology	https://www.swinburne.edu.au	list
+AU	Flinders University	https://www.flinders.edu.au	list
+AU	University of Newcastle	https://www.newcastle.edu.au	list
+AU	University of Wollongong	https://www.uow.edu.au	list
+AU	Victoria University	https://www.vu.edu.au	list
+AU	Federation University Australia	https://federation.edu.au	list
+AU	Charles Darwin University	https://www.cdu.edu.au	list
+AU	Charles Sturt University	https://www.csu.edu.au	list
+AU	James Cook University	https://www.jcu.edu.au	list
+AU	University of New England	https://www.une.edu.au	list
+AU	Southern Cross University	https://www.scu.edu.au	list
+AU	University of Southern Queensland	https://www.unisq.edu.au	list
+AU	University of the Sunshine Coast	https://www.usc.edu.au	list
+AU	CQUniversity	https://www.cqu.edu.au	list
+AU	University of Tasmania	https://www.utas.edu.au	list
+AU	Edith Cowan University	https://www.ecu.edu.au	list
+AU	Murdoch University	https://www.murdoch.edu.au	list
+AU	Australian Catholic University	https://www.acu.edu.au	list
+AU	University of Canberra	https://www.canberra.edu.au	list
+AU	Bond University	https://bond.edu.au	list
+AU	Torrens University Australia	https://www.torrens.edu.au	list
+AU	University of Notre Dame Australia	https://www.notredame.edu.au	list
+DE	Technical University of Munich	https://www.tum.de	list
+DE	RWTH Aachen University	https://www.rwth-aachen.de	list
+DE	Technische Universität Berlin	https://www.tu.berlin	list
+DE	Freie Universität Berlin	https://www.fu-berlin.de	list
+DE	Humboldt-Universität zu Berlin	https://www.hu-berlin.de	list
+DE	Ludwig-Maximilians-Universität München	https://www.lmu.de	list
+DE	Heidelberg University	https://www.uni-heidelberg.de	list
+DE	Goethe University Frankfurt	https://www.uni-frankfurt.de	list
+DE	University of Cologne	https://www.uni-koeln.de	list
+DE	University of Hamburg	https://www.uni-hamburg.de	list
+DE	TU Dresden	https://tu-dresden.de	list
+DE	Karlsruhe Institute of Technology	https://www.kit.edu	list
+DE	University of Stuttgart	https://www.uni-stuttgart.de	list
+DE	Technische Universität Darmstadt	https://www.tu-darmstadt.de	list
+DE	Ruhr University Bochum	https://www.ruhr-uni-bochum.de	list
+DE	University of Duisburg-Essen	https://www.uni-due.de	list
+DE	Leibniz University Hannover	https://www.uni-hannover.de	list
+DE	University of Göttingen	https://www.uni-goettingen.de	list
+DE	University of Bonn	https://www.uni-bonn.de	list
+DE	University of Münster	https://www.uni-muenster.de	list
+DE	University of Freiburg	https://uni-freiburg.de	list
+DE	University of Tübingen	https://uni-tuebingen.de	list
+DE	Leipzig University	https://www.uni-leipzig.de	list
+DE	Johannes Gutenberg University Mainz	https://www.uni-mainz.de	list
+DE	University of Würzburg	https://www.uni-wuerzburg.de	list
+DE	Friedrich-Alexander-Universität Erlangen-Nürnberg	https://www.fau.eu	list
+DE	Otto von Guericke University Magdeburg	https://www.ovgu.de	list
+DE	Chemnitz University of Technology	https://www.tu-chemnitz.de	list
+DE	Technische Universität Braunschweig	https://www.tu-braunschweig.de	list
+DE	Kiel University	https://www.uni-kiel.de	list
+DE	University of Bremen	https://www.uni-bremen.de	list
+DE	Constructor University	https://constructor.university	list
+DE	Saarland University	https://www.uni-saarland.de	list
+DE	Paderborn University	https://www.uni-paderborn.de	list
+DE	University of Siegen	https://www.uni-siegen.de	list
+DE	University of Kassel	https://www.uni-kassel.de	list
+DE	TU Dortmund University	https://www.tu-dortmund.de	list
+DE	Technische Universität Ilmenau	https://www.tu-ilmenau.de	list
+DE	Martin Luther University Halle-Wittenberg	https://www.uni-halle.de	list
+DE	Friedrich Schiller University Jena	https://www.uni-jena.de	list
+DE	University of Potsdam	https://www.uni-potsdam.de	list
+DE	Ulm University	https://www.uni-ulm.de	list
+DE	University of Mannheim	https://www.uni-mannheim.de	list
+DE	Hamburg University of Technology	https://www.tuhh.de	list
+DE	IU International University of Applied Sciences	https://www.iu.org	list
+FR	Sorbonne Université	https://www.sorbonne-universite.fr	list
+FR	Université Paris Cité	https://u-paris.fr	list
+FR	Université Paris 1 Panthéon-Sorbonne	https://www.pantheonsorbonne.fr	list
+FR	PSL University	https://psl.eu	list
+FR	Université Paris-Saclay	https://www.universite-paris-saclay.fr	list
+FR	Aix-Marseille Université	https://www.univ-amu.fr	list
+FR	Université de Strasbourg	https://www.unistra.fr	list
+FR	Université Claude Bernard Lyon 1	https://www.univ-lyon1.fr	list
+FR	Université Lumière Lyon 2	https://www.univ-lyon2.fr	list
+FR	Université de Montpellier	https://www.umontpellier.fr	list
+FR	Université de Bordeaux	https://www.u-bordeaux.fr	list
+FR	Université Toulouse Capitole	https://www.ut-capitole.fr	list
+FR	Université de Lille	https://www.univ-lille.fr	list
+FR	Université Grenoble Alpes	https://www.univ-grenoble-alpes.fr	list
+FR	Université Côte d'Azur	https://univ-cotedazur.fr	list
+FR	Nantes Université	https://www.univ-nantes.fr	list
+FR	Université de Rennes	https://www.univ-rennes.fr	list
+FR	Université de Lorraine	https://www.univ-lorraine.fr	list
+FR	Institut Polytechnique de Paris	https://www.ip-paris.fr	list
+FR	Sciences Po	https://www.sciencespo.fr	list
+FR	HEC Paris	https://www.hec.edu	list
+FR	ESSEC Business School	https://www.essec.edu	list
+FR	ESCP Business School	https://escp.eu	list
+FR	Grenoble Ecole de Management	https://en.grenoble-em.com	list
+FR	NEOMA Business School	https://neoma-bs.com	list
+FR	SKEMA Business School	https://www.skema.edu	list
+FR	KEDGE Business School	https://kedge.edu	list
+FR	emlyon business school	https://em-lyon.com	list
+FR	EDHEC Business School	https://www.edhec.edu	list
+FR	IÉSEG School of Management	https://www.ieseg.fr	list
+FR	TBS Education	https://www.tbs-education.com	list
+FR	Audencia	https://www.audencia.com	list
+NL	University of Amsterdam	https://www.uva.nl	list
+NL	Vrije Universiteit Amsterdam	https://vu.nl	list
+NL	Leiden University	https://www.universiteitleiden.nl	list
+NL	Utrecht University	https://www.uu.nl	list
+NL	University of Groningen	https://www.rug.nl	list
+NL	Erasmus University Rotterdam	https://www.eur.nl	list
+NL	Delft University of Technology	https://www.tudelft.nl	list
+NL	Eindhoven University of Technology	https://www.tue.nl	list
+NL	University of Twente	https://www.utwente.nl	list
+NL	Maastricht University	https://www.maastrichtuniversity.nl	list
+NL	Radboud University	https://www.ru.nl	list
+NL	Tilburg University	https://www.tilburguniversity.edu	list
+NL	Wageningen University & Research	https://www.wur.nl	list
+IE	Trinity College Dublin	https://www.tcd.ie	list
+IE	University College Dublin	https://www.ucd.ie	list
+IE	University College Cork	https://www.ucc.ie	list
+IE	University of Galway	https://www.universityofgalway.ie	list
+IE	Dublin City University	https://www.dcu.ie	list
+IE	University of Limerick	https://www.ul.ie	list
+IE	Maynooth University	https://www.maynoothuniversity.ie	list
+IE	Technological University Dublin	https://www.tudublin.ie	list
+NZ	University of Auckland	https://www.auckland.ac.nz	list
+NZ	University of Otago	https://www.otago.ac.nz	list
+NZ	Victoria University of Wellington	https://www.wgtn.ac.nz	list
+NZ	University of Canterbury	https://www.canterbury.ac.nz	list
+NZ	Massey University	https://www.massey.ac.nz	list
+NZ	University of Waikato	https://www.waikato.ac.nz	list
+NZ	Auckland University of Technology	https://www.aut.ac.nz	list
+NZ	Lincoln University	https://www.lincoln.ac.nz	list
+CH	ETH Zurich	https://ethz.ch	list
+CH	EPFL	https://www.epfl.ch	list
+CH	University of Zurich	https://www.uzh.ch	list
+CH	University of Geneva	https://www.unige.ch	list
+CH	University of Lausanne	https://www.unil.ch	list
+CH	University of Basel	https://www.unibas.ch	list
+CH	University of Bern	https://www.unibe.ch	list
+CH	University of St. Gallen	https://www.unisg.ch	list
+SG	National University of Singapore	https://www.nus.edu.sg	list
+SG	Nanyang Technological University	https://www.ntu.edu.sg	list
+SG	Singapore Management University	https://www.smu.edu.sg	list
+SG	Singapore University of Technology and Design	https://www.sutd.edu.sg	list
+HK	University of Hong Kong	https://www.hku.hk	list
+HK	Chinese University of Hong Kong	https://www.cuhk.edu.hk	list
+HK	Hong Kong University of Science and Technology	https://hkust.edu.hk	list
+HK	Hong Kong Polytechnic University	https://www.polyu.edu.hk	list
+HK	City University of Hong Kong	https://www.cityu.edu.hk	list
+SE	KTH Royal Institute of Technology	https://www.kth.se	list
+SE	Lund University	https://www.lunduniversity.lu.se	list
+SE	Uppsala University	https://www.uu.se	list
+SE	Stockholm University	https://www.su.se	list
+SE	Chalmers University of Technology	https://www.chalmers.se	list
+DK	University of Copenhagen	https://www.ku.dk	list
+DK	Technical University of Denmark	https://www.dtu.dk	list
+DK	Aarhus University	https://international.au.dk	list
+FI	Aalto University	https://www.aalto.fi	list
+FI	University of Helsinki	https://www.helsinki.fi	list
+NO	University of Oslo	https://www.uio.no	list
+NO	Norwegian University of Science and Technology	https://www.ntnu.edu	list
+BE	KU Leuven	https://www.kuleuven.be	list
+BE	Ghent University	https://www.ugent.be	list
+IT	Politecnico di Milano	https://www.polimi.it	list
+IT	Bocconi University	https://www.unibocconi.it	list
+IT	University of Bologna	https://www.unibo.it	list
+IT	Sapienza University of Rome	https://www.uniroma1.it	list
+ES	IE University	https://www.ie.edu	list
+ES	University of Barcelona	https://www.ub.edu	list
+AT	University of Vienna	https://www.univie.ac.at	list
+AT	TU Wien	https://www.tuwien.at	list
+JP	University of Tokyo	https://www.u-tokyo.ac.jp	list
+KR	KAIST	https://www.kaist.ac.kr	list
+KR	Seoul National University	https://en.snu.ac.kr	list
+CN	Tsinghua University	https://www.tsinghua.edu.cn	list
+CN	Peking University	https://english.pku.edu.cn	list
+MY	Universiti Malaya	https://www.um.edu.my	list
+AE	Khalifa University	https://www.ku.ac.ae	list
+SA	King Abdullah University of Science and Technology	https://www.kaust.edu.sa	list
+ZA	University of Cape Town	https://uct.ac.za	list
+ZA	University of the Witwatersrand	https://www.wits.ac.za	list
+ZA	Stellenbosch University	https://www.sun.ac.za	list
