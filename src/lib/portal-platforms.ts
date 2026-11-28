@@ -10,11 +10,14 @@ const SIGNS: [Platform, RegExp, RegExp?][] = [
   ["studielink", /studielink\.nl/i, /\bstudielink\b.*\b(enrol|inschrijving|verzoek tot inschrijving)/i],
   ["uni_assist", /uni-assist\.de|my\.uni-assist/i, /\bmy ?assist\b/i],
   ["sits", /sits\.urd|\/urd\/sits|siw_(ipp|lgn|portal|sso)|e-?vision/i, /\b(e:vision|tribal sits)\b/i],
+  // not "/admissions/apply": that is any school's how-to-apply page (bu.edu, umass.edu, vt.edu), and it made an
+  // information page with a sign-in link in its menu count as an ellucian portal. before slate: an ellucian recruit
+  // address (/Apply/Account/Login) would otherwise read as slate's
+  ["ellucian", /bwskalog|bwskwpro|elluciancrmrecruit|ellucian/i, /\bellucian\b/i],
   ["slate", /\/apply\/(\?|frm|portal|status|login|account|page)|\/register\/|technolutions|\/account\/(login|register|reset)\?r=/i, /\b(powered by slate|technolutions)\b/i],
   ["peoplesoft", /\/ps[cp]\/|\/psp\/|peoplesoft|\/EMPLOYEE\/|\/CAMPUS\/HRMS|psc\/.*\/c\//i, /\b(peoplesoft|oracle)\b.*\b(campus|self service)\b/i],
-  ["collegenet", /collegenet\.com|\/cgi-bin\/WebObjects/i, /\bcollegenet\b/i],
+  ["collegenet", /collegenet\.com|applyweb\.com|\/cgi-bin\/WebObjects/i, /\bcollegenet\b/i],
   ["salesforce", /\.my\.site\.com|\.force\.com|salesforce-sites|\/s\/(application|login)/i, /\blightning\b/i],
-  ["ellucian", /bwskalog|bwskwpro|\/admissions\/apply|elluciancrmrecruit|ellucian/i, /\bellucian\b/i],
   ["applyyourself", /applyyourself\.com|hobsons|radius\.hobsons|apply\.\w+\.edu\/ayapp/i, /\bapply ?yourself\b/i],
   ["ucas", /ucas\.com/i],
   ["dreamapply", /dreamapply\.com/i, /\bdreamapply\b/i],

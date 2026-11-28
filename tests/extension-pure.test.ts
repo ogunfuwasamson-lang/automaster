@@ -50,6 +50,10 @@ describe("portal systems and page keys", () => {
     expect(platformOf("https://gradcas.liaisoncas.com/applicant-ux/")).toBe("liaison_cas");
     expect(platformOf("https://utdallas.my.site.com/s/application")).toBe("salesforce");
     expect(platformOf("https://www.example.edu/news")).toBeNull();
+    // a school's own how-to-apply page is not an ellucian portal
+    expect(platformOf("https://www.bu.edu/admissions/apply/")).toBeNull();
+    expect(platformOf("https://myschool.elluciancrmrecruit.com/Apply/Account/Login")).toBe("ellucian");
+    expect(platformOf("https://www.applyweb.com/forms/UMDTERPS")).toBe("collegenet");
   });
   it("gives the same step of a portal the same key, whoever is on it", () => {
     const a = pageKey("https://apply.school.edu/apply/form/3f2a9c1e-1111-2222-3333-444455556666/page/12?cmd=personal&x=1", "Personal Information | School");

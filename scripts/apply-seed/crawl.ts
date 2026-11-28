@@ -2,16 +2,20 @@
 // the form-filling agent uses, src/lib/apply-crawl and portal-check), which application system it runs, and what its
 // own how-to-apply pages say the application asks for. plain http, no browser, no model. one JSON line per school.
 // run: npx tsx --conditions=react-server scripts/apply-seed/crawl.ts schools.json results.jsonl [concurrency]
-import { appendFileSync, readFileSync, existsSync } from "node:fs";
+import { appendFileSync, readFileSync, existsSync, writeFileSync } from "node:fs";
 import { crawlForApply, fetchPageWithStatus, scoreLinks } from "@/lib/apply-crawl";
-import { portalVerdict, type Level } from "@/lib/portal-check";
+import { portalVerdict, wrongAudience, type Level } from "@/lib/portal-check";
 import { platformOf } from "@/lib/portal-platforms";
 
 type School = { key: string; country: string; name: string; website: string; admissions_url?: string | null; application_url?: string | null };
 
 const [listPath, outPath, conc = "12"] = process.argv.slice(2);
 const schools = JSON.parse(readFileSync(listPath, "utf8")) as School[];
-const done = new Set(existsSync(outPath) ? readFileSync(outPath, "utf8").split("\n").filter(Boolean).map((l) => (JSON.parse(l) as { key: string }).key) : []);
+// results from an older version of this crawl are done again
+const VERSION = 2;
+const kept = existsSync(outPath) ? readFileSync(outPath, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as { key: string; v?: number }).filter((r) => r.v === VERSION) : [];
+const done = new Set(kept.map((r) => r.key));
+writeFileSync(outPath, kept.map((r) => `${JSON.stringify(r)}\n`).join(""));
 
 // where graduate admissions usually live, by country. tried first; the ones that answer become crawl starts
 const PATHS: Record<string, { master: string[]; doctoral: string[] }> = {
@@ -23,7 +27,24 @@ const PATHS: Record<string, { master: string[]; doctoral: string[] }> = {
   FR: { master: ["/en/admissions", "/en/education/admissions", "/en/study/admission", "/en/international/admission", "/en/programmes/admissions"], doctoral: ["/en/research/doctorate", "/en/doctorate", "/en/phd", "/en/research/phd"] },
 };
 const GENERIC = { master: ["/admissions", "/en/admissions", "/apply", "/study/apply", "/graduate", "/en/study", "/en/education/master", "/masters"], doctoral: ["/phd", "/en/phd", "/doctoral", "/en/research/phd", "/graduate"] };
-const SUBS: Record<string, string[]> = { US: ["grad", "graduate", "gradschool", "gradadmissions", "apply"], CA: ["grad", "gradstudies", "graduate"] };
+const SUBS: Record<string, string[]> = {
+  US: ["grad", "graduate", "gradschool", "gradadmissions", "graduateadmissions", "graduateschool", "gsas", "gradapply", "applygrad", "gradadmit", "apply.grad", "grad.apply", "gradstudies"],
+  CA: ["grad", "gradstudies", "graduate", "sgs", "gps", "fgs", "gradapply"],
+};
+
+// a portal the crawl reached that is really the undergraduate one (a university's front page leads there): the
+// shared undergraduate systems, or a page that speaks to first-year applicants without saying graduate
+const UNDERGRAD_SYSTEMS = /universityofcalifornia\.edu|commonapp\.org|coalitionforcollege|mitadmissions\.org|ucas\.com|ouac\.on\.ca\/(101|105)|apply\.ouac|uac\.edu\.au|vtac\.edu\.au|qtac\.edu\.au|satac|tisc\.edu\.au/i;
+async function forThisLevel(url: string, level: Level): Promise<boolean> {
+  if (UNDERGRAD_SYSTEMS.test(url)) return false;
+  const { html } = await fetchPageWithStatus(url);
+  const title = html?.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/\s+/g, " ") ?? "";
+  if (wrongAudience(`${url} ${title}`, level)) return false;
+  const text = html ? strip(html).slice(0, 5000) : "";
+  const grad = /\b(graduate|postgraduate|master'?s?|ph\.?d|doctoral|research degrees?|gradschool)\b/i;
+  if (/\b(first[- ]year|freshm[ae]n|transfer) (applicants?|students?|application)\b|\bundergraduate (application|admissions)\b/i.test(text) && !grad.test(`${url} ${title}`)) return false;
+  return true;
+}
 
 const strip = (h: string) =>
   h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<noscript[\s\S]*?<\/noscript>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;|&#160;/g, " ").replace(/&amp;/g, "&").replace(/&#0?39;|&rsquo;/g, "'").replace(/\s+/g, " ").trim();
@@ -103,19 +124,22 @@ async function research(s: School) {
   const root = host(base);
   const p = PATHS[s.country] ?? GENERIC;
   const subs = (SUBS[s.country] ?? []).map((x) => `https://${x}.${root}`);
-  const out: Record<string, unknown> = { key: s.key, name: s.name, country: s.country, website: s.website, at: new Date().toISOString() };
+  const out: Record<string, unknown> = { v: VERSION, key: s.key, name: s.name, country: s.country, website: s.website, at: new Date().toISOString() };
   const levels: Record<string, unknown> = {};
   const infoPages = new Map<string, string>();
   for (const level of ["master", "doctoral"] as Level[]) {
     const cands = [...subs, ...p[level as "master" | "doctoral"].map((x) => base + x), ...GENERIC[level as "master" | "doctoral"].map((x) => base + x)];
     const found = await firstAnswering([...new Set(cands)]);
     for (const f of found.slice(0, 3)) infoPages.set(f.url, f.html);
-    const starts = [...found.slice(0, 4).map((f) => f.url), ...(s.application_url && level === "master" ? [s.application_url] : []), base];
+    // the graduate pages that answered; the front page only when none did (it leads to undergraduate admissions)
+    const starts = found.length ? found.slice(0, 5).map((f) => f.url) : [base];
     const c = await crawlForApply(starts, 24, level).catch((e) => ({ portal: null, best: null, visited: 0, error: String(e).slice(0, 120) }));
+    const portal = c.portal && (await forThisLevel(c.portal, level)) ? c.portal : null;
     levels[level] = {
-      portal: c.portal,
+      portal,
+      rejected: c.portal && !portal ? c.portal : undefined,
       verdict: "verdict" in c ? c.verdict : null,
-      platform: "platform" in c ? (c.platform ?? (c.portal ? platformOf(c.portal) : null)) : null,
+      platform: portal ? (("platform" in c ? c.platform : null) ?? platformOf(portal)) : null,
       how_to_apply: c.best && !c.best.portal ? c.best.url : null,
       best_text: c.best?.text ?? null,
       starts: found.slice(0, 4).map((f) => f.url),
@@ -125,7 +149,7 @@ async function research(s: School) {
   }
   // the pages that explain the application: the crawler's best how-to-apply page, and the graduate pages' own
   // links named for requirements or how to apply
-  const reqLinks = new Set<string>();
+  const reqLinks = new Set<string>([...infoPages.keys()].slice(0, 2));
   for (const [url, html] of infoPages) {
     if (!html) {
       reqLinks.add(url);
@@ -137,7 +161,7 @@ async function research(s: School) {
     }
   }
   const pages: { url: string; level_hint: string | null; req: ReturnType<typeof requirements> }[] = [];
-  for (const url of [...reqLinks].slice(0, 5)) {
+  for (const url of [...reqLinks].slice(0, 7)) {
     const html = infoPages.get(url) || (await fetchPageWithStatus(url)).html;
     if (!html) continue;
     const text = strip(html).slice(0, 120_000);
@@ -169,7 +193,7 @@ async function main() {
         const r = await Promise.race([research(s), new Promise<never>((_, rej) => setTimeout(() => rej(new Error("timeout")), 240_000))]);
         appendFileSync(outPath, `${JSON.stringify(r)}\n`);
       } catch (e) {
-        appendFileSync(outPath, `${JSON.stringify({ key: s.key, name: s.name, country: s.country, website: s.website, error: String(e).slice(0, 200) })}\n`);
+        appendFileSync(outPath, `${JSON.stringify({ v: VERSION, key: s.key, name: s.name, country: s.country, website: s.website, error: String(e).slice(0, 200) })}\n`);
       }
       n++;
       if (n % 25 === 0) console.log(`${n}/${todo.length} (${s.name}, ${Math.round((Date.now() - t) / 1000)}s)`);
