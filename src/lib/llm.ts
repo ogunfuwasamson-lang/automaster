@@ -8,6 +8,7 @@ import { admin } from "@/lib/supabase/admin";
 import { assertBudget } from "@/lib/budget";
 import { costOf } from "@/lib/pricing";
 import { assertAiAvailable, tripAi } from "@/lib/ai-health";
+import { regionOfCountry } from "@/lib/admission-rules";
 
 // model tiers, chosen for a $25/user/month budget:
 // - write: essays, red team, strategy, profile cleanup. quality matters, volume is low.
@@ -136,8 +137,9 @@ export async function runStructured<S extends z.ZodType>(args: RunArgs<S>): Prom
             system: cachedSystem(args.system),
             messages: [{ role: "user", content }],
             // sonnet/opus 5.5 think by default (and it eats max_tokens): off unless the call asks for it, at the depth
-            // it asks for. haiku doesn't take the setting.
-            ...(model.includes("haiku") ? {} : args.think ? { thinking: { type: "adaptive" as const } } : { thinking: { type: "between_tools" as const } }),
+            // it asks for. haiku doesn't take the setting, and opus refuses "between_tools" (25 nov 2026: two
+            // application-site searches failed on it), so opus without a depth gets no setting at all.
+            ...thinkingFor(model, args.think),
             // only the schema goes to the model; parsing is ours (below), so a label that comes back as "Reach" or
             // "United States" is repaired instead of failing the whole call
             output_config: { format: { type: "json_schema" as const, schema: zodOutputFormat(args.schema).schema }, ...(args.think && !model.includes("haiku") ? { effort: args.think } : {}) },
@@ -181,6 +183,13 @@ export async function runStructured<S extends z.ZodType>(args: RunArgs<S>): Prom
   }
 }
 
+// the thinking setting each model takes (see the call above)
+export function thinkingFor(model: string, think: unknown): { thinking?: { type: "adaptive" | "between_tools" } } {
+  if (model.includes("haiku")) return {};
+  if (think) return { thinking: { type: "adaptive" } };
+  return model.includes("sonnet") ? { thinking: { type: "between_tools" } } : {};
+}
+
 // labels the model wrote slightly differently ("Reach", "United States", "not required"): map each one onto the
 // allowed value it clearly means. anything that doesn't clearly match is left alone and still fails.
 const SYNONYMS: Record<string, string> = {
@@ -215,6 +224,8 @@ export function repairEnums(json: unknown, issues: readonly { code: string; path
       allowed.find((a) => SYNONYMS[n] === a) ??
       (allowed.filter((a) => n.startsWith(a) || a.startsWith(n)).length === 1 ? allowed.find((a) => n.startsWith(a) || a.startsWith(n)) : undefined) ??
       named ??
+      // a region the list doesn't have ("turkey", "eurasia"): the school's country says which one it is
+      (key === "region" ? [regionOfCountry(got), regionOfCountry(String((parent as Record<string, unknown>).country ?? ""))].find((r): r is string => !!r && allowed.includes(r)) : undefined) ??
       (allowed.includes(SAFE_DEFAULT[key]) ? SAFE_DEFAULT[key] : undefined);
     if (hit) (parent as Record<string, unknown>)[key] = hit;
   }

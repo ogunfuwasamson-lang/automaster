@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { z } from "zod";
-import { repairEnums } from "@/lib/llm";
+import { repairEnums, thinkingFor } from "@/lib/llm";
 import { isAccountError } from "@/lib/ai-health";
 import { isBillingError } from "@/lib/jobs";
 
@@ -46,5 +46,27 @@ describe("enum answers that are close but not exact", () => {
   });
   it("leaves fields with no safe default alone", () => {
     expect(repairEnums({ kind: "banana" }, issue("kind", ["merit_scholarship", "fellowship"]))).toEqual({ kind: "banana" });
+  });
+});
+
+describe("a region the list doesn't have", () => {
+  const regions = ["us", "canada", "uk", "europe", "asia", "australia_nz", "middle_east", "africa", "latin_america"];
+  const issue = [{ code: "invalid_value", path: ["region"], values: regions }];
+  it("takes it from the school's country (29 nov 2026: Bilkent's research failed on it)", () => {
+    expect(repairEnums({ country: "Turkey", region: "eurasia" }, issue)).toMatchObject({ region: "europe" });
+    expect(repairEnums({ country: "Türkiye", region: "" }, issue)).toMatchObject({ region: "europe" });
+    expect(repairEnums({ country: "", region: "Turkey" }, issue)).toMatchObject({ region: "europe" });
+  });
+  it("still fails when neither says where it is", () => {
+    expect(repairEnums({ country: "Atlantis", region: "mars" }, issue)).toMatchObject({ region: "mars" });
+  });
+});
+
+describe("the thinking setting per model", () => {
+  it("never sends opus the setting it refuses", () => {
+    expect(thinkingFor("claude-opus-5-5", undefined)).toEqual({});
+    expect(thinkingFor("claude-opus-5-5", "high")).toEqual({ thinking: { type: "adaptive" } });
+    expect(thinkingFor("claude-sonnet-5-5", undefined)).toEqual({ thinking: { type: "between_tools" } });
+    expect(thinkingFor("claude-haiku-5-5", "high")).toEqual({});
   });
 });
