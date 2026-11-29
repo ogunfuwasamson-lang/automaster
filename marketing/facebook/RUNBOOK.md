@@ -10,6 +10,13 @@ everything it needs is here or in the review page.
   (organization id 147011114). Everything goes out *as Ivyward*, never as Samson's profile.
 - **Times are Lagos time (Africa/Lagos, UTC+1).**
 
+## X, LinkedIn and TikTok go through Buffer (from 30 Nov 2026)
+
+Samson, 29 Nov 2026: two weeks of X, LinkedIn and TikTok posts (30 Nov to 13 Dec) were written in one go and loaded
+into Buffer; see `marketing/social/README.md`. So **LinkedIn is no longer drafted or posted through this review
+page**: the daily drafts run drafts Facebook Page posts only, and the laptop runs leave LinkedIn alone. Facebook
+(Page, groups, replies) is unchanged below.
+
 ## Who does what (from 21 Nov 2026)
 
 Samson, 21 Nov: **posts go out as soon as they're approved.** Don't wait for a slot. Whatever can run in the cloud runs

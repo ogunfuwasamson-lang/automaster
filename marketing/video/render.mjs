@@ -16,7 +16,7 @@ import { spawn } from "node:child_process";
 import { readFileSync, mkdirSync, renameSync, writeFileSync, rmSync, mkdtempSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -40,9 +40,20 @@ if (spec.scenes.some((s) => s.say)) {
 }
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1080, height: 1350 } });
+// "tall": true in the spec draws 1080 x 1920 (9:16, TikTok and Reels), keeping text clear of the app's own buttons
+const H = spec.tall ? 1920 : 1350;
+const page = await browser.newPage({ viewport: { width: 1080, height: H } });
 await page.addInitScript(([s, ink]) => { window.SPEC = s; window.INK = ink; }, [spec, readFileSync(join(here, "ink.svg"), "utf8")]);
 await page.goto("file://" + join(here, "player.html"));
+if (spec.tall) await page.addStyleTag({ content: `
+  html, body, #stage { height: 1920px; }
+  header { top: 150px; }
+  .scene { top: 300px; bottom: 560px; right: 150px; }
+  h1 { font-size: 100px; } .cta h1 { font-size: 92px; } h2 { font-size: 76px; }
+  .sub { font-size: 46px; } .body { font-size: 44px; } li { font-size: 44px; }
+  footer { bottom: 470px; }
+  #ink { bottom: 120px; }
+` });
 await page.evaluate(() => document.fonts.ready);
 const total = await page.evaluate(() => window.TOTAL);
 const scenes = await page.evaluate(() => window.SCENES.map((s) => ({ start: s.start, dur: s.dur })));
@@ -75,6 +86,10 @@ ff.stdin.end();
 await done;
 await browser.close();
 // sound is not optional: voiceover (if any) over music, mixed and loudness-matched
+// the music bed: Tone.js (the score raea plays) when it's available, else audio.py's own
+try {
+  execFileSync("node", [join(here, "tone-music.mjs"), String(Math.ceil(total) + 1), basename(outPath), join(work, "music.wav")], { stdio: ["ignore", "ignore", "inherit"] });
+} catch { /* audio.py makes the music instead */ }
 const sound = JSON.parse(py("mix", resolve(specPath), work, silent, resolve(tmp), "--starts", scenes.map((s) => s.start.toFixed(3)).join(",")));
 renameSync(tmp, outPath);
 rmSync(work, { recursive: true, force: true });

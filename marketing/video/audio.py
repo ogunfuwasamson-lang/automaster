@@ -193,7 +193,8 @@ def mix(spec, work, silent, out, starts):
             vo[ts:ts + n] += a[:n]
     sf.write(work / "vo.wav", vo, SR)
     seed = zlib.crc32(Path(out).name.encode()) % 10_000
-    sf.write(work / "music.wav", music(seconds, seed), SR)
+    if not (work / "music.wav").exists():  # render.mjs may have written the Tone.js bed (tone-music.mjs) already
+        sf.write(work / "music.wav", music(seconds, seed), SR)
     has_voice = bool(np.any(vo))
     # mix the stems to a wav first (voice compressed and on top, music low and ducked under it), then normalise
     # loudness in two passes so the balance between them survives (one-pass loudnorm pumps the music up in pauses)
@@ -208,7 +209,8 @@ def mix(spec, work, silent, out, starts):
         inputs = ["-i", str(work / "music.wav")]
     raw = work / "mix.wav"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *inputs, "-filter_complex", graph, "-map", "[a]", str(raw)], check=True)
-    target = "I=-16:TP=-1.5:LRA=11" if has_voice else "I=-20:TP=-1.5:LRA=11"
+    lufs = os.environ.get("IVW_LUFS", "-16")
+    target = f"I={lufs}:TP=-1.5:LRA=11" if has_voice else "I=-20:TP=-1.5:LRA=11"
     probe = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(raw), "-af", f"loudnorm={target}:print_format=json", "-f", "null", "-"],
                            capture_output=True, text=True).stderr
     m = json.loads(probe[probe.rindex("{"):probe.rindex("}") + 1])
