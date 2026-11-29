@@ -8,6 +8,7 @@ import { Select } from "@/components/ui/field";
 import { DOC_KINDS, guessKind } from "@/lib/doc-kinds";
 import { DocTrust } from "@/components/docs/upload-button";
 import { DriveImport } from "./drive-import";
+import { READABLE_ACCEPT } from "@/lib/readable-file";
 
 const KINDS = DOC_KINDS;
 
@@ -89,7 +90,7 @@ export function Uploader({ userId, pickerKey = "" }: { userId: string; pickerKey
         </div>
         <input ref={cam} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => upload(e.target.files)} />
         <DocTrust className="max-w-md" />
-        <input ref={input} type="file" multiple accept=".pdf,.docx,.txt,.md,image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => upload(e.target.files)} />
+        <input ref={input} type="file" multiple accept={READABLE_ACCEPT} className="hidden" onChange={(e) => upload(e.target.files)} />
       </div>
     </div>
   );

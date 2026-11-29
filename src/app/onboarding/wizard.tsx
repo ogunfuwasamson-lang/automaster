@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/field";
 import { Wordmark } from "@/components/wordmark";
 import { chipClass, Tag } from "@/components/ui/chip";
 import { uploadDocument } from "@/lib/upload-client";
+import { READABLE_ACCEPT } from "@/lib/readable-file";
 import { guessKind } from "@/lib/doc-kinds";
 import { SharpenCard } from "@/components/profile/sharpen-card";
 import { WhatsAppChannel } from "@/components/growth/whatsapp-channel";
@@ -478,7 +479,7 @@ export function Onboarding(props: {
                         ))}
                     </ul>
                   ) : null}
-                  <input ref={file} type="file" multiple accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg,.webp" className="hidden" onChange={(e) => onFiles(e.target.files, kindFor.current)} />
+                  <input ref={file} type="file" multiple accept={READABLE_ACCEPT} className="hidden" onChange={(e) => onFiles(e.target.files, kindFor.current)} />
                 </section>
 
                 <WhatsAppChannel variant="compact" />

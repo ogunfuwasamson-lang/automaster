@@ -50,7 +50,7 @@ export default async function Documents() {
             {list.length ? (
               <ul className="divide-y divide-line overflow-hidden rounded-3xl border border-line bg-surface shadow-card">
                 {list.map((d) => {
-                  const ex = (d.extracted ?? {}) as { summary?: string; issues?: string[]; error?: string };
+                  const ex = (d.extracted ?? {}) as { summary?: string; issues?: string[]; error?: string; unreadable?: boolean };
                   const busy = d.status === "uploaded" || d.status === "extracting";
                   return (
                     <li key={d.id} className="flex gap-3 px-4 py-3.5 text-sm sm:px-5">
@@ -78,7 +78,10 @@ export default async function Documents() {
                             ))}
                           </ul>
                         ) : null}
-                        {d.status === "failed" && (
+                        {d.status === "failed" && ex.unreadable ? (
+                          // the agents can't read this kind of file: what to upload instead, no Retry (it can't work)
+                          <p className="pt-1 leading-relaxed text-foreground">{ex.error} Then delete this one.</p>
+                        ) : d.status === "failed" && (
                           <div className="flex flex-wrap items-center gap-3 pt-1">
                             <span className="text-xs text-muted">
                               {/credit|budget|rate.?limit|overloaded/i.test(ex.error ?? "") ? "Reading is paused for a moment. Try again shortly." : (ex.error ?? "").slice(0, 160) || "Something went wrong reading this file."}

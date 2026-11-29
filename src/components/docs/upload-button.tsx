@@ -4,8 +4,9 @@ import { useRouter } from "next/navigation";
 import { Camera, FileUp, LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
 import { uploadDocument } from "@/lib/upload-client";
+import { READABLE_ACCEPT } from "@/lib/readable-file";
 
-const ACCEPT = ".pdf,.doc,.docx,.txt,.md,image/png,image/jpeg,image/webp";
+const ACCEPT = READABLE_ACCEPT;
 
 // upload one or more files as `kind`, plus (on phones) a camera button: a photo of a certificate is enough for
 // the agents to read it. refreshes the page when done so checklists tick over.

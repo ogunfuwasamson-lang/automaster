@@ -13,6 +13,8 @@ import { logEvent } from "@/lib/events";
 import { enqueue } from "@/lib/queue";
 import { scheduleConsolidate } from "./curator";
 import { startShortlist } from "@/lib/kickoff";
+import { notify } from "@/lib/notify";
+import { sniffFile, unreadableBytesReason, UPLOAD_INSTEAD } from "@/lib/readable-file";
 
 export const MAX_DOC_BYTES = 10 * 1024 * 1024;
 
@@ -38,22 +40,73 @@ rules:
 
 ${WIRE_GUIDE}`;
 
+// a file the agents can't read, however often they try: the reason is shown to the applicant as it is
+export class Unreadable extends Error {
+  constructor(public reason: string) {
+    super(`unreadable: ${reason}`);
+  }
+}
+
+const TEXT_CAP = 200_000; // characters: a CV or transcript is far shorter; a huge text file would only cost tokens
+
+// what the file really is decides how it's read (its bytes, not its name: a "CV.docx" can be an old .doc or a PDF)
 export async function toBlocks(bytes: Buffer, mime: string, filename: string): Promise<ContentBlockParam[]> {
-  const lower = filename.toLowerCase();
-  if (mime === "application/pdf" || lower.endsWith(".pdf")) {
+  if (bytes.length > MAX_DOC_BYTES) throw new Unreadable("The file is over 10 MB. Upload a smaller copy, or save it as a PDF.");
+  const kind = sniffFile(bytes);
+  if (kind === "pdf") {
     return [{ type: "document", source: { type: "base64", media_type: "application/pdf", data: bytes.toString("base64") }, title: filename }];
   }
-  if (/^image\/(png|jpeg|gif|webp)$/.test(mime)) {
-    return [{ type: "image", source: { type: "base64", media_type: mime as "image/png", data: bytes.toString("base64") } }];
+  if (kind === "png" || kind === "jpeg" || kind === "gif" || kind === "webp") {
+    return [{ type: "image", source: { type: "base64", media_type: `image/${kind}`, data: bytes.toString("base64") } }];
   }
-  if (lower.endsWith(".docx") || mime.includes("wordprocessingml")) {
-    const { value } = await mammoth.extractRawText({ buffer: bytes });
-    return [{ type: "document", source: { type: "text", media_type: "text/plain", data: value }, title: filename }];
+  const lower = filename.toLowerCase();
+  if (kind === "zip" && (lower.endsWith(".docx") || mime.includes("wordprocessingml"))) {
+    let value: string;
+    try {
+      ({ value } = await mammoth.extractRawText({ buffer: bytes }));
+    } catch {
+      throw new Unreadable(unreadableBytesReason("zip", filename, mime));
+    }
+    if (value.trim().length < 20) throw new Unreadable("There's no text in this Word file. If it's a scan or a picture, upload it as a PDF or a photo instead.");
+    return [{ type: "document", source: { type: "text", media_type: "text/plain", data: value.slice(0, TEXT_CAP) }, title: filename }];
   }
-  if (mime.startsWith("text/") || /\.(txt|md)$/.test(lower)) {
-    return [{ type: "document", source: { type: "text", media_type: "text/plain", data: bytes.toString("utf8") }, title: filename }];
+  if (kind === "text") {
+    let text = bytes.toString("utf8");
+    // a "Word" file that's really a web page (Word's "save as web page"): the words, without the markup
+    if (/<html|<body|<div|<p[\s>]/i.test(text.slice(0, 5000))) text = text.replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ");
+    if (text.trim().length < 20) throw new Unreadable("There's no text in this file. " + UPLOAD_INSTEAD);
+    return [{ type: "document", source: { type: "text", media_type: "text/plain", data: text.slice(0, TEXT_CAP) }, title: filename }];
   }
-  throw new Error(`unsupported file type: ${mime || filename}`);
+  throw new Unreadable(unreadableBytesReason(kind, filename, mime));
+}
+
+// the reason a reading failed for good, or null when trying again could work. The model's API refuses a PDF it
+// can't open (password-protected or broken) the same way every time.
+export function unreadableFrom(e: unknown): string | null {
+  if (e instanceof Unreadable) return e.reason;
+  const msg = String((e as Error)?.message ?? e);
+  if (/pdf/i.test(msg) && /password|encrypt|not valid|invalid pdf|could not (process|be processed)|unable to (process|read)/i.test(msg))
+    return "This PDF can't be opened. It may be password-protected or damaged. Remove the password (or print it to a new PDF) and upload that.";
+  return null;
+}
+
+// marks the document as unreadable and tells the applicant what to upload instead (the CV, which everything waits
+// on, also by email and WhatsApp). Nothing is retried and the operator isn't alerted.
+export async function markUnreadable(userId: string, doc: { id: string; kind: string; filename: string }, reason: string, notice?: { key: string; href?: string }) {
+  const db = admin();
+  await db.from("documents").update({ status: "failed", extracted: { error: reason, unreadable: true } }).eq("id", doc.id);
+  await logEvent({ userId, actor: "agent:intake", action: "document.unreadable", context: { documentId: doc.id, kind: doc.kind, filename: doc.filename, reason } });
+  await notify({
+    userId,
+    key: notice?.key ?? `doc-unreadable:${doc.kind}:${doc.id}`,
+    kind: "setup",
+    title: `We couldn't read ${doc.filename}`,
+    body: reason,
+    href: notice?.href ?? "/documents",
+    actionLabel: "Upload a new copy",
+    urgent: doc.kind === "cv",
+    email: doc.kind === "cv",
+  }).catch(() => {});
 }
 
 export const intake: Record<string, Handler> = {
@@ -73,7 +126,6 @@ export const intake: Record<string, Handler> = {
       const { data: file, error: ferr } = await db.storage.from("documents").download(doc.storage_path);
       if (ferr || !file) throw new Error(`download failed: ${ferr?.message}`);
       const bytes = Buffer.from(await file.arrayBuffer());
-      if (bytes.length > MAX_DOC_BYTES) throw new Error("file over 10MB");
 
       const current = await getProfile(job.user_id);
       const blocks = await toBlocks(bytes, doc.mime_type ?? "", doc.filename);
@@ -126,6 +178,11 @@ extract the facts from the document.`,
       await startShortlist(job.user_id, "document").catch(() => false);
       return { kind: output.detected_kind, issues: output.issues.length };
     } catch (e) {
+      const reason = unreadableFrom(e);
+      if (reason) {
+        await markUnreadable(job.user_id, doc, reason);
+        return { unreadable: reason };
+      }
       const last = job.attempts >= job.max_attempts;
       await db
         .from("documents")

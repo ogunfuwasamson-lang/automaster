@@ -6,6 +6,7 @@ import { logEvent } from "@/lib/events";
 import { resumeAfterProfileChange } from "@/lib/requeue";
 import { resolve } from "@/lib/notify";
 import { qualifyAccount } from "@/lib/creators";
+import { unreadableReason } from "@/lib/readable-file";
 
 // a file now in the applicant's storage becomes a document the agents read: from the website's uploader
 // (api/documents) and from WhatsApp (lib/whatsapp-onboard). an admission letter is read for the offer, anything else
@@ -15,6 +16,10 @@ export async function registerDocument(
   d: { id: string; kind: string; filename: string; storagePath: string; mime: string; applicationId?: string },
   via: "web" | "whatsapp" = "web",
 ): Promise<{ ok: true } | { ok: false; error: string }> {
+  // a PowerPoint, a spreadsheet, an old .doc: the agents can't read it, so it isn't filed (the uploader checks this
+  // before uploading; this catches anything that skips it)
+  const why = unreadableReason(d.filename, d.mime);
+  if (why) return { ok: false, error: why };
   const db = admin();
   const { error } = await db.from("documents").insert({ id: d.id, user_id: uid, kind: d.kind, filename: d.filename, storage_path: d.storagePath, mime_type: d.mime });
   if (error) return { ok: false, error: error.message };
@@ -26,6 +31,8 @@ export async function registerDocument(
   // a new document can be exactly what a stopped submission was waiting for
   await resumeAfterProfileChange(uid, `document:${d.kind}`).catch(() => 0);
   await resolve(uid, `setup:${d.kind}`).catch(() => {});
+  // a new copy answers "we couldn't read that file" for the same kind (or for one they hadn't labelled)
+  await resolve(uid, new RegExp(`^doc-unreadable:(other|${d.kind}):`)).catch(() => {});
   // a CV can be the last step for an account a creator brought in (lib/creators)
   if (d.kind === "cv") await qualifyAccount(uid).catch(() => false);
   return { ok: true };

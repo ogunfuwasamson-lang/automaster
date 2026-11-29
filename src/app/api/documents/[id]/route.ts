@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { requireUser } from "@/lib/supabase/server";
 import { admin } from "@/lib/supabase/admin";
 import { logEvent } from "@/lib/events";
+import { resolve } from "@/lib/notify";
 
 export const runtime = "nodejs";
 
@@ -20,5 +21,7 @@ export async function DELETE(_req: NextRequest, ctx: { params: Promise<{ id: str
   // any queued reading of this file is pointless now
   await db.from("jobs").update({ status: "cancelled" }).eq("user_id", auth.user.id).eq("agent", "intake").eq("status", "queued").contains("payload", { documentId: id });
   await logEvent({ userId: auth.user.id, actor: "user", action: "document.deleted", context: { documentId: id, kind: doc.kind, filename: doc.filename } });
+  // a "we couldn't read this file" notice goes with the file
+  await resolve(auth.user.id, new RegExp(`^doc-unreadable:[^:]+:${id}$`)).catch(() => {});
   return NextResponse.json({ ok: true });
 }

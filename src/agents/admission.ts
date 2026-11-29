@@ -13,7 +13,7 @@ import { normalizeUrl } from "@/lib/portal-url";
 import { canTransition, type AppStatus } from "@/lib/app-state";
 import { findInstitution, linkSchool } from "@/lib/institutions";
 import { VERIFIED, admitQuery, regionOfCountry, sameSchool, verdict } from "@/lib/admission-rules";
-import { toBlocks } from "./intake";
+import { markUnreadable, toBlocks, unreadableFrom } from "./intake";
 import { slugify } from "./recon";
 
 // an admission counts once the school's email or the letter backs it (founder's call, 26 nov 2026). the applicant
@@ -249,13 +249,23 @@ export const admission: Record<string, Handler> = {
   "admission.read_letter": async (job) => {
     const { documentId, applicationId } = job.payload as { documentId: string; applicationId?: string };
     const db = admin();
-    const { data: doc } = await db.from("documents").select("id, filename, storage_path, mime_type").eq("id", documentId).eq("user_id", job.user_id).maybeSingle();
+    const { data: doc } = await db.from("documents").select("id, kind, filename, storage_path, mime_type").eq("id", documentId).eq("user_id", job.user_id).maybeSingle();
     if (!doc) return { skipped: "no document" };
     const { data: file } = await db.storage.from("documents").download(doc.storage_path);
     if (!file) throw new Error("download failed");
-    const blocks = await toBlocks(Buffer.from(await file.arrayBuffer()), doc.mime_type ?? "", doc.filename);
     const target = applicationId ? await loadApp(job.user_id, applicationId) : null;
-    const read = await readOffer(job.user_id, job.id, blocks, target ? `${target.programs.schools.name}, ${target.programs.name}` : null);
+    // a letter the agents can't open (a PowerPoint, a broken file): say so on the spot, no retries
+    const notice = { key: `admission-letter:${doc.id}`, href: target ? `/applications/${target.id}#admission` : "/documents" };
+    let read: Awaited<ReturnType<typeof readOffer>>;
+    try {
+      const blocks = await toBlocks(Buffer.from(await file.arrayBuffer()), doc.mime_type ?? "", doc.filename);
+      read = await readOffer(job.user_id, job.id, blocks, target ? `${target.programs.schools.name}, ${target.programs.name}` : null);
+    } catch (e) {
+      const reason = unreadableFrom(e);
+      if (!reason) throw e;
+      await markUnreadable(job.user_id, doc, reason, notice);
+      return { unreadable: reason };
+    }
     await db.from("documents").update({ status: "extracted", extracted: { kind: "admission_letter", summary: read.summary, offer: read } }).eq("id", doc.id);
     const profileName = (await getProfile(job.user_id)).identity.full_name;
     const v = verdict(read, { profileName, source: "letter", checkSchool: !!target });
