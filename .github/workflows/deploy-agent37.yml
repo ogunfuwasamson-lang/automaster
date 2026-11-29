@@ -10,6 +10,7 @@
 #   WHATSAPP_TOKEN       the Flolyt system user's token for the FLOLYT TECH app (WhatsApp Cloud API)
 #   WHATSAPP_APP_SECRET  FLOLYT TECH's app secret (checks Meta's signature on incoming WhatsApp messages)
 #   WHATSAPP_VERIFY_TOKEN  the phrase typed in the app's webhook settings, so Meta can confirm the webhook
+#   BREVO_API_KEY        Brevo's API key: the second email provider when Resend's free quota runs out (lib/mailer.ts)
 name: Deploy to Agent37
 on:
   push:
@@ -42,11 +43,12 @@ jobs:
           OVERRIDE_WHATSAPP_TOKEN: ${{ secrets.WHATSAPP_TOKEN }}
           OVERRIDE_WHATSAPP_APP_SECRET: ${{ secrets.WHATSAPP_APP_SECRET }}
           OVERRIDE_WHATSAPP_VERIFY_TOKEN: ${{ secrets.WHATSAPP_VERIFY_TOKEN }}
+          OVERRIDE_BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
         run: |
           umask 077
           printf '%s\n' "$ENV_FILE" > deploy/agent37/env.production
           # a separately saved key wins over the one inside AGENT37_ENV
-          for name in COMPOSIO_API_KEY GOOGLE_PICKER_KEY WHATSAPP_TOKEN WHATSAPP_APP_SECRET WHATSAPP_VERIFY_TOKEN; do
+          for name in COMPOSIO_API_KEY GOOGLE_PICKER_KEY WHATSAPP_TOKEN WHATSAPP_APP_SECRET WHATSAPP_VERIFY_TOKEN BREVO_API_KEY; do
             val=$(printenv "OVERRIDE_$name" || true)
             [ -z "$val" ] && continue
             grep -v "^$name=" deploy/agent37/env.production > deploy/agent37/env.tmp || true
