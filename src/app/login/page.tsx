@@ -24,6 +24,7 @@ function LoginForm() {
   const [visibleCheck, setVisibleCheck] = useState(false);
   const [blocked, setBlocked] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const honey = useRef<HTMLInputElement>(null); // a field people never see; bots that fill every field fill it
   const onToken = (t: string | null) => {
     token.current = t;
   };
@@ -67,23 +68,34 @@ function LoginForm() {
     setState("sending");
     setErr("");
     const back = backTo();
-    // the bot check usually finishes on its own within a few seconds: wait for it rather than turn the person away
-    for (let i = 0; TURNSTILE_KEY && !token.current && check.current === "loading" && i < 100; i++) await new Promise((r) => setTimeout(r, 100));
+    // the bot check usually finishes on its own within a few seconds: give it a moment. In Telegram's and other
+    // apps' built-in browsers it often never runs; the server then sends the link within its own limits
+    // (api/auth/email-link), so nobody is turned away for a check their browser can't do.
+    for (let i = 0; TURNSTILE_KEY && !token.current && check.current === "loading" && i < 50; i++) await new Promise((r) => setTimeout(r, 100));
     const captchaToken = token.current;
-    const { error } = await browserClient().auth.signInWithOtp({
-      email: email.trim(),
-      options: { emailRedirectTo: `${window.location.origin}/auth/callback${back}`, ...(captchaToken ? { captchaToken } : {}) },
-    });
+    let res: { ok?: boolean; error?: string; code?: string } = {};
+    try {
+      const r = await fetch("/api/auth/email-link", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), captchaToken, back, company: honey.current?.value || undefined }),
+      });
+      res = await r.json().catch(() => ({ error: "Something went wrong. Try again." }));
+    } catch {
+      res = { error: "No connection. Check your internet, then try again." };
+    }
     setAttempt((n) => n + 1);
-    if (error) {
-      if (/captcha/i.test(error.message)) {
-        // the check didn't pass (or never ran in this browser): show it as a box to click, and say what else works
-        setBlocked(!captchaToken);
-        setVisibleCheck(true);
-        setErr(captchaToken ? "The security check expired. Tick the box below, then send the link again." : "The security check couldn't run in this browser. Tick the box below if it appears, or open this page in Chrome, Safari or Edge.");
-      } else setErr(/rate/i.test(error.message) ? "Too many links requested. Wait a minute, then try again." : error.message);
-      setState("idle");
-    } else setState("sent");
+    if (res.ok) {
+      setState("sent");
+      return;
+    }
+    if (res.code === "check") {
+      // over the limits for links without the check: show it as a box to click, and say what else works
+      setBlocked(!captchaToken);
+      setVisibleCheck(true);
+    }
+    setErr(res.error ?? "Something went wrong. Try again.");
+    setState("idle");
   }
 
   if (state === "sent") {
@@ -144,6 +156,7 @@ function LoginForm() {
           ?
         </p>
       )}
+      <input ref={honey} type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-0 w-0 opacity-0" />
       <Turnstile
         key={visibleCheck ? "visible" : "invisible"}
         visible={visibleCheck}

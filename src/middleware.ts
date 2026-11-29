@@ -8,6 +8,7 @@ const PUBLIC = [
   "/api/worker",
   "/api/email/news", // the signed "stop these emails" link in news emails (no sign-in)
   "/api/health",
+  "/api/auth/email-link", // sends the sign-in link (no session yet, by definition)
   "/api/runner/tasks",
   "/api/runner/sheet",
   "/api/runner/map",
@@ -108,6 +109,8 @@ function withAttribution(req: NextRequest, res: NextResponse) {
   const ref = q.get("ref");
   const opts = { path: "/", maxAge: 60 * 86400, sameSite: "lax" as const, secure: true };
   if (ref && /^[a-z0-9]{4,16}$/i.test(ref)) res.cookies.set("iv_ref", ref.toLowerCase(), opts);
+  // an anonymous id for this browser, so visits (lib/visits) and the sign-up they lead to can be counted together
+  if (!req.cookies.get("iv_vid")) res.cookies.set("iv_vid", newVisitorId(), { ...opts, maxAge: 365 * 86400 });
   if (!req.cookies.get("iv_src")) {
     const referrer = req.headers.get("referer");
     let host = "";
@@ -124,6 +127,12 @@ function withAttribution(req: NextRequest, res: NextResponse) {
     res.cookies.set("iv_src", JSON.stringify(src), opts);
   }
   return res;
+}
+
+// 16 random bytes, url-safe (Web Crypto: the middleware runs on the edge)
+function newVisitorId(): string {
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  return btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
 export const config = {

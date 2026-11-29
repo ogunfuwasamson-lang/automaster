@@ -53,9 +53,13 @@ export default function Privacy() {
           <li>Government ID numbers: the agents never fill passport or national ID fields.</li>
         </ul>
       </section>
+      <section id="visits">
+        <h2>Counting visits</h2>
+        <p>To see which pages and links bring people to Ivyward, we count visits to the site, including from people who don&apos;t sign up. Your browser gets a random id in a cookie, and for each page we record the page, the campaign tag in the link, the referring site, your country (from Cloudflare, not your IP address, which we don&apos;t keep), whether it&apos;s a phone or a computer, and which app&apos;s browser opened it. No names, and nothing you type. If you make an account, its visits are linked to it. Cloudflare Web Analytics also counts visits, without cookies.</p>
+      </section>
       <section>
         <h2>Where it&apos;s stored</h2>
-        <p>Data is stored with our hosting and database providers (Vercel and Supabase) and is encrypted in transit. Our email providers handle only the messages they carry: Resend sends Ivyward&apos;s own emails (including calendar invites), and Composio carries the Gmail connection. Bachs processes payments. Cloudflare Turnstile checks that sign-ins come from a person, not a bot. UserJot hosts feedback and support: when you use it, it receives your name and email so your messages reach us with your account. Portal passwords are additionally encrypted with our own keys.</p>
+        <p>Data is stored with our hosting and database providers (Vercel and Supabase) and is encrypted in transit. Our email providers handle only the messages they carry: Resend, Brevo and Amazon SES send Ivyward&apos;s own emails (including sign-in links and calendar invites), and Composio carries the Gmail connection. Bachs processes payments. Cloudflare Turnstile checks that sign-ins come from a person, not a bot. UserJot hosts feedback and support: when you use it, it receives your name and email so your messages reach us with your account. Portal passwords are additionally encrypted with our own keys.</p>
       </section>
       <section id="ai-assistants">
         <h2>Ivyward in ChatGPT, Claude and other AI assistants</h2>

@@ -9,6 +9,11 @@ export async function GET(req: NextRequest) {
   if (!code) return NextResponse.redirect(new URL("/login?error=link", req.url));
   const sb = await serverClient();
   const { error } = await sb.auth.exchangeCodeForSession(code);
-  if (error) return NextResponse.redirect(new URL("/login?error=link", req.url));
+  if (error) {
+    // already signed in in this browser (the link was used a moment ago): carry on, not "link expired"
+    const { data } = await sb.auth.getUser();
+    if (data.user) return land(req);
+    return NextResponse.redirect(new URL("/login?error=link", req.url));
+  }
   return land(req);
 }

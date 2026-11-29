@@ -3,6 +3,7 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { THEME_SCRIPT } from "@/components/theme";
 import { SITE } from "@/lib/site";
+import { VisitBeacon } from "@/components/visit-beacon";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </a>
         {children}
         <Toaster />
+        <VisitBeacon />
       </body>
     </html>
   );

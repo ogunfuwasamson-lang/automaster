@@ -54,7 +54,7 @@ export async function referralStats(userId: string) {
   return { bonus, joined: joined ?? 0, finished: finished ?? 0, requests: Number((req as { bonus_requests?: number } | null)?.bonus_requests ?? 0) };
 }
 
-type Source = { ref?: string; utm_source?: string; utm_medium?: string; utm_campaign?: string; landing?: string; referrer?: string; at?: string };
+type Source = { ref?: string; utm_source?: string; utm_medium?: string; utm_campaign?: string; landing?: string; referrer?: string; at?: string; vid?: string };
 
 // first sign-in: remember where they came from, and link them to whoever invited them
 export async function recordSignup(userId: string, createdAt: string | undefined, ref: string | undefined, src: Source | null) {

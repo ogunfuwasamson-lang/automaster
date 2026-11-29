@@ -9,15 +9,19 @@ export async function land(req: NextRequest) {
   const sb = await serverClient();
   const { data } = await sb.auth.getUser();
   if (data.user) {
-    let src = null;
+    let src: Record<string, unknown> | null = null;
     try {
       src = JSON.parse(req.cookies.get("iv_src")?.value ?? "null");
     } catch {}
-    await recordSignup(data.user.id, data.user.created_at, req.cookies.get("iv_ref")?.value, src).catch(() => {});
-    // a creator's link (lib/creators): the new account counts towards their sign-ups
-    // (from the cookie, or carried in the sign-in link when the email opened in another browser)
     const q = req.nextUrl.searchParams;
     const carried = (k: string) => q.get(k) ?? fromRedirect(q, req.nextUrl.origin, k);
+    // the browser that asked for the link (its visitor id rides in the link), else this one: ties the account to the
+    // visits that led to it (lib/visits)
+    const vid = [carried("v"), req.cookies.get(VISITOR_COOKIE)?.value].find((x) => x && /^[\w-]{8,40}$/.test(x));
+    if (vid) src = { ...(src ?? {}), vid };
+    await recordSignup(data.user.id, data.user.created_at, req.cookies.get("iv_ref")?.value, src as Parameters<typeof recordSignup>[3]).catch(() => {});
+    // a creator's link (lib/creators): the new account counts towards their sign-ups
+    // (from the cookie, or carried in the sign-in link when the email opened in another browser)
     await attributeSignup(data.user.id, data.user.created_at, req.cookies.get(CREATOR_COOKIE)?.value ?? carried("c") ?? undefined, req.cookies.get(VISITOR_COOKIE)?.value ?? carried("v") ?? undefined).catch(() => {});
   }
   return NextResponse.redirect(new URL(safeNextPath(nextFrom(req.nextUrl.searchParams, req.nextUrl.origin)), req.url));

@@ -155,7 +155,7 @@ function Bars({ rows, total }: { rows: [string, number][]; total: number }) {
 }
 
 // one column per day across the period (a week per column when the period is longer than about three months)
-function Daily({ values, label, range, fmt = String }: { values: Map<string, number>; label: string; range: Range; fmt?: (n: number) => string }) {
+export function Daily({ values, label, range, fmt = String }: { values: Map<string, number>; label: string; range: Range; fmt?: (n: number) => string }) {
   const first = range.allTime ? [...values.keys()].sort()[0] ?? range.to.slice(0, 10) : range.from.slice(0, 10);
   const span = Math.max(1, Math.round((Date.parse(range.to.slice(0, 10)) - Date.parse(first)) / DAY) + 1);
   const step = span > 92 ? 7 : 1;

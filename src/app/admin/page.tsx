@@ -7,6 +7,7 @@ import { href, parseRange } from "./range";
 import { RangeBar } from "./range-bar";
 import { EmailView } from "./email-view";
 import { CreatorsView } from "./creators-view";
+import { VisitorsView } from "./visitors-view";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Operator", robots: { index: false, follow: false } };
@@ -19,6 +20,7 @@ const VIEWS = [
   ["costs", "AI costs"],
   ["credit", "Credit"],
   ["growth", "Growth"],
+  ["visitors", "Visitors"],
   ["creators", "Creators"],
   ["email", "Email"],
   ["learning", "Learning"],
@@ -87,6 +89,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         {view === "user" && <UserView id={sp.id!} range={range} everyone={everyone} />}
         {view === "costs" && <CostsView range={range} everyone={everyone} />}
         {view === "growth" && <GrowthView range={range} everyone={everyone} />}
+        {view === "visitors" && <VisitorsView range={range} />}
         {view === "creators" && <CreatorsView range={range} />}
         {view === "learning" && <LearningView />}
         {view === "email" && <EmailView />}
