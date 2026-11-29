@@ -54,7 +54,9 @@ export function followupText(task: Task, first: string, site = "https://tryivywa
       : kind === "transcript"
         ? `Send it here as a PDF or a photo, with the caption *transcript*. It takes ${minutes}.`
         : kind === "sharpen" || kind === "basics" || kind === "chapter"
-          ? "Reply *questions* and I'll ask them here, one tap each."
+          ? /^one /i.test(task.title)
+            ? "Reply *questions* and I'll ask it here. It's one tap."
+            : "Reply *questions* and I'll ask them here, one tap each."
           : `It takes ${minutes}: ${site}${task.href}\nNot signed in on this phone? Reply *link*.`;
   const hello = first ? `Hi ${clean(first)}` : "Hi";
   return { key: `followup:${task.id}`, body: `${hello}, it's Ivyward. Your next step: ${step}.\n\n${task.why}\n\n${how}\n\nReply STOP to stop these messages.` };

@@ -13,6 +13,7 @@ describe("the follow-up with their next step", () => {
 
   it("asks the quick questions in the chat", () => {
     expect(followupText(task("sharpen", "Answer 3 quick questions that sharpen your matches", "/dashboard#sharpen"), "Tigist").body).toContain("Reply *questions*");
+    expect(followupText(task("sharpen", "One quick question that sharpens your matches", "/dashboard#sharpen"), "Mesfin").body).toContain("Reply *questions* and I'll ask it here. It's one tap.");
     expect(followupText(task("chapter:family", "Answer 5 quick questions: family", "/profile/chapters/family"), "").body.startsWith("Hi, it's Ivyward.")).toBe(true);
   });
 
