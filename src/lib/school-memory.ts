@@ -181,6 +181,7 @@ export type SchoolApplication = {
   fee_waiver_mentioned?: boolean;
   english?: { ielts?: string | null; toefl?: string | null; duolingo?: string | null; pte?: string | null };
   pages?: string[];
+  notes?: string[]; // how applications work here when it isn't one link, e.g. France's national Mon Master platform
 };
 
 export function applicationText(app: SchoolApplication | null | undefined, level?: string | null): string {
@@ -203,6 +204,7 @@ export function applicationText(app: SchoolApplication | null | undefined, level
     app.fee?.length ? `application fee ${app.fee.join(" or ")}${app.fee_waiver_mentioned ? " (a fee waiver is mentioned)" : ""}` : app.fee_waiver_mentioned ? "a fee waiver is mentioned" : "",
   ].filter(Boolean);
   if (bits.length) lines.push(`- ${bits.join("; ")}`);
+  for (const n of app.notes ?? []) lines.push(`- ${n}`);
   return lines.length ? `how to apply here, from the school's own pages${app.checked ? ` (checked ${app.checked})` : ""}; a hint, the live form decides:\n${lines.join("\n")}` : "";
 }
 

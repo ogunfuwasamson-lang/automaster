@@ -70,6 +70,7 @@ describe("shared school memory", () => {
     expect(m).not.toContain("phd.x.edu");
     expect(applicationText(app, "doctoral")).toContain("doctoral applications start at https://phd.x.edu/apply/");
     expect(applicationText(null)).toBe("");
+    expect(applicationText({ notes: ["Master's: apply through Mon Master"] })).toContain("- Master's: apply through Mon Master");
     // the outreach brief carries it too, apart from the research notes
     const b = briefText([], { portal_notes: "x", application: app });
     expect(b).toContain("research notes");
