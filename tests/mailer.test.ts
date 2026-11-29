@@ -52,3 +52,37 @@ describe("system email providers", () => {
     await expect(sendSystem({ to: "a@b.co", subject: "s", text: "t" })).resolves.toEqual({ id: "<m2@brevo>" });
   });
 });
+
+describe("Amazon SES", () => {
+  it("signs requests the way AWS's SigV4 test vector expects", async () => {
+    const { sigV4 } = await import("@/lib/ses");
+    const s = sigV4({ method: "POST", host: "email.eu-west-1.amazonaws.com", path: "/v2/email/outbound-emails", body: "{}", region: "eu-west-1", service: "ses", keyId: "AKIDEXAMPLE", secret: "wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY", now: new Date("2026-11-29T14:00:00Z"), contentType: "application/json" });
+    expect(s.amzDate).toBe("20261129T140000Z");
+    expect(s.authorization).toMatch(/^AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE\/20261129\/eu-west-1\/ses\/aws4_request, SignedHeaders=content-type;host;x-amz-date, Signature=[0-9a-f]{64}$/);
+  });
+
+  it("goes to the next provider while SES is still in its sandbox", async () => {
+    process.env.EMAIL_PROVIDERS = "ses,brevo";
+    process.env.AWS_SES_REGION = "eu-west-1";
+    process.env.AWS_SES_ACCESS_KEY_ID = "k";
+    process.env.AWS_SES_SECRET_ACCESS_KEY = "s";
+    process.env.BREVO_API_KEY = "b";
+    delete process.env.RESEND_API_KEY;
+    const calls: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+      calls.push(url);
+      return url.includes("amazonaws")
+        ? reply(400, { message: "Email address is not verified. The following identities failed the check in region EU-WEST-1: a@b.co" })
+        : reply(201, { messageId: "<m3@brevo>" });
+    }));
+    await expect(sendSystem({ to: "a@b.co", subject: "s", text: "t" })).resolves.toEqual({ id: "<m3@brevo>" });
+    expect(calls[0]).toBe("https://email.eu-west-1.amazonaws.com/v2/email/outbound-emails");
+  });
+
+  it("reads the provider order", async () => {
+    const { providerOrder } = await import("@/lib/mailer");
+    expect(providerOrder({})).toEqual(["resend", "brevo", "ses"]);
+    expect(providerOrder({ EMAIL_PROVIDERS: "ses, brevo" })).toEqual(["ses", "brevo", "resend"]);
+    expect(providerOrder({ EMAIL_PROVIDER: "brevo" })).toEqual(["brevo", "resend", "ses"]);
+  });
+});
