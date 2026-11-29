@@ -1,4 +1,4 @@
-import type { TodayInput } from "@/lib/today";
+import type { Task, TodayInput } from "@/lib/today";
 import { inSentence } from "@/lib/doc-checklist";
 
 // WhatsApp updates, the cheaper option (founder, 26 nov 2026): one message only when something needs the applicant
@@ -40,6 +40,29 @@ export function pickNudge(i: Pick<TodayInput, "apps" | "appDoc">, pendingAdmissi
   if (pendingAdmission) return { key: `admission:${pendingAdmission.id}`, template: TEMPLATES.admission, params: [name, clean(short(pendingAdmission.school))], path: `applications/${pendingAdmission.id}`, urgent: false };
   return null;
 }
+
+// a follow-up while their 24-hour window is open (founder, 29 nov 2026: everyone who signed up lately gets one
+// message to carry on). free-form, so it can be sent only within 24 hours of their last message; it names the one
+// next step the dashboard shows them (lib/today), and says how to do it from the chat where the chat can.
+export function followupText(task: Task, first: string, site = "https://tryivyward.com"): { key: string; body: string } {
+  const step = task.title.charAt(0).toLowerCase() + task.title.slice(1);
+  const kind = task.id.split(":")[0];
+  const minutes = task.minutes <= 1 ? "about a minute" : `about ${task.minutes} minutes`;
+  const how =
+    kind === "cv"
+      ? `Send it here as a PDF, a Word file or a photo, with the caption *CV*. It takes ${minutes}.`
+      : kind === "transcript"
+        ? `Send it here as a PDF or a photo, with the caption *transcript*. It takes ${minutes}.`
+        : kind === "sharpen" || kind === "basics" || kind === "chapter"
+          ? "Reply *questions* and I'll ask them here, one tap each."
+          : `It takes ${minutes}: ${site}${task.href}\nNot signed in on this phone? Reply *link*.`;
+  const hello = first ? `Hi ${clean(first)}` : "Hi";
+  return { key: `followup:${task.id}`, body: `${hello}, it's Ivyward. Your next step: ${step}.\n\n${task.why}\n\n${how}\n\nReply STOP to stop these messages.` };
+}
+
+// open for a free-form message: within 24 hours of their last message, with a margin for the send itself
+export const inWindow = (lastInboundAt: string | null, now: Date, marginMs = 20 * 60_000) =>
+  !!lastInboundAt && now.getTime() - Date.parse(lastInboundAt) < 86_400_000 - marginMs;
 
 const DAY = 86_400_000;
 export type Contact = { status: string; phone: string | null; last_sent_at: string | null; last_sent_key: string | null };

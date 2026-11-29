@@ -7,7 +7,8 @@ import { loadToday } from "@/lib/today-data";
 import { markRead, sendTemplate, sendText, whatsappReady } from "@/lib/whatsapp";
 import { chat, getFlow, onboardStep, send, sendShortlist, signup, type Msg } from "@/lib/whatsapp-onboard";
 import * as F from "@/lib/whatsapp-flow";
-import { codeIn, isStart, isStop, linkUrl, masked, newCode, pickNudge, shouldSend, type Contact } from "@/lib/whatsapp-rules";
+import { codeIn, followupText, inWindow, isStart, isStop, linkUrl, masked, newCode, pickNudge, shouldSend, type Contact } from "@/lib/whatsapp-rules";
+import { SITE } from "@/lib/site";
 
 // WhatsApp for applicants: turning it on in Settings and linking their number, every message coming in (new numbers
 // sign up and set up in the chat, lib/whatsapp-onboard), Ivyward AI's replies, STOP, and the one message when
@@ -167,4 +168,30 @@ export async function sweepWhatsApp(now = new Date()): Promise<{ checked: number
     }
   }
   return { checked: data?.length ?? 0, sent };
+}
+
+// ---- one follow-up while the 24-hour window is open (agents/whatsapp "followup", queued by the operator) ----
+
+// their next step, in the chat. dryRun composes it without sending (to read the wording first). sent once per
+// step, only in daytime where they are, not while they're on Ivyward, and never after STOP.
+export async function sendFollowup(userId: string, o: { dryRun?: boolean; now?: Date } = {}): Promise<{ status: string; key?: string; body?: string }> {
+  const now = o.now ?? new Date();
+  const { data: c } = await db().from("whatsapp_contacts").select("status, phone, last_inbound_at, last_sent_at, last_sent_key").eq("user_id", userId).maybeSingle();
+  if (!c || c.status !== "active" || !c.phone) return { status: "not on" };
+  if (!inWindow(c.last_inbound_at as string | null, now)) return { status: "window closed" };
+  if (!o.dryRun && !whatsappReady()) return { status: "whatsapp not set up" };
+  const { data: prof } = await db().from("profiles").select("timezone").eq("id", userId).maybeSingle();
+  const hour = localHour((prof?.timezone as string | null) ?? "Africa/Lagos", now);
+  if (hour < 8 || hour >= 21) return { status: "night where they are" };
+  const active = await lastActive(userId);
+  if (active && now.getTime() - Date.parse(active) < 2 * 3600_000) return { status: "on Ivyward now" };
+  const today = await loadToday(userId).catch(() => null);
+  if (!today?.task) return { status: "nothing waiting for them" };
+  const msg = followupText(today.task, await firstName(userId), SITE.url);
+  if (c.last_sent_key === msg.key) return { status: "already sent this", key: msg.key };
+  if (o.dryRun) return { status: "dry run", ...msg };
+  const id = await sendText(c.phone as string, msg.body);
+  await db().from("whatsapp_contacts").update({ last_sent_at: now.toISOString(), last_sent_key: msg.key, updated_at: now.toISOString() }).eq("user_id", userId);
+  await logEvent({ userId, actor: "agent:whatsapp", action: "whatsapp.sent", channel: "whatsapp", context: { kind: "followup", key: msg.key, id } }).catch(() => "");
+  return { status: "sent", key: msg.key };
 }
