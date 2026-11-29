@@ -182,14 +182,15 @@ export async function sendFollowup(userId: string, o: { dryRun?: boolean; now?: 
   if (!o.dryRun && !whatsappReady()) return { status: "whatsapp not set up" };
   const { data: prof } = await db().from("profiles").select("timezone").eq("id", userId).maybeSingle();
   const hour = localHour((prof?.timezone as string | null) ?? "Africa/Lagos", now);
-  if (hour < 8 || hour >= 21) return { status: "night where they are" };
   const active = await lastActive(userId);
-  if (active && now.getTime() - Date.parse(active) < 2 * 3600_000) return { status: "on Ivyward now" };
+  // a dry run still composes the message, and says what would hold it back right now
+  const hold = hour < 8 || hour >= 21 ? "night where they are" : active && now.getTime() - Date.parse(active) < 2 * 3600_000 ? "on Ivyward now" : null;
+  if (hold && !o.dryRun) return { status: hold };
   const today = await loadToday(userId).catch(() => null);
   if (!today?.task) return { status: "nothing waiting for them" };
   const msg = followupText(today.task, await firstName(userId), SITE.url);
   if (c.last_sent_key === msg.key) return { status: "already sent this", key: msg.key };
-  if (o.dryRun) return { status: "dry run", ...msg };
+  if (o.dryRun) return { status: hold ? `dry run (now: ${hold})` : "dry run", ...msg };
   const id = await sendText(c.phone as string, msg.body);
   await db().from("whatsapp_contacts").update({ last_sent_at: now.toISOString(), last_sent_key: msg.key, updated_at: now.toISOString() }).eq("user_id", userId);
   await logEvent({ userId, actor: "agent:whatsapp", action: "whatsapp.sent", channel: "whatsapp", context: { kind: "followup", key: msg.key, id } }).catch(() => "");
