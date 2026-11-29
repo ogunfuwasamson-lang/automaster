@@ -1,0 +1,47 @@
+name: Publish social media files
+
+# Uploads everything under media/ on this branch to the public Supabase Storage bucket "social", so Buffer (and the
+# networks behind it) can fetch the TikTok videos by URL:
+#   https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/<path under media/>
+# The bucket is public for reading only; uploading needs the service key, taken from the AGENT37_ENV secret.
+on:
+  push:
+    branches: [social-media]
+    paths: ["media/**", ".github/workflows/social-media.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: social-media
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload to the "social" bucket
+        env:
+          ENV_FILE: ${{ secrets.AGENT37_ENV }}
+        run: |
+          get() { printf '%s\n' "$ENV_FILE" | grep -E "^$1=" | head -1 | cut -d= -f2- | tr -d '"\r'; }
+          key=$(get SUPABASE_SERVICE_ROLE_KEY)
+          test -n "$key" || { echo "::error::SUPABASE_SERVICE_ROLE_KEY isn't in the AGENT37_ENV secret"; exit 1; }
+          echo "::add-mask::$key"
+          url=$(get NEXT_PUBLIC_SUPABASE_URL); url=${url:-https://xrgxnhaharzibuesjkix.supabase.co}
+          # the bucket, once: public read, mp4 / png / jpeg, 50 MB a file
+          curl -sS -o /dev/null -w "bucket: %{http_code}\n" -X POST "$url/storage/v1/bucket" \
+            -H "Authorization: Bearer $key" -H "apikey: $key" -H "Content-Type: application/json" \
+            -d '{"id":"social","name":"social","public":true,"file_size_limit":52428800,"allowed_mime_types":["video/mp4","image/png","image/jpeg"]}'
+          ok=0; bad=0
+          while IFS= read -r f; do
+            case "$f" in *.png) ct=image/png ;; *.jpg|*.jpeg) ct=image/jpeg ;; *) ct=video/mp4 ;; esac
+            code=$(curl -sS -o /tmp/r.json -w '%{http_code}' -X POST "$url/storage/v1/object/social/${f#media/}" \
+              -H "Authorization: Bearer $key" -H "apikey: $key" -H "Content-Type: $ct" -H "x-upsert: true" --data-binary @"$f")
+            if [ "$code" = 200 ]; then ok=$((ok+1)); else bad=$((bad+1)); echo "::warning::$f: HTTP $code $(head -c 300 /tmp/r.json)"; fi
+          done < <(find media -type f \( -name '*.mp4' -o -name '*.png' -o -name '*.jpg' \) | sort)
+          echo "uploaded $ok, failed $bad" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$bad" = 0
