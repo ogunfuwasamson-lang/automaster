@@ -29,7 +29,7 @@ Ivyward is built; say "application form", not "portal". The X voice follows the 
 - Organization "My organization" `6b051792f0d9ba7876b9bf0d`, time zone Africa/Lagos.
 - Channels: X `6b0a89088541f09ecbcfec94`, LinkedIn page `6b0b99ea8541f09ecbde1b18`, TikTok `6b0a8af08541f09ecbd01736`.
 - Loaded by hand on 29 Nov: X 10 scheduled (30 Nov 07:32–14:48) + 14 drafts (to 1 Dec 15:42); LinkedIn 10 scheduled
-  (30 Nov–3 Dec 08:36).
+  (30 Nov–3 Dec 08:36); TikTok 10 scheduled (30 Nov 07:05–1 Dec 21:10).
 
 ## What the top-up run does (every 3 hours, 06:xx–21:xx Lagos)
 

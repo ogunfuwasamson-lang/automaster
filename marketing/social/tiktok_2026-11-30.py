@@ -41,7 +41,7 @@ V = [
 ("Nigerian graduates, read this", "About your transcript.", [
   ("Request it early", "Official transcripts can take several weeks.", "Request your official transcript early. It can take several weeks from some universities."),
   ("Unofficial copy to apply", "Most schools want the sealed one after admission.", "Most schools abroad accept an unofficial copy to apply, and ask for the sealed official one only after admission.")],
- "Nigerian graduates, read this before you apply abroad.", 1, "Transcripts: start early, apply with an unofficial copy where allowed. #nigerianstudents"),
+ "Nigerian graduates, read this before you apply abroad.", 1, "Transcripts: start early, apply with an unofficial copy where allowed."),
 ("\"Fully funded\" doesn't mean what you think", "Read the fine print.", [
   ("Fully funded", "Tuition plus a living allowance, often travel.", "Fully funded usually means tuition plus a living allowance, and often travel."),
   ("Tuition scholarship", "Tuition only. You still pay to live.", "A tuition scholarship means tuition only. You still pay for rent, food and everything else.")],
