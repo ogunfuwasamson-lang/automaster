@@ -62,9 +62,16 @@ function LoginForm() {
   }
   const onGoogleError = useCallback((m: string) => setErr(m), []);
   const meant = emailTypo(email);
+  // a mistyped domain (gmil.com): the link would never arrive. stop once and ask; a second tap sends it as typed
+  const [typoAsked, setTypoAsked] = useState("");
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
+    if (meant && typoAsked !== email) {
+      setTypoAsked(email);
+      setErr(`Check your email address. Did you mean ${meant}? Tap it below to fix it, or send again to use ${email.trim()}.`);
+      return;
+    }
     setState("sending");
     setErr("");
     const back = backTo();
