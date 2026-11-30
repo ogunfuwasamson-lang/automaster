@@ -47,6 +47,11 @@ export function TodayCard({
             <p className="mt-1 max-w-2xl text-[14.5px] leading-relaxed text-muted">
               {task.why}
             </p>
+            {task.alt && (
+              <Link href={task.alt.href} className="mt-2 inline-block text-[14px] font-medium underline underline-offset-4">
+                {task.alt.label}
+              </Link>
+            )}
           </div>
           <Link
             href={task.href}

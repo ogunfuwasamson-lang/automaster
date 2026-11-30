@@ -4,7 +4,7 @@ import { admin } from "@/lib/supabase/admin";
 import { logEvent } from "@/lib/events";
 import { localHour } from "@/lib/activity";
 import { loadToday } from "@/lib/today-data";
-import { markRead, sendTemplate, sendText, whatsappReady } from "@/lib/whatsapp";
+import { approvedTemplates, markRead, sendTemplate, sendText, whatsappReady } from "@/lib/whatsapp";
 import { chat, getFlow, onboardStep, send, sendShortlist, signup, type Msg } from "@/lib/whatsapp-onboard";
 import * as F from "@/lib/whatsapp-flow";
 import { codeIn, followupText, inWindow, isStart, isStop, linkUrl, masked, newCode, pickNudge, shouldSend, type Contact } from "@/lib/whatsapp-rules";
@@ -154,7 +154,7 @@ export async function sweepWhatsApp(now = new Date()): Promise<{ checked: number
     if (hour < 9 || hour >= 20) continue;
     const today = await loadToday(c.user_id).catch(() => null);
     if (!today) continue;
-    const nudge = pickNudge(today.input, today.map.pendingAdmission, await firstName(c.user_id), now.toISOString().slice(0, 10));
+    const nudge = pickNudge(today.input, today.map.pendingAdmission, await firstName(c.user_id), now.toISOString().slice(0, 10), await approvedTemplates());
     if (!nudge) continue;
     const go = shouldSend(c, nudge, { lastActiveAt: await lastActive(c.user_id), now, localHour: hour });
     if (!go.ok) continue;

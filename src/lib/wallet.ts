@@ -97,10 +97,14 @@ export async function releaseApplication(userId: string, applicationId: string):
 export const chargeCheck = (userId: string, jobId: string) => spend(userId, "check", jobId, CREDITS.check, false);
 export const chargeRequest = (userId: string, messageId: string) => spend(userId, "request", messageId, CREDITS.request, false);
 
-// one heads-up when an account can't start another application
+// one heads-up when an account can't start another application. never for an account that hasn't paid: its credits
+// are the free ones, and a "credits left" countdown on day one read like a paywall before anyone had seen a single
+// application (founder, 30 nov 2026). the pay nudges (lib/nudge) ask at the right moment instead.
 export async function lowCreditNotice(userId: string) {
   const left = await balance(userId);
   if (left >= CREDITS.application) return;
+  const { count: paid } = await admin().from("billing_events").select("reference", { count: "exact", head: true }).eq("user_id", userId);
+  if (!paid) return;
   await notify({
     userId,
     key: "credits:low",

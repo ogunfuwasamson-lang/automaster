@@ -8,7 +8,7 @@ describe("the follow-up with their next step", () => {
   it("asks for the CV in the chat, where a file they send is read", () => {
     const m = followupText(task("cv", "Upload your CV"), "Abebe");
     expect(m.key).toBe("followup:cv");
-    expect(m.body).toBe("Hi Abebe, it's Ivyward. Your next step: upload your CV.\n\nWhy it matters.\n\nSend it here as a PDF, a Word file or a photo, with the caption *CV*. It takes about a minute.\n\nReply STOP to stop these messages.");
+    expect(m.body).toBe("Hi Abebe, it's Ivyward. Your next step: upload your CV.\n\nWhy it matters.\n\nSend it here as a PDF, a Word file or a photo, with the caption *CV*. It takes about a minute. No CV? Reply *no cv* and I'll ask you a few questions instead.\n\nReply STOP to stop these messages.");
   });
 
   it("asks the quick questions in the chat", () => {

@@ -20,6 +20,8 @@ export async function markReadyForReview(userId: string, applicationId: string, 
   if (!essaysReady(pieces)) return false;
   const { data: moved } = await db.from("applications").update({ status: "ready_for_review" }).eq("id", applicationId).eq("status", "preparing").select("id");
   if (!moved?.length) return false;
+  // ready again after changes they asked for: the notice below already exists, so WhatsApp gets the new version here
+  const { count: before } = await db.from("events").select("id", { count: "exact", head: true }).eq("application_id", applicationId).eq("action", "application.ready_for_review");
   const p = app.programs as unknown as { name: string; schools: { name: string } };
   const days = app.target_deadline ? Math.ceil((Date.parse(app.target_deadline as string) - Date.now()) / 86_400_000) : null;
   await notify({
@@ -34,6 +36,7 @@ export async function markReadyForReview(userId: string, applicationId: string, 
     email: opts.email !== false,
   }).catch(() => {});
   await logEvent({ userId, actor: "system", action: "application.ready_for_review", applicationId, programId: app.program_id as string, context: { deadline: app.target_deadline, days_left: days } });
+  if (before) await import("@/lib/whatsapp-sign").then((w) => w.offerIfOpen(userId, applicationId)).catch(() => false);
   return true;
 }
 

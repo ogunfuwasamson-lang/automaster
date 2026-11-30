@@ -21,5 +21,16 @@ export const whatsapp: Record<string, Handler> = {
     return { result: await saveMedia(job.user_id, { media: p.media, kind: p.kind ?? null, setup: !!p.setup }) };
   },
   "whatsapp.finish": async (job) => ({ result: await finishSetup(job.user_id) }),
+  // the templates Ivyward defines (lib/whatsapp-rules TEMPLATE_DEFS): each one Meta doesn't have yet is submitted for
+  // review, and the list comes back with every template's status
+  "whatsapp.templates": async () => {
+    const { status, submitTemplate } = await import("@/lib/whatsapp");
+    const { TEMPLATE_DEFS } = await import("@/lib/whatsapp-rules");
+    const before = await status();
+    const have = new Set(Array.isArray(before.templates) ? before.templates.map((t) => t.name) : []);
+    const submitted: Record<string, unknown> = {};
+    for (const t of TEMPLATE_DEFS) if (!have.has(t.name)) submitted[t.name] = await submitTemplate(t).catch((e) => ({ error: String(e).slice(0, 300) }));
+    return { result: { submitted, templates: Array.isArray(before.templates) ? before.templates : before.templates } };
+  },
   "whatsapp.followup": async (job) => ({ result: await sendFollowup(job.user_id, { dryRun: !!(job.payload as { dryRun?: boolean }).dryRun }) }),
 };

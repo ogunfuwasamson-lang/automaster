@@ -57,6 +57,24 @@ export async function sendButtons(to: string, body: string, buttons: { id: strin
   return out.messages?.[0]?.id ?? "";
 }
 
+// a file in the chat (the written application to read before signing): uploaded to Meta first, then sent by its id.
+// inside the 24 hours only, like any free-form message
+export async function sendDocument(to: string, bytes: Buffer, filename: string, caption?: string): Promise<string> {
+  const token = TOKEN();
+  if (!token) throw new Error("WHATSAPP_TOKEN isn't set");
+  const form = new FormData();
+  form.append("messaging_product", "whatsapp");
+  form.append("type", "application/pdf");
+  form.append("file", new Blob([new Uint8Array(bytes)], { type: "application/pdf" }), filename);
+  const up = await fetch(`https://graph.facebook.com/${VERSION()}/${PHONE_ID()}/media`, { method: "POST", headers: { authorization: `Bearer ${token}` }, body: form, signal: AbortSignal.timeout(30_000) });
+  const media = (await up.json().catch(() => ({}))) as { id?: string; error?: { message?: string } };
+  if (!up.ok || !media.id) throw new Error(`whatsapp upload: ${media.error?.message ?? up.status}`);
+  const out = await graph<{ messages?: { id: string }[] }>(`${PHONE_ID()}/messages`, {
+    body: { messaging_product: "whatsapp", to, type: "document", document: { id: media.id, filename, ...(caption ? { caption: caption.slice(0, 1024) } : {}) } },
+  });
+  return out.messages?.[0]?.id ?? "";
+}
+
 // a list behind one button: up to ten rows (titles 24 characters, descriptions 72)
 export async function sendList(to: string, body: string, button: string, rows: { id: string; title: string; description?: string }[], replyTo?: string): Promise<string> {
   const out = await graph<{ messages?: { id: string }[] }>(`${PHONE_ID()}/messages`, {
@@ -97,6 +115,22 @@ export function signatureOk(raw: string, header: string | null): boolean {
   const got = Buffer.from(header);
   return want.length === got.length && timingSafeEqual(want, got);
 }
+
+// templates Meta has approved, read at most once an hour: a template is only sent once it's live
+let approved: { at: number; names: Set<string> } | null = null;
+export async function approvedTemplates(): Promise<Set<string>> {
+  if (approved && Date.now() - approved.at < 3600_000) return approved.names;
+  const r = await graph<{ data?: { name: string; status: string }[] }>(`${WABA_ID()}/message_templates?fields=name,status&limit=100`).catch(() => null);
+  const names = new Set((r?.data ?? []).filter((t) => t.status === "APPROVED").map((t) => t.name));
+  approved = { at: Date.now(), names };
+  return names;
+}
+
+// submits a template for Meta's review (English, no header or buttons)
+export const submitTemplate = (t: { name: string; category: string; body: string; example: string[] }) =>
+  graph<{ id?: string; status?: string; category?: string }>(`${WABA_ID()}/message_templates`, {
+    body: { name: t.name, language: "en", category: t.category, components: [{ type: "BODY", text: t.body, example: { body_text: [t.example] } }] },
+  });
 
 // the operator's setup steps (admin): register the number on the Cloud API with the PIN the founder types, subscribe
 // the app to the account's webhooks, and read where things stand

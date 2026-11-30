@@ -7,7 +7,7 @@ export const SITE = {
   tagline: "Your way in.",
   title: "Ivyward: study abroad with AI agents, from application to your first day",
   description:
-    "Ivyward takes international students from their first application to their first day in school. AI agents shortlist programmes that fit you, draft and fact-check your essays, fill in and submit each school's online application, ask for fee waivers and find scholarships. After an admission they chase funding, and your dashboard walks you through the visa, school fees and travel, step by step. You review and sign everything. Start free with 5 credits.",
+    "Ivyward takes international students from their first application to their first day in school. AI agents shortlist programmes that fit you, draft and fact-check your essays, fill in and submit each school's online application, ask for fee waivers and find scholarships. After an admission they chase funding, and your dashboard walks you through the visa, school fees and travel, step by step. You review and sign everything. Start free with 25 credits.",
   short: "From your first application to your first day in school: AI agents for studying abroad. You review and sign everything.",
 } as const;
 
@@ -35,12 +35,12 @@ export const FACTS = [
   "An admission is confirmed from the school's own email (with Gmail connected) or the admission letter the applicant uploads. An admission the applicant had before using Ivyward can be added the same way.",
   "After a confirmed admission, the dashboard lists the next steps up to the first day in school: funding, the student visa for the destination country with links to the government's official pages, the deposit and tuition, housing, the flight and arrival. Ivyward does not apply for visas or pay school fees; it guides each step, and Ivyward AI answers questions from official sources.",
   "Ivyward is built for international students, especially applicants from Africa, South Asia and the Middle East, applying to schools in any country.",
-  "Starting is free: every new account gets 5 credits, and a shortlist from programmes Ivyward has already checked, with deadlines, fees and funding. The agents' work is paid in credits: an application uses 10, checking a programme or scholarship uses 1, a funding request 1. In Africa, ₦10,000 (or the local equivalent) buys 60 credits that last 30 days, with no subscription. Everywhere else, Pro is $20 a month for 160 credits a month. Invite a friend: when they finish setup, you both get 10.",
+  "Starting is free: every new account gets 25 credits, enough for a first application, and a shortlist from programmes Ivyward has already checked, with deadlines, fees and funding. The agents' work is paid in credits: an application uses 10, checking a programme or scholarship uses 1, a funding request 1. In Africa, ₦10,000 (or the local equivalent) buys 60 credits that last 30 days, with no subscription. Everywhere else, Pro is $20 a month for 160 credits a month. Invite a friend: when they finish setup, you both get 10.",
   "Applicants can pause every agent at once. Passwords for schools' application sites are encrypted, and applicant data is not used to train AI models.",
 ] as const;
 
 export const PLAN_OFFERS = [
-  { name: "Free", price: "0", description: "5 credits to start and a shortlist from checked programmes, with deadlines, fees and funding. Invite a friend and you both get 10 credits, one application." },
+  { name: "Free", price: "0", description: "25 credits to start, enough for a first application, and a shortlist from checked programmes, with deadlines, fees and funding. Invite a friend and you both get 10 credits, one application." },
   { name: "Pro", price: "20", description: "160 credits a month (outside Africa); an application uses 10. Cancel any time." },
   { name: "60-credit pack (Africa)", price: "7.60", description: "₦10,000 or the local equivalent for 60 credits that last 30 days: an application uses 10, a programme or scholarship check 1. No subscription." },
 ] as const;

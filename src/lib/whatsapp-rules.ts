@@ -11,7 +11,19 @@ export const TEMPLATES = {
   doc: "application_document_needed", // {{1}}, {{2}} school, {{3}} the document; button: the application
   deadline: "application_deadline_reminder", // {{1}}, {{2}} school, {{3}} the date; button: the application
   admission: "admission_letter_needed", // {{1}}, {{2}} school; button: the application
+  shortlist: "shortlist_ready", // {{1}} first name, {{2}} how many programmes. no button: they reply "shortlist"
 } as const;
+
+// templates Ivyward submits to Meta itself (agents/whatsapp "templates"): what each says, with an example for review.
+// a template is used only once Meta has approved it (lib/whatsapp approvedTemplates)
+export const TEMPLATE_DEFS: { name: string; category: "UTILITY"; body: string; example: string[] }[] = [
+  {
+    name: TEMPLATES.shortlist,
+    category: "UTILITY",
+    body: "Hi {{1}}, your Ivyward shortlist is ready: {{2}} programmes checked against your record, each with its deadline and funding. Reply *shortlist* to see them here.",
+    example: ["Abebe", "8"],
+  },
+];
 
 export type Nudge = { key: string; template: (typeof TEMPLATES)[keyof typeof TEMPLATES]; params: string[]; path: string | null; urgent: boolean };
 
@@ -23,7 +35,7 @@ const daysTo = (iso: string, today: string) => Math.round((Date.parse(`${iso.sli
 
 // the one thing worth a message, most pressing first: a close deadline on something waiting for them, an application
 // to sign, a document a school needs, an admission to confirm
-export function pickNudge(i: Pick<TodayInput, "apps" | "appDoc">, pendingAdmission: { id: string; school: string } | null, first: string, today: string): Nudge | null {
+export function pickNudge(i: Pick<TodayInput, "apps" | "appDoc">, pendingAdmission: { id: string; school: string } | null, first: string, today: string, live?: Set<string>): Nudge | null {
   const name = clean(first || "there");
   const waiting = i.apps.filter((a) => a.status === "ready_for_review" || a.id === i.appDoc?.appId);
   const close = waiting
@@ -38,6 +50,9 @@ export function pickNudge(i: Pick<TodayInput, "apps" | "appDoc">, pendingAdmissi
   if (sign) return { key: `sign:${sign.id}`, template: TEMPLATES.sign, params: [name, clean(short(sign.school))], path: null, urgent: false };
   if (i.appDoc) return { key: `doc:${i.appDoc.appId}:${i.appDoc.label}`, template: TEMPLATES.doc, params: [name, clean(short(i.appDoc.school)), clean(inSentence(i.appDoc.label))], path: `applications/${i.appDoc.appId}`, urgent: false };
   if (pendingAdmission) return { key: `admission:${pendingAdmission.id}`, template: TEMPLATES.admission, params: [name, clean(short(pendingAdmission.school))], path: `applications/${pendingAdmission.id}`, urgent: false };
+  // a shortlist they haven't looked at, once it's approved by Meta: one message per shortlist (keyed on its count)
+  const listed = i.apps.filter((a) => a.status === "shortlisted").length;
+  if (listed && live?.has(TEMPLATES.shortlist)) return { key: `shortlist:${listed}`, template: TEMPLATES.shortlist, params: [name, String(listed)], path: null, urgent: false };
   return null;
 }
 
@@ -50,7 +65,7 @@ export function followupText(task: Task, first: string, site = "https://tryivywa
   const minutes = task.minutes <= 1 ? "about a minute" : `about ${task.minutes} minutes`;
   const how =
     kind === "cv"
-      ? `Send it here as a PDF, a Word file or a photo, with the caption *CV*. It takes ${minutes}.`
+      ? `Send it here as a PDF, a Word file or a photo, with the caption *CV*. It takes ${minutes}. No CV? Reply *no cv* and I'll ask you a few questions instead.`
       : kind === "transcript"
         ? `Send it here as a PDF or a photo, with the caption *transcript*. It takes ${minutes}.`
         : kind === "sharpen" || kind === "basics" || kind === "chapter"
@@ -61,6 +76,20 @@ export function followupText(task: Task, first: string, site = "https://tryivywa
   const hello = first ? `Hi ${clean(first)}` : "Hi";
   return { key: `followup:${task.id}`, body: `${hello}, it's Ivyward. Your next step: ${step}.\n\n${task.why}\n\n${how}\n\nReply STOP to stop these messages.` };
 }
+
+// the written application, offered in the chat to read and sign (lib/whatsapp-sign). the button body is at most
+// 1024 characters, and the attestation (lib/attest) is said in full in the PDF; here, its gist.
+export function signOfferText(o: { school: string; program: string; pieces: number; words: number; deadline: string | null; daysLeft: number | null }): string {
+  const due = o.deadline ? `\nDeadline: ${o.deadline}${o.daysLeft != null && o.daysLeft >= 0 ? ` (${o.daysLeft === 0 ? "today" : `${o.daysLeft} day${o.daysLeft === 1 ? "" : "s"} left`})` : ""}.` : "";
+  return (
+    `Your ${clean(o.school)} application is written and fact-checked: ${o.pieces} piece${o.pieces === 1 ? "" : "s"}, ${o.words.toLocaleString("en")} words, in the PDF above.${due}\n\n` +
+    `Read it first. *Sign* means it's your own work, every fact in it is true, and the agents may create your account on the school's application form, fill it in and submit it.\n\n` +
+    `Something to change? Tap *Change something* and tell me.`
+  );
+}
+
+// "sign" typed instead of tapped
+export const isSignWord = (t: string) => /^\s*(sign|sign it|i sign|approve|approved)\s*[.!]?\s*$/i.test(t);
 
 // open for a free-form message: within 24 hours of their last message, with a margin for the send itself
 export const inWindow = (lastInboundAt: string | null, now: Date, marginMs = 20 * 60_000) =>

@@ -23,6 +23,8 @@ export interface Task {
   minutes: number;
   href: string;
   cta: string;
+  // a second way to do it, shown as a link under the reason (the CV step: no CV, answer questions instead)
+  alt?: { href: string; label: string };
 }
 
 export interface Journey {
@@ -53,13 +55,26 @@ export function journey(i: TodayInput): Journey {
 
 const byDeadline = (a: { deadline: string | null }, b: { deadline: string | null }) => (a.deadline ?? "9999").localeCompare(b.deadline ?? "9999");
 
+// what "no CV" says to Ivyward AI (web chat and WhatsApp): it asks for the record a CV would have given, and the
+// answers fill the profile the agents write from (agents/curator)
+export const NO_CV_PROMPT = "I don't have a CV yet. Ask me, one question at a time, what you need instead: my studies and results, any work, volunteering or projects, and my skills.";
+
 export function todaysTask(i: TodayInput): Task | null {
   // an application waiting for their signature beats everything: it's the step before a submission
   const toSign = i.apps.filter((a) => a.status === "ready_for_review").sort(byDeadline)[0];
   if (toSign)
     return { id: `sign:${toSign.id}`, title: `Read and sign your ${short(toSign.school)} application`, why: "It's written and fact-checked. Once you sign, the agents fill in the form and submit it.", minutes: 10, href: `/applications/${toSign.id}`, cta: "Read it" };
   if (!i.hasCv)
-    return { id: "cv", title: "Upload your CV", why: "Your agents score your fit on every programme from it, find scholarships you qualify for, and fill most of your forms.", minutes: 1, href: "/documents", cta: "Upload CV" };
+    return {
+      id: "cv",
+      title: "Upload your CV",
+      why: "Your agents score your fit on every programme from it, find scholarships you qualify for, and fill most of your forms. No CV? A photo of your certificate or transcript works too.",
+      minutes: 1,
+      href: "/documents",
+      cta: "Upload CV",
+      // founder, 30 nov 2026: 104 of 147 new accounts never uploaded anything; many applicants have no CV yet
+      alt: { href: `/dashboard?chat=open&say=${encodeURIComponent(NO_CV_PROMPT)}`, label: "No CV? Answer a few questions instead" },
+    };
   const preparing = i.apps.some((a) => PREPARING.includes(a.status));
   // the facts that decide which programmes and scholarships fit, before anything for the forms
   if (i.sharpenOpen && i.sharpenOpen > 0)

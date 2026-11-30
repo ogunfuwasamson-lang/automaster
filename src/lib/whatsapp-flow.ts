@@ -298,7 +298,7 @@ export function termIn(text: string): string | null {
 
 // ---- after setup: what a typed word asks for ----
 
-export type Command = "help" | "status" | "shortlist" | "link" | "visa" | "questions";
+export type Command = "help" | "status" | "shortlist" | "link" | "visa" | "questions" | "nocv";
 export function commandOf(text: string): Command | null {
   const t = text.trim().toLowerCase().replace(/[.!?]+$/, "");
   if (/^(help|menu|commands|options|hi|hello|hey)$/.test(t)) return "help";
@@ -307,6 +307,7 @@ export function commandOf(text: string): Command | null {
   if (/^(link|login|log in|sign in|signin|dashboard|open ivyward|website)$/.test(t)) return "link";
   if (/^(visa|my visa|visa guide)$/.test(t)) return "visa";
   if (/^(questions|quick questions|cards|form questions)$/.test(t)) return "questions";
+  if (/^(no cv|no resume|i (don'?t|do not) have (a )?(cv|resume)|i have no (cv|resume)|(don'?t|do not) have (a )?(cv|resume))$/.test(t)) return "nocv";
   return null;
 }
 
@@ -314,6 +315,8 @@ export const HELP = `Ask me anything about your applications here, or type one o
 *status*: where your applications stand
 *shortlist*: your programmes, to start one
 *questions*: quick answers your forms need
+*no cv*: no CV yet? I'll ask you what your agents need instead
+*sign*: read and sign an application that's ready
 *link*: a sign-in link to your dashboard
 *visa*: your visa steps after an offer
 Reply STOP to turn off messages here.`;

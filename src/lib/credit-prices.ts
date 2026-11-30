@@ -12,7 +12,7 @@ export const CREDITS = {
   packDays: 30,
   pro: 160,
   invite: 10,
-  welcome: 5, // every new account, at its first sign-in
+  welcome: 25, // every new account, at its first sign-in (founder, 30 nov 2026: was 5, too few for a first application)
   group: 3, // each member of a study group of five
   application: 10,
   check: 1,

@@ -10,7 +10,7 @@ import { getProfile, updateProfile } from "@/lib/profile-store";
 import { usStudyBlocked, usSuspensionNote } from "@/lib/us-visa-suspension";
 import { guessKind } from "@/lib/doc-kinds";
 import { downloadMedia, sendButtons, sendList, sendText } from "@/lib/whatsapp";
-import { isStop, newCode } from "@/lib/whatsapp-rules";
+import { isSignWord, isStop, newCode } from "@/lib/whatsapp-rules";
 import * as F from "@/lib/whatsapp-flow";
 
 // starting on WhatsApp and everything after it (founder, 26 nov 2026: "build all"): sign-up with an email code, the
@@ -24,7 +24,7 @@ const MAX_BYTES = 10 * 1024 * 1024; // what the agents read (agents/intake)
 export type Media = { id: string; mime: string; filename: string | null; caption: string | null };
 export type Msg = { id: string; from: string; type: string; text: string; reply: string | null; media: Media | null; name: string | null };
 
-type State = F.Answers & { linked?: boolean; email?: string; code_hash?: string; code_at?: string; tries?: number; codes?: string[]; ref?: string | null; wa_name?: string | null; seen?: string[]; card?: string | null };
+type State = F.Answers & { linked?: boolean; email?: string; code_hash?: string; code_at?: string; tries?: number; codes?: string[]; ref?: string | null; wa_name?: string | null; seen?: string[]; card?: string | null; change?: { app: string; school?: string | null; notes?: string; at?: string } | null };
 type Flow = { phone: string; user_id: string | null; step: F.Step; state: State; finished_at: string | null };
 
 export async function getFlow(phone: string): Promise<Flow | null> {
@@ -336,6 +336,9 @@ export async function chat(userId: string, m: Msg, flow: Flow | null): Promise<s
     await sendText(m.from, "I can read text, files and photos here. Type your question, or send a document.");
     return "unsupported";
   }
+  // reading and signing a written application here (lib/whatsapp-sign)
+  const signed = await signReplies(userId, m, flow);
+  if (signed) return signed;
   if (r === "shortlist") return (await sendShortlist(userId, m.from)) ? "shortlist" : noShortlist(m.from);
   if (r.startsWith("app:")) return showApp(userId, m.from, r.slice(4));
   if (r.startsWith("start:")) return startApp(userId, m.from, r.slice(6));
@@ -351,11 +354,63 @@ export async function chat(userId: string, m: Msg, flow: Flow | null): Promise<s
     if (flow?.state.card) await setCard(m.from, userId, flow, null);
     return command(userId, m.from, cmd);
   }
+  // a written application waiting to be signed that they haven't seen here yet: it comes now that the 24 hours are
+  // open (the template that brought them back couldn't carry it). their message still gets its answer below
+  if (!flow?.state.card) {
+    const W = await import("@/lib/whatsapp-sign");
+    const pending = await W.pendingOffer(userId).catch(() => null);
+    if (pending) await W.offerSign(userId, m.from, pending).catch(() => false);
+  }
   // they're answering the quick question we just sent (a typed date, a name, one of its options)
   if (flow?.state.card && !r && !looksLikeQuestion(text)) return answerCardTyped(userId, m.from, flow, text);
   if (flow?.state.card) await setCard(m.from, userId, flow, null);
   await enqueue({ userId, agent: "whatsapp", task: "reply", payload: { text: text.slice(0, 4000), messageId: m.id }, idempotencyKey: `wa-in:${m.id}` });
   return "queued";
+}
+
+async function signReplies(userId: string, m: Msg, flow: Flow | null): Promise<string | null> {
+  const r = m.reply ?? "";
+  const W = await import("@/lib/whatsapp-sign");
+  const keep = (change: State["change"]) => saveFlow(m.from, flow?.step ?? "done", { ...(flow?.state ?? { linked: true }), change: change ? { ...change, at: new Date().toISOString() } : null }, userId);
+  if (r.startsWith("sign:")) {
+    if (flow?.state.change) await keep(null);
+    return W.signHere(userId, m.from, r.slice(5));
+  }
+  if (r.startsWith("change:")) {
+    const app = r.slice(7);
+    const { data } = await db().from("applications").select("programs(schools(name))").eq("id", app).eq("user_id", userId).maybeSingle();
+    const school = (data?.programs as unknown as { schools: { name: string } } | null)?.schools.name ?? null;
+    await keep({ app, school });
+    await W.askWhatToChange(m.from, school);
+    return "asked what to change";
+  }
+  if (r.startsWith("rev:")) {
+    const [, app, which] = r.split(":");
+    const notes = flow?.state.change?.app === app ? flow.state.change.notes : undefined;
+    if (!notes) {
+      await keep({ app });
+      await W.askWhatToChange(m.from, null);
+      return "asked what to change";
+    }
+    await keep(null);
+    return W.reviseChosen(userId, m.from, app, which, notes);
+  }
+  // the note after Change something (not a command, not a tap)
+  // (a note asked for more than two hours ago has gone stale: this is a new message)
+  const pend = flow?.state.change && Date.now() - Date.parse(flow.state.change.at ?? "") < 2 * 3600_000 ? flow.state.change : null;
+  if (pend && !r && m.text && !F.commandOf(m.text) && !pend.notes) {
+    const out = await W.takeChanges(userId, m.from, pend.app, m.text.slice(0, 2000));
+    await keep(out.pick ? { ...pend, notes: m.text.slice(0, 2000) } : null);
+    return out.status;
+  }
+  // "sign" typed: their oldest written application, to read and sign here
+  if (!r && m.text && isSignWord(m.text)) {
+    const { data } = await db().from("applications").select("id").eq("user_id", userId).eq("status", "ready_for_review").order("target_deadline", { ascending: true, nullsFirst: false }).limit(1).maybeSingle();
+    if (data && (await W.offerSign(userId, m.from, data.id as string).catch(() => false))) return "offered";
+    await sendText(m.from, "Nothing is waiting for your signature right now. Type *status* to see where your applications stand.");
+    return "nothing to sign";
+  }
+  return null;
 }
 
 async function command(userId: string, phone: string, cmd: F.Command): Promise<string> {
@@ -374,6 +429,14 @@ async function command(userId: string, phone: string, cmd: F.Command): Promise<s
     }
     case "questions":
       return sendCard(userId, phone);
+    case "nocv": {
+      // no CV yet: Ivyward AI asks for what a CV would have given, and the answers fill the profile (lib/today)
+      const { NO_CV_PROMPT } = await import("@/lib/today");
+      await logEvent({ userId, actor: "user", action: "cv.skipped", channel: "whatsapp" }).catch(() => "");
+      await sendText(phone, "No problem. I'll ask you a few questions about your studies and anything you've done outside class, and your agents write from your answers. You can still send your certificate or transcript as a photo any time.");
+      await enqueue({ userId, agent: "whatsapp", task: "reply", payload: { text: NO_CV_PROMPT, messageId: "" }, idempotencyKey: `wa-nocv:${userId}:${new Date().toISOString().slice(0, 13)}` });
+      return "no cv";
+    }
     case "status": {
       const { loadToday } = await import("@/lib/today-data");
       const t = await loadToday(userId).catch(() => null);
@@ -649,6 +712,11 @@ export async function mirror(userId: string, m: { text: string; key?: string }):
   if (!c?.phone || c.status !== "active" || !c.last_inbound_at || Date.now() - Date.parse(c.last_inbound_at as string) > 23.5 * 3600_000) return false;
   // the shortlist is ready: the list itself, not a link to it
   if (m.key?.startsWith("shortlist-ready:") && (await sendShortlist(userId, c.phone as string))) return true;
+  // an application is written: the PDF to read and the Sign button, not a link to the website
+  if (m.key?.startsWith("review:")) {
+    const { offerSign } = await import("@/lib/whatsapp-sign");
+    if (await offerSign(userId, c.phone as string, m.key.slice(7)).catch(() => false)) return true;
+  }
   await sendText(c.phone as string, F.waText(m.text).slice(0, 4000));
   return true;
 }

@@ -84,7 +84,7 @@ export async function welcomeCredits(userId: string) {
     key: "credits:welcome",
     kind: "info",
     title: `Welcome: ${CREDITS.welcome} free credits are yours`,
-    body: `Use them to have the agents check ${CREDITS.welcome} programmes or scholarships against your record, or put them towards your first application, which uses ${CREDITS.application}. Invite a friend and you both get ${CREDITS.invite} more when they finish setup.`,
+    body: `Enough for the agents to check programmes for your shortlist and prepare your first application, which uses ${CREDITS.application}. Invite a friend and you both get ${CREDITS.invite} more when they finish setup.`,
     href: "/credits",
     actionLabel: "See your credits",
   }).catch(() => {});

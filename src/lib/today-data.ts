@@ -52,7 +52,8 @@ export async function loadToday(userId: string): Promise<{ task: Task | null; jo
     apps: ((apps ?? []) as unknown as { id: string; status: string; target_deadline: string | null; programs: { degree: string | null; schools: { name: string } } | null }[])
       .filter((a) => a.programs)
       .map((a) => ({ id: a.id, school: a.programs!.schools.name, status: a.status, deadline: a.target_deadline })),
-    hasCv: kinds.has("cv"),
+    // a record to start from: a CV, or a certificate or transcript, or their studies told to Ivyward AI (no CV yet)
+    hasCv: kinds.has("cv") || kinds.has("transcript") || kinds.has("degree_certificate") || profile.education.length > 0,
     hasTranscript: kinds.has("transcript"),
     basicsMissing: PORTAL_DETAIL_FIELDS.filter((f) => f.required && !String(details[f.key] ?? "").trim()).length,
     gmail: mail?.status === "active",
