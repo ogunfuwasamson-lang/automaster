@@ -1,5 +1,5 @@
 import "server-only";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { admin } from "@/lib/supabase/admin";
 import { logEvent } from "@/lib/events";
 import { localHour } from "@/lib/activity";
@@ -7,7 +7,7 @@ import { loadToday } from "@/lib/today-data";
 import { approvedTemplates, markRead, sendTemplate, sendText, whatsappReady } from "@/lib/whatsapp";
 import { chat, getFlow, onboardStep, send, sendShortlist, signup, type Msg } from "@/lib/whatsapp-onboard";
 import * as F from "@/lib/whatsapp-flow";
-import { codeIn, followupText, inWindow, isStart, isStop, linkUrl, masked, newCode, pickNudge, shouldSend, type Contact } from "@/lib/whatsapp-rules";
+import { codeIn, DIAL_FOR, followupText, inWindow, isStart, isStop, linkUrl, masked, maskEmail, newCode, phoneFrom, pickNudge, shouldSend, TEMPLATES, type Contact } from "@/lib/whatsapp-rules";
 import { SITE } from "@/lib/site";
 
 // WhatsApp for applicants: turning it on in Settings and linking their number, every message coming in (new numbers
@@ -18,12 +18,83 @@ type Row = Contact & { user_id: string; code: string; last_inbound_at: string | 
 const db = () => admin();
 
 // linked: their number was linked at some point (it stays true after STOP, so setup doesn't ask again)
-export type WhatsAppState = { status: "off" | "pending" | "active" | "stopped"; code?: string; link?: string; phone?: string; linked?: boolean };
+// canMessage: Ivyward can send them the Connect message (its template is approved); sent: the last one, in the last
+// day, and why it didn't arrive if it didn't
+export type WhatsAppState = {
+  status: "off" | "pending" | "active" | "stopped";
+  code?: string;
+  link?: string;
+  phone?: string;
+  linked?: boolean;
+  canMessage?: boolean;
+  sent?: { to: string; at: string; failed?: string };
+};
 
 export async function whatsappState(userId: string): Promise<WhatsAppState> {
   const { data } = await db().from("whatsapp_contacts").select("status, code, phone, linked_at").eq("user_id", userId).maybeSingle();
   if (!data) return { status: "off" };
-  return { status: data.status as WhatsAppState["status"], code: data.code as string, link: linkUrl(data.code as string), ...(data.phone ? { phone: masked(data.phone as string) } : {}), linked: !!data.linked_at };
+  const base: WhatsAppState = { status: data.status as WhatsAppState["status"], code: data.code as string, link: linkUrl(data.code as string), ...(data.phone ? { phone: masked(data.phone as string) } : {}), linked: !!data.linked_at };
+  if (data.status !== "pending") return base;
+  const [live, sent] = await Promise.all([whatsappReady() ? approvedTemplates().catch(() => new Set<string>()) : Promise.resolve(new Set<string>()), lastConnect(userId)]);
+  return { ...base, canMessage: live.has(TEMPLATES.connect), ...(sent ? { sent } : {}) };
+}
+
+// ---- linking by their number: Ivyward messages them first, they tap Connect (the template's button carries their
+// IVY code, so the tap links exactly like sending the code) ----
+
+const hashPhone = (phone: string) => createHash("sha256").update(`wa:${phone}`).digest("hex").slice(0, 32);
+const SENDS_PER_DAY = 3; // per account
+const SENDS_PER_NUMBER = 2; // per number, across accounts: a number typed by someone else isn't messaged again and again
+
+const FAILED: Record<number, string> = {
+  131026: "That number isn't on WhatsApp. Check it, or send the code from WhatsApp below.",
+  131049: "WhatsApp didn't deliver it. Send the code from WhatsApp below instead.",
+};
+
+async function lastConnect(userId: string): Promise<WhatsAppState["sent"] | null> {
+  const since = new Date(Date.now() - 86_400_000).toISOString();
+  const { data } = await db().from("events").select("action, context, created_at").eq("user_id", userId).in("action", ["whatsapp.connect_sent", "whatsapp.connect_failed"]).gte("created_at", since).order("created_at", { ascending: false }).limit(2);
+  const last = (data ?? []).find((e) => e.action === "whatsapp.connect_sent");
+  if (!last) return null;
+  const ctx = (last.context ?? {}) as { to?: string; wamid?: string };
+  const fail = (data ?? []).find((e) => e.action === "whatsapp.connect_failed" && (e.context as { wamid?: string } | null)?.wamid === ctx.wamid);
+  const code = (fail?.context as { code?: number } | null)?.code ?? null;
+  return { to: ctx.to ?? "", at: last.created_at as string, ...(fail ? { failed: (code && FAILED[code]) || "WhatsApp didn't deliver it. Check the number, or send the code from WhatsApp below." } : {}) };
+}
+
+export async function connectByMessage(userId: string, typed: string, country: string | null): Promise<{ ok: true; state: WhatsAppState } | { ok: false; error: string }> {
+  const { data: c } = await db().from("whatsapp_contacts").select("status, code, consented_at").eq("user_id", userId).maybeSingle();
+  if (!c?.consented_at) return { ok: false, error: "Agree to messages on WhatsApp first." };
+  if (c.status !== "pending") return { ok: true, state: await whatsappState(userId) };
+  const phone = phoneFrom(typed, country ? (DIAL_FOR[country.toUpperCase()] ?? null) : null);
+  if (!phone) return { ok: false, error: "That doesn't look like a WhatsApp number. Type it with the country code, like +234 803 123 4567." };
+  if (!whatsappReady() || !(await approvedTemplates()).has(TEMPLATES.connect)) return { ok: false, error: "Sending the message isn't available yet. Open WhatsApp and send your code instead." };
+  const since = new Date(Date.now() - 86_400_000).toISOString();
+  const h = hashPhone(phone);
+  const [{ count: mine }, { count: toNumber }] = await Promise.all([
+    db().from("events").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("action", "whatsapp.connect_sent").gte("created_at", since),
+    db().from("events").select("id", { count: "exact", head: true }).eq("action", "whatsapp.connect_sent").eq("context->>h", h).gte("created_at", since),
+  ]);
+  if ((mine ?? 0) >= SENDS_PER_DAY) return { ok: false, error: "That's the most messages I can send today. Open WhatsApp and send your code instead." };
+  if ((toNumber ?? 0) >= SENDS_PER_NUMBER) return { ok: false, error: "That number has had this message already today. Open WhatsApp and send your code instead." };
+  const { data: u } = await db().auth.admin.getUserById(userId);
+  let wamid = "";
+  try {
+    wamid = await sendTemplate(phone, TEMPLATES.connect, [(await firstName(userId)) || "there", maskEmail(u.user?.email ?? "") || "on Ivyward"], null, [c.code as string]);
+  } catch (e) {
+    console.error("whatsapp connect failed", e);
+    return { ok: false, error: "I couldn't send it to that number. Check it, or open WhatsApp and send your code instead." };
+  }
+  await logEvent({ userId, actor: "user", action: "whatsapp.connect_sent", channel: "whatsapp", context: { to: masked(phone), h, wamid } }).catch(() => "");
+  return { ok: true, state: await whatsappState(userId) };
+}
+
+// Meta says the Connect message wasn't delivered (not on WhatsApp, or not delivered): the setup page shows why
+export async function connectFailed(wamid: string, code: number | null): Promise<void> {
+  const since = new Date(Date.now() - 2 * 86_400_000).toISOString();
+  const { data: ev } = await db().from("events").select("user_id").eq("action", "whatsapp.connect_sent").eq("context->>wamid", wamid).gte("created_at", since).limit(1).maybeSingle();
+  if (!ev?.user_id) return;
+  await logEvent({ userId: ev.user_id as string, actor: "agent:whatsapp", action: "whatsapp.connect_failed", channel: "whatsapp", context: { wamid, code } }).catch(() => "");
 }
 
 // they ticked the consent and turned it on: a code to send from their WhatsApp, or straight back on if the number is
@@ -68,8 +139,9 @@ const WELCOME = (first: string) =>
 export async function handleInbound(m: Inbound): Promise<string> {
   const text = m.text.trim();
   const now = new Date().toISOString();
-  // linking from Settings: they send the code the website showed them
-  const code = text ? codeIn(text) : null;
+  // linking from setup or Settings: they send the code the website showed them, or tap Connect on the message
+  // Ivyward sent to the number they typed (its payload is the code)
+  const code = (text ? codeIn(text) : null) ?? (m.reply ? codeIn(m.reply) : null);
   if (code) {
     const { data: c } = await db().from("whatsapp_contacts").select("user_id, status").eq("code", code).maybeSingle();
     if (c) {

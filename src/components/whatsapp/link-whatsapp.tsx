@@ -6,7 +6,15 @@ import { Button } from "@/components/ui/button";
 import { Mark } from "@/components/wordmark";
 import { IVYWARD_WHATSAPP } from "@/lib/whatsapp-rules";
 
-export type WaState = { status: "off" | "pending" | "active" | "stopped"; code?: string; link?: string; phone?: string; linked?: boolean };
+export type WaState = {
+  status: "off" | "pending" | "active" | "stopped";
+  code?: string;
+  link?: string;
+  phone?: string;
+  linked?: boolean;
+  canMessage?: boolean;
+  sent?: { to: string; at: string; failed?: string };
+};
 
 // linked once: a number that later replied STOP stays linked (their opt-out is respected, not asked again)
 export const isLinked = (s: WaState) => s.status === "active" || !!s.linked;
@@ -14,14 +22,19 @@ const NUMBER = `+${IVYWARD_WHATSAPP.slice(0, 3)} ${IVYWARD_WHATSAPP.slice(3, 6)}
 const WA = "#128C7E";
 
 // setup's WhatsApp step (founder, 26 nov 2026: required for everyone who sets up on the web), as the three things
-// that happen in order: they agree (an explicit opt-in, as Meta requires), send the code from their own WhatsApp
-// (which links the number they sent it from, lib/whatsapp-server), and it's linked. the page checks every 3 seconds
-// until the message arrives.
+// that happen in order: they agree (an explicit opt-in, as Meta requires), connect, and it's linked. connecting: they
+// type their number and Ivyward messages them first, with a Connect button (founder, 30 nov 2026: 50 of 132 never
+// sent their code); sending the code from their own WhatsApp still works, below it. the page checks every 3 seconds
+// until the number is linked.
 export function LinkWhatsApp({ state, onChange }: { state: WaState; onChange: (s: WaState) => void }) {
   const [busy, setBusy] = useState(false);
   const linked = isLinked(state);
   const pending = !linked && state.status === "pending" && !!state.code;
   const at = linked ? 3 : pending ? 2 : 1;
+  const failedRef = state.sent?.failed;
+  const [number, setNumber] = useState("");
+  const [editing, setEditing] = useState(false);
+  const waiting = !!state.sent && !state.sent.failed && !editing;
 
   useEffect(() => {
     if (!pending) return;
@@ -32,10 +45,10 @@ export function LinkWhatsApp({ state, onChange }: { state: WaState; onChange: (s
       const next = (await fetch("/api/whatsapp")
         .then((r) => (r.ok ? r.json() : null))
         .catch(() => null)) as WaState | null;
-      if (next && next.status !== "pending") onChange(next);
+      if (next && (next.status !== "pending" || next.sent?.failed !== failedRef)) onChange(next);
     }, 3000);
     return () => clearInterval(t);
-  }, [pending, onChange]);
+  }, [pending, onChange, failedRef]);
 
   async function call(method: "GET" | "POST") {
     setBusy(true);
@@ -47,6 +60,24 @@ export function LinkWhatsApp({ state, onChange }: { state: WaState; onChange: (s
       if (method === "GET" && json.status === "pending") toast("Not here yet. Send the code from WhatsApp, then check again.");
     } catch (e) {
       toast.error((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Ivyward sends the Connect message to the number they typed
+  async function sendTo(e?: React.FormEvent) {
+    e?.preventDefault();
+    if (!number.trim()) return toast("Type your WhatsApp number first");
+    setBusy(true);
+    try {
+      const res = await fetch("/api/whatsapp", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "send", phone: number }) });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error ?? "Something went wrong");
+      setEditing(false);
+      onChange(json as WaState);
+    } catch (err) {
+      toast.error((err as Error).message);
     } finally {
       setBusy(false);
     }
@@ -67,11 +98,79 @@ export function LinkWhatsApp({ state, onChange }: { state: WaState; onChange: (s
         <p className="max-w-lg text-[14.5px] leading-relaxed">I agree to get messages from Ivyward on WhatsApp about my applications. I can stop them any time by replying STOP.</p>
         <Button size="lg" className="mt-4" disabled={busy} onClick={() => call("POST")}>
           {busy ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : null}
-          I agree, get my code
+          I agree
         </Button>
       </Row>
 
-      <Row n={2} at={at} title="Send your code" doneText={state.phone ? `Sent from ${state.phone}.` : "Sent."}>
+      <Row n={2} at={at} title={state.canMessage ? "Connect your number" : "Send your code"} doneText={state.phone ? `Connected: ${state.phone}.` : "Connected."}>
+        {state.canMessage ? (
+          <>
+            {waiting ? (
+              <div>
+                <p className="max-w-lg text-[15px] leading-relaxed">
+                  Open WhatsApp on your phone. Ivyward sent a message to <span className="whitespace-nowrap font-semibold">{state.sent!.to}</span>: tap <span className="font-semibold">Connect</span> in it.
+                </p>
+                <p className="mt-3 flex items-center gap-2 text-[13.5px] text-muted" role="status">
+                  <LoaderCircle className="size-4 shrink-0 animate-spin" aria-hidden /> Waiting for you to tap Connect
+                </p>
+                <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[14px] font-medium">
+                  <button type="button" onClick={() => setEditing(true)} className="text-muted underline decoration-line underline-offset-4 hover:text-foreground">
+                    Wrong number? Change it
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={sendTo} className="max-w-lg">
+                <label htmlFor="wa-number" className="block text-[14.5px] font-medium">
+                  Your WhatsApp number
+                </label>
+                {state.sent?.failed && !editing ? (
+                  <p role="alert" className="mt-1 text-[13.5px] text-stop">
+                    {state.sent.failed}
+                  </p>
+                ) : null}
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <input
+                    id="wa-number"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    placeholder="+234 803 123 4567"
+                    value={number}
+                    onChange={(e) => setNumber(e.target.value)}
+                    className="h-12 min-w-0 flex-1 basis-56 rounded-xl border border-line bg-surface px-4 text-[16px] tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                  />
+                  <button type="submit" disabled={busy} style={{ backgroundColor: WA }} className="inline-flex h-12 items-center gap-2 rounded-xl px-5 text-[15px] font-semibold text-white outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-60">
+                    {busy ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : <MessageCircle className="size-4" aria-hidden />}
+                    Send me the message
+                  </button>
+                </div>
+                <p className="mt-2 text-[13.5px] leading-relaxed text-muted">Ivyward messages this number on WhatsApp. Tap Connect in the message and you&apos;re done.</p>
+              </form>
+            )}
+            <details className="mt-5 max-w-lg text-[13.5px] text-muted">
+              <summary className="cursor-pointer font-medium hover:text-foreground">Or send your code from WhatsApp</summary>
+              <div className="mt-3">
+                <SendCode state={state} busy={busy} copy={copy} check={() => call("GET")} />
+              </div>
+            </details>
+          </>
+        ) : (
+          <SendCode state={state} busy={busy} copy={copy} check={() => call("GET")} waitingLine />
+        )}
+      </Row>
+
+      <Row n={3} at={at} title="Linked" doneText={state.status === "active" ? "Your welcome message and your shortlist are waiting in WhatsApp." : "You turned the messages off. Turn them back on in Settings."} last>
+        {null}
+      </Row>
+    </ol>
+  );
+}
+
+// the way that always works: their code, sent from their own WhatsApp (the wa.me link types it for them)
+function SendCode({ state, busy, copy, check, waitingLine = false }: { state: WaState; busy: boolean; copy: () => void; check: () => void; waitingLine?: boolean }) {
+  return (
+    <>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="text-[28px] font-bold tabular-nums tracking-[0.06em]">{state.code}</span>
           <button type="button" onClick={copy} className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[13px] font-medium text-muted outline-none hover:bg-neutral-100 hover:text-foreground focus-visible:ring-2 focus-visible:ring-focus dark:hover:bg-neutral-800">
@@ -82,22 +181,19 @@ export function LinkWhatsApp({ state, onChange }: { state: WaState; onChange: (s
           <a href={state.link} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: WA }} className="inline-flex h-12 items-center gap-2 rounded-xl px-6 text-[15px] font-semibold text-white outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-focus">
             <MessageCircle className="size-4" aria-hidden /> Open WhatsApp
           </a>
-          <button type="button" disabled={busy} onClick={() => call("GET")} className="text-[14px] font-medium text-muted underline decoration-line underline-offset-4 hover:text-foreground disabled:opacity-50">
+          <button type="button" disabled={busy} onClick={check} className="text-[14px] font-medium text-muted underline decoration-line underline-offset-4 hover:text-foreground disabled:opacity-50">
             I&apos;ve sent it
           </button>
         </div>
         <p className="mt-3 max-w-lg text-[13.5px] leading-relaxed text-muted">
           WhatsApp opens with the message typed: press send. On a computer, send <span className="whitespace-nowrap font-semibold text-foreground">{state.code}</span> to <span className="whitespace-nowrap font-semibold text-foreground">{NUMBER}</span> from your phone.
         </p>
-        <p className="mt-3 flex items-center gap-2 text-[13.5px] text-muted" role="status">
-          <LoaderCircle className="size-4 shrink-0 animate-spin" aria-hidden /> Waiting for your message
-        </p>
-      </Row>
-
-      <Row n={3} at={at} title="Linked" doneText={state.status === "active" ? "Your welcome message and your shortlist are waiting in WhatsApp." : "You turned the messages off. Turn them back on in Settings."} last>
-        {null}
-      </Row>
-    </ol>
+        {waitingLine ? (
+          <p className="mt-3 flex items-center gap-2 text-[13.5px] text-muted" role="status">
+            <LoaderCircle className="size-4 shrink-0 animate-spin" aria-hidden /> Waiting for your message
+          </p>
+        ) : null}
+    </>
   );
 }
 

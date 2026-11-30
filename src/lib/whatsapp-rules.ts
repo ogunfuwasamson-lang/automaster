@@ -12,18 +12,67 @@ export const TEMPLATES = {
   deadline: "application_deadline_reminder", // {{1}}, {{2}} school, {{3}} the date; button: the application
   admission: "admission_letter_needed", // {{1}}, {{2}} school; button: the application
   shortlist: "shortlist_ready", // {{1}} first name, {{2}} how many programmes. no button: they reply "shortlist"
+  connect: "connect_whatsapp", // {{1}} first name, {{2}} their email, masked; quick reply "Connect" carrying their IVY code
 } as const;
 
 // templates Ivyward submits to Meta itself (agents/whatsapp "templates"): what each says, with an example for review.
 // a template is used only once Meta has approved it (lib/whatsapp approvedTemplates)
-export const TEMPLATE_DEFS: { name: string; category: "UTILITY"; body: string; example: string[] }[] = [
+export type TemplateDef = { name: string; category: "UTILITY"; body: string; example: string[]; quickReplies?: string[] };
+export const TEMPLATE_DEFS: TemplateDef[] = [
   {
     name: TEMPLATES.shortlist,
     category: "UTILITY",
     body: "Hi {{1}}, your Ivyward shortlist is ready: {{2}} programmes checked against your record, each with its deadline and funding. Reply *shortlist* to see them here.",
     example: ["Abebe", "8"],
   },
+  // linking without leaving the website (founder, 30 nov 2026: 50 of 132 people who reached the WhatsApp step in
+  // three days never sent their code). they type their number, this arrives, one tap links it
+  {
+    name: TEMPLATES.connect,
+    category: "UTILITY",
+    body: "Hi {{1}}, you asked to get updates about your Ivyward applications on this WhatsApp number, for the account {{2}}. Tap Connect to confirm. If this wasn't you, ignore this message.",
+    example: ["Abebe", "ab•••@gmail.com"],
+    quickReplies: ["Connect"],
+  },
 ];
+
+// ---- linking by their number (lib/whatsapp-server connectByMessage) ----
+
+// the calling code for the country they're in (from the request), for numbers typed without one
+export const DIAL_FOR: Record<string, string> = {
+  NG: "234", GH: "233", KE: "254", ZA: "27", EG: "20", ET: "251", UG: "256", TZ: "255", RW: "250", ZM: "260", ZW: "263", MW: "265",
+  CM: "237", SN: "221", CI: "225", BJ: "229", TG: "228", SL: "232", GM: "220", BW: "267", NA: "264", MZ: "258", MA: "212", TN: "216",
+  DZ: "213", CD: "243", AO: "244", LR: "231", IN: "91", PK: "92", BD: "880", LK: "94", NP: "977", ID: "62", PH: "63", VN: "84",
+  MY: "60", TH: "66", KR: "82", TR: "90", IQ: "964", SA: "966", AE: "971", JO: "962", LB: "961", UZ: "998", BR: "55", MX: "52",
+  CO: "57", PE: "51", CL: "56", AR: "54", GB: "44", DE: "49", FR: "33", UA: "380", US: "1", CA: "1",
+};
+
+// what they typed, as WhatsApp's digits-only international number: "+234 803 123 4567", "00234…", or "0803 123 4567"
+// / "803 123 4567" with the calling code of the country they're in. null when it can't be a phone number
+export function phoneFrom(typed: string, dial: string | null): string | null {
+  const t = typed.trim();
+  let d = t.replace(/[^\d]/g, "");
+  if (!d) return null;
+  if (t.startsWith("+")) {
+    // as typed
+  } else if (d.startsWith("00")) d = d.slice(2);
+  else if (dial && d.startsWith(dial) && d.length >= dial.length + 8) {
+    // the calling code without the +
+  } else if (dial) {
+    const local = d.replace(/^0+/, "");
+    if (local.length < 7) return null; // too short to be a mobile number anywhere
+    d = dial + local;
+  } else return null;
+  // Nigeria and others: "+234 0803…" keeps a trunk zero that isn't dialled internationally
+  if (dial && d.startsWith(`${dial}0`) && d.length > dial.length + 9) d = dial + d.slice(dial.length + 1);
+  return d.length >= 8 && d.length <= 15 && !d.startsWith("0") ? d : null;
+}
+
+// their email in the message, enough to recognise it and not enough to read it: "ab•••@gmail.com"
+export const maskEmail = (email: string) => {
+  const [name, host] = email.split("@");
+  return host ? `${name.slice(0, 2)}•••@${host}` : "";
+};
 
 export type Nudge = { key: string; template: (typeof TEMPLATES)[keyof typeof TEMPLATES]; params: string[]; path: string | null; urgent: boolean };
 

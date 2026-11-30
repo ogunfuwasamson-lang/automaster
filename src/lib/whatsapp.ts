@@ -25,10 +25,12 @@ async function graph<T = Record<string, unknown>>(path: string, init?: { method?
   return json;
 }
 
-// a message from an approved template: body parameters in order, and the suffix of the link button if it has one
-export async function sendTemplate(to: string, name: string, params: string[], buttonPath?: string | null): Promise<string> {
+// a message from an approved template: body parameters in order, and the suffix of the link button if it has one, or
+// what each quick-reply button sends back when tapped (the webhook reads it as button.payload)
+export async function sendTemplate(to: string, name: string, params: string[], buttonPath?: string | null, quickReplies?: string[]): Promise<string> {
   const components: unknown[] = [{ type: "body", parameters: params.map((text) => ({ type: "text", text })) }];
   if (buttonPath) components.push({ type: "button", sub_type: "url", index: "0", parameters: [{ type: "text", text: buttonPath }] });
+  (quickReplies ?? []).forEach((payload, i) => components.push({ type: "button", sub_type: "quick_reply", index: String(i), parameters: [{ type: "payload", payload }] }));
   const out = await graph<{ messages?: { id: string }[] }>(`${PHONE_ID()}/messages`, {
     body: { messaging_product: "whatsapp", to, type: "template", template: { name, language: { code: "en" }, components } },
   });
@@ -126,10 +128,18 @@ export async function approvedTemplates(): Promise<Set<string>> {
   return names;
 }
 
-// submits a template for Meta's review (English, no header or buttons)
-export const submitTemplate = (t: { name: string; category: string; body: string; example: string[] }) =>
+// submits a template for Meta's review (English, no header; quick-reply buttons if it has them)
+export const submitTemplate = (t: { name: string; category: string; body: string; example: string[]; quickReplies?: string[] }) =>
   graph<{ id?: string; status?: string; category?: string }>(`${WABA_ID()}/message_templates`, {
-    body: { name: t.name, language: "en", category: t.category, components: [{ type: "BODY", text: t.body, example: { body_text: [t.example] } }] },
+    body: {
+      name: t.name,
+      language: "en",
+      category: t.category,
+      components: [
+        { type: "BODY", text: t.body, example: { body_text: [t.example] } },
+        ...(t.quickReplies?.length ? [{ type: "BUTTONS", buttons: t.quickReplies.map((text) => ({ type: "QUICK_REPLY", text })) }] : []),
+      ],
+    },
   });
 
 // the operator's setup steps (admin): register the number on the Cloud API with the PIN the founder types, subscribe
