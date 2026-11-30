@@ -33,4 +33,12 @@ export const whatsapp: Record<string, Handler> = {
     return { result: { submitted, templates: Array.isArray(before.templates) ? before.templates : before.templates } };
   },
   "whatsapp.followup": async (job) => ({ result: await sendFollowup(job.user_id, { dryRun: !!(job.payload as { dryRun?: boolean }).dryRun }) }),
+  // a written application to read and sign here (lib/whatsapp-sign): the PDF and the Sign / Change something buttons,
+  // only while their 24 hours are open
+  "whatsapp.offer_sign": async (job) => {
+    const p = job.payload as { applicationId?: string };
+    if (!p.applicationId) return { skipped: "no application" };
+    const { offerIfOpen } = await import("@/lib/whatsapp-sign");
+    return { result: (await offerIfOpen(job.user_id, p.applicationId)) ? "offered" : "not offered (window closed, not linked or not ready)" };
+  },
 };
