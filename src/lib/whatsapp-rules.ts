@@ -12,7 +12,9 @@ export const TEMPLATES = {
   deadline: "application_deadline_reminder", // {{1}}, {{2}} school, {{3}} the date; button: the application
   admission: "admission_letter_needed", // {{1}}, {{2}} school; button: the application
   shortlist: "shortlist_ready", // {{1}} first name, {{2}} how many programmes. no button: they reply "shortlist"
-  connect: "connect_whatsapp", // {{1}} first name, {{2}} their email, masked; quick reply "Connect" carrying their IVY code
+  // {{1}} first name, {{2}} their email, masked; quick reply "Connect" carrying their IVY code. (connect_whatsapp, worded
+  // as "tap to confirm, ignore if this wasn't you", was rejected as INCORRECT_CATEGORY: it read as identity checking)
+  connect: "whatsapp_optin_confirm",
 } as const;
 
 // templates Ivyward submits to Meta itself (agents/whatsapp "templates"): what each says, with an example for review.
@@ -30,7 +32,8 @@ export const TEMPLATE_DEFS: TemplateDef[] = [
   {
     name: TEMPLATES.connect,
     category: "UTILITY",
-    body: "Hi {{1}}, you asked to get updates about your Ivyward applications on this WhatsApp number, for the account {{2}}. Tap Connect to confirm. If this wasn't you, ignore this message.",
+    // confirming the opt-in they gave on the website, which Meta counts as utility
+    body: "Hi {{1}}, thanks for opting in to WhatsApp updates from Ivyward for your account {{2}}. Tap Connect to get updates about your applications in this chat. Reply STOP at any time to opt out.",
     example: ["Abebe", "ab•••@gmail.com"],
     quickReplies: ["Connect"],
   },
