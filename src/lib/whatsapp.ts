@@ -152,7 +152,7 @@ export async function status() {
     graph<{ display_phone_number?: string; verified_name?: string; name_status?: string; code_verification_status?: string; quality_rating?: string; status?: string; platform_type?: string }>(
       `${PHONE_ID()}?fields=display_phone_number,verified_name,name_status,code_verification_status,quality_rating,status,platform_type`,
     ).catch((e) => ({ error: String(e) })),
-    graph<{ data?: { name: string; status: string; category: string }[] }>(`${WABA_ID()}/message_templates?fields=name,status,category&limit=50`).catch((e) => ({ error: String(e) })),
+    graph<{ data?: { name: string; status: string; category: string; rejected_reason?: string }[] }>(`${WABA_ID()}/message_templates?fields=name,status,category,rejected_reason,quality_score&limit=50`).catch((e) => ({ error: String(e) })),
   ]);
   return { number, templates: "data" in templates ? (templates.data ?? []) : templates };
 }
