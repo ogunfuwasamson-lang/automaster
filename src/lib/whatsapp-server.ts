@@ -36,11 +36,15 @@ export async function whatsappState(userId: string): Promise<WhatsAppState> {
   const base: WhatsAppState = { status: data.status as WhatsAppState["status"], code: data.code as string, link: linkUrl(data.code as string), ...(data.phone ? { phone: masked(data.phone as string) } : {}), linked: !!data.linked_at };
   if (data.status !== "pending") return base;
   const [live, sent] = await Promise.all([whatsappReady() ? approvedTemplates().catch(() => new Set<string>()) : Promise.resolve(new Set<string>()), lastConnect(userId)]);
-  return { ...base, canMessage: live.has(TEMPLATES.connect), ...(sent ? { sent } : {}) };
+  return { ...base, canMessage: CONNECT_BY_MESSAGE && live.has(TEMPLATES.connect), ...(sent ? { sent } : {}) };
 }
 
 // ---- linking by their number: Ivyward messages them first, they tap Connect (the template's button carries their
 // IVY code, so the tap links exactly like sending the code) ----
+
+// on only with the founder's yes: Meta approved the Connect message as MARKETING, not utility (30 nov 2026), so each
+// one costs about 2-5 cents instead of about 1 (founder's rule: cost changes are his call)
+export const CONNECT_BY_MESSAGE = false;
 
 const hashPhone = (phone: string) => createHash("sha256").update(`wa:${phone}`).digest("hex").slice(0, 32);
 const SENDS_PER_DAY = 3; // per account
@@ -68,7 +72,7 @@ export async function connectByMessage(userId: string, typed: string, country: s
   if (c.status !== "pending") return { ok: true, state: await whatsappState(userId) };
   const phone = phoneFrom(typed, country ? (DIAL_FOR[country.toUpperCase()] ?? null) : null);
   if (!phone) return { ok: false, error: "That doesn't look like a WhatsApp number. Type it with the country code, like +234 803 123 4567." };
-  if (!whatsappReady() || !(await approvedTemplates()).has(TEMPLATES.connect)) return { ok: false, error: "Sending the message isn't available yet. Open WhatsApp and send your code instead." };
+  if (!CONNECT_BY_MESSAGE || !whatsappReady() || !(await approvedTemplates()).has(TEMPLATES.connect)) return { ok: false, error: "Sending the message isn't available yet. Open WhatsApp and send your code instead." };
   const since = new Date(Date.now() - 86_400_000).toISOString();
   const h = hashPhone(phone);
   const [{ count: mine }, { count: toNumber }] = await Promise.all([
