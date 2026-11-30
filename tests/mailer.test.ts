@@ -73,6 +73,18 @@ describe("system email providers", () => {
     expect(benchUntil("brevo: unauthorized Key not found", now)).toBeNull();
   });
 
+  it("leaves Brevo's sign-in share alone", async () => {
+    delete process.env.RESEND_API_KEY;
+    process.env.BREVO_API_KEY = "b";
+    process.env.BREVO_DAILY_CAP = "2";
+    const f = vi.fn(async () => reply(201, { messageId: "<m@brevo>" }));
+    vi.stubGlobal("fetch", f);
+    await sendSystem({ to: "a@b.co", subject: "s", text: "t" });
+    await sendSystem({ to: "a@b.co", subject: "s", text: "t" });
+    await expect(sendSystem({ to: "a@b.co", subject: "s", text: "t" })).rejects.toThrow(/daily share/);
+    expect(f).toHaveBeenCalledTimes(2);
+  });
+
   it("doesn't retry a refusal every provider would give", async () => {
     process.env.RESEND_API_KEY = "r";
     process.env.BREVO_API_KEY = "b";

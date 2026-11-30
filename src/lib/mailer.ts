@@ -135,6 +135,7 @@ export const lastRefusal = new Map<Provider["name"], { at: string; error: string
 export function resetMailState() {
   benched.clear();
   lastRefusal.clear();
+  Object.assign(brevoSent, { day: "", n: 0 });
 }
 
 export function benchUntil(message: string, now = Date.now()): number | null {
@@ -151,9 +152,23 @@ function providers(): Record<Provider["name"], Provider> {
   const brevo = process.env.BREVO_API_KEY;
   return {
     resend: { name: "resend", ready: !!resend, send: (x) => viaResend(x, resend!) },
-    brevo: { name: "brevo", ready: !!brevo, send: (x) => viaBrevo(x, brevo!) },
+    brevo: { name: "brevo", ready: !!brevo, send: (x) => viaBrevoCapped(x, brevo!) },
     ses: { name: "ses", ready: sesReady(), send: viaSes },
   };
+}
+
+// Brevo's free 300 a day is shared with the sign-in emails, which Supabase sends through Brevo's SMTP. Ivyward's own
+// mail takes at most BREVO_DAILY_CAP of them (default 150) so sign-in links always have room. Counted per UTC day on
+// this server; a restart starts the count again, which only errs by a few.
+const brevoSent = { day: "", n: 0 };
+export const brevoCap = () => Math.max(0, Number(process.env.BREVO_DAILY_CAP ?? 150) || 0);
+async function viaBrevoCapped(m: Mail, key: string): Promise<{ id: string }> {
+  const day = new Date().toISOString().slice(0, 10);
+  if (brevoSent.day !== day) Object.assign(brevoSent, { day, n: 0 });
+  if (brevoSent.n >= brevoCap()) throw new ProviderError(`brevo: Ivyward's daily share is used (${brevoCap()}; the rest is kept for sign-in emails)`, true);
+  const r = await viaBrevo(m, key);
+  brevoSent.n++;
+  return r;
 }
 
 export async function sendSystem(m: Mail): Promise<{ id: string }> {
@@ -184,7 +199,7 @@ export async function sendSystem(m: Mail): Promise<{ id: string }> {
 // the admin check: one short email through each provider on its own, so a broken one shows its own error instead
 // of hiding behind the others. Sent to the operator's alert address only.
 export async function mailCheck(to: string): Promise<Record<string, unknown>> {
-  const out: Record<string, unknown> = { order: providerOrder(), from: FROM() };
+  const out: Record<string, unknown> = { order: providerOrder(), from: FROM(), brevoToday: { ...brevoSent, cap: brevoCap() } };
   for (const p of Object.values(providers())) {
     if (!p.ready) {
       out[p.name] = { ready: false };
