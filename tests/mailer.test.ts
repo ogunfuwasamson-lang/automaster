@@ -1,10 +1,11 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { parseFrom, worthAnotherProvider, sendSystem } from "@/lib/mailer";
+import { parseFrom, worthAnotherProvider, sendSystem, benchUntil, resetMailState } from "@/lib/mailer";
 
 const env = { ...process.env };
 afterEach(() => {
   process.env = { ...env };
   vi.unstubAllGlobals();
+  resetMailState();
 });
 
 const reply = (status: number, body: unknown) => ({ ok: status >= 200 && status < 300, status, json: async () => body }) as unknown as Response;
@@ -34,6 +35,42 @@ describe("system email providers", () => {
     }));
     await expect(sendSystem({ to: "a@b.co", subject: "s", text: "t" })).resolves.toEqual({ id: "<m1@brevo>" });
     expect(calls).toEqual(["https://api.resend.com/emails", "https://api.brevo.com/v3/smtp/email"]);
+  });
+
+  it("after Resend runs out, asks Brevo first for the rest of the day (30 nov 2026)", async () => {
+    process.env.RESEND_API_KEY = "r";
+    process.env.BREVO_API_KEY = "b";
+    delete process.env.EMAIL_PROVIDER;
+    delete process.env.EMAIL_PROVIDERS;
+    const calls: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+      calls.push(url);
+      return url.includes("resend") ? reply(429, { name: "daily_quota_exceeded", message: "You have reached your daily email sending quota." }) : reply(201, { messageId: "<m3@brevo>" });
+    }));
+    await sendSystem({ to: "a@b.co", subject: "s", text: "t" });
+    calls.length = 0;
+    await sendSystem({ to: "c@d.co", subject: "s", text: "t" });
+    expect(calls).toEqual(["https://api.brevo.com/v3/smtp/email"]);
+  });
+
+  it("still tries a benched provider when the others fail too", async () => {
+    process.env.RESEND_API_KEY = "r";
+    process.env.BREVO_API_KEY = "b";
+    delete process.env.EMAIL_PROVIDERS;
+    let resendOut = true;
+    vi.stubGlobal("fetch", vi.fn(async (url: string) =>
+      url.includes("resend") ? (resendOut ? reply(429, { name: "daily_quota_exceeded", message: "quota" }) : reply(200, { id: "r1" })) : reply(503, { code: "unavailable", message: "down" }),
+    ));
+    await expect(sendSystem({ to: "a@b.co", subject: "s", text: "t" })).rejects.toThrow();
+    resendOut = false;
+    await expect(sendSystem({ to: "a@b.co", subject: "s", text: "t" })).resolves.toEqual({ id: "r1" });
+  });
+
+  it("benches for the day on a quota, a minute on a rate limit", () => {
+    const now = Date.parse("2026-11-30T06:23:00Z");
+    expect(benchUntil("resend: daily_quota_exceeded", now)).toBe(Date.parse("2026-12-01T00:00:00Z"));
+    expect(benchUntil("brevo: too many requests", now)).toBe(now + 60_000);
+    expect(benchUntil("brevo: unauthorized Key not found", now)).toBeNull();
   });
 
   it("doesn't retry a refusal every provider would give", async () => {

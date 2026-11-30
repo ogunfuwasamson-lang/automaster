@@ -125,24 +125,77 @@ export function providerOrder(env: Record<string, string | undefined> = process.
   return [...new Set(list)];
 }
 
-export async function sendSystem(m: Mail): Promise<{ id: string }> {
+// a provider that said it's out of its daily or monthly quota is skipped until the next UTC day (30 Nov 2026: Resend's
+// 100 a day ran out at 06:23 and every later email asked it again first); one that rate-limited, for a minute.
+// The last refusal from each is kept for the admin check (mailCheck).
+const benched = new Map<Provider["name"], number>();
+export const lastRefusal = new Map<Provider["name"], { at: string; error: string }>();
+
+// for tests
+export function resetMailState() {
+  benched.clear();
+  lastRefusal.clear();
+}
+
+export function benchUntil(message: string, now = Date.now()): number | null {
+  if (/quota|daily|monthly|exceeded/i.test(message)) {
+    const d = new Date(now);
+    return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1);
+  }
+  if (/rate|429|throttl|too many/i.test(message)) return now + 60_000;
+  return null;
+}
+
+function providers(): Record<Provider["name"], Provider> {
   const resend = process.env.RESEND_API_KEY;
   const brevo = process.env.BREVO_API_KEY;
-  const all: Record<Provider["name"], Provider> = {
+  return {
     resend: { name: "resend", ready: !!resend, send: (x) => viaResend(x, resend!) },
     brevo: { name: "brevo", ready: !!brevo, send: (x) => viaBrevo(x, brevo!) },
     ses: { name: "ses", ready: sesReady(), send: viaSes },
   };
-  const tries = providerOrder().map((n) => all[n]).filter((p) => p.ready);
-  if (!tries.length) throw new Error("no email provider is set (RESEND_API_KEY, BREVO_API_KEY or AWS_SES_*)");
+}
+
+export async function sendSystem(m: Mail): Promise<{ id: string }> {
+  const all = providers();
+  const ready = providerOrder().map((n) => all[n]).filter((p) => p.ready);
+  if (!ready.length) throw new Error("no email provider is set (RESEND_API_KEY, BREVO_API_KEY or AWS_SES_*)");
+  const now = Date.now();
+  // benched ones go last, not out: if every other one fails too, they still get a try
+  const tries = [...ready.filter((p) => !((benched.get(p.name) ?? 0) > now)), ...ready.filter((p) => (benched.get(p.name) ?? 0) > now)];
   let last: Error | null = null;
   for (const p of tries) {
     try {
-      return await p.send(m);
+      const r = await p.send(m);
+      benched.delete(p.name);
+      return r;
     } catch (e) {
       last = e as Error;
+      lastRefusal.set(p.name, { at: new Date().toISOString(), error: String((e as Error).message).slice(0, 300) });
+      const until = benchUntil((e as Error).message);
+      if (until) benched.set(p.name, until);
+      console.error(`[mail] ${p.name} refused: ${(e as Error).message}`);
       if (!(e instanceof ProviderError) || !e.retryElsewhere) throw e;
     }
   }
   throw last ?? new Error("email not sent");
+}
+
+// the admin check: one short email through each provider on its own, so a broken one shows its own error instead
+// of hiding behind the others. Sent to the operator's alert address only.
+export async function mailCheck(to: string): Promise<Record<string, unknown>> {
+  const out: Record<string, unknown> = { order: providerOrder(), from: FROM() };
+  for (const p of Object.values(providers())) {
+    if (!p.ready) {
+      out[p.name] = { ready: false };
+      continue;
+    }
+    try {
+      const r = await p.send({ to, subject: `Ivyward email check: ${p.name}`, text: `This is a test from Ivyward's email check, sent through ${p.name}. Nothing to do.`, tag: "check" });
+      out[p.name] = { ready: true, ok: true, id: r.id };
+    } catch (e) {
+      out[p.name] = { ready: true, ok: false, error: String((e as Error).message).slice(0, 400), benchedUntil: benched.get(p.name) ? new Date(benched.get(p.name)!).toISOString() : null, lastRefusal: lastRefusal.get(p.name) ?? null };
+    }
+  }
+  return out;
 }

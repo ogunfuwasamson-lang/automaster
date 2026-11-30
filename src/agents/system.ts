@@ -39,6 +39,8 @@ export const system: Record<string, Handler> = {
   },
   // the monday report from Ivyward AI
   "system.weekly": async (job) => runWeekly(job.user_id),
+  // the admin email check (lib/mailer mailCheck): a test through each provider to the operator's alert address
+  "system.mail_check": async () => ({ result: await (await import("@/lib/mailer")).mailCheck(process.env.ADMIN_ALERT_EMAIL || "emailolaoluwa@gmail.com") }),
   // a reminder Ivyward AI set (an event tomorrow, in an hour, a deadline in two days)
   "system.remind": async (job) => {
     const p = job.payload as { followupId?: string; when?: string; title?: string; body?: string; href?: string };
