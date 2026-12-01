@@ -1,6 +1,7 @@
 import "server-only";
 import { admin } from "@/lib/supabase/admin";
 import { getProfile } from "@/lib/profile-store";
+import { searchFields } from "@/lib/profile";
 import { enqueue } from "@/lib/queue";
 import { rankMatches, type LibraryProgram, type Match, type MatchPrefs, type StudyLevel } from "@/lib/match-rules";
 import { matchCriteria } from "@/lib/sharpen";
@@ -42,7 +43,9 @@ export async function matchesFor(a: { level: StudyLevel | null; fields: string[]
 export async function instantMatches(userId: string, limit = 6): Promise<InstantMatch[]> {
   const profile = await getProfile(userId);
   const regions = searchableRegions(profile.preferences.regions ?? [], usStudyBlocked(profile.identity.citizenship, profile.identity.other_citizenship));
-  return matchesFor({ level: profile.goals.study_level, fields: profile.goals.fields, regions, ...matchCriteria(profile) }, limit);
+  // no field named: their degree's subject (lib/profile searchFields)
+  const fields = searchFields(profile);
+  return matchesFor({ level: profile.goals.study_level, fields: fields.length ? fields : null, regions, ...matchCriteria(profile) }, limit);
 }
 
 // the instant matches go on the applicant's shortlist for real: the agents judge fit for this applicant from the

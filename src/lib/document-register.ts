@@ -24,9 +24,12 @@ export async function registerDocument(
   const { error } = await db.from("documents").insert({ id: d.id, user_id: uid, kind: d.kind, filename: d.filename, storage_path: d.storagePath, mime_type: d.mime });
   if (error) return { ok: false, error: error.message };
   await logEvent({ userId: uid, actor: "user", action: "document.uploaded", ...(via === "whatsapp" ? { channel: "whatsapp" } : {}), context: { documentId: d.id, kind: d.kind, filename: d.filename } });
+  // reading it goes to the front of the queue (jobs run oldest run_at first): the applicant is waiting on it, and
+  // behind a backlog a CV sent on WhatsApp waited five hours to be read (1 dec 2026)
+  const front = new Date("2000-01-01T00:00:00Z");
   if (d.kind === "admission_letter")
-    await enqueue({ userId: uid, agent: "admission", task: "read_letter", payload: { documentId: d.id, applicationId: d.applicationId }, idempotencyKey: `admission-letter:${d.id}` });
-  else await enqueue({ userId: uid, agent: "intake", task: "extract", payload: { documentId: d.id }, idempotencyKey: `extract:${d.id}` });
+    await enqueue({ userId: uid, agent: "admission", task: "read_letter", payload: { documentId: d.id, applicationId: d.applicationId }, idempotencyKey: `admission-letter:${d.id}`, runAt: front });
+  else await enqueue({ userId: uid, agent: "intake", task: "extract", payload: { documentId: d.id }, idempotencyKey: `extract:${d.id}`, runAt: front });
   await releaseHeld(uid).catch(() => {}); // a serious account now: work held for starters goes
   // a new document can be exactly what a stopped submission was waiting for
   await resumeAfterProfileChange(uid, `document:${d.kind}`).catch(() => 0);

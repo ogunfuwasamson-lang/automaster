@@ -3,6 +3,7 @@ import { admin } from "@/lib/supabase/admin";
 import { enqueue } from "@/lib/queue";
 import { logEvent } from "@/lib/events";
 import { getProfile } from "@/lib/profile-store";
+import { searchFields } from "@/lib/profile";
 import { PORTAL_DETAIL_FIELDS, type PortalDetails } from "@/lib/portal-fields";
 import { notify, resolve } from "@/lib/notify";
 import { checkLimit } from "@/lib/limits";
@@ -85,7 +86,7 @@ export async function kickoff(userId: string, source: string): Promise<{ shortli
     const placed = await placeLibraryShortlist(userId, source);
     shortlist = placed > 0;
     if (shortlist && !(await isLocked(userId))) await queueInstantMatches(userId).catch(() => 0);
-    if (await welcomeSearch(userId, placed, profile.goals.fields)) shortlist = true;
+    if (await welcomeSearch(userId, placed, searchFields(profile))) shortlist = true;
   } else if (profile.goals.study_level && regions.length && !apps && !runs) {
     await enqueue({ userId, agent: "recon", task: "discover", idempotencyKey: `kickoff-discover:${userId}`, runAt: FIRST });
     const instant = await queueInstantMatches(userId).catch(() => 0);
@@ -217,7 +218,7 @@ export async function startShortlist(userId: string, source: string): Promise<bo
   if (!(await searchesForUser(userId))) {
     const n = await placeLibraryShortlist(userId, source);
     if (n > 0 && !(await isLocked(userId))) await queueInstantMatches(userId).catch(() => 0);
-    return (await welcomeSearch(userId, n, profile.goals.fields)) || n > 0;
+    return (await welcomeSearch(userId, n, searchFields(profile))) || n > 0;
   }
   await enqueue({ userId, agent: "recon", task: "discover", idempotencyKey: `kickoff-discover:${userId}`, runAt: FIRST });
   // programmes already on file that fit, checked against this applicant in minutes (lib/matches)

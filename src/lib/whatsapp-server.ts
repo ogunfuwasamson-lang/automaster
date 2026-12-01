@@ -5,7 +5,7 @@ import { logEvent } from "@/lib/events";
 import { localHour } from "@/lib/activity";
 import { loadToday } from "@/lib/today-data";
 import { approvedTemplates, markRead, sendTemplate, sendText, whatsappReady } from "@/lib/whatsapp";
-import { chat, getFlow, onboardStep, send, sendShortlist, signup, type Msg } from "@/lib/whatsapp-onboard";
+import { chat, getFlow, onboardStep, resumeSetup, send, sendShortlist, signup, type Msg } from "@/lib/whatsapp-onboard";
 import * as F from "@/lib/whatsapp-flow";
 import { codeIn, DIAL_FOR, followupText, inWindow, isStart, isStop, linkUrl, masked, maskEmail, newCode, phoneFrom, pickNudge, shouldSend, TEMPLATES, type Contact } from "@/lib/whatsapp-rules";
 import { SITE } from "@/lib/site";
@@ -183,6 +183,9 @@ export async function handleInbound(m: Inbound): Promise<string> {
   await markRead(m.id);
   const flow = await getFlow(m.from);
   if (flow && flow.user_id === userId && flow.step !== "done") return onboardStep(userId, m, flow);
+  // no level or no regions yet (an account made on the website): the setup questions come here first
+  const resumed = await resumeSetup(userId, m, flow && flow.user_id === userId ? flow : null).catch(() => null);
+  if (resumed) return resumed;
   return chat(userId, m, flow && flow.user_id === userId ? flow : null);
 }
 

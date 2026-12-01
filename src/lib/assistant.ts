@@ -68,7 +68,8 @@ export async function runActions(userId: string, actions: Action[]): Promise<Act
           out.push({ type: a.type, ok: false, note: blocked });
           continue;
         }
-        await enqueue({ userId, agent: "recon", task: "discover" });
+        // they asked and are waiting: the front of the queue, like the first shortlist (lib/kickoff)
+        await enqueue({ userId, agent: "recon", task: "discover", runAt: new Date("2000-01-01T00:00:00Z") });
         out.push({ type: a.type, ok: true, note: "shortlist search started" });
       } else if (a.type === "prepare_application") {
         if (!app || !["shortlisted", "preparing", "ready_for_review"].includes(app.status)) {

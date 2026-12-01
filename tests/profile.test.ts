@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { emptyProfile, mergeProfile, profileGaps, completeness, loadProfile, WirePatch, fromWire, parseNumber, type WirePatch as W } from "@/lib/profile";
+import { emptyProfile, searchFields, mergeProfile, profileGaps, completeness, loadProfile, WirePatch, fromWire, parseNumber, type WirePatch as W } from "@/lib/profile";
 import * as z from "zod/v4";
 
 describe("mergeProfile", () => {
@@ -198,5 +198,23 @@ describe("study levels", () => {
     const p = fromWire({ facts: [{ field: "goals.study_level", value: "PhD" }], lists: [{ field: "goals.research_interests", values: ["fintech adoption"] }], education: [], work: [], tests: [], stories: [] });
     expect(p.goals?.study_level).toBe("phd");
     expect(p.goals?.research_interests).toEqual(["fintech adoption"]);
+  });
+});
+
+describe("searchFields", () => {
+  const edu = (field: string | null, end: string | null) => ({ field, end });
+  it("uses the fields they named", () => {
+    expect(searchFields({ goals: { fields: [" Data Science ", ""] }, education: [edu("Economics", "2019")] })).toEqual(["Data Science"]);
+  });
+  it("falls back to the subject of their most recent degree, without its qualifiers", () => {
+    const p = { goals: { fields: null }, education: [edu("Economics", "2013-07"), edu("Economics (specialization: Environmental Economics), Postgraduate Evening", "2017-07")] };
+    expect(searchFields(p)).toEqual(["Economics"]);
+  });
+  it("skips a degree with no field and counts an unfinished one as the latest", () => {
+    expect(searchFields({ goals: { fields: [] }, education: [edu(null, "2024"), edu("Accounting and Finance", "2018")] })).toEqual(["Accounting and Finance"]);
+    expect(searchFields({ goals: { fields: [] }, education: [edu("Law", "2018"), edu("Public Health", null)] })).toEqual(["Public Health"]);
+  });
+  it("is empty when nothing is known", () => {
+    expect(searchFields({ goals: { fields: null }, education: [] })).toEqual([]);
   });
 });

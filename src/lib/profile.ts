@@ -12,6 +12,20 @@ export const LEVEL_LABEL: Record<StudyLevel, string> = { undergraduate: "bachelo
 export const levelOf = (p: { goals: { study_level: StudyLevel | null } }): StudyLevel => p.goals.study_level ?? "masters";
 export const TESTS_FOR: Record<StudyLevel, string> = { undergraduate: "SAT/ACT", masters: "GRE/GMAT", phd: "GRE" };
 
+// the fields to search: the ones they named, or else the subject of their most recent degree, read from their CV or
+// transcript ("Economics (specialization: ...)" -> "Economics"). six applicants in one weekend chose a level and a
+// region and uploaded their documents, and got no shortlist because both the checked library and the first search
+// waited for a field they never typed (nov 2026)
+export function searchFields(p: { goals: { fields?: string[] | null }; education?: { field?: string | null; end?: string | null }[] | null }): string[] {
+  const named = (p.goals.fields ?? []).map((f) => f.trim()).filter(Boolean);
+  if (named.length) return named;
+  const latest = (p.education ?? [])
+    .filter((e) => e.field?.trim())
+    .sort((a, b) => (b.end || "9999").localeCompare(a.end || "9999"))[0];
+  const field = latest?.field?.split(/[(;,]/)[0].trim();
+  return field ? [field] : [];
+}
+
 export const REGIONS: Record<string, string> = {
   us: "United States",
   canada: "Canada",
@@ -435,7 +449,10 @@ export function profileBrief(p: Profile, targetTermFallback?: string | null): st
   const L: string[] = [];
   const v = (x: unknown) => (x === null || x === undefined || x === "" ? "?" : Array.isArray(x) ? (x.length ? x.join(", ") : "none") : String(x));
   L.push(`name: ${v(p.identity.full_name)} | citizenship: ${v(p.identity.citizenship)}${p.identity.other_citizenship ? ` (also ${p.identity.other_citizenship})` : ""} | lives: ${v(p.identity.city)}, ${v(p.identity.country_of_residence)}`);
-  L.push(`applying for: ${LEVEL_LABEL[levelOf(p)]} | term: ${v(p.goals.target_term ?? targetTermFallback)} | fields: ${v(p.goals.fields)} | degree types: ${v(p.goals.degree_types)} | admissions tests (${TESTS_FOR[levelOf(p)]}): ${v(p.goals.gmat_gre_plan)}`);
+  // no field named: the agents search their degree's subject, and say so
+  const inferred = p.goals.fields?.length ? null : searchFields(p)[0] ?? null;
+  const fieldsText = inferred ? `not named yet; search their last degree's subject, ${inferred}, and close fields` : v(p.goals.fields);
+  L.push(`applying for: ${LEVEL_LABEL[levelOf(p)]} | term: ${v(p.goals.target_term ?? targetTermFallback)} | fields: ${fieldsText} | degree types: ${v(p.goals.degree_types)} | admissions tests (${TESTS_FOR[levelOf(p)]}): ${v(p.goals.gmat_gre_plan)}`);
   if (p.goals.research_interests?.length) L.push(`research interests: ${p.goals.research_interests.join("; ")}`);
   if (p.goals.applying) L.push(`applying: ${p.goals.applying === "this_cycle" ? "this cycle" : p.goals.applying === "next_year" ? "next year" : "just exploring for now"}`);
   L.push(`after the degree: ${v(p.goals.short_term_goal)}`);

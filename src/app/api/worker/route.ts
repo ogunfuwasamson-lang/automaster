@@ -65,6 +65,8 @@ async function handle(req: NextRequest) {
   if (tick && new Date().getUTCMinutes() % 30 === 11) await warnIfCreditLow().catch(() => false);
   // once: people the old flow left behind (essays finished but never handed over; setup left before the shortlist)
   if (tick) await handoffBackfillOnce().catch(() => null);
+  // once: the shortlist for applicants whose setup named no field (their degree's subject is searched instead)
+  if (tick) await shortlistBackfillOnce().catch(() => null);
   if (tick && new Date().getUTCHours() === 4 && new Date().getUTCMinutes() < 5) {
     const since = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
     await submitIndexNow(publicUrls(since)).catch(() => null);
@@ -156,6 +158,20 @@ async function handoffBackfillOnce() {
   const since = new Date(Date.now() - 14 * 86_400_000).toISOString();
   const { data: people } = await db.from("profiles").select("id").gte("created_at", since).limit(500);
   for (const p of people ?? []) await startShortlist(p.id as string, "backfill").catch(() => false);
+}
+
+// once (dec 2026): applicants who chose a level and regions and uploaded their documents but never named a field got
+// no shortlist (the library and the first search both waited for a field). the search now uses their degree's
+// subject (lib/profile searchFields): start it for everyone that left behind in the last two weeks
+async function shortlistBackfillOnce() {
+  const db = admin();
+  const KEY = "shortlist_backfill_v2";
+  const { data } = await db.from("billing_settings").select("value").eq("key", KEY).maybeSingle();
+  if (data?.value) return;
+  await db.from("billing_settings").upsert({ key: KEY, value: new Date().toISOString() });
+  const since = new Date(Date.now() - 14 * 86_400_000).toISOString();
+  const { data: people } = await db.from("profiles").select("id").gte("created_at", since).not("profile->goals->>study_level", "is", null).limit(1000);
+  for (const p of people ?? []) await startShortlist(p.id as string, "backfill-fields").catch(() => false);
 }
 
 async function scheduleLearning() {

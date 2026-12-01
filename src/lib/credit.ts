@@ -87,11 +87,18 @@ export async function searchesForUser(userId: string): Promise<boolean> {
 const background = new AsyncLocalStorage<true>();
 export const inBackground = <T>(fn: () => Promise<T>): Promise<T> => background.run(true, fn);
 
+// work the applicant has already paid a credit for (a programme's fit check): the credit it took can't then make the
+// account look empty and lock it out of the very work it paid for. five checks charged at once took a new account's
+// last five credits, and the gate parked every one of them as "the agents start when you have credits" (29 nov 2026)
+const prepaid = new AsyncLocalStorage<true>();
+export const asPrepaid = <T>(fn: () => Promise<T>): Promise<T> => prepaid.run(true, fn);
+
 // the check before every model call (lib/budget calls it after the monthly backstop): a free account past its small
 // allowance, or any work but CV reading and the interview, waits for a credit; an account past the month's research
 // stops researching until the 1st (and the operator hears about it once)
 export async function creditGate(userId: string, category: Category, spend: Spend): Promise<Gate> {
-  const [{ tier }, policy, today] = await Promise.all([tierFor(userId), creditPolicy(), todaySpendUsd()]);
+  const [{ tier: t }, policy, today] = await Promise.all([tierFor(userId), creditPolicy(), todaySpendUsd()]);
+  const tier = t === "locked" && prepaid.getStore() ? "paid" : t;
   if (today >= policy.dailyLimitUsd && policy.dailyLimitUsd > 0) await alertDailyLimit(today, policy.dailyLimitUsd).catch(() => {});
   const g = gate({ tier, category, spend });
   if (!g.ok && g.kind === "research") await alertOnce(`research-ceiling:${userId}:${dayStartUTC().slice(0, 7)}`, "An account reached this month's research ceiling", { user: userId, research_usd: Math.round(spend.byCategory.research * 100) / 100 }).catch(() => {});

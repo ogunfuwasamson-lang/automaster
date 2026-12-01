@@ -14,7 +14,7 @@ import { withSystemDeadlines } from "@/lib/system-deadlines";
 import { logEvent } from "@/lib/events";
 import { enqueue } from "@/lib/queue";
 import { userPlan } from "@/lib/budget";
-import { creditPolicy, tierFor } from "@/lib/credit";
+import { asPrepaid, creditPolicy, tierFor } from "@/lib/credit";
 import { balance, chargeCheck } from "@/lib/wallet";
 import { searchSize } from "@/lib/credit-prices";
 import { BudgetExceeded } from "@/lib/budget";
@@ -415,14 +415,25 @@ finish with honest strategy notes for this region: which of their constraints co
   },
 
   "recon.research_program": async (job) => {
-    const p = job.payload as {
-      school: string; program: string; degree: string; url: string; why: string; funding_angle: string;
-      country?: string; region?: string; ranking_note?: string; library_id?: string;
-      fresh?: boolean; // a re-check: read the official pages again instead of reusing facts stored in the last 30 days
-    };
+    const p = job.payload as ProgramPayload;
     // checking a programme costs a credit, once per job (a retry isn't charged again); programmes from the checked
     // library (the free shortlist's fit checks) cost nothing (lib/credit-prices)
-    if (!p.library_id && (await chargeCheck(job.user_id, job.id)) === "none") throw new BudgetExceeded(NO_CREDITS_REASON, "research");
+    const paid = !p.library_id ? await chargeCheck(job.user_id, job.id) : null;
+    if (paid === "none") throw new BudgetExceeded(NO_CREDITS_REASON, "research");
+    // a check that took its credit runs even when that was the last one (lib/credit asPrepaid)
+    return paid ? asPrepaid(() => researchProgram(job, p)) : researchProgram(job, p);
+  },
+};
+
+type ProgramPayload = {
+  school: string; program: string; degree: string; url: string; why: string; funding_angle: string;
+  country?: string; region?: string; ranking_note?: string; library_id?: string;
+  fresh?: boolean; // a re-check: read the official pages again instead of reusing facts stored in the last 30 days
+};
+
+// one programme checked against the applicant's record (recon.research_program, after its credit)
+async function researchProgram(job: Parameters<Handler>[0], p: ProgramPayload) {
+  {
     const profile = await getProfile(job.user_id);
     const db = admin();
     const { data: row } = await db.from("profiles").select("target_term").eq("id", job.user_id).single();
@@ -516,8 +527,8 @@ find and report: degree type and length; ${programChecklist(levelOf(profile))}; 
       context: { tier: facts.tier, fit: facts.fit_score, funding: facts.full_funding_realistic, reasons, sources: found.sources.slice(0, 10), cached: !!cached, registry: inst ? `${inst.registry}:${inst.registry_id}` : null },
     });
     return { verdict, tier: facts.tier };
-  },
-};
+  }
+}
 
 // ---------------------------------------------------------------------------
 // scholarships: hunt by every eligibility hook in the profile, not just nationality

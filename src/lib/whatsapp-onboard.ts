@@ -238,6 +238,30 @@ async function ctxFor(phone: string, a: F.Answers): Promise<F.Ctx> {
 
 // ---- the setup questions ----
 
+// an account made on the website that never said what and where to study (no level, or no regions): its agents
+// can't search, and these applicants talk to us here, sending their CV and transcript, instead of going back to the
+// website (seven in one weekend, nov 2026). their next message starts the same setup questions as signing up here,
+// from the first one missing; a file they send is still saved and read.
+export async function resumeSetup(userId: string, m: Msg, flow: Flow | null): Promise<string | null> {
+  const have = await answersFor(userId);
+  if (have.level && have.regions?.length) return null;
+  // anyone with an application on file (one they were admitted to before Ivyward, say) is past the search
+  const { count: apps } = await db().from("applications").select("id", { count: "exact", head: true }).eq("user_id", userId);
+  if (apps) return null;
+  if (seenBefore(flow, m.id)) return "duplicate";
+  const next = F.nextStep(have);
+  if (next === "done") return null;
+  const state: State = { ...have, seen: flow?.state.seen, wa_name: flow?.state.wa_name ?? m.name ?? null };
+  await saveFlow(m.from, next, state, userId);
+  // a file or a voice note: saved (or answered) the way setup does, then the question
+  if (m.media || m.type === "audio") return onboardStep(userId, m, { phone: m.from, user_id: userId, step: next, state, finished_at: null });
+  const left = [!have.name, !have.level, !have.fields?.length, !have.passport, !have.regions?.length, !have.funding, !have.term, !have.cv].filter(Boolean).length;
+  const lead = `Before your agents can look for programmes, they need to know what and where you want to study: ${left} quick question${left === 1 ? "" : "s"}.`;
+  await send(m.from, withPrefix(F.question(next, await ctxFor(m.from, state)), lead));
+  await logEvent({ userId, actor: "agent:whatsapp", action: "whatsapp.setup_resumed", channel: "whatsapp", context: { step: next, left } }).catch(() => "");
+  return "setup resumed";
+}
+
 export async function onboardStep(userId: string, m: Msg, flow: Flow): Promise<string> {
   if (seenBefore(flow, m.id)) return "duplicate";
   const state: State = { ...flow.state, seen: remember(flow.state.seen, m.id) };
