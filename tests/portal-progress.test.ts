@@ -47,18 +47,18 @@ describe("the progress line", () => {
 describe("the one sentence", () => {
   it("our side: no jargon, nothing to do", () => {
     const s = portalSentence({ ...base, runnerStatus: "needs_you", reason: "stuck", note: "can't find the next step on this page; open the portal" });
-    expect(s).toBe("Ivyward is working on McGill University's portal. Nothing for you to do; you'll hear from us if we need you.");
+    expect(s).toBe("Ivyward is working on McGill University's application site. Nothing for you to do; you'll hear from us if we need you.");
   });
   it("the applicant's turn: the one thing to do", () => {
-    expect(portalSentence({ ...base, runnerStatus: "needs_you", reason: "account" })).toMatch(/^Create your McGill University portal account/);
+    expect(portalSentence({ ...base, runnerStatus: "needs_you", reason: "account" })).toMatch(/^Create your McGill University account/);
     expect(portalSentence({ ...base, runnerStatus: "needs_you", reason: "unpaid" })).toBe("Everything is filled in. Pay the $120 application fee and it's submitted.");
   });
   it("working: where in the portal", () => {
     expect(portalSentence({ ...base, runnerStatus: "running", st: { signedIn: true, formPages: ["a"], stepOf: { at: 2, of: 5 } } })).toBe("Filling in the form: section 2 of 5.");
-    expect(portalSentence({ ...base, runnerStatus: "ready", st: {} })).toBe("Finding McGill University's application portal.");
+    expect(portalSentence({ ...base, runnerStatus: "ready", st: {} })).toBe("Finding McGill University's application form.");
   });
   it("paused wins over everything but submitted", () => {
-    expect(portalSentence({ ...base, runnerStatus: "needs_you", reason: "stuck", pausedAll: true })).toMatch(/^All agents are paused/);
+    expect(portalSentence({ ...base, runnerStatus: "needs_you", reason: "stuck", pausedAll: true })).toMatch(/^You paused all agents/);
     expect(portalSentence({ ...base, runnerStatus: "idle", paused: true })).toMatch(/^Paused/);
   });
 });

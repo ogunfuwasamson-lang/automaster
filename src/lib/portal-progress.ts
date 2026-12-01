@@ -71,7 +71,7 @@ export function portalStages(v: PortalInput): Stage[] {
   const step = st.stepOf && st.stepOf.of > 1 && st.stepOf.at <= st.stepOf.of ? st.stepOf : null;
   const ups = st.uploads?.length ?? 0;
   const list: Omit<Stage, "state">[] = [
-    { key: "portal", label: "Portal found" },
+    { key: "portal", label: "Found" },
     { key: "account", label: "Account" },
     { key: "signin", label: "Signed in" },
     { key: "form", label: "Form", detail: step ? `section ${step.at} of ${step.of}` : pages ? `${pages} page${pages === 1 ? "" : "s"} done` : undefined },
@@ -97,22 +97,22 @@ const money = (fee: number | null | undefined) => (fee ? `$${fee} ` : "");
 export function portalSentence(v: PortalInput): string {
   const school = v.school || "the school";
   if (SUBMITTED.has(v.status)) return `Submitted. ${school} has your application.`;
-  if (v.pausedAll) return "All agents are paused. Resume them on your dashboard and this one carries on from where it stopped.";
+  if (v.pausedAll) return "You paused all agents, so nothing on this application moves. When you resume, they pick up on the same page.";
   if (v.paused) return "Paused. The agents kept their place; Resume carries on from the same page.";
   if (v.st?.resting && v.runnerStatus !== "needs_you") return "Resting for today after a long session on this portal. The agents carry on tomorrow by themselves.";
   if (v.st?.wait && v.runnerStatus !== "needs_you") {
     const day = v.st.wait.until ? new Date(v.st.wait.until).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }) : null;
     return `Waiting${day ? ` until ${day}` : ""}: ${v.st.wait.why}. The agents carry on by themselves${day ? " then" : ""}.`;
   }
-  if (ourSide(v)) return `Ivyward is working on ${school}'s portal. Nothing for you to do; you'll hear from us if we need you.`;
+  if (ourSide(v)) return `Ivyward is working on ${school}'s application site. Nothing for you to do; you'll hear from us if we need you.`;
   if (v.runnerStatus === "needs_you") {
     switch (v.reason) {
       case "account":
-        return `Create your ${school} portal account with the email and password below. The agents sign in and carry on within 5 minutes.`;
+        return `Create your ${school} account with the email and password below. The agents sign in and carry on within 5 minutes.`;
       case "login":
-        return `${school}'s portal won't take the saved login. Sign in or reset the password on the portal, and the agents carry on.`;
+        return `${school}'s site won't take the saved login. Sign in or reset the password on the site, and the agents carry on.`;
       case "verification":
-        return `${school} sent a code or link to your email. Connect Gmail, or enter it on the portal, and the agents carry on.`;
+        return `${school} sent a code or link to your email. Connect Gmail, or enter it on the site, and the agents carry on.`;
       case "payment":
       case "unpaid":
         return `Everything is filled in. Pay the ${money(v.fee)}application fee and it's submitted.`;
@@ -124,11 +124,11 @@ export function portalSentence(v: PortalInput): string {
       case "question":
         return `${school}'s form asks something your profile doesn't answer. Answer it and the agents carry on.`;
       case "missing":
-        return "The portal asks for details your profile doesn't have yet. Add them and the agents carry on.";
+        return "The application form asks for details your profile doesn't have yet. Add them and the agents carry on.";
       case "documents":
-        return "The portal needs a document your packet doesn't have yet. Add it and the agents carry on.";
+        return "The application needs a document your packet doesn't have yet. Add it and the agents carry on.";
       case "closed":
-        return `${school}'s portal says applications aren't open for this intake.`;
+        return `${school}'s site says applications aren't open for this intake.`;
       case "review":
         return "Check one thing before it's submitted.";
     }
@@ -137,11 +137,11 @@ export function portalSentence(v: PortalInput): string {
     const now = portalStages(v).find((s) => s.state === "now");
     switch (now?.key) {
       case "portal":
-        return `Finding ${school}'s application portal.`;
+        return `Finding ${school}'s application form.`;
       case "account":
-        return `Creating your ${school} portal account.`;
+        return `Creating your ${school} account.`;
       case "signin":
-        return `Signing in to ${school}'s portal.`;
+        return `Signing in to ${school}'s site.`;
       case "form":
         return `Filling in the form${now.detail ? `: ${now.detail}` : ""}.`;
       case "documents":
@@ -149,7 +149,7 @@ export function portalSentence(v: PortalInput): string {
       case "pay":
         return "Getting it ready to submit.";
       default:
-        return `Working on ${school}'s portal.`;
+        return `Working on ${school}'s application.`;
     }
   }
   return "Ready. Press Submit it for me and the agents take it from here.";

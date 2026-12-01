@@ -1,5 +1,5 @@
 import { planFor } from "@/lib/app-plan";
-import { ourSide, portalSentence, portalStages, type RunView } from "@/lib/portal-progress";
+import { ourSide, portalSentence, portalStages, yourTurn, type RunView } from "@/lib/portal-progress";
 import { accountUrls } from "@/lib/portal-platforms";
 import { CvButton } from "./cv-button";
 import { WhatsLeft } from "./whats-left";
@@ -39,7 +39,6 @@ import { Milestones } from "./milestones";
 import { admissionState } from "@/lib/admission-state";
 import { admin } from "@/lib/supabase/admin";
 import { RunnerPanel } from "./runner-panel";
-import { StopButton } from "../../dashboard/controls";
 import { RunHistory } from "./run-history";
 import { DeleteApplication } from "./delete-application";
 import { PayToSubmit } from "@/components/billing/pay";
@@ -548,15 +547,6 @@ export default async function ApplicationPage({
         </div>
       )}
 
-      {pausedAll && app.status === "packet_approved" && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stop/25 bg-stop/5 px-4 py-3 text-sm">
-          <p>
-            <span className="font-medium text-stop">All agents are paused.</span> Nothing on this application is filled in or submitted until you resume them.
-          </p>
-          <StopButton paused compact />
-        </div>
-      )}
-
       {["packet_approved", "submitted"].includes(app.status) && (
         <div id="portal" className="scroll-mt-24">
           <RunnerPanel
@@ -579,6 +569,8 @@ export default async function ApplicationPage({
               ).reason ?? null
             }
             mode={(app as { runner_mode?: string }).runner_mode ?? "cloud"}
+            pausedAll={pausedAll}
+            afterResume={pausedAll && yourTurn(portalView) ? portalSentence({ ...portalView, pausedAll: false }) : null}
             paused={
               app.runner_status === "idle" &&
               !!(

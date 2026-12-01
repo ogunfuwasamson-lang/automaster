@@ -9,7 +9,7 @@ type Item = { id: string; text: string; via: string };
 
 // the applicant's instructions for this one application, in their own words. the agents read them on every page
 // of the portal and when they choose an answer
-export function TellAgents({ id, initial }: { id: string; initial: Item[] }) {
+export function TellAgents({ id, initial, autoFocus = false }: { id: string; initial: Item[]; autoFocus?: boolean }) {
   const [items, setItems] = useState(initial);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -27,8 +27,8 @@ export function TellAgents({ id, initial }: { id: string; initial: Item[] }) {
   };
   return (
     <div className="space-y-2">
-      <label htmlFor={`tell-${id}`} className="block text-[13px] font-medium leading-snug text-muted">
-        Tell the agents <span className="font-normal">(optional: anything about this application, in your words)</span>
+      <label htmlFor={`tell-${id}`} className="block text-sm font-semibold leading-snug">
+        Note for the agents <span className="font-normal text-muted">(anything about this application, in your words)</span>
       </label>
       {items.length > 0 && (
         <ul className="space-y-1.5" aria-label="What you've told the agents">
@@ -53,9 +53,9 @@ export function TellAgents({ id, initial }: { id: string; initial: Item[] }) {
           }
         }}
       >
-        <Input id={`tell-${id}`} value={text} maxLength={300} onChange={(e) => setText(e.target.value)} placeholder="e.g. Skip the optional diversity section" enterKeyHint="send" />
-        <Button type="submit" variant="secondary" disabled={busy || text.trim().length < 3}>
-          Tell them
+        <Input id={`tell-${id}`} value={text} maxLength={300} onChange={(e) => setText(e.target.value)} placeholder="For example: skip the optional diversity section" enterKeyHint="send" autoFocus={autoFocus} />
+        <Button type="submit" disabled={busy || text.trim().length < 3}>
+          Send
         </Button>
       </form>
     </div>
