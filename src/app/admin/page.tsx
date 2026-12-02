@@ -33,7 +33,9 @@ type View = (typeof VIEWS)[number][0] | "user";
 export default async function Admin({ searchParams }: { searchParams: Promise<{ view?: string; all?: string; id?: string; range?: string; from?: string; to?: string; q?: string }> }) {
   const auth = await requireUser();
   if (!auth) notFound();
-  const { data: me } = await admin().from("profiles").select("is_admin").eq("id", auth.user.id).single();
+  // a failed lookup (the database busy) is an error with Try again, not "you aren't an admin" (a 404)
+  const { data: me, error: meErr } = await admin().from("profiles").select("is_admin").eq("id", auth.user.id).maybeSingle();
+  if (meErr) throw new Error(`admin check failed: ${meErr.message}`);
   if (!me?.is_admin) notFound();
   const sp = await searchParams;
   const want = sp.view;

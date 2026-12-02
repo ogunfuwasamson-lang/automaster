@@ -1,5 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
+
+// shown when the sign-in check couldn't reach the database (overloaded or restarting): reloads itself after 20s
+const BUSY_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="20"><title>Ivyward is busy</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fafafa;color:#09090b;font:16px/1.5 system-ui,sans-serif}main{max-width:26rem;padding:24px}h1{font-size:22px;margin:0 0 8px}p{margin:0 0 16px;color:#52525b}a{color:#9b2c4e}@media (prefers-color-scheme:dark){body{background:#09090b;color:#fafafa}p{color:#a1a1aa}a{color:#e8a0b4}}</style></head><body><main><h1>Ivyward is busy right now</h1><p>We couldn't check your sign-in just now. You're still signed in, and your agents keep their place. This page tries again by itself in 20 seconds.</p><a href="">Try again now</a></main></body></html>`;
 
 // /api/runner authenticates with the extension key itself; it has no session cookie
 const PUBLIC = [
@@ -82,10 +86,18 @@ export async function middleware(req: NextRequest) {
       },
     },
   });
-  const { data } = await sb.auth.getUser();
+  const { data, error } = await sb.auth.getUser();
 
   const path = req.nextUrl.pathname;
-  if (!data.user && !PUBLIC.some((p) => path.startsWith(p)) && path !== "/") {
+  const isPublic = PUBLIC.some((p) => path.startsWith(p)) || path === "/";
+  // auth didn't answer (the database overloaded or restarting): that isn't "signed out". sending signed-in people to the
+  // sign-in page had them ask for new sign-in emails, which added to the load (2 dec 2026). say it's busy, and retry
+  if (error && isAuthRetryableFetchError(error) && !isPublic) {
+    const headers = { "retry-after": "20", "cache-control": "no-store" };
+    if (path.startsWith("/api/")) return NextResponse.json({ error: "Ivyward is busy. Try again in a minute." }, { status: 503, headers });
+    return new NextResponse(BUSY_PAGE, { status: 503, headers: { ...headers, "content-type": "text/html; charset=utf-8" } });
+  }
+  if (!data.user && !isPublic) {
     // an api call gets a clear 401 rather than a login page it can't use
     if (path.startsWith("/api/")) return NextResponse.json({ error: "sign in first" }, { status: 401 });
     const to = req.nextUrl.clone();

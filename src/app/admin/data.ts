@@ -105,7 +105,12 @@ type Page<T> = PromiseLike<{ data: T[] | null; error: { message: string } | null
 export async function every<T>(page: (from: number, to: number) => Page<T>, cap = 200_000): Promise<T[]> {
   const out: T[] = [];
   for (let from = 0; from < cap; from += 1000) {
-    const { data, error } = await page(from, from + 999);
+    // a busy database drops the odd page: try it twice more before the whole console gives up (2 dec 2026)
+    let { data, error } = await page(from, from + 999);
+    for (let tries = 1; error && tries <= 2; tries++) {
+      await new Promise((r) => setTimeout(r, 500 * tries));
+      ({ data, error } = await page(from, from + 999));
+    }
     if (error) throw new Error(error.message);
     out.push(...(data ?? []));
     if (!data || data.length < 1000) break;

@@ -1,6 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { previewMode, previewClient, PREVIEW_USER } from "./preview";
 
 // user-scoped client for server components and route handlers. RLS applies.
@@ -28,6 +29,9 @@ export async function requireUser() {
   if (previewMode()) return { sb: previewClient() as unknown as Awaited<ReturnType<typeof serverClient>>, user: PREVIEW_USER };
   const sb = await serverClient();
   const { data, error } = await sb.auth.getUser();
+  // auth didn't answer (an overloaded or restarting database): that's an outage, not "signed out". the page shows its
+  // error with Try again, instead of a 404 for the operator's own console (2 dec 2026)
+  if (error && isAuthRetryableFetchError(error)) throw new Error(`sign-in check unavailable: ${error.message}`);
   if (error || !data.user) return null;
   return { sb, user: data.user };
 }
