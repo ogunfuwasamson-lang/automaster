@@ -1,17 +1,11 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import { AFRICA, COMMONWEALTH, COUNTRIES, DEVELOPING_EXTRA, US_RESTRICTED } from "@/lib/scholarship-countries";
 
 // a quick, honest eligibility screen over the scholarship profiles. it never says "eligible" outright: rules have
 // details a form can't capture, so results are "worth applying" or "check the rules", with the reason shown.
 export type FinderItem = { slug: string; name: string; country: string; levels: string[]; funding: string };
-
-const COMMONWEALTH = ["Bangladesh", "Belize", "Botswana", "Dominica", "Eswatini", "Fiji", "Gabon", "Gambia", "Ghana", "Grenada", "Guyana", "India", "Jamaica", "Kenya", "Kiribati", "Lesotho", "Malawi", "Malaysia", "Maldives", "Mauritius", "Mozambique", "Namibia", "Nauru", "Nigeria", "Pakistan", "Papua New Guinea", "Rwanda", "Saint Lucia", "Samoa", "Sierra Leone", "Solomon Islands", "South Africa", "Sri Lanka", "Tanzania", "Togo", "Tonga", "Tuvalu", "Uganda", "Vanuatu", "Zambia"];
-const AFRICA = ["Nigeria", "Ghana", "Kenya", "South Africa", "Egypt", "Ethiopia", "Uganda", "Tanzania", "Rwanda", "Zambia", "Zimbabwe", "Malawi", "Cameroon", "Senegal", "Côte d'Ivoire", "Morocco", "Tunisia", "Sierra Leone", "Gambia", "Botswana", "Namibia", "Mozambique", "Lesotho", "Eswatini", "Togo", "Benin", "Gabon", "Sudan", "Somalia", "Liberia", "Mauritius", "Algeria", "Angola", "Burkina Faso", "Mali", "Niger", "Chad", "DR Congo", "Burundi"];
-const DEVELOPING_EXTRA = ["India", "Pakistan", "Bangladesh", "Sri Lanka", "Nepal", "Indonesia", "Philippines", "Vietnam", "Cambodia", "Myanmar", "Laos", "Mongolia", "Bolivia", "Peru", "Colombia", "Ecuador", "Guatemala", "Honduras", "Nicaragua", "Haiti", "Jamaica", "Guyana", "Belize", "Fiji", "Papua New Guinea", "Jordan", "Lebanon", "Afghanistan", "Yemen", "Syria", "Iran", "Iraq", "Brazil", "Mexico", "Malaysia", "Turkey"];
-const US_RESTRICTED = ["Afghanistan", "Burkina Faso", "Myanmar", "Chad", "Equatorial Guinea", "Eritrea", "Haiti", "Iran", "Laos", "Libya", "Mali", "Niger", "Republic of the Congo", "Sierra Leone", "Somalia", "South Sudan", "Sudan", "Syria", "Yemen", "Angola", "Antigua and Barbuda", "Benin", "Burundi", "Côte d'Ivoire", "Cuba", "Dominica", "Gabon", "Gambia", "Malawi", "Mauritania", "Nigeria", "Senegal", "Tanzania", "Togo", "Tonga", "Venezuela", "Zambia", "Zimbabwe"];
-const OTHER = ["United States", "United Kingdom", "Canada", "Germany", "France", "China", "Japan", "South Korea", "Australia", "Saudi Arabia", "United Arab Emirates", "Russia", "Ukraine", "Poland", "Italy", "Spain", "Chile", "Argentina", "Thailand", "Singapore"];
-const COUNTRIES = [...new Set([...AFRICA, ...DEVELOPING_EXTRA, ...COMMONWEALTH, ...OTHER])].sort();
 
 type Verdict = { ok: boolean; why: string } | null;
 
@@ -56,8 +50,18 @@ function judge(slug: string, c: string, level: string, work: number, age: number
   }
 }
 
+// a citizenship passed in the address (the homepage's scholarship search sends ?citizenship=Ghana), read after
+// hydration so the server's page and the first client render agree
+const noSubscribe = () => () => {};
+const citizenshipFromUrl = () => {
+  const c = new URLSearchParams(window.location.search).get("citizenship");
+  return c && COUNTRIES.includes(c) ? c : null;
+};
+
 export function Finder({ items, embedded }: { items: FinderItem[]; embedded?: boolean }) {
-  const [country, setCountry] = useState("Nigeria");
+  const fromUrl = useSyncExternalStore(noSubscribe, citizenshipFromUrl, () => null);
+  const [picked, setCountry] = useState<string | null>(null);
+  const country = picked ?? fromUrl ?? "Nigeria";
   const [level, setLevel] = useState("Master's");
   const [work, setWork] = useState(2);
   const [age, setAge] = useState(27);

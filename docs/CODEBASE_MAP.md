@@ -160,7 +160,7 @@ The engine hooks the extension uses: `onFilled` (each answer put in), `beforeNex
 
 ## Billing and plans
 
-`lib/plans.ts` (plans and limits), `lib/geo-pricing.ts` (price by country), `lib/billing.ts` (payments, `paymentNeeded()`),
+`lib/plans.ts` (plans and limits), `lib/geo-pricing.ts` (price by country; `lib/home-page.ts` turns it into the homepage's two cards), `lib/billing.ts` (payments, `paymentNeeded()`),
 `lib/bachs.ts` (African payments), `lib/limits.ts` (checked before work is queued), `lib/referrals.ts` (invite credits).
 
 ## Profile and data
@@ -174,8 +174,9 @@ The engine hooks the extension uses: `onFilled` (each answer put in), `beforeNex
 | Path | Role |
 |---|---|
 | `app/page.tsx`, `app/pricing`, `app/about`… | Marketing pages; `lib/site.ts` holds the shared copy |
+| `app/page.tsx` | The homepage: sections in `components/landing/home-sections.tsx` (hero, the three chapters, scholarships, Always on, comparison, control, pricing, questions), product pictures in `home-mocks.tsx` (dashboard, form, funding, boarding pass, scholarships, the iPhone with WhatsApp), the programme/scholarship search in `home-search.tsx`. Prices and the cost answer follow the visitor's country (`lib/home-page.ts` over `lib/geo-pricing.ts`) |
 | `app/features/` | One page per thing the agents do (`lib/features.ts`), each with a coded demo (`components/landing/feature-demo.tsx`) |
-| `components/landing/` | Landing sections: the product tour (`product-tour.tsx`), the comparison (`compare-table.tsx`), the Gmail, Calendar and Chrome cards (`connect-demos.tsx`) |
+| `components/landing/` | Shared public-site pieces: the header, phone menu and footer (`site-chrome.tsx`, `site-menu.tsx`, `site-nav.ts`, `social-icons.tsx`), the campus drawing (`campus-ink.tsx`), the feature pages' tour views (`product-tour.tsx`) and the Gmail, Calendar and Chrome cards (`connect-demos.tsx`) |
 | `app/guides`, `app/universities`, `app/scholarships`, `app/glossary`, `app/study-abroad` | The library (`src/content/`, `lib/markdown.ts`, `lib/library-md.ts`) |
 | `app/schools/` | Public school directory, one page per institution (`lib/directory.ts`, `lib/institutions.ts`) |
 | `app/llms.txt`, `app/robots.ts`, `app/sitemap.ts`, `app/md/` | AI and search discovery; `lib/indexnow.ts` pings search engines |
