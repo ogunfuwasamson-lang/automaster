@@ -53,7 +53,7 @@ export function OfferCompare({ offers, cheapest, line, compact = false }: { offe
   return (
     <div className="space-y-3">
       {line && !accepted && <p className="text-[14px] text-muted">{line}</p>}
-      <div className={`grid gap-3 ${offers.length > 1 && !compact ? "lg:grid-cols-2" : ""}`}>
+      <div className={`grid grid-cols-1 gap-3 ${offers.length > 1 && !compact ? "lg:grid-cols-2" : ""}`}>
         {offers.map((o) => (
           <article key={o.id} className={`rounded-2xl border bg-surface p-4 shadow-card ${o.status === "accepted" ? "border-go/40" : o.id === cheapest && offers.length > 1 ? "border-brand/30" : "border-line"}`}>
             <div className="flex items-start justify-between gap-3">

@@ -3,26 +3,30 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import * as Menu from "@radix-ui/react-dropdown-menu";
-import { House, Send, ListChecks, Mail, UserRound, FolderOpen, Settings, LogOut, CirclePause, ChevronDown, KeyRound, MessageSquareText, Sparkles } from "lucide-react";
+import { House, Send, ListChecks, Mail, UserRound, FolderOpen, Settings, LogOut, CirclePause, ChevronDown, KeyRound, MessageSquareText, Sparkles, Plane } from "lucide-react";
 import { ThemeSwitch } from "@/components/theme";
 import { openFeedback } from "@/components/support/userjot";
 
+// "Your move" appears once a school has admitted them (move); on a phone it takes the shortlist's tab (busy: the bar
+// holds five)
 const ITEMS = [
   { href: "/dashboard", label: "Home", icon: House, mobile: true },
+  { href: "/move", label: "Your move", icon: Plane, mobile: true, move: true },
   { href: "/applications", label: "Applications", icon: Send, mobile: true },
-  { href: "/shortlist", label: "Shortlist", icon: ListChecks, mobile: true },
+  { href: "/shortlist", label: "Shortlist", icon: ListChecks, mobile: true, busy: true },
   { href: "/messages", label: "Messages", icon: Mail, mobile: true },
   { href: "/documents", label: "Documents", icon: FolderOpen, mobile: false },
   { href: "/profile", label: "Profile", icon: UserRound, mobile: true },
 ];
 const isOn = (path: string, href: string) => path === href || path.startsWith(href + "/");
+const shown = (hasMove: boolean, mobile: boolean) => ITEMS.filter((i) => (!i.move || hasMove) && (!mobile || (i.mobile && !(hasMove && i.busy))));
 
 // desktop: pill nav with a sliding ink indicator
-export function TopNav({ needsYou, unread = 0 }: { needsYou: number; unread?: number }) {
+export function TopNav({ needsYou, unread = 0, hasMove = false }: { needsYou: number; unread?: number; hasMove?: boolean }) {
   const path = usePathname();
   return (
     <nav aria-label="Main" className="hidden h-16 items-stretch gap-1 lg:flex">
-      {ITEMS.map(({ href, label }) => {
+      {shown(hasMove, false).map(({ href, label }) => {
         const on = isOn(path, href);
         return (
           <Link key={href} href={href} aria-current={on ? "page" : undefined} className={`relative flex items-center px-3 text-sm transition-colors ${on ? "text-foreground" : "text-muted hover:text-foreground"}`}>
@@ -141,12 +145,12 @@ export function UserMenu({ name, email, paused, needsYou = 0 }: { name: string; 
 }
 
 // mobile: a tab bar docked to the bottom edge
-export function TabBar({ needsYou, unread = 0 }: { needsYou: number; unread?: number }) {
+export function TabBar({ needsYou, unread = 0, hasMove = false }: { needsYou: number; unread?: number; hasMove?: boolean }) {
   const path = usePathname();
   return (
     <nav aria-label="Main" className="glass fixed inset-x-0 bottom-0 z-30 border-t border-line pb-[env(safe-area-inset-bottom)] lg:hidden">
       <ul className="grid grid-cols-5 px-1.5 py-1">
-        {ITEMS.filter((i) => i.mobile).map(({ href, label, icon: Icon }) => {
+        {shown(hasMove, true).map(({ href, label, icon: Icon }) => {
           const on = isOn(path, href);
           return (
             <li key={href}>

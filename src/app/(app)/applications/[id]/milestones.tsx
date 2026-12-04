@@ -35,6 +35,7 @@ export function Milestones({
   const [acceptBy, setAcceptBy] = useState("");
   const [attest, setAttest] = useState(false);
   const [undoing, setUndoing] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const router = useRouter();
 
   async function act(body: Record<string, unknown>, ok: string) {
@@ -196,12 +197,58 @@ export function Milestones({
 
   if (status === "admitted") {
     return (
-      <Panel tone="go" className="flex items-start gap-3 p-5 text-sm">
-        <Trophy className="mt-0.5 size-5 shrink-0 text-go" aria-hidden />
-        <p>
-          <span className="block font-semibold">Admitted{admission?.verified ? `, confirmed from ${admission.source === "letter" ? "your admission letter" : "the school's email"}` : ""}.</span>
-          Your agents are working on funding and scholarships for this school. Their plan and any emails they drafted are below, and your visa steps are on your journey.
+      <Panel tone="go" className="space-y-3 p-5 text-sm">
+        <div className="flex items-start gap-3">
+          <Trophy className="mt-0.5 size-5 shrink-0 text-go" aria-hidden />
+          <p>
+            <span className="block font-semibold">Admitted{admission?.verified ? `, confirmed from ${admission.source === "letter" ? "your admission letter" : "the school's email"}` : ""}.</span>
+            Your agents are working on funding and scholarships for this school. Their plan and any emails they drafted are below. Accept the offer you choose and they plan your move: the visa, travel and your first weeks.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 pl-8">
+          {confirming ? (
+            <>
+              <Button size="sm" variant="signal" disabled={busy} onClick={() => act({ action: "accept_offer" }, "Accepted. Your agents are planning your move.")}>
+                Yes, I&apos;m accepting this offer
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => setConfirming(false)}>
+                Not yet
+              </Button>
+              <span className="basis-full text-[12.5px] text-muted">This records your choice in Ivyward. Accept on the school&apos;s own portal too, and pay any deposit there.</span>
+            </>
+          ) : (
+            <>
+              <Button size="sm" onClick={() => setConfirming(true)}>
+                Accept this offer
+              </Button>
+              <ButtonLink href="/move#offers" size="sm" variant="secondary">
+                Compare my offers
+              </ButtonLink>
+              <button type="button" className="text-[12.5px] text-muted underline underline-offset-4 hover:text-foreground" disabled={busy} onClick={() => act({ action: "decline_offer" }, "Declined. Your agents drafted a polite email for you to send.")}>
+                Decline it
+              </button>
+            </>
+          )}
+        </div>
+      </Panel>
+    );
+  }
+  if (status === "accepted" || status === "declined") {
+    return (
+      <Panel tone={status === "accepted" ? "go" : "plain"} className="flex flex-wrap items-center gap-3 p-5 text-sm">
+        <Trophy className={`size-5 shrink-0 ${status === "accepted" ? "text-go" : "text-muted"}`} aria-hidden />
+        <p className="min-w-0 flex-1">
+          <span className="block font-semibold">{status === "accepted" ? "You accepted this offer." : "You declined this offer."}</span>
+          {status === "accepted" ? "Your agents are planning your move: funding, the visa, travel and your first weeks there." : "Your agents drafted a polite email for you to send, so your place can go to someone else."}
         </p>
+        {status === "accepted" && (
+          <ButtonLink href="/move" size="sm">
+            Your move plan
+          </ButtonLink>
+        )}
+        <button type="button" className="text-[12.5px] text-muted underline underline-offset-4 hover:text-foreground" disabled={busy} onClick={() => act({ action: "undo_offer" }, "Taken back. The offer is open again.")}>
+          Take it back
+        </button>
       </Panel>
     );
   }

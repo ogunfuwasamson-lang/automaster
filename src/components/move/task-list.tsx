@@ -42,7 +42,7 @@ export function TaskList({ applicationId, tasks, today, compact = false }: { app
         const done = ticks[t.key] ?? t.state === "done";
         const own = t.owner === "you";
         const O = OWNER[t.owner];
-        const soon = !done && t.due && t.due >= today && t.due <= new Date(Date.parse(`${today}T00:00:00Z`) + 7 * 86_400_000).toISOString().slice(0, 10);
+        const soon = !done && t.owner === "you" && t.due && t.due >= today && t.due <= new Date(Date.parse(`${today}T00:00:00Z`) + 7 * 86_400_000).toISOString().slice(0, 10);
         return (
           <li key={t.key} className={`flex items-start gap-3 py-3 ${t.state === "waiting" && !done ? "opacity-60" : ""}`}>
             {own ? (

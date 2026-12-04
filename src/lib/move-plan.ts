@@ -28,7 +28,7 @@ export type MoveTask = {
 
 export type MoveInput = {
   today: string;
-  dest: { id: string; school: string; programme: string; country: string | null; city: string | null; status: string; acceptBy: string | null };
+  dest: { id: string; school: string; programme: string; country: string | null; city: string | null; status: string; acceptBy: string | null; acceptedAt?: string | null; offerAt?: string | null };
   startDate: string | null;
   orientationDate: string | null;
   arriveBy: string | null;
@@ -95,17 +95,24 @@ export function movePlan(i: MoveInput): MovePlan {
   const city = i.dest.city || school;
   const has = (k: string) => i.marks.has(k);
   const tasks: MoveTask[] = [];
-  const add = (t: Omit<MoveTask, "key" | "track" | "state"> & { done: boolean; doing?: boolean; waiting?: boolean }) => {
-    const { done, doing, waiting, ...rest } = t;
-    const late = !done && !waiting && !!t.due && t.due < i.today;
+  // a task whose ideal date had already passed when the offer was accepted gets a week from accepting to catch up
+  // (an applicant isn't behind on the day they say yes). a school's own deadline (hard) is never moved
+  const startedAt = i.dest.acceptedAt ?? i.dest.offerAt ?? null; // the plan starts when they accept, or before that when the offer came
+  const started = startedAt ? startedAt.slice(0, 10) : null;
+  const catchUp = shift(started, 7);
+  const add = (t: Omit<MoveTask, "key" | "track" | "state"> & { done: boolean; doing?: boolean; waiting?: boolean; hard?: boolean }) => {
+    const { done, doing, waiting, hard, ...rest } = t;
+    const due = t.due && !hard && started && t.due < started ? catchUp : t.due;
+    // only the applicant's own tasks can be late: the agents', the school's and the embassy's are theirs to chase
+    const late = !done && !waiting && t.owner === "you" && !!due && due < i.today;
     const state: TaskState = done ? "done" : waiting ? "waiting" : late ? "late" : doing ? "doing" : "todo";
-    tasks.push({ ...rest, key: `${t.stage}.${t.step}`, track: STAGE_TRACK[t.stage], state });
+    tasks.push({ ...rest, due, key: `${t.stage}.${t.step}`, track: STAGE_TRACK[t.stage], state });
   };
   // before an offer is accepted, the move itself waits: funding work and the reply come first
   const afterAccept = !accepted;
 
   // ---- funding and fees ----
-  add({ stage: "funding", step: "accept", title: accepted ? `Offer accepted: ${school}` : `Accept your offer${i.dest.acceptBy ? ` by ${dayLabel(i.dest.acceptBy)}` : ""}`, detail: accepted ? undefined : "Compare your offers, then accept the one you choose.", due: accepted ? null : i.dest.acceptBy, owner: "you", done: accepted || has("funding.accept"), href: "/move#offers" });
+  add({ stage: "funding", step: "accept", title: accepted ? `Offer accepted: ${school}` : `Accept your offer${i.dest.acceptBy ? ` by ${dayLabel(i.dest.acceptBy)}` : ""}`, detail: accepted ? undefined : "Compare your offers, then accept the one you choose.", due: accepted ? null : i.dest.acceptBy, owner: "you", done: accepted || has("funding.accept"), href: "/move#offers", hard: true });
   add({ stage: "funding", step: "plan", title: `Your agents ask ${school} for more funding`, detail: "Aid reconsideration, assistantships and the school's own awards. Drafts wait for you in Messages.", due: shift(S, -120), owner: "agents", done: i.funding.planned || has("funding.plan"), doing: !i.funding.planned, auto: i.funding.planned, href: `/applications/${i.dest.id}#funding` });
   add({ stage: "funding", step: "awards", title: "Outside scholarships for admitted students", detail: "Awards from governments, foundations and companies for your country, field and destination.", due: shift(S, -110), owner: "agents", done: i.funding.awardsChecked || has("funding.awards"), doing: !i.funding.awardsChecked, auto: i.funding.awardsChecked, href: "/move#funding" });
   const gap = i.funding.gapUsd;
@@ -115,7 +122,7 @@ export function movePlan(i: MoveInput): MovePlan {
     add({ stage: "funding", step: "sponsors", title: s.sponsorsPledged ? `${s.sponsorsPledged} pledge${s.sponsorsPledged === 1 ? "" : "s"} towards your studies` : s.sponsorsSent ? `Asked ${s.sponsorsSent} ${s.sponsorsSent === 1 ? "person" : "people"} you've worked with for support` : "Ask your employer or a former boss to help", detail: s.sponsorsSent ? "Your agents read the replies and tell you." : "Many employers fund staff education. Add who to ask; you read every email before it goes.", due: shift(S, -100), owner: "you", done: s.sponsorsSent > 0 || has("funding.sponsors"), href: "/move#sponsors" });
   }
   if (gap != null && gap > 0) add({ stage: "funding", step: "waiver", title: "Ask the school to waive or defer the deposit", detail: "Your agents draft it; it goes on your tap.", due: i.dest.acceptBy ?? shift(S, -100), owner: "agents", done: i.funding.waiverAsked || has("funding.waiver"), href: "/move#funding" });
-  add({ stage: "fees", step: "deposit", title: FEE_STEPS[0].label, due: accepted ? (i.dest.acceptBy ?? shift(S, -90)) : i.dest.acceptBy, owner: "you", done: has("fees.deposit"), href: `/applications/${i.dest.id}` });
+  add({ stage: "fees", step: "deposit", title: FEE_STEPS[0].label, due: accepted ? (i.dest.acceptBy ?? shift(S, -90)) : i.dest.acceptBy, owner: "you", done: has("fees.deposit"), href: `/applications/${i.dest.id}`, hard: !!i.dest.acceptBy });
   add({ stage: "fees", step: "tuition", title: FEE_STEPS[1].label, due: shift(S, -14), owner: "you", done: has("fees.tuition"), waiting: afterAccept, href: `/applications/${i.dest.id}` });
 
   // ---- the visa ----
@@ -143,7 +150,7 @@ export function movePlan(i: MoveInput): MovePlan {
   add({ stage: "travel", step: "airport", title: i.travel.homeAirport ? `Flying from ${i.travel.homeAirport}` : "Tell your agents where you're flying from", detail: i.travel.homeAirport ? undefined : "Your home airport and when you want to land. Then they watch fares for you.", due: shift(S, -75), owner: "you", done: !!i.travel.homeAirport, waiting: afterAccept, href: "/move#travel" });
   add({ stage: "travel", step: "options", title: i.travel.flightOptions ? `Flight options${i.travel.cheapest ? ` from ${i.travel.cheapest}` : ""}${arriveBy ? `, landing by ${dayLabel(arriveBy)}` : ""}` : `Your agents look for flights${arriveBy ? ` landing by ${dayLabel(arriveBy)}` : ""}`, detail: "Compared daily; you hear when a fare drops.", due: shift(S, -60), owner: "agents", done: i.travel.flightOptions > 0, doing: i.travel.searching || (!!i.travel.homeAirport && !i.travel.flightOptions), waiting: afterAccept || !i.travel.homeAirport, href: "/move#travel" });
   add({ stage: "travel", step: "flight", title: i.travel.awaitingPayment ? "Pay for your flight on the provider's page" : TRAVEL_STEPS[1].label, detail: visaGranted ? undefined : "Once the visa is granted. Your agents keep watching fares until then.", due: shift(arriveBy, -30), owner: "you", done: i.travel.flightBooked || has("travel.flight"), doing: i.travel.awaitingPayment, waiting: afterAccept || (!visaGranted && !i.travel.awaitingPayment), href: "/move#travel" });
-  add({ stage: "travel", step: "housing", title: TRAVEL_STEPS[0].label, detail: i.travel.housingDeadline ? `${school}'s housing applications close ${dayLabel(i.travel.housingDeadline)}.` : "School housing fills early: apply as soon as you accept.", due: i.travel.housingDeadline ?? shift(S, -75), owner: "you", done: has("travel.housing"), waiting: afterAccept, href: "/move#travel" });
+  add({ stage: "travel", step: "housing", title: TRAVEL_STEPS[0].label, detail: i.travel.housingDeadline ? `${school}'s housing applications close ${dayLabel(i.travel.housingDeadline)}.` : "School housing fills early: apply as soon as you accept.", due: i.travel.housingDeadline ?? shift(S, -75), owner: "you", done: has("travel.housing"), waiting: afterAccept, href: "/move#travel", hard: !!i.travel.housingDeadline });
   add({ stage: "travel", step: "stay", title: i.travel.stayOptions ? "First nights near campus: options ready" : "First nights near campus", detail: "Somewhere to stay while you settle, near the school.", due: shift(arriveBy, -21), owner: "agents", done: has("travel.stay"), doing: i.travel.stayOptions > 0, waiting: afterAccept, href: "/move#travel" });
   add({ stage: "travel", step: "pickup", title: i.travel.pickup === "offered" ? `${school} offers an airport pickup` : i.travel.pickup === "none" ? "Getting from the airport" : "Airport pickup", detail: i.travel.pickupNote ?? (i.travel.pickup == null ? "Your agents check whether the school meets new students at the airport." : undefined), due: shift(arriveBy, -14), owner: i.travel.pickup === "offered" ? "you" : "agents", done: has("travel.pickup") || i.travel.pickup === "none", doing: i.travel.pickup == null, waiting: afterAccept, href: "/move#travel", auto: i.travel.pickup === "none" });
   add({ stage: "travel", step: "arrival", title: TRAVEL_STEPS[2].label, due: shift(arriveBy, -7), owner: "you", done: has("travel.arrival"), waiting: afterAccept, href: "/move#travel" });
@@ -158,7 +165,7 @@ export function movePlan(i: MoveInput): MovePlan {
   for (const a of extras) add({ stage: "arrival", step: a.id, title: a.label, due: shift(S, 21), owner: "you", done: has(`arrival.${a.id}`), waiting: afterAccept, official: a.href, href: "/move#settle" });
   add({ stage: "arrival", step: "work", title: "What your visa lets you work", detail: dest.work, due: S, owner: "you", done: has("arrival.work"), waiting: afterAccept, official: dest.workUrl || undefined, href: "/move#settle" });
   add({ stage: "arrival", step: "career", title: "A head start on internships", detail: "Recruiting dates, career fairs and a CV in the local format.", due: shift(S, 14), owner: "agents", done: i.settle.careerReady, waiting: afterAccept, auto: i.settle.careerReady, href: "/move#settle" });
-  add({ stage: "arrival", step: "events", title: i.settle.events ? `${i.settle.events} things on in ${city} this week` : `What's on in ${city}`, detail: "Concerts, conferences in your field, career fairs and student groups, every week.", due: shift(arriveBy, -7), owner: "agents", done: false, doing: i.settle.events > 0, waiting: afterAccept, href: "/move#city" });
+  add({ stage: "arrival", step: "events", title: i.settle.events ? `${i.settle.events} ${i.settle.events === 1 ? "thing" : "things"} on in ${city} this week` : `What's on in ${city}`, detail: "Concerts, conferences in your field, career fairs and student groups, every week.", due: shift(arriveBy, -7), owner: "agents", done: false, doing: i.settle.events > 0, waiting: afterAccept, href: "/move#city" });
   add({ stage: "arrival", step: "first", title: "Your first day in class", due: S, owner: "you", done: has("arrival.first") || (!!S && S < i.today && has("arrival.register")), waiting: afterAccept, href: "/move" });
 
   // what the applicant does next: their own open tasks, late ones first, then by date (no date last)

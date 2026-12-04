@@ -60,6 +60,19 @@ describe("the move plan", () => {
     expect(p.next.every((t) => t.owner === "you")).toBe(true);
   });
 
+  it("gives a week to catch up on what was due before the offer was accepted, and never calls the agents late", () => {
+    const p = movePlan(base({ today: "2027-07-01", dest: { ...base().dest, acceptedAt: "2027-06-30T10:00:00Z" } }));
+    expect(task(p, "visa.funds")).toMatchObject({ due: "2027-07-07", state: "todo" });
+    // a school's own deadline stays where it is
+    expect(movePlan(base({ today: "2027-07-01", dest: { ...base().dest, status: "admitted", acceptBy: "2027-06-28", acceptedAt: null } })).tasks.find((t) => t.key === "funding.accept")?.state).toBe("late");
+    const agents = movePlan(base({ today: "2027-08-20" })).tasks.filter((t) => t.owner !== "you");
+    expect(agents.some((t) => t.state === "late")).toBe(false);
+    // before they accept, the week counts from when the offer came
+    const pre = movePlan(base({ today: "2027-07-01", passportExpiry: null, dest: { ...base().dest, status: "admitted", acceptBy: "2027-07-20", acceptedAt: null, offerAt: "2027-06-29T09:00:00Z" } }));
+    expect(task(pre, "visa.passport")).toMatchObject({ due: "2027-07-06", state: "todo" });
+    expect(movePlan(base({ today: "2027-07-10", passportExpiry: null, dest: { ...base().dest, status: "admitted", acceptBy: "2027-07-20", acceptedAt: null, offerAt: "2027-06-29T09:00:00Z" } })).tasks.find((t) => t.key === "visa.passport")?.state).toBe("late");
+  });
+
   it("documents and what the agents saw tick tasks on their own", () => {
     const p = movePlan(base({ docs: new Set(["visa_document"]), marks: new Set(["visa.granted"]) }));
     expect(task(p, "visa.doc")).toMatchObject({ state: "done", auto: true });

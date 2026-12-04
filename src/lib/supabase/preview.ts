@@ -113,7 +113,44 @@ const APPS = [
   app("a8", { name: "Duke Fuqua", country: "United States" }, "MMS: Foundations of Business", "researching", 70),
 ];
 
+// after an admission (0041), for screenshots: AM_PREVIEW_STAGE=offers (two confirmed offers to choose between) or
+// =move (one accepted, the move under way). without it the preview is the season before any decision
+const STAGE = process.env.AM_PREVIEW_STAGE === "move" ? "move" : process.env.AM_PREVIEW_STAGE === "offers" ? "offers" : null;
+const admit = (id: string, s: { name: string; country: string; city: string }, prog: string, status: string, aid: number, acceptBy: number, facts: Record<string, unknown>) => ({
+  ...app(id, { name: s.name, country: s.country }, prog, status, null, "submitted", null, []),
+  aid_offered: { amount_usd: aid, note: aid ? "Merit scholarship" : "", accept_by: day(acceptBy) },
+  offer_facts: facts,
+  accepted_at: status === "accepted" ? ago(60 * 24 * 3) : null,
+  decision_at: ago(60 * 24 * 6),
+  programs: { ...app(id, s, prog, status, null).programs, duration_months: 16, tuition_usd: 38000, schools: { ...school(s.name, s.country), city: s.city } },
+});
+const ADMITS = STAGE
+  ? [
+      admit("m1", { name: "University of Toronto", country: "Canada", city: "Toronto" }, "Master of Financial Risk Management", STAGE === "move" ? "accepted" : "admitted", 12000, 9, { start_date: day(112), orientation_date: day(106), tuition_usd_year: 38000, living_usd_year: 21000, pickup: "offered", pickup_note: "Sign up on the international student centre's page by two weeks before you land.", housing_deadline: day(30), checked_at: ago(600) }),
+      admit("m2", { name: "University of Edinburgh", country: "United Kingdom", city: "Edinburgh" }, "MSc Finance and Technology", "admitted", 0, 12, { start_date: day(100), tuition_usd_year: 44000, living_usd_year: 17000, checked_at: ago(900) }),
+    ]
+  : [];
+const MOVE_TABLES: Record<string, Record<string, unknown>[]> =
+  STAGE === "move"
+    ? {
+        move_plans: [{ application_id: "m1", user_id: "u1", city: "Toronto", country: "Canada", start_date: day(112), orientation_date: day(106), arrive_by: null, home_airport: "LOS", dest_airport: "YYZ", booking_mode: null, facts: { visa: { where: "VFS Global, Lagos (biometrics)", book_url: "https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/study-permit.html", wait: "about 4 weeks for processing", processing: "8 weeks on average", fees: [{ what: "Study permit", amount: "CAD 150", url: "https://www.canada.ca" }, { what: "Biometrics", amount: "CAD 85", url: "https://www.canada.ca" }], documents: ["Letter of acceptance", "Provincial attestation letter", "Proof of funds for a year", "Passport"], notes: [], sources: [], checked_at: ago(300) }, visa_answers: { md: "## Personal details\n- Full name: Ada Okafor\n- Passport number: (copy from your passport)\n\n## Study\n- School: University of Toronto", at: ago(300) }, sponsor_ideas: [{ organization: "Paystack", who: "Your line manager, then People and Learning", why: "Paystack publishes a learning budget for staff.", programme_url: "" }] } }],
+        trip_options: [
+          { id: "t1", application_id: "m1", kind: "flight", source: "monid:jinko", title: "Air Canada: LOS to YYZ", detail: "1 stop · 18h 40m · 2 bags", price: 812, currency: "USD", starts_at: new Date(Date.now() + 102 * 86_400_000).toISOString(), ends_at: null, url: null, offer_ref: "off_1", chosen_at: null, created_at: ago(60) },
+          { id: "t2", application_id: "m1", kind: "flight", source: "monid:jinko", title: "Ethiopian: LOS to YYZ", detail: "1 stop · 21h 05m · 2 bags", price: 768, currency: "USD", starts_at: new Date(Date.now() + 102 * 86_400_000).toISOString(), ends_at: null, url: null, offer_ref: "off_2", chosen_at: null, created_at: ago(60) },
+          { id: "t3", application_id: "m1", kind: "flight", source: "links", title: "Search on Google Flights", detail: null, price: null, currency: null, starts_at: null, ends_at: null, url: "https://www.google.com/travel/flights", offer_ref: null, chosen_at: null, created_at: ago(60) },
+        ],
+        price_watch: [{ day: day(-2), low: 801, currency: "USD" }, { day: day(-1), low: 790, currency: "USD" }, { day: day(0), low: 768, currency: "USD" }],
+        sponsor_contacts: [{ id: "s1", name: "Tunde Bakare", email: "tunde@example.com", relationship: "manager", organization: "Paystack", role: "VP Partnerships", ask: "Support with tuition", status: "drafted", message_id: "msg1", reply_summary: null, pledge_usd: null, pledge_note: null, last_contacted_at: null }],
+        city_picks: [
+          { id: "c1", city: "toronto, canada", kind: "career", title: "Spring career fair: finance and fintech", starts_at: new Date(Date.now() + 115 * 86_400_000).toISOString(), venue: "Rotman School", url: null, price_note: "Free", tags: ["career"] },
+          { id: "c2", city: "toronto, canada", kind: "community", title: "Nigerian Students' Association welcome", starts_at: new Date(Date.now() + 108 * 86_400_000).toISOString(), venue: "Hart House", url: null, price_note: "Free", tags: ["community"] },
+        ],
+      }
+    : {};
+
 const TABLES: Record<string, Record<string, unknown>[]> = {
+  ...MOVE_TABLES,
+  outcomes: ADMITS.map((a) => ({ application_id: a.id, label: "admission_verified" })),
   profiles: [{ id: "u1", profile: PROFILE, portal_details: { email: "ada@example.com", phone: "+234 800 000 0000", city: "Lagos", country: "Nigeria" }, fee_envelope_cents: 20000, digest_enabled: true, is_admin: true, plan: "pro", email: "ada@example.com", monthly_budget_usd: null, created_at: ago(9000) }],
   documents: [
     { id: "d1", kind: "cv", filename: "Ada-Okafor-CV.pdf", status: "extracted", extracted: { summary: "CV with 7 years in fintech partnerships and business development." }, created_at: ago(5000) },
@@ -123,7 +160,7 @@ const TABLES: Record<string, Record<string, unknown>[]> = {
     { id: "ap1", kind: "record_decision", title: "Georgetown says your application is complete", summary: "Recorded from an email this morning. Confirm to update the status.", payload: { link: "https://mail.google.com" }, status: "pending", urgency: 2 },
     { id: "ap2", kind: "fact_confirm", title: "Which graduation year is right?", summary: "Your CV says 2016 and your transcript says 2017.", payload: { options: ["2016", "2017"] }, status: "pending", urgency: 1 },
   ],
-  applications: APPS,
+  applications: [...APPS, ...ADMITS],
   // the shared programme library, as the share page reads it (the programme inside each application)
   programs: APPS.map((a) => ({ ...(a as { programs: Record<string, unknown> }).programs, duration_months: 12, ielts_min: "7.0", toefl_min: 100, verified_at: ago(3000) })),
   events: [

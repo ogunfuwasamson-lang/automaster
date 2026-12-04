@@ -31,12 +31,15 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     const { data: wa } = await admin().from("whatsapp_contacts").select("linked_at").eq("user_id", user.id).maybeSingle();
     if (!wa?.linked_at) redirect(`/onboarding?step=${SETUP.whatsapp}`);
   }
-  const [{ count: approvals }, { count: runner }, { data: cords }, { data: prof }] = await Promise.all([
+  const [{ count: approvals }, { count: runner }, { data: cords }, { data: prof }, { count: admits }] = await Promise.all([
     sb.from("approvals").select("id", { count: "exact", head: true }).eq("status", "pending"),
     sb.from("applications").select("id", { count: "exact", head: true }).in("runner_status", ["needs_you", "failed"]),
     sb.from("ripcords").select("id").eq("active", true).eq("scope_kind", "all").limit(1),
     sb.from("profiles").select("profile").single(),
+    // "Your move" in the nav, once a school has admitted them
+    sb.from("applications").select("id", { count: "exact", head: true }).in("status", ["admitted", "accepted"]),
   ]);
+  const hasMove = (admits ?? 0) > 0;
   const needsYou = (approvals ?? 0) + (runner ?? 0);
   const unreadQ = await sb.from("messages").select("id", { count: "exact", head: true }).eq("direction", "in").is("read_at", null);
   const unread = unreadQ.error ? 0 : (unreadQ.count ?? 0);
@@ -64,7 +67,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <header className="glass sticky top-0 z-30 border-b border-line">
         <div className="mx-auto flex h-16 max-w-[1320px] items-center gap-8 px-4 sm:px-6 lg:px-8">
           <Wordmark href="/dashboard" small />
-          <TopNav needsYou={needsYou} unread={unread} />
+          <TopNav needsYou={needsYou} unread={unread} hasMove={hasMove} />
           <div className="ml-auto flex items-center gap-2">
             {paused ? (
               <Link href="/dashboard" className="inline-flex items-center gap-1.5 rounded-md border border-stop/25 px-2.5 py-1 text-xs font-medium text-stop">
@@ -91,7 +94,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </header>
       <PageInk />
       <main id="main" tabIndex={-1} className="relative z-10 mx-auto max-w-[1320px] px-4 pb-32 pt-7 sm:px-6 lg:px-8 lg:pb-16 lg:pt-10">{children}</main>
-      <TabBar needsYou={needsYou} unread={unread} />
+      <TabBar needsYou={needsYou} unread={unread} hasMove={hasMove} />
       <UserJot user={{ id: user.id, email: user.email ?? "", firstName, lastName: rest.join(" ") || undefined, signature: ujSignature }} />
       <Suspense>
         <ChatDock />

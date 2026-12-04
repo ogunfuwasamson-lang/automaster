@@ -409,7 +409,7 @@ export function moveText(m: { city: string | null; days: number | null; next: { 
   if (!m.accepted) return `Accept an offer and your agents plan your move: funding, the visa, travel and your first weeks. Type *offers* to compare yours, or open ${site}/move`;
   const when = (d: string | null) => (d ? new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }) : "date to come");
   return [
-    `*Your move${m.city ? ` to ${m.city}` : ""}*${m.days != null && m.days >= 0 ? `: ${m.days} days to go` : ""}`,
+    `*Your move${m.city ? ` to ${m.city}` : ""}*${m.days != null && m.days >= 0 ? `: ${m.days} day${m.days === 1 ? "" : "s"} to go` : ""}`,
     ...(m.next.length ? ["", "Next for you:", ...m.next.map((t) => `- ${t.title} (${when(t.due)})`)] : ["", "Nothing needs you right now."]),
     ...(m.agentsOn.length ? ["", `Your agents are on: ${m.agentsOn.slice(0, 3).join("; ")}.`] : []),
     "",

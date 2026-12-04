@@ -152,7 +152,7 @@ find: getting around (the transit card and any student discount), a SIM or eSIM 
       userId: job.user_id,
       key: `city-week:${d.id}:${new Date().toISOString().slice(0, 10)}`,
       kind: "info",
-      title: `This week in ${town}: ${top.length} things worth a look`,
+      title: `This week in ${town}: ${top.length} ${top.length === 1 ? "thing" : "things"} worth a look`,
       body: `${top.slice(0, 3).map((e) => `${e.title} (${fmt(e.starts_at)})`).join(", ")}${top.length > 3 ? ", and more" : ""}. Add any to your calendar from your plan.${more ? `\n\nMore: ${more.url}` : ""}`,
       rows: top.map((e) => ({ title: e.title, sub: [fmt(e.starts_at), e.venue, e.price_note].filter(Boolean).join(" · "), href: e.url ?? undefined })),
       href: "/move#city",

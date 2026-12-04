@@ -27,6 +27,7 @@ does, and which files to open for the portal runner, AI costs, email, billing an
 | 4 | closer: fee waivers, post-admission funding, outreach; sends through the applicant's gmail | done |
 | 5 | cloud runner: finds the portal, creates the account, fills, uploads and submits signed packets from our servers (extension optional) | done |
 | 6 | dashboard (pipeline, stop button, outgoing mail, runner), editable dial, morning digest | done |
+| 7 | after an admission: decision watch, offer comparison, the move plan, sponsors, visa, travel (monid), the new city | built; needs migration 0041 and `MONID_API_KEY` |
 
 ## how it's wired
 
@@ -50,6 +51,7 @@ every agent action goes through `guard()` → `decide()` in `src/lib/policy.ts`.
 | submit | auto **once you've approved that packet** |
 | spend.app_fee | auto inside your fee envelope (starts at $0 = ask) |
 | state_fact, sign, spend.deposit | always you |
+| decide.offer (accept or decline), email.personal (sponsors), travel.book | always you |
 
 hard floors enforced in the database, not just the app:
 - an application can't move to `submitted` without `packet_approved_at` (only set from your review screen)
@@ -58,6 +60,35 @@ hard floors enforced in the database, not just the app:
 - events can't be edited or deleted
 
 ripcords (`ripcords` table) stop everything, one agent, one capability, or one school until released.
+
+## after an admission (phase 7)
+
+the agents don't wait to be told a school said yes. once a decision is likely (by level, from the later of submission
+and deadline) they look for it in the applicant's email and ask on the dashboard or WhatsApp, with taps, at most every
+three weeks. once an offer is confirmed:
+
+- **offers**: each one's cost a year after aid, the reply date, what the country allows for work. accepting or
+  declining is always the applicant's tap (`decide.offer`); the decline email to the other schools is drafted for them.
+- **the move plan** (`/move`, and a card on the dashboard): four tracks (funding and fees, visa, travel and housing,
+  settling in) worked back from the first day, with who does each task and by when. the planner refreshes it daily;
+  documents and school emails tick tasks on their own; WhatsApp and the calendar carry the dates.
+- **funding**: the gap after aid, budget and pledges; scholarships for admitted students; deposit waiver and deferral
+  drafts; and requests to an employer or former boss. the applicant adds who to ask, reads each draft, and sends it
+  from their own email (`email.personal`). a sponsor's first email costs a credit, like any funding request.
+- **visa**: where to apply, fees and documents from the government's own pages, the form answered from the profile,
+  a mock visa interview (`/practice`), and what to do after a refusal. agents never fill in or submit government forms.
+- **travel**: flights, first nights and cars through monid, with booking-site links when it's off; a daily fare watch.
+  the applicant picks how to book, each time: (a) on the airline's or booking site's own page, or (b) a jinko payment
+  link. only for (b), their name, date of birth, contact details and (if the airline needs it) passport number go to
+  jinko in that one request: never queued, logged or stored. cards are paid on jinko's page and never reach ivyward.
+- **the new city**: a guide, and each week the events worth a look (their field first), career fairs and student groups.
+- also: an opt-in scam shield for the inbox, a share page for family or a sponsor (`/p/<token>`, no amounts or
+  documents), and operator switches to turn each part off (admin).
+
+planning, reminders, travel and the city are free to the applicant: the move's agents have their own monthly AI
+allowance. **monid** (`MONID_API_KEY`, a github secret or the agent37 env) gives the travel and city agents live
+flights, stays, cars and events; without it they fall back to search links. module guide: the "after an admission"
+section of the [codebase map](docs/CODEBASE_MAP.md).
 
 ## the cloud runner (phase 5)
 

@@ -31,6 +31,8 @@ export type MoveData = {
 type AppRow = {
   id: string;
   status: string;
+  accepted_at?: string | null;
+  decision_at?: string | null;
   aid_offered: { amount_usd?: number; accept_by?: string | null } | null;
   offer_facts: OfferFacts | null;
   programs: { name: string; duration_months: number | null; tuition_usd: number | null; schools: { name: string; city: string | null; country: string | null } } | null;
@@ -42,7 +44,7 @@ export async function loadMove(userId: string, now = new Date()): Promise<MoveDa
   const db = admin();
   const today = now.toISOString().slice(0, 10);
   const [{ data: apps }, { data: prof }] = await Promise.all([
-    db.from("applications").select("id, status, aid_offered, offer_facts, programs(name, duration_months, tuition_usd, schools(name, city, country))").eq("user_id", userId).in("status", ["admitted", "accepted", "declined"]).limit(50),
+    db.from("applications").select("id, status, aid_offered, offer_facts, accepted_at, decision_at, programs(name, duration_months, tuition_usd, schools(name, city, country))").eq("user_id", userId).in("status", ["admitted", "accepted", "declined"]).limit(50),
     db.from("profiles").select("profile, portal_details").eq("id", userId).maybeSingle(),
   ]);
   const rows = ((apps ?? []) as unknown as AppRow[]).filter((a) => a.programs);
@@ -129,7 +131,7 @@ export async function loadMove(userId: string, now = new Date()): Promise<MoveDa
   const sp = (sponsors ?? []) as SponsorRow[];
   const p = movePlan({
     today,
-    dest: { id, school: destination.school, programme: destination.programme, country: destination.country, city, status: destRow.status, acceptBy: destination.acceptBy },
+    dest: { id, school: destination.school, programme: destination.programme, country: destination.country, city, status: destRow.status, acceptBy: destination.acceptBy, acceptedAt: destRow.accepted_at ?? null, offerAt: destRow.decision_at ?? null },
     startDate: settings?.start_date ?? destination.startDate,
     orientationDate: settings?.orientation_date ?? date(destination.facts.orientation_date),
     arriveBy: settings?.arrive_by ?? null,

@@ -37,12 +37,13 @@ async function appOf(userId: string, id: string): Promise<AppRow | null> {
   const { data } = await admin().from("applications").select("id, status, offer_facts, aid_offered, programs!inner(id, name, degree, url, schools!inner(id, name, city, country, website))").eq("id", id).eq("user_id", userId).maybeSingle();
   return data as unknown as AppRow | null;
 }
-// the intake the admission letter names ("September 2027"), when it was read
-async function intakeOf(userId: string, applicationId: string): Promise<string> {
+// the intake the school's admission letter names ("September 2027"), when it was read
+async function intakeOf(userId: string, school: string): Promise<string> {
   const { data } = await admin().from("documents").select("extracted").eq("user_id", userId).eq("kind", "admission_letter").order("created_at", { ascending: false }).limit(10);
+  const word = school.toLowerCase().replace(/^the /, "").split(/[\s,]+/)[0] ?? "";
   for (const d of data ?? []) {
     const o = (d.extracted as { offer?: { intake?: string; school?: string } } | null)?.offer;
-    if (o?.intake) return o.intake;
+    if (o?.intake && (!o.school || !word || o.school.toLowerCase().includes(word))) return o.intake;
   }
   return "";
 }
@@ -79,7 +80,7 @@ dates as YYYY-MM-DD, "" when not stated (a month alone: the 1st of that month on
 async function offerFacts(userId: string, jobId: string, app: AppRow) {
   const p = app.programs;
   const s = p.schools;
-  const intake = await intakeOf(userId, app.id);
+  const intake = await intakeOf(userId, s.name);
   const found = await research({
     userId,
     agent: "planner",

@@ -43,7 +43,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
   const bill = await billingState(uid);
   const [{ data: grants }, { data: prof }, { data: acct }, { data: tokens }] = await Promise.all([
     auth.sb.from("grants").select("capability, mode, undo_seconds"),
-    db.from("profiles").select("fee_envelope_cents, digest_enabled, plan").eq("id", uid).single(),
+    db.from("profiles").select("fee_envelope_cents, digest_enabled, plan, scam_shield").eq("id", uid).single(),
     db.from("mail_accounts").select("email, status, last_error").eq("user_id", uid).maybeSingle(),
     db.from("runner_tokens").select("id, label, created_at, last_used_at").eq("user_id", uid).is("revoked_at", null).order("created_at", { ascending: false }),
   ]);
@@ -75,6 +75,15 @@ export default async function Settings({ searchParams }: { searchParams: Promise
         <div id="whatsapp" className="scroll-mt-24">
           <WhatsAppCard initial={await whatsappState(uid).catch(() => ({ status: "off" as const }))} />
         </div>
+      </Group>
+
+      <Group title="Scam shield" description="Scams aimed at applicants ask for a fee to release a scholarship, promise a visa for a payment, or want a deposit for a room you haven't seen.">
+        <p className="text-sm">
+          {(prof as { scam_shield?: boolean } | null)?.scam_shield ? "On: your agents check emails about scholarships, admissions, visas and housing from senders that aren't your schools." : "Off. Turn it on and your agents check incoming emails for the scams aimed at applicants."}{" "}
+          <Link href="/move#scam" className="font-medium underline underline-offset-4">
+            {(prof as { scam_shield?: boolean } | null)?.scam_shield ? "Manage it, or check something you received" : "Turn it on, or check something you received"}
+          </Link>
+        </p>
       </Group>
 
       <Group title="Emails">

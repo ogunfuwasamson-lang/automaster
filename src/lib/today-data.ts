@@ -12,7 +12,7 @@ import { VERIFIED } from "@/lib/admission-rules";
 import { usStudyBlocked } from "@/lib/us-visa-suspension";
 
 // everything today's task looks at, for one applicant (the dashboard and the morning email)
-export async function loadToday(userId: string): Promise<{ task: Task | null; journey: Journey; map: JourneyMap; input: TodayInput }> {
+export async function loadToday(userId: string): Promise<{ task: Task | null; journey: Journey; map: JourneyMap; input: TodayInput; move?: import("@/lib/move-data").MoveData | null }> {
   const db = admin();
   const [{ data: prof }, { data: docs }, { data: apps }, { data: mail }, { data: verified }, { data: marks }] = await Promise.all([
     db.from("profiles").select("profile, portal_details").eq("id", userId).single(),
@@ -101,7 +101,7 @@ export async function loadToday(userId: string): Promise<{ task: Task | null; jo
   if (map.destination) {
     const { loadMove } = await import("@/lib/move-data");
     const move = await loadMove(userId).catch(() => null);
-    if (move?.plan && move.destination?.id === map.destination.id) return { task: todaysTask(input), journey: journey(input), map: journeyMap({ ...mapInput, move: move.plan }), input };
+    if (move?.plan && move.destination?.id === map.destination.id) return { task: todaysTask(input), journey: journey(input), map: journeyMap({ ...mapInput, move: move.plan }), input, move };
   }
   return { task: todaysTask(input), journey: journey(input), map, input };
 }

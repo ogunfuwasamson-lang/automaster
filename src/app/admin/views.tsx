@@ -1,3 +1,4 @@
+import { MoveSwitchPanel } from "./move-switches";
 import Link from "next/link";
 import { ourSide } from "@/lib/portal-progress";
 import { Suspense } from "react";
@@ -1298,6 +1299,9 @@ export async function LearningView() {
 
 export async function SystemView({ range: r }: { range: Range }) {
   const db = admin();
+  const { moveSwitches } = await import("@/lib/move-switches");
+  const { walletBalance, monidReady } = await import("@/lib/monid");
+  const [switches, wallet] = await Promise.all([moveSwitches(true).catch(() => null), walletBalance().catch(() => null)]);
   const [h, failedRuns, open, failedJobs] = await Promise.all([
     health(),
     every<{ agent: string; error: string | null; started_at: string }>((a, b) => db.from("agent_runs").select("agent, error, started_at").eq("status", "failed").gte("started_at", r.from).lte("started_at", r.to).order("started_at", { ascending: false }).range(a, b), 20_000),
@@ -1348,6 +1352,26 @@ export async function SystemView({ range: r }: { range: Range }) {
         </Panel>
         <Panel title={`Failed AI calls (${k(failedRuns.length)})`} note={`In ${r.label}, grouped by cause.`} scroll="lg">
           <ErrorList groups={groupErrors(failedRuns)} />
+        </Panel>
+      </div>
+      <div className="grid gap-4 xl:grid-cols-3">
+        <Panel title="After an admission" note="Each part of the move's work. Off stops new work of that kind; nothing already sent is undone.">
+          {switches ? <MoveSwitchPanel initial={switches} /> : <p className="px-4 py-3 text-[13px] text-muted">Couldn&apos;t read the switches.</p>}
+        </Panel>
+        <Panel title="Monid (travel and city data)" note="Flights, stays, cars, events and places. Paid per call from the Monid wallet.">
+          <div className="space-y-1 px-4 py-3 text-[13px]">
+            {!monidReady() ? (
+              <p className="text-muted">MONID_API_KEY isn&apos;t set: applicants get search links instead of live prices. Create a key at app.monid.ai (Access, API keys) and add it to the environment.</p>
+            ) : wallet ? (
+              <p>
+                Balance <span className="font-semibold tabular">${wallet.balance.toFixed(2)}</span>
+                {wallet.held ? <span className="text-muted"> · ${wallet.held.toFixed(2)} held for runs in progress</span> : null}
+                {wallet.balance < 2 ? <span className="block text-signal">Low: top up at app.monid.ai so searches don&apos;t stop.</span> : null}
+              </p>
+            ) : (
+              <p className="text-signal">The key is set but Monid didn&apos;t answer: check the key and its scopes.</p>
+            )}
+          </div>
         </Panel>
       </div>
     </div>

@@ -46,6 +46,50 @@ come here to find the code. Keep this file up to date when you add, move or reti
 | `runner.ts` | The cloud runner job: finds the portal, creates the account, fills, uploads, submits |
 | `learning.ts` | Learns from edits and outcomes (per applicant and shared lessons) |
 | `system.ts` | Smoke test and housekeeping tasks |
+| `admission.ts` | Confirms an admission: looks for the school's email, or reads the letter the applicant uploads |
+| `advisor.ts` | Advice on where to apply; asks about the US visa suspension |
+| `library.ts` | Grows the program library: the day's searches, finding and checking programs |
+| `whatsapp.ts` | WhatsApp work too slow for the webhook: replies, files sent in the chat, setup, templates, follow-ups, signing |
+| `planner.ts` | After an admission: the offer's facts, the move plan (started on acceptance, refreshed daily), admit scholarships, drafts (decline, deferral, deposit waiver, letter of continued interest), packing list, proof of funds, career head start |
+| `sponsor.ts` | Funding requests to an employer or former boss: who to ask, one draft per person, one follow-up |
+| `visa.ts` | The visa track: where to apply, fees, documents, the form answered from the profile; reads a refusal or a grant |
+| `travel.ts` | Flights, first nights, cars and the daily fare watch (Monid, booking-site links as the fallback); `buildTrip()` makes a Jinko payment link when the applicant chooses one |
+| `city.ts` | The city guide and the weekly events picks (`rankForThem()` puts their field first) |
+| `practice.ts` | Prepares a mock visa or admissions interview |
+
+## After an admission (`0041_after_admission.sql`)
+
+From the first decision to the first weeks in the new city. Everything here runs on its own (`lib/move-sweep.ts`
+queues the planner each day), and every email, booking and offer reply waits for the applicant.
+
+| File | Role |
+|---|---|
+| `lib/decision-watch.ts`, `lib/decision-watch-server.ts` | When a decision is likely, by level; asks "heard back?" at most every three weeks, by WhatsApp with taps or on the dashboard |
+| `lib/acceptance.ts` | Accept, decline and undo an offer (`applications.accepted_at`, `accept_source`); `startMove()` queues the planner |
+| `lib/offers.ts`, `lib/move-view.ts` | The offer comparison: net cost a year after aid, reply dates, the funding gap (`fundingGap()`) |
+| `lib/destinations.ts` | Per country: the school's visa document, official visa, work and fee pages, the government's minimum living costs |
+| `lib/move-plan.ts` | The plan: four tracks (funding and fees, visa, travel and housing, settling in) worked back from the first day; who does each task, by when, and what is late. Pure, tested |
+| `lib/move-data.ts`, `lib/move-types.ts` | `loadMove()` reads everything the plan needs for one applicant |
+| `lib/sponsors.ts` | Sponsor contacts (`sponsor_contacts`) and their status |
+| `lib/monid.ts`, `lib/monid-agent.ts` | Monid (`MONID_API_KEY`): run a provider's endpoint, poll, inspect its input schema, cache. `callTool()` lets the model fill the input from the schema; bookings run in sensitive mode (no cache, no logged input, `scrubPersonal()` on the answer) |
+| `lib/travel-links.ts` | Search links for flights, stays, cars and events when Monid is off |
+| `lib/scam.ts`, `lib/scam-server.ts` | Scam signals; the manual check and the opt-in inbox pass (`profiles.scam_shield`) |
+| `lib/practice.ts` | Mock interview turns (`practice_turns`) |
+| `lib/move-calendar.ts` | The move's dates on the applicant's calendar (through `followups`) |
+| `lib/whatsapp-after.ts` | The WhatsApp nudges after an admission (reply due, late step, fare drop, a sponsor replied) |
+| `lib/drafts.ts`, `lib/markdown-safe.ts` | Draft helpers; model-written markdown rendered without raw HTML or unsafe links |
+| `lib/move-switch-rules.ts`, `lib/move-switches.ts`, `app/admin/move-switches.tsx` | Operator switches to turn each part off |
+| `app/(app)/move/page.tsx`, `components/move/` | The Your move page: offers, what's next, each track, sponsors, travel (booking choice a or b), the city, the scam check, the share link |
+| `components/move/move-panel.tsx` | The dashboard card: countdown, the four tracks, next for you, what the agents are on |
+| `app/(app)/practice/`, `components/move/practice-chat.tsx` | The mock interview |
+| `app/p/[token]/page.tsx` | The progress page an applicant shares (`progress_links`): no emails, documents or amounts; not indexed |
+| `app/api/move`, `app/api/sponsors`, `app/api/scam-check`, `app/api/practice`, `app/api/admin/move` | Their API routes |
+
+The move's agents (planner, sponsor, visa, travel, city, practice, scam; `isMoveAgent()` in `lib/pricing.ts`) spend
+from their own monthly allowance (`MOVE_MONTHLY_USD` in `lib/credit-rules.ts`, checked in `lib/budget.ts`), not the
+applicant's credits. A sponsor's first email and a deposit waiver cost
+a credit, like a funding request (`FUNDING_PURPOSES` in `lib/billing.ts`). Passport numbers and card details are never
+stored: the booking form sends them straight to the provider.
 
 ## The portal runner (submitting applications)
 
@@ -140,7 +184,8 @@ the search term people type (llms.txt, structured data keywords) or a school's o
 ## The signed-in app (`src/app/(app)/`)
 
 `dashboard`, `applications` (and `[id]` with the runner panel), `shortlist`, `documents`, `interview`, `profile`,
-`messages`, `logins`, `reports`, `settings` (Gmail, Chrome, controls), `connect-chrome`. Onboarding is `app/onboarding/`;
+`messages`, `logins`, `reports`, `settings` (Gmail, Chrome, controls), `connect-chrome`, `move` and `practice` (after an
+admission). Onboarding is `app/onboarding/`;
 sign-in is `app/login/` and `app/auth/`.
 
 ## Operator console (`src/app/admin/`)
@@ -163,5 +208,7 @@ listed in `lib/team.ts`.
 | `ai-health.test.ts`, `pricing.test.ts` | Outages, enum repair, cost |
 | `policy.test.ts`, `security.test.ts` | The dial and security guards |
 | `db.test.ts` | Database rules (needs `TEST_DATABASE_URL`) |
+| `move-plan.test.ts`, `after-admission.test.ts` | The move plan, the decision watch, offers, WhatsApp after an admission, credits, privacy |
+| `monid.test.ts`, `scam.test.ts`, `markdown-safe.test.ts` | The Monid client, scam signals, safe markdown |
 
 Run everything with `npx vitest run`; browser tests skip when no browser is available.

@@ -26,10 +26,13 @@ type Row = {
   messages: Partial<InboxMsg>[];
 };
 
-export default async function Messages({ searchParams }: { searchParams: Promise<{ t?: string; paid?: string }> }) {
+export default async function Messages({ searchParams }: { searchParams: Promise<{ t?: string; m?: string; paid?: string }> }) {
   const auth = await requireUser();
   if (!auth) return null;
-  const { t, paid } = await searchParams;
+  const { t: thread, m, paid } = await searchParams;
+  // a link to one message (a draft ready to send, a request to pay for): open its conversation
+  let t = thread;
+  if (!t && m && /^[0-9a-f-]{36}$/i.test(m)) t = ((await auth.sb.from("messages").select("thread_id").eq("id", m).maybeSingle()).data?.thread_id as string | undefined) ?? undefined;
   // back from paying for a funding request: confirm it now, which also sends it
   if (paid) await confirmReturn(auth.user.id, paid).catch(() => null);
   // the inbox migration adds sender, summary and read state; until it runs, read without them
@@ -43,7 +46,9 @@ export default async function Messages({ searchParams }: { searchParams: Promise
       id: th.id,
       subject: th.subject,
       applicationId: th.application_id,
-      school: th.applications?.programs?.schools?.name ?? th.contacts?.email?.split("@")[1] ?? "School",
+      // a conversation with no school behind it (an email to a sponsor) is named after the person it's to
+      school: th.applications?.programs?.schools?.name ?? th.contacts?.email?.split("@")[1] ?? (th.messages ?? []).find((x) => x.to_email)?.to_email ?? "School",
+      personal: !th.application_id && !th.contacts,
       contactEmail: th.contacts?.email ?? null,
       threadIds: [th.id],
       replyThreadId: th.id,
@@ -79,7 +84,7 @@ export default async function Messages({ searchParams }: { searchParams: Promise
   // newest topic on top for replies
   const bySchool = new Map<string, InboxThread>();
   for (const th of perThread) {
-    const key = th.applicationId ?? th.school.toLowerCase();
+    const key = th.applicationId ?? (th.personal ? `thread:${th.id}` : th.school.toLowerCase());
     const cur = bySchool.get(key);
     if (!cur) {
       bySchool.set(key, { ...th });

@@ -17,6 +17,13 @@ import {
   ShieldCheck,
   Sparkles,
   UserRound,
+  CalendarCheck,
+  Plane,
+  Stamp,
+  MapPin,
+  HandCoins,
+  Mic,
+  ShieldAlert,
 } from "lucide-react";
 import { requireUser } from "@/lib/supabase/server";
 import { userPlan } from "@/lib/budget";
@@ -51,6 +58,7 @@ import { JourneyMap } from "@/components/home/journey-map";
 import { loadToday } from "@/lib/today-data";
 import { calendarAccount, gcalReady } from "@/lib/gcal";
 import { WhatsAppChannel } from "@/components/growth/whatsapp-channel";
+import { MovePanel } from "@/components/move/move-panel";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Home" };
@@ -68,6 +76,14 @@ const ACTOR_ICON: Record<string, [typeof Mail, string]> = {
   strategist: [Compass, "text-neutral-700 bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300"],
   closer: [Banknote, "text-neutral-700 bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300"],
   you: [UserRound, "text-neutral-600 bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300"],
+  // after an admission
+  planner: [CalendarCheck, "text-neutral-700 bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300"],
+  travel: [Plane, "text-neutral-700 bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300"],
+  visa: [Stamp, "text-neutral-700 bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300"],
+  city: [MapPin, "text-neutral-700 bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300"],
+  sponsor: [HandCoins, "text-neutral-700 bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300"],
+  practice: [Mic, "text-neutral-700 bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300"],
+  scam: [ShieldAlert, "text-neutral-700 bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300"],
 };
 
 function when(iso: string) {
@@ -165,6 +181,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   ]);
 
   const [shortlistRun, fresh, today] = await Promise.all([loadShortlistRun(sb), loadFresh(sb).catch(() => ({ programs: [], awards: [], upcoming: 0 })), loadToday(user.id).catch(() => null)]);
+  const move = today?.move ?? null;
   const setupQ = await sb.from("notifications").select("id, title, body, href, action_label, urgent, dedupe_key").eq("kind", "setup").is("resolved_at", null).order("urgent", { ascending: false }).limit(6);
   // the calendar ask isn't something waiting on them: the deadline card offers it, the bell and one email carry it
   const setupTodo = setupQ.error ? [] : (setupQ.data ?? []).filter((n) => n.dedupe_key !== "calendar:connect");
@@ -293,9 +310,13 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             {first ? `, ${first}` : ""}.
           </h1>
           <p className="mt-3 text-[16px] text-muted">
-            {next && nextDays !== null
-              ? `${(next.programs as unknown as Prog).schools.name.split(",")[0]} closes ${nextDays === 0 ? "today" : `in ${nextDays} day${nextDays === 1 ? "" : "s"}`}.`
-              : "No deadlines coming up yet."}
+            {move?.plan?.accepted && move.plan.countdown && move.plan.countdown.days >= 0
+              ? `${move.plan.countdown.label} in ${move.plan.countdown.days} day${move.plan.countdown.days === 1 ? "" : "s"}. Your agents are on your move.`
+              : move?.plan && !move.plan.accepted
+                ? "You have an offer to answer. Your agents compared them for you."
+                : next && nextDays !== null
+                  ? `${(next.programs as unknown as Prog).schools.name.split(",")[0]} closes ${nextDays === 0 ? "today" : `in ${nextDays} day${nextDays === 1 ? "" : "s"}`}.`
+                  : "No deadlines coming up yet."}
           </p>
           <div className="mt-8 text-left">
             <AskBox />
@@ -309,10 +330,17 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         </Rise>
       )}
 
-      {today && (
+      {/* after a confirmed admission the move leads (the offers, then the plan); before it, today's task */}
+      {move?.plan ? (
         <Rise>
-          <TodayCard task={today.task} journey={today.journey} hideJourney />
+          <MovePanel m={move} />
         </Rise>
+      ) : (
+        today && (
+          <Rise>
+            <TodayCard task={today.task} journey={today.journey} hideJourney />
+          </Rise>
+        )
       )}
 
       {today && (

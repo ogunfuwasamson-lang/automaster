@@ -18,5 +18,12 @@ describe("sign-in gate", () => {
   });
   it("still turns away signed-out calls to the app's own api", async () => {
     expect(await status("/api/profile/details")).toBe(401);
+    expect(await status("/api/move")).toBe(401);
+    expect(await status("/api/sponsors")).toBe(401);
+  });
+  it("opens the progress page an applicant shared, and keeps their move behind sign-in", async () => {
+    expect(await status("/p/abcdefghijklmnopqrstuvwx")).toBe(200);
+    expect(await status("/move")).not.toBe(200);
+    expect(await status("/practice")).not.toBe(200);
   });
 });
