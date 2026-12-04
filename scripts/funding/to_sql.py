@@ -1,0 +1,118 @@
+"""data/funding (the collectors' files) -> SQL that loads them into Supabase, one file per source, idempotent.
+
+For each source: its funding_sources row; every record upserted on (source_id, source_ref), so ids (and students'
+matches in user_funding) survive a reload; my reviews from data/funding/reviews/<source>.jsonl applied on top (a fix
+overrides the collected field, a rejection hides the record); records the source no longer lists marked
+discontinued; universities linked to hed_institutions through details.institution_ref; the reviews themselves saved.
+Usage: python3 -I to_sql.py OUT_DIR [source ...]     (all sources in data/funding/sources.json when none named)
+"""
+import gzip
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.path.join(HERE, "..", "..", "data", "funding")
+CHUNK = 500
+COLS = ("name text, kind text, sponsor text, amount_note text, amount_usd integer, deadline date, eligibility text, intl_eligible boolean, url text, "
+        "source_ref text, slug text, category text, provider_type text, provider_country text, host_countries text[], institution text, programmes text[], "
+        "levels text[], fields text[], nationalities text[], nationalities_excluded text[], regions text[], domestic_only boolean, amount_min numeric, "
+        "amount_max numeric, currency text, amount_period text, covers text[], full_funding boolean, awards_count integer, renewable boolean, "
+        "duration_months integer, opens_on date, deadlines jsonb, rolling boolean, application_mode text, requirements jsonb, documents text[], "
+        "description text, apply_url text, contact_emails text[], contact_phone text, status text, language text, details jsonb, evidence jsonb, "
+        "source_url text, content_hash text, checked_at timestamptz, review_state text")
+NAMES = [c.strip().split(" ")[0] for c in COLS.split(",")]
+INT = {"amount_usd", "awards_count", "duration_months"}
+q = lambda s: "null" if s is None else "'" + str(s).replace("'", "''") + "'"
+
+
+def reviews_for(source):
+    path = os.path.join(DATA, "reviews", f"{source}.jsonl")
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as f:
+        return sorted((json.loads(line) for line in f if line.strip()), key=lambda r: r["created_at"])
+
+
+def apply_reviews(records, reviews):
+    by_ref = {r["source_ref"]: r for r in records}
+    for rv in reviews:
+        r = by_ref.get(rv["source_ref"])
+        if not r:
+            continue
+        if rv["outcome"] == "fixed":
+            r.update(rv.get("fields") or {})
+            r["review_state"] = "reviewed"
+        elif rv["outcome"] == "ok":
+            r["review_state"] = "reviewed"
+        else:
+            r["review_state"] = rv["outcome"]  # rejected or needs_review
+    return records
+
+
+def row(r):
+    out = {}
+    for n in NAMES:
+        v = r.get(n)
+        if n in INT and v is not None:
+            v = int(round(float(v)))
+        out[n] = v
+    return out
+
+
+def source_sql(key, meta, records, reviews):
+    src = f"(select id from public.funding_sources where key = {q(key)})"
+    upd = ", ".join(f"{n} = excluded.{n}" for n in NAMES if n != "source_ref")
+    out = ["begin;",
+           "insert into public.funding_sources (key, name, url, publisher, source_type, terms, country, collected_at, records, notes) values "
+           f"({q(key)}, {q(meta['name'])}, {q(meta['url'])}, {q(meta.get('publisher'))}, {q(meta['source_type'])}, {q(meta.get('terms'))}, "
+           f"{q(meta.get('country'))}, {q(meta.get('collected_at'))}, {len(records)}, {q(meta.get('notes'))})\n"
+           "on conflict (key) do update set name = excluded.name, url = excluded.url, publisher = excluded.publisher, source_type = excluded.source_type, "
+           "terms = excluded.terms, country = excluded.country, collected_at = excluded.collected_at, records = excluded.records, notes = excluded.notes;"]
+    names = ", ".join(NAMES)
+    for i in range(0, len(records), CHUNK):
+        blob = json.dumps([row(r) for r in records[i:i + CHUNK]], ensure_ascii=False, separators=(",", ":"))
+        assert "$fund$" not in blob
+        out.append(f"insert into public.funding_opportunities ({names}, source_id, verified_at, next_check_at, updated_at)\n"
+                   f"select {names}, {src}, case when review_state in ('auto_verified', 'reviewed') then checked_at end, checked_at + interval '90 days', now()\n"
+                   f"from jsonb_to_recordset($fund${blob}$fund$::jsonb) as x({COLS})\n"
+                   f"on conflict (source_id, source_ref) where source_id is not null do update set {upd}, verified_at = excluded.verified_at, "
+                   "next_check_at = excluded.next_check_at, updated_at = now();")
+    # what the source's file no longer holds has ended (or moved): kept, marked, never matched again. now() is this
+    # transaction's start, so every row the upserts above touched has updated_at = now() and the rest are the gone ones
+    out.append(f"update public.funding_opportunities set status = 'discontinued', next_check_at = null\n"
+               f"where source_id = {src} and updated_at < now() and status is distinct from 'discontinued';")
+    out.append("update public.funding_opportunities f set institution_id = h.id from public.hed_institutions h\n"
+               f"where f.source_id = {src} and f.institution_id is null and f.details ? 'institution_ref'\n"
+               "and h.registry = f.details->'institution_ref'->>'registry' and h.registry_id = f.details->'institution_ref'->>'id';")
+    if reviews:
+        blob = json.dumps([{"source_ref": r["source_ref"], "reviewer": r["reviewer"], "outcome": r["outcome"], "fields": r.get("fields") or {},
+                            "notes": r.get("notes"), "created_at": r["created_at"]} for r in reviews], ensure_ascii=False, separators=(",", ":"))
+        assert "$fund$" not in blob
+        out.append("insert into public.funding_reviews (opportunity_id, reviewer, outcome, fields, notes, created_at)\n"
+                   "select f.id, x.reviewer, x.outcome, x.fields, x.notes, x.created_at\n"
+                   f"from jsonb_to_recordset($fund${blob}$fund$::jsonb) as x(source_ref text, reviewer text, outcome text, fields jsonb, notes text, created_at timestamptz)\n"
+                   f"join public.funding_opportunities f on f.source_id = {src} and f.source_ref = x.source_ref\n"
+                   "on conflict (opportunity_id, reviewer, created_at) do nothing;")
+    out.append("commit;")
+    return "\n".join(out)
+
+
+def main():
+    out_dir = sys.argv[1]
+    os.makedirs(out_dir, exist_ok=True)
+    manifest = json.load(open(os.path.join(DATA, "sources.json"), encoding="utf-8"))
+    keys = sys.argv[2:] or sorted(manifest)
+    for key in keys:
+        with gzip.open(os.path.join(DATA, f"{key}.jsonl.gz"), "rt", encoding="utf-8") as f:
+            records = [json.loads(line) for line in f]
+        reviews = reviews_for(key)
+        records = apply_reviews(records, reviews)
+        path = os.path.join(out_dir, f"{key}.sql")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(source_sql(key, manifest[key], records, reviews))
+        print(f"{key}: {len(records)} records, {len(reviews)} reviews -> {path}")
+
+
+if __name__ == "__main__":
+    main()

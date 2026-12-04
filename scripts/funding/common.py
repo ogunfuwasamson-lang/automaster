@@ -1,0 +1,692 @@
+"""Shared pieces for the funding collectors (scripts/funding/src_*.py): a polite fetcher, normalisers, the record
+shape, the checks every record must pass, and the data-file writer. README.md is the runbook.
+
+Every collector reads official sources only, obeys robots.txt (wildcards included), waits between requests to the same
+site, identifies itself plainly, and keeps the exact words each fact came from (record["evidence"]).
+"""
+import fcntl
+import gzip
+import hashlib
+import io
+import json
+import os
+import random
+import re
+import time
+import unicodedata
+import urllib.parse
+from datetime import date, datetime, timezone
+
+import requests
+from bs4 import BeautifulSoup, Comment, NavigableString
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+DATA = os.path.join(REPO, "data", "funding")  # committed: one gzipped JSON-lines file per source
+CACHE = os.environ.get("FUNDING_CACHE", "/tmp/funding-cache")  # raw pages, never committed
+UA = os.environ.get("FUNDING_UA", "scholarship-research-crawler/0.1")
+TODAY = date.today()
+NOW = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+
+
+class Blocked(Exception):
+    """robots.txt says no: the page is skipped, never fetched."""
+
+
+class HTTPError(Exception):
+    def __init__(self, url, status):
+        super().__init__(f"{status} {url}")
+        self.url, self.status = url, status
+
+
+# ---------- robots.txt, with the wildcard rules Python's robotparser ignores ----------
+
+class Robots:
+    def __init__(self, text):
+        groups, agents, rules = [], [], []
+        for raw in text.splitlines():
+            line = raw.split("#", 1)[0].strip()
+            if ":" not in line:
+                continue
+            k, v = (x.strip() for x in line.split(":", 1))
+            k = k.lower()
+            if k == "user-agent":
+                if rules:
+                    groups.append((agents, rules))
+                    agents, rules = [], []
+                agents.append(v.lower())
+            elif k in ("allow", "disallow") and agents:
+                rules.append((k == "allow", v))
+        if agents:
+            groups.append((agents, rules))
+        mine = UA.split("/")[0].lower()
+        pick = [r for a, r in groups if any(x != "*" and x in mine for x in a)] or [r for a, r in groups if "*" in a]
+        self.rules = [rule for rs in pick for rule in rs if rule[1] or not rule[0]]
+
+    @staticmethod
+    def _rx(path):
+        end = path.endswith("$")
+        body = re.escape(path[:-1] if end else path).replace(r"\*", ".*")
+        return re.compile("^" + body + ("$" if end else ""))
+
+    def allowed(self, url):
+        p = urllib.parse.urlsplit(url)
+        target = (p.path or "/") + (("?" + p.query) if p.query else "")
+        best, verdict = -1, True
+        for allow, path in self.rules:
+            if not path:  # "Disallow:" with nothing allows everything
+                continue
+            if self._rx(path).match(target) and len(path) > best:
+                best, verdict = len(path), allow
+        return verdict
+
+
+class Fetcher:
+    """GET with robots.txt, a pause between requests to the same site, retries, and an on-disk cache."""
+
+    def __init__(self, delay=1.5, timeout=40):
+        self.s = requests.Session()
+        self.s.headers.update({"User-Agent": UA, "Accept-Language": "en;q=1, *;q=0.5"})
+        self.delay, self.timeout = delay, timeout
+        self.last, self.robots = {}, {}
+        self.fetched = 0
+
+    def allowed(self, url):
+        p = urllib.parse.urlsplit(url)
+        base = f"{p.scheme}://{p.netloc}"
+        if base not in self.robots:
+            try:
+                r = self.s.get(base + "/robots.txt", timeout=self.timeout)
+                self.robots[base] = Robots(r.text if r.status_code == 200 else "")
+            except requests.RequestException:
+                self.robots[base] = Robots("")
+        return self.robots[base].allowed(url)
+
+    def _path(self, url):
+        k = hashlib.sha256(url.encode()).hexdigest()
+        return os.path.join(CACHE, k[:2], k)
+
+    def get(self, url, binary=False, cache=True, headers=None):
+        path = self._path(url)
+        if cache and os.path.exists(path):
+            raw = open(path, "rb").read()
+            return raw if binary else raw.decode("utf-8", errors="replace")
+        if not self.allowed(url):
+            raise Blocked(url)
+        host = urllib.parse.urlsplit(url).netloc
+        for attempt in range(5):
+            wait = self.last.get(host, 0) + self.delay - time.time()
+            if wait > 0:
+                time.sleep(wait)
+            try:
+                r = self.s.get(url, timeout=self.timeout, headers=headers)
+            except requests.RequestException:
+                self.last[host] = time.time()
+                time.sleep(3 * (attempt + 1))
+                continue
+            self.last[host] = time.time()
+            if r.status_code in (429, 502, 503, 504):
+                time.sleep(int(r.headers.get("Retry-After", "0") or 0) or 10 * (attempt + 1))
+                continue
+            if r.status_code >= 400:
+                raise HTTPError(url, r.status_code)
+            self.fetched += 1
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "wb") as f:
+                f.write(r.content)
+            if binary:
+                return r.content
+            enc = r.encoding if r.encoding and r.encoding.lower() != "iso-8859-1" else (r.apparent_encoding or "utf-8")
+            return r.content.decode(enc, errors="replace")
+        raise HTTPError(url, 0)
+
+
+# ---------- text ----------
+
+def clean(s):
+    if s is None:
+        return None
+    s = unicodedata.normalize("NFC", str(s)).replace(" ", " ")
+    s = re.sub(r"[ \t\r\f\v]+", " ", s)
+    s = re.sub(r"\s*\n\s*", "\n", s).strip()
+    return s or None
+
+
+def html_text(html, sep=" "):
+    if not html:
+        return None
+    soup = BeautifulSoup(html, "lxml")
+    for t in soup(["script", "style", "noscript"]):
+        t.decompose()
+    return clean(soup.get_text(sep, strip=True))
+
+
+_BLOCKS = {"p", "li", "div", "dd", "dt", "td", "th", "tr", "br", "ul", "ol", "dl", "table", "section", "article", "blockquote", "header",
+           "footer", "aside", "main", "form", "fieldset", "figure", "figcaption", "pre", "hr", "h1", "h5", "h6"}
+
+
+def _walk(el, levels):
+    for c in el.children:
+        if isinstance(c, Comment):
+            continue
+        if isinstance(c, NavigableString):
+            yield "text", str(c)
+        elif c.name in ("script", "style", "noscript", "template"):
+            continue
+        elif c.name in levels:
+            yield "head", c.get_text(" ", strip=True)
+        else:
+            block = c.name in _BLOCKS
+            if block:
+                yield "break", None
+            yield from _walk(c, levels)
+            if block:
+                yield "break", None
+
+
+def sections(soup, levels=("h2", "h3", "h4"), within=None):
+    """a page's text by heading: [(heading, text)], in page order, every word kept, one line per block."""
+    out, head, lines, line = [], None, [], []
+
+    def end_line():
+        t = clean(" ".join(line))
+        if t:
+            lines.append(t)
+        line.clear()
+
+    for kind, val in _walk(within or soup, set(levels)):
+        if kind == "text":
+            line.append(val)
+        elif kind == "break":
+            end_line()
+        else:
+            end_line()
+            if head is not None or lines:
+                out.append((head, clean("\n".join(lines))))
+            head, lines[:] = clean(val), []
+    end_line()
+    if head is not None or lines:
+        out.append((head, clean("\n".join(lines))))
+    return out
+
+
+def norm_for_match(s):
+    return re.sub(r"\W+", " ", unicodedata.normalize("NFKD", s or "").lower()).strip()
+
+
+def on_page(quote, page_text):
+    """the check behind every fact: its quote must appear in the page the record was read from."""
+    q, p = norm_for_match(quote), norm_for_match(page_text)
+    return bool(q) and q in p
+
+
+def slugify(s, n=70):
+    s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "-", s).strip("-")[:n].strip("-") or "award"
+
+
+def sha(s):
+    return hashlib.sha256((s or "").encode()).hexdigest()
+
+
+# ---------- countries ----------
+
+COUNTRIES = json.load(open(os.path.join(HERE, "countries.json"), encoding="utf-8"))
+_NAME = {}
+for _iso, _c in COUNTRIES.items():
+    for _n in _c["names"] + ([_c["demonym"]] if _c.get("demonym") else []):
+        _NAME.setdefault(norm_for_match(_n), _iso)
+
+
+def iso(name):
+    """'Nigeria', 'Nigerian', 'United States of America' -> 'NG', 'NG', 'US'; None when unknown."""
+    if not name:
+        return None
+    k = norm_for_match(name)
+    if len(k) == 2 and k.upper() in COUNTRIES:
+        return k.upper()
+    return _NAME.get(k)
+
+
+def country_name(code):
+    return (COUNTRIES.get(code or "") or {}).get("name")
+
+
+REGIONS = {
+    "africa": ["DZ", "AO", "BJ", "BW", "BF", "BI", "CV", "CM", "CF", "TD", "KM", "CG", "CD", "CI", "DJ", "EG", "GQ", "ER", "SZ", "ET", "GA", "GM", "GH", "GN",
+               "GW", "KE", "LS", "LR", "LY", "MG", "MW", "ML", "MR", "MU", "MA", "MZ", "NA", "NE", "NG", "RW", "ST", "SN", "SC", "SL", "SO", "ZA", "SS", "SD", "TZ",
+               "TG", "TN", "UG", "ZM", "ZW"],
+    "eu": ["AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI",
+           "ES", "SE"],
+}
+
+
+# ---------- money ----------
+
+# approximate rates to US dollars, for sorting and the "about $X a year" line only; the record keeps the source's
+# own amount and currency. refreshed by hand when a collector run starts (date below).
+FX_DATE = "2026-12-01"
+FX = {"USD": 1, "EUR": 1.08, "GBP": 1.27, "AUD": 0.66, "CAD": 0.73, "NZD": 0.6, "CHF": 1.13, "JPY": 0.0067, "CNY": 0.14, "KRW": 0.00073,
+      "SGD": 0.75, "HKD": 0.128, "SEK": 0.095, "NOK": 0.093, "DKK": 0.145, "PLN": 0.25, "CZK": 0.043, "HUF": 0.0027, "INR": 0.012, "NGN": 0.00065,
+      "GHS": 0.068, "KES": 0.0078, "ZAR": 0.055, "EGP": 0.02, "TRY": 0.029, "AED": 0.27, "SAR": 0.27, "QAR": 0.27, "MYR": 0.22, "THB": 0.029,
+      "TWD": 0.031, "BRL": 0.18, "MXN": 0.055, "RUB": 0.011, "ILS": 0.27, "ISK": 0.0072, "RON": 0.22, "BGN": 0.55, "XOF": 0.0016, "XAF": 0.0016}
+SYMBOL = {"$": "USD", "US$": "USD", "A$": "AUD", "AU$": "AUD", "AUD$": "AUD", "C$": "CAD", "CA$": "CAD", "NZ$": "NZD", "€": "EUR", "£": "GBP",
+          "¥": "JPY", "₦": "NGN", "₹": "INR", "₩": "KRW", "CHF": "CHF", "Fr.": "CHF", "R": "ZAR", "GH₵": "GHS", "KSh": "KES", "S$": "SGD", "HK$": "HKD"}
+_AMT = re.compile(r"(?P<cur>US\$|A\$|AU\$|AUD\$|C\$|CA\$|NZ\$|S\$|HK\$|GH₵|KSh|[$€£¥₦₹₩]|\b[A-Z]{3}\b)?\s?(?P<num>\d{1,3}(?:[,\s.]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s?(?P<k>k|K|million|m\b)?\s?(?P<cur2>\b[A-Z]{3}\b|€)?")
+
+
+def to_number(s):
+    s = s.strip()
+    if re.fullmatch(r"\d{1,3}(?:[.\s]\d{3})+(?:,\d{1,2})?", s):  # 10.000,50 or 10 000
+        s = s.replace(".", "").replace(" ", "").replace(",", ".")
+    else:
+        s = s.replace(",", "").replace(" ", "")
+    try:
+        return float(s)
+    except ValueError:
+        return None
+
+
+# currencies written as words after the number ("992 euros a month", "1.300 Euro monatlich", "500 000 yens")
+_WORD_CUR = [(r"(?:us-dollars?|us dollars?|u\.s\. dollars?)\b", "USD"), (r"(?:euros?|euro)\b", "EUR"), (r"(?:canadian dollars?|dollars? canadiens?)\b", "CAD"), (r"(?:australian dollars?)\b", "AUD"),
+             (r"(?:us dollars?|u\.s\. dollars?|dollars? am[ée]ricains?)\b", "USD"), (r"(?:swiss francs?|francs? suisses?|schweizer franken)\b", "CHF"),
+             (r"(?:pounds? sterling|pounds?|livres? sterling)\b", "GBP"), (r"(?:japanese )?yens?\b", "JPY"), (r"(?:yuan|rmb|renminbi)\b", "CNY"),
+             (r"(?:korean )?won\b", "KRW"), (r"(?:naira)\b", "NGN"), (r"(?:danish kroner|kroner|danske kroner)\b", "DKK"),
+             (r"(?:norwegian kroner|norske kroner)\b", "NOK"), (r"(?:swedish kronor|kronor)\b", "SEK")]
+
+
+def _words_to_codes(text):
+    for rx, code in _WORD_CUR:
+        text = re.sub(r"(\d)\s*" + rx, r"\1 " + code, text, flags=re.I)
+    return text
+
+
+def parse_money(text, default_currency=None, dollar="USD"):
+    """the amounts in a line: (min, max, currency), or (None, None, None). dollar: what a bare "$" means where the
+    source is not American (CAD on a Canadian page); None when it can't be told, and then such amounts are left out."""
+    if not text:
+        return None, None, None
+    text = _words_to_codes(re.sub(r"https?://\S+|www\.\S+|\S+@\S+", " ", text))  # numbers in links and addresses aren't money
+    vals, cur = [], None
+    for m in _AMT.finditer(text):
+        c = m.group("cur") or m.group("cur2")
+        if c == "$":
+            if not dollar:
+                continue
+            c = dollar
+        c = SYMBOL.get(c, c) if c else None
+        if c and c not in FX:
+            c = None
+        n = to_number(m.group("num"))
+        if n is None:
+            continue
+        if m.group("k") in ("k", "K"):
+            n *= 1000
+        elif m.group("k") in ("million", "m"):
+            n *= 1_000_000
+        if c or (default_currency and n >= 100):
+            if n < 50 and not m.group("k"):  # percentages, counts, years of study
+                continue
+            if 1900 <= n <= 2100 and not c:  # a year, not money
+                continue
+            if n > 2_000_000:  # a fund's total or a budget, never one student's award
+                continue
+            vals.append(n)
+            cur = cur or c
+    if not vals:
+        return None, None, None
+    return min(vals), max(vals), (cur or default_currency)
+
+
+def money_line(text, default_currency=None, dollar="USD"):
+    """the first line of a text that states an amount, with the amount: (line, min, max, currency). a long line naming
+    several amounts is ambiguous (a salary next to a fund's total, a range of other things) and gives no amount."""
+    for line in (text or "").split("\n"):
+        if not re.search(r"\d", line):
+            continue
+        lo, hi, cur = parse_money(line, default_currency, dollar)
+        if lo is None:
+            continue
+        amounts = {round(v) for v in (lo, hi)}
+        if len(line) > 220 and hi > 4 * lo:
+            return line, None, None, None
+        return line, lo, hi, cur
+    return None, None, None, None
+
+
+PER_YEAR = {"per_year": 1, "per_semester": 2, "per_month": 12, "per_week": 52, "total": 1, "one_off": 1}
+PERIODS = [("per_month", r"\b(a|per|each|every) month\b|\bmonthly\b|/\s?month|\bp\.?\s?m\.?\b|pro monat|monatlich|par mois|mensuel"),
+           ("per_semester", r"\b(a|per|each) (semester|term)\b|pro semester|par semestre"),
+           ("per_week", r"\b(a|per|each) week\b|\bweekly\b|/\s?week|pro woche|par semaine"),
+           ("per_year", r"\b(a|per|each|every) (year|annum|academic year)\b|\bannual(ly)?\b|/\s?year|\bp\.?\s?a\.?\b|pro jahr|j[äa]hrlich|par an\b|annuel"),
+           ("one_off", r"\bone[- ](off|time)\b|\bsingle payment\b|\blump sum\b|einmalig"),
+           ("total", r"\b(in total|total of|totall?ing)\b|insgesamt|au total")]
+
+
+def period_in(text):
+    """how often an amount is paid, from the words around it; None when it doesn't say."""
+    t = (text or "").lower()
+    for k, rx in PERIODS:
+        if re.search(rx, t):
+            return k
+    return None
+
+
+def usd_per_year(amount, currency, period):
+    if amount is None or not currency or currency not in FX:
+        return None
+    return int(round(amount * FX[currency] * PER_YEAR.get(period or "one_off", 1)))
+
+
+# ---------- dates ----------
+
+MONTHS = {m: i for i, m in enumerate(["january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
+                                      "november", "december"], 1)}
+MONTHS.update({m[:3]: i for m, i in list(MONTHS.items())})
+MONTHS["sept"] = 9
+MONTHS.update({m: i for i, ms in enumerate([["januar", "janvier", "jänner"], ["februar", "février", "fevrier"], ["märz", "maerz", "mars"], ["avril"],
+                                            ["mai"], ["juni", "juin"], ["juli", "juillet"], ["août", "aout"], ["septembre"], ["oktober", "octobre"],
+                                            ["novembre"], ["dezember", "décembre", "decembre"]], 1) for m in ms})
+
+
+def parse_date(text, month_first=False):
+    """a full date only (day, month and year), as YYYY-MM-DD; None for anything vaguer. never guesses a year.
+    month_first: numeric dates are written month/day/year (American sites)."""
+    if not text:
+        return None
+    t = text.strip()
+    m = re.search(r"\b(20\d{2})-(\d{1,2})-(\d{1,2})\b", t)
+    if m:
+        y, mo, d = map(int, m.groups())
+    else:
+        m = re.search(r"\b(\d{1,2})(?:st|nd|rd|th|er|\.)?\s+([^\W\d_]{3,9})\.?,?\s+(20\d{2})\b", t)
+        if m and MONTHS.get(m.group(2).lower()):
+            d, mo, y = int(m.group(1)), MONTHS.get(m.group(2).lower()), int(m.group(3))
+        else:
+            m = re.search(r"\b([^\W\d_]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d{2})\b", t)
+            if m:
+                mo, d, y = MONTHS.get(m.group(1).lower()), int(m.group(2)), int(m.group(3))
+            else:
+                m = re.search(r"\b(\d{1,2})[./](\d{1,2})[./](20\d{2})\b", t)  # day first, as in most of the world
+                if not m:
+                    return None
+                d, mo, y = int(m.group(1)), int(m.group(2)), int(m.group(3))
+                if month_first:
+                    d, mo = mo, d
+    try:
+        return date(y, mo, d).isoformat() if mo else None
+    except (TypeError, ValueError):
+        return None
+
+
+def status_for(deadline, rolling=False, opens_on=None):
+    if rolling:
+        return "rolling"
+    if opens_on and opens_on > TODAY.isoformat():
+        return "upcoming"
+    if not deadline:
+        return "unknown"
+    return "open" if deadline >= TODAY.isoformat() else "closed"
+
+
+# ---------- levels and fields ----------
+
+LEVELS = [
+    ("phd", r"\b(ph\.?d|doctor(al|ate)?|hdr|higher degree by research|research (degree|student)|dphil)\b"),
+    ("postdoc", r"\bpost-?doc(toral)?\b"),
+    ("master", r"\b(master'?s?|msc|mba|postgraduate|graduate (students?|study|studies|programmes?|programs?|coursework|degrees?|school|level)|llm|meng)\b"),
+    ("bachelor", r"\b(bachelor'?s?|undergraduates?|first degree|licence|honours|freshm[ae]n|sophomores?|(junior|senior) (standing|year|class)|"
+                 r"juniors? (or|and) seniors?|incoming first[- ]year|first[- ]year students?|associate degree|community college transfer)\b"),
+    ("vocational", r"\b(vocational|vet\b|tafe|apprentice|diploma|certificate (i|ii|iii|iv)|trade)\b"),
+    ("language", r"\b(english language|elicos|language course|foundation year|pathway)\b"),
+    ("school", r"\b(secondary school|high school|year 1[0-2])\b"),
+]
+
+
+def levels_in(text):
+    t = (text or "").lower()
+    return [k for k, rx in LEVELS if re.search(rx, t)]
+
+
+# ISCED-F 2013 broad fields
+FIELDS = {
+    "education": r"\beducation|teach",
+    "arts_humanities": r"\barts?\b|humanit|history|philosoph|language|literature|music|design|theolog|architecture",
+    "social_sciences": r"social|economic|psycholog|politic|sociolog|journalism|international relations|anthropolog|geograph",
+    "business_law": r"business|management|commerce|accounting|finance|marketing|\blaw\b|legal|mba",
+    "natural_sciences": r"\bscience|physics|chemistry|biolog|mathemat|statistic|environment|earth|geolog",
+    "ict": r"\bict\b|information technology|computer|computing|software|data science|cyber|artificial intelligence",
+    "engineering": r"engineering|manufactur|construction|technology",
+    "agriculture": r"agricultur|forestry|fisher|veterinar|food",
+    "health": r"health|medic|nursing|pharmac|dent|public health|midwif|physio|clinical",
+    "services": r"hospitality|tourism|sport|transport|security|social work|personal services",
+}
+
+
+def fields_in(text):
+    t = (text or "").lower()
+    return [k for k, rx in FIELDS.items() if re.search(rx, t)]
+
+
+# ---------- what kind of award, and what it asks for ----------
+
+_CATEGORY = [  # first match wins; English, German, French and Spanish words
+    ("loan", r"\b(loans?|darlehen|kredit|prêts?|pr[ée]stamos?)\b"),
+    ("apprenticeship", r"\b(apprenticeships?|ausbildung|apprentissage|alternance|lehrstelle)\b"),
+    ("fee_waiver", r"\b(fee waivers?|application fee|waiver)\b"),
+    ("tuition_discount", r"\b(discount|concession|fee (reduction|remission)|tuition (fee )?(reduction|remission|waiver)|% off|per ?cent (off|discount)|"
+                         r"rabatt|ermäßigung|réduction|exonération|exon[ée]ration des frais)\b"),
+    ("assistantship", r"\b(assistantships?|teaching assistant|research assistant|lektorat)\b"),
+    ("studentship", r"\bstudentships?\b"),
+    ("fellowship", r"\b(fellowships?|fellows?)\b"),
+    ("research_grant", r"\b(research grants?|forschungsstipendi\w*|forschungsaufenthalt\w*|bourses? de recherche)\b"),
+    ("travel_grant", r"\b(travel grants?|travel awards?|reisekosten\w*|mobility grants?)\b"),
+    ("bursary", r"\bbursar(y|ies)\b"),
+    ("prize", r"\b(prizes?|awards? for (excellence|outstanding)|medal|preis(e)?|prix)\b"),
+    ("work_study", r"\bwork[- ]study\b"),
+    ("grant", r"\b(grants?|beihilfe|zuschuss|zuschüsse|allocations?)\b"),
+]
+
+
+def category_of(text, default="scholarship"):
+    t = (text or "").lower()
+    if re.search(r"\b(scholarships?|stipendi\w*|bourses?|becas?)\b", t):
+        for k in ("loan", "apprenticeship", "fee_waiver", "tuition_discount", "assistantship", "studentship", "fellowship", "research_grant"):
+            if re.search(dict(_CATEGORY)[k], t) and not (k == "fellowship" and "scholarship" in t):
+                return k
+        return "scholarship"
+    for k, rx in _CATEGORY:
+        if re.search(rx, t):
+            return k
+    return default
+
+
+_WORDNUM = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
+TESTS = ["IELTS", "TOEFL", "PTE", "Duolingo", "Cambridge", "TestDaF", "DSH", "Goethe", "telc", "DELF", "DALF", "TCF", "TEF", "JLPT", "HSK", "TOPIK",
+         "DELE", "GRE", "GMAT", "SAT", "ACT", "LSAT", "MCAT", "UKCAT", "UCAT"]
+
+
+def requirements_in(text):
+    """the requirements a page states in a form a program can match on: {ielts_min, toefl_min, gpa_min, age_max, work_years_min, tests}."""
+    t = text or ""
+    out = {}
+    m = re.search(r"IELTS[^.\d]{0,60}?(\d(?:\.\d)?)\b", t)
+    if m and 4 <= float(m.group(1)) <= 9:
+        out["ielts_min"] = float(m.group(1))
+    m = re.search(r"TOEFL[^.\d]{0,60}?(\d{2,3})\b", t)
+    if m and 40 <= int(m.group(1)) <= 120:
+        out["toefl_min"] = int(m.group(1))
+    m = re.search(r"\b(?:GPA|grade point average|CGPA)\b[^.\d]{0,40}?(\d\.\d{1,2})\b", t, re.I) or \
+        re.search(r"\b(\d\.\d{1,2})\+?\s*(?:or (?:higher|above|better)\s*)?(?:cumulative |overall |minimum |unweighted |weighted )?(?:GPA|grade point average)\b", t, re.I)
+    if m and 1.0 <= float(m.group(1)) <= 5.0:
+        out["gpa_min"] = float(m.group(1))
+    m = re.search(r"\b(?:under(?: the age of)?|younger than|not (?:be )?older than|maximum age (?:of|is)|up to the age of|aged? (?:up to|under)|no older than|"
+                  r"must not have reached the age of|unter|jünger als|moins de)\s*(\d{2})\b", t, re.I)
+    if m and 16 <= int(m.group(1)) <= 70:
+        out["age_max"] = int(m.group(1))
+    m = re.search(r"\b(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)\+?\s*(?:\(\d+\)\s*)?years?'? (?:of )?(?:full[- ]time )?(?:relevant )?"
+                  r"(?:professional|work|working|employment) experience", t, re.I)
+    if m:
+        n = m.group(1).lower()
+        out["work_years_min"] = int(n) if n.isdigit() else _WORDNUM[n]
+    tests = [x for x in TESTS if re.search(r"\b" + re.escape(x) + r"\b", t)]
+    if tests:
+        out["tests"] = tests
+    return out
+
+
+# who may apply, from the words: citizens and residents only, or international students too
+_HOME = {
+    "AU": r"australian citizens?|australian permanent residents?|new zealand citizens?|humanitarian visa|permanent humanitarian|domestic students? only|"
+          r"must be (a |an )?domestic student",
+    "US": r"u\.?s\.? citizens?(hip)?|united states citizens?(hip)?|citizens? of the united states|permanent residents?|green card|daca|fafsa|"
+          r"eligible non-?citizens?|resident of the state|state residents? only|in-state residen",
+    "CA": r"canadian citizens?|citizens? of canada|permanent residents? of canada|canadian permanent residents?|protected persons?|landed immigrants?",
+    "GB": r"home fee status|home (fee )?students? only|uk nationals?|settled status|pre-settled status|ordinarily resident in the uk|uk residents? only",
+    "NZ": r"new zealand citizens?|new zealand permanent residents?|nz citizens?|domestic students? only",
+    "IE": r"eu/eea students? only|irish citizens?",
+    "DE": r"deutsche staatsangehörigkeit|deutsche staatsbürger|bildungsinländer",
+    "FR": r"nationalité française|french (citizens?|nationals?|nationality)|living in france|resid(ent|ing) in france",
+}
+_INTL = re.compile(r"\b(international (students?|applicants?|candidates?|undergraduates?|postgraduates?|graduate students?)|overseas students?|"
+                   r"study permit|student visa holders?|f-?1 (visa|status|students?)|non-?resident aliens?|open to all nationalities|"
+                   r"students? from (any|all) countr(y|ies)|ausländische studierende|étudiants? étrangers?)\b", re.I)
+
+
+def audience(text, country):
+    """(domestic_only, intl_eligible) from what a page says, or (None, None) when it doesn't say either way."""
+    t = text or ""
+    intl = bool(_INTL.search(t))
+    home = bool(_HOME.get(country) and re.search(_HOME[country], t, re.I))
+    if intl:
+        return False, True
+    if home:
+        return True, False
+    return None, None
+
+
+_NOT_ONE_AWARD = re.compile(r"^(browse|search|find|explore|view|see|list of)\b|^all (scholarships|bursaries|awards|grants|opportunities)\b|"
+                            r"\b(scholarships?|awards?|funding) (page|list|database|finder|search)$", re.I)
+
+
+# ---------- the record ----------
+
+CATEGORIES = {"scholarship", "grant", "bursary", "fellowship", "assistantship", "studentship", "tuition_discount", "fee_waiver", "deposit_waiver",
+              "loan", "apprenticeship", "research_grant", "travel_grant", "prize", "sponsorship", "work_study", "other"}
+LIST_FIELDS = ["host_countries", "programmes", "levels", "fields", "nationalities", "nationalities_excluded", "regions", "covers", "documents", "contact_emails"]
+EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+LEGACY_KIND = {"assistantship": "assistantship", "fee_waiver": "fee_waiver", "fellowship": "fellowship"}
+
+
+def record(source, source_ref, **kw):
+    """one funding record in the catalog's shape (supabase/migrations/0042), with defaults and derived fields."""
+    r = {"source": source, "source_ref": str(source_ref)}
+    r.update(kw)
+    for f in LIST_FIELDS:
+        r[f] = sorted({x for x in (r.get(f) or []) if x})
+    r["name"] = clean(r.get("name"))
+    r["category"] = r.get("category") or "scholarship"
+    r["kind"] = LEGACY_KIND.get(r["category"]) or ("merit_scholarship" if r.get("provider_type") == "university" else "external")
+    r.setdefault("deadlines", [])
+    if not r.get("deadline") and r["deadlines"]:
+        upcoming = sorted(d["date"] for d in r["deadlines"] if d.get("date") and d["date"] >= TODAY.isoformat())
+        r["deadline"] = upcoming[0] if upcoming else max(d["date"] for d in r["deadlines"] if d.get("date"))
+    r["status"] = r.get("status") or status_for(r.get("deadline"), r.get("rolling"), r.get("opens_on"))
+    if r.get("amount_usd") is None:
+        r["amount_usd"] = usd_per_year(r.get("amount_max") or r.get("amount_min"), r.get("currency"),
+                                       r.get("amount_period") if r.get("amount_period") in PER_YEAR else "one_off")
+    if r.get("intl_eligible") is None and r.get("domestic_only") is not None:
+        r["intl_eligible"] = not r["domestic_only"]
+    if r["category"] in ("tuition_discount", "fee_waiver") and r.get("amount_max") is None:  # "50% off tuition": the share, for matching
+        m = re.search(r"\b(\d{1,3})\s?%", " ".join(x for x in [r.get("amount_note"), r.get("name")] if x))
+        if m and 0 < int(m.group(1)) <= 100:
+            r.setdefault("details", {})["percent_off"] = int(m.group(1))
+    r["slug"] = f"{slugify(r['name'])}-{sha(source + ':' + r['source_ref'])[:6]}"
+    r.setdefault("evidence", {})
+    r.setdefault("details", {})
+    r.setdefault("requirements", {})
+    r["checked_at"] = r.get("checked_at") or NOW
+    return r
+
+
+def check(r, page_text=None):
+    """the problems that keep a record out of the catalog (an empty list means it passes)."""
+    bad = []
+    if not r.get("name") or len(r["name"]) > 300:
+        bad.append("name")
+    elif _NOT_ONE_AWARD.search(r["name"].strip()):
+        bad.append("not a single award (a listing or search page)")
+    if r.get("category") not in CATEGORIES:
+        bad.append("category")
+    for f in ("url", "apply_url", "source_url"):
+        if r.get(f) and not re.match(r"^https?://[^\s]+$", r[f]):
+            bad.append(f)
+    if not r.get("url"):
+        bad.append("url missing")
+    for d in [r.get("deadline"), r.get("opens_on")] + [x.get("date") for x in r.get("deadlines", [])]:
+        if d and not ("2000-01-01" <= d <= f"{TODAY.year + 6}-12-31"):
+            bad.append(f"date {d}")
+    for f in ("amount_min", "amount_max"):
+        v = r.get(f)
+        if v is not None and not (0 < v < 10_000_000):
+            bad.append(f)
+    if r.get("currency") and r["currency"] not in FX:
+        bad.append("currency")
+    for e in r.get("contact_emails", []):
+        if not EMAIL.fullmatch(e):
+            bad.append(f"email {e}")
+    if page_text:
+        for field, quote in r.get("evidence", {}).items():
+            if quote and not on_page(quote, page_text):
+                bad.append(f"evidence {field}")
+    return bad
+
+
+# ---------- writing ----------
+
+def write(source, meta, records, rejected):
+    """data/funding/<source>.jsonl.gz (sorted, reproducible) and the source's line in data/funding/sources.json."""
+    os.makedirs(DATA, exist_ok=True)
+    seen, out = set(), []
+    for r in sorted(records, key=lambda x: x["source_ref"]):
+        if r["source_ref"] in seen:
+            continue
+        seen.add(r["source_ref"])
+        out.append(r)
+    path = os.path.join(DATA, f"{source}.jsonl.gz")
+    buf = io.BytesIO()
+    with gzip.GzipFile(fileobj=buf, mode="wb", mtime=0) as gz:
+        for r in out:
+            gz.write((json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n").encode())
+    open(path, "wb").write(buf.getvalue())
+    man_path = os.path.join(DATA, "sources.json")
+    by = {}
+    for r in out:
+        by[r["status"]] = by.get(r["status"], 0) + 1
+    with open(os.path.join(DATA, ".sources.lock"), "w") as lk:  # collectors run side by side: one manifest update at a time
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        man = json.load(open(man_path)) if os.path.exists(man_path) else {}
+        man[source] = {**meta, "collected_at": NOW, "records": len(out), "rejected": len(rejected), "by_status": by,
+                       "intl_eligible": sum(1 for r in out if r.get("intl_eligible")), "sha256": hashlib.sha256(buf.getvalue()).hexdigest()}
+        tmp = man_path + ".tmp"
+        json.dump(dict(sorted(man.items())), open(tmp, "w"), indent=1, ensure_ascii=False)
+        os.replace(tmp, man_path)
+    rj = os.path.join(DATA, "rejected", f"{source}.json")
+    if rejected:
+        os.makedirs(os.path.dirname(rj), exist_ok=True)
+        json.dump(rejected[:500], open(rj, "w"), indent=1, ensure_ascii=False)
+    elif os.path.exists(rj):
+        os.remove(rj)  # nothing rejected this time: no stale list
+    print(f"{source}: {len(out)} records, {len(rejected)} rejected -> {os.path.relpath(path, REPO)}")
+    return out
+
+
+def read(source):
+    path = os.path.join(DATA, f"{source}.jsonl.gz")
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        return [json.loads(line) for line in f]
+
+
+def sample(records, n, seed=7):
+    rnd = random.Random(seed)
+    return rnd.sample(records, min(n, len(records)))

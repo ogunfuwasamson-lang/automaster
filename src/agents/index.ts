@@ -19,6 +19,8 @@ import { visa } from "./visa";
 import { travel } from "./travel";
 import { city } from "./city";
 import { practice } from "./practice";
+// the funding catalog's quarterly recheck (founder, 4 dec 2026)
+import { funding } from "./funding";
 
 export type Handler = (job: Job) => Promise<Record<string, unknown> | void>;
 
@@ -42,4 +44,5 @@ export const HANDLERS: Record<string, Handler> = {
   ...travel,
   ...city,
   ...practice,
+  ...funding,
 };

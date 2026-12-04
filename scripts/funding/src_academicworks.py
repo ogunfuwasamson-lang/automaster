@@ -1,0 +1,252 @@
+"""Universities' own scholarship portals on AcademicWorks (Blackbaud): every award each university lists publicly, US
+(.academicworks.com) and Canada (.academicworks.ca). The portals come from academicworks_find.py (which asks each
+registered institution's likely address once); each portal's listing gives every award's name, amount, deadline and
+the start of its description, and each award's own page the full description, requirements and the questions the
+application asks. Every quoted fact is checked against the page it came from. robots.txt on the portals disallows
+nothing for general crawlers.
+
+Awards for a university's own students are labelled as such: domestic-only when the page asks for citizenship,
+permanent residence, state residency or a US federal aid form (FAFSA); open to international students when it says so;
+unknown otherwise.
+
+Incremental: an award already read in full (data/funding/academicworks.jsonl.gz, committed) is reused while its listing
+line is unchanged, so later sessions read only what's new or changed. Usage:
+  python3 -I src_academicworks.py [max_award_pages_this_run] [max_portals]
+"""
+import concurrent.futures as cf
+import gzip
+import json
+import os
+import re
+import sys
+import threading
+import time
+
+from bs4 import BeautifulSoup
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from common import (DATA, NOW, TODAY, Blocked, Fetcher, HTTPError, category_of, check, clean, fields_in, levels_in, parse_date, parse_money,
+                    period_in, record, requirements_in, write)
+
+SOURCE = "academicworks"
+HERE = os.path.dirname(os.path.abspath(__file__))
+PORTALS = os.path.join(HERE, "academicworks_portals.json")
+META = {"name": "University scholarship portals on AcademicWorks", "url": "https://www.blackbaud.com/products/blackbaud-awards-management",
+        "publisher": "each university (hosted by Blackbaud AcademicWorks)", "source_type": "university",
+        "terms": "robots.txt on each portal: User-agent * Disallow (nothing); public award listings"}
+WORKERS = 3          # portals read at once (each its own host, one request at a time)
+DELAY = 1.2          # seconds between requests to one portal
+
+DOMESTIC = re.compile(r"\b(u\.?s\.? citizens?(hip)?|united states citizens?(hip)?|citizens? of the united states|permanent residents?|green card|"
+                      r"daca|fafsa|eligible non-?citizens?|resident of (the state of )?[A-Z][a-z]+|[A-Z][a-z]+ residents? (only|required)|in-state|"
+                      r"canadian citizens?|citizens? of canada|landed immigrants?|protected persons?|osap|student aid (bc|alberta|saskatchewan|manitoba)|"
+                      r"indigenous (students|applicants)|first nations|métis|metis|inuit)\b", re.I)
+INTERNATIONAL = re.compile(r"\b(international (students?|applicants?|undergraduates?|graduate students?)|study permit|f-?1 (visa|status|students?)|"
+                           r"j-?1 (visa|status|students?)|non-?resident aliens?|students? on (a )?(student )?visas?|open to all (students|nationalities))\b", re.I)
+
+
+class Inactive(Exception):
+    """a demonstration or retired portal: its listings aren't real awards."""
+
+
+def portal_rows(f, host):
+    """every award the portal lists: (id, name, award text, teaser, deadline text, ended), and the listing page texts."""
+    base = f"https://{host}"
+    first = f.get(f"{base}/opportunities")
+    soup = BeautifulSoup(first, "lxml")
+    if re.search(r"demonstration purposes only|not active\. please do not apply|this site is no longer (active|in use)|test site", soup.get_text(" "), re.I):
+        raise Inactive(host)
+    pages = [int(o["value"]) for o in soup.select("select.js-page-select option[value]") if o["value"].isdigit()]
+    out, texts = [], {}
+    for n in range(1, (max(pages) if pages else 1) + 1):
+        url = f"{base}/opportunities" if n == 1 else f"{base}/opportunities?page={n}"
+        html = first if n == 1 else f.get(url)
+        s = soup if n == 1 else BeautifulSoup(html, "lxml")
+        texts[url] = clean(s.get_text(" ", strip=True)) or ""
+        for tr in s.select("table tbody tr"):
+            a = tr.select_one('a[href^="/opportunities/"]')
+            if not a:
+                continue
+            m = re.match(r"^/opportunities/(\d+)", a["href"])
+            if not m:
+                continue
+            tds = tr.find_all("td")
+            award = clean(tds[0].get_text(" ", strip=True)) if tds else None
+            teaser = tr.select_one("th div")
+            last = clean(tds[-1].get_text(" ", strip=True)) if len(tds) > 1 else ""
+            out.append({"id": m.group(1), "name": clean(a.get_text(" ", strip=True)), "award": award,
+                        "teaser": clean(teaser.get_text(" ", strip=True)) if teaser else None,
+                        "deadline_text": clean(re.sub(r"^deadline\s*", "", last or "", flags=re.I)) or None,
+                        "ended": bool(re.search(r"\bended\b", last or "", re.I)), "listing": url})
+    return out, texts
+
+
+def detail(f, host, oid):
+    html = f.get(f"https://{host}/opportunities/{oid}")
+    s = BeautifulSoup(html, "lxml")
+    sec = s.select_one("section.js-opportunity") or s.select_one("#main") or s
+    for t in sec(["script", "style", "noscript"]):
+        t.decompose()
+    head = sec.select_one("header")
+    name = clean(head.select_one("h1,h2,h3").get_text(" ", strip=True)) if head and head.select_one("h1,h2,h3") else None
+    desc = clean("\n".join(p.get_text(" ", strip=True) for p in head.select("p"))) if head else None
+    pairs = {}
+    for dl in sec.select("dl"):
+        dt, dd = dl.find("dt"), dl.find("dd")
+        if dt and dd:
+            items = [clean(li.get_text(" ", strip=True)) for li in dd.select("li.js-question")] or [clean(li.get_text(" ", strip=True)) for li in dd.select("li")]
+            pairs[clean(dt.get_text(" ", strip=True)).lower()] = {"text": clean(dd.get_text(" ", strip=True)), "items": [x for x in items if x]}
+    return {"name": name, "description": desc, "pairs": pairs, "page_text": clean(sec.get_text(" ", strip=True)) or ""}
+
+
+def convert(portal, row, d):
+    host, oid = portal["host"], row["id"]
+    us = portal["country"] == "US"
+    cur = "USD" if us else "CAD"
+    pairs = (d or {}).get("pairs", {})
+    award = (pairs.get("award") or {}).get("text") or row["award"]
+    deadline_text = (pairs.get("deadline") or {}).get("text") or row["deadline_text"]
+    desc = (d or {}).get("description") or row["teaser"]
+    name = (d or {}).get("name") or row["name"]
+    lo, hi, c = parse_money(award, cur, dollar=cur) if award else (None, None, None)
+    deadline = parse_date(deadline_text or "", month_first=True)
+    reqs_text = " ".join(x for x in [desc] + [(v or {}).get("text") or "" for k, v in pairs.items() if k not in ("award", "deadline")] if x)
+    questions = (pairs.get("supplemental questions") or {}).get("items") or []
+    conditions = [v["text"] for k, v in pairs.items() if k not in ("award", "deadline", "supplemental questions") and v.get("text")]
+    blob = " ".join(x for x in [name, desc, reqs_text] if x)
+    domestic = bool(DOMESTIC.search(blob))
+    intl = True if INTERNATIONAL.search(blob) else (False if domestic else None)
+    req = requirements_in(reqs_text)
+    if re.search(r"\bfinancial need\b|\bneed[- ]based\b|\bdemonstrated? need\b", blob, re.I):
+        req["need_based"] = True
+    status = "closed" if (row["ended"] and not (deadline and deadline >= TODAY.isoformat())) else None
+    evidence = {k: v for k, v in {"name": name, "amount": award, "deadline": deadline_text if deadline else None,
+                                  "eligibility": (desc or "")[:300] or None}.items() if v}
+    url = f"https://{host}/opportunities/{oid}"
+    return record(
+        SOURCE, f"{host}:{oid}",
+        name=name,
+        url=url,
+        source_url=url,
+        sponsor=portal.get("name"),
+        provider_type="university",
+        provider_country=portal["country"],
+        institution=portal.get("name"),
+        host_countries=[portal["country"]],
+        levels=levels_in(blob),
+        fields=fields_in(f"{name} {desc or ''}"),
+        domestic_only=True if (domestic and not intl) else (False if intl else None),  # unknown stays unknown
+        intl_eligible=intl,
+        category=category_of(name),
+        amount_min=lo,
+        amount_max=hi,
+        currency=c,
+        amount_period=period_in(award) if award else None,
+        amount_note=award,
+        deadline=deadline,
+        deadlines=[{"date": deadline, "label": deadline_text}] if deadline else [],
+        status=status,
+        application_mode="via_university",
+        requirements=req,
+        documents=[q for q in questions if re.search(r"\b(upload|attach|submit|provide|letter|essay|statement|transcript|resume|cv|reference)\b", q, re.I)][:15],
+        description=desc,
+        eligibility=clean("\n".join([desc or ""] + conditions)) or None,
+        language="en" if us or not re.search(r"\b(les|des|est|pour|une)\b", blob) else "fr",
+        details={"portal": host, "questions": questions[:20], "conditions": conditions[:20], "detail_read": d is not None, "ended": row["ended"],
+                 "institution_ref": {"registry": portal["registry"], "id": portal["registry_id"]} if portal.get("registry") and portal.get("registry_id") else None,
+                 "audience": "students of this university (most awards need admission or enrolment first)"},
+        evidence=evidence,
+        review_state="auto_verified",
+    ), (d or {}).get("page_text")
+
+
+def existing():
+    path = os.path.join(DATA, f"{SOURCE}.jsonl.gz")
+    if not os.path.exists(path):
+        return {}
+    with gzip.open(path, "rt", encoding="utf-8") as fh:
+        return {r["source_ref"]: r for r in map(json.loads, fh)}
+
+
+def main():
+    budget = int(sys.argv[1]) if len(sys.argv) > 1 else 10_000
+    max_portals = int(sys.argv[2]) if len(sys.argv) > 2 else None
+    portals = json.load(open(PORTALS, encoding="utf-8"))[:max_portals]
+    old = existing()
+    lock = threading.Lock()
+    left = {"pages": budget}
+    records, rejected, stats = [], [], {"portals": 0, "listed": 0, "read": 0, "reused": 0, "listing_only": 0, "failed_portals": []}
+
+    def take():
+        with lock:
+            if left["pages"] <= 0:
+                return False
+            left["pages"] -= 1
+            return True
+
+    def one(portal):
+        f = Fetcher(delay=DELAY)
+        try:
+            rows, listing_texts = portal_rows(f, portal["host"])
+        except Inactive:
+            with lock:
+                stats.setdefault("inactive_portals", []).append(portal["host"])
+            return
+        except (HTTPError, Blocked) as e:
+            with lock:
+                stats["failed_portals"].append(f"{portal['host']}: {e}")
+            return
+        mine, bad = [], []
+        for row in rows:
+            ref = f"{portal['host']}:{row['id']}"
+            prev = old.get(ref)
+            same = prev and prev.get("details", {}).get("detail_read") and prev.get("amount_note") == row["award"] and \
+                (prev.get("deadlines") or [{}])[0].get("label") in (row["deadline_text"], None)
+            if same:  # read in full before and its listing line is unchanged today: seen again, not re-read
+                mine.append({**prev, "checked_at": NOW})
+                with lock:
+                    stats["reused"] += 1
+                continue
+            d = None
+            if take():
+                try:
+                    d = detail(f, portal["host"], row["id"])
+                except (HTTPError, Blocked):
+                    d = None
+            r, page_text = convert(portal, row, d)
+            problems = check(r, page_text) if page_text else check(r, listing_texts.get(row["listing"]))
+            if problems and page_text:  # a quote the full page words differently: fall back to the listing's words
+                r, _ = convert(portal, row, None)
+                problems = check(r, listing_texts.get(row["listing"]))
+            (bad if problems else mine).append({"source_ref": r["source_ref"], "name": r["name"], "problems": problems} if problems else r)
+            with lock:
+                stats["read" if d else "listing_only"] += 1
+        with lock:
+            records.extend(mine)
+            rejected.extend(bad)
+            stats["portals"] += 1
+            stats["listed"] += len(rows)
+            print(f"{portal['host']}: {len(rows)} awards ({stats['portals']}/{len(portals)} portals, {stats['listed']} awards, {left['pages']} page budget left)", flush=True)
+
+    def save(final=False):
+        """the data file as it stands: this run's awards, plus earlier ones from portals not (yet) read this run."""
+        with lock:
+            done_hosts = {r["source_ref"].split(":")[0] for r in records} | set(stats.get("inactive_portals", []))
+            if final:
+                done_hosts |= {p["host"] for p in portals} - {x.split(": ")[0] for x in stats["failed_portals"]}
+            keep = [r for ref, r in old.items() if ref.split(":")[0] not in done_hosts]
+            write(SOURCE, {**META, "notes": f"{len(portals)} portals"}, records + keep, list(rejected))
+
+    t0 = time.time()
+    with cf.ThreadPoolExecutor(WORKERS) as ex:
+        futures = [ex.submit(one, p) for p in portals]
+        for i, fut in enumerate(cf.as_completed(futures), 1):
+            fut.result()
+            if i % 10 == 0:
+                save()  # a checkpoint every ten portals, so an interrupted run loses little
+    save(final=True)
+    print(json.dumps({**stats, "minutes": round((time.time() - t0) / 60, 1)}), flush=True)
+
+
+if __name__ == "__main__":
+    main()

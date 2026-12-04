@@ -1,0 +1,42 @@
+# the funding catalog (scripts/funding): loads the collected records in data/funding into Supabase's
+# funding_opportunities, funding_sources and funding_reviews when the SUPABASE_DB_URL secret is set (Supabase > Connect >
+# Session pooler connection string). Migration 0042 must have been run first (SQL editor, like the others).
+# idempotent: records are upserted on (source, source_ref), so a reload updates rows and keeps their ids.
+# runs when the data or the loader changes on main, or by hand (Actions > Load funding catalog > Run workflow).
+name: Load funding catalog
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/load-funding.yml, data/funding/**, scripts/funding/to_sql.py]
+  workflow_dispatch:
+    inputs:
+      sources:
+        description: "Sources to load (space-separated keys from data/funding/sources.json); empty loads all"
+        required: false
+        default: ""
+permissions: { contents: read }
+concurrency: { group: funding-load, cancel-in-progress: false }
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build SQL
+        env: { SOURCES: "${{ github.event.inputs.sources }}" }
+        run: |
+          set -euo pipefail
+          # shellcheck disable=SC2086
+          python3 -I scripts/funding/to_sql.py out $SOURCES
+      - name: Load into Supabase
+        env: { DB: "${{ secrets.SUPABASE_DB_URL }}" }
+        run: |
+          set -euo pipefail
+          if [ -z "$DB" ]; then echo "SUPABASE_DB_URL not set: SQL built, nothing loaded"; exit 0; fi
+          if [ -z "$(psql "$DB" -Atc "select to_regclass('public.funding_sources')")" ]; then
+            echo "::error::Run supabase/migrations/0042_funding_catalog.sql in the Supabase SQL editor first, then run this again."
+            exit 1
+          fi
+          for f in out/*.sql; do echo "loading $f"; psql "$DB" -q -v ON_ERROR_STOP=1 -f "$f"; done
+          psql "$DB" -c "select key, records, collected_at::date from public.funding_sources order by key"
+          psql "$DB" -c "select category, count(*) filter (where status <> 'discontinued') as live, count(*) filter (where intl_eligible) as international from public.funding_opportunities where source_id is not null group by 1 order by 2 desc"

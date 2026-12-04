@@ -61,7 +61,7 @@ export const MOVE_AGENTS = ["planner", "travel", "city", "visa", "practice", "sc
 export const isMoveAgent = (agent: string) => (MOVE_AGENTS as readonly string[]).includes(agent);
 
 export function categoryOf(agent: string): Category {
-  if (agent === "recon" || agent === "library") return "research";
+  if (agent === "recon" || agent === "library" || agent === "funding") return "research";
   if (agent === "strategist" || agent === "writer" || agent === "redteam" || agent === "closer") return "writing";
   return "core";
 }

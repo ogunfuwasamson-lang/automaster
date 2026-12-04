@@ -1,0 +1,2032 @@
+{
+"AD": {
+"demonym": null,
+"name": "Andorra",
+"names": [
+"Andorra",
+"Principality of Andorra"
+]
+},
+"AE": {
+"demonym": "Emirati",
+"name": "United Arab Emirates",
+"names": [
+"U.A.E.",
+"UAE",
+"United Arab Emirates"
+]
+},
+"AF": {
+"demonym": "Afghan",
+"name": "Afghanistan",
+"names": [
+"Afghanistan",
+"Islamic Republic of Afghanistan"
+]
+},
+"AG": {
+"demonym": null,
+"name": "Antigua and Barbuda",
+"names": [
+"Antigua and Barbuda"
+]
+},
+"AI": {
+"demonym": null,
+"name": "Anguilla",
+"names": [
+"Anguilla"
+]
+},
+"AL": {
+"demonym": "Albanian",
+"name": "Albania",
+"names": [
+"Albania",
+"Republic of Albania"
+]
+},
+"AM": {
+"demonym": "Armenian",
+"name": "Armenia",
+"names": [
+"Armenia",
+"Republic of Armenia"
+]
+},
+"AO": {
+"demonym": "Angolan",
+"name": "Angola",
+"names": [
+"Angola",
+"Republic of Angola"
+]
+},
+"AQ": {
+"demonym": null,
+"name": "Antarctica",
+"names": [
+"Antarctica"
+]
+},
+"AR": {
+"demonym": "Argentine",
+"name": "Argentina",
+"names": [
+"Argentina",
+"Argentine Republic"
+]
+},
+"AS": {
+"demonym": null,
+"name": "American Samoa",
+"names": [
+"American Samoa"
+]
+},
+"AT": {
+"demonym": "Austrian",
+"name": "Austria",
+"names": [
+"Austria",
+"Republic of Austria"
+]
+},
+"AU": {
+"demonym": "Australian",
+"name": "Australia",
+"names": [
+"Australia"
+]
+},
+"AW": {
+"demonym": null,
+"name": "Aruba",
+"names": [
+"Aruba"
+]
+},
+"AX": {
+"demonym": null,
+"name": "Åland Islands",
+"names": [
+"Åland Islands"
+]
+},
+"AZ": {
+"demonym": "Azerbaijani",
+"name": "Azerbaijan",
+"names": [
+"Azerbaijan",
+"Republic of Azerbaijan"
+]
+},
+"BA": {
+"demonym": "Bosnian",
+"name": "Bosnia and Herzegovina",
+"names": [
+"Bosnia and Herzegovina",
+"Republic of Bosnia and Herzegovina"
+]
+},
+"BB": {
+"demonym": "Barbadian",
+"name": "Barbados",
+"names": [
+"Barbados"
+]
+},
+"BD": {
+"demonym": "Bangladeshi",
+"name": "Bangladesh",
+"names": [
+"Bangladesh",
+"People's Republic of Bangladesh"
+]
+},
+"BE": {
+"demonym": "Belgian",
+"name": "Belgium",
+"names": [
+"Belgium",
+"Kingdom of Belgium"
+]
+},
+"BF": {
+"demonym": "Burkinabè",
+"name": "Burkina Faso",
+"names": [
+"Burkina Faso"
+]
+},
+"BG": {
+"demonym": null,
+"name": "Bulgaria",
+"names": [
+"Bulgaria",
+"Republic of Bulgaria"
+]
+},
+"BH": {
+"demonym": "Bahraini",
+"name": "Bahrain",
+"names": [
+"Bahrain",
+"Kingdom of Bahrain"
+]
+},
+"BI": {
+"demonym": "Burundian",
+"name": "Burundi",
+"names": [
+"Burundi",
+"Republic of Burundi"
+]
+},
+"BJ": {
+"demonym": "Beninese",
+"name": "Benin",
+"names": [
+"Benin",
+"Republic of Benin"
+]
+},
+"BL": {
+"demonym": null,
+"name": "Saint Barthélemy",
+"names": [
+"Saint Barthélemy"
+]
+},
+"BM": {
+"demonym": null,
+"name": "Bermuda",
+"names": [
+"Bermuda",
+"Bermuda (brit.)",
+"Bermudas"
+]
+},
+"BN": {
+"demonym": null,
+"name": "Brunei Darussalam",
+"names": [
+"Brunei",
+"Brunei Darussalam"
+]
+},
+"BO": {
+"demonym": "Bolivian",
+"name": "Bolivia",
+"names": [
+"Bolivia",
+"Bolivia, Plurinational State of",
+"Plurinational State of Bolivia"
+]
+},
+"BQ": {
+"demonym": null,
+"name": "Bonaire, Sint Eustatius and Saba",
+"names": [
+"Bonaire, Sint Eustatius and Saba"
+]
+},
+"BR": {
+"demonym": "Brazilian",
+"name": "Brazil",
+"names": [
+"Brazil",
+"Federative Republic of Brazil"
+]
+},
+"BS": {
+"demonym": null,
+"name": "Bahamas",
+"names": [
+"Bahamas",
+"Bahamas, The",
+"Commonwealth of the Bahamas",
+"The Bahamas"
+]
+},
+"BT": {
+"demonym": "Bhutanese",
+"name": "Bhutan",
+"names": [
+"Bhutan",
+"Kingdom of Bhutan"
+]
+},
+"BV": {
+"demonym": null,
+"name": "Bouvet Island",
+"names": [
+"Bouvet Island"
+]
+},
+"BW": {
+"demonym": "Botswana",
+"name": "Botswana",
+"names": [
+"Botswana",
+"Republic of Botswana"
+]
+},
+"BY": {
+"demonym": null,
+"name": "Belarus",
+"names": [
+"Belarus",
+"Republic of Belarus"
+]
+},
+"BZ": {
+"demonym": "Belizean",
+"name": "Belize",
+"names": [
+"Belize"
+]
+},
+"CA": {
+"demonym": "Canadian",
+"name": "Canada",
+"names": [
+"Canada"
+]
+},
+"CC": {
+"demonym": null,
+"name": "Cocos (Keeling) Islands",
+"names": [
+"Cocos (Keeling) Islands"
+]
+},
+"CD": {
+"demonym": "Congolese",
+"name": "Congo, The Democratic Republic of the",
+"names": [
+"Congo (DRC)",
+"Congo (Kinshasa)",
+"Congo, Dem. Rep.",
+"Congo, Democratic Republic",
+"Congo, Democratic Republic of the",
+"Congo, The Democratic Republic of the",
+"Congo-Kinshasa",
+"DR Congo",
+"DR of Congo",
+"DRC",
+"Democratic Republic of Congo",
+"Democratic Republic of the Congo",
+"Kongo, Demokratische Republik"
+]
+},
+"CF": {
+"demonym": null,
+"name": "Central African Republic",
+"names": [
+"Central African Republic"
+]
+},
+"CG": {
+"demonym": "Congolese",
+"name": "Congo",
+"names": [
+"Congo",
+"Congo (Brazzaville)",
+"Congo, Rep.",
+"Congo, Republic",
+"Congo, Republic of the",
+"Congo-Brazzaville",
+"Republic of the Congo"
+]
+},
+"CH": {
+"demonym": "Swiss",
+"name": "Switzerland",
+"names": [
+"Swiss Confederation",
+"Switzerland"
+]
+},
+"CI": {
+"demonym": "Ivorian",
+"name": "Côte d'Ivoire",
+"names": [
+"Cote d'Ivoire",
+"Côte d'Ivoire",
+"Côte d’Ivoire",
+"Ivory Coast",
+"Republic of Côte d'Ivoire"
+]
+},
+"CK": {
+"demonym": null,
+"name": "Cook Islands",
+"names": [
+"Cook Islands"
+]
+},
+"CL": {
+"demonym": "Chilean",
+"name": "Chile",
+"names": [
+"Chile",
+"Republic of Chile"
+]
+},
+"CM": {
+"demonym": "Cameroonian",
+"name": "Cameroon",
+"names": [
+"Cameroon",
+"Republic of Cameroon"
+]
+},
+"CN": {
+"demonym": "Chinese",
+"name": "China",
+"names": [
+"China",
+"China (PR)",
+"China, PR",
+"Mainland China",
+"P.R. China",
+"PR China",
+"People's Republic of China"
+]
+},
+"CO": {
+"demonym": "Colombian",
+"name": "Colombia",
+"names": [
+"Colombia",
+"Republic of Colombia"
+]
+},
+"CR": {
+"demonym": "Costa Rican",
+"name": "Costa Rica",
+"names": [
+"Costa Rica",
+"Republic of Costa Rica"
+]
+},
+"CU": {
+"demonym": "Cuban",
+"name": "Cuba",
+"names": [
+"Cuba",
+"Republic of Cuba"
+]
+},
+"CV": {
+"demonym": "Cabo Verdean",
+"name": "Cabo Verde",
+"names": [
+"Cabo Verde",
+"Cape Verde",
+"Republic of Cabo Verde"
+]
+},
+"CW": {
+"demonym": null,
+"name": "Curaçao",
+"names": [
+"Curaçao"
+]
+},
+"CX": {
+"demonym": null,
+"name": "Christmas Island",
+"names": [
+"Christmas Island"
+]
+},
+"CY": {
+"demonym": null,
+"name": "Cyprus",
+"names": [
+"Cyprus",
+"Republic of Cyprus"
+]
+},
+"CZ": {
+"demonym": null,
+"name": "Czechia",
+"names": [
+"Czech Republic",
+"Czechia"
+]
+},
+"DE": {
+"demonym": "German",
+"name": "Germany",
+"names": [
+"Federal Republic of Germany",
+"Germany"
+]
+},
+"DJ": {
+"demonym": null,
+"name": "Djibouti",
+"names": [
+"Djibouti",
+"Republic of Djibouti"
+]
+},
+"DK": {
+"demonym": "Danish",
+"name": "Denmark",
+"names": [
+"Denmark",
+"Kingdom of Denmark"
+]
+},
+"DM": {
+"demonym": "Dominican (Dominica)",
+"name": "Dominica",
+"names": [
+"Commonwealth of Dominica",
+"Dominica"
+]
+},
+"DO": {
+"demonym": "Dominican",
+"name": "Dominican Republic",
+"names": [
+"Dominican Republic"
+]
+},
+"DZ": {
+"demonym": "Algerian",
+"name": "Algeria",
+"names": [
+"Algeria",
+"People's Democratic Republic of Algeria"
+]
+},
+"EC": {
+"demonym": "Ecuadorian",
+"name": "Ecuador",
+"names": [
+"Ecuador",
+"Republic of Ecuador"
+]
+},
+"EE": {
+"demonym": null,
+"name": "Estonia",
+"names": [
+"Estonia",
+"Republic of Estonia"
+]
+},
+"EG": {
+"demonym": "Egyptian",
+"name": "Egypt",
+"names": [
+"Arab Republic of Egypt",
+"Egypt"
+]
+},
+"EH": {
+"demonym": null,
+"name": "Western Sahara",
+"names": [
+"Western Sahara"
+]
+},
+"ER": {
+"demonym": "Eritrean",
+"name": "Eritrea",
+"names": [
+"Eritrea",
+"the State of Eritrea"
+]
+},
+"ES": {
+"demonym": "Spanish",
+"name": "Spain",
+"names": [
+"Kingdom of Spain",
+"Spain"
+]
+},
+"ET": {
+"demonym": "Ethiopian",
+"name": "Ethiopia",
+"names": [
+"Ethiopia",
+"Federal Democratic Republic of Ethiopia"
+]
+},
+"FI": {
+"demonym": "Finnish",
+"name": "Finland",
+"names": [
+"Finland",
+"Republic of Finland"
+]
+},
+"FJ": {
+"demonym": "Fijian",
+"name": "Fiji",
+"names": [
+"Fiji",
+"Republic of Fiji"
+]
+},
+"FK": {
+"demonym": null,
+"name": "Falkland Islands (Malvinas)",
+"names": [
+"Falkland Islands (Malvinas)"
+]
+},
+"FM": {
+"demonym": null,
+"name": "Micronesia, Federated States of",
+"names": [
+"Federated States of Micronesia",
+"Micronesia",
+"Micronesia, Federated States of"
+]
+},
+"FO": {
+"demonym": null,
+"name": "Faroe Islands",
+"names": [
+"Faroe Islands"
+]
+},
+"FR": {
+"demonym": "French",
+"name": "France",
+"names": [
+"France",
+"French Republic"
+]
+},
+"GA": {
+"demonym": "Gabonese",
+"name": "Gabon",
+"names": [
+"Gabon",
+"Gabonese Republic"
+]
+},
+"GB": {
+"demonym": "British",
+"name": "United Kingdom",
+"names": [
+"Britain",
+"England",
+"Great Britain",
+"Northern Ireland",
+"Scotland",
+"U.K.",
+"UK",
+"United Kingdom",
+"United Kingdom of Great Britain and Northern Ireland",
+"Wales"
+]
+},
+"GD": {
+"demonym": "Grenadian",
+"name": "Grenada",
+"names": [
+"Grenada"
+]
+},
+"GE": {
+"demonym": "Georgian",
+"name": "Georgia",
+"names": [
+"Georgia"
+]
+},
+"GF": {
+"demonym": null,
+"name": "French Guiana",
+"names": [
+"French Guayana",
+"French Guiana",
+"Guayana (frz.)"
+]
+},
+"GG": {
+"demonym": null,
+"name": "Guernsey",
+"names": [
+"Guernsey"
+]
+},
+"GH": {
+"demonym": "Ghanaian",
+"name": "Ghana",
+"names": [
+"Ghana",
+"Republic of Ghana"
+]
+},
+"GI": {
+"demonym": null,
+"name": "Gibraltar",
+"names": [
+"Gibraltar"
+]
+},
+"GL": {
+"demonym": null,
+"name": "Greenland",
+"names": [
+"Greenland"
+]
+},
+"GM": {
+"demonym": "Gambian",
+"name": "Gambia",
+"names": [
+"Gambia",
+"Gambia, The",
+"Republic of the Gambia",
+"The Gambia"
+]
+},
+"GN": {
+"demonym": "Guinean",
+"name": "Guinea",
+"names": [
+"Guinea",
+"Republic of Guinea"
+]
+},
+"GP": {
+"demonym": null,
+"name": "Guadeloupe",
+"names": [
+"Guadeloupe"
+]
+},
+"GQ": {
+"demonym": null,
+"name": "Equatorial Guinea",
+"names": [
+"Equatorial Guinea",
+"Republic of Equatorial Guinea"
+]
+},
+"GR": {
+"demonym": "Greek",
+"name": "Greece",
+"names": [
+"Greece",
+"Hellenic Republic"
+]
+},
+"GS": {
+"demonym": null,
+"name": "South Georgia and the South Sandwich Islands",
+"names": [
+"South Georgia and the South Sandwich Islands"
+]
+},
+"GT": {
+"demonym": "Guatemalan",
+"name": "Guatemala",
+"names": [
+"Guatemala",
+"Republic of Guatemala"
+]
+},
+"GU": {
+"demonym": null,
+"name": "Guam",
+"names": [
+"Guam"
+]
+},
+"GW": {
+"demonym": null,
+"name": "Guinea-Bissau",
+"names": [
+"Guinea-Bissau",
+"Republic of Guinea-Bissau"
+]
+},
+"GY": {
+"demonym": "Guyanese",
+"name": "Guyana",
+"names": [
+"Guyana",
+"Republic of Guyana"
+]
+},
+"HK": {
+"demonym": "Hongkonger",
+"name": "Hong Kong",
+"names": [
+"Hong Kong",
+"Hong Kong (CN)",
+"Hong Kong SAR",
+"Hong Kong Special Administrative Region of China",
+"Hong Kong, China",
+"Hongkong"
+]
+},
+"HM": {
+"demonym": null,
+"name": "Heard Island and McDonald Islands",
+"names": [
+"Heard Island and McDonald Islands"
+]
+},
+"HN": {
+"demonym": "Honduran",
+"name": "Honduras",
+"names": [
+"Honduras",
+"Republic of Honduras"
+]
+},
+"HR": {
+"demonym": null,
+"name": "Croatia",
+"names": [
+"Croatia",
+"Republic of Croatia"
+]
+},
+"HT": {
+"demonym": "Haitian",
+"name": "Haiti",
+"names": [
+"Haiti",
+"Republic of Haiti"
+]
+},
+"HU": {
+"demonym": null,
+"name": "Hungary",
+"names": [
+"Hungary"
+]
+},
+"ID": {
+"demonym": "Indonesian",
+"name": "Indonesia",
+"names": [
+"Indonesia",
+"Republic of Indonesia"
+]
+},
+"IE": {
+"demonym": "Irish",
+"name": "Ireland",
+"names": [
+"Ireland"
+]
+},
+"IL": {
+"demonym": "Israeli",
+"name": "Israel",
+"names": [
+"Israel",
+"State of Israel"
+]
+},
+"IM": {
+"demonym": null,
+"name": "Isle of Man",
+"names": [
+"Isle of Man"
+]
+},
+"IN": {
+"demonym": "Indian",
+"name": "India",
+"names": [
+"India",
+"Republic of India"
+]
+},
+"IO": {
+"demonym": null,
+"name": "British Indian Ocean Territory",
+"names": [
+"British Indian Ocean Territory"
+]
+},
+"IQ": {
+"demonym": "Iraqi",
+"name": "Iraq",
+"names": [
+"Iraq",
+"Republic of Iraq"
+]
+},
+"IR": {
+"demonym": "Iranian",
+"name": "Iran",
+"names": [
+"Iran",
+"Iran, Islamic Republic of",
+"Islamic Republic of Iran"
+]
+},
+"IS": {
+"demonym": null,
+"name": "Iceland",
+"names": [
+"Iceland",
+"Republic of Iceland"
+]
+},
+"IT": {
+"demonym": "Italian",
+"name": "Italy",
+"names": [
+"Italian Republic",
+"Italy"
+]
+},
+"JE": {
+"demonym": null,
+"name": "Jersey",
+"names": [
+"Jersey"
+]
+},
+"JM": {
+"demonym": "Jamaican",
+"name": "Jamaica",
+"names": [
+"Jamaica"
+]
+},
+"JO": {
+"demonym": "Jordanian",
+"name": "Jordan",
+"names": [
+"Hashemite Kingdom of Jordan",
+"Jordan"
+]
+},
+"JP": {
+"demonym": "Japanese",
+"name": "Japan",
+"names": [
+"Japan"
+]
+},
+"KE": {
+"demonym": "Kenyan",
+"name": "Kenya",
+"names": [
+"Kenya",
+"Republic of Kenya"
+]
+},
+"KG": {
+"demonym": "Kyrgyz",
+"name": "Kyrgyzstan",
+"names": [
+"Kyrgyz Republic",
+"Kyrgyzstan"
+]
+},
+"KH": {
+"demonym": "Cambodian",
+"name": "Cambodia",
+"names": [
+"Cambodia",
+"Kingdom of Cambodia"
+]
+},
+"KI": {
+"demonym": null,
+"name": "Kiribati",
+"names": [
+"Kiribati",
+"Republic of Kiribati"
+]
+},
+"KM": {
+"demonym": null,
+"name": "Comoros",
+"names": [
+"Comoros",
+"Union of the Comoros"
+]
+},
+"KN": {
+"demonym": null,
+"name": "Saint Kitts and Nevis",
+"names": [
+"Saint Kitts and Nevis",
+"St Kitts and Nevis"
+]
+},
+"KP": {
+"demonym": null,
+"name": "North Korea",
+"names": [
+"Democratic People's Republic of Korea",
+"Korea (North)",
+"Korea, Dem. People's Rep.",
+"Korea, Democratic People's Republic",
+"Korea, Democratic People's Republic of",
+"Korea, North",
+"North Korea"
+]
+},
+"KR": {
+"demonym": "South Korean",
+"name": "South Korea",
+"names": [
+"Korea",
+"Korea (South)",
+"Korea, Rep.",
+"Korea, Republic of",
+"Korea, Republik",
+"Korea, South",
+"Korea, the Republic of",
+"Republic of Korea",
+"South Korea"
+]
+},
+"KW": {
+"demonym": "Kuwaiti",
+"name": "Kuwait",
+"names": [
+"Kuwait",
+"State of Kuwait"
+]
+},
+"KY": {
+"demonym": null,
+"name": "Cayman Islands",
+"names": [
+"Cayman Islands"
+]
+},
+"KZ": {
+"demonym": "Kazakhstani",
+"name": "Kazakhstan",
+"names": [
+"Kazakhstan",
+"Republic of Kazakhstan"
+]
+},
+"LA": {
+"demonym": "Lao",
+"name": "Laos",
+"names": [
+"Lao PDR",
+"Lao People's Democratic Republic",
+"Laos"
+]
+},
+"LB": {
+"demonym": "Lebanese",
+"name": "Lebanon",
+"names": [
+"Lebanese Republic",
+"Lebanon"
+]
+},
+"LC": {
+"demonym": "Saint Lucian",
+"name": "Saint Lucia",
+"names": [
+"Saint Lucia",
+"St Lucia"
+]
+},
+"LI": {
+"demonym": null,
+"name": "Liechtenstein",
+"names": [
+"Liechtenstein",
+"Principality of Liechtenstein"
+]
+},
+"LK": {
+"demonym": "Sri Lankan",
+"name": "Sri Lanka",
+"names": [
+"Democratic Socialist Republic of Sri Lanka",
+"Sri Lanka"
+]
+},
+"LR": {
+"demonym": "Liberian",
+"name": "Liberia",
+"names": [
+"Liberia",
+"Republic of Liberia"
+]
+},
+"LS": {
+"demonym": "Mosotho",
+"name": "Lesotho",
+"names": [
+"Kingdom of Lesotho",
+"Lesotho"
+]
+},
+"LT": {
+"demonym": null,
+"name": "Lithuania",
+"names": [
+"Lithuania",
+"Republic of Lithuania"
+]
+},
+"LU": {
+"demonym": null,
+"name": "Luxembourg",
+"names": [
+"Grand Duchy of Luxembourg",
+"Luxembourg"
+]
+},
+"LV": {
+"demonym": null,
+"name": "Latvia",
+"names": [
+"Latvia",
+"Republic of Latvia"
+]
+},
+"LY": {
+"demonym": "Libyan",
+"name": "Libya",
+"names": [
+"Libya"
+]
+},
+"MA": {
+"demonym": "Moroccan",
+"name": "Morocco",
+"names": [
+"Kingdom of Morocco",
+"Morocco"
+]
+},
+"MC": {
+"demonym": null,
+"name": "Monaco",
+"names": [
+"Monaco",
+"Principality of Monaco"
+]
+},
+"MD": {
+"demonym": "Moldovan",
+"name": "Moldova",
+"names": [
+"Moldova",
+"Moldova, Republic of",
+"Republic of Moldova"
+]
+},
+"ME": {
+"demonym": null,
+"name": "Montenegro",
+"names": [
+"Montenegro"
+]
+},
+"MF": {
+"demonym": null,
+"name": "Saint Martin (French part)",
+"names": [
+"Saint Martin (French part)"
+]
+},
+"MG": {
+"demonym": "Malagasy",
+"name": "Madagascar",
+"names": [
+"Madagascar",
+"Republic of Madagascar"
+]
+},
+"MH": {
+"demonym": null,
+"name": "Marshall Islands",
+"names": [
+"Marshall Islands",
+"Republic of the Marshall Islands"
+]
+},
+"MK": {
+"demonym": "North Macedonian",
+"name": "North Macedonia",
+"names": [
+"FYR Macedonia",
+"Macedonia",
+"North Macedonia",
+"Republic of North Macedonia"
+]
+},
+"ML": {
+"demonym": "Malian",
+"name": "Mali",
+"names": [
+"Mali",
+"Republic of Mali"
+]
+},
+"MM": {
+"demonym": "Burmese",
+"name": "Myanmar",
+"names": [
+"Burma",
+"Myanmar",
+"Republic of Myanmar"
+]
+},
+"MN": {
+"demonym": "Mongolian",
+"name": "Mongolia",
+"names": [
+"Mongolia"
+]
+},
+"MO": {
+"demonym": null,
+"name": "Macao",
+"names": [
+"Macao",
+"Macao (CN)",
+"Macao SAR",
+"Macao Special Administrative Region of China",
+"Macau",
+"Macau (CN)"
+]
+},
+"MP": {
+"demonym": null,
+"name": "Northern Mariana Islands",
+"names": [
+"Commonwealth of the Northern Mariana Islands",
+"Northern Mariana Islands"
+]
+},
+"MQ": {
+"demonym": null,
+"name": "Martinique",
+"names": [
+"Martinique"
+]
+},
+"MR": {
+"demonym": "Mauritanian",
+"name": "Mauritania",
+"names": [
+"Islamic Republic of Mauritania",
+"Mauritania"
+]
+},
+"MS": {
+"demonym": null,
+"name": "Montserrat",
+"names": [
+"Montserrat"
+]
+},
+"MT": {
+"demonym": null,
+"name": "Malta",
+"names": [
+"Malta",
+"Republic of Malta"
+]
+},
+"MU": {
+"demonym": "Mauritian",
+"name": "Mauritius",
+"names": [
+"Mauritius",
+"Republic of Mauritius"
+]
+},
+"MV": {
+"demonym": "Maldivian",
+"name": "Maldives",
+"names": [
+"Maldives",
+"Republic of Maldives"
+]
+},
+"MW": {
+"demonym": "Malawian",
+"name": "Malawi",
+"names": [
+"Malawi",
+"Republic of Malawi"
+]
+},
+"MX": {
+"demonym": "Mexican",
+"name": "Mexico",
+"names": [
+"Mexico",
+"United Mexican States"
+]
+},
+"MY": {
+"demonym": "Malaysian",
+"name": "Malaysia",
+"names": [
+"Malaysia"
+]
+},
+"MZ": {
+"demonym": "Mozambican",
+"name": "Mozambique",
+"names": [
+"Mozambique",
+"Republic of Mozambique"
+]
+},
+"NA": {
+"demonym": "Namibian",
+"name": "Namibia",
+"names": [
+"Namibia",
+"Republic of Namibia"
+]
+},
+"NC": {
+"demonym": null,
+"name": "New Caledonia",
+"names": [
+"New Caledonia"
+]
+},
+"NE": {
+"demonym": "Nigerien",
+"name": "Niger",
+"names": [
+"Niger",
+"Republic of the Niger"
+]
+},
+"NF": {
+"demonym": null,
+"name": "Norfolk Island",
+"names": [
+"Norfolk Island"
+]
+},
+"NG": {
+"demonym": "Nigerian",
+"name": "Nigeria",
+"names": [
+"Federal Republic of Nigeria",
+"Nigeria"
+]
+},
+"NI": {
+"demonym": "Nicaraguan",
+"name": "Nicaragua",
+"names": [
+"Nicaragua",
+"Republic of Nicaragua"
+]
+},
+"NL": {
+"demonym": "Dutch",
+"name": "Netherlands",
+"names": [
+"Holland",
+"Kingdom of the Netherlands",
+"Netherlands",
+"The Netherlands"
+]
+},
+"NO": {
+"demonym": "Norwegian",
+"name": "Norway",
+"names": [
+"Kingdom of Norway",
+"Norway"
+]
+},
+"NP": {
+"demonym": "Nepali",
+"name": "Nepal",
+"names": [
+"Federal Democratic Republic of Nepal",
+"Nepal"
+]
+},
+"NR": {
+"demonym": null,
+"name": "Nauru",
+"names": [
+"Nauru",
+"Republic of Nauru"
+]
+},
+"NU": {
+"demonym": null,
+"name": "Niue",
+"names": [
+"Niue"
+]
+},
+"NZ": {
+"demonym": "New Zealander",
+"name": "New Zealand",
+"names": [
+"New Zealand"
+]
+},
+"OM": {
+"demonym": "Omani",
+"name": "Oman",
+"names": [
+"Oman",
+"Sultanate of Oman"
+]
+},
+"PA": {
+"demonym": "Panamanian",
+"name": "Panama",
+"names": [
+"Panama",
+"Republic of Panama"
+]
+},
+"PE": {
+"demonym": "Peruvian",
+"name": "Peru",
+"names": [
+"Peru",
+"Republic of Peru"
+]
+},
+"PF": {
+"demonym": null,
+"name": "French Polynesia",
+"names": [
+"French Polynesia",
+"Tahiti"
+]
+},
+"PG": {
+"demonym": "Papua New Guinean",
+"name": "Papua New Guinea",
+"names": [
+"Independent State of Papua New Guinea",
+"Papua New Guinea"
+]
+},
+"PH": {
+"demonym": "Filipino",
+"name": "Philippines",
+"names": [
+"Philippines",
+"Republic of the Philippines",
+"The Philippines"
+]
+},
+"PK": {
+"demonym": "Pakistani",
+"name": "Pakistan",
+"names": [
+"Islamic Republic of Pakistan",
+"Pakistan"
+]
+},
+"PL": {
+"demonym": "Polish",
+"name": "Poland",
+"names": [
+"Poland",
+"Republic of Poland"
+]
+},
+"PM": {
+"demonym": null,
+"name": "Saint Pierre and Miquelon",
+"names": [
+"Saint Pierre and Miquelon"
+]
+},
+"PN": {
+"demonym": null,
+"name": "Pitcairn",
+"names": [
+"Pitcairn"
+]
+},
+"PR": {
+"demonym": null,
+"name": "Puerto Rico",
+"names": [
+"Puerto Rico"
+]
+},
+"PS": {
+"demonym": "Palestinian",
+"name": "Palestine, State of",
+"names": [
+"Gaza",
+"Occupied Palestinian Territory",
+"Palestine",
+"Palestine, State of",
+"Palestinian Authority",
+"Palestinian Territories",
+"Palestinian Territory",
+"West Bank",
+"the State of Palestine"
+]
+},
+"PT": {
+"demonym": "Portuguese",
+"name": "Portugal",
+"names": [
+"Portugal",
+"Portuguese Republic"
+]
+},
+"PW": {
+"demonym": null,
+"name": "Palau",
+"names": [
+"Palau",
+"Republic of Palau"
+]
+},
+"PY": {
+"demonym": "Paraguayan",
+"name": "Paraguay",
+"names": [
+"Paraguay",
+"Republic of Paraguay"
+]
+},
+"QA": {
+"demonym": "Qatari",
+"name": "Qatar",
+"names": [
+"Qatar",
+"State of Qatar"
+]
+},
+"RE": {
+"demonym": null,
+"name": "Réunion",
+"names": [
+"Réunion"
+]
+},
+"RO": {
+"demonym": null,
+"name": "Romania",
+"names": [
+"Romania"
+]
+},
+"RS": {
+"demonym": "Serbian",
+"name": "Serbia",
+"names": [
+"Republic of Serbia",
+"Serbia"
+]
+},
+"RU": {
+"demonym": "Russian",
+"name": "Russian Federation",
+"names": [
+"Russia",
+"Russian Federation"
+]
+},
+"RW": {
+"demonym": "Rwandan",
+"name": "Rwanda",
+"names": [
+"Rwanda",
+"Rwandese Republic"
+]
+},
+"SA": {
+"demonym": "Saudi",
+"name": "Saudi Arabia",
+"names": [
+"Kingdom of Saudi Arabia",
+"Saudi Arabia"
+]
+},
+"SB": {
+"demonym": null,
+"name": "Solomon Islands",
+"names": [
+"Solomon Islands"
+]
+},
+"SC": {
+"demonym": null,
+"name": "Seychelles",
+"names": [
+"Republic of Seychelles",
+"Seychelles"
+]
+},
+"SD": {
+"demonym": "Sudanese",
+"name": "Sudan",
+"names": [
+"Republic of the Sudan",
+"Sudan"
+]
+},
+"SE": {
+"demonym": "Swedish",
+"name": "Sweden",
+"names": [
+"Kingdom of Sweden",
+"Sweden"
+]
+},
+"SG": {
+"demonym": "Singaporean",
+"name": "Singapore",
+"names": [
+"Republic of Singapore",
+"Singapore"
+]
+},
+"SH": {
+"demonym": null,
+"name": "Saint Helena, Ascension and Tristan da Cunha",
+"names": [
+"Saint Helena, Ascension and Tristan da Cunha"
+]
+},
+"SI": {
+"demonym": null,
+"name": "Slovenia",
+"names": [
+"Republic of Slovenia",
+"Slovenia"
+]
+},
+"SJ": {
+"demonym": null,
+"name": "Svalbard and Jan Mayen",
+"names": [
+"Svalbard and Jan Mayen"
+]
+},
+"SK": {
+"demonym": null,
+"name": "Slovakia",
+"names": [
+"Slovak Republic",
+"Slovakia"
+]
+},
+"SL": {
+"demonym": "Sierra Leonean",
+"name": "Sierra Leone",
+"names": [
+"Republic of Sierra Leone",
+"Sierra Leone"
+]
+},
+"SM": {
+"demonym": null,
+"name": "San Marino",
+"names": [
+"Republic of San Marino",
+"San Marino"
+]
+},
+"SN": {
+"demonym": "Senegalese",
+"name": "Senegal",
+"names": [
+"Republic of Senegal",
+"Senegal"
+]
+},
+"SO": {
+"demonym": "Somali",
+"name": "Somalia",
+"names": [
+"Federal Republic of Somalia",
+"Somalia"
+]
+},
+"SR": {
+"demonym": null,
+"name": "Suriname",
+"names": [
+"Republic of Suriname",
+"Suriname"
+]
+},
+"SS": {
+"demonym": "South Sudanese",
+"name": "South Sudan",
+"names": [
+"Republic of South Sudan",
+"South Sudan"
+]
+},
+"ST": {
+"demonym": null,
+"name": "Sao Tome and Principe",
+"names": [
+"Democratic Republic of Sao Tome and Principe",
+"Sao Tome and Principe",
+"São Tomé and Príncipe"
+]
+},
+"SV": {
+"demonym": "Salvadoran",
+"name": "El Salvador",
+"names": [
+"El Salvador",
+"Republic of El Salvador"
+]
+},
+"SX": {
+"demonym": null,
+"name": "Sint Maarten (Dutch part)",
+"names": [
+"Sint Maarten (Dutch part)"
+]
+},
+"SY": {
+"demonym": "Syrian",
+"name": "Syria",
+"names": [
+"Syria",
+"Syrian Arab Republic",
+"Syrian Arab Republic (Syria)"
+]
+},
+"SZ": {
+"demonym": "Swazi",
+"name": "Eswatini",
+"names": [
+"Eswatani",
+"Eswatini",
+"Kingdom of Eswatini",
+"Swasiland",
+"Swaziland"
+]
+},
+"TC": {
+"demonym": null,
+"name": "Turks and Caicos Islands",
+"names": [
+"Turks and Caicos Islands"
+]
+},
+"TD": {
+"demonym": "Chadian",
+"name": "Chad",
+"names": [
+"Chad",
+"Republic of Chad"
+]
+},
+"TF": {
+"demonym": null,
+"name": "French Southern Territories",
+"names": [
+"French Southern Territories"
+]
+},
+"TG": {
+"demonym": "Togolese",
+"name": "Togo",
+"names": [
+"Togo",
+"Togolese Republic"
+]
+},
+"TH": {
+"demonym": "Thai",
+"name": "Thailand",
+"names": [
+"Kingdom of Thailand",
+"Thailand"
+]
+},
+"TJ": {
+"demonym": "Tajik",
+"name": "Tajikistan",
+"names": [
+"Republic of Tajikistan",
+"Tajikistan"
+]
+},
+"TK": {
+"demonym": null,
+"name": "Tokelau",
+"names": [
+"Tokelau"
+]
+},
+"TL": {
+"demonym": null,
+"name": "Timor-Leste",
+"names": [
+"Democratic Republic of Timor-Leste",
+"East Timor",
+"Timor-Leste"
+]
+},
+"TM": {
+"demonym": "Turkmen",
+"name": "Turkmenistan",
+"names": [
+"Turkmenistan"
+]
+},
+"TN": {
+"demonym": "Tunisian",
+"name": "Tunisia",
+"names": [
+"Republic of Tunisia",
+"Tunisia"
+]
+},
+"TO": {
+"demonym": null,
+"name": "Tonga",
+"names": [
+"Kingdom of Tonga",
+"Tonga"
+]
+},
+"TR": {
+"demonym": "Turkish",
+"name": "Türkiye",
+"names": [
+"Republic of Türkiye",
+"Turkey",
+"Turkiye",
+"Türkiye"
+]
+},
+"TT": {
+"demonym": "Trinidadian and Tobagonian",
+"name": "Trinidad and Tobago",
+"names": [
+"Republic of Trinidad and Tobago",
+"Trinidad and Tobago"
+]
+},
+"TV": {
+"demonym": null,
+"name": "Tuvalu",
+"names": [
+"Tuvalu"
+]
+},
+"TW": {
+"demonym": "Taiwanese",
+"name": "Taiwan",
+"names": [
+"Chinese Taipei",
+"Taiwan",
+"Taiwan (ROC)",
+"Taiwan, China",
+"Taiwan, Province of China"
+]
+},
+"TZ": {
+"demonym": "Tanzanian",
+"name": "Tanzania",
+"names": [
+"Tanzania",
+"Tanzania, United Republic of",
+"United Republic of Tanzania"
+]
+},
+"UA": {
+"demonym": "Ukrainian",
+"name": "Ukraine",
+"names": [
+"Ukraine"
+]
+},
+"UG": {
+"demonym": "Ugandan",
+"name": "Uganda",
+"names": [
+"Republic of Uganda",
+"Uganda"
+]
+},
+"UM": {
+"demonym": null,
+"name": "United States Minor Outlying Islands",
+"names": [
+"United States Minor Outlying Islands"
+]
+},
+"US": {
+"demonym": "American",
+"name": "United States",
+"names": [
+"America",
+"U.S.",
+"U.S.A.",
+"USA",
+"United States",
+"United States of America"
+]
+},
+"UY": {
+"demonym": "Uruguayan",
+"name": "Uruguay",
+"names": [
+"Eastern Republic of Uruguay",
+"Uruguay"
+]
+},
+"UZ": {
+"demonym": "Uzbek",
+"name": "Uzbekistan",
+"names": [
+"Republic of Uzbekistan",
+"Uzbekistan"
+]
+},
+"VA": {
+"demonym": null,
+"name": "Holy See (Vatican City State)",
+"names": [
+"Holy See",
+"Holy See (Vatican City State)",
+"Vatican",
+"Vatican City",
+"Vatican City State"
+]
+},
+"VC": {
+"demonym": null,
+"name": "Saint Vincent and the Grenadines",
+"names": [
+"Saint Vincent and the Grenadines",
+"St Vincent and the Grenadines"
+]
+},
+"VE": {
+"demonym": "Venezuelan",
+"name": "Venezuela",
+"names": [
+"Bolivarian Republic of Venezuela",
+"Venezuela",
+"Venezuela, Bolivarian Republic of"
+]
+},
+"VG": {
+"demonym": null,
+"name": "Virgin Islands, British",
+"names": [
+"British Virgin Islands",
+"Virgin Islands, British"
+]
+},
+"VI": {
+"demonym": null,
+"name": "Virgin Islands, U.S.",
+"names": [
+"Virgin Islands of the United States",
+"Virgin Islands, U.S."
+]
+},
+"VN": {
+"demonym": "Vietnamese",
+"name": "Vietnam",
+"names": [
+"Socialist Republic of Viet Nam",
+"Viet Nam",
+"Vietnam"
+]
+},
+"VU": {
+"demonym": null,
+"name": "Vanuatu",
+"names": [
+"Republic of Vanuatu",
+"Vanuatu"
+]
+},
+"WF": {
+"demonym": null,
+"name": "Wallis and Futuna",
+"names": [
+"Wallis and Futuna"
+]
+},
+"WS": {
+"demonym": null,
+"name": "Samoa",
+"names": [
+"Independent State of Samoa",
+"Samoa"
+]
+},
+"XK": {
+"name": "Kosovo",
+"names": [
+"Kosovo",
+"Republic of Kosovo"
+],
+"demonym": "Kosovar"
+},
+"YE": {
+"demonym": "Yemeni",
+"name": "Yemen",
+"names": [
+"Republic of Yemen",
+"Yemen"
+]
+},
+"YT": {
+"demonym": null,
+"name": "Mayotte",
+"names": [
+"Mayotte"
+]
+},
+"ZA": {
+"demonym": "South African",
+"name": "South Africa",
+"names": [
+"Republic of South Africa",
+"South Africa"
+]
+},
+"ZM": {
+"demonym": "Zambian",
+"name": "Zambia",
+"names": [
+"Republic of Zambia",
+"Zambia"
+]
+},
+"ZW": {
+"demonym": "Zimbabwean",
+"name": "Zimbabwe",
+"names": [
+"Republic of Zimbabwe",
+"Zimbabwe"
+]
+}
+}

@@ -1,0 +1,97 @@
+# The funding catalog: runbook
+
+Scholarships, grants, bursaries, fellowships, assistantships, funded PhDs, tuition discounts, fee and deposit waivers,
+loans and apprenticeships, collected from official sources into `funding_opportunities` (migration 0042) so the agents
+can match every student to enough funding to cover their studies. Founder's brief (4 Dec 2026): at least 200,000
+opportunities, every fact verified, all countries possible, domestic-only awards kept and labelled, loans included;
+Claude builds and runs the collection in sessions; the app's agent rechecks every record each quarter.
+
+## How a record is made and verified
+
+- **Official sources only**: government databases, national agencies, universities' own award pages, lenders' own
+  pages. Never aggregator sites that copy them.
+- **Polite**: every collector obeys robots.txt (wildcards included; `common.Robots`), waits between requests to a host
+  (`Fetcher`, 1.2–1.5 s), identifies itself plainly (`scholarship-research-crawler/0.1`), and never pretends to be a
+  browser. A site that blocks us (403, 412) is left alone.
+- **Exact words**: each record keeps `evidence`, the page's own words for its name, amount, deadline and eligibility.
+  `common.check(record, page_text)` rejects a record whose quote isn't on the page it was read from; rejects go to
+  `data/funding/rejected/<source>.json`. The checks also cover URLs, dates (full dates only, never a guessed year),
+  amounts, currencies and emails.
+- **Labelled, not dropped**: `domestic_only` (only the provider country's own students or residents), `intl_eligible`
+  (true, false, or null when the page doesn't say), `review_state` (`auto_verified`, `needs_review` when the source
+  looks stale, `reviewed` once Claude has checked it by hand).
+- **Reviews**: Claude's own checks go in `data/funding/reviews/<source>.jsonl`, one JSON line each:
+  `{"source_ref", "reviewer": "claude:YYYY-MM-DD", "outcome": "ok|fixed|rejected|needs_review", "fields": {...corrected values},
+  "notes", "created_at"}`. The loader applies a fix over the collected field every time it loads.
+
+## Files
+
+| Path | What |
+|---|---|
+| `common.py` | fetcher, robots, text, countries, money, dates, levels and fields, award types, requirements, the record and its checks, the writer |
+| `countries.json` | ISO 3166 countries with names, variants and demonyms |
+| `src_<source>.py` | one collector per source (below) |
+| `academicworks_find.py` | finds universities' AcademicWorks portals from the official registries; writes `academicworks_portals.json` |
+| `to_sql.py` | builds idempotent SQL from the data files (upsert on source and source_ref, so ids survive reloads) |
+| `../../data/funding/<source>.jsonl.gz` | the collected records, one JSON line each, sorted and reproducible |
+| `../../data/funding/sources.json` | the manifest: per source, when it was collected, counts by status, checksum |
+| `../../.github/workflows/load-funding.yml` | loads the files into Supabase (Actions > Load funding catalog), after migration 0042 |
+| `../../src/agents/funding.ts`, `../../src/lib/funding-check.ts` | the quarterly recheck (below) |
+
+Run a collector with its cache outside the repo, e.g. `FUNDING_CACHE=/tmp/funding-cache python3 -I scripts/funding/src_daad.py`.
+Each collector rewrites its data file and its manifest line; re-running is safe.
+
+## Sources
+
+| Key | Source | Records | Notes |
+|---|---|---|---|
+| `studyaustralia` | Study Australia scholarship search (Australian Government) | 1,169 | every listing for international students, from the structured data each page carries |
+| `daad` | DAAD scholarship databases (Germany) | 254 | 146 programmes for coming to Germany (English), 108 for going abroad from Germany (German, domestic-only); per-country deadlines from the database's deadlines file |
+| `campusfrance` | CampusBourses (Campus France) | 379 | the catalogue's own data service; "Apply before" is its deadline; programmes whose last call closed over a year ago are `needs_review` |
+| `academicworks` | universities' AcademicWorks portals (US, Canada) | growing | incremental: an award read in full is reused while its listing line is unchanged; portals found by `academicworks_find.py` |
+
+## The quarterly recheck (production)
+
+`src/agents/funding.ts`, scheduled daily at 05:00 UTC by `api/worker`:
+
+1. `funding.sweep` rolls statuses over by date (open to closed after the deadline, upcoming to open) and queues the
+   records due a look (`next_check_at`: a quarter after the last check, or the day after a sooner deadline), up to
+   `FUNDING_RECHECKS_PER_DAY` (2,500), spread over the day.
+2. `funding.recheck` reads the record's source page (robots.txt, its own user agent `ivyward-funding-check`):
+   - unchanged text (hash) or every quote still on the page: done, no model used;
+   - changed: Haiku 5.5 (`cheap` tier) reads the amount, the next deadline and whether it's still offered, with quotes;
+     only changes whose quotes are on the page are kept;
+   - a change to money, dates or an ending on a big award (over $20,000 a year, or full funding) goes to Opus 5.5
+     (`expert` tier), whose reading wins;
+   - a page gone twice running (404/410) ends the record (`discontinued`); four failed reads flag it `needs_review`.
+   Every change is logged in `funding_reviews` (reviewer `agent:funding`).
+
+Its allowance is its own (`lib/budget`): `FUNDING_DAILY_USD` (default $3) and `FUNDING_MONTHLY_USD` (default $60).
+
+## Loading
+
+1. Run `supabase/migrations/0042_funding_catalog.sql` in the Supabase SQL editor (once).
+2. Actions > Load funding catalog > Run workflow (or push to main touching `data/funding`). Needs the
+   `SUPABASE_DB_URL` secret, as for the registries. A source's records no longer in its file are marked `discontinued`.
+
+## Next sessions (in order)
+
+1. Finish AcademicWorks: re-run `academicworks_find.py` until it reports `done`, then `src_academicworks.py` with a
+   page budget until every portal's awards are read in full. Check a sample by hand and record reviews.
+2. Government programmes by country of origin and destination: Chevening (and its partner awards), Commonwealth
+   Scholarships, Fulbright (each country's programme), Swiss Government Excellence (per country), MEXT, GKS, Stipendium
+   Hungaricum, Türkiye Bursları, Erasmus Mundus joint masters (each programme's scholarships), EduCanada's list (54),
+   Nigeria's federal and bilateral awards (BEA, PTDF).
+3. National databases: Stipendienlotse (Germany), grants.at (Austria), Study in NL, Study in Sweden/Norway/Denmark/
+   Finland, JASSO's list of private foundations (Japan), New Zealand universities' databases.
+4. Universities' own award databases beyond AcademicWorks: Canadian award search pages (UBC, Toronto, Waterloo,
+   McGill, Alberta, ...), Australian universities' domestic scholarships, UK universities' funding searches.
+5. Funded PhDs and research grants: EURAXESS job offers through its sitemap (its robots.txt disallows query URLs).
+6. Loans: lenders' own lists of supported schools (MPOWER, Prodigy Finance) as one record per lender and school;
+   government loans by country.
+7. Apprenticeships: UK Find an Apprenticeship API (needs an API key from the developer portal, requested through the
+   secure credential form, never pasted in chat); Switzerland's LENA; the US registered apprenticeship data. Germany's
+   job agency (BA Jobsuche) was not collected: the tool used in the 4 Dec session refused the request as unauthorised
+   access; it needs the founder's decision (official access, or an explicit permission).
+8. Public pages `/funding/[slug]` with the sitemap, and the matching: a funding plan per student from this catalog
+   instead of (or before) the live web search in `agents/recon.ts`.

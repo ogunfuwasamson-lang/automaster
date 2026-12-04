@@ -17,8 +17,9 @@ come here to find the code. Keep this file up to date when you add, move or reti
 | `extension/` | The Chrome extension (built from source by `scripts/build-extension.mjs`, `npm run build:extension`) |
 | `deploy/agent37/` | Production deploy: `deploy.sh`, `Dockerfile`, `cron.mjs` (hits `/api/worker` every 60s), `front.mjs` |
 | `deploy/cloudflare/` | Edge in front of the site |
-| `.github/workflows/` | `ci.yml` (tests), `deploy-agent37.yml` (deploy on push to `main`), `fetch-registries.yml` |
-| `scripts/` | Extension build and packing, institution registry loaders (`hed/`) |
+| `.github/workflows/` | `ci.yml` (tests), `deploy-agent37.yml` (deploy on push to `main`), `fetch-registries.yml`, `load-funding.yml` (the funding catalog into Supabase) |
+| `scripts/` | Extension build and packing, institution registry loaders (`hed/`), the funding catalog's collectors (`funding/`, runbook in its README) |
+| `data/funding/` | The collected funding records, one gzipped JSON-lines file per source, with the manifest, rejects and Claude's reviews |
 | `tests/` | Vitest: unit tests, plus browser end-to-end tests of the runner (`engine-e2e.test.ts`) |
 | `docs/security/` | Security audit report |
 
@@ -56,6 +57,7 @@ come here to find the code. Keep this file up to date when you add, move or reti
 | `travel.ts` | Flights, first nights, cars and the daily fare watch (Monid, booking-site links as the fallback); `buildTrip()` makes a Jinko payment link when the applicant chooses one |
 | `city.ts` | The city guide and the weekly events picks (`rankForThem()` puts their field first) |
 | `practice.ts` | Prepares a mock visa or admissions interview |
+| `funding.ts` | The funding catalog's quarterly recheck (`funding.sweep` daily, `funding.recheck` per record): unchanged pages cost nothing, changed ones are re-read by Haiku, big changes checked by Opus; helpers in `lib/funding-check.ts`; allowance in `lib/budget` |
 
 ## After an admission (`0041_after_admission.sql`)
 

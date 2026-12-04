@@ -1,0 +1,76 @@
+{
+ "academicworks": {
+  "name": "University scholarship portals on AcademicWorks",
+  "url": "https://www.blackbaud.com/products/blackbaud-awards-management",
+  "publisher": "each university (hosted by Blackbaud AcademicWorks)",
+  "source_type": "university",
+  "terms": "robots.txt on each portal: User-agent * Disallow (nothing); public award listings",
+  "notes": "71 portals",
+  "collected_at": "2026-12-04T17:51:26+00:00",
+  "records": 207,
+  "rejected": 0,
+  "by_status": {
+   "closed": 140,
+   "unknown": 4,
+   "open": 63
+  },
+  "intl_eligible": 34,
+  "sha256": "f28c036327e776927b3a8dc0b123cd0dc25e9ad1d8d6b79ff632c8db8d3800e7"
+ },
+ "campusfrance": {
+  "name": "CampusBourses (Campus France scholarship catalogue)",
+  "url": "https://campusbourses.campusfrance.org/",
+  "publisher": "Campus France (French national agency)",
+  "source_type": "api",
+  "country": "FR",
+  "terms": "no robots.txt on either host (404): nothing disallowed; the public catalogue's own data service",
+  "collected_at": "2026-12-04T17:55:37+00:00",
+  "records": 379,
+  "rejected": 0,
+  "by_status": {
+   "closed": 351,
+   "open": 28
+  },
+  "intl_eligible": 354,
+  "sha256": "1fb7f33032b86c9ce9c481675b1667d16828c4de0e03cfbf96ba4bb8e5456574"
+ },
+ "daad": {
+  "name": "DAAD scholarship databases",
+  "url": "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/",
+  "publisher": "DAAD (German Academic Exchange Service)",
+  "source_type": "database",
+  "country": "DE",
+  "terms": "www2.daad.de has no robots.txt (404): nothing disallowed; public listings",
+  "collected_at": "2026-12-04T17:55:34+00:00",
+  "records": 254,
+  "rejected": 0,
+  "by_status": {
+   "unknown": 169,
+   "rolling": 20,
+   "closed": 36,
+   "open": 29
+  },
+  "intl_eligible": 146,
+  "sha256": "ab63e33a9287fa97dd2e2f46da36a377b314dd7cb79ba2e28a61d875938dae3b"
+ },
+ "studyaustralia": {
+  "name": "Study Australia scholarship search",
+  "url": "https://search.studyaustralia.gov.au/scholarships",
+  "publisher": "Australian Government (Austrade)",
+  "source_type": "database",
+  "country": "AU",
+  "terms": "robots.txt: User-agent * Disallow (nothing); public government listing",
+  "collected_at": "2026-12-04T17:54:45+00:00",
+  "records": 1168,
+  "rejected": 1,
+  "by_status": {
+   "closed": 77,
+   "unknown": 978,
+   "open": 69,
+   "rolling": 8,
+   "upcoming": 36
+  },
+  "intl_eligible": 1131,
+  "sha256": "eb16d6f19dec843070d5391672cbb88202e35695e0228a52d66c6122443a0d48"
+ }
+}

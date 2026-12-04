@@ -63,7 +63,7 @@ export async function monthSpend(userId: string): Promise<Spend> {
   for (const r of data) {
     // growing the checked list (agents/library) runs under an admin account but has its own allowance (below), and
     // so does the work after an admission (MOVE_AGENTS): neither counts against the applicant's month
-    if (r.agent === "library" || isMoveAgent(r.agent)) continue;
+    if (r.agent === "library" || r.agent === "funding" || isMoveAgent(r.agent)) continue;
     const c = Number(r.cost_usd) || 0;
     s.total += c;
     s.byCategory[categoryOf(r.agent)] += c;
@@ -84,14 +84,19 @@ const tomorrowUTC = () => {
   const d = new Date();
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1, 3, 0)).toISOString();
 };
-async function assertLibraryBudget() {
+// the funding catalog's quarterly recheck (agents/funding, founder's call 4 dec 2026): the same kind of allowance. most
+// rechecks cost nothing (the page is unchanged, or still states every fact on file); only changed pages reach a model
+export const FUNDING_DAILY_USD = Number(process.env.FUNDING_DAILY_USD ?? 3);
+export const FUNDING_MONTHLY_USD = Number(process.env.FUNDING_MONTHLY_USD ?? 60);
+async function assertOwnAllowance(agent: "library" | "funding", daily: number, monthly: number, what: string) {
   const day = new Date().toISOString().slice(0, 10);
-  const [month, policy, platform] = await Promise.all([runsSince<{ cost_usd: number | null; started_at: string }>("cost_usd, started_at", monthStartUTC(), undefined, "library"), creditPolicy(), todaySpendUsd()]);
+  const [month, policy, platform] = await Promise.all([runsSince<{ cost_usd: number | null; started_at: string }>("cost_usd, started_at", monthStartUTC(), undefined, agent), creditPolicy(), todaySpendUsd()]);
   const sum = (rows: typeof month) => rows.reduce((a, r) => a + (Number(r.cost_usd) || 0), 0);
-  if (sum(month) >= LIBRARY_MONTHLY_USD) throw new BudgetExceeded("the checked list's growth used this month's allowance", "research");
-  if (sum(month.filter((r) => String(r.started_at).startsWith(day))) >= LIBRARY_DAILY_USD) throw new Hold("the checked list's growth used today's allowance", tomorrowUTC());
+  if (sum(month) >= monthly) throw new BudgetExceeded(`${what} used this month's allowance`, "research");
+  if (sum(month.filter((r) => String(r.started_at).startsWith(day))) >= daily) throw new Hold(`${what} used today's allowance`, tomorrowUTC());
   if (policy.dailyLimitUsd > 0 && platform >= policy.dailyLimitUsd - 1) throw new Hold("the platform is near today's AI limit", tomorrowUTC());
 }
+const assertLibraryBudget = () => assertOwnAllowance("library", LIBRARY_DAILY_USD, LIBRARY_MONTHLY_USD, "the checked list's growth");
 
 // the move's allowance (lib/credit-rules MOVE_MONTHLY_USD): free for the applicant, so no credit gate; capped per
 // account a month, and it steps aside for the day when the platform nears its daily limit
@@ -105,6 +110,7 @@ async function assertMoveBudget(userId: string) {
 // call before every model request
 export async function assertBudget(userId: string, agent: string) {
   if (agent === "library") return assertLibraryBudget();
+  if (agent === "funding") return assertOwnAllowance("funding", FUNDING_DAILY_USD, FUNDING_MONTHLY_USD, "the funding catalog's recheck");
   if (isMoveAgent(agent)) return assertMoveBudget(userId);
   const category = categoryOf(agent);
   const [spend, monthly] = await Promise.all([monthSpend(userId), monthlyBudget(userId)]);
