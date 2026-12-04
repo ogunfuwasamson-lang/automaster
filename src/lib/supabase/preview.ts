@@ -148,6 +148,19 @@ const MOVE_TABLES: Record<string, Record<string, unknown>[]> =
       }
     : {};
 
+// what the agents did for the move (lib/move-feed), and the email to a sponsor waiting to be read and sent
+const MOVE_EVENTS: Record<string, unknown>[] =
+  STAGE === "move"
+    ? [
+        { id: "me1", actor: "agent:travel", action: "travel.found", application_id: "m1", context: { low: { price: 768, currency: "USD" } }, created_at: ago(170) },
+        { id: "me2", actor: "agent:visa", action: "visa.prepared", application_id: "m1", context: { fees: 2, documents: 4 }, created_at: ago(200) },
+        { id: "me3", actor: "agent:sponsor", action: "email.drafted", context: { purpose: "sponsor_request", messageId: "m3" }, created_at: ago(60 * 20) },
+        { id: "me4", actor: "agent:planner", action: "funding.admit_scholarships", application_id: "m1", context: { added: 1 }, created_at: ago(60 * 24 * 2) },
+        { id: "me5", actor: "agent:planner", action: "offer.facts_found", application_id: "m1", context: { found: ["start_date"] }, created_at: ago(60 * 24 * 3) },
+      ]
+    : [];
+const MOVE_DRAFTS: Record<string, unknown>[] = STAGE === "move" ? [{ id: "m3", direction: "out", status: "draft", subject: "Support for my master's at the University of Toronto", to_email: "tunde@example.com", purpose: "sponsor_request", body: "Dear Tunde, ..." }] : [];
+
 const TABLES: Record<string, Record<string, unknown>[]> = {
   ...MOVE_TABLES,
   outcomes: ADMITS.map((a) => ({ application_id: a.id, label: "admission_verified" })),
@@ -170,10 +183,12 @@ const TABLES: Record<string, Record<string, unknown>[]> = {
     { id: "e3", actor: "agent:runner", action: "runner.portal_found", context: {}, created_at: ago(65) },
     { id: "e4", actor: "agent:recon", action: "recon.discovered", context: {}, created_at: ago(190) },
     { id: "e5", actor: "user", action: "application.packet_approved", context: {}, created_at: ago(300) },
+    ...MOVE_EVENTS,
   ],
   messages: [
     { id: "m1", direction: "in", subject: "Your application is complete", body: "Thank you for applying to the MS in Business Analytics. Your file is now with the committee.", purpose: "other", sent_at: ago(240), status: "received", threads: { application_id: "a6" } },
     { id: "m2", direction: "out", status: "scheduled", subject: "Application fee waiver request", to_email: "admissions@rice.edu", send_after: new Date(Date.now() + 6 * 60_000).toISOString(), body: "Dear Admissions team, ..." },
+    ...MOVE_DRAFTS,
   ],
   ripcords: [],
   jobs: [

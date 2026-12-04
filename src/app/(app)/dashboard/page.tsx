@@ -59,6 +59,7 @@ import { loadToday } from "@/lib/today-data";
 import { calendarAccount, gcalReady } from "@/lib/gcal";
 import { WhatsAppChannel } from "@/components/growth/whatsapp-channel";
 import { MovePanel } from "@/components/move/move-panel";
+import { AppsLine } from "@/components/move/apps-line";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Home" };
@@ -311,7 +312,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           </h1>
           <p className="mt-3 text-[16px] text-muted">
             {move?.plan?.accepted && move.plan.countdown && move.plan.countdown.days >= 0
-              ? `${move.plan.countdown.label} in ${move.plan.countdown.days} day${move.plan.countdown.days === 1 ? "" : "s"}. Your agents are on your move.`
+              ? `${move.plan.countdown.label} in ${move.plan.countdown.days} day${move.plan.countdown.days === 1 ? "" : "s"}. ${move.plan.status.text}`
               : move?.plan && !move.plan.accepted
                 ? "You have an offer to answer. Your agents compared them for you."
                 : next && nextDays !== null
@@ -333,7 +334,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       {/* after a confirmed admission the move leads (the offers, then the plan); before it, today's task */}
       {move?.plan ? (
         <Rise>
-          <MovePanel m={move} />
+          <MovePanel m={move} from={(prof?.portal_details as { city?: string } | null)?.city || move.citizenship} />
         </Rise>
       ) : (
         today && (
@@ -343,10 +344,17 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         )
       )}
 
-      {today && (
+      {/* once an offer is accepted the move card is the one picture of progress: the application map folds into a line */}
+      {move?.plan?.accepted ? (
         <Rise>
-          <JourneyMap map={today.map} userId={user.id} />
+          <AppsLine m={move} />
         </Rise>
+      ) : (
+        today && (
+          <Rise>
+            <JourneyMap map={today.map} userId={user.id} />
+          </Rise>
+        )
       )}
 
 

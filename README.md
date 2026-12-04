@@ -84,6 +84,9 @@ three weeks. once an offer is confirmed:
 - **the new city**: a guide, and each week the events worth a look (their field first), career fairs and student groups.
 - also: an opt-in scam shield for the inbox, a share page for family or a sponsor (`/p/<token>`, no amounts or
   documents), and operator switches to turn each part off (admin).
+- **the page itself**: a boarding pass with the days left and the dates that matter, then tabs (overview, money, visa,
+  travel, settling in, city). the overview is this week's few things (one button each), what the agents did, and the
+  road to the first day by month. on the dashboard, one card replaces the application map once an offer is accepted.
 
 planning, reminders, travel and the city are free to the applicant: the move's agents have their own monthly AI
 allowance. **monid** (`MONID_API_KEY`, a github secret or the agent37 env) gives the travel and city agents live

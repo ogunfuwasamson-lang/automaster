@@ -40,6 +40,7 @@ const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("save_event"), pickId: z.uuid() }),
   z.object({ action: z.literal("progress_link"), make: z.boolean() }),
   z.object({ action: z.literal("draft"), kind: z.enum(["deposit_waiver", "deferral"]), reason: z.string().max(300).optional() }),
+  z.object({ action: z.literal("passport"), expiry: DATE }),
 ]);
 
 export async function POST(req: NextRequest) {
@@ -67,6 +68,13 @@ export async function POST(req: NextRequest) {
     if (!cur) await db.from("progress_links").insert({ token, user_id: uid });
     await logEvent({ userId: uid, actor: "user", action: "progress.link_made" });
     return NextResponse.json({ ok: true, token });
+  }
+  if (b.action === "passport") {
+    // the expiry date only, from the plan's passport check: the number stays with the applicant (lib/never-fill)
+    const { data: cur } = await db.from("profiles").select("portal_details").eq("id", uid).single();
+    await db.from("profiles").update({ portal_details: { ...((cur?.portal_details as Record<string, unknown>) ?? {}), passport_expiry: b.expiry } }).eq("id", uid);
+    await logEvent({ userId: uid, actor: "user", action: "profile.passport_expiry" });
+    return NextResponse.json({ ok: true });
   }
   if (b.action === "save_event") {
     const { data: pick } = await db.from("city_picks").select("title, starts_at, venue, url").eq("id", b.pickId).maybeSingle();

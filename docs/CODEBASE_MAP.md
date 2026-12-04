@@ -67,8 +67,11 @@ queues the planner each day), and every email, booking and offer reply waits for
 | `lib/decision-watch.ts`, `lib/decision-watch-server.ts` | When a decision is likely, by level; asks "heard back?" at most every three weeks, by WhatsApp with taps or on the dashboard |
 | `lib/acceptance.ts` | Accept, decline and undo an offer (`applications.accepted_at`, `accept_source`); `startMove()` queues the planner |
 | `lib/offers.ts`, `lib/move-view.ts` | The offer comparison: net cost a year after aid, reply dates, the funding gap (`fundingGap()`) |
-| `lib/destinations.ts` | Per country: the school's visa document, official visa, work and fee pages, the government's minimum living costs |
-| `lib/move-plan.ts` | The plan: four tracks (funding and fees, visa, travel and housing, settling in) worked back from the first day; who does each task, by when, and what is late. Pure, tested |
+| `lib/destinations.ts` | Per country: the school's visa document, official visa, work and fee pages, the government's minimum living costs, and a planning buffer for the visa's wait and processing time |
+| `lib/move-plan.ts` | The plan: four tracks (funding and fees, visa, travel and housing, settling in) worked back from the first day; who does each task, by when, what is late, each task's button (`cta`), and a status sentence. The visa runs on its own clock: the decision by the best time to book the flight, worked back by the published processing time and wait (`weeksOf()`), with a "tight" or "late" risk; when it's behind, the flight becomes a changeable fare. Pure, tested |
+| `lib/move-money.ts` | The Money tab: the first year's cost and who covers it, what's due when (deposit, housing, the visa's fees, the flight, tuition, living costs), proof of funds. Pure, tested |
+| `lib/move-feed.ts` | "What your agents did": the move agents' events as plain lines with a time. Pure, tested |
+| `lib/move-ui.ts` | The tab each track lives in, due-date labels, and the dashboard's four track tiles (`trackTiles()`) |
 | `lib/move-data.ts`, `lib/move-types.ts` | `loadMove()` reads everything the plan needs for one applicant |
 | `lib/sponsors.ts` | Sponsor contacts (`sponsor_contacts`) and their status |
 | `lib/monid.ts`, `lib/monid-agent.ts` | Monid (`MONID_API_KEY`): run a provider's endpoint, poll, inspect its input schema, cache. `callTool()` lets the model fill the input from the schema; bookings run in sensitive mode (no cache, no logged input, `scrubPersonal()` on the answer) |
@@ -79,8 +82,8 @@ queues the planner each day), and every email, booking and offer reply waits for
 | `lib/whatsapp-after.ts` | The WhatsApp nudges after an admission (reply due, late step, fare drop, a sponsor replied) |
 | `lib/drafts.ts`, `lib/markdown-safe.ts` | Draft helpers; model-written markdown rendered without raw HTML or unsafe links |
 | `lib/move-switch-rules.ts`, `lib/move-switches.ts`, `app/admin/move-switches.tsx` | Operator switches to turn each part off |
-| `app/(app)/move/page.tsx`, `components/move/` | The Your move page: offers, what's next, each track, sponsors, travel (booking choice a or b), the city, the scam check, the share link |
-| `components/move/move-panel.tsx` | The dashboard card: countdown, the four tracks, next for you, what the agents are on |
+| `app/(app)/move/page.tsx` | The Your move page: a boarding pass (`components/move/boarding-pass.tsx`), the offers folded into a line once one is accepted (`offer-line.tsx`), then tabs (`move-tabs.tsx`, synced to the address's hash so `/move#travel` links keep working): Overview (`this-week.tsx`, `agents-feed.tsx`, `road.tsx`), Money (`money.tsx`, `sponsors.tsx`), Visa, Travel (`travel.tsx`: Book on each flight asks (a) or (b)), Settling in, City; the scam check and share link below |
+| `components/move/move-panel.tsx`, `apps-line.tsx` | The dashboard card: route and countdown, this week, what the agents did, the four tracks with a status. Once an offer is accepted the application map folds into `apps-line.tsx` |
 | `app/(app)/practice/`, `components/move/practice-chat.tsx` | The mock interview |
 | `app/p/[token]/page.tsx` | The progress page an applicant shares (`progress_links`): no emails, documents or amounts; not indexed |
 | `app/api/move`, `app/api/sponsors`, `app/api/scam-check`, `app/api/practice`, `app/api/admin/move` | Their API routes |
@@ -208,7 +211,7 @@ listed in `lib/team.ts`.
 | `ai-health.test.ts`, `pricing.test.ts` | Outages, enum repair, cost |
 | `policy.test.ts`, `security.test.ts` | The dial and security guards |
 | `db.test.ts` | Database rules (needs `TEST_DATABASE_URL`) |
-| `move-plan.test.ts`, `after-admission.test.ts` | The move plan, the decision watch, offers, WhatsApp after an admission, credits, privacy |
+| `move-plan.test.ts`, `after-admission.test.ts`, `move-redesign.test.ts` | The move plan and the visa's clock, the decision watch, offers, WhatsApp after an admission, credits, privacy, the money view, the agents' feed |
 | `monid.test.ts`, `scam.test.ts`, `markdown-safe.test.ts` | The Monid client, scam signals, safe markdown |
 
 Run everything with `npx vitest run`; browser tests skip when no browser is available.

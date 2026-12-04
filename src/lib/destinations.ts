@@ -19,6 +19,10 @@ export type Destination = {
   // the government's minimum for living costs, a year, in its currency (null when it doesn't set one: the school
   // states it on the visa document)
   living: { amount: number; currency: string; note: string; url: string } | null;
+  // a planning buffer for the visa, in weeks: the wait for an appointment (biometrics or the interview) and the time
+  // to decide after it. not an official figure: the move plan uses the times the visa agent read on the official
+  // pages (move_plans.facts.visa) as soon as it has them, and says when it's still using these
+  visaWeeks: { wait: number; processing: number };
   health: string;
   carCountry: boolean; // students commonly need a car outside the big cities
   officialSenders: string[]; // email domains of the visa system, fee payments and visa centres for this country
@@ -43,6 +47,7 @@ const TABLE: { match: RegExp; d: Destination }[] = [
       postStudyUrl: "https://studyinthestates.dhs.gov/",
       arrival: [{ id: "permit", label: "Check in with the international student office so your SEVIS record is active" }],
       living: null,
+      visaWeeks: { wait: 8, processing: 2 },
       health: "Most schools enrol you in their student health plan unless you show equal cover.",
       carCountry: true,
       officialSenders: ["state.gov", "fmjfee.com", "usvisa-info.com", "ustraveldocs.com", "ice.gov", "dhs.gov"],
@@ -65,6 +70,7 @@ const TABLE: { match: RegExp; d: Destination }[] = [
         { id: "gp", label: "Register with a GP (a local doctor)", href: "https://www.nhs.uk/nhs-services/gps/how-to-register-with-a-gp-surgery/" },
       ],
       living: { amount: 1136 * 9, currency: "GBP", note: "£1,136 a month for 9 months outside London, £1,483 a month in London", url: "https://www.gov.uk/student-visa/money" },
+      visaWeeks: { wait: 2, processing: 3 },
       health: "You pay the Immigration Health Surcharge with the visa, which covers the NHS.",
       carCountry: false,
       officialSenders: ["gov.uk", "homeoffice.gov.uk", "ukvi.gov.uk", "service.gov.uk"],
@@ -83,6 +89,7 @@ const TABLE: { match: RegExp; d: Destination }[] = [
       postStudyUrl: "https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/work/after-graduation.html",
       arrival: [{ id: "sin", label: "Get a Social Insurance Number before you work", href: "https://www.canada.ca/en/employment-social-development/services/sin.html" }],
       living: { amount: 22895, currency: "CAD", note: "the minimum for one person a year, on top of tuition and travel", url: "https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/study-permit/get-documents.html" },
+      visaWeeks: { wait: 3, processing: 8 },
       health: "Each province has its own rules: many schools enrol international students in a health plan.",
       carCountry: true,
       officialSenders: ["canada.ca", "cic.gc.ca", "ircc.gc.ca", "gc.ca"],
@@ -101,6 +108,7 @@ const TABLE: { match: RegExp; d: Destination }[] = [
       postStudyUrl: "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/temporary-graduate-485",
       arrival: [{ id: "tfn", label: "Get a Tax File Number before you work", href: "https://www.ato.gov.au/individuals-and-families/tax-file-number" }],
       living: { amount: 29710, currency: "AUD", note: "the minimum for one person a year", url: "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500#HowTo" },
+      visaWeeks: { wait: 1, processing: 6 },
       health: "Overseas Student Health Cover (OSHC) for your whole stay is a visa condition.",
       carCountry: true,
       officialSenders: ["homeaffairs.gov.au", "immi.gov.au", "border.gov.au"],
@@ -119,6 +127,7 @@ const TABLE: { match: RegExp; d: Destination }[] = [
       postStudyUrl: "https://www.make-it-in-germany.com/en/",
       arrival: [{ id: "permit", label: "Register your address (Anmeldung), then apply for your residence permit" }],
       living: { amount: 11904, currency: "EUR", note: "about €992 a month, usually in a blocked account", url: "https://www.auswaertiges-amt.de/en/visa-service" },
+      visaWeeks: { wait: 8, processing: 8 },
       health: "Health insurance is required to enrol, usually public student insurance.",
       carCountry: false,
       officialSenders: ["diplo.de", "auswaertiges-amt.de", "videx.diplo.de", ...VISA_CENTRES],
@@ -137,6 +146,7 @@ const TABLE: { match: RegExp; d: Destination }[] = [
       postStudyUrl: "https://www.campusfrance.org/en",
       arrival: [{ id: "permit", label: "Validate your VLS-TS online within 3 months of arriving", href: "https://administration-etrangers-en-france.interieur.gouv.fr" }],
       living: null,
+      visaWeeks: { wait: 3, processing: 3 },
       health: "Register with the French social security for students once enrolled.",
       carCountry: false,
       officialSenders: ["france-visas.gouv.fr", "campusfrance.org", "diplomatie.gouv.fr", "interieur.gouv.fr", ...VISA_CENTRES],
@@ -155,6 +165,7 @@ const TABLE: { match: RegExp; d: Destination }[] = [
       postStudyUrl: "https://www.irishimmigration.ie/my-situation-has-changed-since-i-arrived-in-ireland/third-level-graduate-programme/",
       arrival: [{ id: "permit", label: "Register with immigration for your Irish Residence Permit" }],
       living: null,
+      visaWeeks: { wait: 2, processing: 8 },
       health: "Private medical insurance is a condition of your permission.",
       carCountry: false,
       officialSenders: ["irishimmigration.ie", "justice.ie", "dfa.ie", ...VISA_CENTRES],
@@ -173,6 +184,7 @@ const TABLE: { match: RegExp; d: Destination }[] = [
       postStudyUrl: "https://ind.nl/en/residence-permits/work/residence-permit-for-orientation-year",
       arrival: [{ id: "permit", label: "Register with your municipality to get your BSN" }],
       living: null,
+      visaWeeks: { wait: 1, processing: 6 },
       health: "Check whether you need Dutch health insurance once you work.",
       carCountry: false,
       officialSenders: ["ind.nl", "netherlandsworldwide.nl", ...VISA_CENTRES],
@@ -191,6 +203,7 @@ const TABLE: { match: RegExp; d: Destination }[] = [
       postStudyUrl: "https://www.immigration.govt.nz",
       arrival: [{ id: "ird", label: "Get an IRD number before you work", href: "https://www.ird.govt.nz" }],
       living: null,
+      visaWeeks: { wait: 1, processing: 6 },
       health: "Medical and travel insurance is a condition of your visa.",
       carCountry: true,
       officialSenders: ["immigration.govt.nz", "govt.nz"],
@@ -209,6 +222,7 @@ const TABLE: { match: RegExp; d: Destination }[] = [
       postStudyUrl: "https://www.visaforchina.cn",
       arrival: [{ id: "permit", label: "Apply for your residence permit within 30 days of arriving" }],
       living: null,
+      visaWeeks: { wait: 2, processing: 1 },
       health: "Schools usually require their student insurance.",
       carCountry: false,
       officialSenders: ["visaforchina.cn", "visaforchina.org", "mfa.gov.cn"],
@@ -227,6 +241,7 @@ const GENERIC: Destination = {
   postStudyUrl: "",
   arrival: [],
   living: null,
+  visaWeeks: { wait: 4, processing: 6 },
   health: "Check what health insurance your school and visa require.",
   carCountry: false,
   officialSenders: VISA_CENTRES,

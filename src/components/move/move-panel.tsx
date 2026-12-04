@@ -1,14 +1,24 @@
 import Link from "next/link";
-import { ArrowRight, Bot, Plane } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { MoveData } from "@/lib/move-data";
+import type { MoveTask } from "@/lib/move-plan";
 import { offerViews } from "@/lib/move-view";
-import { TaskList } from "@/components/move/task-list";
+import { TILE_LABEL, dueLabel, trackTiles, type TileStatus } from "@/lib/move-ui";
 import { OfferCompare } from "@/components/move/offer-compare";
+import { Flaps } from "@/components/move/boarding-pass";
+import { AgentsFeed } from "@/components/move/agents-feed";
+import { ThisWeek } from "@/components/move/this-week";
 
-// the dashboard's lead card after an admission (founder, 4 dec 2026: proactive, clear): before an offer is accepted,
-// the offers side by side with their reply dates; after, the countdown to landing, how far each part of the move
-// has come, the next things for the applicant, and what the agents are doing about the rest
-export function MovePanel({ m }: { m: MoveData }) {
+// the dashboard's lead card after an admission (redesign, 4 dec 2026, from the approved mockup): before an offer is
+// accepted, the offers side by side; after, one card for the whole move: where they're going and the days left, the
+// one thing that matters this week, what the agents did, and each part of the move with its status. the application
+// map folds away once an offer is accepted (components/move/apps-line), so the home screen has one picture of progress
+
+const PILL: Record<TileStatus, string> = { late: "bg-stop/10 text-stop", needs: "bg-signal/10 text-signal", later: "bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400", ok: "bg-go/10 text-go" };
+
+const target = (t: MoveTask) => ((t.cta === "Open the official page" || t.cta === "Read the rules") && t.official ? { href: t.official, external: true } : { href: t.href ?? "/move" });
+
+export function MovePanel({ m, from }: { m: MoveData; from?: string | null }) {
   const p = m.plan;
   const d = m.destination;
   const confirmed = m.offers.rows.filter((r) => r.verified && (r.status === "admitted" || r.status === "accepted"));
@@ -36,66 +46,68 @@ export function MovePanel({ m }: { m: MoveData }) {
 
   const city = m.settings?.city || d.city || d.school.split(",")[0];
   const days = p.countdown?.days ?? null;
+  const [top, ...rest] = p.next;
+  const soon = new Date(Date.parse(`${m.today}T00:00:00Z`) + 7 * 86_400_000).toISOString().slice(0, 10);
+  const weekly = p.next.some((t) => t.state === "late" || (!!t.due && t.due <= soon));
+  const priced = m.trips.flights.filter((f) => f.price != null && f.source !== "links").sort((a, b) => Number(a.price) - Number(b.price))[0];
+  const cheapest = priced ? `${(priced.currency ?? "USD").toUpperCase() === "USD" ? "$" : `${priced.currency} `}${Math.round(Number(priced.price)).toLocaleString("en-US")}` : null;
+  const tiles = trackTiles({ plan: p, today: m.today, gapUsd: m.gapUsd, cheapest, homeAirport: m.settings?.home_airport ?? null, city, events: m.city.events.length });
+  const dates = [p.arriveBy ? `Land by ${dueLabel(p.arriveBy).replace(/^\w+ /, "")}` : null, p.startDate ? `first class ${dueLabel(p.startDate).replace(/^\w+ /, "")}` : null].filter(Boolean).join(", ");
+
   return (
-    <section className="rounded-2xl border border-go/25 bg-surface p-5 shadow-card sm:p-6" aria-labelledby="move-head">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+    <section className="overflow-hidden rounded-2xl border border-line bg-surface shadow-card" aria-labelledby="move-head">
+      <div className="flex flex-wrap items-center justify-between gap-x-7 gap-y-4 bg-board px-5 py-5 text-flap sm:px-6">
         <div className="min-w-0">
-          <p className="flex items-center gap-1.5 text-[13px] font-medium text-go">
-            <Plane className="size-3.5" aria-hidden />
-            Your move
-          </p>
-          <h2 id="move-head" className="mt-1 font-serif text-[24px] leading-snug sm:text-[28px]">
-            {days != null && days > 0 ? `${city} in ${days} day${days === 1 ? "" : "s"}` : days === 0 ? `You land in ${city} today` : `Your plan for ${city}`}
+          <p className="font-mono text-[11px] tracking-[0.14em] text-flap/60 uppercase">Your move</p>
+          <h2 id="move-head" className="mt-1 font-serif text-[28px] leading-tight sm:text-[30px]">
+            {from ? `${from} to ${city}` : `To ${city}`}
           </h2>
-          <p className="mt-0.5 text-[14px] text-muted">
-            {d.programme} at {d.school.split(",")[0]}
-            {p.startDate ? `, starting ${new Date(`${p.startDate}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" })}` : ""}
-          </p>
+          {dates && <p className="mt-0.5 text-[14px] text-flap/75">{dates.charAt(0).toUpperCase() + dates.slice(1)}.</p>}
         </div>
-        <Link href="/move" className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl bg-foreground px-4 text-[14px] font-medium text-background transition-opacity hover:opacity-90">
+        {days != null && days >= 0 && <Flaps days={days} size="sm" />}
+        <Link href="/move" className="inline-flex h-11 items-center gap-2 rounded-lg bg-white px-4 text-[14px] font-semibold text-neutral-900 transition-opacity hover:opacity-90">
           Your whole plan <ArrowRight className="size-4" aria-hidden />
         </Link>
       </div>
 
-      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {p.tracks.map((t) => {
-          const pct = t.total ? Math.round((t.done / t.total) * 100) : 0;
-          return (
-            <Link key={t.id} href={`/move#${t.id === "settle" ? "settle" : t.id}`} className="rounded-xl border border-line p-3 transition-colors hover:border-neutral-300 dark:hover:border-neutral-700">
-              <span className="block text-[12.5px] font-medium">{t.label}</span>
-              <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800" role="progressbar" aria-label={t.label} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-                <span className="block h-full rounded-full bg-go transition-[width] duration-500" style={{ width: `${pct}%` }} />
-              </span>
-              <span className="mt-1 block text-[11.5px] text-muted tabular">
-                {t.done} of {t.total} done
-              </span>
-            </Link>
-          );
-        })}
-      </div>
-
-      <div className="mt-5 grid gap-5 lg:grid-cols-2">
-        <div>
-          <h3 className="text-[13px] font-bold uppercase tracking-wide text-muted">Next for you</h3>
-          {p.next.length ? <TaskList applicationId={d.id} tasks={p.next} today={m.today} compact /> : <p className="py-3 text-[14px] text-muted">Nothing needs you right now. Your agents tell you the moment something does.</p>}
-        </div>
-        <div>
-          <h3 className="text-[13px] font-bold uppercase tracking-wide text-muted">Your agents are on it</h3>
-          {p.agentsOn.length ? (
-            <ul className="divide-y divide-dashed divide-line">
-              {p.agentsOn.slice(0, 4).map((t) => (
-                <li key={t.key} className="flex items-start gap-3 py-3">
-                  <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-md bg-neutral-100 dark:bg-neutral-800" aria-hidden>
-                    <Bot className="size-3 animate-pulse" />
-                  </span>
-                  <span className="text-[14px] leading-snug">{t.title}</span>
+      <div className="flex flex-wrap gap-x-7 gap-y-5 p-5 sm:px-6">
+        <div className="min-w-0 flex-[999_1_400px] space-y-2.5">
+          <h3 className="label-mono">{weekly ? "This week" : "Next for you"}</h3>
+          {top ? (
+            <ThisWeek applicationId={d.id} tasks={[{ ...top, go: target(top) }]} today={m.today} />
+          ) : (
+            <p className="text-[14px] text-muted">Nothing needs you right now. Your agents tell you the moment something does.</p>
+          )}
+          {rest.length > 0 && (
+            <ul>
+              {rest.map((t) => (
+                <li key={t.key} className="border-t border-line/70">
+                  <Link href={t.href ?? "/move"} className="flex min-h-11 items-center justify-between gap-3 py-2 text-[14px] hover:opacity-80">
+                    <span>{t.title}</span>
+                    {t.due && <span className={`shrink-0 text-[12px] ${t.state === "late" ? "font-semibold text-stop" : "text-muted"}`}>{dueLabel(t.due)}</span>}
+                  </Link>
                 </li>
               ))}
             </ul>
-          ) : (
-            <p className="py-3 text-[14px] text-muted">Everything they can do for now is done.</p>
           )}
         </div>
+        <div className="min-w-0 flex-[1_1_280px] space-y-1">
+          <h3 className="label-mono">Your agents did</h3>
+          <AgentsFeed feed={m.feed} onIt={m.feed.length ? [] : p.agentsOn.map((t) => t.title)} limit={3} bare />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-px border-t border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+        {tiles.map((t) => (
+          <Link key={t.track} href={`/move#${t.hash}`} className="flex flex-col gap-1 bg-surface px-5 py-4 transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-900">
+            <span className="flex items-center justify-between gap-2">
+              <span className="font-semibold">{t.label}</span>
+              <span className={`rounded-full px-2 py-0.5 text-[12px] font-semibold ${PILL[t.status]}`}>{TILE_LABEL[t.status]}</span>
+            </span>
+            <span className="font-serif text-[19px] leading-snug">{t.main}</span>
+            <span className="line-clamp-2 text-[13px] text-muted">{t.detail}</span>
+          </Link>
+        ))}
       </div>
     </section>
   );

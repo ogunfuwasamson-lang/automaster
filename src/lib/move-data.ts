@@ -6,6 +6,8 @@ import { usStudyBlocked } from "@/lib/us-visa-suspension";
 import { movePlan, type MovePlan } from "@/lib/move-plan";
 import { compareOffers, fundingGap, offerRow, type Offer, type OfferRow } from "@/lib/offers";
 import type { CityPick, MoveFacts, MoveSettings, OfferFacts, SponsorRow, TripBooking, TripOption } from "@/lib/move-types";
+import { moneyView, type MoneyView } from "@/lib/move-money";
+import { FEED_ACTIONS, feedLines, type FeedEvent, type FeedLine } from "@/lib/move-feed";
 
 // everything about an applicant's admissions and their move, in one read: for the dashboard, the Move page, the
 // daily planning pass and WhatsApp. the destination is the offer they accepted, else their confirmed admission with
@@ -26,6 +28,9 @@ export type MoveData = {
   practiced: boolean;
   hasWork: boolean;
   citizenship: string | null;
+  acceptedAt: string | null; // when they accepted the destination's offer
+  feed: FeedLine[]; // what the agents did lately, in plain words
+  money: MoneyView | null; // the year's costs, what's due when, proof of funds
 };
 
 type AppRow = {
@@ -79,13 +84,13 @@ export async function loadMove(userId: string, now = new Date()): Promise<MoveDa
   const accepted = rows.find((a) => a.status === "accepted");
   const best = rows.filter((a) => a.status === "admitted" && verified.has(a.id)).sort((x, y) => (Number(y.aid_offered?.amount_usd) || 0) - (Number(x.aid_offered?.amount_usd) || 0))[0];
   const destRow = accepted ?? best ?? null;
-  const empty: MoveData = { today, offers, destination: null, plan: null, settings: null, trips: { flights: [], stays: [], cars: [], booking: null, watch: [] }, sponsors: [], city: { events: [], places: [] }, gapUsd: null, budgetUsd: profile.funding.annual_budget_usd, pledgesUsd: 0, practiced: false, hasWork: profile.work.length > 0, citizenship };
+  const empty: MoveData = { today, offers, destination: null, plan: null, settings: null, trips: { flights: [], stays: [], cars: [], booking: null, watch: [] }, sponsors: [], city: { events: [], places: [] }, gapUsd: null, budgetUsd: profile.funding.annual_budget_usd, pledgesUsd: 0, practiced: false, hasWork: profile.work.length > 0, citizenship, acceptedAt: null, feed: [], money: null };
   if (!destRow) return empty;
   const destination = { ...offerRow(offerOf(destRow), today), facts: destRow.offer_facts ?? {} };
   const id = destRow.id;
 
   const since = new Date(now.getTime() - 14 * 86_400_000).toISOString().slice(0, 10);
-  const [{ data: plan }, { data: docs }, { data: marks }, { data: sponsors }, { data: options }, { data: booking }, { data: watch }, { count: practice }, { data: arts }, { data: seen }] = await Promise.all([
+  const [{ data: plan }, { data: docs }, { data: marks }, { data: sponsors }, { data: options }, { data: booking }, { data: watch }, { count: practice }, { data: arts }, { data: seen }, { data: recent }] = await Promise.all([
     db.from("move_plans").select("application_id, city, country, start_date, orientation_date, arrive_by, home_airport, dest_airport, booking_mode, facts").eq("application_id", id).maybeSingle(),
     db.from("documents").select("kind").eq("user_id", userId),
     db.from("events").select("context").eq("user_id", userId).eq("action", "journey.step").eq("application_id", id).order("created_at", { ascending: true }).limit(1000),
@@ -96,6 +101,7 @@ export async function loadMove(userId: string, now = new Date()): Promise<MoveDa
     db.from("practice_turns").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("kind", "visa").eq("role", "applicant"),
     db.from("artifacts").select("kind").eq("application_id", id),
     db.from("events").select("action").eq("user_id", userId).eq("application_id", id).in("action", ["funding.plan_drafted", "funding.admit_scholarships", "travel.searching"]).limit(50),
+    db.from("events").select("action, actor, context, created_at").eq("user_id", userId).in("action", FEED_ACTIONS).gte("created_at", new Date(now.getTime() - 30 * 86_400_000).toISOString()).order("created_at", { ascending: false }).limit(40),
   ]);
   const settings = (plan as MoveSettings | null) ?? null;
   const facts = (settings?.facts ?? {}) as MoveFacts;
@@ -165,6 +171,23 @@ export async function loadMove(userId: string, now = new Date()): Promise<MoveDa
     settle: { packReady: !!facts.pack, guideReady: !!facts.guide, events: (events ?? []).length, careerReady: !!facts.career },
     practiced: (practice ?? 0) > 0,
     visaAnswersReady: !!facts.visa_answers,
+    visaTimes: facts.visa ? { wait: facts.visa.wait ?? null, processing: facts.visa.processing ?? null } : null,
+  });
+  const money = moneyView({
+    plan: p,
+    country: destination.country,
+    city: city || destination.school,
+    tuitionUsd: destination.tuitionUsd,
+    livingUsd: destination.living,
+    aidUsd: destination.aidUsd,
+    budgetUsd: profile.funding.annual_budget_usd,
+    pledgesUsd,
+    years: destination.years,
+    gapUsd,
+    depositUsd: destination.facts.deposit_usd ?? null,
+    waiverAsked: set.has("funding.waiver"),
+    visaFees: facts.visa?.fees ?? [],
+    cheapestFlight: priced[0] ? { price: Number(priced[0].price), currency: priced[0].currency ?? "USD" } : null,
   });
   return {
     today,
@@ -181,6 +204,9 @@ export async function loadMove(userId: string, now = new Date()): Promise<MoveDa
     practiced: (practice ?? 0) > 0,
     hasWork: profile.work.length > 0,
     citizenship,
+    acceptedAt: destRow.accepted_at ?? null,
+    feed: feedLines((recent ?? []) as FeedEvent[], now, city || destination.school),
+    money,
   };
 }
 

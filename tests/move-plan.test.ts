@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { movePlan, dueSoon, shift, type MoveInput } from "@/lib/move-plan";
+import { movePlan, dueSoon, shift, weeksOf, type MoveInput } from "@/lib/move-plan";
 import { decisionWindow, askDue, heardFrom, windowLine, type WatchApp } from "@/lib/decision-watch";
 import { compareOffers, offerRow, type Offer } from "@/lib/offers";
 import { destinationFor, roughUsd, ALL_OFFICIAL_SENDERS } from "@/lib/destinations";
@@ -28,8 +28,13 @@ describe("the move plan", () => {
   it("works dates back from the first day, and lands a few days before orientation", () => {
     const p = movePlan(base());
     expect(p.arriveBy).toBe("2027-08-29");
-    expect(task(p, "visa.doc")?.due).toBe(shift("2027-09-08", -90));
-    expect(task(p, "visa.granted")?.owner).toBe("embassy");
+    // the visa works back from the best time to book (a month before landing): Canada's planning buffer is 3 weeks
+    // for a slot and 8 to decide
+    expect(p.visa).toMatchObject({ decisionBy: "2027-07-30", apptBy: "2027-06-04", applyBy: "2027-05-14", waitWeeks: 3, processingWeeks: 8, checked: false });
+    expect(task(p, "visa.doc")?.due).toBe("2027-05-07");
+    expect(task(p, "visa.apply")?.due).toBe("2027-05-14");
+    expect(task(p, "visa.bio")?.due).toBe("2027-06-04");
+    expect(task(p, "visa.granted")).toMatchObject({ owner: "embassy", due: "2027-07-30" });
     expect(task(p, "fees.tuition")?.due).toBe("2027-08-25");
     expect(p.countdown).toEqual({ days: 120, label: "Toronto" });
   });
@@ -71,6 +76,49 @@ describe("the move plan", () => {
     const pre = movePlan(base({ today: "2027-07-01", passportExpiry: null, dest: { ...base().dest, status: "admitted", acceptBy: "2027-07-20", acceptedAt: null, offerAt: "2027-06-29T09:00:00Z" } }));
     expect(task(pre, "visa.passport")).toMatchObject({ due: "2027-07-06", state: "todo" });
     expect(movePlan(base({ today: "2027-07-10", passportExpiry: null, dest: { ...base().dest, status: "admitted", acceptBy: "2027-07-20", acceptedAt: null, offerAt: "2027-06-29T09:00:00Z" } })).tasks.find((t) => t.key === "visa.passport")?.state).toBe("late");
+  });
+
+  it("uses the times the official pages publish, and says when the timing is tight", () => {
+    const p = movePlan(base({ today: "2027-04-25", dest: { ...base().dest, acceptBy: null }, visaTimes: { wait: "about 4 weeks", processing: "8 weeks on average" } }));
+    expect(p.visa).toMatchObject({ waitWeeks: 4, processingWeeks: 8, checked: true, applyBy: "2027-05-07", risk: "tight" });
+    expect(p.status).toEqual({ tone: "soon", text: "The permit timing is tight: apply by 7 May." });
+    expect(task(p, "visa.apply")?.detail).toBe("It takes about 8 weeks to decide after your appointment, and about 4 for a slot.");
+    // on time, the flight waits for the permit
+    expect(task(p, "travel.flight")).toMatchObject({ title: "Book your flight once the visa is granted", state: "waiting", due: "2027-08-04" });
+  });
+
+  it("books a fare that can change when the permit runs behind, and calls it late when it may come after landing", () => {
+    const p = movePlan(base({ today: "2027-06-20", dest: { ...base().dest, acceptBy: null } }));
+    expect(p.visa.expected).toBe("2027-09-05");
+    expect(p.visa.risk).toBe("late");
+    expect(task(p, "travel.flight")).toMatchObject({ title: "Book a changeable fare", state: "todo", due: "2027-07-30" });
+    expect(task(p, "travel.flight")?.detail).toMatch(/likely around 5 Sep/);
+    expect(task(p, "visa.granted")).toMatchObject({ due: "2027-09-05", detail: "Later than the 30 Jul your agents planned for, at today's times." });
+    expect(p.status.tone).toBe("late");
+    // once it's granted, booking is plain
+    expect(task(movePlan(base({ today: "2027-06-20", marks: new Set(["visa.granted"]) })), "travel.flight")?.title).toBe("Book your flight");
+  });
+
+  it("reads published times in days, weeks or months, and keeps the longest", () => {
+    expect(weeksOf("8 weeks on average")).toBe(8);
+    expect(weeksOf("about 4 weeks for processing")).toBe(4);
+    expect(weeksOf("2-3 weeks")).toBe(3);
+    expect(weeksOf("15 working days")).toBe(3);
+    expect(weeksOf("45 days")).toBe(7);
+    expect(weeksOf("up to 3 months")).toBe(14);
+    expect(weeksOf("CAD 150")).toBeNull();
+    expect(weeksOf(null)).toBeNull();
+  });
+
+  it("gives each of the applicant's tasks one button, and says in a sentence how the move stands", () => {
+    const p = movePlan(base({ today: "2027-04-20", passportExpiry: null, dest: { ...base().dest, acceptBy: null } }));
+    for (const t of p.tasks.filter((x) => x.owner === "you" && x.step !== "first" && x.state !== "done")) expect(t.cta, t.key).toBeTruthy();
+    expect(p.tasks.filter((x) => x.owner === "agents").every((t) => !t.cta)).toBe(true);
+    expect(task(p, "visa.passport")?.cta).toBe("Add the expiry date");
+    expect(movePlan(base({ dest: { ...base().dest, status: "admitted", acceptBy: "2027-05-10" } })).status).toEqual({ tone: "choose", text: "Choose where you're going: University of Toronto needs your answer by 10 May." });
+    const calm = movePlan(base({ today: "2027-03-01", dest: { ...base().dest, acceptBy: null } }));
+    expect(calm.status.tone).toBe("ok");
+    expect(calm.status.text).toMatch(/^On track\./);
   });
 
   it("documents and what the agents saw tick tasks on their own", () => {
