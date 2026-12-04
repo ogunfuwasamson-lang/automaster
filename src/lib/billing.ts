@@ -54,8 +54,9 @@ export async function billingState(userId: string): Promise<BillingState> {
 // for checkouts started before packs.
 export type PaymentNeed = { kind: "pack" | "submission" | "pro" | "limit" | "request"; label: string; note: string; resumeAt?: string } | null;
 
-// outgoing emails that ask a school for money: charged like a submission
-export const FUNDING_PURPOSES = ["fee_waiver", "aid_reconsideration", "assistantship_inquiry", "scholarship_inquiry"];
+// outgoing emails that ask for money: a credit each (lib/credit-prices). a sponsor's first email counts (its one
+// follow-up doesn't), and so does asking a school to waive the deposit (founder, 4 dec 2026)
+export const FUNDING_PURPOSES = ["fee_waiver", "aid_reconsideration", "assistantship_inquiry", "scholarship_inquiry", "sponsor_request", "deposit_waiver"];
 
 // may this funding request go out without paying first? a free request (study group, before the wallet) or a credit
 export async function requestPaymentNeeded(userId: string, messageId: string): Promise<PaymentNeed> {

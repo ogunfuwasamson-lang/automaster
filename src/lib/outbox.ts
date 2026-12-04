@@ -13,6 +13,13 @@ import { learnSent } from "@/lib/school-memory";
 
 const USER_UNDO_SECONDS = 60;
 
+// emails that only ever go out on the applicant's own tap, whatever the dial says: to people they know personally
+// (a manager, a former boss), and ones that decide or state something for them (turning an offer down, asking to
+// defer, a letter of continued interest). the agents draft them; the applicant reads and sends
+export const PERSONAL_PURPOSES = ["sponsor_request", "sponsor_followup"];
+export const DECIDING_PURPOSES = ["offer_decline", "deferral_request", "loci"];
+export const alwaysAsks = (purpose: string | null | undefined) => PERSONAL_PURPOSES.includes(purpose ?? "") || DECIDING_PURPOSES.includes(purpose ?? "");
+
 type Result = { ok: true; sendAt: string } | { ok: false; reason: string; needsApproval?: boolean; payment?: NonNullable<PaymentNeed> };
 
 async function messageRow(userId: string, messageId: string) {
@@ -54,6 +61,11 @@ export async function schedule(userId: string, messageId: string, by: "user" | "
   }
 
   let undo = USER_UNDO_SECONDS;
+  // personal and deciding emails never leave on the agents' say-so (lib/policy: always the applicant's)
+  if (by === "agent" && alwaysAsks(m.purpose as string | null)) {
+    const v = await guard(userId, PERSONAL_PURPOSES.includes(m.purpose as string) ? "email.personal" : "decide.offer", { agent: "closer", schoolId: m.schoolId });
+    return { ok: false, reason: v.reason, needsApproval: true };
+  }
   if (by === "agent") {
     const v = await guard(userId, "email.new_contact", { agent: "closer", schoolId: m.schoolId, rateCounts: await rateCounts(userId, to) });
     if (v.kind === "blocked") return { ok: false, reason: v.reason };
@@ -128,10 +140,13 @@ async function sendOne(userId: string, messageId: string, attempt: number) {
     const sent = await sendAs(userId, { to: m.to_email!, subject: m.subject ?? "", body: m.body, fromName, threadId: thread?.gmail_thread_id });
     await db.from("messages").update({ status: "sent", sent_at: new Date().toISOString(), gmail_message_id: sent.id, attempts: attempt, last_error: null }).eq("id", messageId);
     await db.from("threads").update({ status: "open", gmail_thread_id: sent.threadId }).eq("id", m.thread_id);
+    const personal = PERSONAL_PURPOSES.includes(m.purpose as string);
     await db.from("contacts").upsert(
-      { user_id: userId, school_id: m.schoolId, email: m.to_email!.toLowerCase(), contact_class: m.purpose === "supervisor_intro" ? "faculty" : m.purpose === "fee_waiver" ? "admissions" : "aid_office", first_contacted_at: new Date().toISOString() },
+      { user_id: userId, school_id: personal ? null : m.schoolId, email: m.to_email!.toLowerCase(), contact_class: personal ? "other" : m.purpose === "supervisor_intro" ? "faculty" : m.purpose === "fee_waiver" || m.purpose === "offer_decline" || m.purpose === "deferral_request" || m.purpose === "loci" ? "admissions" : "aid_office", first_contacted_at: new Date().toISOString() },
       { onConflict: "user_id,email", ignoreDuplicates: true },
     );
+    // a sponsor's email went out: where that request stands (lib/sponsors)
+    if (personal) await import("@/lib/sponsors").then((s) => s.markSent(userId, messageId, m.purpose === "sponsor_followup")).catch(() => {});
     await learnSent(userId, m.schoolId, m.to_email!, m.purpose as string).catch(() => {});
     const eventId = await logEvent({ userId, actor: m.approved_by_user_at ? "user" : "agent:closer", action: "email.sent", applicationId: m.applicationId, channel: "email", context: { messageId, to: m.to_email, purpose: m.purpose, via: "gmail" } });
     await recordOutcome({ userId, eventId, applicationId: m.applicationId ?? undefined, kind: "proxy", label: "sent", source: "system" });

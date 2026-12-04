@@ -20,6 +20,7 @@ import { markReadyForReview, nudgeReviews, nudgeWaiting } from "@/lib/review-rea
 import { sendPayNudges } from "@/lib/nudge";
 import { warnIfCreditLow } from "@/lib/credit";
 import { askToConnect, syncDueCalendars } from "@/lib/calendar-sync";
+import { scheduleMoveDaily } from "@/lib/move-sweep";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -75,6 +76,9 @@ async function handle(req: NextRequest) {
   }
   // scholarship deadline alerts: the 1st of each month from 08:00 UTC, in batches until everyone has theirs
   if (tick && new Date().getUTCDate() === 1 && new Date().getUTCHours() >= 8) await sendMonthlyAlerts(60).catch(() => null);
+  // once a day (07:00 UTC): the planner's pass for everyone near or after an admission: decisions that are due,
+  // replies to offers, the move's reminders and the work whose time has come (agents/planner daily)
+  if (tick && new Date().getUTCHours() === 7 && new Date().getUTCMinutes() < 5) await scheduleMoveDaily().catch(() => 0);
   // the nightly learning pass (02:00 UTC), run under a staff account
   if (tick && new Date().getUTCHours() === 2 && new Date().getUTCMinutes() < 5) await scheduleLearning().catch(() => null);
   // the checked programme list grows by about 100 programmes a day until the founder's target (agents/library)

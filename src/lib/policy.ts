@@ -13,6 +13,11 @@ export const CAPABILITIES = [
   "spend.deposit",
   "state_fact",
   "sign",
+  // after an admission (0041): accepting or declining an offer, emailing someone the applicant knows personally
+  // (a manager, a former boss), and booking travel. all three are always the applicant's
+  "decide.offer",
+  "email.personal",
+  "travel.book",
 ] as const;
 export type Capability = (typeof CAPABILITIES)[number];
 
@@ -51,7 +56,7 @@ export type Verdict =
   | { kind: "blocked"; reason: string };
 
 // these never run without the user, whatever the grant table says
-const ALWAYS_HUMAN: Capability[] = ["sign", "state_fact", "spend.deposit"];
+const ALWAYS_HUMAN: Capability[] = ["sign", "state_fact", "spend.deposit", "decide.offer", "email.personal", "travel.book"];
 
 export function decide(
   capability: Capability,

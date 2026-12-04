@@ -171,6 +171,11 @@ extract the facts from the document.`,
       // an admission letter uploaded without saying what it is: read it as one (agents/admission)
       if (output.detected_kind === "admission_letter")
         await enqueue({ userId: job.user_id, agent: "admission", task: "read_letter", payload: { documentId: doc.id }, idempotencyKey: `admission-letter:${doc.id}` });
+      // a visa document, decision, receipt or booking sent without saying what it is: read it for the move
+      if (["visa_document", "visa_decision", "receipt", "booking"].includes(output.detected_kind)) {
+        const { routeMoveDocument } = await import("@/lib/document-register");
+        await routeMoveDocument(job.user_id, doc.id, output.detected_kind);
+      }
       await scheduleConsolidate(job.user_id);
       // it may complete an application's documents: refresh (or close) those asks
       await refreshDocAsks(job.user_id).catch(() => {});

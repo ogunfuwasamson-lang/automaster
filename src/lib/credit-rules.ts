@@ -31,6 +31,11 @@ export const RESEARCH_MONTHLY_USD = 10;
 // one application's AI (planning, essays, reviews, fee waivers, the portal): past this it pauses for the operator.
 // the only application submitted end to end so far cost $1.77 with its portal run; the top tenth cost under $1
 export const APPLICATION_CEILING_USD = 3;
+// after an admission everything the agents do is free (founder, 4 dec 2026): the move's own monthly backstop per
+// account (planning, visa drafts, travel and city searches through Monid, mock interviews, sponsor emails). a month
+// of daily flight checks, weekly events and a visa pack comes to about a dollar
+export const MOVE_MONTHLY_USD = 4;
+export const MOVE_REASON = "this month's allowance for planning your move is used: it picks up again on the 1st";
 
 export interface Signals {
   paid: boolean; // pro, a pack, a one-off payment

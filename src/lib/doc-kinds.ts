@@ -13,6 +13,11 @@ export const DOC_KINDS = [
   ["portfolio", "Portfolio or writing sample"],
   ["financial", "Bank statement or sponsor letter"],
   ["admission_letter", "Admission letter"],
+  // after an admission (0041): each moves the plan on when it's read (agents/planner proof, agents/visa)
+  ["visa_document", "The school's visa document (I-20, CAS, CoE)"],
+  ["visa_decision", "Visa grant or refusal letter"],
+  ["receipt", "Receipt (deposit, tuition, visa or SEVIS fee)"],
+  ["booking", "Flight or housing booking"],
   ["other", "Something else"],
 ] as const;
 
@@ -33,6 +38,10 @@ export const DOC_KIND_WHY: Partial<Record<DocKind, string>> = {
   award: "Prizes, sport, scholarships, leadership: these unlock waivers and funding",
   portfolio: "Projects, publications, design or writing work",
   financial: "Proof of funds some schools ask for",
+  visa_document: "Ticks the first visa step and starts the rest",
+  visa_decision: "A grant moves you on to travel; a refusal gets a plan for what to do next",
+  receipt: "Ticks the payment off your plan, and visa officers can ask for it",
+  booking: "Ticks the booking off your plan and puts the flight in your calendar",
 };
 
 // what a file probably is, from its name: the intake agent checks and corrects it after reading ("other" when
@@ -45,6 +54,10 @@ export function guessKind(name: string, already: number): string {
   if (/passport|national.?id|\bid\b/i.test(name)) return "passport";
   if (/reference|recommendation|lor\b/i.test(name)) return "reference_letter";
   if (/degree|diploma|certificate|cert/i.test(name)) return /award|prize|winner/i.test(name) ? "award" : "degree_certificate";
+  if (/\bi-?20\b|\bcas\b|confirmation.?of.?(enrol|accept)|\bcoe\b|\bpal\b|attestation/i.test(name)) return "visa_document";
+  if (/visa.?(grant|refus|denial|decision|approval)|refusal|214b|study.?permit.?(approval|letter)/i.test(name)) return "visa_decision";
+  if (/receipt|invoice|payment.?confirm|sevis|i-?901/i.test(name)) return "receipt";
+  if (/e-?ticket|itinerary|booking|reservation|boarding/i.test(name)) return "booking";
   if (/award|prize|honou?r|scholarship/i.test(name)) return "award";
   if (/bank|sponsor|affidavit|proof.?of.?fund/i.test(name)) return "financial";
   if (/sop|statement|essay|personal/i.test(name)) return "old_essay";

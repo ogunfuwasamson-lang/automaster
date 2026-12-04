@@ -21,8 +21,10 @@ export const TRANSITIONS: Record<AppStatus, AppStatus[]> = {
   // back to submitted: an admission marked by mistake, before anything backed it (0036_undo_admission)
   admitted: ["accepted", "declined", "submitted"],
   rejected: [],
-  accepted: [],
-  declined: [],
+  // back to admitted: an offer accepted or declined by mistake (0041_after_admission; the app checks nothing was
+  // booked on the strength of it)
+  accepted: ["admitted"],
+  declined: ["admitted"],
   withdrawn: [],
   dropped: [],
 };

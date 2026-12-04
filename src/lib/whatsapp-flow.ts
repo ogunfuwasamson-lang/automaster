@@ -298,7 +298,7 @@ export function termIn(text: string): string | null {
 
 // ---- after setup: what a typed word asks for ----
 
-export type Command = "help" | "status" | "shortlist" | "link" | "visa" | "questions" | "nocv";
+export type Command = "help" | "status" | "shortlist" | "link" | "visa" | "questions" | "nocv" | "move" | "offers";
 export function commandOf(text: string): Command | null {
   const t = text.trim().toLowerCase().replace(/[.!?]+$/, "");
   if (/^(help|menu|commands|options|hi|hello|hey)$/.test(t)) return "help";
@@ -306,6 +306,8 @@ export function commandOf(text: string): Command | null {
   if (/^(shortlist|my shortlist|schools|programmes|programs|matches)$/.test(t)) return "shortlist";
   if (/^(link|login|log in|sign in|signin|dashboard|open ivyward|website)$/.test(t)) return "link";
   if (/^(visa|my visa|visa guide)$/.test(t)) return "visa";
+  if (/^(move|my move|plan|my plan|next steps?|whats next|what's next|travel|my travel)$/.test(t)) return "move";
+  if (/^(offers|my offers|compare|compare offers|admissions)$/.test(t)) return "offers";
   if (/^(questions|quick questions|cards|form questions)$/.test(t)) return "questions";
   if (/^(no cv|no resume|i (don'?t|do not) have (a )?(cv|resume)|i have no (cv|resume)|(don'?t|do not) have (a )?(cv|resume))$/.test(t)) return "nocv";
   return null;
@@ -319,6 +321,8 @@ export const HELP = `Ask me anything about your applications here, or type one o
 *sign*: read and sign an application that's ready
 *link*: a sign-in link to your dashboard
 *visa*: your visa steps after an offer
+*offers*: compare your offers and their reply dates
+*move*: your plan to your first day: what's next and when
 Reply STOP to turn off messages here.`;
 
 // ---- the shortlist in the chat ----
@@ -396,6 +400,33 @@ export function visaText(stage: { title: string; summary: string; steps?: { labe
   if (!stage || !admitted) return "Your visa steps start once a school admits you. Got an offer letter? Send it here as a file or photo and your agents will confirm it and set out your visa steps.";
   const steps = (stage.steps ?? []).map((s) => `${s.done ? "Done" : "-"} ${s.label}${s.href && !s.done ? `: ${s.href}` : ""}`);
   return [`*${stage.title}*`, stage.summary, ...(steps.length ? ["", ...steps] : []), ...(stage.href ? ["", `The full guide: ${site}${stage.href}`] : [])].join("\n");
+}
+
+// ---- "move" and "offers" (after an admission) ----
+
+export function moveText(m: { city: string | null; days: number | null; next: { title: string; due: string | null }[]; agentsOn: string[]; accepted: boolean } | null, site: string): string {
+  if (!m) return "Your move plan starts once a school admits you and you accept the offer. Got an offer letter? Send it here as a file or photo.";
+  if (!m.accepted) return `Accept an offer and your agents plan your move: funding, the visa, travel and your first weeks. Type *offers* to compare yours, or open ${site}/move`;
+  const when = (d: string | null) => (d ? new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }) : "date to come");
+  return [
+    `*Your move${m.city ? ` to ${m.city}` : ""}*${m.days != null && m.days >= 0 ? `: ${m.days} days to go` : ""}`,
+    ...(m.next.length ? ["", "Next for you:", ...m.next.map((t) => `- ${t.title} (${when(t.due)})`)] : ["", "Nothing needs you right now."]),
+    ...(m.agentsOn.length ? ["", `Your agents are on: ${m.agentsOn.slice(0, 3).join("; ")}.`] : []),
+    "",
+    `The whole plan: ${site}/move`,
+  ].join("\n");
+}
+
+export function offersText(rows: { school: string; netYearUsd: number | null; replyDays: number | null; status: string }[], line: string, site: string): string {
+  if (!rows.length) return "No admissions yet. When a school admits you, I'll compare the offers here.";
+  const usd = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
+  return [
+    "*Your offers*",
+    ...rows.map((r) => `- ${r.school.split(",")[0]}: ${r.status === "accepted" ? "accepted" : r.netYearUsd != null ? `about ${usd(r.netYearUsd)} a year after aid` : "costs still being checked"}${r.replyDays != null && r.replyDays >= 0 && r.status === "admitted" ? `, reply in ${r.replyDays} day${r.replyDays === 1 ? "" : "s"}` : ""}`),
+    ...(line ? ["", line] : []),
+    "",
+    `Compare and accept: ${site}/move#offers`,
+  ].join("\n");
 }
 
 // ---- Ivyward AI's and the cards' questions, as taps ----

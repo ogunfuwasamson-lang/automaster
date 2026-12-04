@@ -1,12 +1,12 @@
 import "server-only";
 import { admin } from "@/lib/supabase/admin";
-import { budgetCheck, categoryOf, monthStartUTC, type Category, type Spend } from "@/lib/pricing";
+import { budgetCheck, categoryOf, isMoveAgent, monthStartUTC, type Category, type Spend } from "@/lib/pricing";
 import { BUDGET_PER_SUBMISSION_USD, planOf, type Plan } from "@/lib/plans";
 import { LEGACY_PACK_SIZE } from "@/lib/geo-pricing";
 import { runsSince } from "@/lib/runs";
 import { creditGate, creditPolicy, todaySpendUsd } from "@/lib/credit";
 import { DEFAULT_POLICY } from "@/lib/credit-policy";
-import { WELCOME_MONTHLY_USD } from "@/lib/credit-rules";
+import { MOVE_MONTHLY_USD, MOVE_REASON, WELCOME_MONTHLY_USD } from "@/lib/credit-rules";
 
 // staff and the nightly learning pass run under admin accounts: capped like everyone, so testing can't drain the
 // credit applicants need (30 days to nov 2026: about $27, half of all spend). the operator sets it (Credit tab)
@@ -61,8 +61,9 @@ export async function monthSpend(userId: string): Promise<Spend> {
   const data = await runsSince<{ agent: string; cost_usd: number | null }>("agent, cost_usd", monthStartUTC(), userId);
   const s: Spend = { total: 0, byCategory: { research: 0, writing: 0, core: 0 } };
   for (const r of data) {
-    // growing the checked list (agents/library) runs under an admin account but has its own allowance (below)
-    if (r.agent === "library") continue;
+    // growing the checked list (agents/library) runs under an admin account but has its own allowance (below), and
+    // so does the work after an admission (MOVE_AGENTS): neither counts against the applicant's month
+    if (r.agent === "library" || isMoveAgent(r.agent)) continue;
     const c = Number(r.cost_usd) || 0;
     s.total += c;
     s.byCategory[categoryOf(r.agent)] += c;
@@ -92,9 +93,19 @@ async function assertLibraryBudget() {
   if (policy.dailyLimitUsd > 0 && platform >= policy.dailyLimitUsd - 1) throw new Hold("the platform is near today's AI limit", tomorrowUTC());
 }
 
+// the move's allowance (lib/credit-rules MOVE_MONTHLY_USD): free for the applicant, so no credit gate; capped per
+// account a month, and it steps aside for the day when the platform nears its daily limit
+async function assertMoveBudget(userId: string) {
+  const [rows, policy, platform] = await Promise.all([runsSince<{ agent: string; cost_usd: number | null }>("agent, cost_usd", monthStartUTC(), userId), creditPolicy(), todaySpendUsd()]);
+  const spent = rows.filter((r) => isMoveAgent(r.agent)).reduce((a, r) => a + (Number(r.cost_usd) || 0), 0);
+  if (spent >= MOVE_MONTHLY_USD) throw new BudgetExceeded(MOVE_REASON, "core");
+  if (policy.dailyLimitUsd > 0 && platform >= policy.dailyLimitUsd * Math.max(1, policy.runawayMultiple)) throw new Hold("the platform is past today's AI limit", tomorrowUTC());
+}
+
 // call before every model request
 export async function assertBudget(userId: string, agent: string) {
   if (agent === "library") return assertLibraryBudget();
+  if (isMoveAgent(agent)) return assertMoveBudget(userId);
   const category = categoryOf(agent);
   const [spend, monthly] = await Promise.all([monthSpend(userId), monthlyBudget(userId)]);
   const check = budgetCheck(spend, monthly, category);

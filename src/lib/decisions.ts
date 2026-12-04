@@ -43,5 +43,33 @@ export async function recordDecision(
       }
     } else await enqueue({ userId, agent: "admission", task: "check", payload: { applicationId }, idempotencyKey: `admission-check:${applicationId}:${Date.now()}` });
   }
+  await afterDecision(userId, applicationId, decision).catch(() => {});
   return { ok: true };
+}
+
+// the agents' next move on each decision, whoever recorded it (founder, 4 dec 2026: proactive, not waiting):
+// an interview gets a mock interview to practise; a waitlist, a letter of continued interest to send; a "no", an
+// offer to look for programmes with later deadlines
+async function afterDecision(userId: string, applicationId: string, decision: Decision) {
+  const db = admin();
+  if (decision === "interview") {
+    await enqueue({ userId, agent: "practice", task: "prepare", payload: { applicationId, kind: "school" }, idempotencyKey: `practice-prepare:${applicationId}` });
+  } else if (decision === "waitlisted") {
+    await enqueue({ userId, agent: "planner", task: "loci", payload: { applicationId }, idempotencyKey: `loci:${applicationId}` });
+  } else if (decision === "rejected") {
+    const { count } = await db.from("approvals").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("kind", "find_more").eq("status", "pending");
+    if (count) return;
+    const { data: app } = await db.from("applications").select("programs(schools(name))").eq("id", applicationId).maybeSingle();
+    const school = (app?.programs as unknown as { schools: { name: string } } | null)?.schools.name?.split(",")[0] ?? "That school";
+    await db.from("approvals").insert({
+      user_id: userId,
+      kind: "find_more",
+      title: `${school} said no. Look for programmes with later deadlines?`,
+      summary: "Your agents search for programmes that fit you and are still open, so this season isn't over.",
+      payload: {},
+      application_id: applicationId,
+      urgency: 2,
+      created_by: "agent:planner",
+    });
+  }
 }

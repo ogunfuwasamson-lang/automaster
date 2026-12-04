@@ -364,6 +364,8 @@ export async function chat(userId: string, m: Msg, flow: Flow | null): Promise<s
   const signed = await signReplies(userId, m, flow);
   if (signed) return signed;
   if (r === "shortlist") return (await sendShortlist(userId, m.from)) ? "shortlist" : noShortlist(m.from);
+  // the decision watch's question, answered with a tap (lib/whatsapp-rules: dec:<application>:<answer>)
+  if (r.startsWith("dec:")) return decisionTap(userId, m.from, r);
   if (r.startsWith("app:")) return showApp(userId, m.from, r.slice(4));
   if (r.startsWith("start:")) return startApp(userId, m.from, r.slice(6));
   const card = F.cardReply(r);
@@ -474,7 +476,34 @@ async function command(userId: string, phone: string, cmd: F.Command): Promise<s
       await sendText(phone, F.visaText(stage, !!t?.map.destination, SITE.url.replace(/^https?:\/\//, "")));
       return "visa";
     }
+    case "move": {
+      const { loadMove } = await import("@/lib/move-data");
+      const mv = await loadMove(userId).catch(() => null);
+      const p = mv?.plan;
+      await sendText(phone, F.moveText(p && mv?.destination ? { city: mv.settings?.city ?? mv.destination.city, days: p.countdown?.days ?? null, next: p.next.map((t) => ({ title: t.title, due: t.due })), agentsOn: p.agentsOn.map((t) => t.title), accepted: p.accepted } : null, SITE.url.replace(/^https?:\/\//, "")));
+      return "move";
+    }
+    case "offers": {
+      const { loadMove } = await import("@/lib/move-data");
+      const mv = await loadMove(userId).catch(() => null);
+      await sendText(phone, F.offersText(mv?.offers.rows ?? [], mv?.offers.line ?? "", SITE.url.replace(/^https?:\/\//, "")));
+      return "offers";
+    }
   }
+}
+
+// a tap on the decision watch's question: recorded like a decision they entered themselves
+async function decisionTap(userId: string, phone: string, payload: string): Promise<string> {
+  const [, appId, heard] = payload.split(":");
+  const { answerDecision, heardById } = await import("@/lib/decision-watch-server");
+  const h = heardById(heard ?? "");
+  if (!appId || !h) {
+    await sendText(phone, "I didn't catch that. Tell me what the school said, or open your dashboard.");
+    return "decision: unclear";
+  }
+  const r = await answerDecision(userId, appId, h, "whatsapp");
+  await sendText(phone, r.ok ? r.note : "I couldn't record that one. Open the application on your dashboard to update it.");
+  return `decision: ${h}`;
 }
 
 async function voiceNote(userId: string, phone: string): Promise<string> {

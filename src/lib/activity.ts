@@ -78,6 +78,41 @@ const LABELS: Record<string, string> = {
   "runner.answers_changed": "the portal shortened or changed some answers: check them on its review page",
   "runner.portal_found": "found the application portal",
   "runner.account_created": "created a portal account",
+  // after an admission (0041)
+  "offer.accepted": "you accepted an offer",
+  "offer.declined": "you declined an offer",
+  "offer.undone": "you took back an offer decision",
+  "offer.facts_found": "read the school's pages about your offer",
+  "move.started": "started planning your move",
+  "journey.step": "a step on your plan was ticked off",
+  "funding.admit_scholarships": "looked for awards open to admitted students",
+  "email.drafted": "drafted an email for you to read and send",
+  "decision.asked": "asked whether you've heard from a school",
+  "decision.not_yet": "you said you haven't heard yet",
+  "decision.found": "found a school's decision in your inbox",
+  "visa.prepared": "prepared your visa pack",
+  "visa.refused": "read your visa decision and planned what's next",
+  "travel.searching": "is looking for flights and places to stay",
+  "travel.found": "found travel options",
+  "travel.price_drop": "spotted a fare drop",
+  "travel.pay_link": "made a payment link for your trip",
+  "city.guide_ready": "wrote your city guide",
+  "city.week": "picked this week's events in your new city",
+  "sponsor.added": "you added someone to ask for support",
+  "sponsor.removed": "you removed someone from your sponsor list",
+  "sponsor.suggested": "suggested who to ask for support with your studies",
+  "sponsor.pledged": "a sponsor pledged support",
+  "sponsor.replied": "a sponsor replied",
+  "sponsor.declined": "a sponsor said not this time",
+  "practice.finished": "finished a mock interview with you",
+  "scam.flagged": "flagged an email that looks like a scam",
+  "inbox.offer_accepted": "a school confirmed your acceptance",
+  "inbox.visa_document": "your school sent your visa document",
+  "inbox.visa_update": "a visa office emailed an update",
+  "inbox.visa_refused": "a visa office emailed a decision",
+  "inbox.housing": "a school emailed about housing",
+  "inbox.orientation": "a school emailed about orientation",
+  "inbox.sponsor_reply": "a sponsor replied to your request",
 };
 
 // status changes in the words the rest of the app uses for them
@@ -116,6 +151,7 @@ export function describe(e: EventRow): string | null {
   if (RUNNER_PLUMBING.test(e.action)) return null;
   // a stop on our side isn't the applicant's to act on: the operator is told instead
   if (e.action === "runner.needs_you" && !APPLICANT_STOPS.has(String(e.context?.reason ?? ""))) return null;
+  if (LABELS[e.action] && e.action.startsWith("decision.")) return LABELS[e.action];
   if (e.action.startsWith("decision.")) return `you recorded a decision: ${e.action.slice(9)}`;
   if (e.action.startsWith("application.") && !LABELS[e.action]) return STAGE[e.action.slice(12)] ?? `application moved to ${e.action.slice(12).replace(/_/g, " ")}`;
   if (e.action === "calendar.synced") {

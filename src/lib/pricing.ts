@@ -54,6 +54,12 @@ export const CATEGORY_SHARE: Record<Category, number> = {
   core: 0.2, // interview, document reading, profile cleanup
 };
 
+// the agents that work after an admission (planning the move, the visa, travel, the city, mock interviews, emails to
+// sponsors and to the schools they turn down): free for every admitted applicant (founder, 4 dec 2026), so they
+// have their own monthly allowance (lib/budget) instead of the credit gate's
+export const MOVE_AGENTS = ["planner", "travel", "city", "visa", "practice", "scam", "sponsor"] as const;
+export const isMoveAgent = (agent: string) => (MOVE_AGENTS as readonly string[]).includes(agent);
+
 export function categoryOf(agent: string): Category {
   if (agent === "recon" || agent === "library") return "research";
   if (agent === "strategist" || agent === "writer" || agent === "redteam" || agent === "closer") return "writing";

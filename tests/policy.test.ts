@@ -63,6 +63,14 @@ describe("policy.decide", () => {
   it("missing grant defaults to asking", () => {
     expect(decide("prefill", [], none, { agent }).kind).toBe("needs_approval");
   });
+
+  it("accepting an offer, emailing someone they know and booking travel are always the applicant's", () => {
+    for (const c of ["decide.offer", "email.personal", "travel.book"] as const) {
+      // even a grant set to auto (no such row is seeded, but a bad write must not loosen it)
+      const v = decide(c, [{ capability: c, mode: "auto", undo_seconds: 0, ceiling_cents: null, rate_limit: null }], none, { agent });
+      expect(v.kind).toBe("needs_approval");
+    }
+  });
 });
 
 describe("app-state", () => {
@@ -73,6 +81,13 @@ describe("app-state", () => {
   });
   it("every status has a transition entry", () => {
     for (const s of APP_STATUSES) expect(TRANSITIONS[s]).toBeDefined();
+  });
+  it("an accepted or declined offer can go back to admitted, and nowhere else", () => {
+    expect(canTransition("admitted", "accepted")).toBe(true);
+    expect(canTransition("accepted", "admitted")).toBe(true);
+    expect(canTransition("declined", "admitted")).toBe(true);
+    expect(canTransition("accepted", "declined")).toBe(false);
+    expect(canTransition("accepted", "submitted")).toBe(false);
   });
 });
 

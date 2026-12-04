@@ -20,7 +20,10 @@ export function Dial({ grants }: { grants: { capability: string; mode: GrantMode
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const order = Object.keys(CAPABILITY_LABEL);
-  const sorted = [...grants].sort((a, b) => order.indexOf(a.capability) - order.indexOf(b.capability));
+  // the always-you steps after an admission have no grant row (lib/policy decides them before any grant): shown so
+  // the applicant sees every line the agents can't cross
+  const always = ["decide.offer", "email.personal", "travel.book"].filter((c) => !grants.some((g) => g.capability === c)).map((capability) => ({ capability, mode: "approve" as GrantMode, undo_seconds: 0 }));
+  const sorted = [...grants, ...always].sort((a, b) => order.indexOf(a.capability) - order.indexOf(b.capability));
   return (
     <ul className="divide-y divide-line">
       {sorted.map((g) => {

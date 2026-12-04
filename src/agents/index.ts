@@ -12,6 +12,13 @@ import { library } from "./library";
 import { admission } from "./admission";
 import { advisor } from "./advisor";
 import { whatsapp } from "./whatsapp";
+// after an admission (founder, 4 dec 2026): the move, sponsors, the visa, travel, the city, mock interviews
+import { planner } from "./planner";
+import { sponsor } from "./sponsor";
+import { visa } from "./visa";
+import { travel } from "./travel";
+import { city } from "./city";
+import { practice } from "./practice";
 
 export type Handler = (job: Job) => Promise<Record<string, unknown> | void>;
 
@@ -29,4 +36,10 @@ export const HANDLERS: Record<string, Handler> = {
   ...admission,
   ...advisor,
   ...whatsapp,
+  ...planner,
+  ...sponsor,
+  ...visa,
+  ...travel,
+  ...city,
+  ...practice,
 };

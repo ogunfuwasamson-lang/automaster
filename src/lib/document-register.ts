@@ -8,6 +8,15 @@ import { resolve } from "@/lib/notify";
 import { qualifyAccount } from "@/lib/creators";
 import { unreadableReason } from "@/lib/readable-file";
 
+export const MOVE_KINDS = new Set(["visa_document", "visa_decision", "receipt", "booking"]);
+
+// a visa decision is read by the visa agent (a refusal gets a plan, a grant moves on to travel); the other proofs
+// by the planner (agents/planner proof)
+export async function routeMoveDocument(uid: string, documentId: string, kind: string, runAt?: Date) {
+  if (kind === "visa_decision") await enqueue({ userId: uid, agent: "visa", task: "refusal", payload: { documentId }, idempotencyKey: `visa-decision:${documentId}`, runAt });
+  else await enqueue({ userId: uid, agent: "planner", task: "proof", payload: { documentId, kind }, idempotencyKey: `proof:${documentId}`, runAt });
+}
+
 // a file now in the applicant's storage becomes a document the agents read: from the website's uploader
 // (api/documents) and from WhatsApp (lib/whatsapp-onboard). an admission letter is read for the offer, anything else
 // for profile facts (agents/intake, which also files an unlabelled one under what it turns out to be)
@@ -29,6 +38,8 @@ export async function registerDocument(
   const front = new Date("2000-01-01T00:00:00Z");
   if (d.kind === "admission_letter")
     await enqueue({ userId: uid, agent: "admission", task: "read_letter", payload: { documentId: d.id, applicationId: d.applicationId }, idempotencyKey: `admission-letter:${d.id}`, runAt: front });
+  // the move's proofs: read for what they show (a payment, a booking, the visa document or decision), not for profile facts
+  else if (MOVE_KINDS.has(d.kind)) await routeMoveDocument(uid, d.id, d.kind, front);
   else await enqueue({ userId: uid, agent: "intake", task: "extract", payload: { documentId: d.id }, idempotencyKey: `extract:${d.id}`, runAt: front });
   await releaseHeld(uid).catch(() => {}); // a serious account now: work held for starters goes
   // a new document can be exactly what a stopped submission was waiting for

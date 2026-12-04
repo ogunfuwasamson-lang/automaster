@@ -15,6 +15,12 @@ export const TEMPLATES = {
   // {{1}} first name, {{2}} their email, masked; quick reply "Connect" carrying their IVY code. (connect_whatsapp, worded
   // as "tap to confirm, ignore if this wasn't you", was rejected as INCORRECT_CATEGORY: it read as identity checking)
   connect: "whatsapp_optin_confirm",
+  // after an admission (0041): utility templates Ivyward submits itself (TEMPLATE_DEFS)
+  decision: "decision_check", // {{1}}, {{2}} school; quick replies carry the answer (dec:<application>:<answer>)
+  reply: "offer_reply_reminder", // {{1}}, {{2}} school, {{3}} the date
+  step: "move_step_due", // {{1}}, {{2}} the city, {{3}} when, {{4}} the step
+  fare: "flight_fare_update", // {{1}}, {{2}} the city, {{3}} the fare
+  sponsor: "sponsor_replied", // {{1}}, {{2}} who replied
 } as const;
 
 // templates Ivyward submits to Meta itself (agents/whatsapp "templates"): what each says, with an example for review.
@@ -36,6 +42,38 @@ export const TEMPLATE_DEFS: TemplateDef[] = [
     body: "Hi {{1}}, thanks for opting in to WhatsApp updates from Ivyward for your account {{2}}. Tap Connect to get updates about your applications in this chat. Reply STOP at any time to opt out.",
     example: ["Abebe", "ab•••@gmail.com"],
     quickReplies: ["Connect"],
+  },
+  // after an admission: each is about the applicant's own application or the move it leads to (utility, about 1c)
+  {
+    name: TEMPLATES.decision,
+    category: "UTILITY",
+    body: "Hi {{1}}, decisions from {{2}} are usually out by now. Have you heard about your application? Tap your answer so your agents can plan the next step.",
+    example: ["Abebe", "University College London"],
+    quickReplies: ["Admitted", "Waitlisted", "Not admitted", "Not yet"],
+  },
+  {
+    name: TEMPLATES.reply,
+    category: "UTILITY",
+    body: "Hi {{1}}, your offer from {{2}} needs your reply by {{3}}. Compare your offers and accept the one you choose on Ivyward.",
+    example: ["Abebe", "University of Toronto", "15 April 2027"],
+  },
+  {
+    name: TEMPLATES.step,
+    category: "UTILITY",
+    body: "Hi {{1}}, a step in your move to {{2}} is due {{3}}: {{4}}. Your plan on Ivyward has the details and the official links.",
+    example: ["Abebe", "Toronto", "on 12 June", "book your visa appointment"],
+  },
+  {
+    name: TEMPLATES.fare,
+    category: "UTILITY",
+    body: "Hi {{1}}, the flight your agents are watching to {{2}} dropped to {{3}}. Fares change fast: see your options on Ivyward.",
+    example: ["Abebe", "Toronto", "USD 742"],
+  },
+  {
+    name: TEMPLATES.sponsor,
+    category: "UTILITY",
+    body: "Hi {{1}}, {{2}} replied to your request for support with your studies. Read the reply in your Messages on Ivyward.",
+    example: ["Abebe", "Ada Obi"],
   },
 ];
 
@@ -77,7 +115,16 @@ export const maskEmail = (email: string) => {
   return host ? `${name.slice(0, 2)}•••@${host}` : "";
 };
 
-export type Nudge = { key: string; template: (typeof TEMPLATES)[keyof typeof TEMPLATES]; params: string[]; path: string | null; urgent: boolean };
+export type Nudge = { key: string; template: (typeof TEMPLATES)[keyof typeof TEMPLATES]; params: string[]; path: string | null; urgent: boolean; quickReplies?: string[] };
+
+// after an admission (lib/whatsapp-after): the things worth a message, each already chosen and worded
+export type AfterNudge = {
+  decision?: { appId: string; school: string } | null; // a decision the watch is asking about
+  reply?: { appId: string; school: string; date: string; days: number } | null; // an offer's reply date close
+  step?: { key: string; city: string; when: string; title: string; late: boolean } | null; // a move step due or late
+  fare?: { city: string; price: string; day: string } | null; // a fare drop today
+  sponsor?: { contactId: string; name: string } | null; // a sponsor replied
+};
 
 const short = (school: string) => school.split(",")[0].replace(/\s*\([^)]*\)/g, "").trim();
 // template parameters can't hold line breaks, tabs or long runs of spaces
@@ -87,8 +134,11 @@ const daysTo = (iso: string, today: string) => Math.round((Date.parse(`${iso.sli
 
 // the one thing worth a message, most pressing first: a close deadline on something waiting for them, an application
 // to sign, a document a school needs, an admission to confirm
-export function pickNudge(i: Pick<TodayInput, "apps" | "appDoc">, pendingAdmission: { id: string; school: string } | null, first: string, today: string, live?: Set<string>): Nudge | null {
+export function pickNudge(i: Pick<TodayInput, "apps" | "appDoc">, pendingAdmission: { id: string; school: string } | null, first: string, today: string, live?: Set<string>, after: AfterNudge = {}): Nudge | null {
   const name = clean(first || "there");
+  const has = (t: string) => !live || live.has(t);
+  // an offer's reply date within three days comes before everything: missing it can lose the place
+  if (after.reply && after.reply.days <= 3 && has(TEMPLATES.reply)) return { key: `reply:${after.reply.appId}:${after.reply.days <= 1 ? "1" : "3"}`, template: TEMPLATES.reply, params: [name, clean(short(after.reply.school)), day(after.reply.date)], path: null, urgent: true };
   const waiting = i.apps.filter((a) => a.status === "ready_for_review" || a.id === i.appDoc?.appId);
   const close = waiting
     .filter((a) => a.deadline && daysTo(a.deadline, today) >= 0 && daysTo(a.deadline, today) <= 7)
@@ -100,8 +150,15 @@ export function pickNudge(i: Pick<TodayInput, "apps" | "appDoc">, pendingAdmissi
   }
   const sign = i.apps.filter((a) => a.status === "ready_for_review").sort((a, b) => (a.deadline ?? "9999").localeCompare(b.deadline ?? "9999"))[0];
   if (sign) return { key: `sign:${sign.id}`, template: TEMPLATES.sign, params: [name, clean(short(sign.school))], path: null, urgent: false };
+  // a move step that's late or due within three days (a visa appointment to book, the deposit, the tuition)
+  if (after.step && has(TEMPLATES.step)) return { key: `step:${after.step.key}:${after.step.when}`, template: TEMPLATES.step, params: [name, clean(after.step.city), clean(after.step.when), clean(inSentence(after.step.title))], path: null, urgent: after.step.late };
   if (i.appDoc) return { key: `doc:${i.appDoc.appId}:${i.appDoc.label}`, template: TEMPLATES.doc, params: [name, clean(short(i.appDoc.school)), clean(inSentence(i.appDoc.label))], path: `applications/${i.appDoc.appId}`, urgent: false };
   if (pendingAdmission) return { key: `admission:${pendingAdmission.id}`, template: TEMPLATES.admission, params: [name, clean(short(pendingAdmission.school))], path: `applications/${pendingAdmission.id}`, urgent: false };
+  if (after.reply && has(TEMPLATES.reply)) return { key: `reply:${after.reply.appId}:7`, template: TEMPLATES.reply, params: [name, clean(short(after.reply.school)), day(after.reply.date)], path: null, urgent: false };
+  // the decision watch's question, with the answers as taps
+  if (after.decision && has(TEMPLATES.decision)) return { key: `decision:${after.decision.appId}`, template: TEMPLATES.decision, params: [name, clean(short(after.decision.school))], path: null, urgent: false, quickReplies: ["admitted", "waitlisted", "rejected", "not_yet"].map((h) => `dec:${after.decision!.appId}:${h}`) };
+  if (after.sponsor && has(TEMPLATES.sponsor)) return { key: `sponsor:${after.sponsor.contactId}`, template: TEMPLATES.sponsor, params: [name, clean(after.sponsor.name)], path: null, urgent: false };
+  if (after.fare && has(TEMPLATES.fare)) return { key: `fare:${after.fare.day}`, template: TEMPLATES.fare, params: [name, clean(after.fare.city), clean(after.fare.price)], path: null, urgent: false };
   // a shortlist they haven't looked at, once it's approved by Meta: one message per shortlist (keyed on its count)
   const listed = i.apps.filter((a) => a.status === "shortlisted").length;
   if (listed && live?.has(TEMPLATES.shortlist)) return { key: `shortlist:${listed}`, template: TEMPLATES.shortlist, params: [name, String(listed)], path: null, urgent: false };

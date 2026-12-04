@@ -73,7 +73,7 @@ export async function loadToday(userId: string): Promise<{ task: Task | null; jo
       else ticks.delete(c.key);
     }
   }
-  const map = journeyMap({
+  const mapInput: Parameters<typeof journeyMap>[0] = {
     // the map warns about US schools only while their nationality can't get a new US student visa
     citizenship: usStudyBlocked(profile.identity.citizenship || ((details as Record<string, string | undefined>).passport_country ?? null), profile.identity.other_citizenship)?.country ?? null,
     hasCv: input.hasCv,
@@ -95,6 +95,13 @@ export async function loadToday(userId: string): Promise<{ task: Task | null; jo
         acceptBy: a.aid_offered?.accept_by ?? null,
         scholarshipsChecked: checked.has(a.id),
       })),
-  });
+  };
+  const map = journeyMap(mapInput);
+  // after a confirmed admission, the journey's last stops show the move plan's dated tasks (lib/move-data)
+  if (map.destination) {
+    const { loadMove } = await import("@/lib/move-data");
+    const move = await loadMove(userId).catch(() => null);
+    if (move?.plan && move.destination?.id === map.destination.id) return { task: todaysTask(input), journey: journey(input), map: journeyMap({ ...mapInput, move: move.plan }), input };
+  }
   return { task: todaysTask(input), journey: journey(input), map, input };
 }

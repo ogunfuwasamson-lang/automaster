@@ -233,12 +233,15 @@ export async function sweepWhatsApp(now = new Date()): Promise<{ checked: number
     if (hour < 9 || hour >= 20) continue;
     const today = await loadToday(c.user_id).catch(() => null);
     if (!today) continue;
-    const nudge = pickNudge(today.input, today.map.pendingAdmission, await firstName(c.user_id), now.toISOString().slice(0, 10), await approvedTemplates());
+    const day = now.toISOString().slice(0, 10);
+    // after (or near) an admission: the decision watch, offer replies, the move's steps, fares, sponsors
+    const after = await import("@/lib/whatsapp-after").then((x) => x.afterNudgeFor(c.user_id, day)).catch(() => ({}));
+    const nudge = pickNudge(today.input, today.map.pendingAdmission, await firstName(c.user_id), day, await approvedTemplates(), after);
     if (!nudge) continue;
     const go = shouldSend(c, nudge, { lastActiveAt: await lastActive(c.user_id), now, localHour: hour });
     if (!go.ok) continue;
     try {
-      const id = await sendTemplate(c.phone!, nudge.template, nudge.params, nudge.path);
+      const id = await sendTemplate(c.phone!, nudge.template, nudge.params, nudge.path, nudge.quickReplies);
       await db().from("whatsapp_contacts").update({ last_sent_at: now.toISOString(), last_sent_key: nudge.key, updated_at: now.toISOString() }).eq("user_id", c.user_id);
       await logEvent({ userId: c.user_id, actor: "agent:whatsapp", action: "whatsapp.sent", context: { template: nudge.template, key: nudge.key, id } }).catch(() => "");
       sent++;

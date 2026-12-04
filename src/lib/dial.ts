@@ -24,6 +24,9 @@ export const CAPABILITY_LABEL: Record<string, { name: string; help: string }> = 
   state_fact: { name: "New claims about you", help: "Always you" },
   sign: { name: "Sign or certify anything", help: "Always you. Signing the packet is your signature" },
   "spend.deposit": { name: "Enrollment deposits", help: "Always you" },
+  "decide.offer": { name: "Accept or decline an offer", help: "Always you. Agents compare the offers and draft the emails" },
+  "email.personal": { name: "Emails to people you know", help: "Always you: your manager, employer or a former boss. You read every draft first" },
+  "travel.book": { name: "Book flights and stays", help: "Always you. Agents find and compare; you choose and pay the provider" },
 };
 
 export const MODE_LABEL: Record<GrantMode, string> = {

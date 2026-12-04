@@ -1,5 +1,6 @@
 import { FEE_STEPS, TRAVEL_STEPS, arrivalSteps, visaSteps, type Step } from "@/lib/journey-steps";
 import { US_SUSPENSION_GUIDE, nationalsOf, usSuspension, usSuspensionNote } from "@/lib/us-visa-suspension";
+import type { MovePlan } from "@/lib/move-plan";
 
 // the applicant's whole journey, from their profile to their first day in school (founder's call, 26 nov 2026: Ivyward
 // is with them every step, not only to the submit button). the dashboard shows it as a map. each stop lists the
@@ -39,7 +40,9 @@ export type MapApp = {
   acceptBy: string | null;
   scholarshipsChecked: boolean;
 };
-export type MapInput = { hasCv: boolean; hasTranscript?: boolean; basicsMissing: number; apps: MapApp[]; ticks: Set<string>; citizenship?: string | null };
+// move: the destination's move plan (lib/move-plan), when there is one: its dated tasks become the steps of the
+// last five stops, so the journey and the Move page show one plan
+export type MapInput = { hasCv: boolean; hasTranscript?: boolean; basicsMissing: number; apps: MapApp[]; ticks: Set<string>; citizenship?: string | null; move?: Pick<MovePlan, "tasks"> | null };
 export type JourneyMap = { stages: Stage[]; done: number; current: Stage | null; destination: MapApp | null; pendingAdmission: MapApp | null };
 
 const WRITING = ["preparing", "ready_for_review", "packet_approved"];
@@ -116,8 +119,11 @@ export function journeyMap(i: MapInput): JourneyMap {
   const any = (sts: string[]) => i.apps.some((a) => sts.includes(a.status));
   const dest = destinationOf(i.apps);
   const pending = dest ? null : (i.apps.find((a) => a.status === "admitted" && !a.verified) ?? null);
-  const ticked = (stage: StageId, steps: Step[], auto: Record<string, boolean> = {}): MapStep[] =>
-    steps.map((s) => ({ ...s, done: !!auto[s.id] || (!!dest && i.ticks.has(tickKey(dest.id, stage, s.id))), auto: s.id in auto }));
+  const ticked = (stage: StageId, steps: Step[], auto: Record<string, boolean> = {}): MapStep[] => {
+    const planned = i.move?.tasks.filter((t) => t.stage === stage);
+    if (dest && planned?.length) return planned.map((t) => ({ id: t.step, label: t.title, href: t.href, done: t.state === "done", auto: !!t.auto }));
+    return steps.map((s) => ({ ...s, done: !!auto[s.id] || (!!dest && i.ticks.has(tickKey(dest.id, stage, s.id))), auto: s.id in auto }));
+  };
   const at = (sts: string[]) => sorted(i.apps.filter((a) => sts.includes(a.status)).map(item), i.apps);
 
   const school = dest ? short(dest.school) : "your school";

@@ -172,7 +172,7 @@ export async function creditHistory(userId: string, limit = 150): Promise<Histor
   for (const g of grants ?? []) {
     out.push({ at: g.created_at as string, dir: "in", amount: Number(g.amount), title: grantTitle(g.source as string, g.reference as string | null), detail: null, status: "added", expires: (g.expires_at as string | null) ?? null, left: Number(g.remaining) });
   }
-  const REQUEST: Record<string, string> = { fee_waiver: "Fee waiver request", aid_reconsideration: "Aid reconsideration request", assistantship_inquiry: "Assistantship enquiry", scholarship_inquiry: "Scholarship enquiry" };
+  const REQUEST: Record<string, string> = { fee_waiver: "Fee waiver request", aid_reconsideration: "Aid reconsideration request", assistantship_inquiry: "Assistantship enquiry", scholarship_inquiry: "Scholarship enquiry", sponsor_request: "Sponsorship request", deposit_waiver: "Deposit waiver request" };
   for (const u of uses ?? []) {
     const status = u.status === "held" ? "held" : u.status === "released" ? "returned" : "spent";
     const at = (status === "spent" && u.kind === "application" ? (u.settled_at ?? u.created_at) : u.created_at) as string;

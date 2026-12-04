@@ -61,6 +61,37 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     const { resolve } = await import("@/lib/notify");
     await resolve(uid, new RegExp(`^us-visa:${uid}$`)).catch(() => {});
   }
+  // the decision watch's question ("Heard from UCL?"): their tap records the decision, or "not yet" backs off
+  if (a.kind === "decision_check" && a.application_id) {
+    if (decision === "approve") {
+      const { answerDecision, heardById } = await import("@/lib/decision-watch-server");
+      const heard = heardById(choice ?? "");
+      if (!heard) return NextResponse.json({ error: "pick an answer" }, { status: 400 });
+      const r = await answerDecision(uid, a.application_id, heard, "user");
+      if (!r.ok) return NextResponse.json({ error: r.error }, { status: 400 });
+      after(() => drain("inline-decision", 1).catch(() => {}));
+      return NextResponse.json({ ok: true, note: r.note });
+    }
+  }
+  // the school's email says they accepted: confirming it starts the move (it's their choice: lib/policy decide.offer)
+  if (a.kind === "confirm_acceptance" && decision === "approve" && a.application_id) {
+    const { acceptOffer } = await import("@/lib/acceptance");
+    const r = await acceptOffer(uid, a.application_id, "inbox");
+    if (!r.ok) return NextResponse.json({ error: r.error }, { status: 400 });
+    after(() => drain("inline-accept", 2).catch(() => {}));
+  }
+  // after accepting one offer: turn the others down, each with a polite email they send themselves
+  if (a.kind === "decline_others" && decision === "approve") {
+    const { declineOffer } = await import("@/lib/acceptance");
+    for (const id of ((a.payload as { applicationIds?: string[] }).applicationIds ?? []).slice(0, 20)) await declineOffer(uid, id, "user", true).catch(() => null);
+    after(() => drain("inline-decline", 3).catch(() => {}));
+  }
+  // a "no" from a school: look for programmes that are still open
+  if (a.kind === "find_more" && decision === "approve") {
+    const { enqueue } = await import("@/lib/queue");
+    await enqueue({ userId: uid, agent: "recon", task: "discover", payload: { reason: "after a rejection" }, idempotencyKey: `discover-after-no:${uid}:${new Date().toISOString().slice(0, 10)}` });
+    after(() => drain("inline-discover", 1).catch(() => {}));
+  }
   if (a.kind === "fact_confirm" && decision === "approve") {
     if (!choice) return NextResponse.json({ error: "pick a value" }, { status: 400 });
     const topic = String((a.payload as { topic?: string }).topic ?? "");

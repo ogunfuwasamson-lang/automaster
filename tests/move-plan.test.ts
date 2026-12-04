@@ -1,0 +1,171 @@
+import { describe, it, expect } from "vitest";
+import { movePlan, dueSoon, shift, type MoveInput } from "@/lib/move-plan";
+import { decisionWindow, askDue, heardFrom, windowLine, type WatchApp } from "@/lib/decision-watch";
+import { compareOffers, offerRow, type Offer } from "@/lib/offers";
+import { destinationFor, roughUsd, ALL_OFFICIAL_SENDERS } from "@/lib/destinations";
+
+const base = (o: Partial<MoveInput> = {}): MoveInput => ({
+  today: "2027-05-01",
+  dest: { id: "a1", school: "University of Toronto", programme: "MSc Data Science", country: "Canada", city: "Toronto", status: "accepted", acceptBy: "2027-04-15" },
+  startDate: "2027-09-08",
+  orientationDate: "2027-09-01",
+  arriveBy: null,
+  months: 16,
+  usBlocked: false,
+  passportExpiry: "2031-01-01",
+  docs: new Set(),
+  marks: new Set(),
+  funding: { planned: true, awardsChecked: false, gapUsd: null, hasWork: true, sponsorsAdded: 0, sponsorsSent: 0, sponsorsPledged: 0, waiverAsked: false },
+  travel: { homeAirport: null, flightOptions: 0, cheapest: null, flightBooked: false, awaitingPayment: false, stayOptions: 0, pickup: null, pickupNote: null, housingDeadline: null, searching: false },
+  settle: { packReady: false, guideReady: false, events: 0, careerReady: false },
+  practiced: false,
+  visaAnswersReady: false,
+  ...o,
+});
+const task = (p: ReturnType<typeof movePlan>, key: string) => p.tasks.find((t) => t.key === key);
+
+describe("the move plan", () => {
+  it("works dates back from the first day, and lands a few days before orientation", () => {
+    const p = movePlan(base());
+    expect(p.arriveBy).toBe("2027-08-29");
+    expect(task(p, "visa.doc")?.due).toBe(shift("2027-09-08", -90));
+    expect(task(p, "visa.granted")?.owner).toBe("embassy");
+    expect(task(p, "fees.tuition")?.due).toBe("2027-08-25");
+    expect(p.countdown).toEqual({ days: 120, label: "Toronto" });
+  });
+
+  it("uses the destination's own visa steps and their ids, so old ticks still count", () => {
+    const p = movePlan(base({ marks: new Set(["visa.apply", "visa.bio"]) }));
+    expect(task(p, "visa.apply")?.state).toBe("done");
+    expect(task(p, "visa.bio")?.state).toBe("done");
+    expect(p.tasks.some((t) => t.key === "visa.fee")).toBe(false); // the SEVIS fee is a US step
+    const us = movePlan(base({ dest: { ...base().dest, country: "United States", city: "Boston" } }));
+    expect(task(us, "visa.fee")).toBeTruthy();
+    expect(task(us, "visa.practice")).toBeTruthy();
+  });
+
+  it("before an offer is accepted, the move waits and the reply comes first", () => {
+    const p = movePlan(base({ dest: { ...base().dest, status: "admitted", acceptBy: "2027-05-10" } }));
+    expect(p.accepted).toBe(false);
+    expect(p.countdown).toBeNull();
+    expect(task(p, "funding.accept")).toMatchObject({ state: "todo", due: "2027-05-10", owner: "you" });
+    expect(task(p, "travel.flight")?.state).toBe("waiting");
+    expect(p.next[0].key).toBe("funding.accept");
+  });
+
+  it("marks late tasks and puts them first in what to do next", () => {
+    const p = movePlan(base({ today: "2027-07-01" }));
+    expect(task(p, "visa.funds")?.state).toBe("late");
+    expect(p.next[0].state).toBe("late");
+    expect(p.next.every((t) => t.owner === "you")).toBe(true);
+  });
+
+  it("documents and what the agents saw tick tasks on their own", () => {
+    const p = movePlan(base({ docs: new Set(["visa_document"]), marks: new Set(["visa.granted"]) }));
+    expect(task(p, "visa.doc")).toMatchObject({ state: "done", auto: true });
+    expect(task(p, "visa.granted")?.state).toBe("done");
+    // a flight waits for the visa; once it's granted, booking is the next step
+    expect(task(p, "travel.flight")?.state).not.toBe("waiting");
+  });
+
+  it("warns about a passport that won't last the programme, and asks for the date when it's missing", () => {
+    expect(task(movePlan(base({ passportExpiry: "2028-06-01" })), "visa.passport")?.title).toMatch(/Renew your passport/);
+    expect(task(movePlan(base({ passportExpiry: null })), "visa.passport")?.title).toMatch(/Check your passport/);
+    expect(task(movePlan(base({ passportExpiry: "2031-01-01" })), "visa.passport")).toBeUndefined();
+  });
+
+  it("flags the US suspension and holds the US visa steps", () => {
+    const p = movePlan(base({ usBlocked: true, dest: { ...base().dest, country: "United States", city: "Boston" } }));
+    expect(task(p, "visa.suspended")?.state).toBe("waiting");
+    expect(task(p, "visa.form")?.state).toBe("waiting");
+  });
+
+  it("asks for help from employers only when there's work history, and a deposit waiver only with a gap", () => {
+    expect(task(movePlan(base({ funding: { ...base().funding, hasWork: false } })), "funding.sponsors")).toBeUndefined();
+    expect(task(movePlan(base()), "funding.sponsors")?.owner).toBe("you");
+    expect(task(movePlan(base({ funding: { ...base().funding, gapUsd: 0 } })), "funding.waiver")).toBeUndefined();
+    const gap = movePlan(base({ funding: { ...base().funding, gapUsd: 12000 } }));
+    expect(task(gap, "funding.gap")?.title).toBe("About $12,000 a year still to find");
+    expect(task(gap, "funding.waiver")).toBeTruthy();
+  });
+
+  it("shows what the agents are working on, and keys fit the journey's tick format", () => {
+    const p = movePlan(base({ travel: { ...base().travel, homeAirport: "LOS" } }));
+    expect(p.agentsOn.map((t) => t.key)).toContain("travel.options");
+    for (const t of p.tasks) expect(t.step).toMatch(/^[a-z]{2,20}$/);
+    expect(new Set(p.tasks.map((t) => t.key)).size).toBe(p.tasks.length);
+  });
+
+  it("reminds about tasks due in the next few days", () => {
+    const p = movePlan(base({ today: "2027-06-10" }));
+    const soon = dueSoon(p, "2027-06-10", 3);
+    expect(soon.every((t) => t.owner === "you" && !!t.due && t.due <= "2027-06-13")).toBe(true);
+  });
+});
+
+describe("the decision watch", () => {
+  const app = (o: Partial<WatchApp> = {}): WatchApp => ({ id: "x", school: "UCL", status: "submitted", level: "masters", submittedAt: "2027-01-10T10:00:00Z", deadline: "2027-01-31", lastAskedAt: null, notYetAt: null, ...o });
+
+  it("starts the clock at the later of submission and deadline", () => {
+    expect(decisionWindow(app())).toEqual({ from: shift("2027-01-31", 42), to: shift("2027-01-31", 84) });
+    expect(decisionWindow(app({ deadline: null }))?.from).toBe(shift("2027-01-10", 42));
+    expect(decisionWindow(app({ status: "admitted" }))).toBeNull();
+  });
+
+  it("asks once the window opens, every three weeks at most, and backs off after a 'not yet'", () => {
+    expect(askDue(app(), "2027-03-01")).toBe(false);
+    expect(askDue(app(), "2027-03-20")).toBe(true);
+    expect(askDue(app({ lastAskedAt: "2027-03-10" }), "2027-03-20")).toBe(false);
+    expect(askDue(app({ lastAskedAt: "2027-02-20" }), "2027-03-20")).toBe(true);
+    expect(askDue(app({ notYetAt: "2027-03-15" }), "2027-03-20")).toBe(false);
+  });
+
+  it("reads typed answers", () => {
+    expect(heardFrom("Not yet")).toBe("not_yet");
+    expect(heardFrom("I got in!")).toBe("admitted");
+    expect(heardFrom("waitlisted unfortunately")).toBe("waitlisted");
+    expect(heardFrom("they rejected me")).toBe("rejected");
+    expect(heardFrom("hello")).toBeNull();
+    expect(windowLine(app(), "2027-06-01")).toMatch(/may be out/);
+  });
+});
+
+describe("comparing offers", () => {
+  const offer = (o: Partial<Offer> = {}): Offer => ({ id: "o1", school: "University of Toronto", programme: "MSc", country: "Canada", city: "Toronto", status: "admitted", verified: true, aidUsd: 0, tuitionUsd: 30000, livingUsd: null, months: 16, acceptBy: "2027-05-05", startDate: "2027-09-08", usBlocked: false, ...o });
+
+  it("adds tuition and living costs, less aid, over the programme", () => {
+    const r = offerRow(offer({ aidUsd: 10000 }), "2027-05-01");
+    expect(r.livingSource).toBe("government");
+    expect(r.living).toBe(roughUsd(22895, "CAD"));
+    expect(r.netYearUsd).toBe(30000 + r.living! - 10000);
+    expect(r.years).toBe(1.5);
+    expect(r.flags).toContain("Reply due in 4 days");
+  });
+
+  it("puts the cheapest first, skips a US offer the applicant can't get a visa for, and says when replies are due", () => {
+    const c = compareOffers(
+      [offer({ id: "a", aidUsd: 5000 }), offer({ id: "b", school: "Boston University", country: "United States", city: "Boston", tuitionUsd: 20000, livingUsd: 20000, aidUsd: 30000, usBlocked: true, acceptBy: "2027-04-15" }), offer({ id: "c", school: "UCL", country: "United Kingdom", tuitionUsd: 40000, acceptBy: null })],
+      "2027-05-01",
+    );
+    expect(c.rows[0].id).toBe("b"); // cheapest on paper
+    expect(c.cheapest).toBe("a"); // but the visa is suspended for them
+    expect(c.rows.find((r) => r.id === "b")?.flags[0]).toMatch(/suspended/);
+    expect(c.line).toMatch(/University of Toronto costs you the least/);
+    expect(c.line).toMatch(/needs your reply in 4 days/);
+  });
+});
+
+describe("destinations", () => {
+  it("knows the school's visa document and the official pages", () => {
+    expect(destinationFor("United Kingdom").visaDoc).toBe("CAS");
+    expect(destinationFor("USA").visaDoc).toBe("I-20");
+    expect(destinationFor("Ghana").key).toBe("other");
+    for (const k of ["United States", "United Kingdom", "Canada", "Australia", "Germany", "France", "Ireland", "Netherlands"]) {
+      const d = destinationFor(k);
+      expect(d.visaUrl).toMatch(/^https:\/\//);
+      expect(d.workUrl).toMatch(/^https:\/\//);
+    }
+    expect(ALL_OFFICIAL_SENDERS).toContain("fmjfee.com");
+    expect(roughUsd(100, "XYZ")).toBeNull();
+  });
+});

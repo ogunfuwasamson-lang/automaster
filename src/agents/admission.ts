@@ -139,6 +139,28 @@ export async function confirmAdmission(userId: string, app: AppRow, read: OfferR
 export async function afterAdmit(userId: string, applicationId: string) {
   await enqueue({ userId, agent: "closer", task: "funding_plan", payload: { applicationId }, idempotencyKey: `funding-plan:${applicationId}` });
   await enqueue({ userId, agent: "closer", task: "school_scholarships", payload: { applicationId }, idempotencyKey: `school-scholarships:${applicationId}` });
+  // what the offer means, from the school's own pages (start date, costs, deposit, housing, airport pickup): the
+  // offer comparison and the move plan read it (agents/planner)
+  await enqueue({ userId, agent: "planner", task: "offer_facts", payload: { applicationId }, idempotencyKey: `offer-facts:${applicationId}` });
+  await referralAsk(userId).catch(() => {});
+}
+
+// the happiest moment of the season is the best time to ask: once per applicant, after their first confirmed
+// admission (proactive idea, 4 dec 2026)
+async function referralAsk(userId: string) {
+  const { referralCode, inviteUrl } = await import("@/lib/referrals");
+  const code = await referralCode(userId);
+  if (!code) return;
+  const { CREDITS } = await import("@/lib/credit-prices");
+  await notify({
+    userId,
+    key: "referral:after-admission",
+    kind: "info",
+    title: "Congratulations! Know someone applying?",
+    body: `Share your invite link. When a friend finishes setup, you both get ${CREDITS.invite} credits.\n\n${inviteUrl(code)}`,
+    href: "/credits",
+    actionLabel: "Share your link",
+  });
 }
 
 function askForProof(userId: string, app: AppRow, mailChecked: boolean, email = false) {

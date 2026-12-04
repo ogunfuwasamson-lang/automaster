@@ -230,6 +230,34 @@ d("database invariants", () => {
     await expect(db.query(`update events set application_id = null, action = 'z' where id = $1`, [ev.rows[0].id])).rejects.toThrow(/append-only/);
   });
 
+  it("after an admission: an offer can be accepted and taken back, and the move is the applicant's own", async () => {
+    const sch = await db.query(`select id from schools limit 1`);
+    const s = await db.query(`insert into programs(school_id, name, degree) values ($1, 'MSc Move', 'MSc') returning id`, [sch.rows[0].id]);
+    const app = await db.query(`insert into applications(user_id, program_id, status, packet_approved_at) values ($1, $2, 'packet_approved', now()) returning id`, [ALICE, s.rows[0].id]);
+    const id = app.rows[0].id;
+    for (const to of ["submitted", "admitted", "accepted", "admitted", "declined", "admitted"]) await db.query(`update applications set status = $2 where id = $1`, [id, to]);
+    await expect(db.query(`update applications set status = 'submitted' where id = $1`, [id])).resolves.toBeTruthy(); // admitted -> submitted (0036)
+    await db.query(`update applications set status = 'admitted' where id = $1`, [id]);
+    await db.query(`update applications set status = 'accepted' where id = $1`, [id]);
+    await expect(db.query(`update applications set status = 'declined' where id = $1`, [id])).rejects.toThrow(/illegal application transition/);
+
+    await db.query(`insert into move_plans(application_id, user_id, city, home_airport) values ($1, $2, 'Toronto', 'LOS')`, [id, ALICE]);
+    await expect(db.query(`insert into move_plans(application_id, user_id, home_airport) values ($1, $2, 'lagos')`, [id, ALICE])).rejects.toThrow();
+    await db.query(`insert into sponsor_contacts(user_id, application_id, name, email, relationship) values ($1, $2, 'Ada', 'ada@firm.com', 'manager')`, [ALICE, id]);
+    await expect(db.query(`insert into sponsor_contacts(user_id, name, email, relationship) values ($1, 'Ada again', 'ada@firm.com', 'manager')`, [ALICE])).rejects.toThrow();
+    await db.query(`insert into city_picks(city, kind, title, source) values ('toronto, canada', 'event', 'Jazz night', 'test')`);
+    // the owner reads their own move; someone else sees nothing; city picks are shared
+    const mine = await as(ALICE, () => db.query(`select count(*)::int as n from move_plans`));
+    expect(mine.rows[0].n).toBe(1);
+    const other = await as(BOB, () => db.query(`select (select count(*) from move_plans)::int as m, (select count(*) from sponsor_contacts)::int as s, (select count(*) from city_picks)::int as c`));
+    expect(other.rows[0]).toEqual({ m: 0, s: 0, c: 1 });
+    // caches and progress tokens are server-only
+    await db.query(`insert into tool_cache(key, provider, endpoint, expires_at) values ('k', 'jinko', '/flights/search', now() + interval '1 hour')`);
+    await db.query(`insert into progress_links(token, user_id) values ('abcdefghijklmnopqrstuvwx', $1)`, [ALICE]);
+    const hidden = await as(ALICE, () => db.query(`select (select count(*) from tool_cache)::int as t, (select count(*) from progress_links)::int as p`));
+    expect(hidden.rows[0]).toEqual({ t: 0, p: 0 });
+  });
+
   it("deleting a user cascades cleanly, events included", async () => {
     await db.query(`insert into events(user_id, actor, action) values ($1, 'agent:test', 'x')`, [BOB]);
     const bobApp = await db.query(`select id from applications where user_id = $1 limit 1`, [BOB]);

@@ -11,6 +11,8 @@ import { notify } from "@/lib/notify";
 import { enqueue } from "@/lib/queue";
 import { baseSubject, mailText, parseFrom } from "@/lib/mail-text";
 import { findFollowups } from "@/lib/followups";
+import { destinationFor } from "@/lib/destinations";
+import { admitQuery } from "@/lib/admission-rules";
 
 // the inbox watcher: reads new emails from the applicant's schools, works out what each one means,
 // and puts anything that needs the applicant in their queue. read-only on gmail: nothing is changed there.
@@ -27,6 +29,15 @@ export const KINDS = [
   "account_or_verification",
   "submission_receipt",
   "info_or_marketing",
+  // after an admission (0041): the school confirms they accepted, the visa document is issued, housing and
+  // orientation; from the visa system and visa centres; and replies from people they asked for funding
+  "offer_accepted",
+  "visa_document",
+  "visa_update",
+  "visa_refused",
+  "housing",
+  "orientation",
+  "sponsor_reply",
 ] as const;
 
 const Classified = z.object({
@@ -37,13 +48,22 @@ const Classified = z.object({
   aid_amount_usd: z.number(),
   // for a reply about an application fee waiver: what the school decided
   waiver: z.enum(["granted", "denied", "unclear", "none"]),
+  // for a visa_update: what happened
+  visa_event: z.enum(["appointment", "fee_paid", "biometrics", "granted", "passport_ready", "other", "none"]),
+  // for a sponsor_reply: their answer, and any amount they pledged (USD, total)
+  sponsor_answer: z.enum(["yes", "no", "question", "none"]),
+  pledge_usd: z.number(),
 });
+export type Classified = z.infer<typeof Classified>;
 
 const SYSTEM = `you read one email an applicant received from a university and say what it means for their application.
 kinds: decision_admit / decision_reject / decision_waitlist (a final or waitlist decision), interview_invite, document_request (they want a document, score, transcript, reference), action_required (anything else the applicant must do: deposit, form, deadline, payment), aid_offer (scholarship/assistantship/funding offered), fee_waiver_reply, account_or_verification (logins, codes, password resets), submission_receipt (the school confirms the application was SUBMITTED or received as complete; an email that only says an application or account was created, started or saved is account_or_verification, not this), info_or_marketing (newsletters, events, generic info).
 summary: one plain sentence. action_needed: what the applicant must do, or "" if nothing. due_date: YYYY-MM-DD if the email gives a deadline, else "". aid_amount_usd: yearly amount in USD if an aid offer states one (convert roughly), else 0.
 waiver: for a fee_waiver_reply only: "granted" when the email says the fee is waived or gives a waiver code, "denied" when it refuses, "unclear" when it asks for more or doesn't say; "none" for every other kind.
-only decide "decision_*" when the email itself states the decision; "your decision is available in the portal" is action_required (log in to read it).`;
+only decide "decision_*" when the email itself states the decision; "your decision is available in the portal" is action_required (log in to read it).
+after an admission: offer_accepted (the school confirms the applicant accepted the offer, received their deposit, or confirmed enrolment), visa_document (the school issued or sent the visa document: I-20, CAS, CoE, letter of acceptance or provincial attestation letter), housing (a housing application, offer or deadline), orientation (orientation, arrival or welcome information).
+from a government visa system, a visa fee site or a visa application centre: visa_update, with visa_event: appointment (an appointment booked or rescheduled), fee_paid (a visa or SEVIS fee receipt), biometrics, granted (the visa or permit is approved), passport_ready (the passport is ready to collect), other. visa_refused when the visa or permit is refused. visa_event "none" for every other kind.
+from a person the applicant asked for funding (named below as a sponsor): sponsor_reply, with sponsor_answer: yes (they'll support it), no, question (they want to know more or to talk), and pledge_usd: any total amount they offer, in USD roughly, else 0. sponsor_answer "none" and pledge_usd 0 for every other kind.`;
 
 const ACT: Partial<Record<(typeof KINDS)[number], string>> = {
   decision_admit: "admitted",
@@ -76,6 +96,40 @@ async function schoolDomains(userId: string) {
   return byRoot;
 }
 
+// beyond the schools: once an admission has a move plan, the visa system, fee sites and visa centres of the
+// destination country (lib/destinations), filed under that application; and the people the applicant asked for
+// funding (exact addresses, so a sponsor on gmail.com doesn't bring all of gmail in)
+type Who = { applicationId: string | null; school: string | null; who: "school" | "official" | "sponsor"; contactId?: string };
+async function watchList(userId: string): Promise<{ byRoot: Map<string, Who>; people: Map<string, Who> }> {
+  const db = admin();
+  const schools = await schoolDomains(userId);
+  const byRoot = new Map<string, Who>([...schools].map(([k, v]) => [k, { ...v, who: "school" as const }]));
+  const [{ data: plans }, { data: sponsors }] = await Promise.all([
+    db.from("move_plans").select("application_id, country").eq("user_id", userId).limit(3),
+    db.from("sponsor_contacts").select("id, email, application_id, status").eq("user_id", userId).in("status", ["sent", "followed_up", "replied"]),
+  ]);
+  for (const p of plans ?? []) for (const d of destinationFor(p.country as string | null).officialSenders) if (!byRoot.has(d)) byRoot.set(d, { applicationId: p.application_id as string, school: null, who: "official" });
+  const people = new Map<string, Who>();
+  for (const c of sponsors ?? []) people.set((c.email as string).toLowerCase(), { applicationId: (c.application_id as string | null) ?? null, school: null, who: "sponsor", contactId: c.id as string });
+  return { byRoot, people };
+}
+
+// one email, read by the cheap model: what it means for the application
+async function classify(userId: string, m: { from: string; subject: string }, text: string, who: Who["who"], jobId?: string): Promise<Classified> {
+  const { output } = await runStructured({
+    userId,
+    agent: "inbox",
+    jobId,
+    promptVersion: "inbox-v4",
+    tier: "cheap",
+    system: SYSTEM,
+    prompt: `sender is: ${who === "official" ? "a government visa system, fee site or visa centre" : who === "sponsor" ? "a sponsor (someone the applicant asked for funding)" : "a university"}\nfrom: ${m.from}\nsubject: ${m.subject}\n\n${text.slice(0, 5000)}`,
+    schema: Classified,
+    maxTokens: 500,
+  });
+  return output;
+}
+
 // emails stored before full bodies were kept hold only the one-line summary: fetch the original from gmail,
 // keep the summary as the summary, and fill in the email itself and its sender. a few per check.
 export async function backfillBodies(userId: string, limit = 15): Promise<number> {
@@ -98,10 +152,10 @@ export async function checkInbox(userId: string, jobId?: string) {
   if (!(await canReadMail(userId))) return { skipped: "gmail read not connected" };
   await backfillBodies(userId).catch(() => 0);
   const db = admin();
-  const domains = await schoolDomains(userId);
-  if (!domains.size) return { skipped: "no schools yet" };
+  const { byRoot: domains, people } = await watchList(userId);
+  if (!domains.size && !people.size) return { skipped: "no schools yet" };
   const acct = await mailAccount(userId);
-  const roots = [...domains.keys()].slice(0, 40);
+  const roots = [...[...domains.keys()].slice(0, 50), ...[...people.keys()].slice(0, 15)];
   const mails = await recentMail(userId, `in:anywhere -in:trash newer_than:3d from:(${roots.join(" OR ")})`, 25, async (ids) => {
     const { data } = await db.from("messages").select("gmail_message_id").eq("user_id", userId).in("gmail_message_id", ids);
     return new Set((data ?? []).map((r) => r.gmail_message_id as string));
@@ -112,19 +166,9 @@ export async function checkInbox(userId: string, jobId?: string) {
     const { count } = await db.from("messages").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("gmail_message_id", id);
     if (count) continue;
     const fromDomain = (m.from.match(/@([^>\s]+)/)?.[1] ?? "").toLowerCase();
-    const match = domains.get(hostRoot(fromDomain)) ?? { applicationId: null, school: null };
-
-    const { output: c } = await runStructured({
-      userId,
-      agent: "inbox",
-      jobId,
-      promptVersion: "inbox-v3",
-      tier: "cheap",
-      system: SYSTEM,
-      prompt: `from: ${m.from}\nsubject: ${m.subject}\n\n${mailText(m).slice(0, 5000)}`,
-      schema: Classified,
-      maxTokens: 400,
-    });
+    const fromAddr = (parseFrom(m.from).email ?? "").toLowerCase();
+    const match: Who = people.get(fromAddr) ?? domains.get(hostRoot(fromDomain)) ?? { applicationId: null, school: null, who: "school" };
+    const c = await classify(userId, m, mailText(m), match.who, jobId);
 
     // keep it with the conversation it answers: the gmail thread first, then the same subject for this school,
     // else a new conversation
@@ -150,7 +194,7 @@ export async function checkInbox(userId: string, jobId?: string) {
     // before the inbox migration runs, the extra columns don't exist: keep the summary as the body
     if (insErr) await db.from("messages").insert({ ...base, body: c.summary });
     // anything in it the agents can act on (register, claim a waiver, fill a form) or put in the calendar
-    if (!["account_or_verification", "submission_receipt", "decision_reject"].includes(c.kind)) {
+    if (!["account_or_verification", "submission_receipt", "decision_reject", "sponsor_reply", "visa_refused"].includes(c.kind)) {
       await findFollowups(userId, m, { applicationId: match.applicationId, school: match.school ?? fromDomain, messageId: (ins?.id as string) ?? null }, jobId).catch(() => 0);
     }
     await logEvent({ userId, actor: "agent:inbox", action: `inbox.${c.kind}`, applicationId: match.applicationId, channel: "email", context: { subject: m.subject, summary: c.summary, from: fromDomain } });
@@ -193,8 +237,96 @@ export async function checkInbox(userId: string, jobId?: string) {
         created_by: "agent:inbox",
       });
     }
+    if (match.applicationId || match.who === "sponsor") await afterAdmissionMail(userId, c, match, link).catch(() => {});
   }
+  // scam shield (opt-in): emails beyond the applicant's schools that look like the scams aimed at applicants
+  await import("@/lib/scam-server").then((x) => x.scamPass(userId, [...domains.keys()], jobId)).catch(() => 0);
   return { read: mails.length, added };
+}
+
+// a mark on the move plan (lib/move-plan), by what an email showed: the same event the applicant's own tick writes
+async function markMove(userId: string, applicationId: string, step: string) {
+  await logEvent({ userId, actor: "agent:inbox", action: "journey.step", applicationId, context: { key: `${applicationId}:${step}`, done: true, auto: true } });
+}
+
+// the emails that matter after an admission: an acceptance the school confirmed, the visa document, the visa's
+// progress, housing, and replies from sponsors. each moves the plan on by itself or asks the applicant one thing
+async function afterAdmissionMail(userId: string, c: Classified, match: Who, link: string | null) {
+  const db = admin();
+  const appId = match.applicationId;
+  if (c.kind === "offer_accepted" && appId) {
+    const { data: app } = await db.from("applications").select("status").eq("id", appId).maybeSingle();
+    if (app?.status === "admitted") {
+      const { count } = await db.from("approvals").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("kind", "confirm_acceptance").eq("application_id", appId).eq("status", "pending");
+      if (!count)
+        await db.from("approvals").insert({ user_id: userId, kind: "confirm_acceptance", title: `${match.school ?? "Your school"} says you accepted their offer. Is that right?`, summary: `${c.summary} Confirm it and your agents start planning your move.`, payload: { link }, application_id: appId, urgency: 9, created_by: "agent:inbox" });
+    } else if (app?.status === "accepted") await markMove(userId, appId, "fees.deposit");
+    return;
+  }
+  if (c.kind === "visa_document" && appId) {
+    await markMove(userId, appId, "visa.docissued");
+    await notify({ userId, key: `visa-doc:${appId}`, kind: "info", title: "Your visa document has arrived", body: `${c.summary} Your visa steps are next on your plan.`, href: "/move#visa", actionLabel: "Open your plan", email: true }).catch(() => {});
+    return;
+  }
+  if (c.kind === "visa_update" && appId) {
+    const step = { appointment: "visa.booked", fee_paid: "visa.fee", biometrics: "visa.bio", granted: "visa.granted" }[c.visa_event as string];
+    if (step) await markMove(userId, appId, step);
+    if (c.visa_event === "granted") {
+      await notify({ userId, key: `visa-granted:${appId}`, kind: "info", title: "Your visa is granted", body: "Congratulations. Your agents move on to your flight and your first nights.", href: "/move#travel", actionLabel: "See your travel", email: true }).catch(() => {});
+      await enqueue({ userId, agent: "travel", task: "search", payload: { applicationId: appId }, idempotencyKey: `travel-search:${appId}:granted` });
+    }
+    return;
+  }
+  if (c.kind === "visa_refused" && appId) {
+    await enqueue({ userId, agent: "visa", task: "refusal", payload: { applicationId: appId, text: c.summary }, idempotencyKey: `visa-refusal:${appId}:${new Date().toISOString().slice(0, 10)}` });
+    return;
+  }
+  if (c.kind === "housing" && appId && /^\d{4}-\d{2}-\d{2}$/.test(c.due_date)) {
+    const { data: app } = await db.from("applications").select("offer_facts").eq("id", appId).maybeSingle();
+    const f = (app?.offer_facts ?? {}) as Record<string, unknown>;
+    if (!f.housing_deadline) await db.from("applications").update({ offer_facts: { ...f, housing_deadline: c.due_date } }).eq("id", appId);
+    return;
+  }
+  if (c.kind === "sponsor_reply" && match.contactId) {
+    const { recordReply } = await import("@/lib/sponsors");
+    await recordReply(userId, match.contactId, { answer: c.sponsor_answer, pledgeUsd: c.pledge_usd, summary: c.summary });
+  }
+}
+
+// a deeper look for one application's decision (the watcher reads the last three days; the decision watch asks
+// once a decision is due): the school's decision email from the last four months, recorded the usual way (a
+// one-tap approval). true when one was found
+export async function findDecisionMail(userId: string, applicationId: string, jobId?: string): Promise<boolean> {
+  if (!(await canReadMail(userId))) return false;
+  const db = admin();
+  const { data: app } = await db.from("applications").select("id, portal_url, programs(url, schools(name, website))").eq("id", applicationId).eq("user_id", userId).maybeSingle();
+  if (!app) return false;
+  const p = app.programs as unknown as { url: string | null; schools: { name: string; website: string | null } };
+  const roots = [...new Set([app.portal_url, p.url, p.schools.website].map((u) => normalizeUrl(u)).filter((u): u is string => !!u).map((u) => hostRoot(new URL(u).hostname)))];
+  if (!roots.length) return false;
+  const q = `${admitQuery(roots, p.schools.name).replace(/newer_than:\S+/, "").trim()} newer_than:120d`.replace("(admission OR", "(decision OR waitlist OR unfortunately OR admission OR");
+  const mails = await recentMail(userId, q, 5).catch(() => []);
+  for (const m of mails) {
+    const c = await classify(userId, m, mailText(m), "school", jobId);
+    const decision = ACT[c.kind];
+    if (!decision || decision === "interview") continue;
+    const { count } = await db.from("approvals").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("kind", "record_decision").eq("application_id", applicationId).eq("status", "pending");
+    if (count) return true;
+    const acct = await mailAccount(userId);
+    await db.from("approvals").insert({
+      user_id: userId,
+      kind: "record_decision",
+      title: `${p.schools.name}: ${c.kind === "decision_admit" ? "you were admitted" : c.kind === "decision_reject" ? "decision: not admitted" : "you're on the waitlist"}`,
+      summary: c.summary,
+      payload: { decision, aid_amount_usd: c.aid_amount_usd || 0, link: acct?.email ? `https://mail.google.com/mail/u/?authuser=${encodeURIComponent(acct.email)}#all/${m.id}` : null, due: c.due_date || null },
+      application_id: applicationId,
+      urgency: 9,
+      created_by: "agent:inbox",
+    });
+    await logEvent({ userId, actor: "agent:inbox", action: "decision.found", applicationId, context: { kind: c.kind } });
+    return true;
+  }
+  return false;
 }
 
 const school0 = (name: string | null, domain: string) => name ?? domain;

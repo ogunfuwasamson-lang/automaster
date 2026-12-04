@@ -8,8 +8,10 @@ import { admin } from "@/lib/supabase/admin";
 import { logEvent, recordOutcome } from "@/lib/events";
 import { enqueue } from "@/lib/queue";
 import { drain } from "@/lib/jobs";
-import { canTransition, type AppStatus } from "@/lib/app-state";
+import type { AppStatus } from "@/lib/app-state";
 import { settleHold } from "@/lib/wallet";
+import { recordDecision } from "@/lib/decisions";
+import { acceptOffer, declineOffer, undoOffer } from "@/lib/acceptance";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -21,6 +23,10 @@ const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("mark_submitted") }),
   z.object({ action: z.literal("check_admission") }),
   z.object({ action: z.literal("undo_admission") }),
+  // the offer itself: always the applicant's choice (lib/policy decide.offer)
+  z.object({ action: z.literal("accept_offer") }),
+  z.object({ action: z.literal("decline_offer"), draft: z.boolean().optional() }),
+  z.object({ action: z.literal("undo_offer") }),
   z.object({
     action: z.literal("record_decision"),
     decision: z.enum(["interview", "admitted", "waitlisted", "rejected"]),
@@ -94,33 +100,19 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
       return NextResponse.json({ ok: true });
     }
 
-    // record_decision
-    const to: AppStatus = b.decision;
-    if (!canTransition(status, to)) {
-      if (status === "submitted" && canTransition("under_review", to)) await move("under_review");
-      else return NextResponse.json({ error: `can't record ${to} on an application that is ${status}` }, { status: 400 });
+    if (b.action === "accept_offer" || b.action === "decline_offer" || b.action === "undo_offer") {
+      const r = b.action === "accept_offer" ? await acceptOffer(uid, id, "user") : b.action === "decline_offer" ? await declineOffer(uid, id, "user", b.draft ?? true) : await undoOffer(uid, id);
+      if (!r.ok) return NextResponse.json({ error: r.error }, { status: 400 });
+      after(() => drain("inline-offer", 2).catch(() => {}));
+      return NextResponse.json({ ok: true });
     }
-    const aid = b.decision === "admitted" ? { amount_usd: b.aid_amount_usd ?? 0, note: b.aid_note ?? "", accept_by: b.accept_by ?? null } : null;
-    await move(to, {
-      decision: b.decision,
-      decision_at: new Date().toISOString(),
-      ...(aid ? { aid_offered: aid } : {}),
-    });
-    await logEvent({ userId: uid, actor: "user", action: `decision.${b.decision}`, applicationId: id, programId: app.program_id, context: aid ?? {} });
-    await recordOutcome({
-      userId: uid,
-      applicationId: id,
-      kind: b.decision === "interview" ? "proxy" : "final",
-      label: b.decision,
-      value: aid?.amount_usd,
-      source: "user",
-    });
-    // an admission counts once the school's email or the letter backs it: the inbox is searched now, or the
-    // applicant is asked for the letter. funding and visa steps start when it's confirmed (agents/admission)
-    if (b.decision === "admitted") {
-      await enqueue({ userId: uid, agent: "admission", task: "check", payload: { applicationId: id }, idempotencyKey: `admission-check:${id}:${Date.now()}` });
-      after(() => drain("inline-admission", 1).catch(() => {}));
-    }
+
+    // record_decision: the same path a school email or the decision watch takes (lib/decisions), so the agents' next
+    // move follows whichever way it was recorded (an admission is confirmed from the school's email or the letter)
+    const aid = b.decision === "admitted" ? { amount_usd: b.aid_amount_usd ?? 0, note: b.aid_note ?? "", accept_by: b.accept_by ?? null } : undefined;
+    const r = await recordDecision(uid, id, b.decision, aid, "user");
+    if (!r.ok) return NextResponse.json({ error: r.error }, { status: 400 });
+    if (b.decision !== "rejected") after(() => drain("inline-decision", 1).catch(() => {}));
     return NextResponse.json({ ok: true });
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : String(e) }, { status: 400 });
