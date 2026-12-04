@@ -53,6 +53,21 @@
   "intl_eligible": 146,
   "sha256": "ab63e33a9287fa97dd2e2f46da36a377b314dd7cb79ba2e28a61d875938dae3b"
  },
+ "flagship": {
+  "name": "Flagship scholarships (official pages, checked)",
+  "url": "https://tryivyward.com/scholarships",
+  "publisher": "each programme's official page",
+  "source_type": "manual",
+  "terms": "profiles written from the official pages; every amount, date and name confirmed on the live page",
+  "collected_at": "2026-12-04T18:05:00+00:00",
+  "records": 19,
+  "rejected": 0,
+  "by_status": {
+   "unknown": 19
+  },
+  "intl_eligible": 19,
+  "sha256": "44d0406f6bfc39919bee74d7384694109cff038a28277b424e676fece1784fc8"
+ },
  "studyaustralia": {
   "name": "Study Australia scholarship search",
   "url": "https://search.studyaustralia.gov.au/scholarships",

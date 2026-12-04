@@ -1,5 +1,16 @@
 [
  {
+  "stem": "adrian",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "168528",
+  "name": "Adrian College",
+  "host": "adrian.academicworks.com",
+  "title": "All Opportunities - Adrian College",
+  "found_at": "2026-12-04T17:40:17+00:00"
+ },
+ {
   "stem": "alaskapacific",
   "tld": "com",
   "country": "US",
@@ -55,6 +66,17 @@
   "found_at": "2026-12-04T17:40:17+00:00"
  },
  {
+  "stem": "bc",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "164924",
+  "name": "Boston College",
+  "host": "bc.academicworks.com",
+  "title": "All Opportunities - Boston College Endowed Scholars Program",
+  "found_at": "2026-12-04T17:40:17+00:00"
+ },
+ {
   "stem": "bccc",
   "tld": "com",
   "country": "US",
@@ -63,6 +85,28 @@
   "name": "Baltimore City Community College",
   "host": "bccc.academicworks.com",
   "title": "All Opportunities - Baltimore City Community College Foundation",
+  "found_at": "2026-12-04T17:40:17+00:00"
+ },
+ {
+  "stem": "bemidjistate",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "173124",
+  "name": "Bemidji State University",
+  "host": "bemidjistate.academicworks.com",
+  "title": "All Opportunities - Bemidji State University Scholarships",
+  "found_at": "2026-12-04T17:40:17+00:00"
+ },
+ {
+  "stem": "berkshirecc",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "164775",
+  "name": "Berkshire Community College",
+  "host": "berkshirecc.academicworks.com",
+  "title": "All Opportunities - BCC Foundation Scholarship Opportunities",
   "found_at": "2026-12-04T17:40:17+00:00"
  },
  {
@@ -140,6 +184,17 @@
   "name": "California State University-Los Angeles",
   "host": "calstatela.academicworks.com",
   "title": "All Opportunities - Cal State L.A. - Financial Aid",
+  "found_at": "2026-12-04T17:40:17+00:00"
+ },
+ {
+  "stem": "calvin",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "169080",
+  "name": "Calvin University",
+  "host": "calvin.academicworks.com",
+  "title": "Our Opportunities - Calvin University Scholarships",
   "found_at": "2026-12-04T17:40:17+00:00"
  },
  {
@@ -528,6 +583,17 @@
   "found_at": "2026-12-04T17:40:17+00:00"
  },
  {
+  "stem": "fitchburgstate",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "165820",
+  "name": "Fitchburg State University",
+  "host": "fitchburgstate.academicworks.com",
+  "title": "Our Opportunities - Fitchburg State Scholarships",
+  "found_at": "2026-12-04T17:40:17+00:00"
+ },
+ {
   "stem": "fiu",
   "tld": "com",
   "country": "US",
@@ -602,6 +668,17 @@
   "name": "Golden West College",
   "host": "goldenwestcollege.academicworks.com",
   "title": "All Opportunities - Golden West College",
+  "found_at": "2026-12-04T17:40:17+00:00"
+ },
+ {
+  "stem": "grcc",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "170055",
+  "name": "Grand Rapids Community College",
+  "host": "grcc.academicworks.com",
+  "title": "Our Opportunities - Grand Rapids Community College Scholarships",
   "found_at": "2026-12-04T17:40:17+00:00"
  },
  {
@@ -792,6 +869,39 @@
   "found_at": "2026-12-04T17:40:17+00:00"
  },
  {
+  "stem": "luthersem",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "173896",
+  "name": "Luther Seminary",
+  "host": "luthersem.academicworks.com",
+  "title": "All Opportunities - Luther Seminary",
+  "found_at": "2026-12-04T17:40:17+00:00"
+ },
+ {
+  "stem": "macomb",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "170790",
+  "name": "Macomb Community College",
+  "host": "macomb.academicworks.com",
+  "title": "All Opportunities - Macomb Community College - Scholarships",
+  "found_at": "2026-12-04T17:40:17+00:00"
+ },
+ {
+  "stem": "maritime",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "166692",
+  "name": "Massachusetts Maritime Academy",
+  "host": "maritime.academicworks.com",
+  "title": "All Opportunities - Massachusetts Maritime Academy",
+  "found_at": "2026-12-04T17:40:17+00:00"
+ },
+ {
   "stem": "mcc",
   "tld": "com",
   "country": "US",
@@ -800,6 +910,28 @@
   "name": "Marshalltown Community College",
   "host": "mcc.academicworks.com",
   "title": "All Opportunities - Mott Community College",
+  "found_at": "2026-12-04T17:40:17+00:00"
+ },
+ {
+  "stem": "mnsu",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "173920",
+  "name": "Minnesota State University-Mankato",
+  "host": "mnsu.academicworks.com",
+  "title": "Our Opportunities - Scholarship Finder",
+  "found_at": "2026-12-04T17:40:17+00:00"
+ },
+ {
+  "stem": "monroeccc",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "171225",
+  "name": "Monroe County Community College",
+  "host": "monroeccc.academicworks.com",
+  "title": "All Opportunities - Monroe County Community College Scholarships",
   "found_at": "2026-12-04T17:40:17+00:00"
  },
  {
@@ -858,6 +990,17 @@
   "found_at": "2026-12-04T17:40:17+00:00"
  },
  {
+  "stem": "msu",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "171100",
+  "name": "Michigan State University",
+  "host": "msu.academicworks.com",
+  "title": "All Opportunities - MSU Scholarships",
+  "found_at": "2026-12-04T17:40:17+00:00"
+ },
+ {
   "stem": "msudenver",
   "tld": "com",
   "country": "US",
@@ -891,6 +1034,17 @@
   "found_at": "2026-12-04T17:40:17+00:00"
  },
  {
+  "stem": "ncmich",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "171395",
+  "name": "North Central Michigan College",
+  "host": "ncmich.academicworks.com",
+  "title": "Our Opportunities - North Central Michigan College",
+  "found_at": "2026-12-04T17:40:17+00:00"
+ },
+ {
   "stem": "nd",
   "tld": "com",
   "country": "US",
@@ -899,6 +1053,17 @@
   "name": "University of Notre Dame",
   "host": "nd.academicworks.com",
   "title": "All Opportunities - University of Notre Dame Scholarships",
+  "found_at": "2026-12-04T17:40:17+00:00"
+ },
+ {
+  "stem": "necc",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "167376",
+  "name": "Northern Essex Community College",
+  "host": "necc.academicworks.com",
+  "title": "All Opportunities - Northern Essex Community College Scholarships",
   "found_at": "2026-12-04T17:40:17+00:00"
  },
  {
@@ -1023,6 +1188,17 @@
   "found_at": "2026-12-04T17:40:17+00:00"
  },
  {
+  "stem": "rcc",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "167631",
+  "name": "Roxbury Community College",
+  "host": "rcc.academicworks.com",
+  "title": "Our Opportunities - Riverside Community College District",
+  "found_at": "2026-12-04T17:40:17+00:00"
+ },
+ {
   "stem": "richland",
   "tld": "com",
   "country": "US",
@@ -1067,6 +1243,17 @@
   "found_at": "2026-12-04T17:40:17+00:00"
  },
  {
+  "stem": "salemstate",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "167729",
+  "name": "Salem State University",
+  "host": "salemstate.academicworks.com",
+  "title": "Our Opportunities - Salem State University Scholarships",
+  "found_at": "2026-12-04T17:40:17+00:00"
+ },
+ {
   "stem": "salisbury",
   "tld": "com",
   "country": "US",
@@ -1086,6 +1273,17 @@
   "name": "Samuel Merritt University",
   "host": "samuelmerritt.academicworks.com",
   "title": "All Opportunities - Samuel Merritt University",
+  "found_at": "2026-12-04T17:40:17+00:00"
+ },
+ {
+  "stem": "sc4",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "172291",
+  "name": "St Clair County Community College",
+  "host": "sc4.academicworks.com",
+  "title": "Our Opportunities - St. Clair County Community College",
   "found_at": "2026-12-04T17:40:17+00:00"
  },
  {
@@ -1221,6 +1419,17 @@
   "found_at": "2026-12-04T17:40:17+00:00"
  },
  {
+  "stem": "svsu",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "172051",
+  "name": "Saginaw Valley State University",
+  "host": "svsu.academicworks.com",
+  "title": "Our Opportunities - Saginaw Valley State University Scholarships",
+  "found_at": "2026-12-04T17:40:17+00:00"
+ },
+ {
   "stem": "swccd",
   "tld": "com",
   "country": "US",
@@ -1229,6 +1438,17 @@
   "name": "Southwestern College",
   "host": "swccd.academicworks.com",
   "title": "All Opportunities - Southwestern College Scholarships",
+  "found_at": "2026-12-04T17:40:17+00:00"
+ },
+ {
+  "stem": "towson",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "164076",
+  "name": "Towson University",
+  "host": "towson.academicworks.com",
+  "title": "All Opportunities - Towson University",
   "found_at": "2026-12-04T17:40:17+00:00"
  },
  {
@@ -1353,6 +1573,17 @@
   "found_at": "2026-12-04T17:40:17+00:00"
  },
  {
+  "stem": "udmercy",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "169716",
+  "name": "University of Detroit Mercy",
+  "host": "udmercy.academicworks.com",
+  "title": "All Opportunities - University of Detroit Mercy Scholarships",
+  "found_at": "2026-12-04T17:40:17+00:00"
+ },
+ {
   "stem": "uindy",
   "tld": "com",
   "country": "US",
@@ -1383,6 +1614,28 @@
   "name": "University of Louisiana at Monroe",
   "host": "ulm.academicworks.com",
   "title": "All Opportunities - ULM Scholarships",
+  "found_at": "2026-12-04T17:40:17+00:00"
+ },
+ {
+  "stem": "umass",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "166629",
+  "name": "University of Massachusetts-Amherst",
+  "host": "umass.academicworks.com",
+  "title": "All Opportunities - University of Massachusetts Amherst Scholarships",
+  "found_at": "2026-12-04T17:40:17+00:00"
+ },
+ {
+  "stem": "umb",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "166638",
+  "name": "University of Massachusetts-Boston",
+  "host": "umb.academicworks.com",
+  "title": "All Opportunities - University of Massachusetts - Boston",
   "found_at": "2026-12-04T17:40:17+00:00"
  },
  {
@@ -1474,6 +1727,17 @@
   "found_at": "2026-12-04T17:40:17+00:00"
  },
  {
+  "stem": "westfield",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "168263",
+  "name": "Westfield State University",
+  "host": "westfield.academicworks.com",
+  "title": "All Opportunities - Westfield State University Scholarships",
+  "found_at": "2026-12-04T17:40:17+00:00"
+ },
+ {
   "stem": "wku",
   "tld": "com",
   "country": "US",
@@ -1482,6 +1746,17 @@
   "name": "Western Kentucky University",
   "host": "wku.academicworks.com",
   "title": "Our Opportunities - Western Kentucky University Scholarships",
+  "found_at": "2026-12-04T17:40:17+00:00"
+ },
+ {
+  "stem": "worcester",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "168430",
+  "name": "Worcester State University",
+  "host": "worcester.academicworks.com",
+  "title": "All Opportunities - Worcester State University Scholarships",
   "found_at": "2026-12-04T17:40:17+00:00"
  }
 ]

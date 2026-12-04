@@ -31,6 +31,7 @@ Claude builds and runs the collection in sessions; the app's agent rechecks ever
 | `common.py` | fetcher, robots, text, countries, money, dates, levels and fields, award types, requirements, the record and its checks, the writer |
 | `countries.json` | ISO 3166 countries with names, variants and demonyms |
 | `src_<source>.py` | one collector per source (below) |
+| `review.py` | Claude's hand checks: `sample` prints records to check, `add` records a review |
 | `academicworks_find.py` | finds universities' AcademicWorks portals from the official registries; writes `academicworks_portals.json` |
 | `to_sql.py` | builds idempotent SQL from the data files (upsert on source and source_ref, so ids survive reloads) |
 | `../../data/funding/<source>.jsonl.gz` | the collected records, one JSON line each, sorted and reproducible |
@@ -49,6 +50,7 @@ Each collector rewrites its data file and its manifest line; re-running is safe.
 | `daad` | DAAD scholarship databases (Germany) | 254 | 146 programmes for coming to Germany (English), 108 for going abroad from Germany (German, domestic-only); per-country deadlines from the database's deadlines file |
 | `campusfrance` | CampusBourses (Campus France) | 379 | the catalogue's own data service; "Apply before" is its deadline; programmes whose last call closed over a year ago are `needs_review` |
 | `academicworks` | universities' AcademicWorks portals (US, Canada) | growing | incremental: an award read in full is reused while its listing line is unchanged; portals found by `academicworks_find.py` |
+| `flagship` | the site's own profiles (`src/content/scholarships.ts`), checked on the live official pages | 19 | every amount, full date and name in a profile is looked for on its official page; 11 confirmed, 8 `needs_review` with the facts not found listed in `details.unconfirmed` (several are on deeper pages: add those pages next) |
 
 ## The quarterly recheck (production)
 
