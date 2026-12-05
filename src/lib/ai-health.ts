@@ -101,3 +101,20 @@ export async function ensureAiWorks(): Promise<void> {
   probedOk = Date.now();
   await db.from("billing_settings").upsert({ key: PROBED, value: new Date().toISOString() });
 }
+
+// the operator's "Check and resume" (admin, Stopped tab): the same tiny test call, now, instead of waiting out the
+// pause. when it works the pause is lifted for every server (their cached copy is at most a minute old)
+export async function resumeAiNow(): Promise<{ ok: true } | { ok: false; error: string }> {
+  try {
+    const { llm } = await import("@/lib/llm");
+    await llm().messages.create({ model: process.env.AGENT_MODEL_CHEAP ?? "claude-haiku-5-5", max_tokens: 1, messages: [{ role: "user", content: "ok" }] });
+  } catch (e) {
+    if (isAccountError(e)) await tripAi(e).catch(() => {});
+    return { ok: false, error: (e instanceof Error ? e.message : String(e)).slice(0, 300) };
+  }
+  probedOk = Date.now();
+  cache = { until: 0, checked: Date.now() };
+  const now = new Date().toISOString();
+  await admin().from("billing_settings").upsert([{ key: KEY, value: new Date(0).toISOString() }, { key: PROBED, value: now }]);
+  return { ok: true };
+}

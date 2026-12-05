@@ -8,12 +8,14 @@ import { RangeBar } from "./range-bar";
 import { EmailView } from "./email-view";
 import { CreatorsView } from "./creators-view";
 import { VisitorsView } from "./visitors-view";
+import { PlatformBanner, StoppedPanel, StoppedView } from "./stopped";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Operator", robots: { index: false, follow: false } };
 
 const VIEWS = [
   ["overview", "Overview"],
+  ["stopped", "Stopped"],
   ["users", "Users"],
   ["submissions", "Submissions"],
   ["portals", "Portals"],
@@ -82,13 +84,15 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
           <RangeBar range={range} view={view} everyone={everyone} id={view === "user" ? sp.id : undefined} />
         </div>
       </header>
-      <main className="mx-auto max-w-[90rem] px-4 py-5 sm:px-6">
+      <main className="mx-auto max-w-[90rem] space-y-4 px-4 py-5 sm:px-6">
+        {view !== "stopped" && <PlatformBanner range={range} everyone={everyone} />}
         {view === "overview" && <OverviewView range={range} everyone={everyone} />}
+        {view === "stopped" && <StoppedView range={range} everyone={everyone} />}
         {view === "users" && <UsersView range={range} everyone={everyone} q={sp.q ?? ""} />}
         {view === "submissions" && <SubmissionsView range={range} everyone={everyone} />}
         {view === "portals" && <PortalsView range={range} everyone={everyone} />}
         {view === "credit" && <CreditView range={range} everyone={everyone} />}
-        {view === "user" && <UserView id={sp.id!} range={range} everyone={everyone} />}
+        {view === "user" && <UserView id={sp.id!} range={range} everyone={everyone} stopped={<StoppedPanel userId={sp.id!} range={range} everyone={everyone} />} />}
         {view === "costs" && <CostsView range={range} everyone={everyone} />}
         {view === "growth" && <GrowthView range={range} everyone={everyone} />}
         {view === "visitors" && <VisitorsView range={range} />}

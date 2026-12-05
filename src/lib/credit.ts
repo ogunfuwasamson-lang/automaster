@@ -101,6 +101,13 @@ export async function creditGate(userId: string, category: Category, spend: Spen
   const tier = t === "locked" && prepaid.getStore() ? "paid" : t;
   if (today >= policy.dailyLimitUsd && policy.dailyLimitUsd > 0) await alertDailyLimit(today, policy.dailyLimitUsd).catch(() => {});
   const g = gate({ tier, category, spend });
+  // a monthly limit the operator set for this account (admin, Stopped tab: "Raise limit") lifts the research ceiling
+  // to that limit; only asked on the way to saying no, so ordinary calls pay nothing for it
+  if (!g.ok && g.kind === "research") {
+    const { data: p } = await admin().from("profiles").select("monthly_budget_usd").eq("id", userId).maybeSingle();
+    const own = p?.monthly_budget_usd != null ? Number(p.monthly_budget_usd) : 0;
+    if (own > 0 && spend.byCategory.research < own) return { ok: true };
+  }
   if (!g.ok && g.kind === "research") await alertOnce(`research-ceiling:${userId}:${dayStartUTC().slice(0, 7)}`, "An account reached this month's research ceiling", { user: userId, research_usd: Math.round(spend.byCategory.research * 100) / 100 }).catch(() => {});
   return g;
 }
@@ -124,6 +131,9 @@ export async function applicationOverCeiling(userId: string, applicationId: stri
   if ((await tierFor(userId)).tier === "staff") return false;
   const usd = await applicationSpendUsd(applicationId);
   if (!overCeiling(usd)) return false;
+  // the operator let it spend more (admin, Stopped tab: "Allow $X more")
+  const extra = await ceilingExtraUsd(applicationId);
+  if (extra > 0 && !overCeiling(usd - extra)) return false;
   await alertOnce(`app-ceiling:${applicationId}`, "An application reached its AI ceiling and is paused", {
     user: userId,
     application: applicationId,
@@ -132,6 +142,18 @@ export async function applicationOverCeiling(userId: string, applicationId: stri
     to_continue: "set run_at to now on its queued jobs (last_error starts with 'budget: this application is waiting')",
   }).catch(() => {});
   return true;
+}
+
+// extra AI the operator allowed one application past its ceiling, kept in billing_settings (no schema change)
+const extraKey = (applicationId: string) => `app_ceiling_extra:${applicationId}`;
+export async function ceilingExtraUsd(applicationId: string): Promise<number> {
+  const { data } = await admin().from("billing_settings").select("value").eq("key", extraKey(applicationId)).maybeSingle();
+  return Math.max(0, Number(data?.value ?? 0) || 0);
+}
+export async function allowMoreForApplication(applicationId: string, usd: number): Promise<number> {
+  const next = Math.round((await ceilingExtraUsd(applicationId)) * 100 + usd * 100) / 100;
+  await admin().from("billing_settings").upsert({ key: extraKey(applicationId), value: String(next) });
+  return next;
 }
 
 async function alertOnce(key: string, title: string, fields: Record<string, unknown>) {

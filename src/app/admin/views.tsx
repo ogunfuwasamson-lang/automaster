@@ -381,6 +381,7 @@ const EVENT: Record<string, string> = {
   "references.requested": "Asked referees for letters",
   "account.deactivated": "Staff deactivated the account",
   "staff.messaged": "Staff sent a message",
+  "staff.restarted": "Staff restarted stopped work",
   "account.reactivated": "Staff reactivated the account",
 };
 // machine chatter: left out of activity feeds
@@ -716,7 +717,7 @@ const CREDIT_USE: Record<string, string> = { application: "An application", chec
 
 // ---- one user ----
 
-export async function UserView({ id, range: r, everyone }: { id: string; range: Range; everyone: boolean }) {
+export async function UserView({ id, range: r, everyone, stopped }: { id: string; range: Range; everyone: boolean; stopped?: ReactNode }) {
   const db = admin();
   const d = await loadAdmin();
   const u = d.users.find((x) => x.id === id);
@@ -772,6 +773,7 @@ export async function UserView({ id, range: r, everyone }: { id: string; range: 
         <Stat label="Paid, all time" value={u.payments.length ? money(u.payments) : "0"} sub={`${u.payments.length} payment${u.payments.length === 1 ? "" : "s"}`} />
       </Kpis>
 
+      {stopped}
       <Panel title={`Applications (${mine.length})`} note="Most recently worked on first." scroll="md">
         <Table head={["School", "Status", "Agents", "What they said", "Portal", "Updated"]} min="58rem">
           {mine.length ? (
