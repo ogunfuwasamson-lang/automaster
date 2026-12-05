@@ -1,0 +1,142 @@
+"""Programmes whose own central site refuses automated requests, collected from the other official pages that publish
+them (founder, 5 dec 2026: "for all the sites that refuse a crawler, find other ways to get the information"):
+
+- GREAT Scholarships (British Council and UK universities): study-uk.britishcouncil.org refuses automated requests, so
+  each participating university's own GREAT Scholarships page (its countries, award and deadline) is read instead.
+- Chinese Government Scholarship (China Scholarship Council): campuschina.org and csc.edu.cn refuse automated requests,
+  so each Chinese embassy's own notice for its country (its deadline and route) is read instead.
+
+The pages were found with a web search and are listed below with what they are; each is fetched politely (robots.txt
+obeyed) and every fact is quoted from it. Blocks are never worked around: no disguised user agent, no bot-protection
+bypass. Add pages to the lists as more are found.
+Usage: python3 -I src_official_pages.py
+"""
+import os
+import re
+import sys
+
+from bs4 import BeautifulSoup
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from common import (COUNTRIES, EMAIL, TODAY, Blocked, Fetcher, HTTPError, check, clean, money_line, norm_for_match, parse_date, record, write)
+
+# (university, its GREAT Scholarships page)
+GREAT = [
+    ("The University of Manchester", "https://www.manchester.ac.uk/study/international/finance-and-scholarships/funding/great-scholarships/index.htm"),
+    ("University of Bath", "https://www.bath.ac.uk/campaigns/great-scholarship-2027/"),
+    ("UWE Bristol", "https://www.uwe.ac.uk/courses/funding/scholarships-and-bursaries/great-scholarships"),
+    ("Cranfield University", "https://www.cranfield.ac.uk/funding/funding-opportunities/great-scholarships"),
+    ("University of Reading", "https://www.reading.ac.uk/ready-to-study/study/fees-and-funding/fees-and-funding-pg/great-scholarships"),
+    ("University College Birmingham", "https://www.ucb.ac.uk/student-support/financial-support/scholarships-and-waivers/great-scholarship"),
+]
+# (country the notice is for, the embassy's notice)
+CGS = [
+    ("US", "https://us.china-embassy.gov.cn/eng./lxfw/studyinchina/chinesegovernmentscholarship/202501/t20250104_11527005.htm"),
+    ("ID", "https://id.china-embassy.gov.cn/eng/whjy/lxxx/202610/t20261027_12047772.htm"),
+]
+DATE = r"\d{1,2}(?:st|nd|rd|th)? (?:January|February|March|April|May|June|July|August|September|October|November|December),? 20\d{2}|" \
+       r"(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}(?:st|nd|rd|th)?,? 20\d{2}"
+
+
+def page(f, url):
+    s = BeautifulSoup(f.get(url), "lxml")
+    h1 = s.select_one("main h1") or s.select_one("h1")
+    title = clean(h1.get_text(" ", strip=True)) if h1 else None  # read before the page's furniture is taken out
+    main = s.select_one("main") or s.select_one("#content") or s.select_one("article") or s
+    for t in main(["script", "style", "noscript", "nav", "footer"]):
+        t.decompose()
+    text = clean(main.get_text(" ", strip=True)) or ""
+    return title, (text if not title or title in text else f"{title} {text}")
+
+
+def countries_named(text, home="GB"):
+    t = " " + norm_for_match(re.sub(r"northern ireland", " ", text, flags=re.I)) + " "  # a part of the UK, not Ireland
+    out = set()
+    for code, c in COUNTRIES.items():
+        if any(len(norm_for_match(n)) > 3 and f" {norm_for_match(n)} " in t for n in c["names"]):
+            out.add(code)
+    return sorted(out - {home})  # the host country itself is never an applicant country
+
+
+def next_deadline(text):
+    best = None
+    for m in re.finditer(DATE, text):
+        around = text[max(0, m.start() - 140): m.end() + 30]
+        if not re.search(r"deadline|clos|apply by|submit|before", around, re.I):
+            continue
+        d = parse_date(m.group(0).replace(",", ""))
+        if d and d >= TODAY.isoformat() and (best is None or d < best[0]):
+            best = (d, clean(text[max(0, m.start() - 100): m.end() + 5]))
+    return best
+
+
+def great(f, uni, url, text, title):
+    nats = countries_named(text)
+    # the award's own sentence ("Scholarships worth £10,000 ..."), not a fee or a total elsewhere on the page
+    sentences = re.split(r"(?<=[.!?])\s+", text)
+    award = "\n".join(x for x in sentences if re.search(r"scholarship|award|worth|value", x, re.I) and re.search(r"£\s?\d", x) and len(x) < 400)
+    line, lo, hi, cur = money_line(award, None, dollar=None)
+    dl = next_deadline(text)
+    return record(
+        "great", re.sub(r"[^a-z0-9]+", "-", uni.lower()).strip("-"),
+        name=f"GREAT Scholarships at {uni}",
+        url=url, apply_url=url, source_url=url,
+        sponsor=f"British Council (GREAT Britain campaign) and {uni}",
+        provider_type="university", institution=uni, provider_country="GB", host_countries=["GB"],
+        levels=["master"], fields=["any"], nationalities=nats, domestic_only=False, intl_eligible=True,
+        category="scholarship", amount_min=lo, amount_max=hi, currency=cur, amount_period="one_off" if lo else None, amount_note=line,
+        deadline=dl[0] if dl else None, deadlines=[{"date": dl[0], "label": dl[1]}] if dl else [],
+        application_mode="direct",
+        description=f"{uni}'s GREAT Scholarships, co-funded by the British Council's GREAT campaign, for postgraduate (taught master's) students from the countries named on its page.",
+        contact_emails=sorted(set(EMAIL.findall(text)))[:3], language="en",
+        details={"page_title": title, "countries_named": len(nats), "found_by": "web search: study-uk.britishcouncil.org refuses automated requests"},
+        evidence={k: v for k, v in {"name": title, "amount": line, "deadline": dl[1] if dl else None}.items() if v},
+        review_state="auto_verified" if nats else "needs_review",
+    )
+
+
+def cgs(f, code, url, text, title):
+    dl = next_deadline(text)
+    type_a = bool(re.search(r"type a", text, re.I))
+    return record(
+        "cgs", code.lower(),
+        name=f"Chinese Government Scholarship: applicants from {COUNTRIES.get(code, {}).get('name', code)}",
+        url=url, apply_url="https://www.campuschina.org/", source_url=url,
+        sponsor="Ministry of Education of the People's Republic of China (China Scholarship Council), through the Chinese embassy",
+        provider_type="government", provider_country="CN", host_countries=["CN"],
+        levels=["bachelor", "master", "phd"], fields=["any"], nationalities=[code], domestic_only=False, intl_eligible=True,
+        category="scholarship", full_funding=None,
+        deadline=dl[0] if dl else None, deadlines=[{"date": dl[0], "label": dl[1]}] if dl else [],
+        application_mode="direct",
+        description=f"The Chinese Government Scholarship as announced by the Chinese embassy for applicants from {COUNTRIES.get(code, {}).get('name', code)}"
+                    f"{' (Type A: applications through the embassy)' if type_a else ''}. Applications are made online through the CSC portal by the embassy's deadline.",
+        contact_emails=sorted(set(EMAIL.findall(text)))[:3], language="en",
+        details={"page_title": title, "route": "Type A (embassy)" if type_a else None, "found_by": "web search: campuschina.org refuses automated requests"},
+        evidence={k: v for k, v in {"name": title, "deadline": dl[1] if dl else None}.items() if v},
+        review_state="auto_verified",
+    )
+
+
+def main():
+    f = Fetcher(delay=1.5)
+    out = {"great": ([], []), "cgs": ([], [])}
+    for key, items, build in (("great", GREAT, great), ("cgs", CGS, cgs)):
+        for who, url in items:
+            try:
+                title, text = page(f, url)
+            except (HTTPError, Blocked) as e:
+                out[key][1].append({"source_ref": url, "name": str(who), "problems": [str(e)]})
+                continue
+            r = build(f, who, url, text, title)
+            bad = check(r, text)
+            (out[key][1] if bad else out[key][0]).append({"source_ref": r["source_ref"], "name": r["name"], "problems": bad} if bad else r)
+    write("great", {"name": "GREAT Scholarships, from the universities' own pages", "url": "https://study-uk.britishcouncil.org/scholarships-funding/great-scholarships",
+                    "publisher": "British Council and UK universities", "source_type": "university", "country": "GB",
+                    "terms": "study-uk.britishcouncil.org refuses automated requests; each university's own page is read (robots.txt obeyed)"}, *out["great"])
+    write("cgs", {"name": "Chinese Government Scholarship, from Chinese embassies' notices", "url": "https://www.campuschina.org/",
+                  "publisher": "Ministry of Education of China / China Scholarship Council, via embassies", "source_type": "manual", "country": "CN",
+                  "terms": "campuschina.org and csc.edu.cn refuse automated requests; embassies' own notices are read (robots.txt obeyed)"}, *out["cgs"])
+
+
+if __name__ == "__main__":
+    main()

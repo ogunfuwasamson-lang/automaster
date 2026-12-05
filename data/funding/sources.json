@@ -5,17 +5,34 @@
   "publisher": "each university (hosted by Blackbaud AcademicWorks)",
   "source_type": "university",
   "terms": "robots.txt on each portal: User-agent * Disallow (nothing); public award listings",
-  "notes": "276 university portals with public awards",
-  "collected_at": "2026-12-05T04:18:42+00:00",
-  "records": 84817,
+  "notes": "280 university portals with public awards",
+  "collected_at": "2026-12-05T04:18:43+00:00",
+  "records": 87293,
   "rejected": 9,
   "by_status": {
-   "closed": 23769,
-   "unknown": 14098,
-   "open": 46950
+   "closed": 24232,
+   "unknown": 15377,
+   "open": 47684
   },
-  "intl_eligible": 278,
-  "sha256": "abea517544d8cf83a1fc6520757b201077f8c484cfba4c715259b8b408fc536c"
+  "intl_eligible": 298,
+  "sha256": "36a20f7e55753306087ce540c1395f877e72001f6405588d8a9115c69c4c6f93"
+ },
+ "australiaawardsafrica": {
+  "name": "Australia Awards in Africa",
+  "url": "https://australiaawardsafrica.org/awards/types-of-awards/",
+  "publisher": "Australian Government (DFAT), Australia Awards in Africa",
+  "source_type": "database",
+  "country": "AU",
+  "terms": "robots.txt: Disallow (nothing); dfat.gov.au refuses automated requests, so the program's own Africa site is read",
+  "collected_at": "2026-12-05T04:51:27+00:00",
+  "records": 2,
+  "rejected": 0,
+  "by_status": {
+   "upcoming": 1,
+   "unknown": 1
+  },
+  "intl_eligible": 2,
+  "sha256": "567aba6477ea584072ccc813bef0c504278bdf4c23382630c57d5c32170c915e"
  },
  "campusfrance": {
   "name": "CampusBourses (Campus France scholarship catalogue)",
@@ -33,6 +50,23 @@
   },
   "intl_eligible": 354,
   "sha256": "2e960503cad13a2965d034f48dc431e643922088b5804a9bc62126b162ce6c12"
+ },
+ "cgs": {
+  "name": "Chinese Government Scholarship, from Chinese embassies' notices",
+  "url": "https://www.campuschina.org/",
+  "publisher": "Ministry of Education of China / China Scholarship Council, via embassies",
+  "source_type": "manual",
+  "country": "CN",
+  "terms": "campuschina.org and csc.edu.cn refuse automated requests; embassies' own notices are read (robots.txt obeyed)",
+  "collected_at": "2026-12-05T04:53:47+00:00",
+  "records": 2,
+  "rejected": 0,
+  "by_status": {
+   "open": 1,
+   "unknown": 1
+  },
+  "intl_eligible": 2,
+  "sha256": "d0a08ac67c34e467c1bcf8fcdcc4e7b8940668b66f24d2c339c363fa589854b3"
  },
  "chevening": {
   "name": "Chevening Scholarships, fellowships and partner awards",
@@ -134,6 +168,23 @@
   },
   "intl_eligible": 230,
   "sha256": "837de22962e80fa5890ca7a8573c2355f62f5adb68ad777f718f1dd0bb64855b"
+ },
+ "great": {
+  "name": "GREAT Scholarships, from the universities' own pages",
+  "url": "https://study-uk.britishcouncil.org/scholarships-funding/great-scholarships",
+  "publisher": "British Council and UK universities",
+  "source_type": "university",
+  "country": "GB",
+  "terms": "study-uk.britishcouncil.org refuses automated requests; each university's own page is read (robots.txt obeyed)",
+  "collected_at": "2026-12-05T04:53:47+00:00",
+  "records": 6,
+  "rejected": 0,
+  "by_status": {
+   "open": 4,
+   "unknown": 2
+  },
+  "intl_eligible": 6,
+  "sha256": "2f5ea5f34c65ff865ddd6d5d4ddd6b14b202b22d5a689a52f683508a231fb4c7"
  },
  "studyaustralia": {
   "name": "Study Australia scholarship search",
