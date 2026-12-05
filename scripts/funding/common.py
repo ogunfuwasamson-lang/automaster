@@ -658,7 +658,9 @@ def write(source, meta, records, rejected):
     with gzip.GzipFile(fileobj=buf, mode="wb", mtime=0) as gz:
         for r in out:
             gz.write((json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n").encode())
-    open(path, "wb").write(buf.getvalue())
+    with open(path + ".tmp", "wb") as fh:  # whole or not at all: another run may be reading it
+        fh.write(buf.getvalue())
+    os.replace(path + ".tmp", path)
     man_path = os.path.join(DATA, "sources.json")
     by = {}
     for r in out:

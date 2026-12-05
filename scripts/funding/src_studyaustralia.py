@@ -146,6 +146,9 @@ def main():
         if p % 20 == 0:
             print(f"page {p}/{pages}: {len(items)} items")
     records, rejected = [], []
+    # universities whose own scholarship pages are collected directly (src_uq.py): their awards come from there, once
+    direct = {"the university of queensland": "uq"}
+    items = [s for s in items if clean(((s.get("organisations") or [{}])[0]).get("name") or "").lower() not in direct]
     for s in items:
         r = convert(s)
         bad = check(r)

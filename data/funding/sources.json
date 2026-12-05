@@ -5,17 +5,17 @@
   "publisher": "each university (hosted by Blackbaud AcademicWorks)",
   "source_type": "university",
   "terms": "robots.txt on each portal: User-agent * Disallow (nothing); public award listings",
-  "notes": "71 portals",
-  "collected_at": "2026-12-04T17:51:26+00:00",
-  "records": 207,
-  "rejected": 0,
+  "notes": "273 university portals with public awards",
+  "collected_at": "2026-12-05T04:15:20+00:00",
+  "records": 83577,
+  "rejected": 9,
   "by_status": {
-   "closed": 140,
-   "unknown": 4,
-   "open": 63
+   "closed": 23516,
+   "unknown": 14094,
+   "open": 45967
   },
-  "intl_eligible": 34,
-  "sha256": "f28c036327e776927b3a8dc0b123cd0dc25e9ad1d8d6b79ff632c8db8d3800e7"
+  "intl_eligible": 298,
+  "sha256": "6365c5656b528c86c5b5fd2d83c2d668190f1183eda201f03e20d8d9a2d60a8c"
  },
  "campusfrance": {
   "name": "CampusBourses (Campus France scholarship catalogue)",
@@ -33,6 +33,23 @@
   },
   "intl_eligible": 354,
   "sha256": "1fb7f33032b86c9ce9c481675b1667d16828c4de0e03cfbf96ba4bb8e5456574"
+ },
+ "chevening": {
+  "name": "Chevening Scholarships, fellowships and partner awards",
+  "url": "https://www.chevening.org/scholarships/",
+  "publisher": "UK Foreign, Commonwealth and Development Office (FCDO)",
+  "source_type": "database",
+  "country": "GB",
+  "terms": "robots.txt disallows /wp-admin/ only; pages listed in the site's own sitemaps",
+  "collected_at": "2026-12-04T19:12:59+00:00",
+  "records": 299,
+  "rejected": 0,
+  "by_status": {
+   "closed": 198,
+   "unknown": 101
+  },
+  "intl_eligible": 299,
+  "sha256": "6177abd0b6880d291d92794df2d4d7ea68d7201f889e78d74fbc7a1b8e1bfc90"
  },
  "daad": {
   "name": "DAAD scholarship databases",
@@ -52,6 +69,23 @@
   },
   "intl_eligible": 146,
   "sha256": "ab63e33a9287fa97dd2e2f46da36a377b314dd7cb79ba2e28a61d875938dae3b"
+ },
+ "erasmusmundus": {
+  "name": "Erasmus Mundus Catalogue (EACEA)",
+  "url": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en",
+  "publisher": "European Education and Culture Executive Agency (European Commission)",
+  "source_type": "database",
+  "country": null,
+  "terms": "robots.txt disallows /search/ and system folders; catalogue pages allowed; programme sites read once each",
+  "collected_at": "2026-12-04T19:10:17+00:00",
+  "records": 195,
+  "rejected": 0,
+  "by_status": {
+   "unknown": 144,
+   "open": 51
+  },
+  "intl_eligible": 195,
+  "sha256": "c70819447da57f73fdef77b6ebd462c1050dc69f7e72aa135aa6fcd5df05f5bc"
  },
  "flagship": {
   "name": "Flagship scholarships (official pages, checked)",
@@ -75,17 +109,36 @@
   "source_type": "database",
   "country": "AU",
   "terms": "robots.txt: User-agent * Disallow (nothing); public government listing",
-  "collected_at": "2026-12-04T17:54:45+00:00",
-  "records": 1168,
+  "collected_at": "2026-12-04T19:08:20+00:00",
+  "records": 1129,
   "rejected": 1,
   "by_status": {
-   "closed": 77,
-   "unknown": 978,
-   "open": 69,
+   "closed": 72,
+   "unknown": 945,
+   "open": 68,
    "rolling": 8,
    "upcoming": 36
   },
-  "intl_eligible": 1131,
-  "sha256": "eb16d6f19dec843070d5391672cbb88202e35695e0228a52d66c6122443a0d48"
+  "intl_eligible": 1093,
+  "sha256": "941bc3b2d855cb08341265a50ab22aaec071dd63d9233b11bb1f92a09bb91277"
+ },
+ "uq": {
+  "name": "The University of Queensland scholarships",
+  "url": "https://scholarships.uq.edu.au/",
+  "publisher": "The University of Queensland",
+  "source_type": "university",
+  "country": "AU",
+  "terms": "robots.txt disallows Drupal system folders only; public scholarship pages",
+  "collected_at": "2026-12-04T19:08:20+00:00",
+  "records": 402,
+  "rejected": 0,
+  "by_status": {
+   "open": 133,
+   "unknown": 176,
+   "upcoming": 81,
+   "closed": 12
+  },
+  "intl_eligible": 145,
+  "sha256": "b136e137ec0bc7bb98236b68d144420588952b648f25294d35c7fd2f4dc12713"
  }
 }

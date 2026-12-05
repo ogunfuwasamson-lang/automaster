@@ -10,9 +10,11 @@ permanent residence, state residency or a US federal aid form (FAFSA); open to i
 unknown otherwise.
 
 Incremental: an award already read in full (data/funding/academicworks.jsonl.gz, committed) is reused while its listing
-line is unchanged, so later sessions read only what's new or changed. Usage:
-  python3 -I src_academicworks.py [max_award_pages_this_run] [max_portals]
+line is unchanged, so later sessions read only what's new or changed. Each portal read is saved on its own (in the
+cache folder), so two runs can share out the portals; the data file is rebuilt from them. Usage:
+  python3 -I src_academicworks.py [--budget N] [--skip hosts.json | --only hosts.json] [--combine]
 """
+import argparse
 import concurrent.futures as cf
 import gzip
 import json
@@ -21,11 +23,12 @@ import re
 import sys
 import threading
 import time
+import zlib
 
 from bs4 import BeautifulSoup
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (DATA, NOW, TODAY, Blocked, Fetcher, HTTPError, category_of, check, clean, fields_in, levels_in, parse_date, parse_money,
+from common import (CACHE, DATA, NOW, TODAY, Blocked, Fetcher, HTTPError, category_of, check, clean, fields_in, levels_in, parse_date, parse_money,
                     period_in, record, requirements_in, write)
 
 SOURCE = "academicworks"
@@ -160,22 +163,72 @@ def convert(portal, row, d):
     ), (d or {}).get("page_text")
 
 
+SHARDS = os.path.join(CACHE, "academicworks_shards")  # one file per portal while runs go on; combined into the data file
+
+
 def existing():
+    """the committed data file's records (another run may be rewriting it: read again on a torn read)."""
     path = os.path.join(DATA, f"{SOURCE}.jsonl.gz")
-    if not os.path.exists(path):
-        return {}
-    with gzip.open(path, "rt", encoding="utf-8") as fh:
-        return {r["source_ref"]: r for r in map(json.loads, fh)}
+    for attempt in range(5):
+        if not os.path.exists(path):
+            return {}
+        try:
+            with gzip.open(path, "rt", encoding="utf-8") as fh:
+                return {r["source_ref"]: r for r in map(json.loads, fh)}
+        except (OSError, EOFError, ValueError, zlib.error):
+            time.sleep(3)
+    raise RuntimeError(f"couldn't read {path}")
+
+
+def save_shard(host, records, rejected, inactive=False):
+    os.makedirs(SHARDS, exist_ok=True)
+    path = os.path.join(SHARDS, f"{host}.json")
+    with open(path + ".tmp", "w", encoding="utf-8") as fh:
+        json.dump({"host": host, "records": records, "rejected": rejected, "inactive": inactive, "at": NOW}, fh, ensure_ascii=False)
+    os.replace(path + ".tmp", path)
+
+
+def combine():
+    """the data file: each portal's latest shard, plus the earlier records of portals without one this time."""
+    shards = {}
+    for fn in sorted(os.listdir(SHARDS)) if os.path.isdir(SHARDS) else []:
+        if fn.endswith(".json"):
+            try:
+                d = json.load(open(os.path.join(SHARDS, fn), encoding="utf-8"))
+            except ValueError:
+                continue
+            shards[d["host"]] = d
+    old = existing()
+    keep = [r for ref, r in old.items() if ref.split(":")[0] not in shards]
+    rej_path = os.path.join(DATA, "rejected", f"{SOURCE}.json")
+    old_rej = json.load(open(rej_path, encoding="utf-8")) if os.path.exists(rej_path) else []
+    rejected = [r for d in shards.values() for r in d["rejected"]] + [r for r in old_rej if r["source_ref"].split(":")[0] not in shards]
+    records = [r for d in shards.values() for r in d["records"]] + keep
+    hosts = {r["source_ref"].split(":")[0] for r in records}
+    write(SOURCE, {**META, "notes": f"{len(hosts)} university portals with public awards"}, records, rejected)
 
 
 def main():
-    budget = int(sys.argv[1]) if len(sys.argv) > 1 else 10_000
-    max_portals = int(sys.argv[2]) if len(sys.argv) > 2 else None
-    portals = json.load(open(PORTALS, encoding="utf-8"))[:max_portals]
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--budget", type=int, default=10_000, help="award pages to read in full this run (the rest from their listing line)")
+    ap.add_argument("--skip", help="a JSON list of portal hosts to leave out (another run is reading them)")
+    ap.add_argument("--only", help="a JSON list of the portal hosts to read")
+    ap.add_argument("--combine", action="store_true", help="only rebuild the data file from what's been read")
+    args = ap.parse_args()
+    if args.combine:
+        combine()
+        return
+    portals = json.load(open(PORTALS, encoding="utf-8"))
+    if args.only:
+        only = set(json.load(open(args.only)))
+        portals = [p for p in portals if p["host"] in only]
+    if args.skip:
+        skip = set(json.load(open(args.skip)))
+        portals = [p for p in portals if p["host"] not in skip]
     old = existing()
     lock = threading.Lock()
-    left = {"pages": budget}
-    records, rejected, stats = [], [], {"portals": 0, "listed": 0, "read": 0, "reused": 0, "listing_only": 0, "failed_portals": []}
+    left = {"pages": args.budget}
+    stats = {"portals": 0, "listed": 0, "read": 0, "reused": 0, "listing_only": 0, "failed_portals": [], "inactive_portals": []}
 
     def take():
         with lock:
@@ -189,10 +242,11 @@ def main():
         try:
             rows, listing_texts = portal_rows(f, portal["host"])
         except Inactive:
+            save_shard(portal["host"], [], [], inactive=True)
             with lock:
-                stats.setdefault("inactive_portals", []).append(portal["host"])
+                stats["inactive_portals"].append(portal["host"])
             return
-        except (HTTPError, Blocked) as e:
+        except (HTTPError, Blocked) as e:  # its earlier records stay as they were
             with lock:
                 stats["failed_portals"].append(f"{portal['host']}: {e}")
             return
@@ -221,30 +275,20 @@ def main():
             (bad if problems else mine).append({"source_ref": r["source_ref"], "name": r["name"], "problems": problems} if problems else r)
             with lock:
                 stats["read" if d else "listing_only"] += 1
+        save_shard(portal["host"], mine, bad)
         with lock:
-            records.extend(mine)
-            rejected.extend(bad)
             stats["portals"] += 1
             stats["listed"] += len(rows)
             print(f"{portal['host']}: {len(rows)} awards ({stats['portals']}/{len(portals)} portals, {stats['listed']} awards, {left['pages']} page budget left)", flush=True)
-
-    def save(final=False):
-        """the data file as it stands: this run's awards, plus earlier ones from portals not (yet) read this run."""
-        with lock:
-            done_hosts = {r["source_ref"].split(":")[0] for r in records} | set(stats.get("inactive_portals", []))
-            if final:
-                done_hosts |= {p["host"] for p in portals} - {x.split(": ")[0] for x in stats["failed_portals"]}
-            keep = [r for ref, r in old.items() if ref.split(":")[0] not in done_hosts]
-            write(SOURCE, {**META, "notes": f"{len(portals)} portals"}, records + keep, list(rejected))
 
     t0 = time.time()
     with cf.ThreadPoolExecutor(WORKERS) as ex:
         futures = [ex.submit(one, p) for p in portals]
         for i, fut in enumerate(cf.as_completed(futures), 1):
             fut.result()
-            if i % 10 == 0:
-                save()  # a checkpoint every ten portals, so an interrupted run loses little
-    save(final=True)
+            if i % 15 == 0:
+                combine()  # a checkpoint, so an interrupted run loses little
+    combine()
     print(json.dumps({**stats, "minutes": round((time.time() - t0) / 60, 1)}), flush=True)
 
 
