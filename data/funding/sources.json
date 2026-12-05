@@ -10,12 +10,12 @@
   "records": 93641,
   "rejected": 135,
   "by_status": {
-   "closed": 25707,
-   "unknown": 16408,
-   "open": 51526
+   "closed": 25708,
+   "unknown": 16276,
+   "open": 51657
   },
-  "intl_eligible": 567,
-  "sha256": "0852af34d3957360999e8b12d244b43b3749af286cc22a48c5c841c090c78b5f",
+  "intl_eligible": 586,
+  "sha256": "44dbbcc6df0398cd83b79e3700f64d03a540fcb0a1d3f5469dff3ffda70d15ba",
   "parts": 5
  },
  "australiaawardsafrica": {
@@ -111,7 +111,7 @@
   "source_type": "database",
   "country": "DE",
   "terms": "www2.daad.de has no robots.txt (404): nothing disallowed; public listings",
-  "collected_at": "2026-12-05T04:47:05+00:00",
+  "collected_at": "2026-12-05T06:21:56+00:00",
   "records": 254,
   "rejected": 0,
   "by_status": {
@@ -121,7 +121,8 @@
    "open": 29
   },
   "intl_eligible": 146,
-  "sha256": "81ecfa984c38558ab9fd3c49bd2fb3b273189c0641e739fd43130773f4141302"
+  "sha256": "63269d5bfb70999481f4f87c4a9d6a3497220055beb3d5196e3b531251c3d116",
+  "parts": 1
  },
  "educanada": {
   "name": "EduCanada scholarships (Government of Canada)",
@@ -214,14 +215,14 @@
   "country": "DE",
   "terms": "no robots.txt on either host (404); public list pages only; the click-counter links are never fetched",
   "collected_at": "2026-12-05T05:10:58+00:00",
-  "records": 10000,
+  "records": 29435,
   "rejected": 0,
   "by_status": {
-   "unknown": 10000
+   "unknown": 29435
   },
   "intl_eligible": 0,
-  "sha256": "e1b8baee0686c41415e67cc566996e0cd52e19f5b087abe7ef55eaa8fe18dcd5",
-  "parts": 1
+  "sha256": "f8bf3f13c130c8a618e25b2b96a1e5bf702a59eb9f7382445e7b581d393164a3",
+  "parts": 2
  },
  "jasso": {
   "name": "Scholarship for International Students in Japan (JASSO pamphlet)",
@@ -247,14 +248,14 @@
   "source_type": "database",
   "country": "FR",
   "terms": "robots.txt disallows the search pages (never read); offer pages listed in its own sitemap",
-  "collected_at": "2026-12-05T05:23:40+00:00",
-  "records": 3,
-  "rejected": 0,
+  "collected_at": "2026-12-05T06:21:36+00:00",
+  "records": 1816,
+  "rejected": 25,
   "by_status": {
-   "open": 3
+   "open": 1816
   },
   "intl_eligible": 0,
-  "sha256": "782383ee09248faaa542f2eba50badb11b55b02c02ceef65f8d87dddfaf78b32",
+  "sha256": "e1a66cd25a50a40ec2652d21835405c3f44bcec0ff590750f0e8af55891123fe",
   "parts": 1
  },
  "prodigy": {

@@ -436,7 +436,7 @@ def status_for(deadline, rolling=False, opens_on=None):
 # ---------- levels and fields ----------
 
 LEVELS = [
-    ("phd", r"\b(ph\.?d|doctor(al|ate)?|hdr|higher degree by research|research (degree|student)|dphil|promotion\w*|promovier\w*|doktorand\w*|doctorat\w*)\b"),
+    ("phd", r"\b(ph\.?d|doctor(al|ate)?|hdr|higher degree by research|research (degree|student)|dphil|promotions(studium|vorhaben|stipendi\w*|programm\w*|kolleg\w*)|promovier\w*|doktorand\w*|doctorat\w*)\b"),
     ("postdoc", r"\b(post-?doc(toral)?|postdoktorand\w*|promovierte)\b"),
     ("master", r"\b(master'?s?|msc|mba|postgraduate|graduate (students?|study|studies|programmes?|programs?|coursework|degrees?|school|level)|llm|meng|masterstudi\w*|aufbaustudi\w*)\b"),
     ("bachelor", r"\b(bachelor'?s?|undergraduates?|first degree|licence|honours|freshm[ae]n|sophomores?|(junior|senior) (standing|year|class)|"
