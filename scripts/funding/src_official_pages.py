@@ -28,6 +28,7 @@ GREAT = [
     ("Cranfield University", "https://www.cranfield.ac.uk/funding/funding-opportunities/great-scholarships"),
     ("University of Reading", "https://www.reading.ac.uk/ready-to-study/study/fees-and-funding/fees-and-funding-pg/great-scholarships"),
     ("University College Birmingham", "https://www.ucb.ac.uk/student-support/financial-support/scholarships-and-waivers/great-scholarship"),
+    ("University of Southampton", "https://cdn.southampton.ac.uk/study/fees-funding/scholarships/scholarships-great-usa"),
 ]
 # (country the notice is for, the embassy's notice)
 CGS = [
@@ -70,8 +71,17 @@ def next_deadline(text):
     return best
 
 
+OFFER = re.compile(r"(?:scholarships?|awards?)[^.]{0,120}?\b(?:to|for) students (?:in|from) ([^.;]{3,200}?)(?=\s+(?:applying|who|with|for one|for eligible|studying)\b|[.;]|$)", re.I)
+
+
 def great(f, uni, url, text, title):
-    nats = countries_named(text)
+    # the university's own offer ("3 scholarships to students in Germany, Greece and Nigeria"), not every programme
+    # country the page mentions (4 dec 2026 review: Manchester's page names all 18, but offers to three)
+    offers = [m.group(1) for m in OFFER.finditer(text)]
+    nats = sorted({c for o in offers for c in countries_named(o)})
+    from_offer = bool(nats)
+    if not nats:
+        nats = countries_named(text)
     # the award's own sentence ("Scholarships worth £10,000 ..."), not a fee or a total elsewhere on the page
     sentences = re.split(r"(?<=[.!?])\s+", text)
     award = "\n".join(x for x in sentences if re.search(r"scholarship|award|worth|value", x, re.I) and re.search(r"£\s?\d", x) and len(x) < 400)
@@ -89,9 +99,11 @@ def great(f, uni, url, text, title):
         application_mode="direct",
         description=f"{uni}'s GREAT Scholarships, co-funded by the British Council's GREAT campaign, for postgraduate (taught master's) students from the countries named on its page.",
         contact_emails=sorted(set(EMAIL.findall(text)))[:3], language="en",
-        details={"page_title": title, "countries_named": len(nats), "found_by": "web search: study-uk.britishcouncil.org refuses automated requests"},
-        evidence={k: v for k, v in {"name": title, "amount": line, "deadline": dl[1] if dl else None}.items() if v},
-        review_state="auto_verified" if nats else "needs_review",
+        details={"page_title": title, "countries_from": "the university's offer sentence" if from_offer else "every country the page names (check)",
+                 "found_by": "web search: study-uk.britishcouncil.org refuses automated requests"},
+        evidence={k: v for k, v in {"name": title, "amount": line, "deadline": dl[1] if dl else None,
+                                    "countries": offers[0] if from_offer else None}.items() if v},
+        review_state="auto_verified" if from_offer else "needs_review",
     )
 
 

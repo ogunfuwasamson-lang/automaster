@@ -58,7 +58,7 @@
   "source_type": "manual",
   "country": "CN",
   "terms": "campuschina.org and csc.edu.cn refuse automated requests; embassies' own notices are read (robots.txt obeyed)",
-  "collected_at": "2026-12-05T04:53:47+00:00",
+  "collected_at": "2026-12-05T04:56:58+00:00",
   "records": 2,
   "rejected": 0,
   "by_status": {
@@ -66,7 +66,7 @@
    "unknown": 1
   },
   "intl_eligible": 2,
-  "sha256": "d0a08ac67c34e467c1bcf8fcdcc4e7b8940668b66f24d2c339c363fa589854b3"
+  "sha256": "2b6555c10d75771e257e963a5464d1f817f6225d1b439a58440e29d53f29ae85"
  },
  "chevening": {
   "name": "Chevening Scholarships, fellowships and partner awards",
@@ -176,15 +176,15 @@
   "source_type": "university",
   "country": "GB",
   "terms": "study-uk.britishcouncil.org refuses automated requests; each university's own page is read (robots.txt obeyed)",
-  "collected_at": "2026-12-05T04:53:47+00:00",
-  "records": 6,
+  "collected_at": "2026-12-05T04:56:58+00:00",
+  "records": 7,
   "rejected": 0,
   "by_status": {
-   "open": 4,
+   "open": 5,
    "unknown": 2
   },
-  "intl_eligible": 6,
-  "sha256": "2f5ea5f34c65ff865ddd6d5d4ddd6b14b202b22d5a689a52f683508a231fb4c7"
+  "intl_eligible": 7,
+  "sha256": "a8239df68747f1c408355986182c231b8b6af3f5e0758b4dc63aade962b0a83f"
  },
  "studyaustralia": {
   "name": "Study Australia scholarship search",
