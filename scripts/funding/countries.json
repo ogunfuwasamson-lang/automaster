@@ -125,6 +125,7 @@
 "demonym": "Bosnian",
 "name": "Bosnia and Herzegovina",
 "names": [
+"Bosnia & Herzegovina",
 "Bosnia and Herzegovina",
 "Republic of Bosnia and Herzegovina"
 ]
@@ -306,9 +307,12 @@
 "name": "Congo, The Democratic Republic of the",
 "names": [
 "Congo (DRC)",
+"Congo (DRC-Kinshasa)",
 "Congo (Kinshasa)",
 "Congo, Dem. Rep.",
+"Congo, Democratic Republ (Kinshasa)",
 "Congo, Democratic Republic",
+"Congo, Democratic Republic (Kinshasa)",
 "Congo, Democratic Republic of the",
 "Congo, The Democratic Republic of the",
 "Congo-Kinshasa",
@@ -333,10 +337,13 @@
 "names": [
 "Congo",
 "Congo (Brazzaville)",
+"Congo Republic",
 "Congo, Rep.",
 "Congo, Republic",
+"Congo, Republic (Brazzaville)",
 "Congo, Republic of the",
 "Congo-Brazzaville",
+"Republic of Congo",
 "Republic of the Congo"
 ]
 },
@@ -424,6 +431,7 @@
 "name": "Cabo Verde",
 "names": [
 "Cabo Verde",
+"Cap Verde",
 "Cape Verde",
 "Republic of Cabo Verde"
 ]
@@ -580,7 +588,10 @@
 "demonym": null,
 "name": "Falkland Islands (Malvinas)",
 "names": [
-"Falkland Islands (Malvinas)"
+"Falkland Islands",
+"Falkland Islands (Malvinas)",
+"Falklands",
+"the Falkland Islands"
 ]
 },
 "FM": {
@@ -802,6 +813,7 @@
 "name": "Haiti",
 "names": [
 "Haiti",
+"Haïti",
 "Republic of Haiti"
 ]
 },
@@ -964,7 +976,9 @@
 "name": "Saint Kitts and Nevis",
 "names": [
 "Saint Kitts and Nevis",
-"St Kitts and Nevis"
+"St Kitts & Nevis",
+"St Kitts and Nevis",
+"St. Kitts & Nevis"
 ]
 },
 "KP": {
@@ -974,8 +988,11 @@
 "Democratic People's Republic of Korea",
 "Korea (North)",
 "Korea, Dem. People's Rep.",
+"Korea, Democratic People Republic (North)",
 "Korea, Democratic People's Republic",
+"Korea, Democratic People's Republic (North)",
 "Korea, Democratic People's Republic of",
+"Korea, Democratic Republic (North)",
 "Korea, North",
 "North Korea"
 ]
@@ -987,6 +1004,7 @@
 "Korea",
 "Korea (South)",
 "Korea, Rep.",
+"Korea, Republic (South)",
 "Korea, Republic of",
 "Korea, Republik",
 "Korea, South",
@@ -1040,7 +1058,9 @@
 "name": "Saint Lucia",
 "names": [
 "Saint Lucia",
-"St Lucia"
+"Santa Lucia",
+"St Lucia",
+"St. Lucia"
 ]
 },
 "LI": {
@@ -1184,6 +1204,7 @@
 "name": "Myanmar",
 "names": [
 "Burma",
+"Burma (Myanmar)",
 "Myanmar",
 "Republic of Myanmar"
 ]
@@ -1477,13 +1498,19 @@
 "name": "Palestine, State of",
 "names": [
 "Gaza",
+"Gaza & West Bank",
+"Gaza and West Bank",
 "Occupied Palestinian Territory",
+"Occupied Palestinian territory",
+"Occupied Palestinian territory (c)",
+"Occupied Palestinian territory (comprises the West Bank, including East Jerusalem, and the Gaza Strip)",
 "Palestine",
 "Palestine, State of",
 "Palestinian Authority",
 "Palestinian Territories",
 "Palestinian Territory",
 "West Bank",
+"West Bank and Gaza",
 "the State of Palestine"
 ]
 },
@@ -1569,6 +1596,7 @@
 "demonym": null,
 "name": "Solomon Islands",
 "names": [
+"Salomon Islands",
 "Solomon Islands"
 ]
 },
@@ -1671,6 +1699,7 @@
 "name": "Suriname",
 "names": [
 "Republic of Suriname",
+"Surinam",
 "Suriname"
 ]
 },
@@ -1688,6 +1717,9 @@
 "names": [
 "Democratic Republic of Sao Tome and Principe",
 "Sao Tome and Principe",
+"São Tome and Príncipe",
+"São Tomé",
+"São Tomé and Principe",
 "São Tomé and Príncipe"
 ]
 },
@@ -1817,6 +1849,7 @@
 "names": [
 "Republic of Türkiye",
 "Turkey",
+"Turkey (Türkiye)",
 "Turkiye",
 "Türkiye"
 ]
@@ -1826,6 +1859,7 @@
 "name": "Trinidad and Tobago",
 "names": [
 "Republic of Trinidad and Tobago",
+"Trinidad & Tobago",
 "Trinidad and Tobago"
 ]
 },
@@ -1922,7 +1956,8 @@
 "name": "Saint Vincent and the Grenadines",
 "names": [
 "Saint Vincent and the Grenadines",
-"St Vincent and the Grenadines"
+"St Vincent and the Grenadines",
+"St-Vincent and the Grenadines"
 ]
 },
 "VE": {

@@ -166,6 +166,24 @@ def convert(portal, row, d):
 SHARDS = os.path.join(CACHE, "academicworks_shards")  # one file per portal while runs go on; combined into the data file
 
 
+RENEWAL = re.compile(r"\b(renewal only|renewals only|for (current|previous|returning) (recipients|scholars) only|only (current|previous|returning) recipients|"
+                     r"current recipients only|renewing recipients|by invitation only|invitation only|nominat(ed|ion) only)\b", re.I)
+
+
+def rederive(r):
+    """the labels worked out from a record's words, recomputed with today's rules (older runs used older ones)."""
+    words = " ".join(x for x in [r.get("name"), r.get("description"), r.get("eligibility")] if x)
+    r["fields"] = sorted(set(fields_in(f"{r.get('name') or ''} {r.get('description') or ''}")))
+    r["levels"] = sorted(set(levels_in(words)))
+    d = dict(r.get("details") or {})
+    if RENEWAL.search(words):
+        d["closed_to_new_applicants"] = "renewal or invitation only"  # a real award, but not one a new student can apply for
+    else:
+        d.pop("closed_to_new_applicants", None)
+    r["details"] = d
+    return r
+
+
 def existing():
     """the committed data file's records (another run may be rewriting it: read again on a torn read)."""
     path = os.path.join(DATA, f"{SOURCE}.jsonl.gz")
@@ -203,7 +221,7 @@ def combine():
     rej_path = os.path.join(DATA, "rejected", f"{SOURCE}.json")
     old_rej = json.load(open(rej_path, encoding="utf-8")) if os.path.exists(rej_path) else []
     rejected = [r for d in shards.values() for r in d["rejected"]] + [r for r in old_rej if r["source_ref"].split(":")[0] not in shards]
-    records = [r for d in shards.values() for r in d["records"]] + keep
+    records = [rederive(r) for r in [r for d in shards.values() for r in d["records"]] + keep]
     hosts = {r["source_ref"].split(":")[0] for r in records}
     write(SOURCE, {**META, "notes": f"{len(hosts)} university portals with public awards"}, records, rejected)
 

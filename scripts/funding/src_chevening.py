@@ -19,6 +19,7 @@ BASE = "https://www.chevening.org"
 META = {"name": "Chevening Scholarships, fellowships and partner awards", "url": f"{BASE}/scholarships/", "publisher": "UK Foreign, Commonwealth and Development Office (FCDO)",
         "source_type": "database", "country": "GB", "terms": "robots.txt disallows /wp-admin/ only; pages listed in the site's own sitemaps"}
 FUNDER = "UK Foreign, Commonwealth and Development Office (FCDO)"
+REGION_PAGES = {"south caucasus": ["AM", "AZ", "GE"]}  # a page for several countries
 
 
 def urls(f, kind):
@@ -59,6 +60,7 @@ def country_record(url, p, sh):
     m = re.match(r"^Chevening in (.+)$", p["h1"] or "")
     country = clean(m.group(1)) if m else None
     code = iso(country) if country else None
+    codes = [code] if code else REGION_PAGES.get((country or "").lower(), [])
     st = status_of(p["text"])
     st_quote = re.search(r"[^.]{0,80}(closed for applications|are now closed|are now open|open for applications)[^.]{0,40}", p["text"], re.I)
     dl = None
@@ -82,7 +84,7 @@ def country_record(url, p, sh):
         host_countries=["GB"],
         levels=["master"],
         fields=["any"],
-        nationalities=[code] if code else [],
+        nationalities=codes,
         domestic_only=False,
         intl_eligible=True,
         category="scholarship",
@@ -99,7 +101,7 @@ def country_record(url, p, sh):
                  "eligibility_page": f"{BASE}/scholarships/who-can-apply/", "timeline_page": f"{BASE}/scholarships/application-timeline/",
                  "partner_awards": f"{BASE}/scholarships/partner-awards/"},
         evidence=evidence,
-        review_state="auto_verified" if code else "needs_review",
+        review_state="auto_verified" if codes else "needs_review",
     )
 
 

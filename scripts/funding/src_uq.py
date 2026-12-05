@@ -30,7 +30,8 @@ def facts(main):
         for dt in dl.select("dt"):
             dd = dt.find_next_sibling("dd")
             if dd:
-                out[clean(dt.get_text(" ", strip=True)).lower()] = clean(re.sub(r"\s*,\s*", ", ", dd.get_text(" ", strip=True)))
+                # tidy "Undergraduate,\n Honours" lists without touching amounts: "4,500" keeps its comma (4 dec 2026 review)
+                out[clean(dt.get_text(" ", strip=True)).lower()] = clean(re.sub(r"\s*,\s+", ", ", dd.get_text(" ", strip=True)))
     return out
 
 

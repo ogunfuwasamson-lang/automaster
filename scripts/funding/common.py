@@ -245,7 +245,10 @@ def iso(name):
     k = norm_for_match(name)
     if len(k) == 2 and k.upper() in COUNTRIES:
         return k.upper()
-    return _NAME.get(k)
+    if k in _NAME:
+        return _NAME[k]
+    k2 = norm_for_match(re.sub(r"\([^)]*\)", " ", re.sub(r"^\s*the\s+", "", name, flags=re.I)))  # "The Federated States of Micronesia", "Macao (CN)"
+    return _NAME.get(k2)
 
 
 def country_name(code):
@@ -448,18 +451,26 @@ def levels_in(text):
     return [k for k, rx in LEVELS if re.search(rx, t)]
 
 
-# ISCED-F 2013 broad fields
+# ISCED-F 2013 broad fields, matched as whole words (4 dec 2026 review: "dent" in "students" and "design" in "designed"
+# had tagged unrelated awards)
 FIELDS = {
-    "education": r"\beducation|teach",
-    "arts_humanities": r"\barts?\b|humanit|history|philosoph|language|literature|music|design|theolog|architecture",
-    "social_sciences": r"social|economic|psycholog|politic|sociolog|journalism|international relations|anthropolog|geograph",
-    "business_law": r"business|management|commerce|accounting|finance|marketing|\blaw\b|legal|mba",
-    "natural_sciences": r"\bscience|physics|chemistry|biolog|mathemat|statistic|environment|earth|geolog",
-    "ict": r"\bict\b|information technology|computer|computing|software|data science|cyber|artificial intelligence",
-    "engineering": r"engineering|manufactur|construction|technology",
-    "agriculture": r"agricultur|forestry|fisher|veterinar|food",
-    "health": r"health|medic|nursing|pharmac|dent|public health|midwif|physio|clinical",
-    "services": r"hospitality|tourism|sport|transport|security|social work|personal services",
+    "education": r"\b(teach(er|ers|ing)|college of education|school of education|faculty of education|education (majors?|students?|programs?|degree)|"
+                 r"special education|early childhood|elementary education|secondary education|educational leadership|pedagog\w*)\b",
+    "arts_humanities": r"\b(fine arts?|visual arts?|performing arts?|art history|studio art|arts? (majors?|students?)|humanities|history|philosophy|"
+                       r"literatures?|english (majors?|literature)|modern languages|foreign languages|music|theat(re|er)|dance|design|theolog\w*|"
+                       r"religio(n|us studies)|architecture|classics|linguistics|film|creative writing|journalism and media)\b",
+    "social_sciences": r"\b(social sciences?|economics|psycholog\w*|political science|politics|sociolog\w*|journalism|communications?|"
+                       r"international relations|anthropolog\w*|geograph\w*|criminal justice|criminology|public policy|public administration)\b",
+    "business_law": r"\b(business|management|commerce|accounting|accountancy|finance|marketing|law|legal studies|mba|entrepreneurship|economics and business)\b",
+    "natural_sciences": r"(?<!computer )(?<!political )(?<!social )\b(sciences?|physics|chemistry|biolog\w*|mathemat\w*|statistics|environmental|"
+                        r"geolog\w*|earth sciences?|astronomy|ecology|marine)\b",
+    "ict": r"\b(ict|information technology|computer science|computing|computer engineering|software|data science|cyber\w*|artificial intelligence|"
+           r"informatics|information systems)\b",
+    "engineering": r"\b(engineering|engineers?|manufacturing|construction|engineering technology|mechatronics)\b",
+    "agriculture": r"\b(agricultur\w*|forestry|fisher(y|ies)|veterinar\w*|animal science|food science|horticultur\w*|agronom\w*|aquaculture)\b",
+    "health": r"\b(health|medic(al|ine)|nursing|nurses?|pharmac\w*|dental|dentistry|midwif\w*|physiotherapy|physical therapy|occupational therapy|"
+              r"clinical|pre-?med|kinesiology|radiolog\w*|respiratory therapy|sonography|optometry|biomedical)\b",
+    "services": r"\b(hospitality|tourism|sports? management|transportation|social work|culinary|aviation|fire science|law enforcement|logistics)\b",
 }
 
 
