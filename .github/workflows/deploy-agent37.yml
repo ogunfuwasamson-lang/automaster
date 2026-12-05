@@ -13,6 +13,7 @@
 #   BREVO_API_KEY        Brevo's API key: the second email provider when Resend's free quota runs out (lib/mailer.ts)
 #   AWS_SES_REGION, AWS_SES_ACCESS_KEY_ID, AWS_SES_SECRET_ACCESS_KEY  Amazon SES, the third email provider (lib/ses.ts)
 #   EMAIL_PROVIDERS      optional order, e.g. "ses,brevo,resend"
+#   UNOSEND_API_KEY      Unosend's API key (app.unosend.co > API Keys): Ivyward's first email provider when set
 #   MONID_API_KEY        Monid's API key (app.monid.ai, Access > API keys): live flights, stays, cars, events and
 #                        places for admitted applicants' moves. without it they get search links instead
 name: Deploy to Agent37
@@ -53,11 +54,12 @@ jobs:
           OVERRIDE_AWS_SES_SECRET_ACCESS_KEY: ${{ secrets.AWS_SES_SECRET_ACCESS_KEY }}
           OVERRIDE_EMAIL_PROVIDERS: ${{ secrets.EMAIL_PROVIDERS }}
           OVERRIDE_MONID_API_KEY: ${{ secrets.MONID_API_KEY }}
+          OVERRIDE_UNOSEND_API_KEY: ${{ secrets.UNOSEND_API_KEY }}
         run: |
           umask 077
           printf '%s\n' "$ENV_FILE" > deploy/agent37/env.production
           # a separately saved key wins over the one inside AGENT37_ENV
-          for name in COMPOSIO_API_KEY GOOGLE_PICKER_KEY WHATSAPP_TOKEN WHATSAPP_APP_SECRET WHATSAPP_VERIFY_TOKEN BREVO_API_KEY AWS_SES_REGION AWS_SES_ACCESS_KEY_ID AWS_SES_SECRET_ACCESS_KEY EMAIL_PROVIDERS MONID_API_KEY; do
+          for name in COMPOSIO_API_KEY GOOGLE_PICKER_KEY WHATSAPP_TOKEN WHATSAPP_APP_SECRET WHATSAPP_VERIFY_TOKEN BREVO_API_KEY AWS_SES_REGION AWS_SES_ACCESS_KEY_ID AWS_SES_SECRET_ACCESS_KEY EMAIL_PROVIDERS MONID_API_KEY UNOSEND_API_KEY; do
             val=$(printenv "OVERRIDE_$name" || true)
             [ -z "$val" ] && continue
             grep -v "^$name=" deploy/agent37/env.production > deploy/agent37/env.tmp || true

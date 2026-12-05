@@ -5,9 +5,11 @@ import { sesReady, sesSend } from "@/lib/ses";
 // schools never go this way: those go from the applicant's own Gmail (lib/gmail.ts).
 // Sign-in emails are sent by Supabase through its own SMTP settings (Authentication > Emails > SMTP).
 //
-// Up to three providers, so one running out doesn't stop the mail (29 Nov 2026: Telegram sign-ups passed Resend's
+// Up to four providers, so one running out doesn't stop the mail (29 Nov 2026: Telegram sign-ups passed Resend's
 // free 100 a day). Each is used only when its keys are set, in this order unless EMAIL_PROVIDERS says otherwise
 // (e.g. "ses,brevo,resend"); the next is tried when one refuses for its quota, a rate limit, an outage or SES's sandbox:
+//   Unosend     UNOSEND_API_KEY                                                  the founder's paid account (5 Dec 2026,
+//               about 15,000 emails); first unless EMAIL_PROVIDERS names it somewhere else
 //   Resend      RESEND_API_KEY                                                   free 100 a day
 //   Brevo       BREVO_API_KEY                                                    free 300 a day
 //   Amazon SES  AWS_SES_REGION, AWS_SES_ACCESS_KEY_ID, AWS_SES_SECRET_ACCESS_KEY  about $0.10 per 1,000 (lib/ses.ts)
@@ -16,7 +18,7 @@ import { sesReady, sesSend } from "@/lib/ses";
 const FROM = () => process.env.EMAIL_FROM || "Ivyward <hello@tryivyward.com>";
 const REPLY_TO = () => process.env.EMAIL_REPLY_TO || undefined;
 
-export const systemMailReady = () => !!(process.env.RESEND_API_KEY || process.env.BREVO_API_KEY || sesReady());
+export const systemMailReady = () => !!(process.env.UNOSEND_API_KEY || process.env.RESEND_API_KEY || process.env.BREVO_API_KEY || sesReady());
 
 type Mail = { to: string; subject: string; text: string; html?: string; unsubscribeUrl?: string; tag?: string; attachments?: { filename: string; content: string; content_type?: string }[] };
 
@@ -68,6 +70,40 @@ async function viaResend(m: Mail, key: string): Promise<{ id: string }> {
   return { id: json.id };
 }
 
+// unosend.co: Resend-like API (POST /emails). Open and click tracking off, as with the others: links in Ivyward's
+// emails (sign-in, unsubscribe) must reach the reader unchanged
+async function viaUnosend(m: Mail, key: string): Promise<{ id: string }> {
+  let res: Response;
+  try {
+    res = await fetch("https://api.unosend.co/emails", {
+      method: "POST",
+      headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+      body: JSON.stringify({
+        from: FROM(),
+        to: [m.to],
+        subject: m.subject,
+        text: m.text,
+        ...(m.html ? { html: m.html } : {}),
+        ...(m.attachments?.length ? { attachments: m.attachments.map((a) => ({ filename: a.filename, content: a.content, content_type: a.content_type ?? "application/octet-stream" })) } : {}),
+        ...(REPLY_TO() ? { reply_to: REPLY_TO() } : {}),
+        ...(m.unsubscribeUrl ? { headers: { "List-Unsubscribe": `<${m.unsubscribeUrl}>` } } : {}),
+        ...(m.tag ? { tags: [{ name: "kind", value: m.tag }] } : {}),
+        tracking: { open: false, click: false },
+      }),
+      signal: AbortSignal.timeout(15_000),
+    });
+  } catch (e) {
+    throw new ProviderError(`unosend: ${(e as Error).message}`, true);
+  }
+  const json = (await res.json().catch(() => ({}))) as { success?: boolean; data?: { id?: string }; error?: string | { message?: string }; message?: string };
+  const id = json.data?.id;
+  if (!res.ok || !id) {
+    const msg = (typeof json.error === "string" ? json.error : json.error?.message) ?? json.message ?? String(res.status);
+    throw new ProviderError(`unosend: ${msg}`, worthAnotherProvider(res.status, msg));
+  }
+  return { id };
+}
+
 async function viaBrevo(m: Mail, key: string): Promise<{ id: string }> {
   const sender = parseFrom(FROM());
   const reply = REPLY_TO();
@@ -116,12 +152,15 @@ async function viaSes(m: Mail): Promise<{ id: string }> {
   return { id: r.id };
 }
 
-type Provider = { name: "resend" | "brevo" | "ses"; ready: boolean; send: (m: Mail) => Promise<{ id: string }> };
+const NAMES = ["unosend", "resend", "brevo", "ses"] as const;
+type Provider = { name: (typeof NAMES)[number]; ready: boolean; send: (m: Mail) => Promise<{ id: string }> };
 
 export function providerOrder(env: Record<string, string | undefined> = process.env): Provider["name"][] {
   const list = (env.EMAIL_PROVIDERS || (env.EMAIL_PROVIDER === "brevo" ? "brevo,resend,ses" : "resend,brevo,ses"))
-    .split(",").map((x) => x.trim().toLowerCase()).filter((x): x is Provider["name"] => x === "resend" || x === "brevo" || x === "ses");
-  for (const n of ["resend", "brevo", "ses"] as const) if (!list.includes(n)) list.push(n);
+    .split(",").map((x) => x.trim().toLowerCase()).filter((x): x is Provider["name"] => (NAMES as readonly string[]).includes(x));
+  // unosend is the paid account (5 dec 2026): it leads unless EMAIL_PROVIDERS puts it somewhere on purpose
+  if (!list.includes("unosend")) list.unshift("unosend");
+  for (const n of NAMES) if (!list.includes(n)) list.push(n);
   return [...new Set(list)];
 }
 
@@ -148,9 +187,11 @@ export function benchUntil(message: string, now = Date.now()): number | null {
 }
 
 function providers(): Record<Provider["name"], Provider> {
+  const unosend = process.env.UNOSEND_API_KEY;
   const resend = process.env.RESEND_API_KEY;
   const brevo = process.env.BREVO_API_KEY;
   return {
+    unosend: { name: "unosend", ready: !!unosend, send: (x) => viaUnosend(x, unosend!) },
     resend: { name: "resend", ready: !!resend, send: (x) => viaResend(x, resend!) },
     brevo: { name: "brevo", ready: !!brevo, send: (x) => viaBrevoCapped(x, brevo!) },
     ses: { name: "ses", ready: sesReady(), send: viaSes },
@@ -174,7 +215,7 @@ async function viaBrevoCapped(m: Mail, key: string): Promise<{ id: string }> {
 export async function sendSystem(m: Mail): Promise<{ id: string }> {
   const all = providers();
   const ready = providerOrder().map((n) => all[n]).filter((p) => p.ready);
-  if (!ready.length) throw new Error("no email provider is set (RESEND_API_KEY, BREVO_API_KEY or AWS_SES_*)");
+  if (!ready.length) throw new Error("no email provider is set (UNOSEND_API_KEY, RESEND_API_KEY, BREVO_API_KEY or AWS_SES_*)");
   const now = Date.now();
   // benched ones go last, not out: if every other one fails too, they still get a try
   const tries = [...ready.filter((p) => !((benched.get(p.name) ?? 0) > now)), ...ready.filter((p) => (benched.get(p.name) ?? 0) > now)];

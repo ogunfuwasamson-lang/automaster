@@ -130,8 +130,10 @@ describe("Amazon SES", () => {
 
   it("reads the provider order", async () => {
     const { providerOrder } = await import("@/lib/mailer");
-    expect(providerOrder({})).toEqual(["resend", "brevo", "ses"]);
-    expect(providerOrder({ EMAIL_PROVIDERS: "ses, brevo" })).toEqual(["ses", "brevo", "resend"]);
-    expect(providerOrder({ EMAIL_PROVIDER: "brevo" })).toEqual(["brevo", "resend", "ses"]);
+    expect(providerOrder({})).toEqual(["unosend", "resend", "brevo", "ses"]);
+    expect(providerOrder({ EMAIL_PROVIDERS: "ses, brevo" })).toEqual(["unosend", "ses", "brevo", "resend"]);
+    expect(providerOrder({ EMAIL_PROVIDER: "brevo" })).toEqual(["unosend", "brevo", "resend", "ses"]);
+    // named on purpose: that place is kept
+    expect(providerOrder({ EMAIL_PROVIDERS: "resend,unosend" })).toEqual(["resend", "unosend", "brevo", "ses"]);
   });
 });
