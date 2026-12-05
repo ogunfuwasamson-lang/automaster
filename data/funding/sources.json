@@ -123,6 +123,23 @@
   "intl_eligible": 146,
   "sha256": "81ecfa984c38558ab9fd3c49bd2fb3b273189c0641e739fd43130773f4141302"
  },
+ "educanada": {
+  "name": "EduCanada scholarships (Government of Canada)",
+  "url": "https://www.educanada.ca/scholarships-bourses/search-scholarships-rechercher-bourses.aspx?lang=eng",
+  "publisher": "Global Affairs Canada (EduCanada)",
+  "source_type": "database",
+  "country": "CA",
+  "terms": "robots.txt allows /scholarships-bourses/; the data file the search page itself reads",
+  "collected_at": "2026-12-05T05:34:32+00:00",
+  "records": 34,
+  "rejected": 0,
+  "by_status": {
+   "unknown": 34
+  },
+  "intl_eligible": 20,
+  "sha256": "e3511fdb1838d1a95cf7747245c939e845be13827bfa492c782018deb5cac0e0",
+  "parts": 1
+ },
  "erasmusmundus": {
   "name": "Erasmus Mundus Catalogue (EACEA)",
   "url": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en",
