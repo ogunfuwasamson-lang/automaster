@@ -311,6 +311,23 @@
   "intl_eligible": 1093,
   "sha256": "3f03c602868fe931ff8a8b3cc6303d678b544f37bc74b9e75b0c069dd7147a21"
  },
+ "studyinsweden": {
+  "name": "Study in Sweden scholarships",
+  "url": "https://studyinsweden.se/scholarships/",
+  "publisher": "Swedish Institute (Study in Sweden)",
+  "source_type": "database",
+  "country": "SE",
+  "terms": "robots.txt disallows the CMS admin only; the data the scholarships page carries",
+  "collected_at": "2026-12-05T05:35:59+00:00",
+  "records": 60,
+  "rejected": 0,
+  "by_status": {
+   "unknown": 60
+  },
+  "intl_eligible": 60,
+  "sha256": "b66db86b21d2934cf41c8e795987f793ff7e1f9548b2e037c59828e38e4c6293",
+  "parts": 1
+ },
  "swissexcellence": {
   "name": "Swiss Government Excellence Scholarships, by country",
   "url": "https://www.sbfi.admin.ch/en/swiss-government-excellence-scholarships",
