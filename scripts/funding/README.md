@@ -83,6 +83,7 @@ Each collector rewrites its data file and its manifest line; re-running is safe.
 | `ihk` | the IHK apprenticeship market (German chambers) | ~217,000 | Ausbildung offers (and dual study) from its public list pages; the click-counter links are never fetched |
 | `stipendiumhungaricum` | Stipendium Hungaricum's partner pages | 103 | one per sending partner: its national authority, official website and study options; named officials' personal addresses left out |
 | `labonnealternance` | La bonne alternance (French government) offers sitemap | ~1,840 | apprenticeships (alternance) in France, from each offer page's structured data |
+| `ukuniversities` | UK universities' own scholarship lists (one parser each) | 38 | Leeds so far (fee status, value, status); add Glasgow, Bristol, Sheffield next |
 | `flagship` | the site's own profiles (`src/content/scholarships.ts`), checked on the live official pages | 19 | every amount, full date and name in a profile is looked for on its official page; 11 confirmed, 8 `needs_review` with the facts not found listed in `details.unconfirmed` (several are on deeper pages: add those pages next) |
 
 ## The quarterly recheck (production)
@@ -108,6 +109,15 @@ Its allowance is its own (`lib/budget`): `FUNDING_DAILY_USD` (default $3) and `F
 1. Run `supabase/migrations/0042_funding_catalog.sql` in the Supabase SQL editor (once).
 2. Actions > Load funding catalog > Run workflow (or push to main touching `data/funding`). Needs the
    `SUPABASE_DB_URL` secret, as for the registries. A source's records no longer in its file are marked `discontinued`.
+
+## Where the runs stand (5 Dec 2026)
+
+- `academicworks`: every portal's listing and outside-scholarship list read; the full-page pass (award pages, for full
+  descriptions and requirements) is part way: run `src_academicworks.py --budget 100000 --skip <first 71 portals>` again
+  to continue (it reuses what's read), then `--combine`.
+- `ihk`: about 10,874 list pages at 1.5 s each (4 to 5 hours); re-running reads cached pages instantly in the same
+  session, and saves every 500 pages.
+- Blocked or unreachable, with what was done instead: see the table above.
 
 ## Next sessions (in order)
 

@@ -6,7 +6,7 @@
   "source_type": "university",
   "terms": "robots.txt on each portal: User-agent * Disallow (nothing); public award listings",
   "notes": "291 university portals with public awards",
-  "collected_at": "2026-12-05T05:26:19+00:00",
+  "collected_at": "2026-12-05T05:31:36+00:00",
   "records": 93641,
   "rejected": 135,
   "by_status": {
@@ -14,8 +14,8 @@
    "unknown": 16408,
    "open": 51526
   },
-  "intl_eligible": 565,
-  "sha256": "ce41a631431ac918673e71dc217082ce62eab2e351ce891f85d7d25ce3e2f3fc",
+  "intl_eligible": 567,
+  "sha256": "0852af34d3957360999e8b12d244b43b3749af286cc22a48c5c841c090c78b5f",
   "parts": 5
  },
  "australiaawardsafrica": {
@@ -309,6 +309,24 @@
   },
   "intl_eligible": 396,
   "sha256": "42e047967e842b967b162d85ff79e5155c65e5e85262e7d097ffeda056c08dae"
+ },
+ "ukuniversities": {
+  "name": "UK universities' own scholarship lists",
+  "url": "https://www.leeds.ac.uk/scholarships",
+  "publisher": "each university",
+  "source_type": "university",
+  "country": "GB",
+  "terms": "each university's robots.txt obeyed; their own scholarship search pages",
+  "collected_at": "2026-12-05T05:33:25+00:00",
+  "records": 38,
+  "rejected": 0,
+  "by_status": {
+   "closed": 10,
+   "open": 28
+  },
+  "intl_eligible": 20,
+  "sha256": "422bfa5c4d24bdf87e45e125babf6ff32a5f43a92764d11079b77157a882aef0",
+  "parts": 1
  },
  "universitiesnz": {
   "name": "Universities New Zealand scholarships",
