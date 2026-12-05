@@ -215,13 +215,13 @@
   "country": "DE",
   "terms": "no robots.txt on either host (404); public list pages only; the click-counter links are never fetched",
   "collected_at": "2026-12-05T05:10:58+00:00",
-  "records": 29435,
-  "rejected": 0,
+  "records": 39434,
+  "rejected": 1,
   "by_status": {
-   "unknown": 29435
+   "unknown": 39434
   },
   "intl_eligible": 0,
-  "sha256": "f8bf3f13c130c8a618e25b2b96a1e5bf702a59eb9f7382445e7b581d393164a3",
+  "sha256": "6346afb358ffaad17f7edbee5dff4ff4e1c58108eb484345deaf8de504701bd1",
   "parts": 2
  },
  "jasso": {

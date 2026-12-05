@@ -36,6 +36,7 @@ The same information is taken from other official channels instead, and each rec
 | dfat.gov.au (Australia Awards) | the program's Africa site, australiaawardsafrica.org (`australiaawardsafrica`) | masters and short courses |
 | ox.ac.uk (Clarendon), also refused to the web reader | Oxford's own pages as a search engine indexes them, checked by hand and recorded as a review | Clarendon reviewed 5 Dec 2026 |
 | unimelb.edu.au, monash.edu, otago.ac.nz | Study Australia covers Melbourne's and Monash's awards for international students; Universities NZ's national scholarships (`universitiesnz`) | partly covered |
+| study.anu.edu.au | its robots.txt disallows query addresses, which its sitemaps and finder pages use: ANU's awards come from Study Australia | covered for international students |
 | stipendienlotse.de | its certificate has expired: not read until it's fixed (certificate checks are never switched off) | waiting |
 | BA Jobsuche (German apprenticeships) | the IHK apprenticeship market (`ihk`); the Handwerkskammern' Lehrstellen-Radar next (its search needs a postcode) | collecting |
 | grants.at | its search service needs a session token: ask OeAD for the data, or read it only through the public pages | waiting |
