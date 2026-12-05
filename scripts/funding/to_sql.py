@@ -104,8 +104,12 @@ def main():
     manifest = json.load(open(os.path.join(DATA, "sources.json"), encoding="utf-8"))
     keys = sys.argv[2:] or sorted(manifest)
     for key in keys:
-        with gzip.open(os.path.join(DATA, f"{key}.jsonl.gz"), "rt", encoding="utf-8") as f:
-            records = [json.loads(line) for line in f]
+        parts = os.path.join(DATA, key)
+        files = sorted(os.path.join(parts, n) for n in os.listdir(parts) if n.startswith("part-")) if os.path.isdir(parts) else []
+        records = []
+        for path in files or [os.path.join(DATA, f"{key}.jsonl.gz")]:  # a big source is split into parts
+            with gzip.open(path, "rt", encoding="utf-8") as f:
+                records.extend(json.loads(line) for line in f)
         reviews = reviews_for(key)
         records = apply_reviews(records, reviews)
         path = os.path.join(out_dir, f"{key}.sql")

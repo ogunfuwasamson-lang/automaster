@@ -5,17 +5,17 @@
   "publisher": "each university (hosted by Blackbaud AcademicWorks)",
   "source_type": "university",
   "terms": "robots.txt on each portal: User-agent * Disallow (nothing); public award listings",
-  "notes": "280 university portals with public awards",
-  "collected_at": "2026-12-05T04:18:43+00:00",
-  "records": 87293,
+  "notes": "283 university portals with public awards",
+  "collected_at": "2026-12-05T04:18:42+00:00",
+  "records": 90589,
   "rejected": 9,
   "by_status": {
-   "closed": 24232,
-   "unknown": 15377,
-   "open": 47684
+   "closed": 24362,
+   "unknown": 15385,
+   "open": 50842
   },
-  "intl_eligible": 298,
-  "sha256": "36a20f7e55753306087ce540c1395f877e72001f6405588d8a9115c69c4c6f93"
+  "intl_eligible": 319,
+  "sha256": "f06c800e4a9edccd42d01100fcb4f98d70366dc7e618e09ab63ad18f5b0d122a"
  },
  "australiaawardsafrica": {
   "name": "Australia Awards in Africa",
@@ -185,6 +185,56 @@
   },
   "intl_eligible": 7,
   "sha256": "a8239df68747f1c408355986182c231b8b6af3f5e0758b4dc63aade962b0a83f"
+ },
+ "ihk": {
+  "name": "IHK apprenticeship market (Ausbildung in Germany)",
+  "url": "https://meine-ausbildung-in-deutschland.de/",
+  "publisher": "IHK (German chambers of industry and commerce)",
+  "source_type": "database",
+  "country": "DE",
+  "terms": "no robots.txt on either host (404); public list pages only; the click-counter links are never fetched",
+  "collected_at": "2026-12-05T05:10:36+00:00",
+  "records": 60,
+  "rejected": 0,
+  "by_status": {
+   "unknown": 60
+  },
+  "intl_eligible": 0,
+  "sha256": "2af9053303718cf447704f0fc38d2697f1d7b191910c7596f08a7214deaf7714",
+  "parts": 1
+ },
+ "jasso": {
+  "name": "Scholarship for International Students in Japan (JASSO pamphlet)",
+  "url": "https://www.studyinjapan.go.jp/en/planning/scholarships/other-scholarships/",
+  "publisher": "Japan Student Services Organization (JASSO)",
+  "source_type": "pdf",
+  "country": "JP",
+  "terms": "studyinjapan.go.jp robots.txt allows it; JASSO's own published pamphlet",
+  "collected_at": "2026-12-05T05:13:29+00:00",
+  "records": 122,
+  "rejected": 1,
+  "by_status": {
+   "unknown": 122
+  },
+  "intl_eligible": 122,
+  "sha256": "ef52eb2b3e031e51e67d21bb9ca7076e1802368ecde377dc0467e18c27fd398d",
+  "parts": 1
+ },
+ "prodigy": {
+  "name": "Prodigy Finance international student loans, by school",
+  "url": "https://prodigyfinance.com/student-loans/",
+  "publisher": "Prodigy Finance",
+  "source_type": "database",
+  "country": null,
+  "terms": "robots.txt: Allow / (admin folders disallowed); the lender's own school pages from its sitemap",
+  "collected_at": "2026-12-05T05:07:04+00:00",
+  "records": 3,
+  "rejected": 0,
+  "by_status": {
+   "unknown": 3
+  },
+  "intl_eligible": 3,
+  "sha256": "9c0ba5c428ad57e27f7195a89c22ca0174167e93947edab12851064e7c7479e7"
  },
  "studyaustralia": {
   "name": "Study Australia scholarship search",

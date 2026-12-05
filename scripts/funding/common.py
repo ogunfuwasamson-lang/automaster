@@ -672,6 +672,8 @@ def check(r, page_text=None):
 
 # ---------- writing ----------
 
+PART_SIZE = 20_000  # records per data file; bigger sources are split
+
 def write(source, meta, records, rejected):
     """data/funding/<source>.jsonl.gz (sorted, reproducible) and the source's line in data/funding/sources.json."""
     os.makedirs(DATA, exist_ok=True)
@@ -682,13 +684,43 @@ def write(source, meta, records, rejected):
         seen.add(r["source_ref"])
         out.append(r)
     path = os.path.join(DATA, f"{source}.jsonl.gz")
-    buf = io.BytesIO()
-    with gzip.GzipFile(fileobj=buf, mode="wb", mtime=0) as gz:
-        for r in out:
-            gz.write((json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n").encode())
-    with open(path + ".tmp", "wb") as fh:  # whole or not at all: another run may be reading it
-        fh.write(buf.getvalue())
-    os.replace(path + ".tmp", path)
+    parts_dir = os.path.join(DATA, source)
+
+    def gz_bytes(rows):
+        buf = io.BytesIO()
+        with gzip.GzipFile(fileobj=buf, mode="wb", mtime=0) as gz:
+            for r in rows:
+                gz.write((json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n").encode())
+        return buf.getvalue()
+
+    def put(p, data):  # whole or not at all: another run may be reading it
+        with open(p + ".tmp", "wb") as fh:
+            fh.write(data)
+        os.replace(p + ".tmp", p)
+
+    digest = hashlib.sha256()
+    if len(out) > PART_SIZE:  # a big source goes in parts (data/funding/<source>/part-0001.jsonl.gz ...): files git and GitHub handle well
+        os.makedirs(parts_dir, exist_ok=True)
+        names = []
+        for i in range(0, len(out), PART_SIZE):
+            name = f"part-{i // PART_SIZE + 1:04d}.jsonl.gz"
+            data = gz_bytes(out[i:i + PART_SIZE])
+            put(os.path.join(parts_dir, name), data)
+            digest.update(data)
+            names.append(name)
+        for old in os.listdir(parts_dir):
+            if old.startswith("part-") and old not in names:
+                os.remove(os.path.join(parts_dir, old))
+        if os.path.exists(path):
+            os.remove(path)
+    else:
+        data = gz_bytes(out)
+        put(path, data)
+        digest.update(data)
+        if os.path.isdir(parts_dir):
+            for old in os.listdir(parts_dir):
+                if old.startswith("part-"):
+                    os.remove(os.path.join(parts_dir, old))
     man_path = os.path.join(DATA, "sources.json")
     by = {}
     for r in out:
@@ -697,7 +729,8 @@ def write(source, meta, records, rejected):
         fcntl.flock(lk, fcntl.LOCK_EX)
         man = json.load(open(man_path)) if os.path.exists(man_path) else {}
         man[source] = {**meta, "collected_at": NOW, "records": len(out), "rejected": len(rejected), "by_status": by,
-                       "intl_eligible": sum(1 for r in out if r.get("intl_eligible")), "sha256": hashlib.sha256(buf.getvalue()).hexdigest()}
+                       "intl_eligible": sum(1 for r in out if r.get("intl_eligible")), "sha256": digest.hexdigest(),
+                       "parts": -(-len(out) // PART_SIZE) if len(out) > PART_SIZE else 1}
         tmp = man_path + ".tmp"
         json.dump(dict(sorted(man.items())), open(tmp, "w"), indent=1, ensure_ascii=False)
         os.replace(tmp, man_path)
@@ -711,10 +744,23 @@ def write(source, meta, records, rejected):
     return out
 
 
-def read(source):
+def source_files(source):
+    """a source's data files: the single file, or its parts in order."""
     path = os.path.join(DATA, f"{source}.jsonl.gz")
-    with gzip.open(path, "rt", encoding="utf-8") as f:
-        return [json.loads(line) for line in f]
+    parts_dir = os.path.join(DATA, source)
+    parts = [os.path.join(parts_dir, n) for n in sorted(os.listdir(parts_dir)) if n.startswith("part-") and n.endswith(".jsonl.gz")] \
+        if os.path.isdir(parts_dir) else []
+    if parts and os.path.exists(path):  # both, while an older run still writes the single file: the newer wins
+        return parts if min(os.path.getmtime(x) for x in parts) >= os.path.getmtime(path) else [path]
+    return parts or [path]
+
+
+def read(source):
+    out = []
+    for path in source_files(source):
+        with gzip.open(path, "rt", encoding="utf-8") as f:
+            out.extend(json.loads(line) for line in f)
+    return out
 
 
 def sample(records, n, seed=7):

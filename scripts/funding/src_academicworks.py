@@ -28,7 +28,7 @@ import zlib
 from bs4 import BeautifulSoup
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (CACHE, DATA, NOW, TODAY, closed_to_new, Blocked, Fetcher, HTTPError, category_of, check, clean, fields_in, levels_in, parse_date, parse_money,
+from common import (CACHE, DATA, NOW, TODAY, closed_to_new, read, source_files, Blocked, Fetcher, HTTPError, category_of, check, clean, fields_in, levels_in, parse_date, parse_money,
                     period_in, record, requirements_in, write)
 
 SOURCE = "academicworks"
@@ -187,16 +187,14 @@ def rederive(r):
 
 def existing():
     """the committed data file's records (another run may be rewriting it: read again on a torn read)."""
-    path = os.path.join(DATA, f"{SOURCE}.jsonl.gz")
     for attempt in range(5):
-        if not os.path.exists(path):
+        if not any(os.path.exists(p) for p in source_files(SOURCE)):
             return {}
         try:
-            with gzip.open(path, "rt", encoding="utf-8") as fh:
-                return {r["source_ref"]: r for r in map(json.loads, fh)}
+            return {r["source_ref"]: r for r in read(SOURCE)}  # the single file or its parts
         except (OSError, EOFError, ValueError, zlib.error):
             time.sleep(3)
-    raise RuntimeError(f"couldn't read {path}")
+    raise RuntimeError(f"couldn't read {SOURCE}'s data")
 
 
 def save_shard(host, records, rejected, inactive=False):

@@ -37,8 +37,10 @@ The same information is taken from other official channels instead, and each rec
 | ox.ac.uk (Clarendon), also refused to the web reader | Oxford's own pages as a search engine indexes them, checked by hand and recorded as a review | Clarendon reviewed 5 Dec 2026 |
 | unimelb.edu.au, monash.edu, otago.ac.nz | Study Australia covers Melbourne's and Monash's awards for international students; Universities NZ's national scholarships (`universitiesnz`) | partly covered |
 | stipendienlotse.de | its certificate has expired: not read until it's fixed (certificate checks are never switched off) | waiting |
-| BA Jobsuche (German apprenticeships) | the chambers' own boards (IHK Lehrstellenbörse, the Handwerkskammern' Lehrstellenradar): check their terms first | next |
+| BA Jobsuche (German apprenticeships) | the IHK apprenticeship market (`ihk`); the Handwerkskammern' Lehrstellen-Radar next (its search needs a postcode) | collecting |
 | grants.at | its search service needs a session token: ask OeAD for the data, or read it only through the public pages | waiting |
+
+Unreachable from this session's network: deutschlandstipendium.de and bmftr.bund.de (connections dropped), so the Deutschlandstipendium (about 300 universities, €300 a month, open to international students) waits for another route.
 
 ## Files
 
@@ -76,6 +78,9 @@ Each collector rewrites its data file and its manifest line; re-running is safe.
 | `great` | UK universities' own GREAT Scholarships pages | 6 | £10,000 awards; each university's countries and deadline |
 | `cgs` | Chinese embassies' own notices of the Chinese Government Scholarship | 2 | the embassy's deadline and route for its country |
 | `universitiesnz` | Universities New Zealand's national scholarships | 22 | mostly for New Zealand citizens and residents (labelled domestic); robots.txt's 10-second delay kept |
+| `jasso` | JASSO's pamphlet "Scholarship for International Students in Japan" (PDF tables) | 122 | local governments' and private foundations' scholarships: amount, levels, designated countries, schools and fields, contacts |
+| `prodigy` | Prodigy Finance's school pages | ~715 | loans for international students, one per school division: starting rate, representative example, supported courses |
+| `ihk` | the IHK apprenticeship market (German chambers) | ~217,000 | Ausbildung offers (and dual study) from its public list pages; the click-counter links are never fetched |
 | `flagship` | the site's own profiles (`src/content/scholarships.ts`), checked on the live official pages | 19 | every amount, full date and name in a profile is looked for on its official page; 11 confirmed, 8 `needs_review` with the facts not found listed in `details.unconfirmed` (several are on deeper pages: add those pages next) |
 
 ## The quarterly recheck (production)
