@@ -1,13 +1,14 @@
 # the funding catalog (scripts/funding): loads the collected records in data/funding into Supabase's
 # funding_opportunities, funding_sources and funding_reviews when the SUPABASE_DB_URL secret is set (Supabase > Connect >
-# Session pooler connection string). Migration 0042 must have been run first (SQL editor, like the others).
+# Session pooler connection string), or else through the API with the deploy's AGENT37_ENV (migration 0043).
+# Migration 0042 must have been run first (SQL editor, like the others).
 # idempotent: records are upserted on (source, source_ref), so a reload updates rows and keeps their ids.
 # runs when the data or the loader changes on main, or by hand (Actions > Load funding catalog > Run workflow).
 name: Load funding catalog
 on:
   push:
     branches: [main]
-    paths: [.github/workflows/load-funding.yml, data/funding/**, scripts/funding/to_sql.py]
+    paths: [.github/workflows/load-funding.yml, data/funding/**, scripts/funding/to_sql.py, scripts/funding/load_api.py]
   workflow_dispatch:
     inputs:
       sources:
@@ -28,11 +29,20 @@ jobs:
           set -euo pipefail
           # shellcheck disable=SC2086
           python3 -I scripts/funding/to_sql.py out $SOURCES
+      # without a database password: through Supabase's API with the deploy's own service key (migration 0043)
+      - name: Load through the API (no SUPABASE_DB_URL)
+        env: { DB: "${{ secrets.SUPABASE_DB_URL }}", AGENT37_ENV: "${{ secrets.AGENT37_ENV }}", SOURCES: "${{ github.event.inputs.sources }}" }
+        run: |
+          set -euo pipefail
+          if [ -n "$DB" ]; then echo "SUPABASE_DB_URL is set: the next step loads with psql"; exit 0; fi
+          if [ -z "$AGENT37_ENV" ]; then echo "Neither SUPABASE_DB_URL nor AGENT37_ENV is set: SQL built, nothing loaded"; exit 0; fi
+          # shellcheck disable=SC2086
+          python3 -I scripts/funding/load_api.py $SOURCES
       - name: Load into Supabase
         env: { DB: "${{ secrets.SUPABASE_DB_URL }}" }
         run: |
           set -euo pipefail
-          if [ -z "$DB" ]; then echo "SUPABASE_DB_URL not set: SQL built, nothing loaded"; exit 0; fi
+          if [ -z "$DB" ]; then echo "SUPABASE_DB_URL not set: loaded through the API instead (step above)"; exit 0; fi
           if [ -z "$(psql "$DB" -Atc "select to_regclass('public.funding_sources')")" ]; then
             echo "::error::Run supabase/migrations/0042_funding_catalog.sql in the Supabase SQL editor first, then run this again."
             exit 1
