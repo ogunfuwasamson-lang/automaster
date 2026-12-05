@@ -590,7 +590,7 @@ def closed_to_new(r):
     return m.group(0) if m else None
 
 
-_NOT_ONE_AWARD = re.compile(r"^(browse|search|find|explore|view|see|list of)\b|^all (scholarships|bursaries|awards|grants|opportunities)\b|"
+_NOT_ONE_AWARD = re.compile(r"^(browse|search|find|explore|view|see|list of|faqs?|frequently asked)\b|^all (scholarships|bursaries|awards|grants|opportunities)\b|"
                             r"\b(scholarships?|awards?|funding) (page|list|database|finder|search)$", re.I)
 
 

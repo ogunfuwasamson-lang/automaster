@@ -35,7 +35,7 @@ The same information is taken from other official channels instead, and each rec
 | campuschina.org, csc.edu.cn (Chinese Government Scholarship) | each Chinese embassy's own notice (`cgs`, same file) | US, Indonesia so far; add embassies (African ones first) |
 | dfat.gov.au (Australia Awards) | the program's Africa site, australiaawardsafrica.org (`australiaawardsafrica`) | masters and short courses |
 | ox.ac.uk (Clarendon), also refused to the web reader | Oxford's own pages as a search engine indexes them, checked by hand and recorded as a review | Clarendon reviewed 5 Dec 2026 |
-| unimelb.edu.au, monash.edu, otago.ac.nz | Study Australia covers Melbourne's and Monash's awards for international students; Universities NZ's scholarship list for New Zealand (next) | partly covered |
+| unimelb.edu.au, monash.edu, otago.ac.nz | Study Australia covers Melbourne's and Monash's awards for international students; Universities NZ's national scholarships (`universitiesnz`) | partly covered |
 | stipendienlotse.de | its certificate has expired: not read until it's fixed (certificate checks are never switched off) | waiting |
 | BA Jobsuche (German apprenticeships) | the chambers' own boards (IHK Lehrstellenbörse, the Handwerkskammern' Lehrstellenradar): check their terms first | next |
 | grants.at | its search service needs a session token: ask OeAD for the data, or read it only through the public pages | waiting |
@@ -75,6 +75,7 @@ Each collector rewrites its data file and its manifest line; re-running is safe.
 | `australiaawardsafrica` | australiaawardsafrica.org (DFAT's own site refuses automated requests) | 2 | masters scholarships (next round opens 1 Feb 2027) and short courses, for African candidates |
 | `great` | UK universities' own GREAT Scholarships pages | 6 | £10,000 awards; each university's countries and deadline |
 | `cgs` | Chinese embassies' own notices of the Chinese Government Scholarship | 2 | the embassy's deadline and route for its country |
+| `universitiesnz` | Universities New Zealand's national scholarships | 22 | mostly for New Zealand citizens and residents (labelled domestic); robots.txt's 10-second delay kept |
 | `flagship` | the site's own profiles (`src/content/scholarships.ts`), checked on the live official pages | 19 | every amount, full date and name in a profile is looked for on its official page; 11 confirmed, 8 `needs_review` with the facts not found listed in `details.unconfirmed` (several are on deeper pages: add those pages next) |
 
 ## The quarterly recheck (production)

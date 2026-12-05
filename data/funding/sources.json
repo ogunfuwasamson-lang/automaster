@@ -222,6 +222,23 @@
   "intl_eligible": 396,
   "sha256": "42e047967e842b967b162d85ff79e5155c65e5e85262e7d097ffeda056c08dae"
  },
+ "universitiesnz": {
+  "name": "Universities New Zealand scholarships",
+  "url": "https://www.universitiesnz.ac.nz/scholarships-and-awards",
+  "publisher": "Universities New Zealand – Te Pōkai Tara",
+  "source_type": "database",
+  "country": "NZ",
+  "terms": "robots.txt: Crawl-delay 10 (kept); scholarship pages allowed",
+  "collected_at": "2026-12-05T05:01:31+00:00",
+  "records": 22,
+  "rejected": 1,
+  "by_status": {
+   "unknown": 21,
+   "open": 1
+  },
+  "intl_eligible": 0,
+  "sha256": "090ef5edad12df1d40405cfbad4bc6924aae40d5b6a4ed4e6661c2829df0550d"
+ },
  "uq": {
   "name": "The University of Queensland scholarships",
   "url": "https://scholarships.uq.edu.au/",
