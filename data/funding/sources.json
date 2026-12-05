@@ -5,17 +5,18 @@
   "publisher": "each university (hosted by Blackbaud AcademicWorks)",
   "source_type": "university",
   "terms": "robots.txt on each portal: User-agent * Disallow (nothing); public award listings",
-  "notes": "283 university portals with public awards",
-  "collected_at": "2026-12-05T04:18:42+00:00",
-  "records": 90589,
-  "rejected": 9,
+  "notes": "291 university portals with public awards",
+  "collected_at": "2026-12-05T05:26:19+00:00",
+  "records": 93641,
+  "rejected": 135,
   "by_status": {
-   "closed": 24362,
-   "unknown": 15385,
-   "open": 50842
+   "closed": 25707,
+   "unknown": 16408,
+   "open": 51526
   },
-  "intl_eligible": 319,
-  "sha256": "f06c800e4a9edccd42d01100fcb4f98d70366dc7e618e09ab63ad18f5b0d122a"
+  "intl_eligible": 565,
+  "sha256": "ce41a631431ac918673e71dc217082ce62eab2e351ce891f85d7d25ce3e2f3fc",
+  "parts": 5
  },
  "australiaawardsafrica": {
   "name": "Australia Awards in Africa",
@@ -58,7 +59,7 @@
   "source_type": "manual",
   "country": "CN",
   "terms": "campuschina.org and csc.edu.cn refuse automated requests; embassies' own notices are read (robots.txt obeyed)",
-  "collected_at": "2026-12-05T04:56:58+00:00",
+  "collected_at": "2026-12-05T05:14:39+00:00",
   "records": 2,
   "rejected": 0,
   "by_status": {
@@ -66,7 +67,8 @@
    "unknown": 1
   },
   "intl_eligible": 2,
-  "sha256": "2b6555c10d75771e257e963a5464d1f817f6225d1b439a58440e29d53f29ae85"
+  "sha256": "24205ba0186cb48a3bcbaefdda8d98f2c19c20d6b8fc8b1c0d9caad202979eb2",
+  "parts": 1
  },
  "chevening": {
   "name": "Chevening Scholarships, fellowships and partner awards",
@@ -176,7 +178,7 @@
   "source_type": "university",
   "country": "GB",
   "terms": "study-uk.britishcouncil.org refuses automated requests; each university's own page is read (robots.txt obeyed)",
-  "collected_at": "2026-12-05T04:56:58+00:00",
+  "collected_at": "2026-12-05T05:14:39+00:00",
   "records": 7,
   "rejected": 0,
   "by_status": {
@@ -184,7 +186,8 @@
    "unknown": 2
   },
   "intl_eligible": 7,
-  "sha256": "a8239df68747f1c408355986182c231b8b6af3f5e0758b4dc63aade962b0a83f"
+  "sha256": "087f0c394230382764b3cd517d29abfbc0bf4a62af8f264e882984e91494a05f",
+  "parts": 1
  },
  "ihk": {
   "name": "IHK apprenticeship market (Ausbildung in Germany)",
@@ -193,14 +196,14 @@
   "source_type": "database",
   "country": "DE",
   "terms": "no robots.txt on either host (404); public list pages only; the click-counter links are never fetched",
-  "collected_at": "2026-12-05T05:10:36+00:00",
-  "records": 60,
+  "collected_at": "2026-12-05T05:10:58+00:00",
+  "records": 10000,
   "rejected": 0,
   "by_status": {
-   "unknown": 60
+   "unknown": 10000
   },
   "intl_eligible": 0,
-  "sha256": "2af9053303718cf447704f0fc38d2697f1d7b191910c7596f08a7214deaf7714",
+  "sha256": "e1b8baee0686c41415e67cc566996e0cd52e19f5b087abe7ef55eaa8fe18dcd5",
   "parts": 1
  },
  "jasso": {
@@ -220,6 +223,23 @@
   "sha256": "ef52eb2b3e031e51e67d21bb9ca7076e1802368ecde377dc0467e18c27fd398d",
   "parts": 1
  },
+ "labonnealternance": {
+  "name": "La bonne alternance (apprenticeships in France)",
+  "url": "https://labonnealternance.apprentissage.beta.gouv.fr",
+  "publisher": "French government (Ministère du Travail / beta.gouv.fr)",
+  "source_type": "database",
+  "country": "FR",
+  "terms": "robots.txt disallows the search pages (never read); offer pages listed in its own sitemap",
+  "collected_at": "2026-12-05T05:23:40+00:00",
+  "records": 3,
+  "rejected": 0,
+  "by_status": {
+   "open": 3
+  },
+  "intl_eligible": 0,
+  "sha256": "782383ee09248faaa542f2eba50badb11b55b02c02ceef65f8d87dddfaf78b32",
+  "parts": 1
+ },
  "prodigy": {
   "name": "Prodigy Finance international student loans, by school",
   "url": "https://prodigyfinance.com/student-loans/",
@@ -227,14 +247,32 @@
   "source_type": "database",
   "country": null,
   "terms": "robots.txt: Allow / (admin folders disallowed); the lender's own school pages from its sitemap",
-  "collected_at": "2026-12-05T05:07:04+00:00",
-  "records": 3,
+  "collected_at": "2026-12-05T05:07:18+00:00",
+  "records": 714,
   "rejected": 0,
   "by_status": {
-   "unknown": 3
+   "unknown": 714
   },
-  "intl_eligible": 3,
-  "sha256": "9c0ba5c428ad57e27f7195a89c22ca0174167e93947edab12851064e7c7479e7"
+  "intl_eligible": 714,
+  "sha256": "366d70228ae4e0fdf2c98a4cdd3108e23d3e1f350dade501195c611aeedc9605"
+ },
+ "stipendiumhungaricum": {
+  "name": "Stipendium Hungaricum, by sending partner",
+  "url": "https://stipendiumhungaricum.hu/partners/",
+  "publisher": "Tempus Public Foundation (Hungarian Government)",
+  "source_type": "database",
+  "country": "HU",
+  "terms": "robots.txt disallows /wp-admin/ only; the partners' own pages",
+  "collected_at": "2026-12-05T05:27:22+00:00",
+  "records": 103,
+  "rejected": 0,
+  "by_status": {
+   "unknown": 101,
+   "closed": 2
+  },
+  "intl_eligible": 103,
+  "sha256": "abccb79ea47edefed5c2120ee87a99bb631efab8884815b19ee4c39bbb74d837",
+  "parts": 1
  },
  "studyaustralia": {
   "name": "Study Australia scholarship search",

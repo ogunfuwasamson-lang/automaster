@@ -591,7 +591,7 @@ def closed_to_new(r):
 
 
 _NOT_ONE_AWARD = re.compile(r"^(browse|search|find|explore|view|see|list of|faqs?|frequently asked)\b|^all (scholarships|bursaries|awards|grants|opportunities)\b|"
-                            r"\b(scholarships?|awards?|funding) (page|list|database|finder|search)$", re.I)
+                            r"\b(scholarships?|awards?|funding) (page|list|database|finder|search|search platform|search sites?)$|scholarship search\b|\.(org|com|net|edu)$|\b(platform|database|directory|search engine|search tool)s?$", re.I)
 
 
 # ---------- the record ----------

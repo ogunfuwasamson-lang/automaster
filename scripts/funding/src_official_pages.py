@@ -35,6 +35,10 @@ CGS = [
     ("US", "https://us.china-embassy.gov.cn/eng./lxfw/studyinchina/chinesegovernmentscholarship/202501/t20250104_11527005.htm"),
     ("ID", "https://id.china-embassy.gov.cn/eng/whjy/lxxx/202610/t20261027_12047772.htm"),
 ]
+# (country the embassy serves, the Japanese embassy's MEXT page): applicants apply through the embassy of their nationality
+MEXT = []  # emb-japan.go.jp refuses automated requests (403, 5 dec 2026): the pages found by search are listed in the runbook
+# (country, the Korean embassy's Global Korea Scholarship notice on mofa.go.kr)
+GKS = []  # mofa.go.kr doesn't answer from this network (5 dec 2026): its notices are listed in the runbook
 DATE = r"\d{1,2}(?:st|nd|rd|th)? (?:January|February|March|April|May|June|July|August|September|October|November|December),? 20\d{2}|" \
        r"(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}(?:st|nd|rd|th)?,? 20\d{2}"
 
@@ -129,10 +133,49 @@ def cgs(f, code, url, text, title):
     )
 
 
+def any_deadline(text):
+    """the latest full date stated next to a deadline (past or not): an embassy's yearly closing date."""
+    best = None
+    for m in re.finditer(DATE, text):
+        around = text[max(0, m.start() - 140): m.end() + 30]
+        if re.search(r"deadline|clos|submi|until|by", around, re.I):
+            d = parse_date(m.group(0).replace(",", ""))
+            if d and (best is None or d > best[0]):
+                best = (d, clean(text[max(0, m.start() - 100): m.end() + 5]))
+    return best
+
+
+def embassy(prog):
+    def build(f, code, url, text, title):
+        dl = next_deadline(text) or any_deadline(text)
+        under = bool(re.search(r"undergraduate|u_mext|gks-u", f"{title} {url}", re.I))
+        country = COUNTRIES.get(code, {}).get("name", code)
+        host, sponsor, name = (("JP", "Ministry of Education, Culture, Sports, Science and Technology of Japan (MEXT), through the Japanese embassy",
+                                f"Japanese Government (MEXT) Scholarship{' (undergraduate)' if under else ' (research students)'}: applicants from {country}")
+                               if prog == "mext" else
+                               ("KR", "National Institute for International Education of Korea (NIIED), through the Korean embassy",
+                                f"Global Korea Scholarship{' (undergraduate)' if under else ''}: applicants from {country}"))
+        return record(
+            prog, f"{code.lower()}-{'u' if under else 'r'}-{re.sub(r'[^a-z0-9]+', '', url.lower())[-12:]}",
+            name=name, url=url, source_url=url, sponsor=sponsor, provider_type="government", provider_country=host, host_countries=[host],
+            levels=["bachelor"] if under else ["master", "phd"], fields=["any"], nationalities=[code], domestic_only=False, intl_eligible=True,
+            category="scholarship", full_funding=True,
+            deadline=dl[0] if dl else None, deadlines=[{"date": dl[0], "label": dl[1]}] if dl else [],
+            application_mode="nomination",
+            description=f"The {'MEXT' if prog == 'mext' else 'Global Korea'} scholarship's embassy route for applicants from {country}: the embassy screens applicants and "
+                        "recommends them to the government, which pays tuition, a monthly allowance and travel. Each year's call is posted on this page.",
+            contact_emails=sorted(set(EMAIL.findall(text)))[:3], language="en",
+            details={"page_title": title, "route": "embassy recommendation", "found_by": "web search of official embassy pages"},
+            evidence={k: v for k, v in {"name": title, "deadline": dl[1] if dl else None}.items() if v},
+            review_state="auto_verified",
+        )
+    return build
+
+
 def main():
     f = Fetcher(delay=1.5)
-    out = {"great": ([], []), "cgs": ([], [])}
-    for key, items, build in (("great", GREAT, great), ("cgs", CGS, cgs)):
+    out = {"great": ([], []), "cgs": ([], []), "mext": ([], []), "gks": ([], [])}
+    for key, items, build in (("great", GREAT, great), ("cgs", CGS, cgs), ("mext", MEXT, embassy("mext")), ("gks", GKS, embassy("gks"))):
         for who, url in items:
             try:
                 title, text = page(f, url)
@@ -145,6 +188,14 @@ def main():
     write("great", {"name": "GREAT Scholarships, from the universities' own pages", "url": "https://study-uk.britishcouncil.org/scholarships-funding/great-scholarships",
                     "publisher": "British Council and UK universities", "source_type": "university", "country": "GB",
                     "terms": "study-uk.britishcouncil.org refuses automated requests; each university's own page is read (robots.txt obeyed)"}, *out["great"])
+    if out["mext"][0]:
+        write("mext", {"name": "Japanese Government (MEXT) Scholarship, from Japanese embassies' pages", "url": "https://www.studyinjapan.go.jp/en/planning/scholarships/mext-scholarships/",
+                   "publisher": "MEXT (Japan), via its embassies", "source_type": "manual", "country": "JP",
+                   "terms": "embassies' own pages, found by web search (robots.txt obeyed)"}, *out["mext"])
+    if out["gks"][0]:
+        write("gks", {"name": "Global Korea Scholarship, from Korean embassies' notices", "url": "https://www.studyinkorea.go.kr/",
+                  "publisher": "NIIED (Korea), via its embassies", "source_type": "manual", "country": "KR",
+                  "terms": "embassies' own notices on mofa.go.kr, found by web search (robots.txt obeyed)"}, *out["gks"])
     write("cgs", {"name": "Chinese Government Scholarship, from Chinese embassies' notices", "url": "https://www.campuschina.org/",
                   "publisher": "Ministry of Education of China / China Scholarship Council, via embassies", "source_type": "manual", "country": "CN",
                   "terms": "campuschina.org and csc.edu.cn refuse automated requests; embassies' own notices are read (robots.txt obeyed)"}, *out["cgs"])

@@ -28,7 +28,7 @@ import zlib
 from bs4 import BeautifulSoup
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (CACHE, DATA, NOW, TODAY, closed_to_new, read, source_files, Blocked, Fetcher, HTTPError, category_of, check, clean, fields_in, levels_in, parse_date, parse_money,
+from common import (CACHE, DATA, NOW, TODAY, closed_to_new, norm_for_match, read, sha, source_files, Blocked, Fetcher, HTTPError, category_of, check, clean, fields_in, levels_in, parse_date, parse_money,
                     period_in, record, requirements_in, write)
 
 SOURCE = "academicworks"
@@ -81,6 +81,34 @@ def portal_rows(f, host):
                         "teaser": clean(teaser.get_text(" ", strip=True)) if teaser else None,
                         "deadline_text": clean(re.sub(r"^deadline\s*", "", last or "", flags=re.I)) or None,
                         "ended": bool(re.search(r"\bended\b", last or "", re.I)), "listing": url})
+    return out, texts
+
+
+def external_rows(f, host):
+    """the outside scholarships a portal lists for its students (/opportunities/external): name, amount, deadline, the
+    sponsor's own link, and the listing page they were read from."""
+    base = f"https://{host}/opportunities/external"
+    first = f.get(base)
+    soup = BeautifulSoup(first, "lxml")
+    pages = [int(o["value"]) for o in soup.select("select.js-page-select option[value]") if o["value"].isdigit()]
+    out, texts = [], {}
+    for n in range(1, (max(pages) if pages else 1) + 1):
+        url = base if n == 1 else f"{base}?page={n}"
+        s = soup if n == 1 else BeautifulSoup(f.get(url), "lxml")
+        texts[url] = clean(s.get_text(" ", strip=True)) or ""
+        for tr in s.select("table tbody tr"):
+            a = tr.select_one('a[href^="/opportunities/"]')
+            m = re.match(r"^/opportunities/(\d+)", a["href"]) if a else None
+            if not m:
+                continue
+            tds = tr.find_all("td")
+            teaser = tr.select_one("th div")
+            last = clean(tds[-1].get_text(" ", strip=True)) if len(tds) > 1 else ""
+            visit = next((x["href"] for x in tr.select("a[href]") if x["href"].startswith("http")), None)
+            out.append({"id": m.group(1), "name": clean(a.get_text(" ", strip=True)), "award": clean(tds[0].get_text(" ", strip=True)) if tds else None,
+                        "teaser": clean(teaser.get_text(" ", strip=True)) if teaser else None,
+                        "deadline_text": clean(re.sub(r"^(visit\s*)?(deadline\s*)?", "", last or "", flags=re.I)) or None,
+                        "ended": bool(re.search(r"\bended\b", last or "", re.I)), "listing": url, "visit": visit})
     return out, texts
 
 
@@ -216,13 +244,62 @@ def combine():
                 continue
             shards[d["host"]] = d
     old = existing()
-    keep = [r for ref, r in old.items() if ref.split(":")[0] not in shards]
+    internal = {h for h in shards if not h.endswith("__external")}
+    external = {h[: -len("__external")] for h in shards if h.endswith("__external")}
+    keep = [r for ref, r in old.items() if (":ext:" in ref and ref.split(":")[0] not in external) or (":ext:" not in ref and ref.split(":")[0] not in internal)]
     rej_path = os.path.join(DATA, "rejected", f"{SOURCE}.json")
     old_rej = json.load(open(rej_path, encoding="utf-8")) if os.path.exists(rej_path) else []
     rejected = [r for d in shards.values() for r in d["rejected"]] + [r for r in old_rej if r["source_ref"].split(":")[0] not in shards]
     records = [rederive(r) for r in [r for d in shards.values() for r in d["records"]] + keep]
+    # the same outside scholarship (Truman, Gates ...) is listed by many portals: kept once, with every portal that lists it
+    merged, ext = [], {}
+    for r in sorted(records, key=lambda x: x["source_ref"]):
+        if not (r.get("details") or {}).get("external"):
+            merged.append(r)
+            continue
+        k = norm_for_match(r.get("name"))
+        if k in ext:
+            ext[k]["details"]["listed_by"] = sorted(set(ext[k]["details"].get("listed_by", [])) | set(r["details"].get("listed_by", [])))
+        else:
+            ext[k] = r
+    records = merged + list(ext.values())
     hosts = {r["source_ref"].split(":")[0] for r in records}
     write(SOURCE, {**META, "notes": f"{len(hosts)} university portals with public awards"}, records, rejected)
+
+
+def external_pass(args):
+    portals = json.load(open(PORTALS, encoding="utf-8"))
+    if args.only:
+        only = set(json.load(open(args.only)))
+        portals = [p for p in portals if p["host"] in only]
+    lock = threading.Lock()
+    done = {"portals": 0, "rows": 0}
+
+    def one(portal):
+        f = Fetcher(delay=DELAY)
+        try:
+            rows, texts = external_rows(f, portal["host"])
+        except (HTTPError, Blocked, Inactive):
+            return
+        mine, bad = [], []
+        for row in rows:
+            r, _ = convert(portal, row, None)
+            r["source_ref"] = f"{portal['host']}:ext:{row['id']}"
+            r["slug"] = r["slug"][:-6] + sha(r["source_ref"])[:6]
+            r.update(provider_type="other", sponsor=None, institution=None, apply_url=row["visit"])
+            r["details"] = {**r["details"], "external": True, "listed_by": [portal["host"]], "institution_ref": None,
+                            "audience": "an outside scholarship this university lists for its students"}
+            problems = check(r, texts.get(row["listing"]))
+            (bad if problems else mine).append({"source_ref": r["source_ref"], "name": r["name"], "problems": problems} if problems else r)
+        save_shard(f"{portal['host']}__external", mine, bad)
+        with lock:
+            done["portals"] += 1
+            done["rows"] += len(rows)
+            print(f"{portal['host']} external: {len(rows)} ({done['portals']}/{len(portals)} portals, {done['rows']} rows)", flush=True)
+
+    with cf.ThreadPoolExecutor(WORKERS) as ex:
+        list(ex.map(one, portals))
+    combine()
 
 
 def main():
@@ -231,9 +308,13 @@ def main():
     ap.add_argument("--skip", help="a JSON list of portal hosts to leave out (another run is reading them)")
     ap.add_argument("--only", help="a JSON list of the portal hosts to read")
     ap.add_argument("--combine", action="store_true", help="only rebuild the data file from what's been read")
+    ap.add_argument("--external", action="store_true", help="read each portal's list of outside scholarships (listing lines only)")
     args = ap.parse_args()
     if args.combine:
         combine()
+        return
+    if args.external:
+        external_pass(args)
         return
     portals = json.load(open(PORTALS, encoding="utf-8"))
     if args.only:

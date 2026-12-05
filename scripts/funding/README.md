@@ -67,7 +67,7 @@ Each collector rewrites its data file and its manifest line; re-running is safe.
 | `studyaustralia` | Study Australia scholarship search (Australian Government) | 1,169 | every listing for international students, from the structured data each page carries |
 | `daad` | DAAD scholarship databases (Germany) | 254 | 146 programmes for coming to Germany (English), 108 for going abroad from Germany (German, domestic-only); per-country deadlines from the database's deadlines file |
 | `campusfrance` | CampusBourses (Campus France) | 379 | the catalogue's own data service; "Apply before" is its deadline; programmes whose last call closed over a year ago are `needs_review` |
-| `academicworks` | universities' AcademicWorks portals (US, Canada) | growing | incremental: an award read in full is reused while its listing line is unchanged; portals found by `academicworks_find.py` |
+| `academicworks` | universities' AcademicWorks portals (US, Canada), including each portal's list of outside scholarships (`--external`, kept once with every portal that lists it) | growing | incremental: an award read in full is reused while its listing line is unchanged; portals found by `academicworks_find.py` |
 | `uq` | The University of Queensland's own scholarship pages | 402 | domestic and international; Study Australia leaves UQ to this source |
 | `erasmusmundus` | EACEA's Erasmus Mundus catalogue, plus each programme's own site | 195 | deadlines and contacts where the programme's home page states them |
 | `chevening` | chevening.org: country pages, partner awards, fellowships | 299 | one record per country (each runs its own competition), each with its page's status |
@@ -81,6 +81,8 @@ Each collector rewrites its data file and its manifest line; re-running is safe.
 | `jasso` | JASSO's pamphlet "Scholarship for International Students in Japan" (PDF tables) | 122 | local governments' and private foundations' scholarships: amount, levels, designated countries, schools and fields, contacts |
 | `prodigy` | Prodigy Finance's school pages | ~715 | loans for international students, one per school division: starting rate, representative example, supported courses |
 | `ihk` | the IHK apprenticeship market (German chambers) | ~217,000 | Ausbildung offers (and dual study) from its public list pages; the click-counter links are never fetched |
+| `stipendiumhungaricum` | Stipendium Hungaricum's partner pages | 103 | one per sending partner: its national authority, official website and study options; named officials' personal addresses left out |
+| `labonnealternance` | La bonne alternance (French government) offers sitemap | ~1,840 | apprenticeships (alternance) in France, from each offer page's structured data |
 | `flagship` | the site's own profiles (`src/content/scholarships.ts`), checked on the live official pages | 19 | every amount, full date and name in a profile is looked for on its official page; 11 confirmed, 8 `needs_review` with the facts not found listed in `details.unconfirmed` (several are on deeper pages: add those pages next) |
 
 ## The quarterly recheck (production)

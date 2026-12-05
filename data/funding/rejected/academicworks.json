@@ -35,6 +35,188 @@
   ]
  },
  {
+  "source_ref": "cau.academicworks.com:ext:3955",
+  "name": "National Scholarships for Diverse Students - Scholarship Directory",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "cau.academicworks.com:ext:3551",
+  "name": "List of Prestigious Fellowships and Awards",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "cau.academicworks.com:ext:3548",
+  "name": "Scholarship Search by Sallie Mae",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "cfcc.academicworks.com:ext:23747",
+  "name": "Short Essay Scholarship Contest from The Law Office of Matthew D. Sharp",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "cfcc.academicworks.com:ext:23715",
+  "name": "StudentScholarships.org",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "cfcc.academicworks.com:ext:23682",
+  "name": "Younce Vtipil Baznik & Banks Scholarship Contest",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "cfk.academicworks.com:ext:2620",
+  "name": "Bold.org",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "cfk.academicworks.com:ext:1946",
+  "name": "CollegeScholarships.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "cfk.academicworks.com:ext:3024",
+  "name": "Sallie Mae Dream Scholarship Program",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "cfk.academicworks.com:ext:1916",
+  "name": "Transtutors Scholarship Search",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "chemeketa.academicworks.com:ext:1889",
+  "name": "Oregon Goes To College Scholarship List",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "ciachef.academicworks.com:ext:8861",
+  "name": "BigFuture Scholarship Search",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "ciachef.academicworks.com:ext:8839",
+  "name": "Department of Labor’s FREE scholarship search tool",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "ciachef.academicworks.com:ext:8858",
+  "name": "Fastweb.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "ciachef.academicworks.com:ext:8864",
+  "name": "Scholarships.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "ciachef.academicworks.com:ext:9507",
+  "name": "Scholly Scholarship Search",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "cod.academicworks.com:ext:2863",
+  "name": "Advancing Women in Transportation",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "cod.academicworks.com:ext:5562",
+  "name": "BeautySchoolsNearYou.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "cod.academicworks.com:ext:2685",
+  "name": "Bold.org",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "cod.academicworks.com:ext:6203",
+  "name": "CollegeWhale.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "cod.academicworks.com:ext:5819",
+  "name": "ScholarshipInstitute.org",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "cod.academicworks.com:ext:6611",
+  "name": "Step 1 Scholarship Search",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "depaul.academicworks.com:ext:58763",
+  "name": "K Altman Law Firm Scholarship",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "fhda.academicworks.com:ext:2684",
+  "name": "Wells Fargo Veterans Emergency Grant Program",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "hostos.academicworks.com:ext:3159",
+  "name": "DISCOVERSCHOLARS.ORG SCHOLARSHIP",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "hostos.academicworks.com:ext:3170",
+  "name": "THE HACU SCHOLARSHIP",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
   "source_ref": "hsu.academicworks.com:5474",
   "name": "Jeffrey W. Harrison Aviation Scholarship",
   "problems": [
@@ -49,6 +231,20 @@
   ]
  },
  {
+  "source_ref": "lakeheadu.academicworks.ca:ext:12725",
+  "name": "ScholarshipsCanada.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "lakeheadu.academicworks.ca:ext:12726",
+  "name": "StudentAwards.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
   "source_ref": "montgomerycollege.academicworks.com:22814",
   "name": "Dr. Norris C. Hekimian Memorial Scholarship",
   "problems": [
@@ -60,6 +256,692 @@
   "name": "Evan A. and Catherine C. Jones Memorial Biotech Scholarship",
   "problems": [
    "evidence eligibility"
+  ]
+ },
+ {
+  "source_ref": "msubillings.academicworks.com:ext:3606",
+  "name": "Montana University System Scholarship Search Tool",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "msubillings.academicworks.com:ext:3773",
+  "name": "Scholarships.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "msubillings.academicworks.com:ext:3609",
+  "name": "U.S. Department of Labor Scholarship Finder",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "ncmich.academicworks.com:ext:1454",
+  "name": "Charlevoix County Community Foundation",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "ncmich.academicworks.com:ext:1416",
+  "name": "Studentscholarships.org",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "ramapo.academicworks.com:ext:945",
+  "name": "College Scholarships Scholarship Search Platform",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "ramapo.academicworks.com:ext:948",
+  "name": "CollegeBoard BigFuture Scholarship Search Platform and Scholarship Entry",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "ramapo.academicworks.com:ext:951",
+  "name": "Fastweb Scholarship Search Platform",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "ramapo.academicworks.com:ext:954",
+  "name": "Finaid.org",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "ramapo.academicworks.com:ext:957",
+  "name": "Open Education Database Graduate Scholarships Platform",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "ramapo.academicworks.com:ext:960",
+  "name": "Scholarships360 Search Platform",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "rcc.academicworks.com:ext:17086",
+  "name": "Appily Scholarships Search",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "rcc.academicworks.com:ext:17080",
+  "name": "BigFuture Scholarship Search",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "rcc.academicworks.com:ext:17083",
+  "name": "CareerOneStop Scholarship Finder",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "rcc.academicworks.com:ext:14533",
+  "name": "collegeboard.org",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "rcc.academicworks.com:ext:14535",
+  "name": "collegefund.org",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "rcc.academicworks.com:ext:16468",
+  "name": "studentscholarships.org",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "rcc.academicworks.com:ext:16335",
+  "name": "uncf.org",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "rcc.academicworks.com:ext:9253",
+  "name": "bestcolleges.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "rcc.academicworks.com:ext:9479",
+  "name": "collegegreenlight.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "rcc.academicworks.com:ext:9635",
+  "name": "fastweb.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "rcc.academicworks.com:ext:9637",
+  "name": "finaid.org",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "rcc.academicworks.com:ext:9139",
+  "name": "iefa.org",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "rcc.academicworks.com:ext:9907",
+  "name": "maldef.org",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "rcc.academicworks.com:ext:9485",
+  "name": "ncaa.org",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "rcc.academicworks.com:ext:9641",
+  "name": "scholarshiphunter.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "rcc.academicworks.com:ext:9131",
+  "name": "scholarships.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "sagrado.academicworks.com:ext:1786",
+  "name": "Fastweb Scholarship Platform",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "salemstate.academicworks.com:ext:142132",
+  "name": "Bold.org",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "salemstate.academicworks.com:ext:142154",
+  "name": "Bold.org",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "salemstate.academicworks.com:ext:142289",
+  "name": "Bold.org",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "salemstate.academicworks.com:ext:142199",
+  "name": "Discover Student Loan Free Scholarship Search",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "salemstate.academicworks.com:ext:142198",
+  "name": "The Scholarship Search Engine",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "salemstate.academicworks.com:ext:134649",
+  "name": "Fastweb.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "salemstate.academicworks.com:ext:134646",
+  "name": "Salliemae.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "salemstate.academicworks.com:ext:134643",
+  "name": "Scholarships.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "salemstate.academicworks.com:ext:427",
+  "name": "Student scholarship Search",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "salisbury.academicworks.com:ext:6354",
+  "name": "Bold.org",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "salisbury.academicworks.com:ext:6805",
+  "name": "NASA Wallops Flight Facility Summer Internship Opportunity",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "salisbury.academicworks.com:ext:6743",
+  "name": "SoFi Scholarship Search Tool",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "sfsu.academicworks.com:ext:4700",
+  "name": "Banatao Family Filipino American Education Fund",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "sfsu.academicworks.com:ext:4868",
+  "name": "Chin: Shui Kuen and Allen Chin Scholarship",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "sfsu.academicworks.com:ext:4922",
+  "name": "Crystal Group Innovation Scholarship",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "sfsu.academicworks.com:ext:5057",
+  "name": "Franklin Mosher Baldwin Memorial Fellowships",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "sfsu.academicworks.com:ext:5099",
+  "name": "GLBT Guy Derosa Safety in Schools Scholarship Program",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "sfsu.academicworks.com:ext:5168",
+  "name": "Helen & L.S. Wong Memorial Scholarship",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "sfsu.academicworks.com:ext:5495",
+  "name": "National FFA Scholarship Program",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "sfsu.academicworks.com:ext:5600",
+  "name": "PEO Scholarships",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "sfsu.academicworks.com:ext:5807",
+  "name": "Solano Association of Realtors Scholarship",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "sfsu.academicworks.com:ext:5897",
+  "name": "Truman D. Picard Scholarship",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "sfsu.academicworks.com:ext:5936",
+  "name": "USPAACC Scholarships",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "sfsu.academicworks.com:ext:5945",
+  "name": "VFW's \"Sport Clips Help a Hero Scholarship\"",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "sfsu.academicworks.com:ext:5972",
+  "name": "Women in Logistics Scholarship",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "shastacollege.academicworks.com:ext:2283",
+  "name": "StudentScholarships.org",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "sheridancollege.academicworks.ca:ext:2777",
+  "name": "Academic Invest Scholarship Search Engine",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "stthom.academicworks.com:ext:4188",
+  "name": "$2,500 Healthcare Scholarship From Elite Insurance Partners & MedicareFAQ.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "svsu.academicworks.com:ext:14521",
+  "name": "List of Additional Law School Scholarship",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "uccs.academicworks.com:ext:5898",
+  "name": "Volunteers for Outdoor Colorado (VOC)",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "ucf.academicworks.com:ext:28486",
+  "name": "Pullan & Young Supporting Prisoners' Families Scholarship",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "ucf.academicworks.com:ext:28510",
+  "name": "Boca Raton Garden Club Scholarship",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "ucf.academicworks.com:ext:28504",
+  "name": "Jinhee Wilde Law Legacy Scholarship",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "umbc.academicworks.com:ext:9174",
+  "name": "College Board Scholarship Search",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "umbc.academicworks.com:ext:9183",
+  "name": "Scholarships.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "uncp.academicworks.com:ext:8656",
+  "name": "Study.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "unthsc.academicworks.com:ext:325",
+  "name": "Lubbock Osteopathic Fund (Opportunity Plan)",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "utah.academicworks.com:ext:35684",
+  "name": "National Dental Association Foundation",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "utsa.academicworks.com:ext:3072",
+  "name": "Amgen Scholars U.S. Program",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "utsa.academicworks.com:ext:4107",
+  "name": "CareerOneStop Scholarship Finder",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "utsa.academicworks.com:ext:3057",
+  "name": "Cultural Vistas Congress-Bundestag Youth Exchange for Young Professionals (Germany)",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "utsa.academicworks.com:ext:3066",
+  "name": "Ernest F. Hollings Undergraduate Scholarship - National Oceanic and Atmospheric Administration",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "utsa.academicworks.com:ext:2985",
+  "name": "Fulbright Commission United Kingdom Summer Institutes",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "utsa.academicworks.com:ext:2982",
+  "name": "Fulbright Open Study/Research Award",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "utsa.academicworks.com:ext:2979",
+  "name": "Fulbright Student Program: English Teaching Assistant Award",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "utsa.academicworks.com:ext:3033",
+  "name": "Mitchell Scholarship Program",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "utsa.academicworks.com:ext:4095",
+  "name": "Scholarships.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "utsa.academicworks.com:ext:3018",
+  "name": "Soros Fellowships for New Americans",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "utsa.academicworks.com:ext:5603",
+  "name": "StudentScholarships.Org",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "utsa.academicworks.com:ext:3024",
+  "name": "The Harry S. Truman Scholarship",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "utsa.academicworks.com:ext:3003",
+  "name": "Thomas R. Pickering Graduate Fellowship Program in Foreign Affairs",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "utsa.academicworks.com:ext:3027",
+  "name": "Udall Undergraduate Scholarship",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "uwm.academicworks.com:ext:27493",
+  "name": "Sheboygan County Conservation Association Roy Kalmerton and Marion/Bob Schuchardt Scholarships",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "waubonsee.academicworks.com:ext:3891",
+  "name": "RehabSeekers Scholarship Contest",
+  "problems": [
+   "apply_url"
+  ]
+ },
+ {
+  "source_ref": "westernu.academicworks.com:ext:7616",
+  "name": "Sallie Mae Graduate Scholarship Search",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "wku.academicworks.com:ext:2613",
+  "name": "ScholarshipExperts.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "wku.academicworks.com:ext:2538",
+  "name": "Scholarships.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "wku.academicworks.com:ext:2625",
+  "name": "StudentScholarships.org",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "wku.academicworks.com:ext:2535",
+  "name": "Supercollege.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "wku.academicworks.com:ext:3936",
+  "name": "Doctorly.org",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "wku.academicworks.com:ext:3546",
+  "name": "LosAngelesPersonalInjuryAttorneys.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "wku.academicworks.com:ext:3973",
+  "name": "RehabReviews.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "wku.academicworks.com:ext:3548",
+  "name": "SaveOnEnergy.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "wku.academicworks.com:ext:21231",
+  "name": "Chegg.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "wku.academicworks.com:ext:20494",
+  "name": "Money Geek.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "wku.academicworks.com:ext:20707",
+  "name": "Sallie Mae Scholarship Search",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "wku.academicworks.com:ext:21250",
+  "name": "ZipRecruiter.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "wku.academicworks.com:ext:36601",
+  "name": "Addictions.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "wku.academicworks.com:ext:36655",
+  "name": "Detox.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "wku.academicworks.com:ext:39554",
+  "name": "Therapy.com",
+  "problems": [
+   "not a single award (a listing or search page)"
   ]
  }
 ]
