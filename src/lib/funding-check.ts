@@ -86,9 +86,10 @@ export function normForMatch(s: string): string {
     .trim();
 }
 
+// letters and digits in order, spacing ignored: the collectors and this agent join a page's inline pieces differently
 export function quoteOnPage(quote: string | null | undefined, text: string): boolean {
-  const q = normForMatch(quote ?? "");
-  return q.length > 0 && normForMatch(text).includes(q);
+  const q = normForMatch(quote ?? "").replace(/ /g, "");
+  return q.length > 0 && normForMatch(text).replace(/ /g, "").includes(q);
 }
 
 // robots.txt for one user agent, with the * and $ patterns crawlers use; the longest matching rule wins

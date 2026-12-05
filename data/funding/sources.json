@@ -41,7 +41,7 @@
   "source_type": "database",
   "country": "GB",
   "terms": "robots.txt disallows /wp-admin/ only; pages listed in the site's own sitemaps",
-  "collected_at": "2026-12-05T04:43:40+00:00",
+  "collected_at": "2026-12-05T04:46:40+00:00",
   "records": 299,
   "rejected": 0,
   "by_status": {
@@ -49,7 +49,24 @@
    "unknown": 101
   },
   "intl_eligible": 299,
-  "sha256": "2b26bfd665867e1cb61b1dc7ff604bcf4a8ce768d1d4e89477d9245817b832d6"
+  "sha256": "befbd7b39b64b794f65571eb4a5dc9850797a1ae99281ad940510e5dfcbdd9e4"
+ },
+ "csc": {
+  "name": "Commonwealth Scholarships and Fellowships (CSC UK)",
+  "url": "https://cscuk.fcdo.gov.uk/scholarships/",
+  "publisher": "Commonwealth Scholarship Commission in the UK (FCDO)",
+  "source_type": "database",
+  "country": "GB",
+  "terms": "robots.txt: Disallow (nothing); the Commission's own scheme pages",
+  "collected_at": "2026-12-05T04:46:32+00:00",
+  "records": 5,
+  "rejected": 0,
+  "by_status": {
+   "closed": 1,
+   "unknown": 4
+  },
+  "intl_eligible": 5,
+  "sha256": "8a863bdfb915f116ab77cce2f136555f8ffe0827ec3b92029ddbc146c1a3b400"
  },
  "daad": {
   "name": "DAAD scholarship databases",
@@ -58,7 +75,7 @@
   "source_type": "database",
   "country": "DE",
   "terms": "www2.daad.de has no robots.txt (404): nothing disallowed; public listings",
-  "collected_at": "2026-12-05T04:43:30+00:00",
+  "collected_at": "2026-12-05T04:47:05+00:00",
   "records": 254,
   "rejected": 0,
   "by_status": {
@@ -68,7 +85,7 @@
    "open": 29
   },
   "intl_eligible": 146,
-  "sha256": "de669e2ab299b5c73d06a7636b15d3f4615c9692a1d900413196fbcceef3d79c"
+  "sha256": "81ecfa984c38558ab9fd3c49bd2fb3b273189c0641e739fd43130773f4141302"
  },
  "erasmusmundus": {
   "name": "Erasmus Mundus Catalogue (EACEA)",
@@ -161,7 +178,7 @@
   "source_type": "university",
   "country": "AU",
   "terms": "robots.txt disallows Drupal system folders only; public scholarship pages",
-  "collected_at": "2026-12-05T04:43:36+00:00",
+  "collected_at": "2026-12-05T04:47:08+00:00",
   "records": 402,
   "rejected": 0,
   "by_status": {
@@ -171,6 +188,6 @@
    "upcoming": 81
   },
   "intl_eligible": 145,
-  "sha256": "5d48eee87348558e0d84b27f5e4ce5b9efa9112102d573b2a61cc38b25cc84d3"
+  "sha256": "6483c9ce5ae17840e0d0fd4e6422730501c5e86d3e939b1a2a018b79b68b3a63"
  }
 }

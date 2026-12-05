@@ -189,7 +189,7 @@ def sections(soup, levels=("h2", "h3", "h4"), within=None):
     out, head, lines, line = [], None, [], []
 
     def end_line():
-        t = clean(" ".join(line))
+        t = clean("".join(line))  # inline pieces join as a browser shows them ("£1,<b>712</b>" is £1,712); their own spaces stay
         if t:
             lines.append(t)
         line.clear()
@@ -215,8 +215,9 @@ def norm_for_match(s):
 
 
 def on_page(quote, page_text):
-    """the check behind every fact: its quote must appear in the page the record was read from."""
-    q, p = norm_for_match(quote), norm_for_match(page_text)
+    """the check behind every fact: its quote must appear in the page the record was read from. letters and digits are
+    compared in order, spacing and punctuation ignored (how a page's inline pieces are joined differs between readers)."""
+    q, p = norm_for_match(quote).replace(" ", ""), norm_for_match(page_text).replace(" ", "")
     return bool(q) and q in p
 
 

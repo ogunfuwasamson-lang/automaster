@@ -55,6 +55,7 @@ Each collector rewrites its data file and its manifest line; re-running is safe.
 | `chevening` | chevening.org: country pages, partner awards, fellowships | 299 | one record per country (each runs its own competition), each with its page's status |
 | `fulbright` | foreign.fulbrightonline.org country pages | 230 | each country's Foreign Student Program office and website, plus its FLTA program |
 | `swissexcellence` | SERI's A-Z country list (PDF) and scholarship page | 396 | one record per country and type (research fellowship, PhD, arts), with deadline, embassy contact, CHF 2,450 a month, age limit 35 |
+| `csc` | the Commonwealth Scholarship Commission's scheme pages | 5 | Master's, PhD (least developed countries), Shared, Fellowships, Startup: eligible countries named on each page, stipend £1,712 a month (£2,000 in London) |
 | `flagship` | the site's own profiles (`src/content/scholarships.ts`), checked on the live official pages | 19 | every amount, full date and name in a profile is looked for on its official page; 11 confirmed, 8 `needs_review` with the facts not found listed in `details.unconfirmed` (several are on deeper pages: add those pages next) |
 
 ## The quarterly recheck (production)
