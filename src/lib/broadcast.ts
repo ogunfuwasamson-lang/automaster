@@ -20,6 +20,7 @@ export const AUDIENCES = [
   { key: "new", label: "Joined in the last 7 days", hint: "new accounts" },
   { key: "quiet", label: "Not signed in for 14 days", hint: "to bring back" },
   { key: "country", label: "From one country", hint: "by billing country" },
+  { key: "whatsapp_pending", label: "Got a WhatsApp code, never linked", hint: "stuck at setup's WhatsApp step" },
   { key: "team", label: "Team and test accounts", hint: "to try a send first" },
 ] as const;
 export type Audience = (typeof AUDIENCES)[number]["key"];
@@ -96,6 +97,12 @@ export async function recipients(aud: Audience, country?: string): Promise<Recip
   }
   if (aud === "new") list = list.filter((p) => Date.now() - Date.parse(p.created_at) < 7 * 86_400_000);
   if (aud === "quiet") list = list.filter((p) => Date.now() - Date.parse(last.get(p.id) ?? p.created_at) > 14 * 86_400_000);
+  // they agreed to WhatsApp and got a code, but no number is linked (5 dec 2026: 115 stuck at setup's code step)
+  if (aud === "whatsapp_pending") {
+    const { data: wa } = await db.from("whatsapp_contacts").select("user_id").eq("status", "pending").is("linked_at", null).not("consented_at", "is", null).limit(20000);
+    const pending = new Set((wa ?? []).map((w) => w.user_id as string));
+    list = list.filter((p) => pending.has(p.id));
+  }
   if (aud === "country") {
     const c = (country ?? "").trim().toLowerCase();
     list = c ? list.filter((p) => (p.billing_country ?? "").toLowerCase() === c) : [];
@@ -143,14 +150,47 @@ async function sendBatch(b: Broadcast, rs: Recipient[]): Promise<{ sent: string[
   return { sent: rs.filter((_, i) => ok[i]?.id).map((r) => r.id), failed: rs.filter((_, i) => !ok[i]?.id).map((r) => r.id) };
 }
 
+// one at a time through Ivyward's provider chain (lib/mailer: Unosend first when its key is set, then Resend, Brevo
+// and SES), for when Resend's batch can't take them all (its free 100 a day, 5 dec 2026)
+async function sendEach(b: Broadcast, rs: Recipient[]): Promise<{ sent: string[]; failed: string[] }> {
+  const { sendSystem } = await import("@/lib/mailer");
+  const sent: string[] = [];
+  const failed: string[] = [];
+  for (let i = 0; i < rs.length; i += 5) {
+    await Promise.all(
+      rs.slice(i, i + 5).map(async (r) => {
+        const m = render(b, r);
+        try {
+          await sendSystem({ to: r.email, subject: m.subject, text: m.text, html: m.html, unsubscribeUrl: m.unsub, tag: "news" });
+          sent.push(r.id);
+        } catch {
+          failed.push(r.id);
+        }
+      }),
+    );
+  }
+  return { sent, failed };
+}
+
 export async function sendBroadcast(b: Broadcast, rs: Recipient[], o: { by: string; audience: string; bell: boolean }): Promise<{ sent: number; failed: number }> {
   let sent: string[] = [];
   let failed: string[] = [];
-  for (let i = 0; i < rs.length; i += 100) {
-    const r = await sendBatch(b, rs.slice(i, i + 100));
-    sent = sent.concat(r.sent);
-    failed = failed.concat(r.failed);
-    if (i + 100 < rs.length) await new Promise((ok) => setTimeout(ok, 600));
+  if (process.env.UNOSEND_API_KEY || !process.env.RESEND_API_KEY) {
+    // the paid provider: every email through the chain
+    ({ sent, failed } = await sendEach(b, rs));
+  } else {
+    for (let i = 0; i < rs.length; i += 100) {
+      const r = await sendBatch(b, rs.slice(i, i + 100));
+      sent = sent.concat(r.sent);
+      failed = failed.concat(r.failed);
+      if (i + 100 < rs.length) await new Promise((ok) => setTimeout(ok, 600));
+    }
+    // what Resend refused (its quota, an outage): once more through the other providers
+    if (failed.length) {
+      const again = await sendEach(b, rs.filter((r) => failed.includes(r.id)));
+      sent = sent.concat(again.sent);
+      failed = again.failed;
+    }
   }
   // the same news in their Ivyward bell, if asked (no second email)
   if (o.bell) {
