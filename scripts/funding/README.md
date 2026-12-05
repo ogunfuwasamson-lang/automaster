@@ -100,5 +100,13 @@ Its allowance is its own (`lib/budget`): `FUNDING_DAILY_USD` (default $3) and `F
    secure credential form, never pasted in chat); Switzerland's LENA; the US registered apprenticeship data. Germany's
    job agency (BA Jobsuche) was not collected: the tool used in the 4 Dec session refused the request as unauthorised
    access; it needs the founder's decision (official access, or an explicit permission).
-8. Public pages `/funding/[slug]` with the sitemap, and the matching: a funding plan per student from this catalog
-   instead of (or before) the live web search in `agents/recon.ts`.
+8. Public pages `/funding/[slug]` with the sitemap.
+
+## Matching (built 5 Dec 2026)
+
+`lib/funding-catalog.ts` (the rules, tested) and `lib/funding-match.ts` (the queries): `agents/recon.ts` puts the
+catalog's best matches on a student's funding list before it searches the web, and searches less when the catalog
+found plenty. The hard rules: who may apply (nationality lists and exclusions, domestic-only unless home is a
+destination), the level, the destinations, still open, not closed to new applicants; a university's own awards only for
+universities on the student's list. The score: full funding, money, an award meant for their country, their field, an
+open deadline.

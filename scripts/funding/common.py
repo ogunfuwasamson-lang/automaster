@@ -435,9 +435,9 @@ def status_for(deadline, rolling=False, opens_on=None):
 # ---------- levels and fields ----------
 
 LEVELS = [
-    ("phd", r"\b(ph\.?d|doctor(al|ate)?|hdr|higher degree by research|research (degree|student)|dphil)\b"),
-    ("postdoc", r"\bpost-?doc(toral)?\b"),
-    ("master", r"\b(master'?s?|msc|mba|postgraduate|graduate (students?|study|studies|programmes?|programs?|coursework|degrees?|school|level)|llm|meng)\b"),
+    ("phd", r"\b(ph\.?d|doctor(al|ate)?|hdr|higher degree by research|research (degree|student)|dphil|promotion\w*|promovier\w*|doktorand\w*|doctorat\w*)\b"),
+    ("postdoc", r"\b(post-?doc(toral)?|postdoktorand\w*|promovierte)\b"),
+    ("master", r"\b(master'?s?|msc|mba|postgraduate|graduate (students?|study|studies|programmes?|programs?|coursework|degrees?|school|level)|llm|meng|masterstudi\w*|aufbaustudi\w*)\b"),
     ("bachelor", r"\b(bachelor'?s?|undergraduates?|first degree|licence|honours|freshm[ae]n|sophomores?|(junior|senior) (standing|year|class)|"
                  r"juniors? (or|and) seniors?|incoming first[- ]year|first[- ]year students?|associate degree|community college transfer)\b"),
     ("vocational", r"\b(vocational|vet\b|tafe|apprentice|diploma|certificate (i|ii|iii|iv)|trade)\b"),
@@ -576,6 +576,19 @@ def audience(text, country):
     return None, None
 
 
+# awards a new applicant can't apply for: renewals, invitations, former holders only (they stay in the catalog, flagged)
+CLOSED_TO_NEW = re.compile(r"\b(renewals? only|for (current|previous|returning|former|existing) (recipients|scholars|scholarship holders|grantees|fellows) only|"
+                           r"only (current|previous|returning|former|existing) (recipients|scholars|scholarship holders|grantees)|current recipients only|"
+                           r"renewing recipients|by invitation only|invitation only|re-?invitation programme|for former (\w+ )?scholarship holders|"
+                           r"ehemalige (stipendiat\w*|geförderte))\b", re.I)
+
+
+def closed_to_new(r):
+    """the words that say a new applicant can't apply, or None."""
+    m = CLOSED_TO_NEW.search(" ".join(x for x in [r.get("name"), r.get("eligibility"), (r.get("description") or "")[:800]] if x))
+    return m.group(0) if m else None
+
+
 _NOT_ONE_AWARD = re.compile(r"^(browse|search|find|explore|view|see|list of)\b|^all (scholarships|bursaries|awards|grants|opportunities)\b|"
                             r"\b(scholarships?|awards?|funding) (page|list|database|finder|search)$", re.I)
 
@@ -615,6 +628,9 @@ def record(source, source_ref, **kw):
     r["slug"] = f"{slugify(r['name'])}-{sha(source + ':' + r['source_ref'])[:6]}"
     r.setdefault("evidence", {})
     r.setdefault("details", {})
+    shut = closed_to_new(r)
+    if shut:
+        r["details"] = {**r["details"], "closed_to_new_applicants": shut}
     r.setdefault("requirements", {})
     r["checked_at"] = r.get("checked_at") or NOW
     return r

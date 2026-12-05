@@ -24,7 +24,7 @@
   "source_type": "api",
   "country": "FR",
   "terms": "no robots.txt on either host (404): nothing disallowed; the public catalogue's own data service",
-  "collected_at": "2026-12-05T04:18:47+00:00",
+  "collected_at": "2026-12-05T04:43:34+00:00",
   "records": 379,
   "rejected": 0,
   "by_status": {
@@ -32,7 +32,7 @@
    "open": 28
   },
   "intl_eligible": 354,
-  "sha256": "a6751fb946dfe39e16cfffe4ad019e7ab5b1931d154e0c24c66c11c4c93e8837"
+  "sha256": "2e960503cad13a2965d034f48dc431e643922088b5804a9bc62126b162ce6c12"
  },
  "chevening": {
   "name": "Chevening Scholarships, fellowships and partner awards",
@@ -41,7 +41,7 @@
   "source_type": "database",
   "country": "GB",
   "terms": "robots.txt disallows /wp-admin/ only; pages listed in the site's own sitemaps",
-  "collected_at": "2026-12-05T04:29:59+00:00",
+  "collected_at": "2026-12-05T04:43:40+00:00",
   "records": 299,
   "rejected": 0,
   "by_status": {
@@ -49,7 +49,7 @@
    "unknown": 101
   },
   "intl_eligible": 299,
-  "sha256": "166c2261e2f22bc08e38e8f2d8893687d5acea1ceb7d20c456e93f12914a11c4"
+  "sha256": "2b26bfd665867e1cb61b1dc7ff604bcf4a8ce768d1d4e89477d9245817b832d6"
  },
  "daad": {
   "name": "DAAD scholarship databases",
@@ -58,7 +58,7 @@
   "source_type": "database",
   "country": "DE",
   "terms": "www2.daad.de has no robots.txt (404): nothing disallowed; public listings",
-  "collected_at": "2026-12-05T04:18:44+00:00",
+  "collected_at": "2026-12-05T04:43:30+00:00",
   "records": 254,
   "rejected": 0,
   "by_status": {
@@ -68,7 +68,7 @@
    "open": 29
   },
   "intl_eligible": 146,
-  "sha256": "9ec431c9616a661e5c490e2b15a728cae85d92762e77f67942d2fa771a08b0ea"
+  "sha256": "de669e2ab299b5c73d06a7636b15d3f4615c9692a1d900413196fbcceef3d79c"
  },
  "erasmusmundus": {
   "name": "Erasmus Mundus Catalogue (EACEA)",
@@ -93,14 +93,14 @@
   "publisher": "each programme's official page",
   "source_type": "manual",
   "terms": "profiles written from the official pages; every amount, date and name confirmed on the live page",
-  "collected_at": "2026-12-05T04:29:18+00:00",
+  "collected_at": "2026-12-05T04:43:47+00:00",
   "records": 19,
   "rejected": 0,
   "by_status": {
    "unknown": 19
   },
   "intl_eligible": 19,
-  "sha256": "9faa171d99cb7eef6fad1565bd25972050988a52d8a8dc1c941e15e5ac7967a5"
+  "sha256": "7cb3517954dbcb91f57cd360c3a2966f183b81eda86c948cb6a6bd8b997474a3"
  },
  "fulbright": {
   "name": "Fulbright Foreign Student and FLTA programs, by country",
@@ -109,14 +109,14 @@
   "source_type": "database",
   "country": "US",
   "terms": "robots.txt disallows system folders only; the site's own country pages",
-  "collected_at": "2026-12-05T04:35:24+00:00",
+  "collected_at": "2026-12-05T04:43:44+00:00",
   "records": 230,
   "rejected": 0,
   "by_status": {
    "unknown": 230
   },
   "intl_eligible": 230,
-  "sha256": "675210e9793da6e0d102ccc8735d06445f0711a99db72cc7e579645a3b9fdbf3"
+  "sha256": "837de22962e80fa5890ca7a8573c2355f62f5adb68ad777f718f1dd0bb64855b"
  },
  "studyaustralia": {
   "name": "Study Australia scholarship search",
@@ -125,7 +125,7 @@
   "source_type": "database",
   "country": "AU",
   "terms": "robots.txt: User-agent * Disallow (nothing); public government listing",
-  "collected_at": "2026-12-05T04:18:43+00:00",
+  "collected_at": "2026-12-05T04:43:33+00:00",
   "records": 1129,
   "rejected": 1,
   "by_status": {
@@ -136,7 +136,7 @@
    "upcoming": 36
   },
   "intl_eligible": 1093,
-  "sha256": "410e4607c21779e78ded6b989e58144785375a7eb8f9cb65cb510cfa11a108e3"
+  "sha256": "3f03c602868fe931ff8a8b3cc6303d678b544f37bc74b9e75b0c069dd7147a21"
  },
  "swissexcellence": {
   "name": "Swiss Government Excellence Scholarships, by country",
@@ -145,14 +145,14 @@
   "source_type": "pdf",
   "country": "CH",
   "terms": "robots.txt: Disallow (nothing); SERI's own published country list",
-  "collected_at": "2026-12-05T04:38:40+00:00",
+  "collected_at": "2026-12-05T04:43:46+00:00",
   "records": 396,
   "rejected": 0,
   "by_status": {
    "closed": 396
   },
   "intl_eligible": 396,
-  "sha256": "65bf7d32e8b58d58f7a58a4a07f79f8e3d19ba5b264d116fba62f0a2c4c87168"
+  "sha256": "42e047967e842b967b162d85ff79e5155c65e5e85262e7d097ffeda056c08dae"
  },
  "uq": {
   "name": "The University of Queensland scholarships",
@@ -161,7 +161,7 @@
   "source_type": "university",
   "country": "AU",
   "terms": "robots.txt disallows Drupal system folders only; public scholarship pages",
-  "collected_at": "2026-12-05T04:18:49+00:00",
+  "collected_at": "2026-12-05T04:43:36+00:00",
   "records": 402,
   "rejected": 0,
   "by_status": {
@@ -171,6 +171,6 @@
    "upcoming": 81
   },
   "intl_eligible": 145,
-  "sha256": "12d3a7942495ea73a0fc1609202b0c81c27dc73a0e65945aa566ab5e83c447e7"
+  "sha256": "5d48eee87348558e0d84b27f5e4ce5b9efa9112102d573b2a61cc38b25cc84d3"
  }
 }

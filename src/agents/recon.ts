@@ -581,6 +581,17 @@ recon["recon.scholarships"] = async (job) => {
   const term = row?.target_term ?? "fall-2027";
   const more = detailsBrief(row?.portal_details as PortalDetails | null, "eligibility");
 
+  // the verified funding catalog first (scripts/funding, lib/funding-match): every award it holds that this student may
+  // apply for, best first. the live search below then looks for what the catalog can't know: awards tied to the
+  // profile's own hooks. with plenty from the catalog it searches less (founder, 5 dec 2026)
+  const { matchCatalog } = await import("@/lib/funding-match");
+  const catalog = await matchCatalog(job.user_id, profile).catch(() => []);
+  for (const m of catalog) {
+    const { error: cerr } = await db.from("user_funding").upsert({ user_id: job.user_id, opportunity_id: m.row.id, fit: m.fit, why: m.why }, { onConflict: "user_id,opportunity_id" });
+    if (cerr) throw new Error(`user_funding upsert (catalog): ${cerr.message}`);
+  }
+  const plenty = catalog.filter((m) => m.fit !== "long_shot").length >= 12;
+
   const found = await research({
     userId: job.user_id,
     agent: "recon",
@@ -602,9 +613,10 @@ study level: ${levelName(levelOf(profile))}
 regions they're targeting: ${searchableRegions(regionList(profile.preferences.regions), usStudyBlocked(profile.identity.citizenship, profile.identity.other_citizenship)).map((r) => REGIONS[r]).join(", ") || "anywhere outside the US"}
 citizenship: ${profile.identity.citizenship ?? "unknown"}
 today is ${today()}. intake: ${term}.
-first list every eligibility hook you see in this profile. then search for scholarships and fellowships, one search covering several related hooks at a time. aim for 15-25 real options, strongest matches first.`,
-    maxSearches: 7,
-    maxFetches: 4,
+already found in our checked catalog (don't repeat these): ${catalog.map((m) => m.row.name).slice(0, 25).join("; ") || "(none)"}
+first list every eligibility hook you see in this profile. then search for scholarships and fellowships, one search covering several related hooks at a time. aim for ${plenty ? "5-10 options the catalog doesn't have, above all ones tied to this applicant's own hooks" : "15-25 real options, strongest matches first"}.`,
+    maxSearches: plenty ? 3 : 7,
+    maxFetches: plenty ? 2 : 4,
   });
 
   const { output, runId } = await runStructured({
@@ -653,12 +665,12 @@ first list every eligibility hook you see in this profile. then search for schol
     actor: "agent:recon",
     action: "scholarships.found",
     agentRunId: runId,
-    context: { found: saved, strong: output.scholarships.filter((x) => x.fit === "strong").length, searches: found.searches },
+    context: { found: saved, catalog: catalog.length, strong: output.scholarships.filter((x) => x.fit === "strong").length + catalog.filter((m) => m.fit === "strong").length, searches: found.searches },
   });
   // "apply for strong matches on their own" switched on: start those applications now
   const { autoStartScholarships } = await import("@/lib/scholarships");
   const started = await autoStartScholarships(job.user_id).catch(() => 0);
-  return { found: saved, started };
+  return { found: saved, catalog: catalog.length, started };
 };
 
 const PROGRAM_FACTS = "id, school_id, name, degree, url, stem_designated, test_policy, toefl_min, ielts_min, tuition_usd, duration_months, app_fee_usd, fee_waiver, deadlines, funding_signals, source_urls, verified_at";

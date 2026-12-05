@@ -57,7 +57,7 @@ come here to find the code. Keep this file up to date when you add, move or reti
 | `travel.ts` | Flights, first nights, cars and the daily fare watch (Monid, booking-site links as the fallback); `buildTrip()` makes a Jinko payment link when the applicant chooses one |
 | `city.ts` | The city guide and the weekly events picks (`rankForThem()` puts their field first) |
 | `practice.ts` | Prepares a mock visa or admissions interview |
-| `funding.ts` | The funding catalog's quarterly recheck (`funding.sweep` daily, `funding.recheck` per record): unchanged pages cost nothing, changed ones are re-read by Haiku, big changes checked by Opus; helpers in `lib/funding-check.ts`; allowance in `lib/budget` |
+| `funding.ts` (matching: `lib/funding-catalog.ts`, `lib/funding-match.ts`, used first by `recon.scholarships`) | The funding catalog's quarterly recheck (`funding.sweep` daily, `funding.recheck` per record): unchanged pages cost nothing, changed ones are re-read by Haiku, big changes checked by Opus; helpers in `lib/funding-check.ts`; allowance in `lib/budget` |
 
 ## After an admission (`0041_after_admission.sql`)
 

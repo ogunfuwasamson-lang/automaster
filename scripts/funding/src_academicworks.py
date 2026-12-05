@@ -28,7 +28,7 @@ import zlib
 from bs4 import BeautifulSoup
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (CACHE, DATA, NOW, TODAY, Blocked, Fetcher, HTTPError, category_of, check, clean, fields_in, levels_in, parse_date, parse_money,
+from common import (CACHE, DATA, NOW, TODAY, closed_to_new, Blocked, Fetcher, HTTPError, category_of, check, clean, fields_in, levels_in, parse_date, parse_money,
                     period_in, record, requirements_in, write)
 
 SOURCE = "academicworks"
@@ -176,8 +176,9 @@ def rederive(r):
     r["fields"] = sorted(set(fields_in(f"{r.get('name') or ''} {r.get('description') or ''}")))
     r["levels"] = sorted(set(levels_in(words)))
     d = dict(r.get("details") or {})
-    if RENEWAL.search(words):
-        d["closed_to_new_applicants"] = "renewal or invitation only"  # a real award, but not one a new student can apply for
+    shut = closed_to_new(r) or (RENEWAL.search(words).group(0) if RENEWAL.search(words) else None)
+    if shut:
+        d["closed_to_new_applicants"] = shut  # a real award, but not one a new student can apply for
     else:
         d.pop("closed_to_new_applicants", None)
     r["details"] = d

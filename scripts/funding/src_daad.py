@@ -14,7 +14,7 @@ import sys
 from bs4 import BeautifulSoup
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (EMAIL, TODAY, Fetcher, HTTPError, category_of, check, clean, iso, money_line, parse_date, parse_money, period_in, record, requirements_in,
+from common import (EMAIL, TODAY, Fetcher, HTTPError, category_of, check, clean, iso, levels_in, money_line, parse_date, parse_money, period_in, record, requirements_in,
                     sections, write)
 
 SOURCE = "daad"
@@ -141,7 +141,10 @@ def convert(db, p, detail_html, lookups):
     docs_text = section(secs, "documents")
     contact = section(secs, "contact")
 
-    levels = sorted({LEVEL[x] for x in p.get("status") or [] if x in LEVEL})
+    # the database's "status" is who may apply (graduates, doctoral candidates...), not what's funded: a graduate may
+    # apply for a doctorate. the programme's own words say what it funds; the status list is the fallback
+    said = set(levels_in(" ".join(x for x in [name, objective, what] if x))) & {"bachelor", "master", "phd", "postdoc"}
+    levels = sorted(said) if said else sorted({LEVEL[x] for x in p.get("status") or [] if x in LEVEL})
     groups = p.get("subjectGrps") or []
     fields = ["any"] if len(set(groups)) >= 7 else sorted({f for g in groups for f in FIELDS.get(g, [])})
     purposes = sorted({PURPOSE[x] for x in p.get("intentions") or [] if x in PURPOSE})
