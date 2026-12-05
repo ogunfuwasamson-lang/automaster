@@ -10,12 +10,12 @@
   "records": 93641,
   "rejected": 135,
   "by_status": {
-   "closed": 25708,
-   "unknown": 16276,
-   "open": 51657
+   "closed": 25709,
+   "unknown": 15374,
+   "open": 52558
   },
-  "intl_eligible": 586,
-  "sha256": "44dbbcc6df0398cd83b79e3700f64d03a540fcb0a1d3f5469dff3ffda70d15ba",
+  "intl_eligible": 656,
+  "sha256": "ea74e17741bf2f41c26967791034a1e4640b6174512a074a45c8f549a37b8185",
   "parts": 5
  },
  "australiaawardsafrica": {
@@ -215,14 +215,14 @@
   "country": "DE",
   "terms": "no robots.txt on either host (404); public list pages only; the click-counter links are never fetched",
   "collected_at": "2026-12-05T05:10:58+00:00",
-  "records": 39434,
+  "records": 99203,
   "rejected": 1,
   "by_status": {
-   "unknown": 39434
+   "unknown": 99203
   },
   "intl_eligible": 0,
-  "sha256": "6346afb358ffaad17f7edbee5dff4ff4e1c58108eb484345deaf8de504701bd1",
-  "parts": 2
+  "sha256": "134d353748df3364719c33ef85c2682d294efa0289c51cc8d7755dbf1839a007",
+  "parts": 5
  },
  "jasso": {
   "name": "Scholarship for International Students in Japan (JASSO pamphlet)",
