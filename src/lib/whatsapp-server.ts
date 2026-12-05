@@ -43,8 +43,9 @@ export async function whatsappState(userId: string): Promise<WhatsAppState> {
 // IVY code, so the tap links exactly like sending the code) ----
 
 // on only with the founder's yes: Meta approved the Connect message as MARKETING, not utility (30 nov 2026), so each
-// one costs about 2-5 cents instead of about 1 (founder's rule: cost changes are his call)
-export const CONNECT_BY_MESSAGE = false;
+// one costs about 2-5 cents instead of about 1 (founder's rule: cost changes are his call). on since 5 dec 2026,
+// founder's yes: 115 applicants had a code and never linked (37% of those given one), most never messaged at all
+export const CONNECT_BY_MESSAGE = true;
 
 const hashPhone = (phone: string) => createHash("sha256").update(`wa:${phone}`).digest("hex").slice(0, 32);
 const SENDS_PER_DAY = 3; // per account
