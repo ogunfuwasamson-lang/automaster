@@ -77,13 +77,24 @@ def main():
         loaded = 0
         for i in range(0, len(records), BATCH):
             loaded += rpc(base, key, "funding_load_rows", {"p_source": src["id"], "p_rows": [to_sql.row(r) for r in records[i:i + BATCH]]}) or 0
-        gone = rpc(base, key, "funding_finish_source", {"p_source": src["id"], "p_started": src["at"]}) or 0
+        # what the file no longer holds, then the universities: in batches, inside the API's statement timeout
+        gone = linked = 0
+        while True:
+            n = rpc(base, key, "funding_finish_source", {"p_source": src["id"], "p_started": src["at"], "p_limit": 1000}) or 0
+            gone += n
+            if n < 1000:
+                break
+        while True:
+            n = rpc(base, key, "funding_link_institutions", {"p_source": src["id"], "p_limit": 500}) or 0
+            linked += n
+            if n < 500:
+                break
         saved = 0
         if reviews:
             saved = rpc(base, key, "funding_load_reviews", {"p_source": src["id"], "p_reviews": [
                 {"source_ref": r["source_ref"], "reviewer": r["reviewer"], "outcome": r["outcome"], "fields": r.get("fields") or {},
                  "notes": r.get("notes"), "created_at": r["created_at"]} for r in reviews]}) or 0
-        print(f"{k}: {loaded} of {len(records)} records loaded, {gone} marked discontinued, {saved} of {len(reviews)} reviews saved")
+        print(f"{k}: {loaded} of {len(records)} records loaded, {gone} marked discontinued, {linked} linked to their university, {saved} of {len(reviews)} reviews saved")
 
 
 if __name__ == "__main__":
