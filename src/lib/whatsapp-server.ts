@@ -232,6 +232,16 @@ async function preNudgeFor(userId: string, apps: { status: string }[], next: str
     db().from("applications").select("id, submitted_at, programs(schools(name))").eq("user_id", userId).in("status", ["submitted", "under_review"]).gte("submitted_at", new Date(now.getTime() - 3 * 86_400_000).toISOString()).order("submitted_at", { ascending: false }).limit(1),
   ]);
   let credits = (parked ?? 0) > 0;
+  // a checkout they opened in the last week that never completed, and nothing bought since (founder, 6 dec 2026:
+  // people whose payment failed get the same message). the pending rows carry the account's id and the time
+  if (!credits) {
+    const { data: tries } = await db().from("billing_settings").select("key").like("key", `pending:ivw_%_${userId.slice(0, 8)}_%`).limit(20);
+    const last = Math.max(0, ...(tries ?? []).map((t) => parseInt(String(t.key).split("_").pop() ?? "0", 36) || 0));
+    if (last && now.getTime() - last < 7 * 86_400_000) {
+      const { count: paid } = await db().from("events").select("id", { count: "exact", head: true }).eq("user_id", userId).in("action", ["billing.pack_paid", "billing.pro_started"]).gte("created_at", new Date(last).toISOString());
+      credits = !paid;
+    }
+  }
   let form: PreNudge["form"] = null;
   for (const a of stuck ?? []) {
     const note = String(a.runner_note ?? "");
