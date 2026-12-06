@@ -20,7 +20,7 @@ export const AUDIENCES = [
   { key: "new", label: "Joined in the last 7 days", hint: "new accounts" },
   { key: "quiet", label: "Not signed in for 14 days", hint: "to bring back" },
   { key: "country", label: "From one country", hint: "by billing country" },
-  { key: "whatsapp_pending", label: "Got a WhatsApp code, never linked", hint: "stuck at setup's WhatsApp step" },
+  { key: "whatsapp_pending", label: "Got a WhatsApp code over a day ago, never linked", hint: "stuck at setup's WhatsApp step" },
   { key: "team", label: "Team and test accounts", hint: "to try a send first" },
 ] as const;
 export type Audience = (typeof AUDIENCES)[number]["key"];
@@ -99,7 +99,7 @@ export async function recipients(aud: Audience, country?: string): Promise<Recip
   if (aud === "quiet") list = list.filter((p) => Date.now() - Date.parse(last.get(p.id) ?? p.created_at) > 14 * 86_400_000);
   // they agreed to WhatsApp and got a code, but no number is linked (5 dec 2026: 115 stuck at setup's code step)
   if (aud === "whatsapp_pending") {
-    const { data: wa } = await db.from("whatsapp_contacts").select("user_id").eq("status", "pending").is("linked_at", null).not("consented_at", "is", null).limit(20000);
+    const { data: wa } = await db.from("whatsapp_contacts").select("user_id").eq("status", "pending").is("linked_at", null).lt("consented_at", new Date(Date.now() - 86_400_000).toISOString()).limit(20000); // a day on: not someone still in setup
     const pending = new Set((wa ?? []).map((w) => w.user_id as string));
     list = list.filter((p) => pending.has(p.id));
   }
