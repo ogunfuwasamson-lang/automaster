@@ -1,5 +1,8 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { SITE } from "@/lib/site";
+
+const SITE_URL = SITE.url;
 
 // WhatsApp Cloud API (Meta), for Ivyward's number +234 911 031 2103 in the Flolyt WhatsApp account. the access token,
 // the app secret and the webhook verify token are set by the founder in Agent37's environment; nothing secret is in
@@ -128,8 +131,9 @@ export async function approvedTemplates(): Promise<Set<string>> {
   return names;
 }
 
-// submits a template for Meta's review (English, no header; quick-reply buttons if it has them)
-export const submitTemplate = (t: { name: string; category: string; body: string; example: string[]; quickReplies?: string[] }) =>
+// submits a template for Meta's review (English, no header; quick-reply buttons, or one link button to a page on
+// Ivyward whose path the message fills in)
+export const submitTemplate = (t: { name: string; category: string; body: string; example: string[]; quickReplies?: string[]; url?: { text: string; example: string } }) =>
   graph<{ id?: string; status?: string; category?: string }>(`${WABA_ID()}/message_templates`, {
     body: {
       name: t.name,
@@ -138,6 +142,7 @@ export const submitTemplate = (t: { name: string; category: string; body: string
       components: [
         { type: "BODY", text: t.body, example: { body_text: [t.example] } },
         ...(t.quickReplies?.length ? [{ type: "BUTTONS", buttons: t.quickReplies.map((text) => ({ type: "QUICK_REPLY", text })) }] : []),
+        ...(t.url ? [{ type: "BUTTONS", buttons: [{ type: "URL", text: t.url.text, url: `${SITE_URL}/{{1}}`, example: [`${SITE_URL}/${t.url.example}`] }] }] : []),
       ],
     },
   });

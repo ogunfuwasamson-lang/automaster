@@ -7,7 +7,7 @@ import { loadToday } from "@/lib/today-data";
 import { approvedTemplates, markRead, sendTemplate, sendText, whatsappReady } from "@/lib/whatsapp";
 import { chat, getFlow, onboardStep, resumeSetup, send, sendShortlist, signup, type Msg } from "@/lib/whatsapp-onboard";
 import * as F from "@/lib/whatsapp-flow";
-import { codeIn, DIAL_FOR, followupText, inWindow, isStart, isStop, linkUrl, masked, maskEmail, newCode, phoneFrom, pickNudge, shouldSend, TEMPLATES, type Contact } from "@/lib/whatsapp-rules";
+import { codeIn, DIAL_FOR, followupText, inWindow, isStart, isStop, linkUrl, masked, maskEmail, newCode, phoneFrom, rankNudges, shouldSend, TEMPLATES, weeklySummary, type Contact, type PreNudge } from "@/lib/whatsapp-rules";
 import { SITE } from "@/lib/site";
 
 // WhatsApp for applicants: turning it on in Settings and linking their number, every message coming in (new numbers
@@ -222,29 +222,88 @@ async function lastActive(userId: string): Promise<string | null> {
   return t.sort().at(-1) ?? null;
 }
 
+// what a signed application's form, their credits, a fresh submission and the Sunday summary say for one applicant
+// (lib/whatsapp-rules PreNudge). each piece is a small query; a failure leaves that piece out
+async function preNudgeFor(userId: string, apps: { status: string }[], next: string | null, tz: string, now: Date): Promise<PreNudge> {
+  const school = (r: { programs?: unknown }) => (r.programs as { schools?: { name?: string } } | null)?.schools?.name ?? "your school";
+  const [{ data: stuck }, { count: parked }, { data: fresh }] = await Promise.all([
+    db().from("applications").select("id, target_deadline, runner_mode, runner_note, runner_state, programs(schools(name))").eq("user_id", userId).eq("status", "packet_approved").eq("runner_status", "needs_you").order("target_deadline", { ascending: true, nullsFirst: false }).limit(5),
+    db().from("jobs").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("status", "queued").ilike("last_error", "budget:%credits%"),
+    db().from("applications").select("id, submitted_at, programs(schools(name))").eq("user_id", userId).in("status", ["submitted", "under_review"]).gte("submitted_at", new Date(now.getTime() - 3 * 86_400_000).toISOString()).order("submitted_at", { ascending: false }).limit(1),
+  ]);
+  let credits = (parked ?? 0) > 0;
+  let form: PreNudge["form"] = null;
+  for (const a of stuck ?? []) {
+    const note = String(a.runner_note ?? "");
+    const reason = String((a.runner_state as { reason?: string } | null)?.reason ?? "");
+    if (/paused by you/i.test(note) || reason === "paused") continue; // their own pause: never chased
+    if (/credits/i.test(note)) {
+      credits = true;
+      continue;
+    }
+    const { count: open } = await db().from("portal_questions").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("application_id", a.id).eq("status", "open");
+    // a check to pass in the live browser; a site that refuses cloud browsers outright needs their Chrome (a step)
+    const check = a.runner_mode === "cloud" && !/refuses cloud browsers/i.test(note) && (reason === "captcha" || /live browser|bot check|captcha|robot|human/i.test(note));
+    form = { appId: a.id as string, school: school(a), kind: open ? "questions" : check ? "check" : "step", count: open ?? 0, deadline: (a.target_deadline as string | null) ?? null };
+    break;
+  }
+  // Sunday from 4pm where they are: where things stand and the next step
+  const sunday = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: tz }).format(now) === "Sun" && localHour(tz, now) >= 16;
+  const week = sunday ? weeklySummary(apps, next) : null;
+  const localDay = new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(now);
+  const f = fresh?.[0];
+  return { form, credits, submitted: f ? { appId: f.id as string, school: school(f) } : null, weekly: week ? { week: localDay, ...week } : null };
+}
+
+// how often each message went to them lately, by key (the sweep's own log)
+async function sentHistory(userId: string): Promise<Map<string, { count: number; lastAt: string | null }>> {
+  const { data } = await db().from("events").select("created_at, context").eq("user_id", userId).eq("action", "whatsapp.sent").gte("created_at", new Date(Date.now() - 45 * 86_400_000).toISOString()).order("created_at", { ascending: true }).limit(500);
+  const out = new Map<string, { count: number; lastAt: string | null }>();
+  for (const e of data ?? []) {
+    const key = (e.context as { key?: string } | null)?.key;
+    if (!key) continue;
+    const h = out.get(key) ?? { count: 0, lastAt: null };
+    out.set(key, { count: h.count + 1, lastAt: e.created_at as string });
+  }
+  return out;
+}
+
 export async function sweepWhatsApp(now = new Date()): Promise<{ checked: number; sent: number }> {
   if (!whatsappReady()) return { checked: 0, sent: 0 };
   const { data } = await db().from("whatsapp_contacts").select("user_id, code, status, phone, last_sent_at, last_sent_key, last_inbound_at").eq("status", "active").not("phone", "is", null).limit(2000);
+  const live = await approvedTemplates();
   let sent = 0;
   for (const c of (data ?? []) as Row[]) {
-    // cheap checks before loading anything
-    if (c.last_sent_at && now.getTime() - Date.parse(c.last_sent_at) < 2 * 86_400_000) continue;
+    // cheap checks before loading anything: one message we start a day, and daytime where they are
+    if (c.last_sent_at && now.getTime() - Date.parse(c.last_sent_at) < 20 * 3600_000) continue;
     const { data: prof } = await db().from("profiles").select("timezone").eq("id", c.user_id).maybeSingle();
-    const hour = localHour((prof?.timezone as string | null) ?? "Africa/Lagos", now);
+    const tz = (prof?.timezone as string | null) ?? "Africa/Lagos";
+    const hour = localHour(tz, now);
     if (hour < 9 || hour >= 20) continue;
+    const active = await lastActive(c.user_id);
+    if (active && now.getTime() - Date.parse(active) < 3 * 3600_000) continue;
     const today = await loadToday(c.user_id).catch(() => null);
     if (!today) continue;
     const day = now.toISOString().slice(0, 10);
     // after (or near) an admission: the decision watch, offer replies, the move's steps, fares, sponsors
     const after = await import("@/lib/whatsapp-after").then((x) => x.afterNudgeFor(c.user_id, day)).catch(() => ({}));
-    const nudge = pickNudge(today.input, today.map.pendingAdmission, await firstName(c.user_id), day, await approvedTemplates(), after);
+    const pre = await preNudgeFor(c.user_id, today.input.apps, today.task?.title ?? null, tz, now).catch(() => ({}));
+    const ranked = rankNudges(today.input, today.map.pendingAdmission, await firstName(c.user_id), day, live, after, pre);
+    if (!ranked.length) continue;
+    const history = await sentHistory(c.user_id);
+    const nudge = ranked.find((n) => shouldSend(c, n, { lastActiveAt: active, now, localHour: hour, history: history.get(n.key) ?? { count: 0, lastAt: null } }).ok);
     if (!nudge) continue;
-    const go = shouldSend(c, nudge, { lastActiveAt: await lastActive(c.user_id), now, localHour: hour });
-    if (!go.ok) continue;
     try {
-      const id = await sendTemplate(c.phone!, nudge.template, nudge.params, nudge.path, nudge.quickReplies);
+      // a written application while their chat is open: the PDF to read and sign, instead of the notice
+      let id = "";
+      let kind = "template";
+      if (nudge.appId && inWindow(c.last_inbound_at, now)) {
+        const W = await import("@/lib/whatsapp-sign");
+        if (await W.offerSign(c.user_id, c.phone!, nudge.appId).catch(() => false)) kind = "sign_pdf";
+      }
+      if (kind === "template") id = await sendTemplate(c.phone!, nudge.template, nudge.params, nudge.path, nudge.quickReplies);
       await db().from("whatsapp_contacts").update({ last_sent_at: now.toISOString(), last_sent_key: nudge.key, updated_at: now.toISOString() }).eq("user_id", c.user_id);
-      await logEvent({ userId: c.user_id, actor: "agent:whatsapp", action: "whatsapp.sent", context: { template: nudge.template, key: nudge.key, id } }).catch(() => "");
+      await logEvent({ userId: c.user_id, actor: "agent:whatsapp", action: "whatsapp.sent", context: { template: nudge.template, key: nudge.key, kind, id } }).catch(() => "");
       sent++;
     } catch (e) {
       await logEvent({ userId: c.user_id, actor: "agent:whatsapp", action: "whatsapp.failed", context: { template: nudge.template, error: String(e).slice(0, 300) } }).catch(() => "");

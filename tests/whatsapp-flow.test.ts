@@ -153,3 +153,16 @@ describe("after setup", () => {
     expect(F.waText("**Deadline** is near")).toBe("*Deadline* is near");
   });
 });
+
+describe("what the chat brings up next", () => {
+  it("written applications to sign first, then the next step, then an untouched shortlist", async () => {
+    const { whatsappWaiting } = await import("@/lib/whatsapp-flow");
+    const t = { task: { title: "Add your transcript", why: "Your agents can't submit without it." }, input: { apps: [{ school: "McGill University", status: "ready_for_review", deadline: "2027-01-15" }, { school: "UBC", status: "shortlisted", deadline: null }] } };
+    const out = whatsappWaiting(t).split("\n");
+    expect(out[0]).toMatch(/^- McGill University: written .* \(deadline 2027-01-15\)/);
+    expect(out[1]).toBe("- next step: Add your transcript. Your agents can't submit without it.");
+    expect(out).toHaveLength(2);
+    expect(whatsappWaiting({ task: null, input: { apps: [{ school: "UBC", status: "shortlisted", deadline: null }] } })).toMatch(/1 programme on their shortlist and none started/);
+    expect(whatsappWaiting(null)).toBe("");
+  });
+});

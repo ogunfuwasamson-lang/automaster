@@ -10,6 +10,7 @@ type State = {
   contacts: { active: number; pending: number };
   sentThisWeek: number;
   funnel?: { hello: number; confirmed: number; done: number; started: number; voice: number };
+  week?: { started: number; byKind: Record<string, number>; answered: number; steps: Record<string, number>; stops: number };
   meta: { number: Record<string, string>; templates: { name: string; status: string; category: string }[] | { error: string } } | null;
 };
 
@@ -28,7 +29,8 @@ export function WhatsAppPanel() {
       const r = await fetch("/api/admin/whatsapp", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error ?? "Didn't work");
-      toast.success(done);
+      const n = j.submitted ? Object.keys(j.submitted).length : null;
+      toast.success(n === null ? done : n ? `${n} template${n === 1 ? "" : "s"} sent to Meta for review` : "Meta already has every template");
       setPin("");
       load();
     } catch (e) {
@@ -54,6 +56,7 @@ export function WhatsAppPanel() {
           </p>
         )}
       </div>
+      {s.week && <WeekNumbers w={s.week} />}
       <dl className="grid gap-x-6 gap-y-1 text-[13.5px] sm:grid-cols-2">
         <dt className="text-muted">Access token (WHATSAPP_TOKEN)</dt>
         <dd>{tick(s.env.token)}</dd>
@@ -103,7 +106,53 @@ export function WhatsAppPanel() {
         <Button size="sm" variant="secondary" disabled={!!busy || !s.env.token} onClick={() => act({ action: "subscribe" }, "Webhooks connected")}>
           Connect webhooks
         </Button>
+        <Button size="sm" variant="secondary" disabled={!!busy || !s.env.token} onClick={() => act({ action: "templates" }, "Templates sent to Meta")}>
+          Send new templates to Meta
+        </Button>
       </div>
     </section>
+  );
+}
+
+// the last 7 days of messages we started: how many of each, how many were answered within a day, what people did
+// from the chat, and STOPs (founder's plan, 6 dec 2026)
+function WeekNumbers({ w }: { w: NonNullable<State["week"]> }) {
+  const share = w.started ? Math.round((w.answered / w.started) * 100) : 0;
+  const kinds = Object.entries(w.byKind).sort((a, b) => b[1] - a[1]);
+  const steps = Object.entries(w.steps).sort((a, b) => b[1] - a[1]);
+  const total = steps.reduce((a, [, n]) => a + n, 0);
+  return (
+    <div className="grid gap-4 text-[13.5px] sm:grid-cols-2">
+      <div>
+        <h3 className="font-medium">Messages we started, last 7 days</h3>
+        <p className="text-muted">
+          {w.started} sent, {w.answered} answered within a day ({share}%), {w.stops} STOP{w.stops === 1 ? "" : "s"}.
+        </p>
+        {kinds.length > 0 && (
+          <ul className="mt-1 space-y-0.5">
+            {kinds.map(([k, n]) => (
+              <li key={k} className="flex justify-between gap-3">
+                <span>{k}</span>
+                <span className="tabular-nums">{n}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <div>
+        <h3 className="font-medium">Steps done from the chat, last 7 days</h3>
+        <p className="text-muted">{total} in all.</p>
+        {steps.length > 0 && (
+          <ul className="mt-1 space-y-0.5">
+            {steps.map(([k, n]) => (
+              <li key={k} className="flex justify-between gap-3">
+                <span>{k}</span>
+                <span className="tabular-nums">{n}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
   );
 }

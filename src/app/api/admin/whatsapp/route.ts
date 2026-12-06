@@ -2,11 +2,11 @@ import { NextResponse, type NextRequest } from "next/server";
 import * as z from "zod/v4";
 import { requireUser } from "@/lib/supabase/server";
 import { admin } from "@/lib/supabase/admin";
-import { PHONE_ID, WABA_ID, registerNumber, status, subscribeApp, whatsappReady } from "@/lib/whatsapp";
+import { PHONE_ID, WABA_ID, registerNumber, status, submitTemplate, subscribeApp, whatsappReady } from "@/lib/whatsapp";
 
 // staff: where WhatsApp stands, and the two setup steps that go through the API. the PIN is typed by the founder in
 // the admin page and passed straight to Meta; it isn't stored or logged.
-const Body = z.discriminatedUnion("action", [z.object({ action: z.literal("register"), pin: z.string().regex(/^\d{6}$/) }), z.object({ action: z.literal("subscribe") })]);
+const Body = z.discriminatedUnion("action", [z.object({ action: z.literal("register"), pin: z.string().regex(/^\d{6}$/) }), z.object({ action: z.literal("subscribe") }), z.object({ action: z.literal("templates") })]);
 
 async function staff() {
   const auth = await requireUser();
@@ -24,7 +24,47 @@ export async function GET() {
     db.from("events").select("id", { count: "exact", head: true }).eq("action", "whatsapp.sent").gte("created_at", new Date(Date.now() - 7 * 86_400_000).toISOString()),
   ]);
   const env = { token: whatsappReady(), appSecret: !!process.env.WHATSAPP_APP_SECRET, verifyToken: !!process.env.WHATSAPP_VERIFY_TOKEN };
-  return NextResponse.json({ phoneId: PHONE_ID(), wabaId: WABA_ID(), env, contacts: { active: active ?? 0, pending: pending ?? 0 }, sentThisWeek: sent ?? 0, funnel: await funnel(), meta: env.token ? await status() : null });
+  return NextResponse.json({ phoneId: PHONE_ID(), wabaId: WABA_ID(), env, contacts: { active: active ?? 0, pending: pending ?? 0 }, sentThisWeek: sent ?? 0, funnel: await funnel(), week: await week(), meta: env.token ? await status() : null });
+}
+
+// the last 7 days of the messages we start (founder's plan, 6 dec 2026): how many of each, the share answered within
+// 24 hours (they wrote to us after it), the steps people did from the chat, and STOPs
+const STEPS: Record<string, string> = {
+  "packet.approved": "signed",
+  "artifact.approved": "approved a draft",
+  "document.uploaded": "sent a document",
+  "application.prepare_requested": "started an application",
+  "profile.portal_answer": "answered a form question",
+  "share.sent": "shared Ivyward",
+};
+async function week() {
+  const db = admin();
+  const since = new Date(Date.now() - 7 * 86_400_000).toISOString();
+  const [{ data: sent }, { data: replied }, { data: steps }, { count: stops }] = await Promise.all([
+    db.from("events").select("user_id, created_at, context").eq("action", "whatsapp.sent").gte("created_at", since).limit(5000),
+    db.from("events").select("user_id, created_at").eq("action", "whatsapp.replied").gte("created_at", since).limit(20000),
+    db.from("events").select("action, context, channel").in("action", Object.keys(STEPS)).gte("created_at", since).limit(5000),
+    db.from("events").select("id", { count: "exact", head: true }).eq("action", "whatsapp.stopped").gte("created_at", since),
+  ]);
+  const byKind: Record<string, number> = {};
+  for (const e of sent ?? []) {
+    const c = (e.context ?? {}) as { template?: string; kind?: string };
+    const k = c.kind === "followup" ? "follow-up in an open chat" : c.kind === "sign_pdf" ? "application to sign, as a PDF" : (c.template ?? "other").replace(/_/g, " ");
+    byKind[k] = (byKind[k] ?? 0) + 1;
+  }
+  const replies = new Map<string, number[]>();
+  for (const r of replied ?? []) replies.set(r.user_id as string, [...(replies.get(r.user_id as string) ?? []), Date.parse(r.created_at as string)]);
+  const answered = (sent ?? []).filter((e) => {
+    const t = Date.parse(e.created_at as string);
+    return (replies.get(e.user_id as string) ?? []).some((x) => x > t && x - t < 86_400_000);
+  }).length;
+  const fromChat: Record<string, number> = {};
+  for (const e of steps ?? []) {
+    if (e.channel !== "whatsapp" && (e.context as { via?: string } | null)?.via !== "whatsapp") continue;
+    const k = STEPS[e.action as string];
+    fromChat[k] = (fromChat[k] ?? 0) + 1;
+  }
+  return { started: (sent ?? []).length, byKind, answered, steps: fromChat, stops: stops ?? 0 };
 }
 
 // starting on WhatsApp, last 30 days: said hi, confirmed an email, finished setup, started an application there.
@@ -48,7 +88,16 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: "The PIN is 6 digits." }, { status: 400 });
   try {
     if (parsed.data.action === "register") await registerNumber(parsed.data.pin);
-    else await subscribeApp();
+    else if (parsed.data.action === "subscribe") await subscribeApp();
+    else {
+      // the templates Ivyward defines that Meta doesn't have yet go for review (as agents/whatsapp "templates")
+      const { TEMPLATE_DEFS } = await import("@/lib/whatsapp-rules");
+      const before = await status();
+      const have = new Set(Array.isArray(before.templates) ? before.templates.map((t) => t.name) : []);
+      const submitted: Record<string, string> = {};
+      for (const t of TEMPLATE_DEFS) if (!have.has(t.name)) submitted[t.name] = await submitTemplate(t).then((r) => r.status ?? "submitted", (e) => String(e).slice(0, 200));
+      return NextResponse.json({ ok: true, submitted });
+    }
     return NextResponse.json({ ok: true });
   } catch (e) {
     return NextResponse.json({ error: String(e).replace(/^Error: /, "").slice(0, 300) }, { status: 502 });

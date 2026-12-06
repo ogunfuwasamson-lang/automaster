@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { clean, codeIn, isStart, isStop, linkUrl, masked, newCode, pickNudge, shouldSend, TEMPLATES } from "@/lib/whatsapp-rules";
+import { clean, codeIn, isStart, isStop, linkUrl, masked, newCode, pickNudge, rankNudges, shouldSend, TEMPLATES, weeklySummary } from "@/lib/whatsapp-rules";
 
 const app = (o: Partial<{ id: string; school: string; status: string; deadline: string | null }>) => ({ id: "a1", school: "University of Toronto, St. George", status: "shortlisted", deadline: null, ...o });
 const now = new Date("2026-11-26T12:00:00Z");
@@ -29,13 +29,56 @@ describe("when to send it", () => {
   it("sends to someone linked and quiet, in the daytime", () => {
     expect(shouldSend(contact, n, at).ok).toBe(true);
   });
-  it("not twice for the same thing, not within a week, not while they're active, not at night", () => {
+  it("not twice for the same thing, one a day, not while they're using Ivyward, not at night", () => {
     expect(shouldSend({ ...contact, last_sent_key: "sign:a1" }, n, at).why).toBe("already sent this");
-    expect(shouldSend({ ...contact, last_sent_at: "2026-11-22T10:00:00Z" }, n, at).why).toBe("sent recently");
-    expect(shouldSend({ ...contact, last_sent_at: "2026-11-22T10:00:00Z" }, { ...n, urgent: true, key: "deadline:a1:3" }, at).ok).toBe(true);
-    expect(shouldSend(contact, n, { ...at, lastActiveAt: "2026-11-25T10:00:00Z" }).why).toBe("active on Ivyward");
+    expect(shouldSend({ ...contact, last_sent_at: "2026-11-26T02:00:00Z" }, { ...n, key: "deadline:a1:3" }, at).why).toBe("sent recently");
+    expect(shouldSend({ ...contact, last_sent_at: "2026-11-25T10:00:00Z" }, { ...n, key: "deadline:a1:3" }, at).ok).toBe(true);
+    expect(shouldSend(contact, n, { ...at, lastActiveAt: "2026-11-26T10:30:00Z" }).why).toBe("active on Ivyward");
+    expect(shouldSend(contact, n, { ...at, lastActiveAt: "2026-11-26T07:00:00Z" }).ok).toBe(true);
     expect(shouldSend(contact, n, { ...at, localHour: 22 }).why).toBe("night where they are");
     expect(shouldSend({ ...contact, status: "pending", phone: null }, n, at).why).toBe("not on");
+  });
+  it("a message that repeats goes as often as it may, days apart", () => {
+    const sign = { ...n, repeat: { times: 3, everyDays: 3 } };
+    expect(shouldSend(contact, sign, { ...at, history: { count: 1, lastAt: "2026-11-25T10:00:00Z" } }).why).toBe("sent this recently");
+    expect(shouldSend(contact, sign, { ...at, history: { count: 1, lastAt: "2026-11-22T10:00:00Z" } }).ok).toBe(true);
+    expect(shouldSend(contact, sign, { ...at, history: { count: 3, lastAt: "2026-11-10T10:00:00Z" } }).why).toBe("already sent this");
+  });
+});
+
+describe("before submission: every kind of stop", () => {
+  const live = new Set(Object.values(TEMPLATES));
+  const day = "2026-12-06";
+  it("a signed application's form comes before signing the next, with the right message for what it needs", () => {
+    const apps = [app({ id: "r", status: "ready_for_review" })];
+    const q = rankNudges({ apps, appDoc: null }, null, "Amaka", day, live, {}, { form: { appId: "s", school: "McGill University", kind: "questions", count: 2, deadline: null } });
+    expect(q[0]).toMatchObject({ key: "questions:s", template: TEMPLATES.questions, params: ["Amaka", "McGill University", "2"], quickReplies: ["questions"] });
+    expect(q[1]).toMatchObject({ key: "sign:r", appId: "r", repeat: { times: 3, everyDays: 3 } });
+    const c = rankNudges({ apps: [], appDoc: null }, null, "Amaka", day, live, {}, { form: { appId: "s", school: "McGill University", kind: "check", deadline: "2026-12-10" } });
+    expect(c[0]).toMatchObject({ key: "check:s", template: TEMPLATES.check, path: "applications/s", urgent: true });
+  });
+  it("deadlines on every open application, at 14, 7, 3 and 1 days", () => {
+    const at = (d: string) => rankNudges({ apps: [app({ id: "p", status: "preparing", deadline: d })], appDoc: null }, null, "Amaka", day, live)[0]?.key;
+    expect(at("2026-12-20")).toBe("deadline:p:14");
+    expect(at("2026-12-13")).toBe("deadline:p:7");
+    expect(at("2026-12-09")).toBe("deadline:p:3");
+    expect(at("2026-12-07")).toBe("deadline:p:1");
+    expect(at("2026-12-30")).toBeUndefined();
+  });
+  it("credits, a submission and the Sunday summary, each when there is one", () => {
+    const r = rankNudges({ apps: [], appDoc: null }, null, "Amaka", day, live, {}, { credits: true, submitted: { appId: "x", school: "University of Ghana" }, weekly: { week: day, summary: "2 being written", next: "add your transcript" } });
+    expect(r.map((x) => x.template)).toEqual([TEMPLATES.credits, TEMPLATES.submitted, TEMPLATES.weekly]);
+    expect(r[0]).toMatchObject({ path: "credits", repeat: { times: 2, everyDays: 4 } });
+    expect(rankNudges({ apps: [], appDoc: null }, null, "Amaka", day, new Set(), {}, { credits: true })).toEqual([]);
+  });
+  it("the shortlist message only while nothing has been started from it", () => {
+    expect(rankNudges({ apps: [app({}), app({ id: "b" })], appDoc: null }, null, "Amaka", day, live)[0]).toMatchObject({ key: "shortlist:2", repeat: { times: 2, everyDays: 7 } });
+    expect(rankNudges({ apps: [app({}), app({ id: "b", status: "preparing" })], appDoc: null }, null, "Amaka", day, live).some((x) => x.template === TEMPLATES.shortlist)).toBe(false);
+  });
+  it("the Sunday summary says where things stand, and the next step", () => {
+    expect(weeklySummary([{ status: "shortlisted" }, { status: "shortlisted" }, { status: "preparing" }, { status: "ready_for_review" }], "Sign your McGill application")).toEqual({ summary: "2 on your shortlist, 1 being written, 1 ready to sign", next: "sign your McGill application" });
+    expect(weeklySummary([], "Add your CV")).toBeNull();
+    expect(weeklySummary([{ status: "preparing" }], null)).toBeNull();
   });
 });
 

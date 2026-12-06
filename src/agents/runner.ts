@@ -1121,6 +1121,24 @@ export const runner: Record<string, Handler> = {
         await setRunner(applicationId, { runner_status: "ready", runner_note: "paused: the agents' AI service is unavailable. They carry on from here by themselves when it's back" });
         throw e;
       }
+      // the site closed the connection before any page loaded (ubc's apply.grad.ubc.ca refuses cloud browsers this
+      // way, 6 dec 2026): the same as a site that blocks cloud browsers, not a failure. the applicant's Chrome takes
+      // it when it's connected; otherwise they're asked to connect it, and WhatsApp says so (lib/whatsapp-server)
+      if (/net::ERR_(CONNECTION_REFUSED|CONNECTION_RESET|CONNECTION_CLOSED|EMPTY_RESPONSE)/.test(String((e as Error)?.message ?? e))) {
+        const why = "this portal refuses cloud browsers: it closed the connection before the page loaded. It carries on in your own Chrome with the Ivyward extension";
+        const { data: rowE } = await db.from("applications").select("runner_state").eq("id", applicationId).maybeSingle();
+        const stE = (rowE?.runner_state ?? {}) as RunnerState;
+        const schoolE = app ? (app.programs as unknown as { schools: { name: string } }).schools.name : "this school";
+        await logEvent({ userId: job.user_id, actor: "agent:runner", action: "runner.error", applicationId, channel: "portal", context: { error: String((e as Error)?.message ?? e).slice(0, 600), handled: "blocked" } }).catch(() => {});
+        if (await extensionPaired(job.user_id).catch(() => false)) {
+          await handOffToChrome(job.user_id, applicationId, { ...stE, reason: "blocked" }, why);
+          return { outcome: "moved_to_chrome", reason: "blocked" };
+        }
+        await db.from("applications").update({ runner_state: { ...stE, reason: "blocked" }, runner_session_id: null, runner_status: "needs_you", runner_note: why, runner_updated_at: new Date().toISOString() }).eq("id", applicationId);
+        await logEvent({ userId: job.user_id, actor: "agent:runner", action: "runner.needs_you", applicationId, channel: "portal", context: { reason: "blocked", note: why } }).catch(() => {});
+        await notify({ userId: job.user_id, key: "connect-chrome", kind: "setup", urgent: true, email: true, title: `Add Ivyward to Chrome to finish ${schoolE}`, body: `${schoolE}'s application site blocks cloud browsers. With the free Ivyward extension in your Chrome, the agents finish sites like this one there, on their own. About two minutes on a computer.`, href: `/connect-chrome?then=${applicationId}`, actionLabel: "Add to Chrome" }).catch(() => {});
+        return { outcome: "needs_you", reason: "blocked" };
+      }
       await setRunner(applicationId, { runner_status: "failed", runner_note: "something went wrong while working on the portal. Choose Try again; if it keeps happening, open the portal and finish that step yourself." });
       await stallAlert(applicationId, app ? (app.programs as unknown as { schools: { name: string } }).schools.name : "an application", "error", String((e as Error)?.message ?? e).slice(0, 300), null);
       // the raw error, for the operator: a retry of the job overwrites its last_error

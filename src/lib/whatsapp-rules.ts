@@ -1,9 +1,9 @@
 import type { Task, TodayInput } from "@/lib/today";
 import { inSentence } from "@/lib/doc-checklist";
 
-// WhatsApp updates, the cheaper option (founder, 26 nov 2026): one message only when something needs the applicant
-// and they haven't been on Ivyward lately; at most one a week, or every two days when a deadline is close. each kind
-// of message is one of the utility templates approved in WhatsApp Manager (names below). pure, so it's tested.
+// WhatsApp updates (founder, 26 nov 2026; widened 6 dec 2026 to every kind of stop): a message when something needs
+// the applicant, about that one thing, at most one we start a day, never while they're using Ivyward. each kind of
+// message is one of the utility templates approved in WhatsApp Manager (names below). pure, so it's tested.
 
 export const IVYWARD_WHATSAPP = "2349110312103"; // Ivyward's number, for wa.me links
 export const TEMPLATES = {
@@ -21,11 +21,19 @@ export const TEMPLATES = {
   step: "move_step_due", // {{1}}, {{2}} the city, {{3}} when, {{4}} the step
   fare: "flight_fare_update", // {{1}}, {{2}} the city, {{3}} the fare
   sponsor: "sponsor_replied", // {{1}}, {{2}} who replied
+  // before submission (founder's plan, 6 dec 2026): Ivyward submits these itself (TEMPLATE_DEFS)
+  questions: "application_form_questions", // {{1}}, {{2}} school, {{3}} how many; quick reply "Answer here" (payload: questions)
+  check: "application_form_check", // {{1}}, {{2}} school; button: the application (its live browser)
+  step_needed: "application_needs_step", // {{1}}, {{2}} school; button: the application
+  credits: "agents_paused_credits", // {{1}}; button: the credits page
+  submitted: "application_submitted", // {{1}}, {{2}} school; button: the application
+  weekly: "weekly_applications_update", // {{1}}, {{2}} where things stand, {{3}} the next step
 } as const;
 
 // templates Ivyward submits to Meta itself (agents/whatsapp "templates"): what each says, with an example for review.
 // a template is used only once Meta has approved it (lib/whatsapp approvedTemplates)
-export type TemplateDef = { name: string; category: "UTILITY"; body: string; example: string[]; quickReplies?: string[] };
+// url: one link button, to a page on Ivyward ({{1}} is the path the message fills in)
+export type TemplateDef = { name: string; category: "UTILITY"; body: string; example: string[]; quickReplies?: string[]; url?: { text: string; example: string } };
 export const TEMPLATE_DEFS: TemplateDef[] = [
   {
     name: TEMPLATES.shortlist,
@@ -75,6 +83,48 @@ export const TEMPLATE_DEFS: TemplateDef[] = [
     body: "Hi {{1}}, {{2}} replied to your request for support with your studies. Read the reply in your Messages on Ivyward.",
     example: ["Abebe", "Ada Obi"],
   },
+  // before submission: each is about an application the applicant signed, or the work on it (utility)
+  {
+    name: TEMPLATES.questions,
+    category: "UTILITY",
+    body: "Hi {{1}}, the {{2}} application form asks {{3}} things your profile doesn't answer yet, so your agents have paused it there. Tap Answer here and I'll ask them one at a time.",
+    example: ["Abebe", "University of Toronto", "2"],
+    quickReplies: ["Answer here"],
+  },
+  {
+    name: TEMPLATES.check,
+    category: "UTILITY",
+    body: "Hi {{1}}, the {{2}} application form wants to check that a person is there before your agents can carry on. Open your application and pass the check in the live browser. It takes about a minute.",
+    example: ["Abebe", "McGill University"],
+    url: { text: "Open application", example: "applications/0d7c2a1e" },
+  },
+  {
+    name: TEMPLATES.step_needed,
+    category: "UTILITY",
+    body: "Hi {{1}}, your {{2}} application form is waiting on a step only you can do. Open your application to see what it needs, and your agents carry on from there.",
+    example: ["Abebe", "Imperial College London"],
+    url: { text: "Open application", example: "applications/0d7c2a1e" },
+  },
+  {
+    name: TEMPLATES.credits,
+    category: "UTILITY",
+    body: "Hi {{1}}, your agents have paused the work on your applications because your Ivyward account is out of credits. Add credits, or invite a friend so you both get some, and they pick up where they stopped.",
+    example: ["Abebe"],
+    url: { text: "See your credits", example: "credits" },
+  },
+  {
+    name: TEMPLATES.submitted,
+    category: "UTILITY",
+    body: "Hi {{1}}, your application to {{2}} has been submitted. The confirmation is saved with your application, and your agents will watch for the decision.",
+    example: ["Abebe", "University of Toronto"],
+    url: { text: "Open application", example: "applications/0d7c2a1e" },
+  },
+  {
+    name: TEMPLATES.weekly,
+    category: "UTILITY",
+    body: "Hi {{1}}, here is where your applications stand this week: {{2}}. Your next step: {{3}}. Reply *status* for the details.",
+    example: ["Abebe", "6 on your shortlist, 1 being written, 1 ready to sign", "sign your University of Toronto application"],
+  },
 ];
 
 // ---- linking by their number (lib/whatsapp-server connectByMessage) ----
@@ -115,7 +165,9 @@ export const maskEmail = (email: string) => {
   return host ? `${name.slice(0, 2)}•••@${host}` : "";
 };
 
-export type Nudge = { key: string; template: (typeof TEMPLATES)[keyof typeof TEMPLATES]; params: string[]; path: string | null; urgent: boolean; quickReplies?: string[] };
+// repeat: how many times this one message may go, and how many days apart (once when absent). appId: the application
+// a sign message is about (the PDF goes in its place while the chat is open)
+export type Nudge = { key: string; template: (typeof TEMPLATES)[keyof typeof TEMPLATES]; params: string[]; path: string | null; urgent: boolean; quickReplies?: string[]; repeat?: { times: number; everyDays: number }; appId?: string };
 
 // after an admission (lib/whatsapp-after): the things worth a message, each already chosen and worded
 export type AfterNudge = {
@@ -132,37 +184,92 @@ export const clean = (s: string) => s.replace(/\s+/g, " ").trim().slice(0, 200);
 const day = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const daysTo = (iso: string, today: string) => Math.round((Date.parse(`${iso.slice(0, 10)}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
 
-// the one thing worth a message, most pressing first: a close deadline on something waiting for them, an application
-// to sign, a document a school needs, an admission to confirm
-export function pickNudge(i: Pick<TodayInput, "apps" | "appDoc">, pendingAdmission: { id: string; school: string } | null, first: string, today: string, live?: Set<string>, after: AfterNudge = {}): Nudge | null {
+// before submission (founder's plan, 6 dec 2026: a message for every kind of stop, so the chat can finish the work).
+// lib/whatsapp-server loads these for each applicant: what a signed application's form is waiting on, work stopped
+// for credits, an application just submitted, and the Sunday summary
+export type PreNudge = {
+  // a signed application whose form is waiting on them: questions to answer, a bot check, or another step
+  form?: { appId: string; school: string; kind: "questions" | "check" | "step"; count?: number; deadline: string | null } | null;
+  credits?: boolean; // agent work stopped until the account has credits
+  submitted?: { appId: string; school: string } | null; // submitted in the last few days
+  weekly?: { week: string; summary: string; next: string } | null; // Sunday evening, where they are
+};
+
+// the deadline buckets: one message each, at 14, 7, 3 and 1 days out
+const bucketOf = (left: number) => (left <= 1 ? "1" : left <= 3 ? "3" : left <= 7 ? "7" : "14");
+// open applications a deadline message is about: being written, written, or signed and not yet in
+const OPEN = new Set(["preparing", "ready_for_review", "packet_approved"]);
+
+// everything worth a message, most pressing first. the sweep sends the first one its rules allow (shouldSend), so
+// a message that's been sent as often as it may be gives way to the next
+export function rankNudges(i: Pick<TodayInput, "apps" | "appDoc">, pendingAdmission: { id: string; school: string } | null, first: string, today: string, live?: Set<string>, after: AfterNudge = {}, pre: PreNudge = {}): Nudge[] {
   const name = clean(first || "there");
   const has = (t: string) => !live || live.has(t);
+  const out: Nudge[] = [];
   // an offer's reply date within three days comes before everything: missing it can lose the place
-  if (after.reply && after.reply.days <= 3 && has(TEMPLATES.reply)) return { key: `reply:${after.reply.appId}:${after.reply.days <= 1 ? "1" : "3"}`, template: TEMPLATES.reply, params: [name, clean(short(after.reply.school)), day(after.reply.date)], path: null, urgent: true };
-  const waiting = i.apps.filter((a) => a.status === "ready_for_review" || a.id === i.appDoc?.appId);
-  const close = waiting
-    .filter((a) => a.deadline && daysTo(a.deadline, today) >= 0 && daysTo(a.deadline, today) <= 7)
-    .sort((a, b) => a.deadline!.localeCompare(b.deadline!))[0];
-  if (close) {
-    const left = daysTo(close.deadline!, today);
-    const bucket = left <= 1 ? "1" : left <= 3 ? "3" : "7";
-    return { key: `deadline:${close.id}:${bucket}`, template: TEMPLATES.deadline, params: [name, clean(short(close.school)), day(close.deadline!)], path: `applications/${close.id}`, urgent: left <= 3 };
+  if (after.reply && after.reply.days <= 3 && has(TEMPLATES.reply)) out.push({ key: `reply:${after.reply.appId}:${after.reply.days <= 1 ? "1" : "3"}`, template: TEMPLATES.reply, params: [name, clean(short(after.reply.school)), day(after.reply.date)], path: null, urgent: true });
+  // deadlines on open applications (and the one missing a document), nearest first
+  const open = i.apps
+    .filter((a) => OPEN.has(a.status) || a.id === i.appDoc?.appId)
+    .filter((a) => a.deadline && daysTo(a.deadline, today) >= 0 && daysTo(a.deadline, today) <= 14)
+    .sort((a, b) => a.deadline!.localeCompare(b.deadline!));
+  const deadline = (a: (typeof open)[number]): Nudge => {
+    const left = daysTo(a.deadline!, today);
+    return { key: `deadline:${a.id}:${bucketOf(left)}`, template: TEMPLATES.deadline, params: [name, clean(short(a.school)), day(a.deadline!)], path: `applications/${a.id}`, urgent: left <= 3 };
+  };
+  for (const a of open.filter((x) => daysTo(x.deadline!, today) <= 3)) out.push(deadline(a));
+  // a signed application's form waiting on them: nothing else gets it submitted
+  const f = pre.form;
+  if (f) {
+    const soon = !!f.deadline && daysTo(f.deadline, today) >= 0 && daysTo(f.deadline, today) <= 7;
+    const school = clean(short(f.school));
+    if (f.kind === "questions" && has(TEMPLATES.questions)) out.push({ key: `questions:${f.appId}`, template: TEMPLATES.questions, params: [name, school, String(Math.max(1, f.count ?? 1))], path: null, urgent: soon, quickReplies: ["questions"], repeat: { times: 3, everyDays: 2 } });
+    else if (f.kind === "check" && has(TEMPLATES.check)) out.push({ key: `check:${f.appId}`, template: TEMPLATES.check, params: [name, school], path: `applications/${f.appId}`, urgent: soon, repeat: { times: 3, everyDays: 2 } });
+    else if (f.kind === "step" && has(TEMPLATES.step_needed)) out.push({ key: `step-needed:${f.appId}`, template: TEMPLATES.step_needed, params: [name, school], path: `applications/${f.appId}`, urgent: soon, repeat: { times: 2, everyDays: 3 } });
   }
+  // written applications to read and sign, nearest deadline first (in the chat as a PDF when it's open)
   const sign = i.apps.filter((a) => a.status === "ready_for_review").sort((a, b) => (a.deadline ?? "9999").localeCompare(b.deadline ?? "9999"))[0];
-  if (sign) return { key: `sign:${sign.id}`, template: TEMPLATES.sign, params: [name, clean(short(sign.school))], path: null, urgent: false };
+  if (sign) out.push({ key: `sign:${sign.id}`, template: TEMPLATES.sign, params: [name, clean(short(sign.school))], path: null, urgent: false, repeat: { times: 3, everyDays: 3 }, appId: sign.id });
+  for (const a of open.filter((x) => daysTo(x.deadline!, today) > 3)) out.push(deadline(a));
+  if (pre.credits && has(TEMPLATES.credits)) out.push({ key: "credits", template: TEMPLATES.credits, params: [name], path: "credits", urgent: false, repeat: { times: 2, everyDays: 4 } });
   // a move step that's late or due within three days (a visa appointment to book, the deposit, the tuition)
-  if (after.step && has(TEMPLATES.step)) return { key: `step:${after.step.key}:${after.step.when}`, template: TEMPLATES.step, params: [name, clean(after.step.city), clean(after.step.when), clean(inSentence(after.step.title))], path: null, urgent: after.step.late };
-  if (i.appDoc) return { key: `doc:${i.appDoc.appId}:${i.appDoc.label}`, template: TEMPLATES.doc, params: [name, clean(short(i.appDoc.school)), clean(inSentence(i.appDoc.label))], path: `applications/${i.appDoc.appId}`, urgent: false };
-  if (pendingAdmission) return { key: `admission:${pendingAdmission.id}`, template: TEMPLATES.admission, params: [name, clean(short(pendingAdmission.school))], path: `applications/${pendingAdmission.id}`, urgent: false };
-  if (after.reply && has(TEMPLATES.reply)) return { key: `reply:${after.reply.appId}:7`, template: TEMPLATES.reply, params: [name, clean(short(after.reply.school)), day(after.reply.date)], path: null, urgent: false };
+  if (after.step && has(TEMPLATES.step)) out.push({ key: `step:${after.step.key}:${after.step.when}`, template: TEMPLATES.step, params: [name, clean(after.step.city), clean(after.step.when), clean(inSentence(after.step.title))], path: null, urgent: after.step.late });
+  if (i.appDoc) out.push({ key: `doc:${i.appDoc.appId}:${i.appDoc.label}`, template: TEMPLATES.doc, params: [name, clean(short(i.appDoc.school)), clean(inSentence(i.appDoc.label))], path: `applications/${i.appDoc.appId}`, urgent: false, repeat: { times: 3, everyDays: 3 } });
+  if (pendingAdmission) out.push({ key: `admission:${pendingAdmission.id}`, template: TEMPLATES.admission, params: [name, clean(short(pendingAdmission.school))], path: `applications/${pendingAdmission.id}`, urgent: false });
+  if (pre.submitted && has(TEMPLATES.submitted)) out.push({ key: `submitted:${pre.submitted.appId}`, template: TEMPLATES.submitted, params: [name, clean(short(pre.submitted.school))], path: `applications/${pre.submitted.appId}`, urgent: false });
+  if (after.reply && has(TEMPLATES.reply)) out.push({ key: `reply:${after.reply.appId}:7`, template: TEMPLATES.reply, params: [name, clean(short(after.reply.school)), day(after.reply.date)], path: null, urgent: false });
   // the decision watch's question, with the answers as taps
-  if (after.decision && has(TEMPLATES.decision)) return { key: `decision:${after.decision.appId}`, template: TEMPLATES.decision, params: [name, clean(short(after.decision.school))], path: null, urgent: false, quickReplies: ["admitted", "waitlisted", "rejected", "not_yet"].map((h) => `dec:${after.decision!.appId}:${h}`) };
-  if (after.sponsor && has(TEMPLATES.sponsor)) return { key: `sponsor:${after.sponsor.contactId}`, template: TEMPLATES.sponsor, params: [name, clean(after.sponsor.name)], path: null, urgent: false };
-  if (after.fare && has(TEMPLATES.fare)) return { key: `fare:${after.fare.day}`, template: TEMPLATES.fare, params: [name, clean(after.fare.city), clean(after.fare.price)], path: null, urgent: false };
-  // a shortlist they haven't looked at, once it's approved by Meta: one message per shortlist (keyed on its count)
+  if (after.decision && has(TEMPLATES.decision)) out.push({ key: `decision:${after.decision.appId}`, template: TEMPLATES.decision, params: [name, clean(short(after.decision.school))], path: null, urgent: false, quickReplies: ["admitted", "waitlisted", "rejected", "not_yet"].map((h) => `dec:${after.decision!.appId}:${h}`) });
+  if (after.sponsor && has(TEMPLATES.sponsor)) out.push({ key: `sponsor:${after.sponsor.contactId}`, template: TEMPLATES.sponsor, params: [name, clean(after.sponsor.name)], path: null, urgent: false });
+  if (after.fare && has(TEMPLATES.fare)) out.push({ key: `fare:${after.fare.day}`, template: TEMPLATES.fare, params: [name, clean(after.fare.city), clean(after.fare.price)], path: null, urgent: false });
+  // a shortlist with nothing started from it, once approved by Meta: twice, a week apart (keyed on its count)
   const listed = i.apps.filter((a) => a.status === "shortlisted").length;
-  if (listed && live?.has(TEMPLATES.shortlist)) return { key: `shortlist:${listed}`, template: TEMPLATES.shortlist, params: [name, String(listed)], path: null, urgent: false };
-  return null;
+  const started = i.apps.some((a) => a.status !== "shortlisted" && a.status !== "researching" && a.status !== "dropped");
+  if (listed && !started && live?.has(TEMPLATES.shortlist)) out.push({ key: `shortlist:${listed}`, template: TEMPLATES.shortlist, params: [name, String(listed)], path: null, urgent: false, repeat: { times: 2, everyDays: 7 } });
+  // the Sunday summary comes last: anything above says more
+  if (pre.weekly && has(TEMPLATES.weekly)) out.push({ key: `weekly:${pre.weekly.week}`, template: TEMPLATES.weekly, params: [name, clean(pre.weekly.summary), clean(pre.weekly.next)], path: null, urgent: false });
+  return out;
+}
+
+// the one thing worth a message, most pressing first
+export function pickNudge(i: Pick<TodayInput, "apps" | "appDoc">, pendingAdmission: { id: string; school: string } | null, first: string, today: string, live?: Set<string>, after: AfterNudge = {}, pre: PreNudge = {}): Nudge | null {
+  return rankNudges(i, pendingAdmission, first, today, live, after, pre)[0] ?? null;
+}
+
+// the Sunday summary's two lines: where their applications stand, by step, and their one next step
+export function weeklySummary(apps: { status: string }[], next: string | null): { summary: string; next: string } | null {
+  const n = (s: string) => apps.filter((a) => a.status === s).length;
+  const parts = [
+    [n("shortlisted"), "on your shortlist"],
+    [n("preparing"), "being written"],
+    [n("ready_for_review"), "ready to sign"],
+    [n("packet_approved"), "signed and going in"],
+    [apps.filter((a) => ["submitted", "under_review", "interview"].includes(a.status)).length, "submitted"],
+  ]
+    .filter(([c]) => (c as number) > 0)
+    .map(([c, w]) => `${c} ${w}`);
+  if (!parts.length || !next) return null;
+  return { summary: parts.join(", "), next: next.charAt(0).toLowerCase() + next.slice(1) };
 }
 
 // a follow-up while their 24-hour window is open (founder, 29 nov 2026: everyone who signed up lately gets one
@@ -207,15 +314,17 @@ export const inWindow = (lastInboundAt: string | null, now: Date, marginMs = 20 
 const DAY = 86_400_000;
 export type Contact = { status: string; phone: string | null; last_sent_at: string | null; last_sent_key: string | null };
 
-// whether to send it now: they turned WhatsApp on and linked their number; it isn't the item we last sent; a week
-// since the last message (two days when the deadline is close); they haven't opened Ivyward in two days; and it's
-// daytime where they are
-export function shouldSend(c: Contact, n: Nudge, o: { lastActiveAt: string | null; now: Date; localHour: number }): { ok: boolean; why: string } {
+// whether to send it now (founder's plan, 6 dec 2026): they turned WhatsApp on and linked their number; this message
+// hasn't gone as often as it may (once, unless it repeats), and not within its days; nothing from us in the last 20
+// hours (one message we start a day); they aren't using Ivyward right now (the last 3 hours); daytime where they are.
+// history: how often this message (its key) went before, and when last; without it, the contact's last message
+export function shouldSend(c: Contact, n: Nudge, o: { lastActiveAt: string | null; now: Date; localHour: number; history?: { count: number; lastAt: string | null } }): { ok: boolean; why: string } {
   if (c.status !== "active" || !c.phone) return { ok: false, why: "not on" };
-  if (c.last_sent_key === n.key) return { ok: false, why: "already sent this" };
-  const gap = n.urgent ? 2 * DAY : 7 * DAY;
-  if (c.last_sent_at && o.now.getTime() - Date.parse(c.last_sent_at) < gap) return { ok: false, why: "sent recently" };
-  if (o.lastActiveAt && o.now.getTime() - Date.parse(o.lastActiveAt) < 2 * DAY) return { ok: false, why: "active on Ivyward" };
+  const h = o.history ?? (c.last_sent_key === n.key ? { count: 1, lastAt: c.last_sent_at } : { count: 0, lastAt: null });
+  if (h.count >= (n.repeat?.times ?? 1)) return { ok: false, why: "already sent this" };
+  if (h.count && h.lastAt && o.now.getTime() - Date.parse(h.lastAt) < (n.repeat?.everyDays ?? 1) * DAY) return { ok: false, why: "sent this recently" };
+  if (c.last_sent_at && o.now.getTime() - Date.parse(c.last_sent_at) < 20 * 3600_000) return { ok: false, why: "sent recently" };
+  if (o.lastActiveAt && o.now.getTime() - Date.parse(o.lastActiveAt) < 3 * 3600_000) return { ok: false, why: "active on Ivyward" };
   if (o.localHour < 9 || o.localHour >= 20) return { ok: false, why: "night where they are" };
   return { ok: true, why: "" };
 }

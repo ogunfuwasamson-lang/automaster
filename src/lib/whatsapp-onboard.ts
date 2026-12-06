@@ -364,6 +364,8 @@ export async function chat(userId: string, m: Msg, flow: Flow | null): Promise<s
   const signed = await signReplies(userId, m, flow);
   if (signed) return signed;
   if (r === "shortlist") return (await sendShortlist(userId, m.from)) ? "shortlist" : noShortlist(m.from);
+  // "Answer here" on the form-questions message: the questions, one at a time
+  if (r === "questions") return command(userId, m.from, "questions");
   // the decision watch's question, answered with a tap (lib/whatsapp-rules: dec:<application>:<answer>)
   if (r.startsWith("dec:")) return decisionTap(userId, m.from, r);
   if (r.startsWith("app:")) return showApp(userId, m.from, r.slice(4));

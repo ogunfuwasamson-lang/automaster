@@ -484,3 +484,19 @@ export function countryFromPhone(phone: string): { name: string; zone: string } 
   }
   return null;
 }
+
+// what's waiting on the applicant, for the WhatsApp reply to bring up (lib/today): written applications to sign,
+// the one next step, a shortlist nothing has started from. short lines, most pressing first
+type TodayLike = { task: { title: string; why: string } | null; input: { apps: { school: string; status: string; deadline: string | null }[] } } | null;
+export function whatsappWaiting(t: TodayLike): string {
+  if (!t) return "";
+  const lines: string[] = [];
+  const due = (d: string | null) => (d ? ` (deadline ${d})` : "");
+  for (const a of t.input.apps.filter((x) => x.status === "ready_for_review").sort((x, y) => (x.deadline ?? "9999").localeCompare(y.deadline ?? "9999")).slice(0, 3))
+    lines.push(`- ${a.school}: written and fact-checked, waiting for their signature${due(a.deadline)}. they can type *sign* to read it here as a PDF and sign`);
+  if (t.task) lines.push(`- next step: ${t.task.title}. ${t.task.why}`);
+  const listed = t.input.apps.filter((x) => x.status === "shortlisted").length;
+  const started = t.input.apps.some((x) => !["shortlisted", "researching", "dropped"].includes(x.status));
+  if (listed && !started) lines.push(`- ${listed} programme${listed === 1 ? "" : "s"} on their shortlist and none started yet: they can type *shortlist* and tap Start this one`);
+  return lines.join("\n");
+}

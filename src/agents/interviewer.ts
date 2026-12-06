@@ -15,6 +15,7 @@ import { detailsBrief, type PortalDetails } from "@/lib/portal-fields";
 import { CHAPTERS, chapterStates, detailAsk, fieldFor, formReadiness, type Level } from "@/lib/profile-chapters";
 import { saveDetail } from "@/lib/detail-answers";
 import { lightTurn } from "@/lib/chat-routing";
+import { whatsappWaiting } from "@/lib/whatsapp-flow";
 
 export const ACTIONS = ["find_programs", "prepare_application", "start_portal", "remind", "calendar", "follow_link", "add_region"] as const;
 
@@ -98,7 +99,7 @@ export async function interviewTurn(userId: string, sessionId: string, userText:
     await db.from("interview_turns").insert({ user_id: userId, session_id: sessionId, role: "user", content: userText, via_voice: viaVoice });
   }
 
-  const [profile, { data: history }, { data: docs }, { data: row }, questions, overview, advice] = await Promise.all([
+  const [profile, { data: history }, { data: docs }, { data: row }, questions, overview, advice, today] = await Promise.all([
     getProfile(userId),
     db.from("interview_turns").select("role, content").eq("user_id", userId).order("created_at", { ascending: false }).limit(16),
     db.from("documents").select("filename, extracted").eq("user_id", userId).eq("status", "extracted"),
@@ -106,7 +107,10 @@ export async function interviewTurn(userId: string, sessionId: string, userText:
     openQuestions(userId),
     seasonOverview(userId),
     import("@/lib/advice-server").then((m) => m.destinationAdvice(userId)).catch(() => null),
+    // on WhatsApp: their one next step, so every reply can move them on (lib/today)
+    channel === "whatsapp" ? import("@/lib/today-data").then((m) => m.loadToday(userId)).catch(() => null) : Promise.resolve(null),
   ]);
+  const waiting = channel === "whatsapp" ? whatsappWaiting(today) : "";
   const transcript = (history ?? []).reverse() as Turn[];
   const us = usStudyBlocked(profile.identity.citizenship ?? ((row?.portal_details as PortalDetails | null)?.passport_country as string | undefined), profile.identity.other_citizenship);
   const usNote = us ? usSuspensionNote(us) : null;
@@ -141,7 +145,11 @@ ${overview}
 
 destination check (Ivyward's checked list, their field, level, funding need and tests): ${advice ? `${advice.text} (region keys: ${advice.add.map((o) => o.region).join(", ")})` : "their picks are as good as anywhere on the list, or there's too little to compare"}
 ${usNote ? `US student visas: ${usNote} (US State Department, checked ${US_SUSPENSION_CHECKED}). their agents don't search the US for them now. if they want US schools anyway, say this once, plainly, and ask whether they hold another passport: if they name a country that isn't under the suspension, record it as identity.other_citizenship (that turns US searches back on) and then add the US with add_region if they want it.\n` : ""}
-${channel === "whatsapp" ? `they're writing on WhatsApp, not in the app: keep replies short. there are no cards here, so when a school's form is waiting on an answer, ask it yourself, one at a time, with its options in choices, and record the answer in portal_answers; they can also type "questions" for the quick form questions. stay on their university applications and studying abroad (schools, programmes, funding, tests, visas, essays, how Ivyward works): for anything else (general chat, homework, code, other topics) say in one line that here you help with their applications, and offer what you can do for them.\n` : ""}today (UTC): ${new Date().toISOString().slice(0, 16).replace("T", " ")}
+${channel === "whatsapp" ? `they're writing on WhatsApp, not in the app: keep replies short. there are no cards here, so when a school's form is waiting on an answer, ask it yourself, one at a time, with its options in choices, and record the answer in portal_answers; they can also type "questions" for the quick form questions. stay on their university applications and studying abroad (schools, programmes, funding, tests, visas, essays, how Ivyward works): for anything else (general chat, homework, code, other topics) say in one line that here you help with their applications, and offer what you can do for them.
+be proactive here: you're their application partner, not a help desk (founder, 6 dec 2026). answer what they asked first, in a few lines. then move them one step closer to submitting: name the one thing waiting on them (below), why it matters now (a deadline, agents paused until it's done), and offer it as choices they can tap (two or three, short: "Sign it", "Send my transcript", "Answer the questions", "Show my shortlist"). when they only greet you, say thanks, or go quiet on a topic, lead with where things stand in one line and that next step. when something moved (an application written, signed, submitted), say so warmly in a few words. one question at a time, never a list of chores. if they turned a step down, don't push the same one again in this conversation: offer the next. never invent progress, deadlines or numbers that aren't in what you were given.
+waiting on them now, most pressing first:
+${waiting || "(nothing: ask what they'd like their agents to do next, or offer to look at their shortlist)"}
+` : ""}today (UTC): ${new Date().toISOString().slice(0, 16).replace("T", " ")}
 
 application profile (${formReadiness(details, level)}% ready for forms; the quick chapters are on cards). story chapter in progress: ${chapterNow.chapter ? `"${chapterNow.chapter.chapter.title}" (${chapterNow.chapter.done} of ${chapterNow.chapter.total} done)` : "(all done)"}
 ${chapterNow.questions.map((f) => `- [d:${f.key}] ${f.ask ?? f.label}${f.options?.length ? ` (options: ${f.options.join(" / ")})` : ""}${f.kind === "date" ? " (a date)" : ""}${f.hint ? ` (hint: ${f.hint})` : ""}`).join("\n") || "(nothing open)"}
