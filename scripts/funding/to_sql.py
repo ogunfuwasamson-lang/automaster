@@ -4,6 +4,14 @@ For each source: its funding_sources row; every record upserted on (source_id, s
 matches in user_funding) survive a reload; my reviews from data/funding/reviews/<source>.jsonl applied on top (a fix
 overrides the collected field, a rejection hides the record); records the source no longer lists marked
 discontinued; universities linked to hed_institutions through details.institution_ref; the reviews themselves saved.
+
+A source refreshed by collecting it again ("refresh": "collector" in its manifest line: a whole board, or lists read
+from PDFs) gets no per-record check date, so the funding agent leaves its records to the refresh workflow.
+
+Each file is for psql (psql -v ON_ERROR_STOP=1 -f FILE), and loads nothing when:
+- the database already holds a newer collection of the source (a refresh loaded it): an older file never wins
+- it has under 60% of the records loaded last time, which is more often a site that changed than awards that ended;
+  psql -v force=1 loads it anyway.
 Usage: python3 -I to_sql.py OUT_DIR [source ...]     (all sources in data/funding/sources.json when none named)
 """
 import gzip
@@ -70,11 +78,12 @@ def source_sql(key, meta, records, reviews):
            "on conflict (key) do update set name = excluded.name, url = excluded.url, publisher = excluded.publisher, source_type = excluded.source_type, "
            "terms = excluded.terms, country = excluded.country, collected_at = excluded.collected_at, records = excluded.records, notes = excluded.notes;"]
     names = ", ".join(NAMES)
+    next_check = "null::timestamptz" if meta.get("refresh") == "collector" else "checked_at + interval '90 days'"
     for i in range(0, len(records), CHUNK):
         blob = json.dumps([row(r) for r in records[i:i + CHUNK]], ensure_ascii=False, separators=(",", ":"))
         assert "$fund$" not in blob
         out.append(f"insert into public.funding_opportunities ({names}, source_id, verified_at, next_check_at, updated_at)\n"
-                   f"select {names}, {src}, case when review_state in ('auto_verified', 'reviewed') then checked_at end, checked_at + interval '90 days', now()\n"
+                   f"select {names}, {src}, case when review_state in ('auto_verified', 'reviewed') then checked_at end, {next_check}, now()\n"
                    f"from jsonb_to_recordset($fund${blob}$fund$::jsonb) as x({COLS})\n"
                    f"on conflict (source_id, source_ref) where source_id is not null do update set {upd}, verified_at = excluded.verified_at, "
                    "next_check_at = excluded.next_check_at, updated_at = now();")
@@ -95,7 +104,23 @@ def source_sql(key, meta, records, reviews):
                    f"join public.funding_opportunities f on f.source_id = {src} and f.source_ref = x.source_ref\n"
                    "on conflict (opportunity_id, reviewer, created_at) do nothing;")
     out.append("commit;")
-    return "\n".join(out)
+    return "\n".join(guarded(key, meta, len(records), out))
+
+
+def guarded(key, meta, count, statements):
+    """The source's statements inside psql's \\if: run only when the database holds no newer collection of the source and
+    the file hasn't shrunk below 60% of what was loaded last time (unless psql -v force=1)."""
+    return ["\\if :{?force}", "\\else", "\\set force false", "\\endif",
+            f"select coalesce(bool_or(collected_at > {q(meta.get('collected_at'))}::timestamptz), false) as fund_newer,",
+            f"  coalesce(bool_or(records >= 50 and {count} < records * 0.6), false) and not :'force'::boolean as fund_shrunk",
+            f"from public.funding_sources where key = {q(key)} \\gset",
+            "\\if :fund_newer",
+            f"\\echo '{key}: the database holds a newer collection than this file: not loaded'",
+            "\\elif :fund_shrunk",
+            f"\\echo '::warning::{key}: {count} records, under 60% of the last load: not loaded (psql -v force=1 loads it if the source really shrank)'",
+            "\\else",
+            *statements,
+            "\\endif"]
 
 
 def main():

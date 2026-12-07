@@ -222,7 +222,8 @@
   },
   "intl_eligible": 0,
   "sha256": "5d5bfa8a83ab7c793857122813ac32ee9774eb10e28e26ace7c9906bdb9fbe72",
-  "parts": 11
+  "parts": 11,
+  "refresh": "collector"
  },
  "jasso": {
   "name": "Scholarship for International Students in Japan (JASSO pamphlet)",
@@ -239,7 +240,8 @@
   },
   "intl_eligible": 122,
   "sha256": "ef52eb2b3e031e51e67d21bb9ca7076e1802368ecde377dc0467e18c27fd398d",
-  "parts": 1
+  "parts": 1,
+  "refresh": "collector"
  },
  "labonnealternance": {
   "name": "La bonne alternance (apprenticeships in France)",
@@ -343,7 +345,8 @@
    "closed": 396
   },
   "intl_eligible": 396,
-  "sha256": "42e047967e842b967b162d85ff79e5155c65e5e85262e7d097ffeda056c08dae"
+  "sha256": "42e047967e842b967b162d85ff79e5155c65e5e85262e7d097ffeda056c08dae",
+  "refresh": "collector"
  },
  "ukuniversities": {
   "name": "UK universities' own scholarship lists",
