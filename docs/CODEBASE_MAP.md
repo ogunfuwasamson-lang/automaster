@@ -112,7 +112,7 @@ The part most fixes touch. Read in this order:
 | `lib/fillsheet.ts` | Every answer a portal may ask, built from the applicant's profile; label → key rules |
 | `lib/runner-map.ts` | Maps a page's fields to fill-sheet keys (rules first, the model picks keys, never values) |
 | `lib/runner.ts` | Model-backed field mapping and decisions for fields the rules don't cover |
-| `lib/runner-guard.ts` | Stops a run that keeps failing on the same page |
+| `lib/runner-guard.ts` | Stops a run that keeps failing on the same page; rechecks back off; after three runs in a day a run gets a smaller budget (`leanRun()`) |
 | `lib/requeue.ts` | When a stopped application restarts by itself (profile change, Gmail connected, sweeps) |
 | `lib/vault.ts` | Portal logins the agents create: generated passwords, encrypted |
 | `lib/verify-mail.ts` | Finds codes, links and emailed logins in a school's email; checks the email came from the portal |
@@ -150,6 +150,7 @@ The engine hooks the extension uses: `onFilled` (each answer put in), `beforeNex
 | `lib/extension.ts` | The latest extension version and `olderThan()` for update notices |
 | `lib/runs.ts` | Reads every `agent_runs` row (pages past Supabase's 1,000-row limit) |
 | `lib/ai-health.ts` | Circuit breaker when the provider account fails; `ensureAiWorks()` test call before work resumes |
+| `lib/caught.ts`, `lib/pass-failures.ts` | A scheduled pass in `api/worker` that fails is logged by name, counted per hour in `task_failures` (`0045_task_failures.sql`) and shown on Agents and system; the operator gets one email per pass a day |
 
 ## Email and calendar
 

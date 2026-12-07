@@ -3,6 +3,7 @@ import { drain } from "@/lib/jobs";
 import { admin } from "@/lib/supabase/admin";
 import { aiPausedUntil } from "@/lib/ai-health";
 import { cronAuthorized } from "@/lib/cron-auth";
+import { caught } from "@/lib/caught";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -13,7 +14,7 @@ export const maxDuration = 300;
 async function handle(req: NextRequest) {
   if (!cronAuthorized(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   // a pause on AI work (operator, or the provider refusing calls) holds these as it holds the worker's own drain
-  if ((await aiPausedUntil().catch(() => 0)) > Date.now()) return NextResponse.json({ ran: 0, aiPaused: true });
+  if ((await aiPausedUntil().catch(caught("aiCheck", 0))) > Date.now()) return NextResponse.json({ ran: 0, aiPaused: true });
   const max = Number(process.env.WORKER_MAX_RUNNING ?? 25) || 25;
   const { count } = await admin()
     .from("jobs")

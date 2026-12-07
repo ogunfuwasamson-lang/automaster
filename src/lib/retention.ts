@@ -47,5 +47,10 @@ export async function sweepRetention(now = new Date(), batches = 20): Promise<{ 
     }
     if (data.length < 1000) break;
   }
+
+  // counts of failed scheduled passes (lib/caught, review R6) older than 90 days: a few rows an hour at most. Before
+  // migration 0045 runs the table isn't there, which isn't this sweep's failure
+  const { error: old } = await db.from("task_failures").delete().lt("hour", c.jobs);
+  if (old && !/task_failures|does not exist|schema cache/i.test(old.message)) throw new Error(`task_failures: ${old.message}`);
   return out;
 }

@@ -10,6 +10,7 @@ import { every } from "./data";
 import { href, type Range } from "./range";
 import { $, Empty, ErrorList, Panel, Pill, Table, ago, groupErrors, health, k, lessonData, linkCls } from "./views";
 import { Box, HealthTiles, PageTitle, type Tile } from "./parts";
+import { groupPassFailures, passName, type PassRow } from "@/lib/pass-failures";
 
 // agents and system (founder's redesign, 7 dec 2026): is everything running, what failed, what's queued, what the
 // AI costs, the switches, and email and WhatsApp, on one screen; Failures and Switches hold the full lists.
@@ -64,7 +65,7 @@ export async function SystemHome({ range: r, everyone }: { range: Range; everyon
   const dayAgo = new Date(Date.now() - DAY).toISOString();
   const since = new Date(new Date(Date.now() - 13 * DAY).toISOString().slice(0, 10) + "T00:00:00.000Z").toISOString();
   const { moveSwitches } = await import("@/lib/move-switches");
-  const [h, tripped, failed, open, lessons, runs, policy, switches, mailFails, wa, waSent, past] = await Promise.all([
+  const [h, tripped, failed, open, lessons, runs, policy, switches, mailFails, wa, waSent, past, passRows] = await Promise.all([
     health(),
     db.from("billing_settings").select("value").eq("key", "ai_tripped_at").maybeSingle(),
     every<{ agent: string; task: string; last_error: string | null; finished_at: string }>((a, b) => db.from("jobs").select("agent, task, last_error, finished_at").eq("status", "failed").gte("finished_at", dayAgo).order("finished_at", { ascending: false }).range(a, b), 5_000),
@@ -77,8 +78,11 @@ export async function SystemHome({ range: r, everyone }: { range: Range; everyon
     db.from("whatsapp_contacts").select("user_id", { count: "exact", head: true }).eq("status", "active"),
     db.from("events").select("id", { count: "exact", head: true }).eq("action", "whatsapp.sent").gte("created_at", new Date(Date.now() - 7 * DAY).toISOString()),
     history(1).catch(() => []),
+    // scheduled passes that failed (lib/caught, review R6): one row per pass and hour, so a day is a few dozen at most
+    db.from("task_failures").select("task, hour, count, last_message, last_at").gte("hour", dayAgo).order("hour", { ascending: false }).limit(1000),
   ]);
   const go = (view: string) => href(view, r, everyone);
+  const passes = groupPassFailures((passRows.data ?? []) as PassRow[]);
   const workerStale = !h.lastLock || Date.now() - Date.parse(h.lastLock) > 20 * 60_000;
   const trippedAt = (tripped.data?.value as string | undefined) || null;
   const queue = byKind(open);
@@ -113,6 +117,7 @@ export async function SystemHome({ range: r, everyone }: { range: Range; everyon
     workerStale && h.queued ? "the job worker has stopped" : null,
     mailFails.count ? "Gmail connections are failing" : null,
     failed.length ? `${failed.length} job${failed.length === 1 ? "" : "s"} failed today` : null,
+    passes.length ? `${passes.length === 1 ? "a scheduled pass" : `${passes.length} scheduled passes`} failed today` : null,
   ].filter(Boolean) as string[];
   const tiles: Tile[] = [
     { label: "AI provider", value: h.credit ? `Out of credit since ${ago(h.lastOk)}` : h.pausedUntil ? "Paused" : h.lastOk ? `Working · last answer ${ago(h.lastOk)}` : "Working · no calls yet", tone: h.credit || h.pausedUntil ? "stop" : "go" },
@@ -149,6 +154,27 @@ export async function SystemHome({ range: r, everyone }: { range: Range; everyon
                 ))
               ) : (
                 <li className="border-t border-line/70 px-4 py-3 text-[13.5px] text-muted">No job failed in the last 24 hours.</li>
+              )}
+            </ul>
+          </Box>
+
+          <Box title="Scheduled passes that failed" note="last 24 hours · digests, sweeps, reminders" action={<Link href={go("failures")} className={linkCls}>All failures</Link>}>
+            <ul className="pb-1">
+              {passes.length ? (
+                passes.slice(0, 6).map((p) => (
+                  <li key={p.task} className="flex items-start gap-3 border-t border-line/70 px-4 py-3">
+                    <span aria-hidden className="mt-1.5 size-2 shrink-0 rounded-full bg-stop" />
+                    <div className="min-w-0 flex-1">
+                      <p className="break-words text-[14px] font-semibold">{passName(p.task)}</p>
+                      <p className="mt-0.5 break-words text-[12.5px] text-muted">
+                        {p.n}× · last {ago(p.last)}
+                        {p.message ? ` · ${p.message.split("\n")[0].slice(0, 160)}` : ""}
+                      </p>
+                    </div>
+                  </li>
+                ))
+              ) : (
+                <li className="border-t border-line/70 px-4 py-3 text-[13.5px] text-muted">No scheduled pass failed in the last 24 hours.</li>
               )}
             </ul>
           </Box>
@@ -224,11 +250,15 @@ export async function SystemHome({ range: r, everyone }: { range: Range; everyon
 // every failed job and AI call in the period, grouped by cause
 export async function FailuresView({ range: r }: { range: Range }) {
   const db = admin();
-  const [failedRuns, failedJobs] = await Promise.all([
+  const [failedRuns, failedJobs, passRows] = await Promise.all([
     every<{ agent: string; error: string | null; started_at: string }>((a, b) => db.from("agent_runs").select("agent, error, started_at").eq("status", "failed").gte("started_at", r.from).lte("started_at", r.to).order("started_at", { ascending: false }).range(a, b), 20_000),
     every<{ agent: string; task: string; last_error: string | null; finished_at: string }>((a, b) => db.from("jobs").select("agent, task, last_error, finished_at").eq("status", "failed").gte("finished_at", r.from).lte("finished_at", r.to).order("finished_at", { ascending: false }).range(a, b), 5_000),
+    // failed scheduled passes (lib/caught, review R6); before migration 0045 the table is missing: none to show
+    every<PassRow>((a, b) => db.from("task_failures").select("task, hour, count, last_message, last_at").gte("hour", r.from).lte("hour", r.to).order("hour", { ascending: false }).order("task").range(a, b)).catch(() => [] as PassRow[]),
   ]);
   const jobErrors = groupErrors(failedJobs.map((j) => ({ agent: `${j.agent}.${j.task}`, error: j.last_error, started_at: j.finished_at })));
+  const passes = groupPassFailures(passRows).map((p) => ({ sig: p.task, sample: p.message, agents: new Set([passName(p.task)]), n: p.n, last: p.last }));
+  const passTotal = passes.reduce((s, p) => s + p.n, 0);
   return (
     <div className="grid gap-6 xl:grid-cols-2">
       <Panel title={`Failed jobs (${k(failedJobs.length)})`} note={`In ${r.label}, grouped by cause, newest first.`} scroll="xl">
@@ -236,6 +266,9 @@ export async function FailuresView({ range: r }: { range: Range }) {
       </Panel>
       <Panel title={`Failed AI calls (${k(failedRuns.length)})`} note={`In ${r.label}, grouped by cause, newest first.`} scroll="xl">
         <ErrorList groups={groupErrors(failedRuns)} />
+      </Panel>
+      <Panel title={`Failed scheduled passes (${k(passTotal)})`} note={`In ${r.label}: the worker's digests, sweeps and reminders, by pass, with the last error.`} scroll="xl">
+        <ErrorList groups={passes} />
       </Panel>
     </div>
   );

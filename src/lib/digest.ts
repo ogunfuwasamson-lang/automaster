@@ -1,5 +1,6 @@
 import "server-only";
 import { yourTurn } from "@/lib/portal-progress";
+import { noteFailure } from "@/lib/caught";
 import { admin } from "@/lib/supabase/admin";
 import { enqueue } from "@/lib/queue";
 import { buildDigest, digestText, localHour, type Digest } from "@/lib/activity";
@@ -127,7 +128,8 @@ export async function runDigest(userId: string) {
         try {
           await sendSystem({ to, subject, text: body, html: digestHtml(digest, name, task, today?.map, now), unsubscribeUrl: `${appUrl()}/settings`, tag: "digest" });
           via = "resend";
-        } catch {
+        } catch (e) {
+          await noteFailure("digestEmail", e);
           via = null;
         }
       }
@@ -148,7 +150,8 @@ export async function runDigest(userId: string) {
         try {
           await sendSystem({ to, subject, text: body, html: digestHtml(digest, name, task, today?.map, now), unsubscribeUrl: `${appUrl()}/settings`, tag: "digest" });
           via = "resend";
-        } catch {
+        } catch (e) {
+          await noteFailure("digestEmail", e);
           via = null;
         }
       }

@@ -6,6 +6,7 @@ import { enqueue } from "@/lib/queue";
 import { runStructured } from "@/lib/llm";
 import { localHour } from "@/lib/activity";
 import { appUrl } from "@/lib/gmail";
+import { caught } from "@/lib/caught";
 import { sendSystem, systemMailReady } from "@/lib/mailer";
 import { emailHtml, type Block } from "@/lib/email-layout";
 import { journeyBlock } from "@/lib/email-journey";
@@ -184,7 +185,7 @@ export async function runWeekly(userId: string): Promise<{ id: string; emailed: 
     if (u.user?.email) {
       const map = (await loadToday(userId).catch(() => null))?.map ?? null;
       const m = weeklyEmail(r, data.id as string, map);
-      await sendSystem({ to: u.user.email, subject: m.subject, text: m.text, html: m.html, unsubscribeUrl: `${appUrl()}/settings`, tag: "weekly" }).then(() => (emailed = true)).catch(() => {});
+      await sendSystem({ to: u.user.email, subject: m.subject, text: m.text, html: m.html, unsubscribeUrl: `${appUrl()}/settings`, tag: "weekly" }).then(() => (emailed = true)).catch(caught("weeklyEmail", undefined));
       if (emailed) await db.from("digests").update({ sent_via: "resend" }).eq("id", data.id);
     }
   }
