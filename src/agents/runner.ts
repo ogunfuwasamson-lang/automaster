@@ -344,6 +344,20 @@ export function serverDeps(c: DepsCtx): EngineDeps {
     resetLink: (since) => findResetLink(c.userId, c.host(), since),
     resumeLink: c.readMail ? () => findResumeLink(c.userId, c.host()) : undefined,
     portalUrl: c.goal ? null : normalizeUrl(c.sheet.portal_url),
+    // review A1: report a run that strays onto a site that isn't this application's; RUNNER_SITE_GUARD=enforce makes
+    // it go back instead of filling, off turns it off
+    siteGuard: process.env.RUNNER_SITE_GUARD === "enforce" ? "enforce" : process.env.RUNNER_SITE_GUARD === "off" ? "off" : "report",
+    strayed: async (url) => {
+      const host = hostOf(url);
+      await alert(`runner-stray:${c.applicationId}:${host}`, `${c.sheet.school}: the agents were on a site that isn't the application's`, {
+        application: c.applicationId,
+        school: c.sheet.school,
+        site: host,
+        portal: c.sheet.portal_url ?? "",
+        mode: process.env.RUNNER_SITE_GUARD === "enforce" ? "went back, filled nothing" : "reported only (RUNNER_SITE_GUARD=enforce to block)",
+      }).catch(() => false);
+      await logEvent({ userId: c.userId, actor: "agent:runner", action: "runner.strayed", applicationId: c.applicationId, channel: "portal", context: { site: host } }).catch(() => "");
+    },
     rotatePassword: async (policy) => {
       const l = await rotatePassword(c.userId, c.host(), c.applicationId, c.sheet.fields.email ?? "", policy);
       await logEvent({ userId: c.userId, actor: "agent:runner", action: "runner.password_reset", applicationId: c.applicationId, channel: "portal", context: { host: c.host() } });
