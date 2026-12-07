@@ -5,6 +5,7 @@ import { Award, Check, Plus, Radar, SlidersHorizontal, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
+import { studentStatusOf } from "@/lib/funding-status";
 
 export function ReconButton({ running, hasRows }: { running: boolean; hasRows: boolean }) {
   const [busy, setBusy] = useState(false);
@@ -253,5 +254,75 @@ export function AutoScholarships({ on }: { on: boolean }) {
         <span className={`absolute left-0 top-0.5 size-5 rounded-full bg-white shadow transition-transform ${value ? "translate-x-[22px]" : "translate-x-0.5"}`} />
       </button>
     </label>
+  );
+}
+
+// where the student is with a matched award: applying, applied, awarded (with what they won), not awarded, not for me.
+// Counted in the tab's summary and in Ivyward's funded-admission numbers
+export function FundingStatus({ id, status, amount }: { id: string; status: string | null; amount: number | null }) {
+  const current = studentStatusOf(status);
+  const [value, setValue] = useState<string>(current ?? "");
+  const [won, setWon] = useState(amount ? String(amount) : "");
+  const [busy, setBusy] = useState(false);
+  const router = useRouter();
+  async function save(next: string, amountUsd: number | null = null) {
+    setBusy(true);
+    const res = await fetch(`/api/funding/${id}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ status: next, amount_usd: amountUsd }) });
+    const j = await res.json().catch(() => ({}));
+    setBusy(false);
+    if (!res.ok) {
+      toast.error(j.error ?? "Couldn't save that");
+      setValue(current ?? "");
+      return;
+    }
+    if (next === "awarded") toast.success("Congratulations! Saved.");
+    router.refresh();
+  }
+  return (
+    <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+      <select
+        aria-label="Where you are with this award"
+        value={value}
+        disabled={busy}
+        onChange={(e) => {
+          const next = e.target.value;
+          setValue(next);
+          if (next !== "awarded") void save(next);
+        }}
+        className="h-8 rounded-lg border border-line bg-surface px-2 pr-7 text-[12.5px] text-foreground"
+      >
+        <option value="" disabled>
+          Mark as…
+        </option>
+        <option value="applying">Applying</option>
+        <option value="applied">Applied</option>
+        <option value="awarded">Awarded</option>
+        <option value="not_awarded">Not awarded</option>
+        <option value="not_for_me">Not for me</option>
+        {current && <option value="undo">Clear</option>}
+      </select>
+      {value === "awarded" && current !== "awarded" && (
+        <form
+          className="flex items-center gap-1.5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const n = Math.round(Number(won.replace(/[^0-9.]/g, "")));
+            void save("awarded", Number.isFinite(n) && n > 0 ? n : null);
+          }}
+        >
+          <input
+            inputMode="numeric"
+            value={won}
+            onChange={(e) => setWon(e.target.value)}
+            placeholder="US$ won (optional)"
+            aria-label="Amount won, in US dollars"
+            className="h-8 w-36 min-w-0 rounded-lg border border-line bg-surface px-2 text-[12.5px]"
+          />
+          <Button size="sm" type="submit" disabled={busy}>
+            Save
+          </Button>
+        </form>
+      )}
+    </div>
   );
 }

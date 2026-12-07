@@ -194,7 +194,9 @@ the search term people type (llms.txt, structured data keywords) or a school's o
 
 `dashboard`, `applications` (and `[id]` with the runner panel), `shortlist`, `documents`, `interview`, `profile`,
 `messages`, `logins`, `reports`, `settings` (Gmail, Chrome, controls), `connect-chrome`, `move` and `practice` (after an
-admission). Onboarding is `app/onboarding/`;
+admission). The shortlist's Funding tab (`?view=scholarships`) lists matched awards soonest deadline first, filters by
+level and destination, and lets the student mark each one (applying, applied, awarded with the amount, not awarded,
+not for me: `lib/funding-status.ts`, `api/funding/[id]`). Onboarding is `app/onboarding/`;
 sign-in is `app/login/` and `app/auth/`.
 
 ## Operator console (`src/app/admin/`)

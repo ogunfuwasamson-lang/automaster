@@ -1,6 +1,8 @@
 import { requireUser } from "@/lib/supabase/server";
 import { daysUntil, upcomingDeadlines, type DeadlineRow } from "@/lib/fit";
-import { ReconButton, MoveButton, AutoRefresh, ScholarshipButton, Preferences, ApplyScholarship, AutoScholarships } from "./controls";
+import { ReconButton, MoveButton, AutoRefresh, ScholarshipButton, Preferences, ApplyScholarship, AutoScholarships, FundingStatus } from "./controls";
+import { matchRank, statusLabel, studentStatusOf, tally } from "@/lib/funding-status";
+import { countryName, levelText } from "@/lib/funding-pages";
 import { REGIONS, loadProfile } from "@/lib/profile";
 import { userPlan } from "@/lib/budget";
 import Link from "next/link";
@@ -62,8 +64,10 @@ interface Matched {
   why: string | null;
   status: string;
   application_id: string | null;
+  amount_awarded_usd: number | null;
   applications: { status: string; runner_status: string | null } | null;
-  funding_opportunities: { name: string; sponsor: string | null; url: string | null; amount_note: string | null; deadline: string | null; eligibility: string | null; intl_eligible: boolean | null };
+  // levels and host countries arrive with the funding catalog (migration 0042)
+  funding_opportunities: { name: string; sponsor: string | null; url: string | null; amount_note: string | null; deadline: string | null; eligibility: string | null; intl_eligible: boolean | null; levels?: string[] | null; host_countries?: string[] | null };
 }
 
 const FIT: Record<string, [string, "go" | "plain" | "signal"]> = { strong: ["Strong fit", "go"], possible: ["Possible fit", "plain"], long_shot: ["Long shot", "plain"] };
@@ -283,24 +287,36 @@ const shareOf = (r: Row, ref: string | null, today: string): ShareProps => share
 
 type View = "shortlisted" | "checking" | "progress" | "scholarships" | "dropped";
 
-export default async function Shortlist({ searchParams }: { searchParams: Promise<{ region?: string; view?: string }> }) {
+// a filter chip on the Funding tab
+function FilterChip({ href, on, children }: { href: string; on: boolean; children: React.ReactNode }) {
+  return (
+    <Link href={href} aria-current={on ? "true" : undefined} className={`rounded-full border px-3 py-1 transition-colors ${on ? "border-foreground bg-foreground text-background" : "border-line text-muted hover:text-foreground"}`}>
+      {children}
+    </Link>
+  );
+}
+const fundHref = (f: { level?: string; country?: string }) =>
+  `/shortlist?${new URLSearchParams({ view: "scholarships", ...(f.level ? { level: f.level } : {}), ...(f.country ? { country: f.country } : {}) })}`;
+
+const FUNDING_COLS = "id, fit, why, status, application_id, amount_awarded_usd, applications(status, runner_status), funding_opportunities(name, sponsor, url, amount_note, deadline, eligibility, intl_eligible";
+
+export default async function Shortlist({ searchParams }: { searchParams: Promise<{ region?: string; view?: string; level?: string; country?: string }> }) {
   const auth = await requireUser();
   if (!auth) return null;
-  const { region: regionFilter, view: viewParam } = await searchParams;
+  const { region: regionFilter, view: viewParam, level: levelFilter, country: countryFilter } = await searchParams;
   const today = new Date().toISOString().slice(0, 10);
-  const [{ data: apps }, { data: jobs }, { data: strat }, { data: external }, { data: profRow }] = await Promise.all([
+  const [{ data: apps }, { data: jobs }, { data: strat }, externalQ, { data: profRow }] = await Promise.all([
     auth.sb
       .from("applications")
       .select("id, status, tier, fit_score, fit_reasoning, angle, target_deadline, portal_url, programs(id, name, degree, url, stem_designated, test_policy, app_fee_usd, fee_waiver, tuition_usd, duration_months, ielts_min, toefl_min, verified_at, deadlines, funding_signals, source_urls, schools(name, city, state, country, region, ranking_note), funding_opportunities(name, kind, amount_note, intl_eligible, url))")
       .order("target_deadline", { ascending: true, nullsFirst: false }),
     auth.sb.from("jobs").select("task, status, last_error").eq("agent", "recon").order("created_at", { ascending: false }).limit(60),
     auth.sb.from("events").select("context, created_at").eq("action", "recon.discovered").order("created_at", { ascending: false }).limit(6),
-    auth.sb
-      .from("user_funding")
-      .select("id, fit, why, status, application_id, applications(status, runner_status), funding_opportunities(name, sponsor, url, amount_note, deadline, eligibility, intl_eligible)")
-      .limit(60),
+    auth.sb.from("user_funding").select(`${FUNDING_COLS}, levels, host_countries)`).limit(500),
     auth.sb.from("profiles").select("profile").single(),
   ]);
+  // before migration 0042 the catalog's levels and countries don't exist: read the matches without them
+  const external = externalQ.error ? (await auth.sb.from("user_funding").select(`${FUNDING_COLS})`).limit(500)).data : externalQ.data;
   // the auto-apply setting arrives with migration 0012
   const autoRow = await auth.sb.from("profiles").select("auto_scholarships").single();
   const autoOn = !autoRow.error && !!(autoRow.data as { auto_scholarships?: boolean } | null)?.auto_scholarships;
@@ -312,9 +328,17 @@ export default async function Shortlist({ searchParams }: { searchParams: Promis
   const prof = loadProfile(profRow?.profile);
   const { plan } = await userPlan(auth.user.id);
   const FIT_ORDER: Record<string, number> = { strong: 0, possible: 1, long_shot: 2 };
-  const scholarships = ((external ?? []) as unknown as Matched[])
-    .filter((x) => x.funding_opportunities)
-    .sort((a, b) => (FIT_ORDER[a.fit ?? ""] ?? 3) - (FIT_ORDER[b.fit ?? ""] ?? 3));
+  const matched = ((external ?? []) as unknown as Matched[]).filter((x) => x.funding_opportunities);
+  // the Funding tab (review P2): soonest deadline first, what's settled and set aside last; filters by level and
+  // where you'd study once the catalog brings those
+  const rank = (x: Matched) => matchRank({ status: x.status, deadline: x.funding_opportunities.deadline, fit: x.fit }, today);
+  const scholarships = matched
+    .filter((x) => !levelFilter || (x.funding_opportunities.levels ?? []).includes(levelFilter))
+    .filter((x) => !countryFilter || (x.funding_opportunities.host_countries ?? []).includes(countryFilter))
+    .sort((a, b) => rank(a).localeCompare(rank(b)) || (FIT_ORDER[a.fit ?? ""] ?? 3) - (FIT_ORDER[b.fit ?? ""] ?? 3));
+  const fundLevels = [...new Set(matched.flatMap((x) => x.funding_opportunities.levels ?? []))].filter((l) => levelText([l]));
+  const fundCountries = [...new Set(matched.flatMap((x) => x.funding_opportunities.host_countries ?? []))].sort((a, b) => countryName(a).localeCompare(countryName(b)));
+  const won = tally(matched.map((x) => ({ status: x.status, amount_awarded_usd: x.amount_awarded_usd, applications: x.applications })));
   const by = (s: string) => rows.filter((r) => r.status === s);
   const shortlisted = by("shortlisted");
   const checking = by("researching");
@@ -346,10 +370,10 @@ export default async function Shortlist({ searchParams }: { searchParams: Promis
     ["shortlisted", "Shortlisted", shortlisted.length],
     ["checking", "Worth a check", checking.length],
     ["progress", "In progress", later.length],
-    ["scholarships", "Scholarships", scholarships.length],
+    ["scholarships", "Funding", matched.length],
     ["dropped", "Dropped", dropped.length],
   ];
-  const fallback: View = shortlisted.length ? "shortlisted" : checking.length ? "checking" : later.length ? "progress" : scholarships.length ? "scholarships" : "shortlisted";
+  const fallback: View = shortlisted.length ? "shortlisted" : checking.length ? "checking" : later.length ? "progress" : matched.length ? "scholarships" : "shortlisted";
   const view: View = tabs.some(([k]) => k === viewParam) ? (viewParam as View) : fallback;
   const href = (v: View, reg = regionFilter) => `/shortlist?${new URLSearchParams({ ...(v !== fallback ? { view: v } : {}), ...(reg ? { region: reg } : {}) })}`;
   const list = { shortlisted, checking, progress: later, dropped, scholarships: [] }[view];
@@ -357,7 +381,7 @@ export default async function Shortlist({ searchParams }: { searchParams: Promis
     shortlisted: "Programs that fit. Open one for the details, then prepare it.",
     checking: "Something is unconfirmed or weak; each one says what.",
     progress: "Programs you're already applying to.",
-    scholarships: "Matched on what makes you stand out, not only nationality.",
+    scholarships: "Matched on what makes you stand out, not only nationality. Soonest deadline first: mark where you are with each one.",
     dropped: "Programs you set aside. Add one back any time.",
   };
 
@@ -433,21 +457,55 @@ export default async function Shortlist({ searchParams }: { searchParams: Promis
             {!allRows.length && !active.length ? (
               <Empty title="No programs yet" body="Set what to search for, then build your shortlist. It takes a few minutes per region." action={<ReconButton running={false} hasRows={false} />} />
             ) : view === "scholarships" ? (
-              scholarships.length ? (
+              matched.length ? (
                 <>
                 <div className="mb-4">
                   <AutoScholarships on={autoOn} />
                 </div>
-                <ul className="grid gap-4 md:grid-cols-2">
+                {(won.applied > 0 || won.awarded > 0) && (
+                  <p className="mb-4 text-[13.5px] text-muted">
+                    Applied for {won.applied} · won {won.awarded}
+                    {won.awardedUsd > 0 ? ` · US$${won.awardedUsd.toLocaleString("en")} in all` : ""}
+                  </p>
+                )}
+                {(fundLevels.length > 1 || fundCountries.length > 1) && (
+                  <nav aria-label="Filter funding" className="mb-4 flex flex-wrap gap-2 text-[12.5px]">
+                    <FilterChip href={fundHref({})} on={!levelFilter && !countryFilter}>All</FilterChip>
+                    {fundLevels.length > 1 &&
+                      fundLevels.map((l) => (
+                        <FilterChip key={l} href={fundHref({ level: l, country: countryFilter })} on={levelFilter === l}>
+                          {levelText([l])}
+                        </FilterChip>
+                      ))}
+                    {fundCountries.length > 1 &&
+                      fundCountries.map((c) => (
+                        <FilterChip key={c} href={fundHref({ level: levelFilter, country: c })} on={countryFilter === c}>
+                          {countryName(c)}
+                        </FilterChip>
+                      ))}
+                  </nav>
+                )}
+                {!scholarships.length && (
+                  <p className="text-[13.5px] text-muted">
+                    Nothing matches these filters.{" "}
+                    <Link href={fundHref({})} className="font-medium text-brand hover:underline">
+                      Show all
+                    </Link>
+                  </p>
+                )}
+                <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   {scholarships.map((x) => {
                     const o = x.funding_opportunities;
                     const fit = x.fit ? FIT[x.fit] : null;
                     const left = o.deadline ? daysUntil(o.deadline, today) : null;
                     return (
-                      <li key={x.id} className="flex flex-col rounded-xl border border-line bg-surface p-5 shadow-card">
+                      <li key={x.id} className={`flex flex-col rounded-xl border border-line bg-surface p-5 shadow-card ${x.status === "declined" ? "opacity-70" : ""}`}>
                         <div className="flex items-start justify-between gap-3">
                           <span className="label-mono min-w-0 truncate">{o.sponsor ?? "Scholarship"}</span>
-                          {fit && <Tag tone={fit[1]}>{fit[0]}</Tag>}
+                          <span className="flex shrink-0 gap-1.5">
+                            {studentStatusOf(x.status) && <Tag tone={x.status === "awarded" ? "go" : "plain"}>{statusLabel(x.status)}</Tag>}
+                            {fit && <Tag tone={fit[1]}>{fit[0]}</Tag>}
+                          </span>
                         </div>
                         <p className="mt-2 font-serif text-[20px] leading-snug">{o.name}</p>
                         {o.amount_note && <p className="mt-2 font-serif text-[17px] text-brand">{o.amount_note}</p>}
@@ -488,12 +546,18 @@ export default async function Shortlist({ searchParams }: { searchParams: Promis
                             <span className="text-[12.5px] text-muted">Deadline passed</span>
                           ) : o.intl_eligible === false ? (
                             <span className="text-[12.5px] text-muted">Not open to you</span>
+                          ) : ["applied", "awarded", "lost", "declined"].includes(x.status) ? (
+                            <span className="text-[12.5px] text-muted">{x.status === "declined" ? "Set aside" : "Applied on your own"}</span>
                           ) : (
                             <>
                               <span className="text-[12.5px] text-muted">Agents draft the essays; you sign.</span>
                               <ApplyScholarship id={x.id} />
                             </>
                           )}
+                        </div>
+                        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-[12px] text-muted">{x.status === "awarded" && x.amount_awarded_usd ? `Won US$${x.amount_awarded_usd.toLocaleString("en")}` : studentStatusOf(x.status) ? "" : "Heard back?"}</span>
+                          <FundingStatus id={x.id} status={x.status} amount={x.amount_awarded_usd} />
                         </div>
                       </li>
                     );
