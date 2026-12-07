@@ -7,6 +7,9 @@ export type Period = "day" | "hour" | "half-hour";
 export type Slot = { period: Period; at: number }; // at: an hour of the day (UTC), or a minute of the hour or half-hour
 
 export const SCHEDULE = {
+  // what isn't account data goes when its time is up: page visits after 13 months, AI prompts and replies and
+  // finished jobs after 90 days (lib/retention)
+  retention: { period: "day", at: 1 },
   // the nightly learning pass, under a staff account
   learning: { period: "day", at: 2 },
   // african prices follow the exchange rate (refreshes when 25+ days old)

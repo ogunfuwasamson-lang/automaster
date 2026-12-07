@@ -8,7 +8,7 @@ export const metadata = {
 
 export default function Privacy() {
   return (
-    <LegalPage title="Privacy policy" updated="28 November 2026">
+    <LegalPage title="Privacy policy" updated="7 December 2026">
       <section>
         <p>Ivyward runs university applications for you with AI agents. This page explains what we collect, why, and what control you have. We don&apos;t sell your data, and we don&apos;t use it to advertise to you.</p>
       </section>
@@ -22,6 +22,15 @@ export default function Privacy() {
           <li>Emails between you and schools, when you connect Gmail, and what the agents did about them (event registrations, waiver requests, reminders).</li>
           <li>Documents you choose to upload, including a passport copy if you add one: it&apos;s kept private and only uploaded to portals that ask for it.</li>
           <li>Your country, worked out from your connection when you first sign in, to show prices in your currency. Payment records: amount, date and reference, never card details.</li>
+        </ul>
+      </section>
+      <section>
+        <h2>How long we keep it</h2>
+        <ul>
+          <li>Your account, profile, documents and applications: until you delete your account, or ask us to.</li>
+          <li>Page visits (which pages were opened, from where, on what kind of device): 13 months.</li>
+          <li>The full text of each request to our AI models and of its reply: 90 days. After that we keep only which model was used, how much it was used and what it cost.</li>
+          <li>Records of the background work the agents did (each step they queued and how it ended): 90 days after it finished.</li>
         </ul>
       </section>
       <section>

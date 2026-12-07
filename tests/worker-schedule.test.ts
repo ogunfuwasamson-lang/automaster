@@ -26,6 +26,7 @@ describe("worker: when each recurring task runs in a day", () => {
   it("runs each daily task once, at its hour", () => {
     const daily = TASKS.filter((t) => SCHEDULE[t].period === "day");
     expect(Object.fromEntries(daily.map((t) => [t, ran.get(t)]))).toEqual({
+      retention: ["01:00"],
       learning: ["02:00"],
       prices: ["03:00"],
       library: ["03:00"],
@@ -66,7 +67,7 @@ describe("worker: a missed call doesn't skip a task", () => {
 
   it("catches up once after an outage, without running twice", () => {
     const ran = simulate(DAY.filter((m) => m < 60 || m >= 10 * 60));
-    for (const t of ["learning", "prices", "library", "indexnow", "fundingRecheck", "thousandUsers", "moveDaily"] as Task[]) {
+    for (const t of ["retention", "learning", "prices", "library", "indexnow", "fundingRecheck", "thousandUsers", "moveDaily"] as Task[]) {
       expect(ran.get(t)).toEqual(["10:00"]);
     }
     expect(ran.get("payNudges")).toHaveLength(15); // 00:00, then 10:00 to 23:00
@@ -98,5 +99,16 @@ describe("worker: period keys sort in time order", () => {
     const keys = [at(9, 10), at(9, 40), at(10, 10), at(23, 40), at(0, 10, 8)].map((d) => periodKey(half, d)!);
     expect([...keys].sort()).toEqual(keys);
     expect(periodKey({ period: "hour", at: 20 }, at(9, 19))).toBeNull();
+  });
+});
+
+// review S6: the periods the founder chose, and the privacy page states
+describe("retention: the oldest moment each kind is kept from", () => {
+  it("keeps visits 13 months, AI text and finished jobs 90 days", async () => {
+    const { cutoffs } = await import("@/lib/retention-rules");
+    const c = cutoffs(new Date("2026-12-07T01:00:00Z"));
+    expect(c.visits).toBe("2025-11-07T01:00:00.000Z");
+    expect(c.aiText).toBe("2026-09-08T01:00:00.000Z");
+    expect(c.jobs).toBe("2026-09-08T01:00:00.000Z");
   });
 });

@@ -21,6 +21,7 @@ import { askToConnect, syncDueCalendars } from "@/lib/calendar-sync";
 import { scheduleMoveDaily } from "@/lib/move-sweep";
 import { cronAuthorized } from "@/lib/cron-auth";
 import { kick } from "@/lib/kick";
+import { sweepRetention } from "@/lib/retention";
 import { extraDrains } from "@/lib/inbox-cadence";
 import { dueKey, type Task } from "@/lib/worker-schedule";
 
@@ -76,6 +77,7 @@ async function handle(req: NextRequest) {
   if (await due("library")) await scheduleLibrary(now).catch(() => null);
   if (await due("fundingRecheck")) await scheduleFundingRecheck(now).catch(() => null);
   if (await due("thousandUsers")) await thousandUsersOnce().catch(() => null);
+  if (await due("retention")) await sweepRetention(now).catch((e) => console.error("retention sweep failed", e));
   // google calendars: each connected applicant's deadlines and school events, once an hour (a twelfth each tick).
   // no AI involved, so this keeps going while agent work is paused. runs after the response.
   if (tick) after(() => syncDueCalendars().then(() => undefined, (e) => console.error("calendar sync pass failed", e)));
