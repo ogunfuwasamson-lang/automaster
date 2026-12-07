@@ -24,7 +24,7 @@ META = {"name": "EduCanada scholarships (Government of Canada)", "url": PAGE, "p
 def main():
     f = Fetcher(delay=1.5)
     raw = f.get(DATA)
-    items = json.loads(raw.lstrip("﻿"))["data"]
+    items = json.loads(raw.lstrip("\ufeff"))["data"]
     records, rejected = [], []
     for x in items:
         prof = x.get("profile") if isinstance(x.get("profile"), list) else [x.get("profile")]

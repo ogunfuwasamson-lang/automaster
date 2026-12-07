@@ -107,11 +107,35 @@ Each collector rewrites its data file and its manifest line; re-running is safe.
 
 Its allowance is its own (`lib/budget`): `FUNDING_DAILY_USD` (default $3) and `FUNDING_MONTHLY_USD` (default $60).
 
+Not every source is rechecked record by record. A whole board whose offers move between list pages (`ihk`), and lists
+read from PDFs, which the agent can't read (`jasso`, `swissexcellence`), carry `"refresh": "collector"` in their
+manifest line: the loader gives their records no check date, the agent never opens a board's click counter, and the
+quarterly refresh below collects them again instead. If a refresh fails for four months, the sweep takes their records
+out of the matches (`needs_review`) until a good one comes in.
+
+## The quarterly refresh (production)
+
+`.github/workflows/refresh-funding.yml`, at 02:41 UTC on 3 January, April, July and October (or by hand: Actions >
+Refresh funding catalog). Every source except `academicworks` and `flagship` is collected again, so new awards come in
+and what a source no longer lists is marked ended:
+
+- the IHK board in three parts one after another (`src_ihk.py --pages 1-4000 --partial …`, then 4001-8000, then
+  8001-), about two hours each, merged with `--merge` only when the parts cover the board from page 1 to its end;
+- the other collectors side by side, each packed with `refresh.py pack` and put back with `refresh.py unpack`;
+- then loaded with the same SQL as below. Nothing is committed: the database keeps the newer copy (the files stay an
+  artifact for 90 days). About 600 to 800 runner minutes a quarter.
+
 ## Loading
 
 1. Run `supabase/migrations/0042_funding_catalog.sql` in the Supabase SQL editor (once).
 2. Actions > Load funding catalog > Run workflow (or push to main touching `data/funding`). Needs the
    `SUPABASE_DB_URL` secret, as for the registries. A source's records no longer in its file are marked `discontinued`.
+
+Each source's SQL (`to_sql.py`) is guarded: it loads nothing when the database already holds a newer collection of
+that source (a refresh loaded it), or when the file has under 60% of the records loaded last time, which is more often
+a changed site than ended awards (`force` in either workflow, or `psql -v force=1`, loads it anyway). Staff verdicts
+from the console's review queue (Funding catalog > Review queue: looks right, fix, reject; saved as `funding_reviews`
+with reviewer `staff:<id>`) are put back after every load, so a reload never undoes them.
 
 ## Where the runs stand (5 Dec 2026)
 

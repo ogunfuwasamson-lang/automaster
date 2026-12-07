@@ -14,6 +14,10 @@ on:
         description: "Sources to load (space-separated keys from data/funding/sources.json); empty loads all"
         required: false
         default: ""
+      force:
+        description: "Load sources even if they have under 60% of the records loaded last time"
+        type: boolean
+        default: false
 permissions: { contents: read }
 concurrency: { group: funding-load, cancel-in-progress: false }
 jobs:
@@ -29,7 +33,7 @@ jobs:
           # shellcheck disable=SC2086
           python3 -I scripts/funding/to_sql.py out $SOURCES
       - name: Load into Supabase
-        env: { DB: "${{ secrets.SUPABASE_DB_URL }}" }
+        env: { DB: "${{ secrets.SUPABASE_DB_URL }}", FORCE: "${{ github.event.inputs.force }}" }
         run: |
           set -euo pipefail
           if [ -z "$DB" ]; then echo "SUPABASE_DB_URL not set: SQL built, nothing loaded"; exit 0; fi
@@ -37,6 +41,10 @@ jobs:
             echo "::error::Run supabase/migrations/0042_funding_catalog.sql in the Supabase SQL editor first, then run this again."
             exit 1
           fi
-          for f in out/*.sql; do echo "loading $f"; psql "$DB" -q -v ON_ERROR_STOP=1 -f "$f"; done
+          # each file loads nothing when the database holds a newer collection of its source, or when it has under 60%
+          # of the last load's records (force loads those anyway): scripts/funding/to_sql.py
+          flags=(-q -v ON_ERROR_STOP=1)
+          if [ "$FORCE" = "true" ]; then flags+=(-v force=1); fi
+          for f in out/*.sql; do echo "loading $f"; psql "$DB" "${flags[@]}" -f "$f"; done
           psql "$DB" -c "select key, records, collected_at::date from public.funding_sources order by key"
           psql "$DB" -c "select category, count(*) filter (where status <> 'discontinued') as live, count(*) filter (where intl_eligible) as international from public.funding_opportunities where source_id is not null group by 1 order by 2 desc"
