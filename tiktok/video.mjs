@@ -39,15 +39,16 @@ async function fetchTo(url, file) {
   }
 }
 
-// on-screen text as a transparent 1080x1920 PNG, in TikTok's text styles
+// on-screen text as a transparent 1080x1920 PNG, in TikTok's text styles (dark boxes over our own pages, which are white)
 const STYLE = {
   box: "background:#fff;color:#111;border-radius:16px;padding:6px 20px;box-decoration-break:clone;-webkit-box-decoration-break:clone",
+  dark: "background:#111;color:#fff;border-radius:16px;padding:6px 20px;box-decoration-break:clone;-webkit-box-decoration-break:clone",
   outline: "color:#fff;text-shadow:0 0 2px #000,3px 3px 0 #000,-3px -3px 0 #000,3px -3px 0 #000,-3px 3px 0 #000,0 4px 0 #000,0 -4px 0 #000,4px 0 0 #000,-4px 0 0 #000",
 };
 async function textPng(browser, seg, file) {
   const page = await browser.newPage({ viewport: { width: W, height: H } });
   const top = { top: 330, middle: 760, bottom: 1180 }[seg.textPos || "top"];
-  const lines = String(seg.text).split("\n").map((l) => `<span style="${STYLE[seg.textStyle || "box"]}">${esc(l)}</span>`).join("<br>");
+  const lines = String(seg.text).split("\n").map((l) => `<span style="${STYLE[seg.textStyle || (seg.type === "scroll" ? "dark" : "box")]}">${esc(l)}</span>`).join("<br>");
   await page.setContent(`<!doctype html><html><head><meta charset="utf-8">
     <link rel="stylesheet" href="${FONT("tiktok-sans", "600.css")}"><link rel="stylesheet" href="${FONT("tiktok-sans", "700.css")}">
     <style>html,body{margin:0;background:transparent;width:${W}px;height:${H}px} body{font-family:"TikTok Sans",sans-serif}</style></head>
