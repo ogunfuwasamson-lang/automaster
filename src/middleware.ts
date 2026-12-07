@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { isAuthRetryableFetchError } from "@supabase/supabase-js";
+import { CSP_HEADER, newNonce, scriptPolicy, themeHash } from "@/lib/csp";
 
 // shown when the sign-in check couldn't reach the database (overloaded or restarting): reloads itself after 20s
 const BUSY_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="20"><title>Ivyward is busy</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fafafa;color:#09090b;font:16px/1.5 system-ui,sans-serif}main{max-width:26rem;padding:24px}h1{font-size:22px;margin:0 0 8px}p{margin:0 0 16px;color:#52525b}a{color:#9b2c4e}@media (prefers-color-scheme:dark){body{background:#09090b;color:#fafafa}p{color:#a1a1aa}a{color:#e8a0b4}}</style></head><body><main><h1>Ivyward is busy right now</h1><p>We couldn't check your sign-in just now. You're still signed in, and your agents keep their place. This page tries again by itself in 20 seconds.</p><a href="">Try again now</a></main></body></html>`;
@@ -60,6 +61,7 @@ const PUBLIC = [
   "/md/",
   "/alerts",
   "/api/alerts",
+  "/api/csp-report", // browsers report script-policy violations here, signed in or not (lib/csp)
   "/embed",
   "/ambassadors",
   "/api/ambassadors",
@@ -72,26 +74,40 @@ const PUBLIC = [
 ];
 
 export async function middleware(req: NextRequest) {
-  let res = NextResponse.next({ request: req });
+  const path = req.nextUrl.pathname;
+  const isPublic = PUBLIC.some((p) => path.startsWith(p)) || path === "/";
+  // the signed-in pages carry the script policy, report-only for now (lib/csp): its nonce goes to Next in the request
+  // headers, and the policy itself on the response
+  const page = req.method === "GET" && !path.startsWith("/api/") && (req.headers.get("accept") ?? "").includes("text/html");
+  const policy = !isPublic && page ? scriptPolicy(newNonce(), await themeHash().catch(() => "sha256-unavailable")) : null;
+  const pass = () => {
+    if (!policy) return NextResponse.next({ request: req });
+    const headers = new Headers(req.headers);
+    headers.set("content-security-policy-report-only", policy);
+    return NextResponse.next({ request: { headers } });
+  };
+  const done = (r: NextResponse) => {
+    if (policy) r.headers.set(CSP_HEADER, policy);
+    return r;
+  };
+  let res = pass();
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) return res; // not configured yet: let the setup page render
-  if (process.env.NODE_ENV !== "production" && process.env.AM_PREVIEW === "1") return res; // local design preview
+  if (!url || !key) return done(res); // not configured yet: let the setup page render
+  if (process.env.NODE_ENV !== "production" && process.env.AM_PREVIEW === "1") return done(res); // local design preview
 
   const sb = createServerClient(url, key, {
     cookies: {
       getAll: () => req.cookies.getAll(),
       setAll: (toSet) => {
         toSet.forEach(({ name, value }) => req.cookies.set(name, value));
-        res = NextResponse.next({ request: req });
+        res = pass();
         toSet.forEach(({ name, value, options }) => res.cookies.set(name, value, options));
       },
     },
   });
   const { data, error } = await sb.auth.getUser();
 
-  const path = req.nextUrl.pathname;
-  const isPublic = PUBLIC.some((p) => path.startsWith(p)) || path === "/";
   // auth didn't answer (the database overloaded or restarting): that isn't "signed out". sending signed-in people to the
   // sign-in page had them ask for new sign-in emails, which added to the load (2 dec 2026). say it's busy, and retry
   if (error && isAuthRetryableFetchError(error) && !isPublic) {
@@ -109,7 +125,7 @@ export async function middleware(req: NextRequest) {
     if (path !== "/dashboard") to.searchParams.set("next", path + req.nextUrl.search);
     return NextResponse.redirect(to);
   }
-  return withAttribution(req, res);
+  return done(withAttribution(req, res));
 }
 
 // remember who invited a visitor (?ref=) and where they first came from (utm tags, referring site, landing page),

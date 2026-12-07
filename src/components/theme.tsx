@@ -1,12 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
+import { THEME_KEY, THEME_SCRIPT } from "@/lib/theme-script";
 
 export type Theme = "light" | "dark" | "system";
-const KEY = "am-theme";
+const KEY = THEME_KEY;
 
-// runs before paint (inlined in <head>) so the page never flashes the wrong theme
-export const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("${KEY}")||"system";var d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}})();`;
+// runs before paint (inlined in <head>) so the page never flashes the wrong theme (lib/theme-script)
+export { THEME_SCRIPT };
 
 function apply(t: Theme) {
   const dark = t === "dark" || (t === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
