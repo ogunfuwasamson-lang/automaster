@@ -11,6 +11,7 @@ import { notify } from "@/lib/notify";
 import { enqueue } from "@/lib/queue";
 import { chunks, every } from "@/lib/paging";
 import { LIVE_STATUSES, SPONSOR_WAITING, inboxDue } from "@/lib/inbox-cadence";
+import { pushReady } from "@/lib/gmail-push";
 import { baseSubject, mailText, parseFrom } from "@/lib/mail-text";
 import { findFollowups } from "@/lib/followups";
 import { destinationFor } from "@/lib/destinations";
@@ -357,10 +358,13 @@ export async function recordMoney(userId: string, applicationId: string, c: { ki
 // called by the worker every 5 minutes. who is read when: lib/inbox-cadence
 export async function scheduleInbox(now = new Date()) {
   const db = admin();
-  const accounts = await every<{ user_id: string; scopes: string | null }>((a, b) =>
-    db.from("mail_accounts").select("user_id, scopes").eq("status", "active").order("user_id").range(a, b),
+  // watch_expires_at arrives with migration 0044 (Gmail push): before it, every inbox is polled
+  type Acct = { user_id: string; scopes: string | null; watch_expires_at?: string | null };
+  const accounts = await every<Acct>((a, b) => db.from("mail_accounts").select("user_id, scopes, watch_expires_at").eq("status", "active").order("user_id").range(a, b)).catch(() =>
+    every<Acct>((a, b) => db.from("mail_accounts").select("user_id, scopes").eq("status", "active").order("user_id").range(a, b)),
   );
   const readers = [...new Set(accounts.filter((a) => (a.scopes ?? "").includes("gmail.readonly")).map((a) => a.user_id))];
+  const pushed = new Set(pushReady() ? accounts.filter((a) => a.watch_expires_at && Date.parse(a.watch_expires_at) > now.getTime()).map((a) => a.user_id) : []);
   if (!readers.length) return 0;
   // one check per user per 5-minute slot, and never a new one while the last is still waiting or running: when the
   // queue stalls (no AI credit), a check every 5 minutes piled up 1,000+ duplicates ahead of real work
@@ -375,7 +379,7 @@ export async function scheduleInbox(now = new Date()) {
   const waiting = new Set(open.map((j) => j.user_id));
   let n = 0;
   for (const userId of readers) {
-    if (waiting.has(userId) || !inboxDue(userId, live ? live.has(userId) : true, now)) continue;
+    if (waiting.has(userId) || !inboxDue(userId, live ? live.has(userId) : true, now, pushed.has(userId))) continue;
     await enqueue({ userId, agent: "system", task: "inbox", idempotencyKey: `inbox:${userId}:${slot}` });
     n++;
   }

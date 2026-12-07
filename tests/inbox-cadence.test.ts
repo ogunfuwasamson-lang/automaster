@@ -68,3 +68,33 @@ describe("paging: past the database's 1,000 rows a request", () => {
     expect(chunks([])).toEqual([]);
   });
 });
+
+describe("gmail push: notifications and watches", async () => {
+  const { needsWatch, parsePush } = await import("@/lib/gmail-push-rules");
+  const pushOf = (o: unknown) => ({ message: { data: Buffer.from(JSON.stringify(o)).toString("base64"), messageId: "1", publishTime: "2026-12-07T10:00:00Z" }, subscription: "s" });
+
+  it("reads the inbox a notification is about, in either base64 alphabet", () => {
+    expect(parsePush(pushOf({ emailAddress: "ada@example.com", historyId: 9876543210 }))).toEqual({ email: "ada@example.com", historyId: "9876543210" });
+    const urlSafe = { message: { data: Buffer.from(JSON.stringify({ emailAddress: "a.b+c@example.com" })).toString("base64url") } };
+    expect(parsePush(urlSafe)).toEqual({ email: "a.b+c@example.com", historyId: null });
+  });
+  it("ignores bodies that aren't notifications", () => {
+    expect(parsePush(null)).toBeNull();
+    expect(parsePush({ message: {} })).toBeNull();
+    expect(parsePush({ message: { data: "not base64 json" } })).toBeNull();
+    expect(parsePush(pushOf({ emailAddress: "no-at-sign" }))).toBeNull();
+  });
+  it("renews a watch with two days or less left, or none at all", () => {
+    const now = new Date("2026-12-07T00:00:00Z");
+    expect(needsWatch(null, now)).toBe(true);
+    expect(needsWatch("2026-12-08T12:00:00Z", now)).toBe(true);
+    expect(needsWatch("2026-12-12T00:00:00Z", now)).toBe(false);
+    expect(needsWatch("garbage", now)).toBe(true);
+  });
+  it("polls a pushed inbox once every 6 hours, in its own slot", () => {
+    const id = ids[3];
+    const hits: string[] = [];
+    for (let h = 0; h < 24; h++) for (let m = 0; m < 60; m += 5) if (inboxDue(id, true, at(h, m), true)) hits.push(`${h}:${m}`);
+    expect(hits).toHaveLength(4);
+  });
+});

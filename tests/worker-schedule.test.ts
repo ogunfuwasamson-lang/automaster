@@ -26,6 +26,7 @@ describe("worker: when each recurring task runs in a day", () => {
   it("runs each daily task once, at its hour", () => {
     const daily = TASKS.filter((t) => SCHEDULE[t].period === "day");
     expect(Object.fromEntries(daily.map((t) => [t, ran.get(t)]))).toEqual({
+      gmailWatch: ["00:00"],
       retention: ["01:00"],
       learning: ["02:00"],
       prices: ["03:00"],

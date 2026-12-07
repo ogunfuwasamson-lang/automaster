@@ -6,6 +6,7 @@ import { resolve } from "@/lib/notify";
 import { logEvent } from "@/lib/events";
 import { enqueue } from "@/lib/queue";
 import { releaseHeld } from "@/lib/credit";
+import { watchMailbox } from "@/lib/gmail-push";
 
 export const runtime = "nodejs";
 
@@ -37,6 +38,8 @@ export async function GET(req: NextRequest) {
     await (await import("@/lib/admission-state")).recheckAdmissions(auth.user.id).catch(() => 0);
     await releaseHeld(auth.user.id).catch(() => {}); // a serious account now: work held for starters goes
     await enqueue({ userId: auth.user.id, agent: "system", task: "inbox", idempotencyKey: `inbox:${auth.user.id}:connect:${Date.now()}` });
+    // new mail is pushed to Ivyward from now on, when Gmail push is set up (lib/gmail-push)
+    await watchMailbox(auth.user.id).catch(() => false);
     return back("connected");
   } catch (e) {
     console.error("gmail connect failed", e);

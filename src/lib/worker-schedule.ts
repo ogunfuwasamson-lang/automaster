@@ -7,6 +7,8 @@ export type Period = "day" | "hour" | "half-hour";
 export type Slot = { period: Period; at: number }; // at: an hour of the day (UTC), or a minute of the hour or half-hour
 
 export const SCHEDULE = {
+  // Gmail push: start or renew each inbox's watch before Gmail lets it lapse (lib/gmail-push)
+  gmailWatch: { period: "day", at: 0 },
   // what isn't account data goes when its time is up: page visits after 13 months, AI prompts and replies and
   // finished jobs after 90 days (lib/retention)
   retention: { period: "day", at: 1 },

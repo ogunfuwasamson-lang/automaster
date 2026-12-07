@@ -18,9 +18,12 @@ export function hourSlot(userId: string): number {
 }
 
 // is a check due in this 5-minute slot? The worker asks once a slot (api/worker), and a slow pass that runs into the
-// next minute stays in the same slot
-export function inboxDue(userId: string, live: boolean, now: Date): boolean {
-  return live || Math.floor(now.getUTCMinutes() / 5) === hourSlot(userId);
+// next minute stays in the same slot. An inbox with a live Gmail watch (lib/gmail-push) is checked as mail arrives,
+// so the poll is only the safety net Google advises: once every 6 hours
+export function inboxDue(userId: string, live: boolean, now: Date, pushed = false): boolean {
+  const mine = Math.floor(now.getUTCMinutes() / 5) === hourSlot(userId);
+  if (pushed) return mine && now.getUTCHours() % 6 === hourSlot(userId) % 6;
+  return live || mine;
 }
 
 // more due than one drain takes: how many extra drains to start, each its own function (api/worker/drain)
