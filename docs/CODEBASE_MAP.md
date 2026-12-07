@@ -183,6 +183,7 @@ The engine hooks the extension uses: `onFilled` (each answer put in), `beforeNex
 | `components/landing/` | Shared public-site pieces: the header, phone menu and footer (`site-chrome.tsx`, `site-menu.tsx`, `site-nav.ts`, `social-icons.tsx`), the campus drawing (`campus-ink.tsx`), the feature pages' tour views (`product-tour.tsx`) and the Gmail, Calendar and Chrome cards (`connect-demos.tsx`) |
 | `app/guides`, `app/universities`, `app/scholarships`, `app/glossary`, `app/study-abroad` | The library (`src/content/`, `lib/markdown.ts`, `lib/library-md.ts`) |
 | `app/schools/` | Public school directory, one page per institution (`lib/directory.ts`, `lib/institutions.ts`) |
+| `app/funding/` | Public funding pages: every catalog award open to international students (`/funding/<award>`), by destination (`/funding/in/<country>`), deadlines by month, own sitemap (`lib/funding-public.ts` reads, `lib/funding-pages.ts` words) |
 | `app/llms.txt`, `app/robots.ts`, `app/sitemap.ts`, `app/md/` | AI and search discovery; `lib/indexnow.ts` pings search engines |
 | `app/es`, `app/fr`, `app/pt`, `app/ar` | Translated pages |
 

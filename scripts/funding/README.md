@@ -166,7 +166,7 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
    secure credential form, never pasted in chat); Switzerland's LENA; the US registered apprenticeship data. Germany's
    job agency (BA Jobsuche) was not collected: the tool used in the 4 Dec session refused the request as unauthorised
    access; it needs the founder's decision (official access, or an explicit permission).
-8. Public pages `/funding/[slug]` with the sitemap.
+8. Public pages: built (7 Dec 2026) for awards open to international students (`src/app/funding`, the founder's choice); they fill in once the catalog is loaded. Widen to more records as the international labels improve.
 
 ## Matching (built 5 Dec 2026)
 

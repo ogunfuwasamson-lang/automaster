@@ -49,6 +49,7 @@ const PUBLIC = [
   "/tools",
   "/programmes", // programme lists built from the checked library, and the deadline calendar
   "/deadlines",
+  "/funding", // the funding catalog's public pages: awards open to international students, by country and deadline
   "/s/", // a programme an applicant shared with a friend: its page, link preview and status image
   "/p/", // the progress page an applicant shared with family or a sponsor (a revocable token, progress only)
   "/match", // the public programme matcher, and its library lookup (no account, nothing stored)

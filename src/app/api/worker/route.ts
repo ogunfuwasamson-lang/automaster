@@ -6,7 +6,7 @@ import { sweepWhatsApp } from "@/lib/whatsapp-server";
 import { scheduleInbox } from "@/lib/inbox";
 import { scheduleWeekly } from "@/lib/weekly";
 import { refreshPrices } from "@/lib/fx";
-import { programmeUrls, publicUrls, schoolUrls, submitIndexNow } from "@/lib/indexnow";
+import { fundingUrls, programmeUrls, publicUrls, schoolUrls, submitIndexNow } from "@/lib/indexnow";
 import { sendMonthlyAlerts } from "@/lib/deadline-alerts";
 import { sweepOrphans, sweepResumable } from "@/lib/requeue";
 import { admin } from "@/lib/supabase/admin";
@@ -65,6 +65,7 @@ async function handle(req: NextRequest) {
     await submitIndexNow(publicUrls(since)).catch(() => null);
     await submitIndexNow(await schoolUrls(since).catch(() => [])).catch(() => null);
     await submitIndexNow(await programmeUrls().catch(() => [])).catch(() => null);
+    await submitIndexNow(await fundingUrls(since).catch(() => [])).catch(() => null);
   }
   // scholarship deadline alerts: the 1st of each month from 08:00 UTC, in batches until everyone has theirs
   if (tick && now.getUTCDate() === 1 && now.getUTCHours() >= 8) await sendMonthlyAlerts(60).catch(() => null);
