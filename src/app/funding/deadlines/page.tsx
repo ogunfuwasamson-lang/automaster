@@ -6,8 +6,9 @@ import { FundingList } from "@/components/library/funding-list";
 import { publicFunding } from "@/lib/funding-public";
 import { byMonth, monthText } from "@/lib/funding-pages";
 
-// the next twelve months of deadlines for awards international students can apply for. Rebuilt hourly
-export const revalidate = 3600;
+// the next twelve months of deadlines for awards international students can apply for. Rendered on request (the
+// build can't reach the database); the catalog is kept in memory for an hour
+export const dynamic = "force-dynamic";
 
 const TITLE = "Funding deadlines for international students, month by month";
 

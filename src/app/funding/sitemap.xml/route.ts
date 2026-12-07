@@ -2,8 +2,9 @@ import { SITE } from "@/lib/site";
 import { publicFunding } from "@/lib/funding-public";
 import { countrySlug, fundingPath } from "@/lib/funding-pages";
 
-// the funding catalog's own sitemap (thousands of pages, read from the database), listed in robots.txt. Rebuilt hourly
-export const revalidate = 3600;
+// the funding catalog's own sitemap (thousands of pages, read from the database), listed in robots.txt. Built on
+// request (the build can't reach the database) from the catalog kept in memory for an hour
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   const all = await publicFunding();

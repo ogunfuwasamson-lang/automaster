@@ -8,8 +8,9 @@ import { publicFunding } from "@/lib/funding-public";
 import { countText, countryName, countrySlug, fundingPath } from "@/lib/funding-pages";
 
 // the funding catalog's front door: every award that says international students can apply, by destination, with the
-// next deadlines (lib/funding-pages). Rebuilt hourly
-export const revalidate = 3600;
+// next deadlines (lib/funding-pages). Rendered on request (the build can't reach the database); the catalog is kept in
+// memory for an hour (lib/funding-public)
+export const dynamic = "force-dynamic";
 
 const TITLE = "Scholarships and funding open to international students";
 
