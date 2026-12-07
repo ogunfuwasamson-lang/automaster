@@ -34,3 +34,10 @@ export function stuckMark(before: GuardState, after: GuardState, reason: string 
   const same = !!page && page === before.stopFingerprint;
   return { stopFingerprint: page || undefined, stuckRepeats: same ? (before.stuckRepeats ?? 0) + 1 : 1 };
 }
+
+// rechecks while the applicant does a step (pays, enters a code, makes the account): each opens a browser on the
+// portal. Every 5 minutes, 16 times (72 for an account), about 20 applications waiting took all three browsers
+// (review A4). Now 5, 10, 20, then every 40 minutes, over about the same time: 4 checks in 75 minutes, 11 in 6 hours
+// for an account. Paying or "I've made it" restarts the agents at once, so a slower background check costs little
+export const recheckDelay = (done: number) => Math.min(40, 5 * 2 ** Math.max(0, done)); // minutes, after `done` rechecks
+export const recheckLimit = (reason: string) => (reason === "account" ? 11 : 4);

@@ -124,7 +124,7 @@ export function portalSentence(v: PortalInput): string {
   if (v.runnerStatus === "needs_you") {
     switch (v.reason) {
       case "account":
-        return `Create your ${school} account with the email and password below. The agents sign in and carry on within 5 minutes.`;
+        return `Create your ${school} account with the email and password below. The agents sign in and carry on once it's made.`;
       case "login":
         return `${school}'s site won't take the saved login. Sign in or reset the password on the site, and the agents carry on.`;
       case "verification":

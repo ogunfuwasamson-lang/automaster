@@ -55,3 +55,18 @@ describe("extension keys", async () => {
     expect(keyExpired({ created_at: daysAgo(90), last_used_at: null }, now)).toBe(true);
   });
 });
+
+// review A4: rechecks back off instead of opening a browser every 5 minutes
+describe("rechecks while the applicant does a step", async () => {
+  const { recheckDelay, recheckLimit } = await import("@/lib/runner-guard");
+  const total = (reason: string) => Array.from({ length: recheckLimit(reason) }, (_, i) => recheckDelay(i)).reduce((a, b) => a + b, 0);
+  it("waits 5, 10, 20, then 40 minutes", () => {
+    expect([0, 1, 2, 3, 4, 9].map(recheckDelay)).toEqual([5, 10, 20, 40, 40, 40]);
+  });
+  it("covers about the same time as before with far fewer browsers", () => {
+    expect(recheckLimit("payment")).toBe(4);
+    expect(total("payment")).toBe(75); // was 16 checks over 80 minutes
+    expect(recheckLimit("account")).toBe(11);
+    expect(total("account")).toBe(355); // was 72 checks over 6 hours
+  });
+});

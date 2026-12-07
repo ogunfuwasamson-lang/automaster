@@ -372,7 +372,7 @@ export function RunnerPanel(props: {
             <>
               <div>{siteLink}</div>
               <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-                Do that one step on {school}&apos;s site{hasLogin ? ", signing in with your login below" : ""}. The agents check every 5 minutes and carry on.
+                Do that one step on {school}&apos;s site{hasLogin ? ", signing in with your login below" : ""}. The agents check back and carry on.
               </p>
             </>
           ) : reason === "unpaid" ? (
@@ -404,7 +404,7 @@ export function RunnerPanel(props: {
               {reason === "account" ? (
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                   {doneButton}
-                  <span className="text-sm text-muted">The agents also check by themselves every 5 minutes.</span>
+                  <span className="text-sm text-muted">The agents also check by themselves.</span>
                 </div>
               ) : (
                 <div className="flex flex-wrap items-center justify-between gap-3">

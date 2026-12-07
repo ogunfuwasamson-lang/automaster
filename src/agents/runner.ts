@@ -24,7 +24,7 @@ import type { StorageState } from "@/lib/browser";
 import { runEngine, type EngineDeps, type EngineState, type NavInput } from "@/lib/cloud-engine";
 import { fromPlaywright } from "@/lib/engine-page";
 import { recordQuestions } from "@/lib/portal-questions";
-import { REPEAT_NOTE, stuckBudget, stuckMark, type GuardState } from "@/lib/runner-guard";
+import { REPEAT_NOTE, recheckDelay, recheckLimit, stuckBudget, stuckMark, type GuardState } from "@/lib/runner-guard";
 import { resolve, keyMenu } from "@/lib/runner-map";
 import type { FillSheet } from "@/lib/fillsheet";
 import { looksLikePortal, normalizeUrl } from "@/lib/portal-url";
@@ -42,9 +42,7 @@ const sentenceCase = (t: string) => (t ? t.charAt(0).toUpperCase() + t.slice(1) 
 // as long as the hosting plan lets one run go (300s), leaving time to save its place; when time runs out the next
 // run starts at once from the same page with the same browser session, so the work carries on until it's done
 const RUN_BUDGET_MS = 255_000;
-// every recurring check on the platform runs every 5 minutes
-export const RECHECK_MINUTES = 5;
-const RECHECKS = 16; // after a handoff (bot check, payment), look again this many times, 5 min apart (about 80 minutes)
+// rechecks after a handoff (bot check, payment, a code, an account): how often and how many, lib/runner-guard
 
 const NavOut = z.object({
   action: z.enum(["click", "fill", "goto", "wait_email", "handoff", "done"]),
@@ -1093,24 +1091,25 @@ export const runner: Record<string, Handler> = {
 
       if (outcome.kind === "needs_you") {
         // bot checks and payments: the applicant finishes that step (live view, or their own browser with the
-        // login we show them). we look again every 5 minutes and carry on once it's done.
+        // login we show them). we look again, sooner at first and then less often (lib/runner-guard), and carry on once
+        // it's done.
         const liveView = !!ob.sessionId;
         // a bot check only clears in the browser that saw it: without a live view, hand the portal over instead of looping
         if (outcome.reason === "account") {
           // generate the password now so the applicant creates the account with it; we sign in with it after
           const login = await createLogin(job.user_id, applicationId, new URL(page.url()).hostname, sheet.fields.email ?? "");
-          outcome.note = `this portal blocks automated sign-ups. Create the account yourself at ${portal} with ${login.login_email} and the password shown under "Your portal login" on this application. Already made it? Check the password matches. The agents sign in and finish the rest within 5 minutes.`;
+          outcome.note = `this portal blocks automated sign-ups. Create the account yourself at ${portal} with ${login.login_email} and the password shown under "Your portal login" on this application. Already made it? Check the password matches. The agents sign in and finish the rest once it's made.`;
           saved.last_url = portal; // start again from the landing page, which has the "log in" link
           saved.samePageCount = 0;
         }
-        const recheck = (outcome.reason === "payment" || outcome.reason === "verification" || outcome.reason === "account" || (outcome.reason === "captcha" && liveView)) && (state.rechecks ?? 0) < (outcome.reason === "account" ? 72 : RECHECKS); // about six hours to create an account
+        const recheck = (outcome.reason === "payment" || outcome.reason === "verification" || outcome.reason === "account" || (outcome.reason === "captcha" && liveView)) && (state.rechecks ?? 0) < recheckLimit(outcome.reason); // about six hours to create an account
         keep = recheck;
         const live = liveView ? await ob.liveUrl() : null;
         if (!liveView) {
           const login = await getLogin(job.user_id, new URL(page.url()).hostname, applicationId).catch(() => null);
           const signIn = login ? " sign in with the login shown below," : "";
           if (outcome.reason === "captcha" || outcome.reason === "blocked") outcome.note = "this portal blocks cloud browsers. Open the live browser to get past the check yourself, or let it run in your Chrome";
-          if (outcome.reason === "payment") outcome.note = `payment page: open the portal,${signIn} and pay the fee. the agents check back every 5 minutes and confirm the submission`;
+          if (outcome.reason === "payment") outcome.note = `payment page: open the portal,${signIn} and pay the fee. the agents check back and confirm the submission`;
           if (outcome.reason === "verification") outcome.note = outcome.note.replace("open the live view and enter it", "enter it on the portal");
           outcome.note = outcome.note.replace(/open the live view and /g, "open the portal and ");
         }
@@ -1126,7 +1125,7 @@ export const runner: Record<string, Handler> = {
           })
           .eq("id", applicationId);
         if (app.runner_status !== "needs_you") await logEvent({ userId: job.user_id, actor: "agent:runner", action: "runner.needs_you", applicationId, channel: "portal", context: { reason: outcome.reason, note: outcome.note } });
-        if (recheck) await enqueue({ userId: job.user_id, agent: "runner", task: "run", payload: { applicationId }, runAt: new Date(Date.now() + RECHECK_MINUTES * 60_000) });
+        if (recheck) await enqueue({ userId: job.user_id, agent: "runner", task: "run", payload: { applicationId }, runAt: new Date(Date.now() + recheckDelay(state.rechecks ?? 0) * 60_000) });
         // stopped on our side. never in the portal at all (no sign-in, no account, no form page) and somewhere else:
         // the link was the wrong one. the school's memory learns that, and the finder looks again once, avoiding it
         if (ourSide({ status: "packet_approved", runnerStatus: "needs_you", reason: outcome.reason, note: outcome.note })) {
