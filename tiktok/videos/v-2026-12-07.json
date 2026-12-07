@@ -1,0 +1,17 @@
+{
+  "id": "v-2026-12-07",
+  "kind": "hook-demo",
+  "title": "the deadline nobody warns you about",
+  "caption": "check the funding deadline, not just the course deadline 👀 every date in one free calendar on ivyward\n\n#studyabroad #scholarships #fullyfundedscholarship #internationalstudents #studytok",
+  "ai_people": true,
+  "facts": "Ivyward scholarship_deadlines (Gates Cambridge and Clarendon funding deadlines), 7 Dec 2026",
+  "sources": "hook still: MiniMax image-01; hook clip: Kling 2.6 i2v 720p 5 s (Monid)",
+  "segments": [
+    { "type": "clip", "seconds": 5,
+      "url": "https://v16-kling-fdl.klingai.com/bs2/upload-ylab-stunt-sgp/muse/926143054183661598/VIDEO/20261207/86cd4ce7c7156c0f260338b1705e5d06-5a005f59-1840-4791-a2cb-ff5721db89eb_c2pa.mp4?cacheKey=ChtzZWN1cml0eS5rbGluZy5tZXRhX2VuY3J5cHQSsAHSrVLgN063VZgQmn7kvolzeDOqUIv6aXh28EXuq3O3VcE1nC5kurt3FxBkyFqxJ3fjL23NXGa24pYDs5QD6DaQffkinOeeJom80vRodDYBJaNI9Q5IHfLuiPtbmp6bc_DnKSUW4b_f7GJ4cw6IhzGWXstrARSGUKnKv2wGPFYyHwAAa7x_8mcNPo-QPikvm700b8m5O3mplXNWTfjyxclC0T6A9Nizq9V_l1Lsxpr9BRoSiK-SiyTQu2yvu8rTuMxr8vOaIiC7bUa1AoF9lH8lOUtfnuIFGVDbJFQxT8BjNhXRWm5LBCgFMAE&x-kcdn-pid=112781&ksSecret=1cc4a3ed6401ae27a0ed1e4bc526b50a&ksTime=6b3e2485",
+      "text": "pov: you find out the scholarship deadline is weeks before the course deadline 😭" },
+    { "type": "scroll", "seconds": 9, "url": "https://tryivyward.com/scholarships/deadlines",
+      "text": "every scholarship deadline in one place, checked on the official page", "textPos": "bottom" },
+    { "type": "card", "seconds": 2.5, "text": "Ivyward", "sub": "the free scholarship deadline calendar on tryivyward.com" }
+  ]
+}

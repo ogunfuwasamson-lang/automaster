@@ -2,10 +2,13 @@
   "name": "ivyward-tiktok-slides",
   "private": true,
   "type": "module",
-  "description": "Renders Ivyward's TikTok slideshows (tiktok/posts/*.json) into 1080x1920 JPEG slides. Playwright comes from the environment (the workflow installs it).",
-  "scripts": { "render": "node render.mjs" },
+  "description": "Renders Ivyward's TikTok slideshows (posts/*.json) and videos (videos/*.json). Playwright comes from the environment (the workflow installs it).",
+  "scripts": {
+    "render": "node render.mjs"
+  },
   "dependencies": {
     "@fontsource/cormorant-garamond": "5.3.1",
-    "@fontsource/tiktok-sans": "5.3.1"
+    "@fontsource/tiktok-sans": "5.3.1",
+    "tone": "15.1.22"
   }
 }

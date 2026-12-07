@@ -1,19 +1,22 @@
-name: Render TikTok slideshows
+name: Render TikTok slideshows and videos
 
-# Renders each new slideshow in tiktok/posts/<id>.json (tiktok/render.mjs) into 1080x1920 JPEG slides and uploads them
-# to the public Supabase Storage bucket "social", where Buffer fetches them:
-#   https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/tiktok-slides/<id>/01.jpg ...
-# A post whose slide 01 is already in the bucket is skipped; to redo one, give it a new id (e.g. 2026-12-08-a2).
-# The slides are also kept as the run's artifact "slides", so they can be looked at before they're scheduled.
-# It runs here, not on a laptop, because the photos (fal.ai, Unsplash) and our own site are reachable from GitHub.
+# Renders each new TikTok post and uploads it to the public Supabase Storage bucket "social", where Buffer fetches it:
+#   slideshows  tiktok/posts/<id>.json   (tiktok/render.mjs) -> social/tiktok-slides/<id>/01.jpg, 02.jpg ...
+#   videos      tiktok/videos/<id>.json  (tiktok/video.mjs)  -> social/tiktok-videos/<id>.mp4
+# Public URL: https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/<path above>
+# A post already in the bucket is skipped; to redo one, give it a new id (e.g. 2026-12-08-a2) or name it under
+# "posts" when running this by hand. A contact sheet of each one goes to the tiktok-previews branch, to look at first:
+#   git fetch origin tiktok-previews && git show origin/tiktok-previews:<id>.jpg > <id>.jpg
+# It runs here, not on a laptop, because the photos and clips (Monid's providers, Unsplash) and tryivyward.com are
+# reachable from GitHub.
 on:
   push:
     branches: [social-media]
-    paths: ["tiktok/posts/**", "tiktok/render.mjs", ".github/workflows/tiktok-render.yml"]
+    paths: ["tiktok/posts/**", "tiktok/videos/**", "tiktok/*.mjs", "tiktok/package*.json", ".github/workflows/tiktok-render.yml"]
   workflow_dispatch:
     inputs:
       posts:
-        description: "Post ids to render again even if they're in the bucket (space-separated)"
+        description: "Ids to render again even if they're in the bucket (space-separated)"
         required: false
 
 permissions:
@@ -26,44 +29,55 @@ concurrency:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    env:
+      BASE: https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social
+      FORCE: ${{ github.event.inputs.posts }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Install fonts and Playwright (uses the runner's Chrome)
+      - name: Pick what to render
+        id: pick
+        run: |
+          is_up() { [ "$(curl -s -o /dev/null -w '%{http_code}' -I "$1")" = 200 ]; }
+          forced() { printf ' %s ' "$FORCE" | grep -q " $1 "; }
+          posts=""; videos=""
+          for f in tiktok/posts/*.json; do [ -e "$f" ] || continue; id=$(basename "$f" .json)
+            if forced "$id" || ! is_up "$BASE/tiktok-slides/$id/01.jpg"; then posts="$posts $f"; else echo "$id: already uploaded"; fi; done
+          for f in tiktok/videos/*.json; do [ -e "$f" ] || continue; id=$(basename "$f" .json)
+            if forced "$id" || ! is_up "$BASE/tiktok-videos/$id.mp4"; then videos="$videos $f"; else echo "$id: already uploaded"; fi; done
+          echo "posts=$posts" >> "$GITHUB_OUTPUT"; echo "videos=$videos" >> "$GITHUB_OUTPUT"
+          echo "slideshows to render:$posts"; echo "videos to render:$videos"
+      - name: Install ffmpeg, emoji font, fonts, Tone.js and Playwright (uses the runner's Chrome)
+        if: steps.pick.outputs.posts != '' || steps.pick.outputs.videos != ''
         working-directory: tiktok
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
-        run: npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.48.2
-      - name: Pick the posts to render
-        id: pick
-        env:
-          FORCE: ${{ github.event.inputs.posts }}
         run: |
-          base=https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/tiktok-slides
-          todo=""
-          for f in tiktok/posts/*.json; do
-            [ -e "$f" ] || continue
-            id=$(basename "$f" .json)
-            if printf ' %s ' "$FORCE" | grep -q " $id "; then todo="$todo $f"; continue; fi
-            code=$(curl -s -o /dev/null -w '%{http_code}' -I "$base/$id/01.jpg")
-            [ "$code" = 200 ] && echo "$id: already uploaded" || todo="$todo $f"
-          done
-          echo "files=$todo" >> "$GITHUB_OUTPUT"
-          echo "to render:$todo"
-      - name: Render
-        if: steps.pick.outputs.files != ''
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-color-emoji > /dev/null
+          npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.48.2
+      - name: Render slideshows
+        if: steps.pick.outputs.posts != ''
         working-directory: tiktok
         env:
           TT_CHROME_CHANNEL: chrome
           TT_OUT: ${{ github.workspace }}/out
         run: |
-          files=""; for f in ${{ steps.pick.outputs.files }}; do files="$files ../$f"; done
+          files=""; for f in ${{ steps.pick.outputs.posts }}; do files="$files ../$f"; done
           node render.mjs $files
+      - name: Render videos
+        if: steps.pick.outputs.videos != ''
+        working-directory: tiktok
+        env:
+          TT_CHROME_CHANNEL: chrome
+          TT_OUT: ${{ github.workspace }}/out
+        run: |
+          files=""; for f in ${{ steps.pick.outputs.videos }}; do files="$files ../$f"; done
+          node video.mjs $files
       - name: Upload to the "social" bucket
-        if: steps.pick.outputs.files != ''
+        if: steps.pick.outputs.posts != '' || steps.pick.outputs.videos != ''
         env:
           ENV_FILE: ${{ secrets.AGENT37_ENV }}
         run: |
@@ -73,31 +87,27 @@ jobs:
           echo "::add-mask::$key"
           url=$(get NEXT_PUBLIC_SUPABASE_URL); url=${url:-https://xrgxnhaharzibuesjkix.supabase.co}
           ok=0; bad=0
-          while read -r id; do
-            [ -n "$id" ] || continue
-            for f in out/$id/*.jpg; do
-              code=$(curl -sS -o /tmp/r.json -w '%{http_code}' -X POST "$url/storage/v1/object/social/tiktok-slides/$id/$(basename "$f")" \
-                -H "Authorization: Bearer $key" -H "apikey: $key" -H "Content-Type: image/jpeg" -H "x-upsert: true" --data-binary @"$f")
-              if [ "$code" = 200 ]; then ok=$((ok+1)); else bad=$((bad+1)); echo "::warning::$f: HTTP $code $(head -c 300 /tmp/r.json)"; fi
-            done
-            echo "$id: $(ls out/$id/*.jpg | wc -l) slides, $url/storage/v1/object/public/social/tiktok-slides/$id/01.jpg" >> "$GITHUB_STEP_SUMMARY"
-          done < out/rendered.txt
+          up() { # $1 file, $2 bucket path, $3 content type
+            code=$(curl -sS -o /tmp/r.json -w '%{http_code}' -X POST "$url/storage/v1/object/social/$2" \
+              -H "Authorization: Bearer $key" -H "apikey: $key" -H "Content-Type: $3" -H "x-upsert: true" --data-binary @"$1")
+            if [ "$code" = 200 ]; then ok=$((ok+1)); else bad=$((bad+1)); echo "::warning::$1: HTTP $code $(head -c 300 /tmp/r.json)"; fi; }
+          if [ -f out/rendered.txt ]; then while read -r id; do [ -n "$id" ] || continue
+            for f in out/$id/[0-9][0-9].jpg; do up "$f" "tiktok-slides/$id/$(basename "$f")" image/jpeg; done
+            echo "slideshow $id: $(ls out/$id/[0-9][0-9].jpg | wc -l) slides, $BASE/tiktok-slides/$id/01.jpg" >> "$GITHUB_STEP_SUMMARY"
+          done < out/rendered.txt; fi
+          if [ -f out/videos/rendered.txt ]; then while read -r id; do [ -n "$id" ] || continue
+            up "out/videos/$id.mp4" "tiktok-videos/$id.mp4" video/mp4
+            echo "video $id: $BASE/tiktok-videos/$id.mp4" >> "$GITHUB_STEP_SUMMARY"
+          done < out/videos/rendered.txt; fi
           echo "uploaded $ok, failed $bad" | tee -a "$GITHUB_STEP_SUMMARY"
           test "$bad" = 0
-      # the contact sheets, on their own branch (replaced each run, so it never grows), for checking the slides from
-      # anywhere git reaches: git fetch origin tiktok-previews && git show origin/tiktok-previews:<id>.jpg
+      # contact sheets on their own branch (replaced each run, so it never grows), for checking from anywhere git reaches
       - name: Publish the contact sheets to the tiktok-previews branch
-        if: steps.pick.outputs.files != ''
+        if: steps.pick.outputs.posts != '' || steps.pick.outputs.videos != ''
         run: |
           mkdir -p /tmp/prev && cd /tmp/prev && git init -q -b tiktok-previews
-          while read -r id; do [ -n "$id" ] && cp "$GITHUB_WORKSPACE/out/$id/sheet.jpg" "$id.jpg" && cp "$GITHUB_WORKSPACE/out/$id/post.json" "$id.json"; done < "$GITHUB_WORKSPACE/out/rendered.txt"
+          W=$GITHUB_WORKSPACE/out
+          [ -f $W/rendered.txt ] && while read -r id; do [ -n "$id" ] && cp "$W/$id/sheet.jpg" "$id.jpg" && cp "$W/$id/post.json" "$id.json"; done < $W/rendered.txt
+          [ -f $W/videos/rendered.txt ] && while read -r id; do [ -n "$id" ] && cp "$W/videos/$id.jpg" "$id.jpg" && cp "$W/videos/$id.json" "$id.json"; done < $W/videos/rendered.txt
           git add -A && git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -q -m "Contact sheets from run ${{ github.run_id }}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" tiktok-previews
-      - uses: actions/upload-artifact@v4
-        if: steps.pick.outputs.files != ''
-        with:
-          name: slides
-          path: |
-            out/*/*.jpg
-            out/*/post.json
-          retention-days: 14
