@@ -48,9 +48,14 @@ nextConfig.rewrites = async () => ({
   fallback: [],
 });
 
+// the signed-in app: never in a search index (src/app/robots.ts leaves it crawlable so crawlers can see this)
+const APP = "dashboard|applications|shortlist|messages|documents|profile|settings|logins|interview|connect-chrome|onboarding|credits|move|practice|reports|unlock|admin";
+const NOINDEX = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
 nextConfig.headers = async () => [
   { source: "/((?!embed/).*)", headers: [...BASE_HEADERS, { key: "X-Frame-Options", value: "SAMEORIGIN" }, { key: "Content-Security-Policy", value: "frame-ancestors 'self'" }] },
   { source: "/embed/:path*", headers: BASE_HEADERS },
+  { source: `/:app(${APP})`, headers: NOINDEX },
+  { source: `/:app(${APP})/:rest*`, headers: NOINDEX },
 ];
 
 export default nextConfig;

@@ -13,8 +13,9 @@ export default function NotFound() {
         </p>
         <h1 className="mt-4 text-2xl font-bold tracking-[-0.03em]">This page has left the board</h1>
         <p className="mt-2 text-muted">The link may be old, or the page was moved.</p>
-        <ButtonLink href="/dashboard" className="mt-6">
-          Go to your home page
+        {/* the public home page: it opens Ivyward for anyone signed in, and crawlers don't follow a link into the app */}
+        <ButtonLink href="/" className="mt-6">
+          Go to the home page
         </ButtonLink>
       </div>
     </main>
