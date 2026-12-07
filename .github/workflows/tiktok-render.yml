@@ -17,7 +17,7 @@ on:
         required: false
 
 permissions:
-  contents: read
+  contents: write # only to replace the tiktok-previews branch
 
 concurrency:
   group: tiktok-render
@@ -84,6 +84,15 @@ jobs:
           done < out/rendered.txt
           echo "uploaded $ok, failed $bad" | tee -a "$GITHUB_STEP_SUMMARY"
           test "$bad" = 0
+      # the contact sheets, on their own branch (replaced each run, so it never grows), for checking the slides from
+      # anywhere git reaches: git fetch origin tiktok-previews && git show origin/tiktok-previews:<id>.jpg
+      - name: Publish the contact sheets to the tiktok-previews branch
+        if: steps.pick.outputs.files != ''
+        run: |
+          mkdir -p /tmp/prev && cd /tmp/prev && git init -q -b tiktok-previews
+          while read -r id; do [ -n "$id" ] && cp "$GITHUB_WORKSPACE/out/$id/sheet.jpg" "$id.jpg" && cp "$GITHUB_WORKSPACE/out/$id/post.json" "$id.json"; done < "$GITHUB_WORKSPACE/out/rendered.txt"
+          git add -A && git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -q -m "Contact sheets from run ${{ github.run_id }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" tiktok-previews
       - uses: actions/upload-artifact@v4
         if: steps.pick.outputs.files != ''
         with:

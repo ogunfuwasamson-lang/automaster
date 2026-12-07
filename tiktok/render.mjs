@@ -61,9 +61,13 @@ const LAYOUTS = {
       <p style="margin-top:40px;font-weight:600;font-size:${s.bodySize || 44}px;max-width:860px">${lines(s.body, "box dark")}</p>
     </div>
     <style>.dark{background:rgba(18,18,20,.72)} .hl{color:${p.accent}}</style>`,
+  // the app: the screen itself as a phone-sized card in the lower half, over a dimmed blur of the same screen, so the
+  // red line boxes above it never sit on the page's own text
   "tips.app": (s, p) => `
-    ${img(s.image, s.pos || "50% 0%")}<div class="shade" style="background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,0) 55%)"></div>
-    <div class="safe" style="top:200px">
+    ${s.image ? `<img class="bg" src="${s.image}" style="object-position:50% 0%;filter:blur(26px) brightness(.42) saturate(1.2);transform:scale(1.15)">` : ""}
+    ${s.image ? `<div style="position:absolute;left:50%;top:${s.cardTop || 900}px;width:${s.cardWidth || 640}px;transform:translateX(-50%) rotate(${s.tilt ?? -2}deg);border-radius:44px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55);border:8px solid #111">
+      <img src="${s.image}" style="display:block;width:100%;height:${s.cardHeight || 1000}px;object-fit:cover;object-position:50% 0%"></div>` : ""}
+    <div class="safe" style="top:200px;bottom:${1920 - (s.cardTop || 900) + 30}px">
       ${s.heading ? `<p style="font-weight:800;font-size:${s.size || 56}px;line-height:1.45">${lines(s.heading, "box red")}</p>` : ""}
       <div style="margin-top:34px;display:flex;flex-direction:column;gap:18px;align-items:center">${(s.labels || []).map((l) => `<p style="font-weight:700;font-size:${s.bodySize || 42}px;line-height:1.42;max-width:820px"><span class="box red">${rich(l)}</span></p>`).join("")}</div>
     </div>
@@ -176,6 +180,13 @@ async function renderPost(browser, postFile) {
     await page.screenshot({ path: out, type: "jpeg", quality: 92 });
     written.push(out);
   }
+  // one contact sheet of the whole post (slides at 270x480), so it can be looked at before it's scheduled
+  const cols = Math.min(written.length, 5), rows = Math.ceil(written.length / cols);
+  await page.setViewportSize({ width: cols * 274 + 4, height: rows * 484 + 4 });
+  const sheetHtml = join(cache, "sheet.html");
+  await writeFile(sheetHtml, `<!doctype html><body style="margin:0;background:#222;display:grid;grid-template-columns:repeat(${cols},270px);gap:4px;padding:4px">${written.map((f) => `<img src="${pathToFileURL(f).href}" style="width:270px;height:480px">`).join("")}</body>`);
+  await page.goto(pathToFileURL(sheetHtml).href, { waitUntil: "load" });
+  await page.screenshot({ path: join(dir, "sheet.jpg"), type: "jpeg", quality: 80, fullPage: true });
   await page.close();
   await writeFile(join(dir, "post.json"), JSON.stringify({ ...post, id, slides_rendered: written.map((f) => basename(f)) }, null, 2));
   console.log(`${id}: ${written.length} slides -> ${dir}`);
