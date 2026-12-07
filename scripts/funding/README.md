@@ -18,8 +18,10 @@ Claude builds and runs the collection in sessions; the app's agent rechecks ever
   `data/funding/rejected/<source>.json`. The checks also cover URLs, dates (full dates only, never a guessed year),
   amounts, currencies and emails.
 - **Labelled, not dropped**: `domestic_only` (only the provider country's own students or residents), `intl_eligible`
-  (true, false, or null when the page doesn't say), `review_state` (`auto_verified`, `needs_review` when the source
-  looks stale, `reviewed` once Claude has checked it by hand).
+  (true, false, or null when the page doesn't say, or says both), `review_state` (`auto_verified`, `needs_review` when
+  the source looks stale, `reviewed` once Claude has checked it by hand). A sentence that shuts international students
+  out ("international students are not eligible", "not open to students on a study permit") makes an award domestic,
+  even though it names them; "not eligible for federal aid" is about other money and doesn't count (`common.intl_in`).
 - **Reviews**: Claude's own checks go in `data/funding/reviews/<source>.jsonl`, one JSON line each:
   `{"source_ref", "reviewer": "claude:YYYY-MM-DD", "outcome": "ok|fixed|rejected|needs_review", "fields": {...corrected values},
   "notes", "created_at"}`. The loader applies a fix over the collected field every time it loads.
@@ -137,19 +139,18 @@ a changed site than ended awards (`force` in either workflow, or `psql -v force=
 from the console's review queue (Funding catalog > Review queue: looks right, fix, reject; saved as `funding_reviews`
 with reviewer `staff:<id>`) are put back after every load, so a reload never undoes them.
 
-## Where the runs stand (5 Dec 2026)
+## Where the runs stand (7 Dec 2026)
 
-- `academicworks`: every portal's listing and outside-scholarship list read; the full-page pass (award pages, for full
-  descriptions and requirements) is part way: run `src_academicworks.py --budget 100000 --skip <first 71 portals>` again
-  to continue (it reuses what's read), then `--combine`.
+- `academicworks`: done. 291 portals with public awards (17 more are demonstration or retired sites), 93,641 awards,
+  87,110 of them read from their own page in full. Later runs read only what's new or changed. `--combine` rebuilds
+  the data file and relabels every award with the current rules, without fetching anything.
 - `ihk`: about 10,874 list pages at 1.5 s each (4 to 5 hours); re-running reads cached pages instantly in the same
   session, and saves every 500 pages.
 - Blocked or unreachable, with what was done instead: see the table above.
 
 ## Next sessions (in order)
 
-1. Finish AcademicWorks: re-run `academicworks_find.py` until it reports `done`, then `src_academicworks.py` with a
-   page budget until every portal's awards are read in full. Check a sample by hand and record reviews.
+1. AcademicWorks is collected (portals found, awards read in full): check a sample by hand and record reviews.
 2. Government programmes by country of origin and destination: Chevening (and its partner awards), Commonwealth
    Scholarships, Fulbright (each country's programme), Swiss Government Excellence (per country), MEXT, GKS, Stipendium
    Hungaricum, Türkiye Bursları, Erasmus Mundus joint masters (each programme's scholarships), EduCanada's list (54),

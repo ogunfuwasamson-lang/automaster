@@ -6,13 +6,13 @@
   "source_type": "university",
   "terms": "robots.txt on each portal: User-agent * Disallow (nothing); public award listings",
   "notes": "291 university portals with public awards",
-  "collected_at": "2026-12-07T06:10:00+00:00",
+  "collected_at": "2026-12-07T09:09:55+00:00",
   "records": 93641,
   "rejected": 135,
   "by_status": {
-   "closed": 25739,
-   "unknown": 14144,
-   "open": 53758
+   "closed": 25742,
+   "unknown": 14071,
+   "open": 53828
   },
   "by_category": {
    "scholarship": 88115,
@@ -31,8 +31,8 @@
    "work_study": 2
   },
   "needs_review": 0,
-  "intl_eligible": 910,
-  "sha256": "eefc3adadc6ced844d4cea4d6de17d2fb2c45ac6f092c8a1806da75701e00e26",
+  "intl_eligible": 695,
+  "sha256": "ed3919f3cc8b286acf2cdb37c60bac585a8e206eebf81fd0cc33d5e1bd967b9b",
   "parts": 5
  },
  "australiaawardsafrica": {

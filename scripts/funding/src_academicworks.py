@@ -6,8 +6,9 @@ application asks. Every quoted fact is checked against the page it came from. ro
 nothing for general crawlers.
 
 Awards for a university's own students are labelled as such: domestic-only when the page asks for citizenship,
-permanent residence, state residency or a US federal aid form (FAFSA); open to international students when it says so;
-unknown otherwise.
+permanent residence, state residency or a US federal aid form (FAFSA), or says international students can't apply; open
+to international students when it says so ("Citizenship: Any" counts; "open to all students", meaning every student of
+that university, doesn't); unknown otherwise, or when the page says both.
 
 Incremental: an award already read in full (data/funding/academicworks.jsonl.gz, committed) is reused while its listing
 line is unchanged, so later sessions read only what's new or changed. Each portal read is saved on its own (in the
@@ -28,8 +29,8 @@ import zlib
 from bs4 import BeautifulSoup
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (CACHE, DATA, NOW, TODAY, closed_to_new, norm_for_match, read, sha, source_files, Blocked, Fetcher, HTTPError, category_of, check, clean, fields_in, levels_in, parse_date, parse_money,
-                    period_in, record, requirements_in, write)
+from common import (CACHE, DATA, NOW, TODAY, closed_to_new, norm_for_match, read, sha, source_files, Blocked, Fetcher, HTTPError, category_of, check, clean, fields_in, intl_in, levels_in,
+                    parse_date, parse_money, period_in, record, requirements_in, write)
 
 SOURCE = "academicworks"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -44,8 +45,22 @@ DOMESTIC = re.compile(r"\b(u\.?s\.? citizens?(hip)?|united states citizens?(hip)
                       r"daca|fafsa|eligible non-?citizens?|resident of (the state of )?[A-Z][a-z]+|[A-Z][a-z]+ residents? (only|required)|in-state|"
                       r"canadian citizens?|citizens? of canada|landed immigrants?|protected persons?|osap|student aid (bc|alberta|saskatchewan|manitoba)|"
                       r"indigenous (students|applicants)|first nations|métis|metis|inuit)\b", re.I)
-INTERNATIONAL = re.compile(r"\b(international (students?|applicants?|undergraduates?|graduate students?)|study permit|f-?1 (visa|status|students?)|"
-                           r"j-?1 (visa|status|students?)|non-?resident aliens?|students? on (a )?(student )?visas?|open to all (students|nationalities))\b", re.I)
+# "open to all students" isn't on this list: on a university's portal it means every student of that university (any major)
+INTERNATIONAL = re.compile(r"\b(international (students?|applicants?|undergraduates?|graduate students?)|international ?(/|and|or) ?[\w-]+ students?|"
+                           r"study permit|f-?1 (visa|status|students?)|j-?1 (visa|status|students?)|non-?resident aliens?|students? on (a )?(student )?visas?|"
+                           r"open to all nationalities|regardless of (citizenship|nationality)|citizenship( status| requirements?)?\s*:\s*(any|not a requirement|none))\b", re.I)
+
+
+def who_may_apply(words):
+    """(domestic_only, intl_eligible) from an award's words: None where they don't say, or say both."""
+    said, shut = intl_in(words, INTERNATIONAL)
+    if said and shut:
+        return None, None
+    if said:
+        return False, True
+    if shut or DOMESTIC.search(words):
+        return True, False
+    return None, None
 
 
 class Inactive(Exception):
@@ -145,8 +160,7 @@ def convert(portal, row, d):
     questions = (pairs.get("supplemental questions") or {}).get("items") or []
     conditions = [v["text"] for k, v in pairs.items() if k not in ("award", "deadline", "supplemental questions") and v.get("text")]
     blob = " ".join(x for x in [name, desc, reqs_text] if x)
-    domestic = bool(DOMESTIC.search(blob))
-    intl = True if INTERNATIONAL.search(blob) else (False if domestic else None)
+    domestic_only, intl = who_may_apply(blob)
     req = requirements_in(reqs_text)
     if re.search(r"\bfinancial need\b|\bneed[- ]based\b|\bdemonstrated? need\b", blob, re.I):
         req["need_based"] = True
@@ -166,7 +180,7 @@ def convert(portal, row, d):
         host_countries=[portal["country"]],
         levels=levels_in(blob),
         fields=fields_in(f"{name} {desc or ''}"),
-        domestic_only=True if (domestic and not intl) else (False if intl else None),  # unknown stays unknown
+        domestic_only=domestic_only,  # unknown stays unknown
         intl_eligible=intl,
         category=category_of(name),
         amount_min=lo,
@@ -204,6 +218,7 @@ def rederive(r):
     r["fields"] = sorted(set(fields_in(f"{r.get('name') or ''} {r.get('description') or ''}")))
     r["levels"] = sorted(set(levels_in(words)))
     d = dict(r.get("details") or {})
+    r["domestic_only"], r["intl_eligible"] = who_may_apply(" ".join(x for x in [words, " ".join(d.get("questions") or [])] if x))
     shut = closed_to_new(r) or (RENEWAL.search(words).group(0) if RENEWAL.search(words) else None)
     if shut:
         d["closed_to_new_applicants"] = shut  # a real award, but not one a new student can apply for
