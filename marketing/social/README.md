@@ -1,5 +1,9 @@
 # Ivyward on X, LinkedIn and TikTok (through Buffer)
 
+**TikTok changed on 7 Dec 2026:** photo slideshows and UGC-style videos, 2 slideshows + 1 video a day, made and
+scheduled by the daily task "Ivyward TikTok: daily slideshows and video". The playbook, renderers and posts live on
+the `social-media` branch in `tiktok/` (start with `tiktok/README.md`). The top-up task below no longer touches TikTok.
+
 Samson, 29 Nov 2026: two weeks of posts written in one go, loaded into Buffer, no daily drafting run. Buffer stays
 on the free plan, which holds at most **10 scheduled posts per channel at a time** (drafts are unlimited). So the
 posts live here, and a small scheduled task ("Ivyward social: Buffer top-up") moves the next ones into Buffer as
@@ -11,7 +15,7 @@ slots open. It never writes new posts.
 |---|---|---|---|
 | `x_posts.json` (from `x_2026-11-30.py`) | X, @use_ivyward | 15 (text, guide share card images, guide links) | 07:32 … 20:46 |
 | `linkedin_posts.json` (from `linkedin_2026-11-30.py`) | LinkedIn, Ivyward company page | 3, each with the guide's share card | 08:36, 12:42, 17:18 |
-| `tiktok_posts.json` (from `tiktok_2026-11-30.py`) | TikTok, @use_ivyward | 5 videos, 1080×1920, voiceover + music | 07:05, 11:40, 15:20, 18:55, 21:10 |
+| `tiktok_posts.json` (from `tiktok_2026-11-30.py`) | TikTok, @use_ivyward | **retired 7 Dec 2026** (faceless videos; the unposted ones are drafts in Buffer) | — |
 
 Each entry has `id`, `dueAt` (ISO, +01:00), `text`, and `image` (+ `alt`) or `url` (TikTok video). Images are the
 site's own share cards (`https://tryivyward.com/guides/<slug>/opengraph-image`). TikTok videos are rendered with
