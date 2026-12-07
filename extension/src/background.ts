@@ -292,7 +292,7 @@ chrome.webNavigation.onCommitted.addListener(async (d: { tabId: number; frameId:
 });
 
 // ---------- one run ----------
-function deps(taskId: string, start: { canReadMail: boolean; accountEmail: string; routes?: Record<string, string> }, tabId: number, s: Settings): EngineDeps {
+function deps(taskId: string, start: { canReadMail: boolean; accountEmail: string; routes?: Record<string, string>; visionBudget?: number }, tabId: number, s: Settings): EngineDeps {
   const host = async () => new URL((await chrome.tabs.get(tabId)).url).hostname;
   let lastNote = "";
   const typed = new Map<string, string>();
@@ -367,6 +367,8 @@ function deps(taskId: string, start: { canReadMail: boolean; accountEmail: strin
       return r.action ?? null;
     },
     sheetValue: (key) => typed.get(key) ?? null,
+    // fewer screenshot steps after several runs today (review A7): Ivyward says how many when the run starts
+    visionBudget: start.visionBudget,
     files: () => sheets.get(taskId)?.files.map((f) => f.key) ?? [],
     progress: async (note) => {
       if (note === lastNote) return;

@@ -24,7 +24,7 @@ import type { StorageState } from "@/lib/browser";
 import { runEngine, type EngineDeps, type EngineState, type NavInput } from "@/lib/cloud-engine";
 import { fromPlaywright } from "@/lib/engine-page";
 import { recordQuestions } from "@/lib/portal-questions";
-import { REPEAT_NOTE, recheckDelay, recheckLimit, stuckBudget, stuckMark, type GuardState } from "@/lib/runner-guard";
+import { LEAN_VISION, leanRun, REPEAT_NOTE, recheckDelay, recheckLimit, stuckBudget, stuckMark, type GuardState } from "@/lib/runner-guard";
 import { resolve, keyMenu } from "@/lib/runner-map";
 import type { FillSheet } from "@/lib/fillsheet";
 import { looksLikePortal, normalizeUrl } from "@/lib/portal-url";
@@ -171,19 +171,21 @@ async function issuedLogin(userId: string, applicationId: string, jobId: string 
 
 const PortalOut = z.object({ portal_url: z.string(), account_needed: z.enum(["yes", "no", "unknown"]), notes: z.string() });
 
-export type RunnerState = EngineState & GuardState & { oursSince?: number; autoResumes?: { day: string; n: number }; storage_enc?: string; last_url?: string; rechecks?: number; reason?: string | null; resume_at?: number; paused?: boolean; picks?: Record<string, string>; effort?: { day: string; runs: number }; resting?: string | null; refinds?: number; alerted?: string; wait?: { until: string | null; why: string } | null };
+export type RunnerState = EngineState & GuardState & { oursSince?: number; autoResumes?: { day: string; n: number }; storage_enc?: string; last_url?: string; rechecks?: number; reason?: string | null; resume_at?: number; paused?: boolean; picks?: Record<string, string>; effort?: { day: string; runs: number; since?: number }; resting?: string | null; refinds?: number; alerted?: string; wait?: { until: string | null; why: string } | null };
 
 // the most cloud runs one application gets in a day. most need under ten; a portal the agents can't get through
 // used to take 80 to 290 a day, burning model calls with nothing to show. past this, it rests until the next morning
 // and the operator is told
 export const RUNS_PER_DAY = 36;
-export function effortToday(st: Pick<RunnerState, "effort">, now = new Date()): { day: string; runs: number; over: boolean; resumeAt: Date } {
+export function effortToday(st: Pick<RunnerState, "effort">, now = new Date()): { day: string; runs: number; since: number; over: boolean; resumeAt: Date } {
   const day = now.toISOString().slice(0, 10);
   const runs = st.effort?.day === day ? st.effort.runs : 0;
+  // the run count when a person last restarted it today (review A7)
+  const since = st.effort?.day === day ? Math.min(st.effort.since ?? 0, runs) : 0;
   const resumeAt = new Date(`${day}T00:00:00Z`);
   resumeAt.setUTCDate(resumeAt.getUTCDate() + 1);
   resumeAt.setUTCHours(5, 7, 0, 0);
-  return { day, runs, over: runs >= RUNS_PER_DAY, resumeAt };
+  return { day, runs, since, over: runs >= RUNS_PER_DAY, resumeAt };
 }
 
 // a stop on our side: the applicant sees "Ivyward is working on this school's portal"; the operator gets the detail
@@ -231,6 +233,7 @@ export interface DepsCtx {
   routes?: Record<string, string>; // the way through this school's portal, from earlier runs
   instructions?: { text: string }[]; // what the applicant told the agents about this application
   schoolNotes?: string; // where this school's application starts and what its own pages say it asks for (school-memory)
+  lean?: boolean; // several runs today already: fewer screenshots and no opus navigator (review A7, lib/runner-guard)
 }
 // the navigator has repeated itself in its last few steps, or has been at it a long while on this page
 export const navCircling = (history: string[]) => {
@@ -303,7 +306,9 @@ export function serverDeps(c: DepsCtx): EngineDeps {
       // routine steps on the small model; going in circles, the mid model; still stuck, or about to give the page
       // to the applicant for anything but a bot check or a payment, opus thinks it through first
       const level = navLevel(n.history);
-      const ladder = (["cheap", "chat", "expert"] as const).slice(level);
+      // a lean run (review A7) stops at the mid model
+      const tiers = c.lean ? (["cheap", "chat"] as const) : (["cheap", "chat", "expert"] as const);
+      const ladder = tiers.slice(Math.min(level, tiers.length - 1));
       let out = await ask(ladder[0]);
       for (const next of ladder.slice(1)) {
         if (out.action !== "handoff" || /captcha|robot|human|bot check|cloudflare|\b(pay|payment|card)\b/i.test(out.note)) break;
@@ -344,6 +349,7 @@ export function serverDeps(c: DepsCtx): EngineDeps {
       return output;
     },
     files: () => c.sheet.files.map((f) => f.key),
+    visionBudget: c.lean ? LEAN_VISION : undefined,
     resetLink: (since) => findResetLink(c.userId, c.host(), since),
     resumeLink: c.readMail ? () => findResumeLink(c.userId, c.host()) : undefined,
     portalUrl: c.goal ? null : normalizeUrl(c.sheet.portal_url),
@@ -850,7 +856,8 @@ export const runner: Record<string, Handler> = {
       return { outcome: "resting", until: at.toISOString() };
     }
     await movingAgain(job.user_id, applicationId, sheet.school, state);
-    state.effort = { day: effort.day, runs: effort.runs + 1 };
+    state.effort = { day: effort.day, runs: effort.runs + 1, since: effort.since };
+    const lean = leanRun(state.effort);
     state.resting = null;
     state.wait = null;
     state.sectionsOpened = [];
@@ -861,7 +868,7 @@ export const runner: Record<string, Handler> = {
     state.visionCalls = 0;
     // the last run already stopped stuck on this very page: a small look this time, and after two such stops the
     // page goes to the applicant instead of burning another hundred model calls on it
-    const repeat = stuckBudget(state);
+    const repeat = stuckBudget(state, lean ? LEAN_VISION : undefined);
     if (repeat === "stop") {
       await setRunner(applicationId, { runner_status: "needs_you", runner_note: REPEAT_NOTE });
       await stallAlert(applicationId, sheet.school, "stuck_repeat", REPEAT_NOTE, normalizeUrl(state.last_url));
@@ -937,7 +944,7 @@ export const runner: Record<string, Handler> = {
           })
           .catch(() => {});
       });
-      const engineDeps = serverDeps({ userId: job.user_id, applicationId, jobId: job.id, sheet, readMail, host, memory, routes, instructions: told, schoolNotes });
+      const engineDeps = serverDeps({ userId: job.user_id, applicationId, jobId: job.id, sheet, readMail, host, memory, routes, instructions: told, schoolNotes, lean });
       engineDeps.netErrors = async () => refused.splice(0);
       const progress = engineDeps.progress;
       engineDeps.progress = async (n: string) => {
@@ -1196,8 +1203,9 @@ export function carryOver(st: RunnerState, fresh = false): RunnerState {
     stuckRepeats: Math.min(st.stuckRepeats ?? 0, 1),
     decided: [], // new answers in the profile: every field gets a fresh look
     navHistory: (st.navHistory ?? []).slice(-8),
-    // someone pressed Try again or Resume (or paid): a few more runs today even past the day's cap
-    effort: st.effort && st.effort.runs > RUNS_PER_DAY - 6 ? { ...st.effort, runs: RUNS_PER_DAY - 6 } : st.effort,
+    // someone pressed Try again or Resume (or paid): a few more runs today even past the day's cap, and full-size
+    // looks again (review A7: `since`)
+    effort: st.effort ? { ...st.effort, runs: Math.min(st.effort.runs, RUNS_PER_DAY - 6), since: Math.min(st.effort.runs, RUNS_PER_DAY - 6) } : st.effort,
     resting: null,
   };
 }

@@ -70,3 +70,35 @@ describe("rechecks while the applicant does a step", async () => {
     expect(total("account")).toBe(355); // was 72 checks over 6 hours
   });
 });
+
+// review A7: after the agents' own third run today, a smaller look
+describe("a day's spend on one portal", async () => {
+  const { LEAN_AFTER, LEAN_VISION, leanRun, stuckBudget } = await import("@/lib/runner-guard");
+  const { VISION_BUDGET } = await import("@/lib/cloud-engine");
+  const { carryOver, effortToday } = await import("@/agents/runner");
+  it("looks in full for the first three runs, then with fewer screenshots", () => {
+    expect([1, 2, 3].map((runs) => leanRun({ runs }))).toEqual([false, false, false]);
+    expect(leanRun({ runs: LEAN_AFTER + 1 })).toBe(true);
+    expect(leanRun(undefined)).toBe(false);
+    expect(LEAN_VISION).toBeLessThan(VISION_BUDGET);
+  });
+  it("starts the count again when a person presses Try again", () => {
+    const now = new Date();
+    const day = now.toISOString().slice(0, 10);
+    const st = carryOver({ steps: 0, effort: { day, runs: 9 } } as Parameters<typeof carryOver>[0]);
+    expect(st.effort).toEqual({ day, runs: 9, since: 9 });
+    const e = effortToday(st, now);
+    expect(leanRun({ runs: e.runs + 1, since: e.since })).toBe(false);
+    expect(leanRun({ runs: e.runs + 4, since: e.since })).toBe(true);
+    // a new day starts from nothing
+    expect(effortToday({ effort: { day: "2020-01-01", runs: 30, since: 28 } }, now)).toMatchObject({ runs: 0, since: 0 });
+  });
+  it("keeps a second look on a stuck page small inside a lean run", () => {
+    const s = { stuckRepeats: 1, navCalls: 0, visionCalls: 0 };
+    expect(stuckBudget(s, LEAN_VISION)).toBe("small");
+    expect(LEAN_VISION - s.visionCalls).toBe(12);
+    const full = { stuckRepeats: 1, navCalls: 0, visionCalls: 0 };
+    stuckBudget(full);
+    expect(VISION_BUDGET - full.visionCalls).toBe(12);
+  });
+});

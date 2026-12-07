@@ -10,7 +10,7 @@ import { normalizeUrl } from "@/lib/portal-url";
 import { effortToday, markSubmitted, movingAgain, RUNS_PER_DAY, serverDeps, setRunner, stallAlert, type RunnerState } from "@/agents/runner";
 import { alert } from "@/lib/alerts";
 import { ourSide } from "@/lib/portal-progress";
-import { REPEAT_NOTE, stuckBudget, stuckMark } from "@/lib/runner-guard";
+import { LEAN_VISION, leanRun, REPEAT_NOTE, stuckBudget, stuckMark } from "@/lib/runner-guard";
 import { recordQuestions } from "@/lib/portal-questions";
 import { askToPay, paymentNeeded } from "@/lib/billing";
 import { applicationBrief, learn, knownRoute, learnRoute } from "@/lib/school-memory";
@@ -103,24 +103,26 @@ export async function POST(req: NextRequest) {
     if (row?.runner_mode !== "extension" && !b.claim) return NextResponse.json({ stop: "the cloud runner has this application" });
     if (!["ready", "running", "needs_you", "failed"].includes(row?.runner_status ?? "")) return NextResponse.json({ stop: "this application is no longer queued" });
     const st = (row?.runner_state ?? {}) as RunnerState;
+    // the same day's effort as the cloud runner: past three runs today, a smaller look (review A7)
+    const effort = effortToday(st);
+    const lean = leanRun({ runs: effort.runs + 1, since: effort.since });
     // stopped on the same page twice already: don't spend another run's model calls on it
     const budget = { navCalls: 0, visionCalls: 0 } as RunnerState;
     budget.stuckRepeats = st.stuckRepeats;
-    if (stuckBudget(budget) === "stop") {
+    if (stuckBudget(budget, lean ? LEAN_VISION : undefined) === "stop") {
       await db.from("applications").update({ runner_status: "needs_you", runner_note: REPEAT_NOTE, runner_updated_at: new Date().toISOString() }).eq("id", b.application);
       return NextResponse.json({ stop: REPEAT_NOTE });
     }
     const portal = normalizeUrl(app.portal_url) ?? normalizeUrl((app.programs as unknown as { url: string | null }).url);
     if (!portal && !st.last_url) return NextResponse.json({ stop: "no portal link yet: add it on the application page" });
     // the same day's effort cap as the cloud runner: past it, the extension stops until tomorrow
-    const effort = effortToday(st);
     if (effort.over) {
       await db.from("applications").update({ runner_status: "ready", runner_note: `resting: carries on tomorrow at ${effort.resumeAt.toISOString().slice(11, 16)} UTC`, runner_state: { ...st, resting: effort.resumeAt.toISOString(), resume_at: effort.resumeAt.getTime() }, runner_updated_at: new Date().toISOString() }).eq("id", b.application);
       await alert(`runner-effort:${b.application}:${effort.day}`, `${sheet.school}: ${RUNS_PER_DAY} Chrome runs today without finishing`, { application: b.application, school: sheet.school, last_url: st.last_url ?? portal ?? "" }).catch(() => false);
       return NextResponse.json({ stop: "resting until tomorrow" });
     }
-    await db.from("applications").update({ runner_state: { ...st, effort: { day: effort.day, runs: effort.runs + 1 }, resting: null } }).eq("id", b.application);
-    st.effort = { day: effort.day, runs: effort.runs + 1 };
+    st.effort = { day: effort.day, runs: effort.runs + 1, since: effort.since };
+    await db.from("applications").update({ runner_state: { ...st, resting: null } }).eq("id", b.application);
     await movingAgain(uid, b.application, sheet.school, st);
     await db
       .from("applications")
@@ -132,6 +134,7 @@ export async function POST(req: NextRequest) {
     void _drop;
     return NextResponse.json({
       state: { ...state, steps: 0, samePageCount: 0, navCalls: budget.navCalls ?? 0, visionCalls: budget.visionCalls ?? 0, decided: [] },
+      visionBudget: lean ? LEAN_VISION : undefined,
       url: normalizeUrl(st.last_url) ?? portal,
       canReadMail: await canReadMail(uid).catch(() => false),
       accountEmail: sheet.fields.email ?? "",
@@ -154,7 +157,7 @@ export async function POST(req: NextRequest) {
   const told = ["navigate", "decide", "see"].includes(b.op) ? await instructions(b.application).catch(() => []) : [];
   const prog = app.programs as unknown as { name: string; degree: string | null; school_id: string };
   const schoolNotes = b.op === "navigate" ? await applicationBrief(prog.school_id, levelOf(prog.degree, prog.name)).catch(() => "") : "";
-  const deps = serverDeps({ userId: uid, applicationId: b.application, jobId: null, sheet, readMail, host: () => host, instructions: told, schoolNotes });
+  const deps = serverDeps({ userId: uid, applicationId: b.application, jobId: null, sheet, readMail, host: () => host, instructions: told, schoolNotes, lean: leanRun(effortToday((row?.runner_state ?? {}) as RunnerState)) });
 
   if (b.op === "login_get") return NextResponse.json({ login: await deps.existingLogin() });
   if (b.op === "login_create") return NextResponse.json({ login: await deps.createLogin(b.email || deps.accountEmail) });

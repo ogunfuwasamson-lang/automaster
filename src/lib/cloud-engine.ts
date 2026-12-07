@@ -295,6 +295,8 @@ export interface EngineDeps {
   decide?(fields: PageField[], page: { url: string; title: string; body: string; errors?: string[] }): Promise<Fill[]>;
   // look at a screenshot and pick one mouse or keyboard step (custom dropdowns, widgets the DOM can't explain)
   see?(input: SeeInput): Promise<SeeAction | null>;
+  // screenshot steps this run: VISION_BUDGET, or fewer once the agents have had several runs today (review A7)
+  visionBudget?: number;
   // the value behind a fill-sheet key, for typing what the screenshot step chose
   sheetValue?(key: string): string | null;
   // password resets: the reset link the portal emailed after `since`, and a new password saved to the vault
@@ -938,7 +940,8 @@ async function visionLoop(page: Page, deps: EngineDeps, state: EngineState, goal
   const log = (t: string) => (state.visionHistory = [...(state.visionHistory ?? []), t].slice(-14));
   const main = page.mainFrame();
   const sig = () => main.evaluate(() => (window as unknown as AM).__am.sig(), undefined).catch(() => "");
-  for (let i = 0; i < max && (state.visionCalls ?? 0) < VISION_BUDGET && idle < 3; i++) {
+  const budget = deps.visionBudget ?? VISION_BUDGET;
+  for (let i = 0; i < max && (state.visionCalls ?? 0) < budget && idle < 3; i++) {
     if (deps.shouldStop?.()) break;
     state.visionCalls = (state.visionCalls ?? 0) + 1;
     await main.helper().catch(() => {});
