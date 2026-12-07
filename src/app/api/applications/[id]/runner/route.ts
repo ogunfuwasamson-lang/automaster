@@ -6,6 +6,7 @@ import { logEvent } from "@/lib/events";
 import { queueRunner } from "@/agents/runner";
 import { enqueue } from "@/lib/queue";
 import { after } from "next/server";
+import { kick } from "@/lib/kick";
 
 export const runtime = "nodejs";
 
@@ -57,7 +58,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
       .eq("id", id);
     if (cur?.runner_mode !== "extension") {
       await enqueue({ userId: auth.user.id, agent: "runner", task: "run", payload: { applicationId: id } });
-      after(() => fetch(`${req.nextUrl.origin}/api/runner/work`, { method: "POST", headers: { authorization: `Bearer ${process.env.CRON_SECRET}` }, signal: AbortSignal.timeout(8000) }).then(() => undefined, () => undefined));
+      after(() => kick("/api/runner/work"));
     }
     await logEvent({ userId: auth.user.id, actor: "user", action: "runner.resumed", applicationId: id });
     return NextResponse.json({ ok: true, mode: cur?.runner_mode ?? "cloud" });
@@ -79,7 +80,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     if (app.status !== "packet_approved") return NextResponse.json({ error: "approve the packet first" }, { status: 400 });
     await db.from("applications").update({ runner_mode: "cloud" }).eq("id", id);
     await queueRunner(auth.user.id, id);
-    after(() => fetch(`${req.nextUrl.origin}/api/runner/work`, { method: "POST", headers: { authorization: `Bearer ${process.env.CRON_SECRET}` }, signal: AbortSignal.timeout(8000) }).then(() => undefined, () => undefined));
+    after(() => kick("/api/runner/work"));
     await logEvent({ userId: auth.user.id, actor: "user", action: "runner.queued", applicationId: id });
     return NextResponse.json({ ok: true });
   }
@@ -92,7 +93,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     else if (parsed.data.find_portal_again) await db.from("applications").update({ portal_url: null }).eq("id", id);
     // same portal: carry on from where it stopped, signed in. a new portal link: start from that link
     await queueRunner(auth.user.id, id, { fresh: changed });
-    after(() => fetch(`${req.nextUrl.origin}/api/runner/work`, { method: "POST", headers: { authorization: `Bearer ${process.env.CRON_SECRET}` }, signal: AbortSignal.timeout(8000) }).then(() => undefined, () => undefined));
+    after(() => kick("/api/runner/work"));
   }
   await logEvent({ userId: auth.user.id, actor: "user", action: "runner.queued", applicationId: id });
   return NextResponse.json({ ok: true });

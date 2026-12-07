@@ -10,6 +10,7 @@ import { drain } from "@/lib/jobs";
 import { requeueAfterPause, sweepOrphans } from "@/lib/requeue";
 import { after } from "next/server";
 import { setOptOut } from "@/lib/broadcast";
+import { kick } from "@/lib/kick";
 
 // the applicant's own controls: stop button, autonomy dial, fee envelope, digest
 const Body = z.discriminatedUnion("action", [
@@ -83,7 +84,7 @@ export async function POST(req: NextRequest) {
   if (b.action === "retry_runner") {
     const { data: stuck } = await db.from("applications").select("id").eq("user_id", uid).eq("status", "packet_approved").in("runner_status", ["needs_you", "failed"]);
     for (const a of stuck ?? []) await queueRunner(uid, a.id);
-    after(() => fetch(`${req.nextUrl.origin}/api/runner/work`, { method: "POST", headers: { authorization: `Bearer ${process.env.CRON_SECRET}` }, signal: AbortSignal.timeout(8000) }).then(() => undefined, () => undefined));
+    after(() => kick("/api/runner/work"));
     return NextResponse.json({ ok: true, queued: stuck?.length ?? 0 });
   }
 

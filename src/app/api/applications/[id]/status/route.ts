@@ -12,6 +12,7 @@ import type { AppStatus } from "@/lib/app-state";
 import { settleHold } from "@/lib/wallet";
 import { recordDecision } from "@/lib/decisions";
 import { acceptOffer, declineOffer, undoOffer } from "@/lib/acceptance";
+import { kick } from "@/lib/kick";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -63,7 +64,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
       const r = await approvePacket(uid, id, { via: "web" });
       if (!r.ok) return NextResponse.json({ error: r.error }, { status: 400 });
       // signed: the cloud runner takes it from here (finds the portal, creates the account, fills, submits)
-      if (r.runner) after(() => fetch(`${req.nextUrl.origin}/api/runner/work`, { method: "POST", headers: { authorization: `Bearer ${process.env.CRON_SECRET}` }, signal: AbortSignal.timeout(8000) }).then(() => undefined, () => undefined));
+      if (r.runner) after(() => kick("/api/runner/work"));
       after(() => askForChrome(uid, id).catch(() => {}));
       return NextResponse.json({ ok: true });
     }

@@ -11,7 +11,6 @@ import { sendMonthlyAlerts } from "@/lib/deadline-alerts";
 import { sweepOrphans, sweepResumable } from "@/lib/requeue";
 import { admin } from "@/lib/supabase/admin";
 import { enqueue } from "@/lib/queue";
-import { appUrl } from "@/lib/gmail";
 import { SITE } from "@/lib/site";
 import { aiPausedUntil, ensureAiWorks } from "@/lib/ai-health";
 import { autoPrepare, startShortlist } from "@/lib/kickoff";
@@ -21,6 +20,7 @@ import { warnIfCreditLow } from "@/lib/credit";
 import { askToConnect, syncDueCalendars } from "@/lib/calendar-sync";
 import { scheduleMoveDaily } from "@/lib/move-sweep";
 import { cronAuthorized } from "@/lib/cron-auth";
+import { kick } from "@/lib/kick";
 import { extraDrains } from "@/lib/inbox-cadence";
 import { dueKey, type Task } from "@/lib/worker-schedule";
 
@@ -93,25 +93,11 @@ async function handle(req: NextRequest) {
   // (api/worker/drain), up to WORKER_FANOUT (review R4, dec 2026)
   const { count: backlog } = await admin().from("jobs").select("id", { count: "exact", head: true }).neq("agent", "runner").eq("status", "queued").lte("run_at", new Date().toISOString());
   const extra = extraDrains(backlog ?? 0, Number(process.env.WORKER_FANOUT ?? 4));
-  if (extra) {
-    after(() =>
-      Promise.all(
-        Array.from({ length: extra }, () =>
-          fetch(`${appUrl()}/api/worker/drain`, { method: "POST", headers: { authorization: `Bearer ${process.env.CRON_SECRET}` }, signal: AbortSignal.timeout(8000) }).catch(() => null), // fire and forget
-        ),
-      ).then(() => undefined),
-    );
-  }
+  if (extra) after(() => Promise.all(Array.from({ length: extra }, () => kick("/api/worker/drain"))).then(() => undefined));
   // portal work runs in its own function (it ships chromium). poke it when some is due: up to 3 in parallel.
   const { count } = await admin().from("jobs").select("id", { count: "exact", head: true }).eq("agent", "runner").eq("status", "queued").lte("run_at", new Date().toISOString());
   if (count) {
-    after(() =>
-      Promise.all(
-        Array.from({ length: Math.min(count, 3) }, () =>
-          fetch(`${appUrl()}/api/runner/work`, { method: "POST", headers: { authorization: `Bearer ${process.env.CRON_SECRET}` }, signal: AbortSignal.timeout(8000) }).catch(() => null), // fire and forget
-        ),
-      ).then(() => undefined),
-    );
+    after(() => Promise.all(Array.from({ length: Math.min(count, 3) }, () => kick("/api/runner/work"))).then(() => undefined));
   }
   return NextResponse.json({ ran: results.length, results, mail: mail.length, digests, runner: count ?? 0, drains: extra });
 }
