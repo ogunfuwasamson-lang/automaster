@@ -6,6 +6,7 @@ import { enqueue } from "@/lib/queue";
 import { rankMatches, type LibraryProgram, type Match, type MatchPrefs, type StudyLevel } from "@/lib/match-rules";
 import { matchCriteria } from "@/lib/sharpen";
 import { searchableRegions, usStudyBlocked } from "@/lib/us-visa-suspension";
+import { every } from "@/lib/paging";
 
 export type InstantMatch = Match & { awards: number };
 
@@ -16,14 +17,18 @@ const slugify = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0
 let cache: { at: number; rows: LibraryProgram[] } | null = null;
 async function library(): Promise<LibraryProgram[]> {
   if (cache && Date.now() - cache.at < 10 * 60_000) return cache.rows;
-  const { data } = await admin()
-    .from("programs")
-    .select("id, name, degree, url, kind, deadlines, funding_signals, test_policy, tuition_usd, schools!inner(name, country, region, ranking_note)")
-    .not("schools.region", "is", null)
-    // checked programmes only: one added from an applicant's admission letter isn't researched yet (agents/admission)
-    .not("verified_at", "is", null)
-    .limit(5000);
-  const rows = (data ?? []).map((r) => ({ ...r, school: r.schools as unknown as LibraryProgram["school"] })) as unknown as LibraryProgram[];
+  // every checked programme: the database hands back 1,000 rows a request, and the library is past that (review R3)
+  const data = await every((a, b) =>
+    admin()
+      .from("programs")
+      .select("id, name, degree, url, kind, deadlines, funding_signals, test_policy, tuition_usd, schools!inner(name, country, region, ranking_note)")
+      .not("schools.region", "is", null)
+      // checked programmes only: one added from an applicant's admission letter isn't researched yet (agents/admission)
+      .not("verified_at", "is", null)
+      .order("id")
+      .range(a, b),
+  );
+  const rows = data.map((r) => ({ ...r, school: r.schools as unknown as LibraryProgram["school"] })) as unknown as LibraryProgram[];
   cache = { at: Date.now(), rows };
   return rows;
 }

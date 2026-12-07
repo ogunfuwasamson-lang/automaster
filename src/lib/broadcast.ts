@@ -7,6 +7,7 @@ import { SITE } from "@/lib/site";
 import { notify } from "@/lib/notify";
 import { logEvent } from "@/lib/events";
 import { personalise, toBlocks, toText, type Broadcast } from "@/lib/broadcast-format";
+import { chunks, every } from "@/lib/paging";
 
 // the operator emailing many applicants at once: who's in each group, the opt-out list, and sending through
 // resend's batch endpoint (100 a call). nothing is sent without an explicit "send" from an admin; team and test
@@ -78,17 +79,22 @@ async function lastSignIns(): Promise<{ last: Map<string, string>; banned: Set<s
 
 export async function recipients(aud: Audience, country?: string): Promise<Recipient[]> {
   const db = admin();
-  const [{ data: people }, team, off, { last, banned }] = await Promise.all([
-    db.from("profiles").select("id, email, full_name, billing_country, created_at, identity:profile->identity, first:portal_details->>legal_first_name, preferred:portal_details->>preferred_name").limit(20000),
+  const [people, team, off, { last, banned }] = await Promise.all([
+    every((a, b) =>
+      db.from("profiles").select("id, email, full_name, billing_country, created_at, identity:profile->identity, first:portal_details->>legal_first_name, preferred:portal_details->>preferred_name").order("id").range(a, b),
+    ),
     teamIds(),
     optedOut(),
     lastSignIns(),
   ]);
-  let list = ((people ?? []) as Who[]).filter((p) => p.email && /@/.test(p.email) && !banned.has(p.id) && !off.has(p.id) && (aud === "team" ? team.has(p.id) : !team.has(p.id)));
+  let list = (people as unknown as Who[]).filter((p) => p.email && /@/.test(p.email) && !banned.has(p.id) && !off.has(p.id) && (aud === "team" ? team.has(p.id) : !team.has(p.id)));
   if (aud === "listed" || aud === "started" || aud === "signed") {
-    const { data: apps } = await db.from("applications").select("user_id, status").in("user_id", list.map((p) => p.id)).neq("status", "dropped").limit(50000);
+    const apps: { user_id: string; status: string }[] = [];
+    for (const ids of chunks(list.map((p) => p.id))) {
+      apps.push(...(await every<{ id: string; user_id: string; status: string }>((a, b) => db.from("applications").select("id, user_id, status").in("user_id", ids).neq("status", "dropped").order("id").range(a, b))));
+    }
     const by = new Map<string, Set<string>>();
-    for (const a of apps ?? []) (by.get(a.user_id as string) ?? by.set(a.user_id as string, new Set()).get(a.user_id as string)!).add(a.status as string);
+    for (const a of apps) (by.get(a.user_id as string) ?? by.set(a.user_id as string, new Set()).get(a.user_id as string)!).add(a.status as string);
     const has = (id: string, ss: string[]) => ss.some((s) => by.get(id)?.has(s));
     if (aud === "listed") list = list.filter((p) => has(p.id, LISTED));
     if (aud === "signed") list = list.filter((p) => has(p.id, SIGNED));

@@ -11,6 +11,7 @@ import { emailHtml, type Block } from "@/lib/email-layout";
 import { journeyBlock } from "@/lib/email-journey";
 import { loadToday } from "@/lib/today-data";
 import type { JourneyMap } from "@/lib/journey-map";
+import { every } from "@/lib/paging";
 
 // the weekly report from Ivyward AI: one short read on Monday morning. what's working (with numbers), the two or
 // three things holding the season back, each with one button, a row of numbers, and a closing line. kept in the
@@ -192,9 +193,9 @@ export async function runWeekly(userId: string): Promise<{ id: string; emailed: 
 
 // mondays at 8am in each applicant's time zone
 export async function scheduleWeekly(now = new Date()) {
-  const { data } = await admin().from("profiles").select("id, timezone").eq("digest_enabled", true).limit(5000);
+  const data = await every<{ id: string; timezone: string | null }>((a, b) => admin().from("profiles").select("id, timezone").eq("digest_enabled", true).order("id").range(a, b));
   let n = 0;
-  for (const p of data ?? []) {
+  for (const p of data) {
     const tz = p.timezone || "Africa/Lagos";
     let weekday = "";
     try {

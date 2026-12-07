@@ -3,6 +3,7 @@ import { admin } from "@/lib/supabase/admin";
 import { logEvent } from "@/lib/events";
 import { notify } from "@/lib/notify";
 import { dueBucket, essaysReady, isoWeek, waitingSummary, type PieceState } from "@/lib/writing";
+import { chunks, every } from "@/lib/paging";
 
 // the writing agents are done with an application: say so. the status moves to "ready for you" (it used to stay
 // on "agents are preparing it" forever) and the applicant gets a notice and one email with the deadline.
@@ -75,8 +76,12 @@ export async function nudgeWaiting(now = new Date()): Promise<number> {
   const db = admin();
   const { data } = await db.from("applications").select("id, user_id, target_deadline, programs(schools(name))").eq("status", "ready_for_review").limit(1000);
   if (!data?.length) return 0;
-  const { data: notices } = await db.from("notifications").select("user_id, dedupe_key, created_at").like("dedupe_key", "review:%").in("user_id", [...new Set(data.map((a) => a.user_id as string))]);
-  const since = new Map((notices ?? []).map((n) => [`${n.user_id}:${(n.dedupe_key as string).slice(7)}`, n.created_at as string]));
+  // 200 people a request, every notice (review R3, R5)
+  const notices: { user_id: string; dedupe_key: string; created_at: string }[] = [];
+  for (const ids of chunks([...new Set(data.map((a) => a.user_id as string))])) {
+    notices.push(...(await every<{ id: string; user_id: string; dedupe_key: string; created_at: string }>((a, b) => db.from("notifications").select("id, user_id, dedupe_key, created_at").like("dedupe_key", "review:%").in("user_id", ids).order("id").range(a, b))));
+  }
+  const since = new Map(notices.map((n) => [`${n.user_id}:${n.dedupe_key.slice(7)}`, n.created_at]));
   const by = new Map<string, { school: string; readySince: string; deadline: string | null }[]>();
   for (const a of data) {
     const readySince = since.get(`${a.user_id}:${a.id}`);
