@@ -14,10 +14,14 @@ Each file is for psql (psql -v ON_ERROR_STOP=1 -f FILE), and loads nothing when:
   psql -v force=1 loads it anyway.
 Usage: python3 -I to_sql.py OUT_DIR [source ...]     (all sources in data/funding/sources.json when none named)
 """
+import collections
 import gzip
+import hashlib
 import json
 import os
+import re
 import sys
+import unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "..", "data", "funding")
@@ -137,6 +141,20 @@ def guarded(key, meta, count, statements):
             "\\endif"]
 
 
+def unique_slugs(records, source):
+    """A record's slug is its name and 6 characters of a hash of source + source_ref (common.py), and slugs are unique
+    across the catalog. A board where thousands of offers share one name ("Ausbildung 2027", 4,496 at the IHK) can give
+    two of them the same 6 characters (7 Dec 2026: two IHK offers met at ausbildung-2027-b0d349 and the load stopped).
+    Those, and only those, get 10 characters: every other slug, and its page, stays as it was."""
+    counts = collections.Counter(r["slug"] for r in records)
+    for r in records:
+        if counts[r["slug"]] > 1:
+            name = unicodedata.normalize("NFKD", r.get("name") or "").encode("ascii", "ignore").decode().lower()
+            base = re.sub(r"[^a-z0-9]+", "-", name).strip("-")[:70].strip("-") or "award"
+            r["slug"] = f"{base}-{hashlib.sha256((source + ':' + r['source_ref']).encode()).hexdigest()[:10]}"
+    return records
+
+
 def main():
     out_dir = sys.argv[1]
     os.makedirs(out_dir, exist_ok=True)
@@ -150,7 +168,7 @@ def main():
             with gzip.open(path, "rt", encoding="utf-8") as f:
                 records.extend(json.loads(line) for line in f)
         reviews = reviews_for(key)
-        records = apply_reviews(records, reviews)
+        records = unique_slugs(apply_reviews(records, reviews), key)
         path = os.path.join(out_dir, f"{key}.sql")
         with open(path, "w", encoding="utf-8") as f:
             f.write(source_sql(key, manifest[key], records, reviews))

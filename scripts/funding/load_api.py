@@ -72,7 +72,7 @@ def main():
             with gzip.open(path, "rt", encoding="utf-8") as f:
                 records.extend(json.loads(line) for line in f)
         reviews = to_sql.reviews_for(k)
-        records = to_sql.apply_reviews(records, reviews)
+        records = to_sql.unique_slugs(to_sql.apply_reviews(records, reviews), k)
         src = rpc(base, key, "funding_load_source", {"p_key": k, "p_meta": manifest[k], "p_records": len(records)})
         loaded = 0
         for i in range(0, len(records), BATCH):
