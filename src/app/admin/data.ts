@@ -1,4 +1,5 @@
 import "server-only";
+import { every } from "@/lib/paging";
 import { creditPolicy } from "@/lib/credit";
 import { DEFAULT_POLICY } from "@/lib/credit-policy";
 import { admin } from "@/lib/supabase/admin";
@@ -99,24 +100,8 @@ const host = (u: string | null | undefined) => {
   }
 };
 
-type Page<T> = PromiseLike<{ data: T[] | null; error: { message: string } | null }>;
-
-// supabase hands back at most 1,000 rows a request whatever .limit() says: page through, or the counts are wrong
-export async function every<T>(page: (from: number, to: number) => Page<T>, cap = 200_000): Promise<T[]> {
-  const out: T[] = [];
-  for (let from = 0; from < cap; from += 1000) {
-    // a busy database drops the odd page: try it twice more before the whole console gives up (2 dec 2026)
-    let { data, error } = await page(from, from + 999);
-    for (let tries = 1; error && tries <= 2; tries++) {
-      await new Promise((r) => setTimeout(r, 500 * tries));
-      ({ data, error } = await page(from, from + 999));
-    }
-    if (error) throw new Error(error.message);
-    out.push(...(data ?? []));
-    if (!data || data.length < 1000) break;
-  }
-  return out;
-}
+// the pager lives in lib/paging (the scheduled passes page through too); the console keeps using it from here
+export { every } from "@/lib/paging";
 
 // when each account last signed in (auth keeps it; profiles don't)
 // last sign-in per account, and which accounts are deactivated (banned in auth)

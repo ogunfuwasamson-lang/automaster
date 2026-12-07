@@ -1,5 +1,4 @@
 import { NextResponse, after, type NextRequest } from "next/server";
-import { timingSafeEqual } from "node:crypto";
 import { drain } from "@/lib/jobs";
 import { sendDue } from "@/lib/outbox";
 import { scheduleDigests } from "@/lib/digest";
@@ -21,27 +20,21 @@ import { sendPayNudges } from "@/lib/nudge";
 import { warnIfCreditLow } from "@/lib/credit";
 import { askToConnect, syncDueCalendars } from "@/lib/calendar-sync";
 import { scheduleMoveDaily } from "@/lib/move-sweep";
+import { cronAuthorized } from "@/lib/cron-auth";
+import { extraDrains } from "@/lib/inbox-cadence";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
 
 // hit by supabase pg_cron every minute (see README) and by the vercel daily cron as a backstop.
-function authorized(req: NextRequest) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret) return false;
-  const got = req.headers.get("authorization")?.replace(/^Bearer /, "") ?? "";
-  const a = Buffer.from(got);
-  const b = Buffer.from(secret);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
-
 async function handle(req: NextRequest) {
-  if (!authorized(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!cronAuthorized(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   // every recurring check runs every 5 minutes: inbox, digests (sent once a day; idempotency keys stop
   // duplicates) and the sweep that restarts applications a profile change could unblock
-  const tick = new Date().getUTCMinutes() % 5 === 0;
+  const now = new Date();
+  const tick = now.getUTCMinutes() % 5 === 0;
   const digests = tick ? await scheduleDigests().catch(() => 0) : 0;
-  if (tick) await scheduleInbox().catch(() => 0);
+  if (tick) await scheduleInbox(now).catch(() => 0);
   if (tick) await scheduleWeekly().catch(() => 0);
   // once a day: african prices follow the exchange rate (refreshes when 25+ days old)
   if (tick && new Date().getUTCHours() === 3 && new Date().getUTCMinutes() < 5) await refreshPrices().catch(() => null);
@@ -100,6 +93,19 @@ async function handle(req: NextRequest) {
     return NextResponse.json({ ran: 0, aiPausedUntil: new Date(pausedUntil).toISOString(), mail: mail.length, digests });
   }
   const [results, mail] = await Promise.all([drain(`vercel-${process.env.VERCEL_REGION ?? "local"}`, 5), sendDue().catch(() => [])]);
+  // more due than one drain takes (inbox checks, a busy morning): a few more drains in parallel, each its own function
+  // (api/worker/drain), up to WORKER_FANOUT (review R4, dec 2026)
+  const { count: due } = await admin().from("jobs").select("id", { count: "exact", head: true }).neq("agent", "runner").eq("status", "queued").lte("run_at", new Date().toISOString());
+  const extra = extraDrains(due ?? 0, Number(process.env.WORKER_FANOUT ?? 4));
+  if (extra) {
+    after(() =>
+      Promise.all(
+        Array.from({ length: extra }, () =>
+          fetch(`${appUrl()}/api/worker/drain`, { method: "POST", headers: { authorization: `Bearer ${process.env.CRON_SECRET}` }, signal: AbortSignal.timeout(8000) }).catch(() => null), // fire and forget
+        ),
+      ).then(() => undefined),
+    );
+  }
   // portal work runs in its own function (it ships chromium). poke it when some is due: up to 3 in parallel.
   const { count } = await admin().from("jobs").select("id", { count: "exact", head: true }).eq("agent", "runner").eq("status", "queued").lte("run_at", new Date().toISOString());
   if (count) {
@@ -111,7 +117,7 @@ async function handle(req: NextRequest) {
       ).then(() => undefined),
     );
   }
-  return NextResponse.json({ ran: results.length, results, mail: mail.length, digests, runner: count ?? 0 });
+  return NextResponse.json({ ran: results.length, results, mail: mail.length, digests, runner: count ?? 0, drains: extra });
 }
 
 async function announceSchoolsOnce() {
