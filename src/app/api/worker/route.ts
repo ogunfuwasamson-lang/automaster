@@ -22,6 +22,7 @@ import { askToConnect, syncDueCalendars } from "@/lib/calendar-sync";
 import { scheduleMoveDaily } from "@/lib/move-sweep";
 import { cronAuthorized } from "@/lib/cron-auth";
 import { extraDrains } from "@/lib/inbox-cadence";
+import { dueKey, type Task } from "@/lib/worker-schedule";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -29,18 +30,19 @@ export const maxDuration = 300;
 // hit by supabase pg_cron every minute (see README) and by the vercel daily cron as a backstop.
 async function handle(req: NextRequest) {
   if (!cronAuthorized(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  // one clock reading for the whole run: a slow step no longer pushes the later ones out of their minute (review R2)
+  const now = new Date();
   // every recurring check runs every 5 minutes: inbox, digests (sent once a day; idempotency keys stop
   // duplicates) and the sweep that restarts applications a profile change could unblock
-  const now = new Date();
   const tick = now.getUTCMinutes() % 5 === 0;
+  // the hourly and daily tasks (lib/worker-schedule): each runs on the first call at or after its time in its period
+  const due = await scheduled(now).catch(() => async () => false);
   const digests = tick ? await scheduleDigests().catch(() => 0) : 0;
   if (tick) await scheduleInbox(now).catch(() => 0);
   if (tick) await scheduleWeekly().catch(() => 0);
-  // once a day: african prices follow the exchange rate (refreshes when 25+ days old)
-  if (tick && new Date().getUTCHours() === 3 && new Date().getUTCMinutes() < 5) await refreshPrices().catch(() => null);
+  if (await due("prices")) await refreshPrices().catch(() => null);
   if (tick) await sweepResumable().catch(() => 0);
   if (tick) await sweepOrphans().catch(() => 0);
-  // once a day: tell search engines about library pages that are new or re-checked since yesterday
   // the school directory's first announcement to IndexNow: once, then only new or re-checked pages daily
   if (tick) await announceSchoolsOnce().catch(() => null);
   // once: applicants whose shortlist finished before auto-prepare existed get their nearest deadlines started too
@@ -49,41 +51,35 @@ async function handle(req: NextRequest) {
   if (tick) await freeTierNoticeOnce().catch(() => null);
   // applications waiting on the applicant's sign-off with a deadline inside a week: remind them (once per step)
   if (tick) await nudgeReviews().catch(() => 0);
-  // once an hour is plenty: the notice key lets it through once a week per applicant
-  if (tick && new Date().getUTCMinutes() === 7) await nudgeWaiting().catch(() => 0);
-  // once an hour: WhatsApp updates, one message when something needs an applicant who has gone quiet (lib/whatsapp-server)
-  if (tick && new Date().getUTCMinutes() === 20) await sweepWhatsApp().catch(() => null);
-  // once an hour: engaged applicants who haven't paid get the next email in their sequence at 10am their time
-  if (tick && new Date().getUTCMinutes() < 5) await sendPayNudges().catch(() => 0);
-  // twice an hour: warn the operator before the AI credit runs out
-  if (tick && new Date().getUTCMinutes() % 30 === 11) await warnIfCreditLow().catch(() => false);
+  if (await due("nudgeWaiting")) await nudgeWaiting().catch(() => 0);
+  // one message when something needs an applicant who has gone quiet (lib/whatsapp-server)
+  if (await due("whatsapp")) await sweepWhatsApp().catch(() => null);
+  if (await due("payNudges")) await sendPayNudges().catch(() => 0);
+  if (await due("creditWarning")) await warnIfCreditLow().catch(() => false);
   // once: people the old flow left behind (essays finished but never handed over; setup left before the shortlist)
   if (tick) await handoffBackfillOnce().catch(() => null);
   // once: the shortlist for applicants whose setup named no field (their degree's subject is searched instead)
   if (tick) await shortlistBackfillOnce().catch(() => null);
-  if (tick && new Date().getUTCHours() === 4 && new Date().getUTCMinutes() < 5) {
-    const since = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  if (await due("indexnow")) {
+    const since = new Date(now.getTime() - 86400000).toISOString().slice(0, 10);
     await submitIndexNow(publicUrls(since)).catch(() => null);
     await submitIndexNow(await schoolUrls(since).catch(() => [])).catch(() => null);
     await submitIndexNow(await programmeUrls().catch(() => [])).catch(() => null);
   }
   // scholarship deadline alerts: the 1st of each month from 08:00 UTC, in batches until everyone has theirs
-  if (tick && new Date().getUTCDate() === 1 && new Date().getUTCHours() >= 8) await sendMonthlyAlerts(60).catch(() => null);
-  // once a day (07:00 UTC): the planner's pass for everyone near or after an admission: decisions that are due,
-  // replies to offers, the move's reminders and the work whose time has come (agents/planner daily)
-  if (tick && new Date().getUTCHours() === 7 && new Date().getUTCMinutes() < 5) await scheduleMoveDaily().catch(() => 0);
-  // the nightly learning pass (02:00 UTC), run under a staff account
-  if (tick && new Date().getUTCHours() === 2 && new Date().getUTCMinutes() < 5) await scheduleLearning().catch(() => null);
-  // the checked programme list grows by about 100 programmes a day until the founder's target (agents/library)
-  if (tick && new Date().getUTCHours() === 3 && new Date().getUTCMinutes() < 5) await scheduleLibrary().catch(() => null);
-  // the funding catalog: statuses roll over by date, and the records due their quarterly look are queued for the day
-  if (tick && new Date().getUTCHours() === 5 && new Date().getUTCMinutes() < 5) await scheduleFundingRecheck().catch(() => null);
-  if (tick && new Date().getUTCHours() === 6 && new Date().getUTCMinutes() < 5) await thousandUsersOnce().catch(() => null);
+  if (tick && now.getUTCDate() === 1 && now.getUTCHours() >= 8) await sendMonthlyAlerts(60).catch(() => null);
+  // the planner's pass for everyone near or after an admission: decisions that are due, replies to offers, the
+  // move's reminders and the work whose time has come (agents/planner daily)
+  if (await due("moveDaily")) await scheduleMoveDaily().catch(() => 0);
+  if (await due("learning")) await scheduleLearning(now).catch(() => null);
+  if (await due("library")) await scheduleLibrary(now).catch(() => null);
+  if (await due("fundingRecheck")) await scheduleFundingRecheck(now).catch(() => null);
+  if (await due("thousandUsers")) await thousandUsersOnce().catch(() => null);
   // google calendars: each connected applicant's deadlines and school events, once an hour (a twelfth each tick).
   // no AI involved, so this keeps going while agent work is paused. runs after the response.
   if (tick) after(() => syncDueCalendars().then(() => undefined, (e) => console.error("calendar sync pass failed", e)));
-  // once an hour: applicants with deadlines and no calendar get the one-time ask, at 9am their time
-  if (tick && new Date().getUTCMinutes() === 20) await askToConnect().catch(() => 0);
+  // applicants with deadlines and no calendar get the one-time ask, at 9am their time
+  if (await due("calendarAsk")) await askToConnect().catch(() => 0);
   // the AI provider refused calls for an account reason (credit, key): hold the queue instead of failing it
   // (a pause that ran out is checked with one small call before any job starts)
   await ensureAiWorks().catch(() => null);
@@ -95,8 +91,8 @@ async function handle(req: NextRequest) {
   const [results, mail] = await Promise.all([drain(`vercel-${process.env.VERCEL_REGION ?? "local"}`, 5), sendDue().catch(() => [])]);
   // more due than one drain takes (inbox checks, a busy morning): a few more drains in parallel, each its own function
   // (api/worker/drain), up to WORKER_FANOUT (review R4, dec 2026)
-  const { count: due } = await admin().from("jobs").select("id", { count: "exact", head: true }).neq("agent", "runner").eq("status", "queued").lte("run_at", new Date().toISOString());
-  const extra = extraDrains(due ?? 0, Number(process.env.WORKER_FANOUT ?? 4));
+  const { count: backlog } = await admin().from("jobs").select("id", { count: "exact", head: true }).neq("agent", "runner").eq("status", "queued").lte("run_at", new Date().toISOString());
+  const extra = extraDrains(backlog ?? 0, Number(process.env.WORKER_FANOUT ?? 4));
   if (extra) {
     after(() =>
       Promise.all(
@@ -118,6 +114,26 @@ async function handle(req: NextRequest) {
     );
   }
   return NextResponse.json({ ran: results.length, results, mail: mail.length, digests, runner: count ?? 0, drains: extra });
+}
+
+// each scheduled task's last period, read once a run. A task runs when its period's key is newer than the stored one,
+// and claims the period first in one update, so a second worker call in the same minute finds it taken
+async function scheduled(now: Date): Promise<(task: Task) => Promise<boolean>> {
+  const db = admin();
+  const { data, error } = await db.from("billing_settings").select("key, value").like("key", "cron:%");
+  if (error) throw new Error(error.message);
+  const last = new Map((data ?? []).map((r) => [r.key as string, r.value as string]));
+  return async (task) => {
+    const key = `cron:${task}`;
+    const want = dueKey(task, now, last.get(key));
+    if (!want) return false;
+    if (!last.has(key)) {
+      const { error: taken } = await db.from("billing_settings").insert({ key, value: want });
+      if (!taken) return true;
+    }
+    const { data: won } = await db.from("billing_settings").update({ value: want }).eq("key", key).lt("value", want).select("key");
+    return (won?.length ?? 0) > 0;
+  };
 }
 
 async function announceSchoolsOnce() {
@@ -186,10 +202,10 @@ async function shortlistBackfillOnce() {
   for (const p of people ?? []) await startShortlist(p.id as string, "backfill-fields").catch(() => false);
 }
 
-async function scheduleLearning() {
+async function scheduleLearning(now = new Date()) {
   const { data: owner } = await admin().from("profiles").select("id").eq("is_admin", true).order("created_at", { ascending: true }).limit(1).maybeSingle();
   if (!owner) return;
-  await enqueue({ userId: owner.id, agent: "learning", task: "nightly", idempotencyKey: `learn:${new Date().toISOString().slice(0, 10)}` });
+  await enqueue({ userId: owner.id, agent: "learning", task: "nightly", idempotencyKey: `learn:${now.toISOString().slice(0, 10)}` });
 }
 
 // the founder approved a second Agent37 machine for the form-filling agent (about $5-9 a month) once Ivyward has
@@ -209,16 +225,16 @@ async function thousandUsersOnce() {
   });
 }
 
-async function scheduleFundingRecheck() {
+async function scheduleFundingRecheck(now = new Date()) {
   const { data: owner } = await admin().from("profiles").select("id").eq("is_admin", true).order("created_at", { ascending: true }).limit(1).maybeSingle();
   if (!owner) return;
-  await enqueue({ userId: owner.id, agent: "funding", task: "sweep", idempotencyKey: `funding-sweep:${new Date().toISOString().slice(0, 10)}` });
+  await enqueue({ userId: owner.id, agent: "funding", task: "sweep", idempotencyKey: `funding-sweep:${now.toISOString().slice(0, 10)}` });
 }
 
-async function scheduleLibrary() {
+async function scheduleLibrary(now = new Date()) {
   const { data: owner } = await admin().from("profiles").select("id").eq("is_admin", true).order("created_at", { ascending: true }).limit(1).maybeSingle();
   if (!owner) return;
-  await enqueue({ userId: owner.id, agent: "library", task: "seed_day", idempotencyKey: `library-seed:${new Date().toISOString().slice(0, 10)}` });
+  await enqueue({ userId: owner.id, agent: "library", task: "seed_day", idempotencyKey: `library-seed:${now.toISOString().slice(0, 10)}` });
 }
 
 export const GET = handle;
