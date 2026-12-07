@@ -11,6 +11,7 @@ import { loadToday } from "@/lib/today-data";
 import { journeyBlock } from "@/lib/email-journey";
 import type { JourneyMap } from "@/lib/journey-map";
 import { every } from "@/lib/paging";
+import { MAIL_AGENT } from "@/lib/mail-batch";
 
 // the daily note in Ivyward's email layout: where they are on the journey, today's one task, then short lists
 export function digestHtml(g: Digest, name: string | null, task: { title: string; minutes: number; href: string; why?: string; cta?: string } | null, map?: JourneyMap | null, now = new Date()): string {
@@ -44,7 +45,8 @@ export function digestHtml(g: Digest, name: string | null, task: { title: string
 
 const DIGEST_HOUR = 7;
 
-// called by the worker a few times an hour: queue one digest per user at 7am their time
+// called by the worker a few times an hour: queue one digest per user at 7am their time (a mail drain sends them:
+// lib/mail-batch)
 export async function scheduleDigests(now = new Date()) {
   const db = admin();
   const data = await every<{ id: string; timezone: string | null; last_digest_at: string | null }>((a, b) =>
@@ -54,7 +56,7 @@ export async function scheduleDigests(now = new Date()) {
   for (const p of data) {
     if (localHour(p.timezone, now) !== DIGEST_HOUR) continue;
     if (p.last_digest_at && now.getTime() - Date.parse(p.last_digest_at) < 20 * 3600_000) continue;
-    await enqueue({ userId: p.id, agent: "system", task: "digest", idempotencyKey: `digest:${p.id}:${now.toISOString().slice(0, 10)}` });
+    await enqueue({ userId: p.id, agent: MAIL_AGENT, task: "digest", idempotencyKey: `digest:${p.id}:${now.toISOString().slice(0, 10)}` });
     queued++;
   }
   return queued;

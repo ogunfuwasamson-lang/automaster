@@ -13,6 +13,7 @@ import { journeyBlock } from "@/lib/email-journey";
 import { loadToday } from "@/lib/today-data";
 import type { JourneyMap } from "@/lib/journey-map";
 import { every } from "@/lib/paging";
+import { MAIL_AGENT } from "@/lib/mail-batch";
 
 // the weekly report from Ivyward AI: one short read on Monday morning. what's working (with numbers), the two or
 // three things holding the season back, each with one button, a row of numbers, and a closing line. kept in the
@@ -205,7 +206,7 @@ export async function scheduleWeekly(now = new Date()) {
       weekday = now.toUTCString().slice(0, 3);
     }
     if (weekday !== "Mon" || localHour(tz, now) !== 8) continue;
-    await enqueue({ userId: p.id, agent: "system", task: "weekly", idempotencyKey: `weekly:${p.id}:${iso(now)}` });
+    await enqueue({ userId: p.id, agent: MAIL_AGENT, task: "weekly", idempotencyKey: `weekly:${p.id}:${iso(now)}` });
     n++;
   }
   return n;

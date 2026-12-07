@@ -39,6 +39,9 @@ export const system: Record<string, Handler> = {
   },
   // the monday report from Ivyward AI
   "system.weekly": async (job) => runWeekly(job.user_id),
+  // the same two as queued since dec 2026: their own drain sends them a hundred a call (lib/mail-batch)
+  "mail.digest": async (job) => runDigest(job.user_id),
+  "mail.weekly": async (job) => runWeekly(job.user_id),
   // the admin email check (lib/mailer mailCheck): a test through each provider to the operator's alert address
   "system.mail_check": async () => ({ result: await (await import("@/lib/mailer")).mailCheck(process.env.ADMIN_ALERT_EMAIL || "emailolaoluwa@gmail.com") }),
   // a reminder Ivyward AI set (an event tomorrow, in an hour, a deadline in two days)
