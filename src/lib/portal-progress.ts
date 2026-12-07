@@ -21,7 +21,18 @@ export type RunView = {
   paymentAt?: number;
   resting?: string | null; // the day's effort cap was reached: carries on at this time (iso)
   wait?: { until: string | null; why: string } | null; // parked by the credit rules (lib/jobs noteRunnerWait)
+  oursSince?: number; // when it stopped on our side (agents/runner stallAlert): cleared when a run gets going again
 };
+
+// how long a stop on our side has lasted, in words ("40 minutes", "3 hours", "2 days"); null without a time
+export function stoppedFor(since: number | null | undefined, now = Date.now()): string | null {
+  if (!since || !Number.isFinite(since) || since > now) return null;
+  const mins = Math.max(1, Math.round((now - since) / 60_000));
+  if (mins < 60) return `${mins} minute${mins === 1 ? "" : "s"}`;
+  const hours = Math.round(mins / 60);
+  if (hours < 48) return `${hours} hour${hours === 1 ? "" : "s"}`;
+  return `${Math.round(hours / 24)} days`;
+}
 
 export type PortalInput = {
   status: string; // the application's status
@@ -104,7 +115,12 @@ export function portalSentence(v: PortalInput): string {
     const day = v.st.wait.until ? new Date(v.st.wait.until).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }) : null;
     return `Waiting${day ? ` until ${day}` : ""}: ${v.st.wait.why}. The agents carry on by themselves${day ? " then" : ""}.`;
   }
-  if (ourSide(v)) return `Ivyward is working on ${school}'s application site. Nothing for you to do; you'll hear from us if we need you.`;
+  // review P6: the applicant sees how long it has been and knows they'll be told when it moves (no promised time:
+  // nothing measures how long these take yet)
+  if (ourSide(v)) {
+    const f = stoppedFor(v.st?.oursSince);
+    return `Ivyward is working on ${school}'s application site${f ? `; it stopped ${f} ago` : ""}. Nothing for you to do: we'll tell you when it's moving again, and ask if we need you.`;
+  }
   if (v.runnerStatus === "needs_you") {
     switch (v.reason) {
       case "account":

@@ -7,7 +7,7 @@ import { canReadMail } from "@/lib/gmail";
 import { getLogin, markLogin } from "@/lib/vault";
 import { logEvent } from "@/lib/events";
 import { normalizeUrl } from "@/lib/portal-url";
-import { effortToday, markSubmitted, RUNS_PER_DAY, serverDeps, setRunner, stallAlert, type RunnerState } from "@/agents/runner";
+import { effortToday, markSubmitted, movingAgain, RUNS_PER_DAY, serverDeps, setRunner, stallAlert, type RunnerState } from "@/agents/runner";
 import { alert } from "@/lib/alerts";
 import { ourSide } from "@/lib/portal-progress";
 import { REPEAT_NOTE, stuckBudget, stuckMark } from "@/lib/runner-guard";
@@ -121,6 +121,7 @@ export async function POST(req: NextRequest) {
     }
     await db.from("applications").update({ runner_state: { ...st, effort: { day: effort.day, runs: effort.runs + 1 }, resting: null } }).eq("id", b.application);
     st.effort = { day: effort.day, runs: effort.runs + 1 };
+    await movingAgain(uid, b.application, sheet.school, st);
     await db
       .from("applications")
       .update({ runner_mode: "extension", runner_status: "running", runner_note: "working in your Chrome", runner_live_url: null, runner_session_id: null, runner_updated_at: new Date().toISOString() })

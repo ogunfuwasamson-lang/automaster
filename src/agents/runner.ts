@@ -168,7 +168,7 @@ async function issuedLogin(userId: string, applicationId: string, jobId: string 
 
 const PortalOut = z.object({ portal_url: z.string(), account_needed: z.enum(["yes", "no", "unknown"]), notes: z.string() });
 
-export type RunnerState = EngineState & GuardState & { autoResumes?: { day: string; n: number }; storage_enc?: string; last_url?: string; rechecks?: number; reason?: string | null; resume_at?: number; paused?: boolean; picks?: Record<string, string>; effort?: { day: string; runs: number }; resting?: string | null; refinds?: number; alerted?: string; wait?: { until: string | null; why: string } | null };
+export type RunnerState = EngineState & GuardState & { oursSince?: number; autoResumes?: { day: string; n: number }; storage_enc?: string; last_url?: string; rechecks?: number; reason?: string | null; resume_at?: number; paused?: boolean; picks?: Record<string, string>; effort?: { day: string; runs: number }; resting?: string | null; refinds?: number; alerted?: string; wait?: { until: string | null; why: string } | null };
 
 // the most cloud runs one application gets in a day. most need under ten; a portal the agents can't get through
 // used to take 80 to 290 a day, burning model calls with nothing to show. past this, it rests until the next morning
@@ -185,7 +185,29 @@ export function effortToday(st: Pick<RunnerState, "effort">, now = new Date()): 
 
 // a stop on our side: the applicant sees "Ivyward is working on this school's portal"; the operator gets the detail
 export async function stallAlert(applicationId: string, school: string, reason: string | null | undefined, note: string | null | undefined, url: string | null) {
+  // when it stopped, once per stop: the applicant sees how long it has been, and hears when it moves again (review P6)
+  const { data: row } = await admin().from("applications").select("runner_state").eq("id", applicationId).maybeSingle();
+  const st = (row?.runner_state ?? {}) as RunnerState;
+  if (row && !st.oursSince) await admin().from("applications").update({ runner_state: { ...st, oursSince: Date.now() } }).eq("id", applicationId);
   await alert(`runner-stall:${applicationId}:${reason ?? "stuck"}`, `${school}: the agents stopped on our side`, { application: applicationId, school, reason: reason ?? "stuck", note: note ?? "", page: url ?? "", admin: `https://tryivyward.com/admin?app=${applicationId}` }).catch(() => false);
+}
+
+// it had stopped on our side and a run is getting going again (in the cloud or in their Chrome): tell them, once per
+// stop, in the app, by email and on WhatsApp where they've written lately (lib/notify), and clear the mark (review P6)
+export async function movingAgain(userId: string, applicationId: string, school: string, state: RunnerState): Promise<void> {
+  if (!state.oursSince) return;
+  await notify({
+    userId,
+    key: `moving:${applicationId}:${state.oursSince}`,
+    kind: "info",
+    title: `Your ${school} application is moving again`,
+    body: "It had stopped on our side. The agents are carrying on, and they'll ask if they need anything from you.",
+    href: `/applications/${applicationId}`,
+    actionLabel: "Open the application",
+    email: true,
+  }).catch(() => {});
+  delete state.oursSince;
+  await setRunner(applicationId, { runner_state: { ...state } });
 }
 
 export async function setRunner(applicationId: string, patch: Record<string, unknown>) {
@@ -810,6 +832,7 @@ export const runner: Record<string, Handler> = {
       await alert(`runner-effort:${applicationId}:${effort.day}`, `${sheet.school}: ${RUNS_PER_DAY} runs today without finishing`, { application: applicationId, school: sheet.school, program: sheet.program, last_url: state.last_url ?? portal, note: (state.navHistory ?? []).slice(-4).join(" → ") }).catch(() => false);
       return { outcome: "resting", until: at.toISOString() };
     }
+    await movingAgain(job.user_id, applicationId, sheet.school, state);
     state.effort = { day: effort.day, runs: effort.runs + 1 };
     state.resting = null;
     state.wait = null;

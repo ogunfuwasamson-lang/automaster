@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ourSide, portalSentence, portalStages, yourTurn } from "@/lib/portal-progress";
+import { ourSide, portalSentence, portalStages, stoppedFor, yourTurn } from "@/lib/portal-progress";
 import { appWaiting, waitingList, type WaitApp } from "@/lib/waiting";
 import { ACCEPT, levelOf, portalVerdict, wrongAudience } from "@/lib/portal-check";
 import { accountUrls, platformOf } from "@/lib/portal-platforms";
@@ -47,7 +47,22 @@ describe("the progress line", () => {
 describe("the one sentence", () => {
   it("our side: no jargon, nothing to do", () => {
     const s = portalSentence({ ...base, runnerStatus: "needs_you", reason: "stuck", note: "can't find the next step on this page; open the portal" });
-    expect(s).toBe("Ivyward is working on McGill University's application site. Nothing for you to do; you'll hear from us if we need you.");
+    expect(s).toBe("Ivyward is working on McGill University's application site. Nothing for you to do: we'll tell you when it's moving again, and ask if we need you.");
+  });
+  // review P6: how long it has been, and the promise of a word when it moves
+  it("our side: says how long ago it stopped", () => {
+    const st = { oursSince: Date.now() - 3 * 3_600_000 - 60_000 };
+    const s = portalSentence({ ...base, runnerStatus: "failed", reason: null, note: "x", st });
+    expect(s).toBe("Ivyward is working on McGill University's application site; it stopped 3 hours ago. Nothing for you to do: we'll tell you when it's moving again, and ask if we need you.");
+  });
+  it("words a stop's length", () => {
+    const now = Date.parse("2026-12-07T12:00:00Z");
+    expect(stoppedFor(now - 30_000, now)).toBe("1 minute");
+    expect(stoppedFor(now - 40 * 60_000, now)).toBe("40 minutes");
+    expect(stoppedFor(now - 26 * 3_600_000, now)).toBe("26 hours");
+    expect(stoppedFor(now - 72 * 3_600_000, now)).toBe("3 days");
+    expect(stoppedFor(undefined, now)).toBeNull();
+    expect(stoppedFor(now + 60_000, now)).toBeNull();
   });
   it("the applicant's turn: the one thing to do", () => {
     expect(portalSentence({ ...base, runnerStatus: "needs_you", reason: "account" })).toMatch(/^Create your McGill University account/);
