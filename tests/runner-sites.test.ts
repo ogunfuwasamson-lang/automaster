@@ -27,3 +27,16 @@ describe("runner: this application's sites", () => {
     expect(onApplicationSite("not a url", ox, {})).toBe(true);
   });
 });
+
+// review A3: a Submit pressed on an earlier run, with no confirmation since, is held for the applicant once
+describe("runner: Submit pressed on an earlier run", async () => {
+  const { EARLIER_SUBMIT, pressedBefore } = await import("@/lib/cloud-engine");
+  it("holds an application before pressing Submit again", () => {
+    expect(pressedBefore({ submitEarlier: true })).toEqual([EARLIER_SUBMIT]);
+    expect(pressedBefore({ submitEarlier: false })).toEqual([]);
+    expect(pressedBefore({})).toEqual([]);
+  });
+  it("doesn't hold a follow-up job (a webinar form, a waiver request)", () => {
+    expect(pressedBefore({ submitEarlier: true }, "register for the webinar")).toEqual([]);
+  });
+});

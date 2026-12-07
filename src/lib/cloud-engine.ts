@@ -57,6 +57,7 @@ export interface EngineState {
   questions?: PortalQuestion[];
   reachedSubmit?: boolean;
   submitClicked?: boolean;
+  submitEarlier?: boolean; // Submit was pressed on an earlier run, and no confirmation has been seen since (review A3)
   accountAt?: number; // when we created the portal account (verification emails come after this)
   verifyWaitSince?: number;
   lastFingerprint?: string;
@@ -352,7 +353,13 @@ function arrived(state: EngineState, s: Snapshot) {
 }
 
 // the one call before a submit button is pressed: once per application (state.reviewed), on the page in view
+// review A3: Submit was pressed on an earlier run and no confirmation was seen since (time ran out, the browser went),
+// so the application may already be in. Held once for the applicant to check; Try again submits it
+export const EARLIER_SUBMIT = "Submit was already pressed on an earlier run, but no confirmation was seen: check the portal and your email for the school's receipt first";
+export const pressedBefore = (state: Pick<EngineState, "submitEarlier">, goal?: string) => (state.submitEarlier && !goal ? [EARLIER_SUBMIT] : []);
+
 async function reviewBeforeSubmit(page: Page, deps: EngineDeps, state: EngineState, extra: string[] = []): Promise<Outcome | null> {
+  extra = [...extra, ...pressedBefore(state, deps.goal)];
   if ((!deps.reviewSubmit || state.reviewed) && !extra.length) return null;
   const s = await snap(page).catch(() => null);
   if (!s) return null;
@@ -1151,6 +1158,8 @@ async function termCheck(page: Page, deps: EngineDeps, state: EngineState, body:
 
 export async function runEngine(page: Page, deps: EngineDeps, state: EngineState, budgetMs: number): Promise<{ outcome: Outcome; state: EngineState; filled: number }> {
   const end = Date.now() + budgetMs;
+  // a Submit pressed before this run, with no confirmation since (a confirmation ends the application's runs)
+  state.submitEarlier = !!state.submitClicked;
   // a page that redraws a box mid-fill starts the pass again from a fresh look, a few times at most
   for (let i = 0; i < 8; i++) {
     try {
