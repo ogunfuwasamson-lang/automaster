@@ -40,3 +40,18 @@ describe("runner: Submit pressed on an earlier run", async () => {
     expect(pressedBefore({ submitEarlier: true }, "register for the webinar")).toEqual([]);
   });
 });
+
+// review A6: Chrome extension keys unused for 60 days stop working
+describe("extension keys", async () => {
+  const { keyExpired } = await import("@/lib/key-age");
+  const now = Date.parse("2026-12-07T12:00:00Z");
+  const daysAgo = (n: number) => new Date(now - n * 86_400_000).toISOString();
+  it("keeps a key used lately, and retires one idle for 60 days", () => {
+    expect(keyExpired({ created_at: daysAgo(400), last_used_at: daysAgo(3) }, now)).toBe(false);
+    expect(keyExpired({ created_at: daysAgo(400), last_used_at: daysAgo(61) }, now)).toBe(true);
+  });
+  it("counts a never-used key from when it was made", () => {
+    expect(keyExpired({ created_at: daysAgo(10), last_used_at: null }, now)).toBe(false);
+    expect(keyExpired({ created_at: daysAgo(90), last_used_at: null }, now)).toBe(true);
+  });
+});
