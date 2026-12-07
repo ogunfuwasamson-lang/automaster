@@ -41,7 +41,12 @@ const sentenceCase = (t: string) => (t ? t.charAt(0).toUpperCase() + t.slice(1) 
 
 // as long as the hosting plan lets one run go (300s), leaving time to save its place; when time runs out the next
 // run starts at once from the same page with the same browser session, so the work carries on until it's done
-const RUN_BUDGET_MS = 255_000;
+// a run's time, and the grace a stuck browser step gets past it before the run stops and keeps its state. Vercel ends
+// the portal function at 300 s (api/runner/work), so there both fit under that, or the watchdog would never fire and
+// the run's progress would be lost (review A5); the self-hosted server has no such limit
+const ON_VERCEL = !!process.env.VERCEL;
+const RUN_BUDGET_MS = ON_VERCEL ? 140_000 : 255_000; // 140 + 90 s, plus up to a minute opening the browser and the page
+const HANG_GRACE_MS = ON_VERCEL ? 90_000 : 120_000;
 // rechecks after a handoff (bot check, payment, a code, an account): how often and how many, lib/runner-guard
 
 const NavOut = z.object({
@@ -945,13 +950,13 @@ export const runner: Record<string, Handler> = {
           setTimeout(() => {
             timedOut = true;
             state.hangs = (state.hangs ?? 0) + 1;
-            void logEvent({ userId: job.user_id, actor: "agent:runner", action: "runner.error", applicationId, channel: "portal", context: { error: `a step didn't finish within ${Math.round((RUN_BUDGET_MS + 120_000) / 60_000)} minutes`, last: lastProgress, url: page.url() } }).catch(() => {});
+            void logEvent({ userId: job.user_id, actor: "agent:runner", action: "runner.error", applicationId, channel: "portal", context: { error: `a step didn't finish within ${Math.round((RUN_BUDGET_MS + HANG_GRACE_MS) / 60_000)} minutes`, last: lastProgress, url: page.url() } }).catch(() => {});
             done(
               (state.hangs ?? 0) >= 3
                 ? { outcome: { kind: "needs_you", reason: "stuck", note: `the portal stopped responding on the same step three times (${lastProgress || "while filling a page"}). Open the portal and do that step yourself; the agents carry on after` }, state, filled: 0 }
                 : { outcome: { kind: "wait", note: "a step stopped responding; trying again shortly", seconds: 60 }, state, filled: 0 },
             );
-          }, RUN_BUDGET_MS + 120_000),
+          }, RUN_BUDGET_MS + HANG_GRACE_MS),
         ),
       ]);
       if (!timedOut) next.hangs = 0;
