@@ -196,9 +196,24 @@ sign-in is `app/login/` and `app/auth/`.
 
 ## Operator console (`src/app/admin/`)
 
-`page.tsx` (tabs), `views.tsx` (Overview, Users, user detail, Submissions, Portals, AI costs, Growth, Learning, System),
-`data.ts` (`loadAdmin()` and `scope()`: every read pages past the 1,000-row limit), `team-toggle.tsx`. Team accounts are
-listed in `lib/team.ts`.
+Redesigned 7 Dec 2026: six sections instead of twelve tabs (`sections.ts` holds the map, the home headline, the
+quarterly refresh date and what a staff fix may change; tested in `tests/admin-sections.test.ts`).
+
+| Section | Views | Files |
+|---|---|---|
+| Home | What's broken, what waits on the operator, health tiles, the period at a glance, where people stop, AI sign-ups, latest | `home-view.tsx` |
+| People | Everyone, a person's page (journey, applications, funding matched, stopped-on-our-side, message, credits, account), Growth, Visitors, Creators | `views.tsx`, `visitors-view.tsx`, `creators-view.tsx` |
+| Applications | Where people stop, portal runs | `views.tsx` |
+| Money | Revenue and credits | `views.tsx` |
+| Funding catalog | Overview, review queue (looks right, fix, reject), sources, rechecks, matches | `funding-view.tsx`, `funding-review.tsx`, `api/admin/funding/review` |
+| Agents and system | Health and queue, failures, AI costs, switches (with the AI pause), learning, email and WhatsApp | `system-view.tsx`, `ai-pause.tsx`, `api/admin/ai-pause`, `views.tsx` |
+
+`page.tsx` (header, search, section tabs with counts, sub-tabs, the period), `parts.tsx` (health tiles, attention
+list, trend stats, boxes), `search-view.tsx` (people, applications, awards), `range.ts` and `range-bar.tsx` (the
+period), `data.ts` (`loadAdmin()` and `scope()`: every read pages past the 1,000-row limit), `team-toggle.tsx`. Team
+accounts are listed in `lib/team.ts`. Staff verdicts on catalog records are saved as `funding_reviews` (reviewer
+`staff:<id>`) and put back by the loader after every reload. Preview it with `AM_PREVIEW=1 npm run dev` and
+`/admin?all=1`.
 
 ## Policy and safety
 

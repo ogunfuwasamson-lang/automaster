@@ -25,7 +25,7 @@ export function MoveSwitchPanel({ initial }: { initial: MoveSwitches }) {
             <span className="block text-[12px] text-muted">{help}</span>
           </span>
           <button type="button" role="switch" aria-checked={s[id]} aria-label={name} disabled={busy} onClick={() => flip(id)} className={`relative h-6 w-10 shrink-0 rounded-full transition-colors ${s[id] ? "bg-go" : "bg-neutral-300 dark:bg-neutral-700"}`}>
-            <span className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-transform ${s[id] ? "translate-x-[18px]" : "translate-x-0.5"}`} />
+            <span className={`absolute left-0 top-0.5 size-5 rounded-full bg-white shadow transition-transform ${s[id] ? "translate-x-[18px]" : "translate-x-0.5"}`} />
           </button>
         </li>
       ))}

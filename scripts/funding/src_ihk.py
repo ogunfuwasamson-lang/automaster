@@ -6,8 +6,17 @@ agency (BA Jobsuche) was not used; this is the chambers' own board. Neither host
 Only the list pages are read. Each offer's link goes through the board's click counter (klick_zaehler.cfm), which is
 kept as the record's address for students to open but is never fetched here, so no employer's statistics are touched.
 Offers are in German and need German for the job and the training; foreigners apply with a training visa.
+
+The whole board is read again each quarter (the refresh workflow); it takes about six hours, so it can be read in parts
+that run one after another and are merged: --pages 1-4000 --partial a.json.gz, then 4001-8000, then 8001- (to the
+end), then --merge with all of them. The merge writes nothing unless the parts cover the board from page 1 to its end.
 Usage: python3 -I src_ihk.py [max_pages]
+       python3 -I src_ihk.py --pages FIRST-[LAST] --partial FILE
+       python3 -I src_ihk.py --merge FILE...
 """
+import argparse
+import gzip
+import json
 import os
 import re
 import sys
@@ -22,7 +31,8 @@ SOURCE = "ihk"
 BOARD = "https://ihk-azubi-stellenmarkt.indexinternet.de"
 META = {"name": "IHK apprenticeship market (Ausbildung in Germany)", "url": "https://meine-ausbildung-in-deutschland.de/",
         "publisher": "IHK (German chambers of industry and commerce)", "source_type": "database", "country": "DE",
-        "terms": "no robots.txt on either host (404); public list pages only; the click-counter links are never fetched"}
+        "terms": "no robots.txt on either host (404); public list pages only; the click-counter links are never fetched",
+        "refresh": "collector"}  # a whole board whose offers move between list pages: refreshed by reading it all again
 STATES = ["Baden-Württemberg", "Bayern", "Berlin", "Brandenburg", "Bremen", "Hamburg", "Hessen", "Mecklenburg-Vorpommern", "Niedersachsen",
           "Nordrhein-Westfalen", "Rheinland-Pfalz", "Saarland", "Sachsen-Anhalt", "Sachsen", "Schleswig-Holstein", "Thüringen"]
 
@@ -85,18 +95,14 @@ def to_record(o, page_url):
     )
 
 
-def main():
-    limit = int(sys.argv[1]) if len(sys.argv) > 1 else None
-    f = Fetcher(delay=1.5)
+def read_pages(f, first_page, last_page=None, on_progress=None):
+    """List pages first_page..last_page (None: to the board's last page): (records by ref, rejected, last page read, the
+    board's page count when it was read)."""
     first = f.get(f"{BOARD}/index.php?page=1")
-    pages = max([int(x) for x in re.findall(r"index\.php\?page=(\d+)", first)] or [1])
-    pages = min(pages, limit) if limit else pages
+    total = max([int(x) for x in re.findall(r"index\.php\?page=(\d+)", first)] or [1])
+    last = min(last_page or total, total)
     records, rejected, seen = {}, [], set()
-
-    def save():
-        write(SOURCE, META, list(records.values()), rejected[:500])
-
-    for n in range(1, pages + 1):
+    for n in range(first_page, last + 1):
         url = f"{BOARD}/index.php?page={n}"
         try:
             html = first if n == 1 else f.get(url)
@@ -114,11 +120,69 @@ def main():
                 rejected.append({"source_ref": r["source_ref"], "name": r["name"], "problems": bad})
             else:
                 records[r["source_ref"]] = r
-        if n % 500 == 0:
-            save()
-            print(f"page {n}/{pages}: {len(records)} offers", flush=True)
-    save()
-    print(f"pages {pages}, offers {len(records)}, fetched {f.fetched}")
+        if on_progress and n % 500 == 0:
+            on_progress(n, last, records, rejected)
+    return records, rejected, last, total
+
+
+def merge(paths):
+    """The parts, in page order, as one collection: written only when they cover the board from page 1 to its end."""
+    parts = []
+    for path in paths:
+        with gzip.open(path, "rt", encoding="utf-8") as fh:
+            parts.append(json.load(fh))
+    parts.sort(key=lambda x: x["first"])
+    expect = 1
+    for x in parts:
+        if x["first"] != expect:
+            sys.exit(f"the parts don't join up: expected a part from page {expect}, found one from {x['first']}; nothing written")
+        expect = x["last"] + 1
+    if parts[-1]["last"] < parts[-1]["total"]:
+        sys.exit(f"the last part ends at page {parts[-1]['last']} of {parts[-1]['total']}; nothing written")
+    records, rejected = {}, []
+    for x in parts:
+        for r in x["records"]:
+            records.setdefault(r["source_ref"], r)  # an offer the list moved across two parts is kept once
+        rejected.extend(x["rejected"])
+    write(SOURCE, META, list(records.values()), rejected[:500])
+    print(f"parts {len(parts)}, pages {parts[-1]['last']}, offers {len(records)}")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("max_pages", nargs="?", type=int)
+    ap.add_argument("--pages", help="FIRST-LAST or FIRST- (to the end): read only these list pages")
+    ap.add_argument("--partial", help="with --pages: where to save the part (gzip JSON) instead of writing the source")
+    ap.add_argument("--merge", nargs="+", metavar="FILE", help="merge parts saved with --partial and write the source")
+    a = ap.parse_args()
+    if a.merge:
+        return merge(a.merge)
+    f = Fetcher(delay=1.5)
+    if a.pages:
+        if not a.partial:
+            ap.error("--pages needs --partial")
+        m = re.fullmatch(r"(\d+)-(\d*)", a.pages)
+        if not m or int(m.group(1)) < 1:
+            ap.error("--pages takes FIRST-LAST or FIRST-")
+        first_page, last_page = int(m.group(1)), int(m.group(2)) if m.group(2) else None
+        progress = lambda n, last, records, rejected: print(f"page {n}/{last}: {len(records)} offers", flush=True)
+        records, rejected, last, total = read_pages(f, first_page, last_page, progress)
+        if last < first_page:
+            sys.exit(f"the board has {total} pages: nothing from page {first_page}")
+        os.makedirs(os.path.dirname(os.path.abspath(a.partial)), exist_ok=True)
+        with gzip.open(a.partial + ".tmp", "wt", encoding="utf-8") as fh:
+            json.dump({"first": first_page, "last": last, "total": total, "records": list(records.values()), "rejected": rejected}, fh, ensure_ascii=False)
+        os.replace(a.partial + ".tmp", a.partial)
+        print(f"pages {first_page}-{last} of {total}, offers {len(records)}, fetched {f.fetched} -> {a.partial}")
+        return
+
+    def save(n, last, records, rejected):
+        write(SOURCE, META, list(records.values()), rejected[:500])
+        print(f"page {n}/{last}: {len(records)} offers", flush=True)
+
+    records, rejected, last, total = read_pages(f, 1, a.max_pages, save)
+    write(SOURCE, META, list(records.values()), rejected[:500])
+    print(f"pages {last}, offers {len(records)}, fetched {f.fetched}")
 
 
 if __name__ == "__main__":

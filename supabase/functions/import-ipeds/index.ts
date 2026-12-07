@@ -22,7 +22,7 @@ Deno.serve(async () => {
   const zip = await (await fetch(SRC, { headers: { "user-agent": "ivyward-registry-import (+https://tryivyward.com)" } })).blob();
   const reader = new ZipReader(new BlobReader(zip));
   const entry = (await reader.getEntries()).find((e) => /HD2024\.csv$/i.test(e.filename))!;
-  const text = (await entry.getData!(new TextWriter("windows-1252"))).replace(/^﻿/, "");
+  const text = (await entry.getData!(new TextWriter("windows-1252"))).replace(/^\uFEFF/, "");
   await reader.close();
   const rows = parse(text, { skipFirstRow: true }) as Record<string, string>[];
 

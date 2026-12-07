@@ -20,6 +20,11 @@ import { needsExpert, nextCheckAt, quoteOnPage, readable, robotsAllows, statusFo
 const UA = "ivyward-funding-check (+https://tryivyward.com)";
 const PER_DAY = Number(process.env.FUNDING_RECHECKS_PER_DAY ?? 2500);
 const DAY = 86_400_000;
+// a source re-collected each quarter (a whole board, lists read from PDFs: scripts/funding, "refresh": "collector") has
+// no per-record check date; its records not re-collected for this long mean the refresh has failed
+const STALE_DAYS = 120;
+// a board's click counter counts the employer's views: never opened here (those sources are re-collected instead)
+const COUNTER = /klick_?zaehler|click_?counter/i;
 
 type Row = {
   id: string;
@@ -143,6 +148,16 @@ export const funding: Record<string, Handler> = {
     const stamp = { updated_at: now.toISOString() };
     await db.from("funding_opportunities").update({ status: "closed", ...stamp }).eq("status", "open").lt("deadline", today).not("source_id", "is", null);
     await db.from("funding_opportunities").update({ status: "open", ...stamp }).eq("status", "upcoming").lte("opens_on", today).gte("deadline", today);
+    // a re-collected source the quarterly refresh hasn't reached in four months: its offers may be long gone, so they
+    // leave the matches (needs_review) until the next good refresh puts them back
+    await db
+      .from("funding_opportunities")
+      .update({ review_state: "needs_review", ...stamp })
+      .not("source_id", "is", null)
+      .is("next_check_at", null)
+      .neq("status", "discontinued")
+      .eq("review_state", "auto_verified")
+      .lt("checked_at", new Date(now.getTime() - STALE_DAYS * DAY).toISOString());
     const due: string[] = [];
     for (let from = 0; due.length < PER_DAY; from += 1000) {
       const { data } = await db
@@ -193,7 +208,12 @@ export const funding: Record<string, Handler> = {
       if (error) throw new Error(`saving the recheck failed: ${error.message}`);
       if (review) await db.from("funding_reviews").insert({ opportunity_id: r.id, reviewer: "agent:funding", outcome: review.outcome, fields: review.fields ?? {}, notes: review.notes });
     };
-    const target = r.source_url || r.url;
+    const pages = [r.source_url, r.url].filter((u): u is string => !!u);
+    const target = pages.find((u) => !COUNTER.test(u));
+    if (!target && pages.length) {
+      await save({ next_check_at: null });
+      return { skipped: "only a click counter on file: the source is re-collected instead" };
+    }
     if (!target) {
       await save({ review_state: "needs_review", next_check_at: nextCheckAt(null, now) }, { outcome: "needs_review", notes: "no page on file to check" });
       return { needs_review: "no page" };

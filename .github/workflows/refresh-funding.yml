@@ -1,0 +1,148 @@
+# the funding catalog's quarterly refresh (scripts/funding): every source is collected again, so new awards come in and
+# what a source no longer lists is marked ended. the IHK apprenticeship board takes about six hours, so it's read in
+# three parts one after another (GitHub stops a job at six hours, and one board is read one request at a time); the
+# other sources run side by side. the load job then loads what came back with the same SQL as load-funding.yml, whose
+# guards refuse a copy older than the database's and a run under 60% of the last load (force overrides the second).
+# nothing is committed: the database keeps the newer copy, and the files are kept as an artifact for 90 days.
+# in between, the funding agent (src/agents/funding.ts) rechecks the other sources' records page by page.
+# AcademicWorks (93k awards, days of reading) and the hand-checked flagship profiles are refreshed in sessions instead.
+name: Refresh funding catalog
+on:
+  schedule:
+    - cron: "41 2 3 1,4,7,10 *" # 02:41 UTC on 3 January, April, July and October (src/app/admin/sections.ts nextRefresh)
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Load sources even if they came back under 60% of the last load"
+        type: boolean
+        default: false
+permissions: { contents: read }
+jobs:
+  board-1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r scripts/funding/requirements.txt
+      - run: python3 -I scripts/funding/src_ihk.py --pages 1-4000 --partial out/ihk-1.json.gz
+      - uses: actions/upload-artifact@v4
+        with: { name: ihk-1, path: out/ihk-1.json.gz, retention-days: 30 }
+  board-2:
+    needs: board-1
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r scripts/funding/requirements.txt
+      - run: python3 -I scripts/funding/src_ihk.py --pages 4001-8000 --partial out/ihk-2.json.gz
+      - uses: actions/upload-artifact@v4
+        with: { name: ihk-2, path: out/ihk-2.json.gz, retention-days: 30 }
+  board-3:
+    needs: board-2
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r scripts/funding/requirements.txt
+      - run: python3 -I scripts/funding/src_ihk.py --pages 8001- --partial out/ihk-3.json.gz
+      - uses: actions/upload-artifact@v4
+        with: { name: ihk-3, path: out/ihk-3.json.gz, retention-days: 30 }
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        script:
+          - src_daad.py
+          - src_campusfrance.py
+          - src_studyaustralia.py
+          - src_uq.py
+          - src_erasmusmundus.py
+          - src_chevening.py
+          - src_fulbright.py
+          - src_swissexcellence.py
+          - src_csc.py
+          - src_australiaawardsafrica.py
+          - src_official_pages.py
+          - src_universitiesnz.py
+          - src_prodigy.py
+          - src_labonnealternance.py
+          - src_jasso.py
+          - src_stipendiumhungaricum.py
+          - src_educanada.py
+          - src_studyinsweden.py
+          - src_ukuniversities.py
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Install
+        run: |
+          sudo apt-get install -y -q poppler-utils
+          pip install -r scripts/funding/requirements.txt
+      - name: Collect
+        run: python3 -I scripts/funding/${{ matrix.script }}
+      - name: Pack what it wrote
+        run: python3 -I scripts/funding/refresh.py pack out
+      - uses: actions/upload-artifact@v4
+        with: { name: "run-${{ matrix.script }}", path: out/, retention-days: 30 }
+  load:
+    needs: [board-3, sources]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    concurrency: { group: funding-load, cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r scripts/funding/requirements.txt
+      - uses: actions/download-artifact@v4
+        with: { path: in }
+      - name: Merge the board's three parts
+        id: board
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          python3 -I scripts/funding/src_ihk.py --merge in/ihk-1/ihk-1.json.gz in/ihk-2/ihk-2.json.gz in/ihk-3/ihk-3.json.gz
+          echo "keys=ihk" >> "$GITHUB_OUTPUT"
+      - name: Put the other sources back
+        id: rest
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          dirs=(in/run-*)
+          if [ ${#dirs[@]} -eq 0 ]; then echo "keys=" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "keys=$(python3 -I scripts/funding/refresh.py unpack "${dirs[@]}")" >> "$GITHUB_OUTPUT"
+      - name: Build SQL
+        env: { KEYS: "${{ steps.board.outputs.keys }} ${{ steps.rest.outputs.keys }}" }
+        run: |
+          set -euo pipefail
+          if [ -z "${KEYS// }" ]; then echo "::warning::No source came back from collection"; exit 0; fi
+          # shellcheck disable=SC2086
+          python3 -I scripts/funding/to_sql.py out $KEYS
+      - name: Load into Supabase
+        env: { DB: "${{ secrets.SUPABASE_DB_URL }}", FORCE: "${{ github.event.inputs.force }}" }
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          if [ -z "$DB" ]; then echo "SUPABASE_DB_URL not set: SQL built, nothing loaded"; exit 0; fi
+          if [ -z "$(psql "$DB" -Atc "select to_regclass('public.funding_sources')")" ]; then
+            echo "::error::Run supabase/migrations/0042_funding_catalog.sql in the Supabase SQL editor first."
+            exit 1
+          fi
+          flags=(-q -v ON_ERROR_STOP=1)
+          if [ "$FORCE" = "true" ]; then flags+=(-v force=1); fi
+          for f in out/*.sql; do echo "loading $f"; psql "$DB" "${flags[@]}" -f "$f"; done
+          psql "$DB" -c "select key, records, collected_at::date from public.funding_sources order by key"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: refreshed-data, path: data/funding/, retention-days: 90 }

@@ -36,6 +36,7 @@ The same information is taken from other official channels instead, and each rec
 | dfat.gov.au (Australia Awards) | the program's Africa site, australiaawardsafrica.org (`australiaawardsafrica`) | masters and short courses |
 | ox.ac.uk (Clarendon), also refused to the web reader | Oxford's own pages as a search engine indexes them, checked by hand and recorded as a review | Clarendon reviewed 5 Dec 2026 |
 | unimelb.edu.au, monash.edu, otago.ac.nz | Study Australia covers Melbourne's and Monash's awards for international students; Universities NZ's national scholarships (`universitiesnz`) | partly covered |
+| study.anu.edu.au | its robots.txt disallows query addresses, which its sitemaps and finder pages use: ANU's awards come from Study Australia | covered for international students |
 | stipendienlotse.de | its certificate has expired: not read until it's fixed (certificate checks are never switched off) | waiting |
 | BA Jobsuche (German apprenticeships) | the IHK apprenticeship market (`ihk`); the Handwerkskammern' Lehrstellen-Radar next (its search needs a postcode) | collecting |
 | grants.at | its search service needs a session token: ask OeAD for the data, or read it only through the public pages | waiting |
@@ -84,6 +85,8 @@ Each collector rewrites its data file and its manifest line; re-running is safe.
 | `stipendiumhungaricum` | Stipendium Hungaricum's partner pages | 103 | one per sending partner: its national authority, official website and study options; named officials' personal addresses left out |
 | `labonnealternance` | La bonne alternance (French government) offers sitemap | ~1,840 | apprenticeships (alternance) in France, from each offer page's structured data |
 | `ukuniversities` | UK universities' own scholarship lists (one parser each) | 38 | Leeds so far (fee status, value, status); add Glasgow, Bristol, Sheffield next |
+| `educanada` | EduCanada's data file (Government of Canada) | 34 | 20 open to non-Canadians; Canadians-only ones labelled domestic |
+| `studyinsweden` | Study in Sweden's scholarships data (Swedish Institute) | 60 | university, Swedish Institute and other scholarships, with eligible countries |
 | `flagship` | the site's own profiles (`src/content/scholarships.ts`), checked on the live official pages | 19 | every amount, full date and name in a profile is looked for on its official page; 11 confirmed, 8 `needs_review` with the facts not found listed in `details.unconfirmed` (several are on deeper pages: add those pages next) |
 
 ## The quarterly recheck (production)
@@ -104,11 +107,35 @@ Each collector rewrites its data file and its manifest line; re-running is safe.
 
 Its allowance is its own (`lib/budget`): `FUNDING_DAILY_USD` (default $3) and `FUNDING_MONTHLY_USD` (default $60).
 
+Not every source is rechecked record by record. A whole board whose offers move between list pages (`ihk`), and lists
+read from PDFs, which the agent can't read (`jasso`, `swissexcellence`), carry `"refresh": "collector"` in their
+manifest line: the loader gives their records no check date, the agent never opens a board's click counter, and the
+quarterly refresh below collects them again instead. If a refresh fails for four months, the sweep takes their records
+out of the matches (`needs_review`) until a good one comes in.
+
+## The quarterly refresh (production)
+
+`.github/workflows/refresh-funding.yml`, at 02:41 UTC on 3 January, April, July and October (or by hand: Actions >
+Refresh funding catalog). Every source except `academicworks` and `flagship` is collected again, so new awards come in
+and what a source no longer lists is marked ended:
+
+- the IHK board in three parts one after another (`src_ihk.py --pages 1-4000 --partial …`, then 4001-8000, then
+  8001-), about two hours each, merged with `--merge` only when the parts cover the board from page 1 to its end;
+- the other collectors side by side, each packed with `refresh.py pack` and put back with `refresh.py unpack`;
+- then loaded with the same SQL as below. Nothing is committed: the database keeps the newer copy (the files stay an
+  artifact for 90 days). About 600 to 800 runner minutes a quarter.
+
 ## Loading
 
 1. Run `supabase/migrations/0042_funding_catalog.sql` in the Supabase SQL editor (once).
 2. Actions > Load funding catalog > Run workflow (or push to main touching `data/funding`). Needs the
    `SUPABASE_DB_URL` secret, as for the registries. A source's records no longer in its file are marked `discontinued`.
+
+Each source's SQL (`to_sql.py`) is guarded: it loads nothing when the database already holds a newer collection of
+that source (a refresh loaded it), or when the file has under 60% of the records loaded last time, which is more often
+a changed site than ended awards (`force` in either workflow, or `psql -v force=1`, loads it anyway). Staff verdicts
+from the console's review queue (Funding catalog > Review queue: looks right, fix, reject; saved as `funding_reviews`
+with reviewer `staff:<id>`) are put back after every load, so a reload never undoes them.
 
 ## Where the runs stand (5 Dec 2026)
 

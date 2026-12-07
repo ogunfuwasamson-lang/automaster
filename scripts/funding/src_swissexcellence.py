@@ -20,7 +20,8 @@ SOURCE = "swissexcellence"
 PAGE = "https://www.sbfi.admin.ch/en/swiss-government-excellence-scholarships"
 GLANCE = "https://www.sbfi.admin.ch/en/swiss-government-excellence-scholarships-at-a-glance"
 META = {"name": "Swiss Government Excellence Scholarships, by country", "url": PAGE, "publisher": "State Secretariat for Education, Research and Innovation (SERI)",
-        "source_type": "pdf", "country": "CH", "terms": "robots.txt: Disallow (nothing); SERI's own published country list"}
+        "source_type": "pdf", "country": "CH", "terms": "robots.txt: Disallow (nothing); SERI's own published country list",
+        "refresh": "collector"}  # read from PDFs, which the funding agent can't: refreshed by running this again
 MON = {"jan": 1, "feb": 2, "mär": 3, "mar": 3, "mrz": 3, "apr": 4, "mai": 5, "may": 5, "jun": 6, "jul": 7, "aug": 8, "sep": 9, "okt": 10, "oct": 10,
        "nov": 11, "dez": 12, "dec": 12}
 DATE = re.compile(r"(\d{1,2})\.\s?([A-Za-zä]{3})\.?\s(\d{2})\b")

@@ -436,7 +436,7 @@ def status_for(deadline, rolling=False, opens_on=None):
 # ---------- levels and fields ----------
 
 LEVELS = [
-    ("phd", r"\b(ph\.?d|doctor(al|ate)?|hdr|higher degree by research|research (degree|student)|dphil|promotion\w*|promovier\w*|doktorand\w*|doctorat\w*)\b"),
+    ("phd", r"\b(ph\.?d|doctor(al|ate)?|hdr|higher degree by research|research (degree|student)|dphil|promotions(studium|vorhaben|stipendi\w*|programm\w*|kolleg\w*)|promovier\w*|doktorand\w*|doctorat\w*)\b"),
     ("postdoc", r"\b(post-?doc(toral)?|postdoktorand\w*|promovierte)\b"),
     ("master", r"\b(master'?s?|msc|mba|postgraduate|graduate (students?|study|studies|programmes?|programs?|coursework|degrees?|school|level)|llm|meng|masterstudi\w*|aufbaustudi\w*)\b"),
     ("bachelor", r"\b(bachelor'?s?|undergraduates?|first degree|licence|honours|freshm[ae]n|sophomores?|(junior|senior) (standing|year|class)|"
@@ -728,7 +728,12 @@ def write(source, meta, records, rejected):
     with open(os.path.join(DATA, ".sources.lock"), "w") as lk:  # collectors run side by side: one manifest update at a time
         fcntl.flock(lk, fcntl.LOCK_EX)
         man = json.load(open(man_path)) if os.path.exists(man_path) else {}
+        cats = {}
+        for r in out:
+            cats[r.get("category") or "other"] = cats.get(r.get("category") or "other", 0) + 1
         man[source] = {**meta, "collected_at": NOW, "records": len(out), "rejected": len(rejected), "by_status": by,
+                       "by_category": dict(sorted(cats.items(), key=lambda kv: -kv[1])),
+                       "needs_review": sum(1 for r in out if r.get("review_state") == "needs_review"),
                        "intl_eligible": sum(1 for r in out if r.get("intl_eligible")), "sha256": digest.hexdigest(),
                        "parts": -(-len(out) // PART_SIZE) if len(out) > PART_SIZE else 1}
         tmp = man_path + ".tmp"

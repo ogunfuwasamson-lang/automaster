@@ -18,7 +18,8 @@ SOURCE = "jasso"
 PDF = "https://www.studyinjapan.go.jp/en/assets/pdf/scholarship_pamphlet_en.pdf"
 META = {"name": "Scholarship for International Students in Japan (JASSO pamphlet)", "url": "https://www.studyinjapan.go.jp/en/planning/scholarships/other-scholarships/",
         "publisher": "Japan Student Services Organization (JASSO)", "source_type": "pdf", "country": "JP",
-        "terms": "studyinjapan.go.jp robots.txt allows it; JASSO's own published pamphlet"}
+        "terms": "studyinjapan.go.jp robots.txt allows it; JASSO's own published pamphlet",
+        "refresh": "collector"}  # read from a PDF, which the funding agent can't: refreshed by running this again
 QUAL = {"U": "bachelor", "M": "master", "D": "phd", "R": "phd", "JC": "vocational", "ST": "vocational", "CT": "vocational", "JL": "language", "UJ": "bachelor",
         "P": "phd", "A": "bachelor"}
 

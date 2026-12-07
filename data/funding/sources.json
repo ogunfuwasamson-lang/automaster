@@ -6,16 +6,33 @@
   "source_type": "university",
   "terms": "robots.txt on each portal: User-agent * Disallow (nothing); public award listings",
   "notes": "291 university portals with public awards",
-  "collected_at": "2026-12-05T05:31:36+00:00",
+  "collected_at": "2026-12-07T06:10:00+00:00",
   "records": 93641,
   "rejected": 135,
   "by_status": {
-   "closed": 25707,
-   "unknown": 16408,
-   "open": 51526
+   "closed": 25733,
+   "unknown": 14404,
+   "open": 53504
   },
-  "intl_eligible": 567,
-  "sha256": "0852af34d3957360999e8b12d244b43b3749af286cc22a48c5c841c090c78b5f",
+  "by_category": {
+   "scholarship": 88115,
+   "bursary": 2762,
+   "prize": 1059,
+   "fellowship": 971,
+   "grant": 372,
+   "travel_grant": 177,
+   "apprenticeship": 60,
+   "loan": 48,
+   "assistantship": 34,
+   "research_grant": 19,
+   "fee_waiver": 16,
+   "tuition_discount": 3,
+   "studentship": 3,
+   "work_study": 2
+  },
+  "needs_review": 0,
+  "intl_eligible": 779,
+  "sha256": "f5955ba5a4a0272cf722954ce17670c44c4cb21a1cecd4eb4f969a10ee943dfa",
   "parts": 5
  },
  "australiaawardsafrica": {
@@ -33,7 +50,12 @@
    "unknown": 1
   },
   "intl_eligible": 2,
-  "sha256": "567aba6477ea584072ccc813bef0c504278bdf4c23382630c57d5c32170c915e"
+  "sha256": "567aba6477ea584072ccc813bef0c504278bdf4c23382630c57d5c32170c915e",
+  "by_category": {
+   "scholarship": 1,
+   "grant": 1
+  },
+  "needs_review": 0
  },
  "campusfrance": {
   "name": "CampusBourses (Campus France scholarship catalogue)",
@@ -50,7 +72,17 @@
    "open": 28
   },
   "intl_eligible": 354,
-  "sha256": "2e960503cad13a2965d034f48dc431e643922088b5804a9bc62126b162ce6c12"
+  "sha256": "2e960503cad13a2965d034f48dc431e643922088b5804a9bc62126b162ce6c12",
+  "by_category": {
+   "scholarship": 285,
+   "research_grant": 42,
+   "grant": 19,
+   "tuition_discount": 16,
+   "travel_grant": 12,
+   "fellowship": 3,
+   "fee_waiver": 2
+  },
+  "needs_review": 259
  },
  "cgs": {
   "name": "Chinese Government Scholarship, from Chinese embassies' notices",
@@ -68,7 +100,11 @@
   },
   "intl_eligible": 2,
   "sha256": "24205ba0186cb48a3bcbaefdda8d98f2c19c20d6b8fc8b1c0d9caad202979eb2",
-  "parts": 1
+  "parts": 1,
+  "by_category": {
+   "scholarship": 2
+  },
+  "needs_review": 0
  },
  "chevening": {
   "name": "Chevening Scholarships, fellowships and partner awards",
@@ -85,7 +121,12 @@
    "unknown": 101
   },
   "intl_eligible": 299,
-  "sha256": "befbd7b39b64b794f65571eb4a5dc9850797a1ae99281ad940510e5dfcbdd9e4"
+  "sha256": "befbd7b39b64b794f65571eb4a5dc9850797a1ae99281ad940510e5dfcbdd9e4",
+  "by_category": {
+   "scholarship": 294,
+   "fellowship": 5
+  },
+  "needs_review": 0
  },
  "csc": {
   "name": "Commonwealth Scholarships and Fellowships (CSC UK)",
@@ -102,7 +143,12 @@
    "unknown": 4
   },
   "intl_eligible": 5,
-  "sha256": "8a863bdfb915f116ab77cce2f136555f8ffe0827ec3b92029ddbc146c1a3b400"
+  "sha256": "8a863bdfb915f116ab77cce2f136555f8ffe0827ec3b92029ddbc146c1a3b400",
+  "by_category": {
+   "scholarship": 3,
+   "fellowship": 2
+  },
+  "needs_review": 0
  },
  "daad": {
   "name": "DAAD scholarship databases",
@@ -111,7 +157,7 @@
   "source_type": "database",
   "country": "DE",
   "terms": "www2.daad.de has no robots.txt (404): nothing disallowed; public listings",
-  "collected_at": "2026-12-05T04:47:05+00:00",
+  "collected_at": "2026-12-05T06:21:56+00:00",
   "records": 254,
   "rejected": 0,
   "by_status": {
@@ -121,7 +167,18 @@
    "open": 29
   },
   "intl_eligible": 146,
-  "sha256": "81ecfa984c38558ab9fd3c49bd2fb3b273189c0641e739fd43130773f4141302"
+  "sha256": "63269d5bfb70999481f4f87c4a9d6a3497220055beb3d5196e3b531251c3d116",
+  "parts": 1,
+  "by_category": {
+   "scholarship": 157,
+   "fellowship": 37,
+   "other": 24,
+   "research_grant": 23,
+   "grant": 7,
+   "travel_grant": 5,
+   "loan": 1
+  },
+  "needs_review": 0
  },
  "educanada": {
   "name": "EduCanada scholarships (Government of Canada)",
@@ -138,7 +195,13 @@
   },
   "intl_eligible": 20,
   "sha256": "e3511fdb1838d1a95cf7747245c939e845be13827bfa492c782018deb5cac0e0",
-  "parts": 1
+  "parts": 1,
+  "by_category": {
+   "scholarship": 28,
+   "fellowship": 5,
+   "prize": 1
+  },
+  "needs_review": 0
  },
  "erasmusmundus": {
   "name": "Erasmus Mundus Catalogue (EACEA)",
@@ -155,7 +218,11 @@
    "open": 51
   },
   "intl_eligible": 195,
-  "sha256": "32be3bbeb0aaf3fa1a598e6e33e6957401071396a428218850a76eaef240d610"
+  "sha256": "32be3bbeb0aaf3fa1a598e6e33e6957401071396a428218850a76eaef240d610",
+  "by_category": {
+   "scholarship": 195
+  },
+  "needs_review": 0
  },
  "flagship": {
   "name": "Flagship scholarships (official pages, checked)",
@@ -170,7 +237,11 @@
    "unknown": 19
   },
   "intl_eligible": 19,
-  "sha256": "7cb3517954dbcb91f57cd360c3a2966f183b81eda86c948cb6a6bd8b997474a3"
+  "sha256": "7cb3517954dbcb91f57cd360c3a2966f183b81eda86c948cb6a6bd8b997474a3",
+  "by_category": {
+   "scholarship": 19
+  },
+  "needs_review": 8
  },
  "fulbright": {
   "name": "Fulbright Foreign Student and FLTA programs, by country",
@@ -186,7 +257,12 @@
    "unknown": 230
   },
   "intl_eligible": 230,
-  "sha256": "837de22962e80fa5890ca7a8573c2355f62f5adb68ad777f718f1dd0bb64855b"
+  "sha256": "837de22962e80fa5890ca7a8573c2355f62f5adb68ad777f718f1dd0bb64855b",
+  "by_category": {
+   "scholarship": 167,
+   "assistantship": 63
+  },
+  "needs_review": 0
  },
  "great": {
   "name": "GREAT Scholarships, from the universities' own pages",
@@ -204,7 +280,11 @@
   },
   "intl_eligible": 7,
   "sha256": "087f0c394230382764b3cd517d29abfbc0bf4a62af8f264e882984e91494a05f",
-  "parts": 1
+  "parts": 1,
+  "by_category": {
+   "scholarship": 7
+  },
+  "needs_review": 0
  },
  "ihk": {
   "name": "IHK apprenticeship market (Ausbildung in Germany)",
@@ -213,15 +293,21 @@
   "source_type": "database",
   "country": "DE",
   "terms": "no robots.txt on either host (404); public list pages only; the click-counter links are never fetched",
-  "collected_at": "2026-12-05T05:10:58+00:00",
-  "records": 10000,
-  "rejected": 0,
+  "collected_at": "2026-12-05T09:16:26+00:00",
+  "records": 215871,
+  "rejected": 15,
   "by_status": {
-   "unknown": 10000
+   "unknown": 215871
   },
   "intl_eligible": 0,
-  "sha256": "e1b8baee0686c41415e67cc566996e0cd52e19f5b087abe7ef55eaa8fe18dcd5",
-  "parts": 1
+  "sha256": "5d5bfa8a83ab7c793857122813ac32ee9774eb10e28e26ace7c9906bdb9fbe72",
+  "parts": 11,
+  "refresh": "collector",
+  "by_category": {
+   "apprenticeship": 204352,
+   "work_study": 11519
+  },
+  "needs_review": 0
  },
  "jasso": {
   "name": "Scholarship for International Students in Japan (JASSO pamphlet)",
@@ -238,7 +324,12 @@
   },
   "intl_eligible": 122,
   "sha256": "ef52eb2b3e031e51e67d21bb9ca7076e1802368ecde377dc0467e18c27fd398d",
-  "parts": 1
+  "parts": 1,
+  "refresh": "collector",
+  "by_category": {
+   "scholarship": 122
+  },
+  "needs_review": 0
  },
  "labonnealternance": {
   "name": "La bonne alternance (apprenticeships in France)",
@@ -247,15 +338,19 @@
   "source_type": "database",
   "country": "FR",
   "terms": "robots.txt disallows the search pages (never read); offer pages listed in its own sitemap",
-  "collected_at": "2026-12-05T05:23:40+00:00",
-  "records": 3,
-  "rejected": 0,
+  "collected_at": "2026-12-05T06:21:36+00:00",
+  "records": 1816,
+  "rejected": 25,
   "by_status": {
-   "open": 3
+   "open": 1816
   },
   "intl_eligible": 0,
-  "sha256": "782383ee09248faaa542f2eba50badb11b55b02c02ceef65f8d87dddfaf78b32",
-  "parts": 1
+  "sha256": "e1a66cd25a50a40ec2652d21835405c3f44bcec0ff590750f0e8af55891123fe",
+  "parts": 1,
+  "by_category": {
+   "apprenticeship": 1816
+  },
+  "needs_review": 0
  },
  "prodigy": {
   "name": "Prodigy Finance international student loans, by school",
@@ -271,7 +366,11 @@
    "unknown": 714
   },
   "intl_eligible": 714,
-  "sha256": "366d70228ae4e0fdf2c98a4cdd3108e23d3e1f350dade501195c611aeedc9605"
+  "sha256": "366d70228ae4e0fdf2c98a4cdd3108e23d3e1f350dade501195c611aeedc9605",
+  "by_category": {
+   "loan": 714
+  },
+  "needs_review": 8
  },
  "stipendiumhungaricum": {
   "name": "Stipendium Hungaricum, by sending partner",
@@ -289,7 +388,11 @@
   },
   "intl_eligible": 103,
   "sha256": "abccb79ea47edefed5c2120ee87a99bb631efab8884815b19ee4c39bbb74d837",
-  "parts": 1
+  "parts": 1,
+  "by_category": {
+   "scholarship": 103
+  },
+  "needs_review": 0
  },
  "studyaustralia": {
   "name": "Study Australia scholarship search",
@@ -309,7 +412,40 @@
    "upcoming": 36
   },
   "intl_eligible": 1093,
-  "sha256": "3f03c602868fe931ff8a8b3cc6303d678b544f37bc74b9e75b0c069dd7147a21"
+  "sha256": "3f03c602868fe931ff8a8b3cc6303d678b544f37bc74b9e75b0c069dd7147a21",
+  "by_category": {
+   "scholarship": 935,
+   "tuition_discount": 110,
+   "bursary": 45,
+   "grant": 32,
+   "prize": 5,
+   "fellowship": 2
+  },
+  "needs_review": 0
+ },
+ "studyinsweden": {
+  "name": "Study in Sweden scholarships",
+  "url": "https://studyinsweden.se/scholarships/",
+  "publisher": "Swedish Institute (Study in Sweden)",
+  "source_type": "database",
+  "country": "SE",
+  "terms": "robots.txt disallows the CMS admin only; the data the scholarships page carries",
+  "collected_at": "2026-12-05T05:35:59+00:00",
+  "records": 60,
+  "rejected": 0,
+  "by_status": {
+   "unknown": 60
+  },
+  "intl_eligible": 60,
+  "sha256": "b66db86b21d2934cf41c8e795987f793ff7e1f9548b2e037c59828e38e4c6293",
+  "parts": 1,
+  "by_category": {
+   "scholarship": 55,
+   "grant": 2,
+   "fellowship": 2,
+   "travel_grant": 1
+  },
+  "needs_review": 0
  },
  "swissexcellence": {
   "name": "Swiss Government Excellence Scholarships, by country",
@@ -325,7 +461,13 @@
    "closed": 396
   },
   "intl_eligible": 396,
-  "sha256": "42e047967e842b967b162d85ff79e5155c65e5e85262e7d097ffeda056c08dae"
+  "sha256": "42e047967e842b967b162d85ff79e5155c65e5e85262e7d097ffeda056c08dae",
+  "refresh": "collector",
+  "by_category": {
+   "scholarship": 210,
+   "research_grant": 186
+  },
+  "needs_review": 0
  },
  "ukuniversities": {
   "name": "UK universities' own scholarship lists",
@@ -343,7 +485,14 @@
   },
   "intl_eligible": 20,
   "sha256": "422bfa5c4d24bdf87e45e125babf6ff32a5f43a92764d11079b77157a882aef0",
-  "parts": 1
+  "parts": 1,
+  "by_category": {
+   "scholarship": 24,
+   "tuition_discount": 11,
+   "bursary": 2,
+   "fee_waiver": 1
+  },
+  "needs_review": 0
  },
  "universitiesnz": {
   "name": "Universities New Zealand scholarships",
@@ -360,7 +509,12 @@
    "open": 1
   },
   "intl_eligible": 0,
-  "sha256": "090ef5edad12df1d40405cfbad4bc6924aae40d5b6a4ed4e6661c2829df0550d"
+  "sha256": "090ef5edad12df1d40405cfbad4bc6924aae40d5b6a4ed4e6661c2829df0550d",
+  "by_category": {
+   "scholarship": 20,
+   "fellowship": 2
+  },
+  "needs_review": 0
  },
  "uq": {
   "name": "The University of Queensland scholarships",
@@ -379,6 +533,15 @@
    "upcoming": 81
   },
   "intl_eligible": 145,
-  "sha256": "6483c9ce5ae17840e0d0fd4e6422730501c5e86d3e939b1a2a018b79b68b3a63"
+  "sha256": "6483c9ce5ae17840e0d0fd4e6422730501c5e86d3e939b1a2a018b79b68b3a63",
+  "by_category": {
+   "scholarship": 357,
+   "prize": 21,
+   "bursary": 16,
+   "tuition_discount": 4,
+   "grant": 3,
+   "travel_grant": 1
+  },
+  "needs_review": 0
  }
 }
