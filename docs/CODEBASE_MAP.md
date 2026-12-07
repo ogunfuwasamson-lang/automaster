@@ -209,11 +209,11 @@ quarterly refresh date and what a staff fix may change; tested in `tests/admin-s
 | Section | Views | Files |
 |---|---|---|
 | Home | What's broken, what waits on the operator, health tiles, the period at a glance, where people stop, AI sign-ups, latest | `home-view.tsx` |
-| People | Everyone, a person's page (journey, applications, funding matched, stopped-on-our-side, message, credits, account), Growth, Visitors, Creators | `views.tsx`, `visitors-view.tsx`, `creators-view.tsx` |
+| People | Everyone, a person's page (journey, applications, funding matched, stopped-on-our-side, message, credits, account), Growth (with setup screen by screen: `lib/setup-funnel.ts`, recorded by `api/onboarding/seen`), Visitors, Creators | `views.tsx`, `visitors-view.tsx`, `creators-view.tsx` |
 | Applications | Where people stop, portal runs | `views.tsx` |
 | Money | Revenue and credits | `views.tsx` |
 | Funding catalog | Overview, review queue (looks right, fix, reject), sources, rechecks, matches | `funding-view.tsx`, `funding-review.tsx`, `api/admin/funding/review` |
-| Agents and system | Health and queue, failures, AI costs, switches (with the AI pause), learning, email and WhatsApp | `system-view.tsx`, `ai-pause.tsx`, `api/admin/ai-pause`, `views.tsx` |
+| Agents and system | Health and queue, failures (jobs, AI calls and scheduled passes), AI costs, switches (with the AI pause), learning, email and WhatsApp | `system-view.tsx`, `ai-pause.tsx`, `api/admin/ai-pause`, `views.tsx` |
 
 `page.tsx` (header, search, section tabs with counts, sub-tabs, the period), `parts.tsx` (health tiles, attention
 list, trend stats, boxes), `search-view.tsx` (people, applications, awards), `range.ts` and `range-bar.tsx` (the

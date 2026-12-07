@@ -183,6 +183,8 @@ const TABLES: Record<string, Record<string, unknown>[]> = {
     { id: "e3", actor: "agent:runner", action: "runner.portal_found", context: {}, created_at: ago(65) },
     { id: "e4", actor: "agent:recon", action: "recon.discovered", context: {}, created_at: ago(190) },
     { id: "e5", actor: "user", action: "application.packet_approved", context: {}, created_at: ago(300) },
+    // setup, screen by screen (People › Growth: lib/setup-funnel): Ada went through every screen
+    ...["setup.what", "setup.where", "setup.matches", "setup.whatsapp", "whatsapp.linked", "setup.connect", "setup.done"].map((action, i) => ({ id: `s${i}`, user_id: "u1", actor: "user", action, context: {}, created_at: ago(8999 - i) })),
     ...MOVE_EVENTS,
   ],
   messages: [

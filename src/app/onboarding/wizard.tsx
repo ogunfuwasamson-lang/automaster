@@ -147,6 +147,15 @@ export function Onboarding(props: {
       .then((j: { matches?: Match[] } | null) => j && setMatches(j.matches ?? []))
       .catch(() => {});
 
+  // each screen once, so People › Growth shows where people stop in setup (review P5/G7, lib/setup-funnel)
+  const seen = useRef(new Set<number | string>());
+  const mark = (s: number | string) => {
+    if (seen.current.has(s)) return;
+    seen.current.add(s);
+    void fetch("/api/onboarding/seen", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ step: s }), keepalive: true }).catch(() => null);
+  };
+  useEffect(() => mark(step), [step]);
+
   // the matches screen asks the library as soon as it opens (the regions were saved on the way in)
   useEffect(() => {
     if (step !== MATCHES) return;
@@ -181,6 +190,7 @@ export function Onboarding(props: {
   // setup's done: the agents start (the request outlives the page change) and the dashboard takes over
   async function start() {
     setBusy(true);
+    mark("done");
     await fetch("/api/onboarding/kickoff", { method: "POST", keepalive: true }).catch(() => null);
     router.push("/dashboard?welcome=1");
   }
@@ -222,7 +232,7 @@ export function Onboarding(props: {
                 e.preventDefault();
                 setStep(WHATSAPP);
                 toast("Link your WhatsApp to finish. It's the one step you can't skip.");
-              }
+              } else mark("skipped");
             }}
             className="rounded-xl px-3 py-2 text-sm font-semibold text-muted hover:text-foreground"
           >

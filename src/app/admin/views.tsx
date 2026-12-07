@@ -11,6 +11,7 @@ import { QUESTIONS } from "@/evals/questions";
 import { PASS, scoreRules } from "@/evals/score";
 import { sampleSheet } from "@/evals/sample";
 import { MILESTONES, duration, summarize } from "@/lib/first-submission";
+import { SETUP_ACTIONS, setupFunnel } from "@/lib/setup-funnel";
 import { STAGES, SUBMITTED, every, loadAdmin, scope, type AdminApp, type AdminUser, type Payment } from "./data";
 import { TeamToggle } from "./team-toggle";
 import { GrantCredits } from "./grant-credits";
@@ -1102,6 +1103,18 @@ export async function GrowthView({ range: r, everyone }: { range: Range; everyon
   for (const u of cohort) bySource.set(u.source, [...(bySource.get(u.source) ?? []), u]);
   const steps = ["profile", "shortlist", "signed", "submitted"] as const;
   const rows = [...bySource.entries()].sort((a, b) => b[1].length - a[1].length);
+  // setup, screen by screen (review P5/G7): screens are recorded from the first one seen after this shipped, so only
+  // accounts that joined since then are counted
+  const { data: firstSeen } = await db.from("events").select("created_at").in("action", SETUP_ACTIONS).order("created_at", { ascending: true }).limit(1);
+  const tracked = firstSeen?.[0]?.created_at as string | undefined;
+  // an account opens setup straight after signing up: an hour's margin keeps the first recorded account in
+  const trackedFrom = tracked ? new Date(Date.parse(tracked) - 3600_000).toISOString() : null;
+  const setupCohort = trackedFrom ? cohort.filter((u) => Date.parse(u.joined) >= Date.parse(trackedFrom)) : [];
+  const setupEvents = setupCohort.length
+    ? await every<{ user_id: string; action: string }>((a, b) => db.from("events").select("user_id, action").in("action", SETUP_ACTIONS).gte("created_at", setupCohort.reduce((m, u) => (u.joined < m ? u.joined : m), setupCohort[0].joined)).order("id").range(a, b)).catch(() => [])
+    : [];
+  const setup = setupFunnel(setupCohort.map((u) => u.id), setupEvents);
+  const waScreen = setup.rows.find((x) => x.key === "whatsapp");
   return (
     <div className="space-y-4">
       <ScopeNote hidden={hidden} everyone={everyone} r={r} view="growth" />
@@ -1140,6 +1153,46 @@ export async function GrowthView({ range: r, everyone }: { range: Range; everyon
                 <Empty cols={7}>No sign-ups in {r.label}.</Empty>
               )}
             </Table>
+          </Panel>
+          <Panel
+            title="Setup, screen by screen"
+            note={
+              tracked
+                ? `Accounts that joined in ${r.label}, counted from ${new Date(tracked).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })} when setup screens began to be recorded: how many saw each screen, and the last one before they stopped.`
+                : "Setup screens are recorded from the next sign-up on."
+            }
+            scroll="md"
+          >
+            <Table head={["Screen", "Saw it", "Stopped here"]} min="20rem">
+              {setup.accounts ? (
+                <>
+                  <tr>
+                    <td className="px-4 py-2.5">Signed up</td>
+                    <td className={td}>{setup.accounts}</td>
+                    <td className={td}>
+                      {setup.accounts - setup.opened} <span className="text-muted">never opened setup</span>
+                    </td>
+                  </tr>
+                  {setup.rows.map((x) => (
+                    <tr key={x.key} className={x.key === "whatsapp" || x.key === "linked" ? "bg-signal/5" : undefined}>
+                      <td className="px-4 py-2.5">{x.label}</td>
+                      <td className={td}>
+                        {x.saw} <span className="text-muted">({pct(x.saw, setup.accounts)})</span>
+                      </td>
+                      <td className={td}>{x.key === "done" ? "" : <>{x.stoppedHere} <span className="text-muted">({pct(x.stoppedHere, setup.accounts)})</span></>}</td>
+                    </tr>
+                  ))}
+                </>
+              ) : (
+                <Empty cols={3}>{tracked ? `No sign-ups in ${r.label} since setup screens began to be recorded.` : "Nothing recorded yet."}</Empty>
+              )}
+            </Table>
+            {setup.accounts > 0 && (
+              <p className="border-t border-line/70 px-4 py-3 text-[12.5px] text-muted">
+                WhatsApp is required in setup (except where it&apos;s blocked). {waScreen?.stoppedHere ?? 0} of the {waScreen?.saw ?? 0} who reached its screen went no further.
+                {setup.skipped ? ` ${setup.skipped} pressed Skip setup.` : ""}
+              </p>
+            )}
           </Panel>
         </div>
         <FeeDraw users={d.users} />
