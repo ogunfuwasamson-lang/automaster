@@ -5,7 +5,7 @@ import { dot, toneText, type Tone } from "./views";
 // pieces of the redesigned console (7 dec 2026) that more than one view uses: the health tiles, the attention list,
 // small trend bars and a big card title.
 
-export type Tile = { label: string; value: string; tone?: Tone; href?: string };
+export type Tile = { label: string; value: string; tone?: Tone; href?: string; title?: string };
 
 // what's working and what isn't, one tile each, in a strip
 export function HealthTiles({ items }: { items: Tile[] }) {
@@ -23,11 +23,11 @@ export function HealthTiles({ items }: { items: Tile[] }) {
         );
         const cls = "flex items-start gap-2.5 border-b border-r border-line/70 px-4 py-3.5";
         return t.href ? (
-          <Link key={t.label} href={t.href} className={`${cls} transition hover:bg-neutral-50 dark:hover:bg-neutral-900`}>
+          <Link key={t.label} href={t.href} title={t.title} className={`${cls} transition hover:bg-neutral-50 dark:hover:bg-neutral-900`}>
             {body}
           </Link>
         ) : (
-          <div key={t.label} className={cls}>
+          <div key={t.label} title={t.title} className={cls}>
             {body}
           </div>
         );

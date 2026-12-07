@@ -11,6 +11,7 @@ import { href, type Range } from "./range";
 import { $, Empty, ErrorList, Panel, Pill, Table, ago, groupErrors, health, k, lessonData, linkCls } from "./views";
 import { Box, HealthTiles, PageTitle, type Tile } from "./parts";
 import { groupPassFailures, passName, type PassRow } from "@/lib/pass-failures";
+import { REKEY_STATUS_KEY, rekeySummary, type RekeyStatus } from "@/lib/rekey";
 
 // agents and system (founder's redesign, 7 dec 2026): is everything running, what failed, what's queued, what the
 // AI costs, the switches, and email and WhatsApp, on one screen; Failures and Switches hold the full lists.
@@ -65,7 +66,7 @@ export async function SystemHome({ range: r, everyone }: { range: Range; everyon
   const dayAgo = new Date(Date.now() - DAY).toISOString();
   const since = new Date(new Date(Date.now() - 13 * DAY).toISOString().slice(0, 10) + "T00:00:00.000Z").toISOString();
   const { moveSwitches } = await import("@/lib/move-switches");
-  const [h, tripped, failed, open, lessons, runs, policy, switches, mailFails, wa, waSent, past, passRows] = await Promise.all([
+  const [h, tripped, failed, open, lessons, runs, policy, switches, mailFails, wa, waSent, past, passRows, rekeyRow] = await Promise.all([
     health(),
     db.from("billing_settings").select("value").eq("key", "ai_tripped_at").maybeSingle(),
     every<{ agent: string; task: string; last_error: string | null; finished_at: string }>((a, b) => db.from("jobs").select("agent, task, last_error, finished_at").eq("status", "failed").gte("finished_at", dayAgo).order("finished_at", { ascending: false }).range(a, b), 5_000),
@@ -80,9 +81,18 @@ export async function SystemHome({ range: r, everyone }: { range: Range; everyon
     history(1).catch(() => []),
     // scheduled passes that failed (lib/caught, review R6): one row per pass and hour, so a day is a few dozen at most
     db.from("task_failures").select("task, hour, count, last_message, last_at").gte("hour", dayAgo).order("hour", { ascending: false }).limit(1000),
+    // the re-key pass's last count (lib/rekey, review S8)
+    db.from("billing_settings").select("value").eq("key", REKEY_STATUS_KEY).maybeSingle(),
   ]);
   const go = (view: string) => href(view, r, everyone);
   const passes = groupPassFailures((passRows.data ?? []) as PassRow[]);
+  const keys = rekeySummary(((): RekeyStatus | null => {
+    try {
+      return rekeyRow.data?.value ? (JSON.parse(rekeyRow.data.value as string) as RekeyStatus) : null;
+    } catch {
+      return null;
+    }
+  })());
   const workerStale = !h.lastLock || Date.now() - Date.parse(h.lastLock) > 20 * 60_000;
   const trippedAt = (tripped.data?.value as string | undefined) || null;
   const queue = byKind(open);
@@ -126,6 +136,7 @@ export async function SystemHome({ range: r, everyone }: { range: Range; everyon
     { label: "Queue", value: due ? `${due} due · oldest ${ago(h.oldestQueued).replace(" ago", "")}` : `Nothing due${waitingLater > 0 ? ` · ${k(waitingLater)} later` : ""}`, tone: workerStale && due ? "stop" : "go" },
     { label: "Gmail", value: mailFails.count ? `${mailFails.count} failed connection${mailFails.count === 1 ? "" : "s"} today` : `${h.gmail} connected`, tone: mailFails.count ? "stop" : h.gmail ? "go" : "signal" },
     { label: "WhatsApp", value: wa.error ? "Not set up" : `${wa.count ?? 0} linked · ${waSent.count ?? 0} sent this week`, tone: wa.error ? undefined : "go" },
+    { label: "Encryption", value: keys.text, tone: keys.tone, title: keys.detail },
   ];
 
   return (

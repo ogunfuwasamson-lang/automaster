@@ -19,7 +19,7 @@ import { applicationBrief, bareLink, fieldHints, host as hostOf, knownApplyUrls,
 import { createLogin, getLogin, markLogin, rotatePassword, saveIssuedLogin } from "@/lib/vault";
 import { canReadMail, recentMail } from "@/lib/gmail";
 import { extractCredentials, extractVerification, fromPortal, hostRoot } from "@/lib/verify-mail";
-import { decrypt, encrypt } from "@/lib/crypto";
+import { encrypt, openJson } from "@/lib/crypto";
 import type { StorageState } from "@/lib/browser";
 import { runEngine, type EngineDeps, type EngineState, type NavInput } from "@/lib/cloud-engine";
 import { fromPlaywright } from "@/lib/engine-page";
@@ -632,7 +632,7 @@ export const runner: Record<string, Handler> = {
         return "";
       }
     })();
-    const storage = st.storage_enc ? (JSON.parse(decrypt(st.storage_enc)) as StorageState) : null;
+    const storage = openJson<StorageState>(st.storage_enc);
     const { openBrowser } = await import("@/lib/browser");
     const ob = await openBrowser({ storage });
     const school = f.school ?? "The school";
@@ -874,7 +874,7 @@ export const runner: Record<string, Handler> = {
       await stallAlert(applicationId, sheet.school, "stuck_repeat", REPEAT_NOTE, normalizeUrl(state.last_url));
       return { outcome: "needs_you", reason: "stuck_repeat" };
     }
-    const storage = state.storage_enc ? (JSON.parse(decrypt(state.storage_enc)) as StorageState) : null;
+    const storage = openJson<StorageState>(state.storage_enc);
     const schoolId = (app.programs as unknown as { school_id: string }).school_id;
     const portalHost = hostOf(normalizeUrl(state.last_url) ?? portal);
 

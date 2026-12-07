@@ -50,6 +50,7 @@ const NAMES: Record<string, string> = {
   thousandUsers: "1,000 users notice",
   retention: "Retention sweep",
   gmailWatch: "Gmail push renewal",
+  rekey: "Re-key pass",
   calendarSync: "Calendar sync",
   calendarAsk: "Calendar invitation",
   aiCheck: "AI provider check",

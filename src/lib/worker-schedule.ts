@@ -26,6 +26,8 @@ export const SCHEDULE = {
   thousandUsers: { period: "day", at: 6 },
   // the planner's pass for everyone near or after an admission
   moveDaily: { period: "day", at: 7 },
+  // saved secrets onto the current key and form, and each portal login's answers saved with it (lib/rekey, review S8)
+  rekey: { period: "day", at: 8 },
   // engaged applicants who haven't paid: the next email in their sequence, at 10am their time
   payNudges: { period: "hour", at: 0 },
   // the weekly "applications waiting on you" reminder (its notice key lets it through once a week per applicant)

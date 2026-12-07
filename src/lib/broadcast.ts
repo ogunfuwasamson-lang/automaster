@@ -1,7 +1,7 @@
 import "server-only";
 import { admin } from "@/lib/supabase/admin";
 import { teamIds } from "@/lib/team";
-import { keyedHash } from "@/lib/crypto";
+import { keyedHash, keyedHashes } from "@/lib/crypto";
 import { emailHtml } from "@/lib/email-layout";
 import { SITE } from "@/lib/site";
 import { notify } from "@/lib/notify";
@@ -51,8 +51,9 @@ export async function setOptOut(userId: string, off: boolean) {
 export const isOptedOut = async (userId: string) => (await optedOut()).has(userId);
 
 // the signed link in every news email that turns them off, no sign-in needed
-export const unsubscribeUrl = (userId: string) => `${SITE.url}/api/email/news?u=${userId}&t=${keyedHash(`news:${userId}`).slice(0, 24)}`;
-export const validUnsubscribe = (userId: string, t: string) => keyedHash(`news:${userId}`).slice(0, 24) === t;
+// the token: a keyed hash of its own ("links") from v2 on; links in emails sent before still work (review S8)
+export const unsubscribeUrl = (userId: string) => `${SITE.url}/api/email/news?u=${userId}&t=${keyedHash(`news:${userId}`, "links").slice(0, 24)}`;
+export const validUnsubscribe = (userId: string, t: string) => !!t && [...keyedHashes(`news:${userId}`, "links"), ...keyedHashes(`news:${userId}`)].some((h) => h.slice(0, 24) === t);
 
 type Who = { id: string; email: string | null; full_name: string | null; billing_country: string | null; created_at: string; identity: { full_name?: string } | null; first: string | null; preferred: string | null };
 // what they like to be called: the preferred name, else the first name on their papers, else their full name's first

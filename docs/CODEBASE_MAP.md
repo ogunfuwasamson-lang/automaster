@@ -174,7 +174,9 @@ The engine hooks the extension uses: `onFilled` (each answer put in), `beforeNex
 
 `lib/profile.ts` (the profile object), `lib/profile-store.ts` (safe concurrent updates), `lib/profile-chapters.ts`,
 `lib/details-schema.ts`, `lib/portal-fields.ts`, `lib/portal-questions.ts`, `lib/doc-kinds.ts`, `lib/upload-client.ts`,
-`lib/supabase/` (server, browser and admin clients), `lib/crypto.ts` (encryption at rest).
+`lib/supabase/` (server, browser and admin clients), `lib/crypto.ts` (encryption at rest: v1, or v2 with a key per
+job and the key named in each secret once `TOKEN_ENCRYPTION_V2=on`; changing the key with `TOKEN_ENCRYPTION_KEY_OLD`),
+`lib/rekey.ts` (the daily re-key pass; it also saves each portal login's security answers, `0047_login_answers.sql`).
 
 ## Public site, SEO and the school directory
 

@@ -5,7 +5,7 @@ import { runEngine, type Outcome } from "@/lib/cloud-engine";
 import { fromPlaywright } from "@/lib/engine-page";
 import { loadApp, loadSheet } from "@/lib/runner";
 import { canReadMail } from "@/lib/gmail";
-import { decrypt, encrypt } from "@/lib/crypto";
+import { encrypt, openJson } from "@/lib/crypto";
 import { enqueue } from "@/lib/queue";
 import { logEvent } from "@/lib/events";
 import { getLogin, markLogin } from "@/lib/vault";
@@ -64,7 +64,7 @@ export async function runLiveSession(sessionId: string) {
   state.steps = 0;
   state.samePageCount = 0;
   state.navCalls = 0;
-  const storage = state.storage_enc ? (JSON.parse(decrypt(state.storage_enc)) as StorageState) : null;
+  const storage = openJson<StorageState>(state.storage_enc);
   const portal = normalizeUrl(state.last_url) ?? normalizeUrl(app.portal_url) ?? normalizeUrl((app.programs as unknown as { url: string | null }).url);
   if (!portal) {
     await set({ status: "ended", prompt: "There's no portal link yet. Add it on the application page first." });

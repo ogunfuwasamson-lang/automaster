@@ -26,6 +26,7 @@ import { renewWatches } from "@/lib/gmail-push";
 import { extraDrains } from "@/lib/inbox-cadence";
 import { dueKey, type Task } from "@/lib/worker-schedule";
 import { caught } from "@/lib/caught";
+import { rekey } from "@/lib/rekey";
 import { MAIL_AGENT, mailDrainNeeded } from "@/lib/mail-batch";
 
 export const runtime = "nodejs";
@@ -84,6 +85,7 @@ async function handle(req: NextRequest) {
   if (await due("thousandUsers")) await thousandUsersOnce().catch(caught("thousandUsers", null));
   if (await due("retention")) await sweepRetention(now).catch(caught("retention", null));
   if (await due("gmailWatch")) await renewWatches(now).catch(caught("gmailWatch", null));
+  if (await due("rekey")) await rekey(300, now).catch(caught("rekey", null));
   // google calendars: each connected applicant's deadlines and school events, once an hour (a twelfth each tick).
   // no AI involved, so this keeps going while agent work is paused. runs after the response.
   if (tick) after(() => syncDueCalendars().then(() => undefined, caught("calendarSync", undefined)));
