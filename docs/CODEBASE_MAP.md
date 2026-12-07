@@ -218,7 +218,9 @@ quarterly refresh date and what a staff fix may change; tested in `tests/admin-s
 
 `page.tsx` (header, search, section tabs with counts, sub-tabs, the period), `parts.tsx` (health tiles, attention
 list, trend stats, boxes), `search-view.tsx` (people, applications, awards), `range.ts` and `range-bar.tsx` (the
-period), `data.ts` (`loadAdmin()` and `scope()`: every read pages past the 1,000-row limit), `team-toggle.tsx`. Team
+period), `data.ts` (`loadAdmin()` and `scope()`: every read pages past the 1,000-row limit; per-account milestones,
+activity, sign-ins, documents and credits come from `admin_user_rollup`, `0046_admin_rollup.sql`, one row per
+account, with the old row-by-row reads as the fallback; the people list shows 100 a page), `team-toggle.tsx`. Team
 accounts are listed in `lib/team.ts`. Staff verdicts on catalog records are saved as `funding_reviews` (reviewer
 `staff:<id>`) and put back by the loader after every reload. Preview it with `AM_PREVIEW=1 npm run dev` and
 `/admin?all=1`.

@@ -133,7 +133,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       ) : null}
       <main className="mx-auto max-w-[85rem] px-4 pb-16 pt-6 sm:px-6">
         {view === "overview" && <HomeView range={range} everyone={everyone} />}
-        {view === "users" && <UsersView range={range} everyone={everyone} q={sp.q ?? ""} />}
+        {view === "users" && <UsersView range={range} everyone={everyone} q={sp.q ?? ""} page={Number(sp.page) || 1} />}
         {view === "user" && <UserView id={sp.id!} range={range} everyone={everyone} />}
         {view === "growth" && <GrowthView range={range} everyone={everyone} />}
         {view === "visitors" && <VisitorsView range={range} />}

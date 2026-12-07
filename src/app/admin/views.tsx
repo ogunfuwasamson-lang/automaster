@@ -422,7 +422,10 @@ export function ScopeNote({ hidden, everyone, r, view }: { hidden: number; every
 
 // ---- users ----
 
-export async function UsersView({ range: r, everyone, q }: { range: Range; everyone: boolean; q: string }) {
+// the people list shows a page at a time (review G4): the page stays small however many accounts there are
+const USERS_PAGE = 100;
+
+export async function UsersView({ range: r, everyone, q, page = 1 }: { range: Range; everyone: boolean; q: string; page?: number }) {
   const [d, runs] = await Promise.all([loadAdmin(), runsIn<{ user_id: string; cost_usd: number | null; started_at: string }>("user_id, cost_usd, started_at", r)]);
   const spend = new Map<string, number>();
   for (const x of runs) spend.set(x.user_id, (spend.get(x.user_id) ?? 0) + (Number(x.cost_usd) || 0));
@@ -433,6 +436,10 @@ export async function UsersView({ range: r, everyone, q }: { range: Range; every
     .filter((u) => r.allTime || inRange(u.joined, r) || inRange(u.lastActive, r))
     .filter((u) => !needle || [u.email, u.name, u.location, u.citizenship, u.applying?.replace("_", " "), u.fundingNeed && `${u.fundingNeed} funding`].some((x) => (x ?? "").toLowerCase().includes(needle)))
     .sort((a, b) => b.joined.localeCompare(a.joined));
+  const pages = Math.max(1, Math.ceil(shown.length / USERS_PAGE));
+  const at = Math.min(Math.max(1, Math.floor(page) || 1), pages);
+  const onPage = shown.slice((at - 1) * USERS_PAGE, at * USERS_PAGE);
+  const pageHref = (n: number) => href("users", r, everyone, { ...(q ? { q } : {}), ...(n > 1 ? { page: String(n) } : {}) });
   const stageLabel = (key: string) => STAGES.find((s) => s.key === key)?.label ?? key;
   const dash = <span className="text-muted">·</span>;
   return (
@@ -464,12 +471,13 @@ export async function UsersView({ range: r, everyone, q }: { range: Range; every
       </div>
       <Panel
         title={`Users (${shown.length})`}
+        action={pages > 1 ? <span className="text-[12.5px] text-muted">page {at} of {pages}</span> : undefined}
         note={`${r.allTime ? "Every account" : `Joined or active in ${r.label}`}, newest first. AI spend is for the same period. Mark your own and test accounts as team so the numbers show real applicants.`}
         scroll="xl"
       >
         <Table head={["User", "Counted as", "Joined", "Source", "Last active", "Furthest step", "Apps", "Submitted", "Stopped", "Documents", "Gmail", "Credits", "AI spend"]} min="86rem">
           {shown.length ? (
-            shown.map((u) => (
+            onPage.map((u) => (
               <tr key={u.id}>
                 <td className="max-w-[16rem] px-4 py-2.5">
                   <span className="block">
@@ -506,6 +514,22 @@ export async function UsersView({ range: r, everyone, q }: { range: Range; every
             <Empty cols={13}>{needle ? `No user matches "${q}" in ${r.label}.` : `Nobody joined or was active in ${r.label}.`}</Empty>
           )}
         </Table>
+        {pages > 1 ? (
+          <nav aria-label="Pages" className="flex justify-between border-t border-line/70 px-4 py-3 text-[13px]">
+            {at > 1 ? (
+              <Link href={pageHref(at - 1)} className={linkCls}>
+                Newer
+              </Link>
+            ) : (
+              <span />
+            )}
+            {at < pages ? (
+              <Link href={pageHref(at + 1)} className={linkCls}>
+                Older
+              </Link>
+            ) : null}
+          </nav>
+        ) : null}
       </Panel>
     </div>
   );
