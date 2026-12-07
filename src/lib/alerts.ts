@@ -2,6 +2,7 @@ import "server-only";
 import { admin } from "@/lib/supabase/admin";
 import { sendSystem, systemMailReady } from "@/lib/mailer";
 import { emailHtml } from "@/lib/email-layout";
+import { redact } from "@/lib/redact";
 
 // tell the operator when something breaks: a job that failed for good, a server error. one email per kind of
 // failure per hour (the rest are counted), to ADMIN_ALERT_EMAIL.
@@ -10,8 +11,12 @@ const WINDOW = 3600_000;
 
 export async function alert(key: string, subject: string, details: Record<string, unknown>): Promise<boolean> {
   try {
+    // the full detail goes to the server's own log; what's stored and emailed has emails, phone numbers and secrets
+    // taken out (lib/redact, review S7)
+    console.warn(`[alert] ${subject}`, details);
+    subject = redact(subject);
     const db = admin();
-    const k = key.slice(0, 200);
+    const k = redact(key).slice(0, 200);
     const { data } = await db.from("ops_alerts").select("last_at, count").eq("key", k).maybeSingle();
     if (data && Date.now() - Date.parse(data.last_at) < WINDOW) {
       await db.from("ops_alerts").update({ count: (data.count ?? 1) + 1 }).eq("key", k);
@@ -20,7 +25,7 @@ export async function alert(key: string, subject: string, details: Record<string
     const since = data?.count && data.count > 1 ? data.count - 1 : 0;
     await db.from("ops_alerts").upsert({ key: k, last_at: new Date().toISOString(), count: 1 });
     if (!systemMailReady()) return false;
-    const lines = Object.entries(details).map(([a, b]) => `**${a}**: ${String(typeof b === "string" ? b : JSON.stringify(b)).slice(0, 600)}`);
+    const lines = Object.entries(details).map(([a, b]) => `**${a}**: ${redact(String(typeof b === "string" ? b : JSON.stringify(b))).slice(0, 600)}`);
     if (since) lines.push(`**also**: ${since} more like this in the last hour`);
     await sendSystem({
       to: TO(),

@@ -4,6 +4,7 @@ import { sendSystem, systemMailReady } from "@/lib/mailer";
 import { emailHtml, type Block } from "@/lib/email-layout";
 import { SCHOLARSHIPS } from "@/content";
 import { SITE } from "@/lib/site";
+import { mayConfirm } from "@/lib/alert-limits";
 
 // scholarship deadline alerts for visitors who aren't ready to sign up: double opt-in, one email a month listing
 // the big scholarships that usually close this month and next, with an unsubscribe link in every email.
@@ -41,18 +42,23 @@ const unsubUrl = (t: string) => `${SITE.url}/api/alerts/unsubscribe?t=${t}`;
 export async function subscribe(email: string, source: string | null): Promise<"sent" | "already" | "error"> {
   const db = admin();
   const clean = email.trim().toLowerCase();
-  const { data: cur } = await db.from("alert_subscribers").select("id, token, confirmed_at, unsubscribed_at, created_at").eq("email", clean).maybeSingle();
+  // every column, so confirm_sends shows up once migration 0043 has run (and is simply absent before)
+  const { data: cur } = await db.from("alert_subscribers").select("*").eq("email", clean).maybeSingle();
   if (cur?.confirmed_at && !cur.unsubscribed_at) return "already";
-  // a signup form anyone can post to must not become a way to flood someone's inbox: one confirmation a day
-  if (cur && !cur.confirmed_at && !cur.unsubscribed_at && Date.now() - Date.parse(cur.created_at as string) < 86_400_000) return "sent";
-  let token = cur?.token as string | undefined;
+  // someone coming back after unsubscribing (only they hold the link) starts afresh; an address that never confirmed
+  // keeps its limits: one confirmation a day, three in all (lib/alert-limits)
+  const back = !!cur?.unsubscribed_at;
+  if (cur && !back && !mayConfirm(cur, Date.now())) return "sent";
+  let row: Record<string, unknown>;
   if (!cur) {
-    const { data, error } = await db.from("alert_subscribers").insert({ email: clean, source: source?.slice(0, 120) ?? null }).select("token").single();
-    if (error) return "error";
-    token = data.token;
-  } else if (cur.unsubscribed_at) {
-    await db.from("alert_subscribers").update({ unsubscribed_at: null, confirmed_at: null }).eq("id", cur.id);
+    const { data, error } = await db.from("alert_subscribers").insert({ email: clean, source: source?.slice(0, 120) ?? null }).select("*").single();
+    if (error || !data) return "error";
+    row = data as Record<string, unknown>;
+  } else {
+    row = cur as Record<string, unknown>;
+    if (back) await db.from("alert_subscribers").update({ unsubscribed_at: null, confirmed_at: null, last_sent_at: null, ...("confirm_sends" in row ? { confirm_sends: 0 } : {}) }).eq("id", row.id as string);
   }
+  const token = row.token as string | undefined;
   if (!token || !systemMailReady()) return "error";
   const blocks: Block[] = [
     { t: "p", text: "Confirm your email and once a month we'll send you the major fully funded scholarships that usually close in the next few weeks, with links to the official pages." },
@@ -66,12 +72,19 @@ export async function subscribe(email: string, source: string | null): Promise<"
     html: emailHtml({ kicker: "Scholarship alerts", headline: "Confirm your email", blocks }),
     tag: "alerts-confirm",
   });
+  const sends = back ? 1 : Number(row.confirm_sends ?? 0) + 1;
+  await db.from("alert_subscribers").update({ last_sent_at: new Date().toISOString(), ...("confirm_sends" in row ? { confirm_sends: sends } : {}) }).eq("id", row.id as string);
   return "sent";
 }
 
 export async function confirm(token: string) {
-  const { data } = await admin().from("alert_subscribers").update({ confirmed_at: new Date().toISOString(), unsubscribed_at: null }).eq("token", token).select("email").maybeSingle();
-  return !!data;
+  const db = admin();
+  const { data: row } = await db.from("alert_subscribers").select("*").eq("token", token).maybeSingle();
+  if (!row) return false;
+  // the first confirmation clears the confirmation emails' marks: last_sent_at is the monthly email's from here on
+  const first = row.confirmed_at ? {} : { confirmed_at: new Date().toISOString(), last_sent_at: null, ...("confirm_sends" in row ? { confirm_sends: 0 } : {}) };
+  const { error } = await db.from("alert_subscribers").update({ unsubscribed_at: null, ...first }).eq("id", row.id);
+  return !error;
 }
 
 export async function unsubscribe(token: string) {

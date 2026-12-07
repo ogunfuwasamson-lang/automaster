@@ -6,13 +6,13 @@
   "source_type": "university",
   "terms": "robots.txt on each portal: User-agent * Disallow (nothing); public award listings",
   "notes": "291 university portals with public awards",
-  "collected_at": "2026-12-07T06:10:00+00:00",
+  "collected_at": "2026-12-07T09:09:55+00:00",
   "records": 93641,
   "rejected": 135,
   "by_status": {
-   "closed": 25733,
-   "unknown": 14404,
-   "open": 53504
+   "closed": 25742,
+   "unknown": 14071,
+   "open": 53828
   },
   "by_category": {
    "scholarship": 88115,
@@ -31,8 +31,8 @@
    "work_study": 2
   },
   "needs_review": 0,
-  "intl_eligible": 779,
-  "sha256": "f5955ba5a4a0272cf722954ce17670c44c4cb21a1cecd4eb4f969a10ee943dfa",
+  "intl_eligible": 695,
+  "sha256": "ed3919f3cc8b286acf2cdb37c60bac585a8e206eebf81fd0cc33d5e1bd967b9b",
   "parts": 5
  },
  "australiaawardsafrica": {
@@ -523,17 +523,15 @@
   "source_type": "university",
   "country": "AU",
   "terms": "robots.txt disallows Drupal system folders only; public scholarship pages",
-  "collected_at": "2026-12-05T04:47:08+00:00",
+  "collected_at": "2026-12-07T09:13:41+00:00",
   "records": 402,
   "rejected": 0,
   "by_status": {
-   "closed": 80,
-   "open": 65,
+   "closed": 81,
+   "open": 64,
    "unknown": 176,
    "upcoming": 81
   },
-  "intl_eligible": 145,
-  "sha256": "6483c9ce5ae17840e0d0fd4e6422730501c5e86d3e939b1a2a018b79b68b3a63",
   "by_category": {
    "scholarship": 357,
    "prize": 21,
@@ -542,6 +540,9 @@
    "grant": 3,
    "travel_grant": 1
   },
-  "needs_review": 0
+  "needs_review": 0,
+  "intl_eligible": 144,
+  "sha256": "0280ff34fc347c9244d09b3a7477a43ddb223429b473f633d9f3fda5b2ec8d20",
+  "parts": 1
  }
 }

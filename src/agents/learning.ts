@@ -8,6 +8,7 @@ import { host as hostOf } from "@/lib/school-memory";
 import { sendSystem, systemMailReady } from "@/lib/mailer";
 import { emailHtml } from "@/lib/email-layout";
 import { appUrl } from "@/lib/gmail";
+import { chunks } from "@/lib/paging";
 
 // the learning loop. per applicant (safe, used only for them, active at once): how they write, from their own edits
 // and revision notes; what they keep and drop from a shortlist. across applicants (nightly): what gets portals
@@ -330,8 +331,13 @@ async function successRate(agent: string, from: number, to: number): Promise<{ r
   if (agent === "closer") {
     const { data: sent } = await db.from("messages").select("thread_id").eq("direction", "out").eq("status", "sent").gte("sent_at", a).lt("sent_at", b).limit(1000);
     if (!sent?.length) return null;
-    const { data: rep } = await db.from("messages").select("thread_id").eq("direction", "in").in("thread_id", sent.map((s) => s.thread_id));
-    return { rate: new Set((rep ?? []).map((r) => r.thread_id)).size / sent.length, n: sent.length };
+    // 200 threads a request: 1,000 ids in one address can fail (review R5)
+    const answered = new Set<string>();
+    for (const ids of chunks([...new Set(sent.map((s) => s.thread_id as string))])) {
+      const { data: rep } = await db.from("messages").select("thread_id").eq("direction", "in").in("thread_id", ids);
+      for (const r of rep ?? []) answered.add(r.thread_id as string);
+    }
+    return { rate: answered.size / sent.length, n: sent.length };
   }
   return null;
 }

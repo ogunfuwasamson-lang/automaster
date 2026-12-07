@@ -6,11 +6,14 @@ import { enqueue } from "@/lib/queue";
 import { runStructured } from "@/lib/llm";
 import { localHour } from "@/lib/activity";
 import { appUrl } from "@/lib/gmail";
+import { caught } from "@/lib/caught";
 import { sendSystem, systemMailReady } from "@/lib/mailer";
 import { emailHtml, type Block } from "@/lib/email-layout";
 import { journeyBlock } from "@/lib/email-journey";
 import { loadToday } from "@/lib/today-data";
 import type { JourneyMap } from "@/lib/journey-map";
+import { every } from "@/lib/paging";
+import { MAIL_AGENT } from "@/lib/mail-batch";
 
 // the weekly report from Ivyward AI: one short read on Monday morning. what's working (with numbers), the two or
 // three things holding the season back, each with one button, a row of numbers, and a closing line. kept in the
@@ -183,7 +186,7 @@ export async function runWeekly(userId: string): Promise<{ id: string; emailed: 
     if (u.user?.email) {
       const map = (await loadToday(userId).catch(() => null))?.map ?? null;
       const m = weeklyEmail(r, data.id as string, map);
-      await sendSystem({ to: u.user.email, subject: m.subject, text: m.text, html: m.html, unsubscribeUrl: `${appUrl()}/settings`, tag: "weekly" }).then(() => (emailed = true)).catch(() => {});
+      await sendSystem({ to: u.user.email, subject: m.subject, text: m.text, html: m.html, unsubscribeUrl: `${appUrl()}/settings`, tag: "weekly" }).then(() => (emailed = true)).catch(caught("weeklyEmail", undefined));
       if (emailed) await db.from("digests").update({ sent_via: "resend" }).eq("id", data.id);
     }
   }
@@ -192,9 +195,9 @@ export async function runWeekly(userId: string): Promise<{ id: string; emailed: 
 
 // mondays at 8am in each applicant's time zone
 export async function scheduleWeekly(now = new Date()) {
-  const { data } = await admin().from("profiles").select("id, timezone").eq("digest_enabled", true).limit(5000);
+  const data = await every<{ id: string; timezone: string | null }>((a, b) => admin().from("profiles").select("id, timezone").eq("digest_enabled", true).order("id").range(a, b));
   let n = 0;
-  for (const p of data ?? []) {
+  for (const p of data) {
     const tz = p.timezone || "Africa/Lagos";
     let weekday = "";
     try {
@@ -203,7 +206,7 @@ export async function scheduleWeekly(now = new Date()) {
       weekday = now.toUTCString().slice(0, 3);
     }
     if (weekday !== "Mon" || localHour(tz, now) !== 8) continue;
-    await enqueue({ userId: p.id, agent: "system", task: "weekly", idempotencyKey: `weekly:${p.id}:${iso(now)}` });
+    await enqueue({ userId: p.id, agent: MAIL_AGENT, task: "weekly", idempotencyKey: `weekly:${p.id}:${iso(now)}` });
     n++;
   }
   return n;

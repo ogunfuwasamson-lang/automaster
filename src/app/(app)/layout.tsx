@@ -24,38 +24,38 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const auth = await requireUser();
   if (!auth) redirect("/login");
   const { sb, user } = auth;
+  const head = await headers();
   // WhatsApp is required in setup for accounts made since 26 nov 2026 (founder's call): until their number is
   // linked, the app sends them back to that step. a number that later replied STOP stays linked; where WhatsApp is
   // blocked (lib/setup-steps) it's optional
-  if (needsWhatsApp(user.created_at, false, countryFrom(await headers()))) {
-    const { data: wa } = await admin().from("whatsapp_contacts").select("linked_at").eq("user_id", user.id).maybeSingle();
-    if (!wa?.linked_at) redirect(`/onboarding?step=${SETUP.whatsapp}`);
-  }
-  const [{ count: approvals }, { count: runner }, { data: cords }, { data: prof }, { count: admits }] = await Promise.all([
+  const mustLinkWhatsApp = needsWhatsApp(user.created_at, false, countryFrom(head));
+  // where they are decides how they pay: recorded once, from the first signed-in visit (Vercel's country header)
+  const country = head.get("x-vercel-ip-country");
+  // what every page's header shows, all at once: none of these waits on another (review G2: they used to run one
+  // after another, four or five extra round trips on every page)
+  const [wa, { count: approvals }, { count: runner }, { data: cords }, { data: prof }, { count: admits }, unreadQ, noticeQ, credits, bc] = await Promise.all([
+    mustLinkWhatsApp ? admin().from("whatsapp_contacts").select("linked_at").eq("user_id", user.id).maybeSingle() : Promise.resolve(null),
     sb.from("approvals").select("id", { count: "exact", head: true }).eq("status", "pending"),
     sb.from("applications").select("id", { count: "exact", head: true }).in("runner_status", ["needs_you", "failed"]),
     sb.from("ripcords").select("id").eq("active", true).eq("scope_kind", "all").limit(1),
     sb.from("profiles").select("profile").single(),
     // "Your move" in the nav, once a school has admitted them
     sb.from("applications").select("id", { count: "exact", head: true }).in("status", ["admitted", "accepted"]),
+    sb.from("messages").select("id", { count: "exact", head: true }).eq("direction", "in").is("read_at", null),
+    // notifications arrive with their migration; before it, the bell just shows none
+    sb.from("notifications").select("id", { count: "exact", head: true }).is("resolved_at", null).is("read_at", null),
+    // the credit balance beside the bell (lib/wallet); it opens the credits page
+    balance(user.id).catch(() => null),
+    country ? admin().from("profiles").select("billing_country").eq("id", user.id).maybeSingle() : Promise.resolve(null),
   ]);
+  if (mustLinkWhatsApp && !wa?.data?.linked_at) redirect(`/onboarding?step=${SETUP.whatsapp}`);
   const hasMove = (admits ?? 0) > 0;
   const needsYou = (approvals ?? 0) + (runner ?? 0);
-  const unreadQ = await sb.from("messages").select("id", { count: "exact", head: true }).eq("direction", "in").is("read_at", null);
   const unread = unreadQ.error ? 0 : (unreadQ.count ?? 0);
-  // notifications arrive with their migration; before it, the bell just shows none
-  const noticeQ = await sb.from("notifications").select("id", { count: "exact", head: true }).is("resolved_at", null).is("read_at", null);
   const notices = noticeQ.error ? 0 : (noticeQ.count ?? 0);
   const paused = !!cords?.length;
-  // the credit balance beside the bell (lib/wallet); it opens the credits page
-  const credits = await balance(user.id).catch(() => null);
   const low = credits !== null && credits < CREDITS.application;
-  // where they are decides how they pay: recorded once, from the first signed-in visit (Vercel's country header)
-  const country = (await headers()).get("x-vercel-ip-country");
-  if (country) {
-    const { data: bc, error: bcErr } = await admin().from("profiles").select("billing_country").eq("id", user.id).maybeSingle();
-    if (!bcErr && bc && !bc.billing_country) await admin().from("profiles").update({ billing_country: country.toUpperCase() }).eq("id", user.id);
-  }
+  if (country && bc && !bc.error && bc.data && !bc.data.billing_country) await admin().from("profiles").update({ billing_country: country.toUpperCase() }).eq("id", user.id);
   const name = loadProfile(prof?.profile).identity.full_name ?? "";
   const [firstName, ...rest] = name.split(/\s+/).filter(Boolean);
   // signed with the UserJot project secret so feedback is tied to this account without a second sign-in

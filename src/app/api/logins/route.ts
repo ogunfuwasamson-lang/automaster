@@ -7,6 +7,7 @@ import { logEvent } from "@/lib/events";
 import { normalizeUrl } from "@/lib/portal-url";
 import { resumeAfterProfileChange } from "@/lib/requeue";
 import { enqueue } from "@/lib/queue";
+import { saveAnswers } from "@/lib/vault";
 
 export const runtime = "nodejs";
 
@@ -35,10 +36,14 @@ export async function POST(req: NextRequest) {
     const { data: own } = await db.from("applications").select("id").eq("id", appId).eq("user_id", auth.user.id).maybeSingle();
     if (!own) return NextResponse.json({ error: "application not found" }, { status: 404 });
   }
-  const { error } = await db
+  const { data: saved, error } = await db
     .from("portal_accounts")
-    .upsert({ user_id: auth.user.id, application_id: appId, portal_host: host, login_email: b.data.login.trim(), password_enc: encrypt(b.data.password), status: "created" }, { onConflict: "user_id,portal_host" });
+    .upsert({ user_id: auth.user.id, application_id: appId, portal_host: host, login_email: b.data.login.trim(), password_enc: encrypt(b.data.password), status: "created" }, { onConflict: "user_id,portal_host" })
+    .select("id")
+    .maybeSingle();
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  // its security answers, kept with it from migration 0047 (review S8)
+  if (saved) await saveAnswers(saved.id as string, host, b.data.login.trim(), true);
   await logEvent({ userId: auth.user.id, actor: "user", action: "runner.login_added", applicationId: appId, context: { host } });
   // an application waiting on this login picks up again straight away
   if (appId) {

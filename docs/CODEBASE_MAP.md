@@ -27,8 +27,12 @@ come here to find the code. Keep this file up to date when you add, move or reti
 
 1. A page or API route under `src/app/` handles the request. Signed-in pages are in `src/app/(app)/`.
 2. Work that takes time is queued as a job (`lib/queue.ts` → `jobs` table).
-3. `deploy/agent37/cron.mjs` calls `/api/worker` every minute; `lib/jobs.ts` claims due jobs and runs the handler from
-   `src/agents/index.ts`.
+3. `deploy/agent37/cron.mjs` calls `/api/worker` every minute; `lib/jobs.ts` claims due jobs (5 a minute) and runs the
+   handler from `src/agents/index.ts`. When more are due, the worker starts up to `WORKER_FANOUT` extra drains
+   (`/api/worker/drain`). Morning digests and Monday emails are `mail` jobs with their own drain
+   (`/api/worker/drain?only=mail`, `lib/mail-batch.ts`): 100 a call, 3 sent at a time. Gmail is read every 5
+   minutes for applicants a school or sponsor may write to soon, hourly for the rest (`lib/inbox-cadence.ts`), or
+   as mail arrives once Gmail push is set up (`lib/gmail-push.ts`, `docs/GMAIL_PUSH.md`).
 4. Agents call the model through `lib/llm.ts` (metered into `agent_runs`, budget-checked by `lib/budget.ts`) and record
    what they did in `events` (`lib/events.ts`, append-only).
 5. Every agent action passes `lib/guard.ts` → `lib/policy.ts` (the autonomy dial).
@@ -109,7 +113,7 @@ The part most fixes touch. Read in this order:
 | `lib/fillsheet.ts` | Every answer a portal may ask, built from the applicant's profile; label → key rules |
 | `lib/runner-map.ts` | Maps a page's fields to fill-sheet keys (rules first, the model picks keys, never values) |
 | `lib/runner.ts` | Model-backed field mapping and decisions for fields the rules don't cover |
-| `lib/runner-guard.ts` | Stops a run that keeps failing on the same page |
+| `lib/runner-guard.ts` | Stops a run that keeps failing on the same page; rechecks back off; after three runs in a day a run gets a smaller budget (`leanRun()`) |
 | `lib/requeue.ts` | When a stopped application restarts by itself (profile change, Gmail connected, sweeps) |
 | `lib/vault.ts` | Portal logins the agents create: generated passwords, encrypted |
 | `lib/verify-mail.ts` | Finds codes, links and emailed logins in a school's email; checks the email came from the portal |
@@ -147,6 +151,7 @@ The engine hooks the extension uses: `onFilled` (each answer put in), `beforeNex
 | `lib/extension.ts` | The latest extension version and `olderThan()` for update notices |
 | `lib/runs.ts` | Reads every `agent_runs` row (pages past Supabase's 1,000-row limit) |
 | `lib/ai-health.ts` | Circuit breaker when the provider account fails; `ensureAiWorks()` test call before work resumes |
+| `lib/caught.ts`, `lib/pass-failures.ts` | A scheduled pass in `api/worker` that fails is logged by name, counted per hour in `task_failures` (`0045_task_failures.sql`) and shown on Agents and system; the operator gets one email per pass a day |
 
 ## Email and calendar
 
@@ -169,7 +174,9 @@ The engine hooks the extension uses: `onFilled` (each answer put in), `beforeNex
 
 `lib/profile.ts` (the profile object), `lib/profile-store.ts` (safe concurrent updates), `lib/profile-chapters.ts`,
 `lib/details-schema.ts`, `lib/portal-fields.ts`, `lib/portal-questions.ts`, `lib/doc-kinds.ts`, `lib/upload-client.ts`,
-`lib/supabase/` (server, browser and admin clients), `lib/crypto.ts` (encryption at rest).
+`lib/supabase/` (server, browser and admin clients), `lib/crypto.ts` (encryption at rest: v1, or v2 with a key per
+job and the key named in each secret once `TOKEN_ENCRYPTION_V2=on`; changing the key with `TOKEN_ENCRYPTION_KEY_OLD`),
+`lib/rekey.ts` (the daily re-key pass; it also saves each portal login's security answers, `0047_login_answers.sql`).
 
 ## Public site, SEO and the school directory
 
@@ -181,6 +188,7 @@ The engine hooks the extension uses: `onFilled` (each answer put in), `beforeNex
 | `components/landing/` | Shared public-site pieces: the header, phone menu and footer (`site-chrome.tsx`, `site-menu.tsx`, `site-nav.ts`, `social-icons.tsx`), the campus drawing (`campus-ink.tsx`), the feature pages' tour views (`product-tour.tsx`) and the Gmail, Calendar and Chrome cards (`connect-demos.tsx`) |
 | `app/guides`, `app/universities`, `app/scholarships`, `app/glossary`, `app/study-abroad` | The library (`src/content/`, `lib/markdown.ts`, `lib/library-md.ts`) |
 | `app/schools/` | Public school directory, one page per institution (`lib/directory.ts`, `lib/institutions.ts`) |
+| `app/funding/` | Public funding pages: every catalog award open to international students (`/funding/<award>`), by destination (`/funding/in/<country>`), deadlines by month, own sitemap (`lib/funding-public.ts` reads, `lib/funding-pages.ts` words) |
 | `app/llms.txt`, `app/robots.ts`, `app/sitemap.ts`, `app/md/` | AI and search discovery; `lib/indexnow.ts` pings search engines |
 | `app/es`, `app/fr`, `app/pt`, `app/ar` | Translated pages |
 
@@ -191,7 +199,9 @@ the search term people type (llms.txt, structured data keywords) or a school's o
 
 `dashboard`, `applications` (and `[id]` with the runner panel), `shortlist`, `documents`, `interview`, `profile`,
 `messages`, `logins`, `reports`, `settings` (Gmail, Chrome, controls), `connect-chrome`, `move` and `practice` (after an
-admission). Onboarding is `app/onboarding/`;
+admission). The shortlist's Funding tab (`?view=scholarships`) lists matched awards soonest deadline first, filters by
+level and destination, and lets the student mark each one (applying, applied, awarded with the amount, not awarded,
+not for me: `lib/funding-status.ts`, `api/funding/[id]`). Onboarding is `app/onboarding/`;
 sign-in is `app/login/` and `app/auth/`.
 
 ## Operator console (`src/app/admin/`)
@@ -202,15 +212,17 @@ quarterly refresh date and what a staff fix may change; tested in `tests/admin-s
 | Section | Views | Files |
 |---|---|---|
 | Home | What's broken, what waits on the operator, health tiles, the period at a glance, where people stop, AI sign-ups, latest | `home-view.tsx` |
-| People | Everyone, a person's page (journey, applications, funding matched, stopped-on-our-side, message, credits, account), Growth, Visitors, Creators | `views.tsx`, `visitors-view.tsx`, `creators-view.tsx` |
+| People | Everyone, a person's page (journey, applications, funding matched, stopped-on-our-side, message, credits, account), Growth (with setup screen by screen: `lib/setup-funnel.ts`, recorded by `api/onboarding/seen`), Visitors, Creators | `views.tsx`, `visitors-view.tsx`, `creators-view.tsx` |
 | Applications | Where people stop, portal runs | `views.tsx` |
 | Money | Revenue and credits | `views.tsx` |
 | Funding catalog | Overview, review queue (looks right, fix, reject), sources, rechecks, matches | `funding-view.tsx`, `funding-review.tsx`, `api/admin/funding/review` |
-| Agents and system | Health and queue, failures, AI costs, switches (with the AI pause), learning, email and WhatsApp | `system-view.tsx`, `ai-pause.tsx`, `api/admin/ai-pause`, `views.tsx` |
+| Agents and system | Health and queue, failures (jobs, AI calls and scheduled passes), AI costs, switches (with the AI pause), learning, email and WhatsApp | `system-view.tsx`, `ai-pause.tsx`, `api/admin/ai-pause`, `views.tsx` |
 
 `page.tsx` (header, search, section tabs with counts, sub-tabs, the period), `parts.tsx` (health tiles, attention
 list, trend stats, boxes), `search-view.tsx` (people, applications, awards), `range.ts` and `range-bar.tsx` (the
-period), `data.ts` (`loadAdmin()` and `scope()`: every read pages past the 1,000-row limit), `team-toggle.tsx`. Team
+period), `data.ts` (`loadAdmin()` and `scope()`: every read pages past the 1,000-row limit; per-account milestones,
+activity, sign-ins, documents and credits come from `admin_user_rollup`, `0046_admin_rollup.sql`, one row per
+account, with the old row-by-row reads as the fallback; the people list shows 100 a page), `team-toggle.tsx`. Team
 accounts are listed in `lib/team.ts`. Staff verdicts on catalog records are saved as `funding_reviews` (reviewer
 `staff:<id>`) and put back by the loader after every reload. Preview it with `AM_PREVIEW=1 npm run dev` and
 `/admin?all=1`.

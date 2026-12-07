@@ -1,7 +1,8 @@
 // the cloud runner's brain: looks at a portal page and decides the next move, then does it.
 import { fitsPolicy, passwordPolicy, type PasswordPolicy } from "@/lib/password-policy";
 import { wrongAudience, type Level } from "@/lib/portal-check";
-import { accountUrls, pageKey } from "@/lib/portal-platforms";
+import { accountUrls, pageKey, platformOf } from "@/lib/portal-platforms";
+import { hostRoot } from "@/lib/verify-mail";
 // no db and no network of its own: everything outside the page comes in through deps, so the same
 // engine runs on vercel against browserbase and in tests against a local chromium.
 import type { EngineFile, EngineFrame as Frame, EnginePage as Page } from "@/lib/engine-page";
@@ -56,6 +57,7 @@ export interface EngineState {
   questions?: PortalQuestion[];
   reachedSubmit?: boolean;
   submitClicked?: boolean;
+  submitEarlier?: boolean; // Submit was pressed on an earlier run, and no confirmation has been seen since (review A3)
   accountAt?: number; // when we created the portal account (verification emails come after this)
   verifyWaitSince?: number;
   lastFingerprint?: string;
@@ -109,6 +111,8 @@ export interface EngineState {
   paymentAt?: number;
   sectionsOpened?: string[]; // checklist sections opened this run, by label (each at most twice)
   offSite?: number; // times this run was taken off the portal to an unrelated site (student finance, visas) and went back
+  strayHosts?: string[]; // sites not this application's that were reported this run (review A1)
+  strayBacks?: number; // times this run went back from such a site (enforce mode)
 }
 
 // "Step 3 of 7", "Page 2 / 5", "Section 4 of 9": where the portal says the applicant is in the form
@@ -164,6 +168,28 @@ export const offSite = (url: string, portalUrl?: string | null) => {
     return false;
   }
 };
+
+// is this page on one of this application's sites (review A1)? the portal's own site (apply.ox.ac.uk counts all of
+// ox.ac.uk), the portal the finder checked, a known application platform (slate, liaison, collegenet, ucas...), or a
+// sign-in provider (turned back from separately). Pages with no web address (about:blank) have nothing to fill
+export function onApplicationSite(url: string, portalUrl: string, state: Pick<EngineState, "portal">): boolean {
+  let host: string;
+  try {
+    const u = new URL(url);
+    if (u.protocol !== "https:" && u.protocol !== "http:") return true;
+    host = u.hostname.toLowerCase();
+  } catch {
+    return true;
+  }
+  const roots = [portalUrl, state.portal?.ok ? state.portal.url : null].flatMap((x) => {
+    try {
+      return x ? [hostRoot(new URL(x).hostname)] : [];
+    } catch {
+      return [];
+    }
+  });
+  return roots.includes(hostRoot(host)) || platformOf(url) !== null || IDP_HOST.test(host);
+}
 
 // the application's checklist of sections (slate, liaison's quadrants, ellucian, dreamapply, the uk portals): the
 // first one the page still marks as not done. a section once opened twice on a run isn't opened again
@@ -269,12 +295,18 @@ export interface EngineDeps {
   decide?(fields: PageField[], page: { url: string; title: string; body: string; errors?: string[] }): Promise<Fill[]>;
   // look at a screenshot and pick one mouse or keyboard step (custom dropdowns, widgets the DOM can't explain)
   see?(input: SeeInput): Promise<SeeAction | null>;
+  // screenshot steps this run: VISION_BUDGET, or fewer once the agents have had several runs today (review A7)
+  visionBudget?: number;
   // the value behind a fill-sheet key, for typing what the screenshot step chose
   sheetValue?(key: string): string | null;
   // password resets: the reset link the portal emailed after `since`, and a new password saved to the vault
   resetLink?(since: number): Promise<string | null>;
   // where the application itself starts (to come back to after a wrong turn)
   portalUrl?: string | null;
+  // on a site that isn't this application's (review A1): "report" tells the operator and carries on (the default
+  // while it's checked against real runs), "enforce" fills nothing there and goes back, "off" does neither
+  siteGuard?: "off" | "report" | "enforce";
+  strayed?(url: string): Promise<void>;
   // the link a portal emailed to continue an application it has started ("we've sent you a link to complete the form")
   resumeLink?(): Promise<string | null>;
   // the value behind a profile field, to tell "the profile doesn't have it" from "the portal wouldn't take it"
@@ -323,7 +355,13 @@ function arrived(state: EngineState, s: Snapshot) {
 }
 
 // the one call before a submit button is pressed: once per application (state.reviewed), on the page in view
+// review A3: Submit was pressed on an earlier run and no confirmation was seen since (time ran out, the browser went),
+// so the application may already be in. Held once for the applicant to check; Try again submits it
+export const EARLIER_SUBMIT = "Submit was already pressed on an earlier run, but no confirmation was seen: check the portal and your email for the school's receipt first";
+export const pressedBefore = (state: Pick<EngineState, "submitEarlier">, goal?: string) => (state.submitEarlier && !goal ? [EARLIER_SUBMIT] : []);
+
 async function reviewBeforeSubmit(page: Page, deps: EngineDeps, state: EngineState, extra: string[] = []): Promise<Outcome | null> {
+  extra = [...extra, ...pressedBefore(state, deps.goal)];
   if ((!deps.reviewSubmit || state.reviewed) && !extra.length) return null;
   const s = await snap(page).catch(() => null);
   if (!s) return null;
@@ -902,7 +940,8 @@ async function visionLoop(page: Page, deps: EngineDeps, state: EngineState, goal
   const log = (t: string) => (state.visionHistory = [...(state.visionHistory ?? []), t].slice(-14));
   const main = page.mainFrame();
   const sig = () => main.evaluate(() => (window as unknown as AM).__am.sig(), undefined).catch(() => "");
-  for (let i = 0; i < max && (state.visionCalls ?? 0) < VISION_BUDGET && idle < 3; i++) {
+  const budget = deps.visionBudget ?? VISION_BUDGET;
+  for (let i = 0; i < max && (state.visionCalls ?? 0) < budget && idle < 3; i++) {
     if (deps.shouldStop?.()) break;
     state.visionCalls = (state.visionCalls ?? 0) + 1;
     await main.helper().catch(() => {});
@@ -1122,6 +1161,8 @@ async function termCheck(page: Page, deps: EngineDeps, state: EngineState, body:
 
 export async function runEngine(page: Page, deps: EngineDeps, state: EngineState, budgetMs: number): Promise<{ outcome: Outcome; state: EngineState; filled: number }> {
   const end = Date.now() + budgetMs;
+  // a Submit pressed before this run, with no confirmation since (a confirmation ends the application's runs)
+  state.submitEarlier = !!state.submitClicked;
   // a page that redraws a box mid-fill starts the pass again from a fresh look, a few times at most
   for (let i = 0; i < 8; i++) {
     try {
@@ -1398,6 +1439,24 @@ async function runPass(page: Page, deps: EngineDeps, state: EngineState, budgetM
       await page.goto(state.portal?.ok && state.portal.url ? state.portal.url : deps.portalUrl, { timeout: 45_000 }).catch(() => null);
       state.samePageCount = 0;
       continue;
+    }
+    // a site that isn't this application's (review A1): not the portal's own, a known application platform or a
+    // sign-in provider. A page there can ask for anything. Reported to the operator for now; with RUNNER_SITE_GUARD
+    // set to enforce, nothing is filled there: back to the portal, and stop if it keeps happening
+    if (!deps.goal && deps.portalUrl && (deps.siteGuard ?? "report") !== "off" && !onApplicationSite(s.url, deps.portalUrl, state)) {
+      const host = hostOf(s.url);
+      if (!(state.strayHosts ?? []).includes(host)) {
+        state.strayHosts = [...(state.strayHosts ?? []), host].slice(-10);
+        await deps.strayed?.(s.url).catch(() => {});
+      }
+      if (deps.siteGuard === "enforce") {
+        state.strayBacks = (state.strayBacks ?? 0) + 1;
+        state.navHistory = [...(state.navHistory ?? []), `left ${host} (not part of this application): nothing filled there`].slice(-20);
+        if (state.strayBacks > 2) return { outcome: { kind: "needs_you", reason: "stuck", note: `the portal kept sending the agents to ${host}, which isn't part of this application, so they filled nothing there. If it is part of applying, open the portal and finish that step yourself` }, state, filled };
+        await page.goto(state.portal?.ok && state.portal.url ? state.portal.url : deps.portalUrl, { timeout: 45_000 }).catch(() => null);
+        state.samePageCount = 0;
+        continue;
+      }
     }
     // an enquiry, brochure or newsletter form collects leads, it isn't the application: go back to the portal
     if (!deps.goal && deps.portalUrl && LEAD_PAGE.test(`${s.url} ${s.title}`) && !LEAD_PAGE.test(deps.portalUrl) && (state.leadBacks ?? 0) < 3) {
@@ -1888,9 +1947,11 @@ async function navStep(page: Page, deps: EngineDeps, s: Snapshot, state: EngineS
   const a = await deps.navigate({ why, snapshot: { ...s, buttons: forThisLevel(s.buttons, deps.level) }, history: history.slice(-8), signedIn: !!state.signedIn, haveLogin: !!(await deps.existingLogin()) }).catch(orOutage(null));
   if (!a) return fallback;
   const log = (t: string) => (state.navHistory = [...history, t].slice(-12));
+  // the site an address belongs to: apply.ox.ac.uk -> ox.ac.uk, not ac.uk (review A2: every *.ac.uk, *.edu.au or
+  // *.co.uk address used to count as one site)
   const root = (u: string) => {
     try {
-      return new URL(u).hostname.split(".").slice(-2).join(".");
+      return hostRoot(new URL(u).hostname);
     } catch {
       return "";
     }

@@ -6,6 +6,7 @@ import { localHour } from "@/lib/activity";
 import { notify } from "@/lib/notify";
 import { logEvent } from "@/lib/events";
 import { dueStep, emailNudge, pickNudge, seedOf, type Nudge, type NudgeCtx } from "@/lib/nudge-rules";
+import { every } from "@/lib/paging";
 
 // asking applicants to pay (lib/nudge-rules has the angles and words; the Credit tab in the operator console turns
 // each on or off and edits the wording). only free accounts (no credit yet), and the emails only once they've uploaded
@@ -75,8 +76,11 @@ export async function sendPayNudges(limit = 200): Promise<number> {
   const policy = await creditPolicy();
   if (!policy.nudges.email || !policy.nudges.emailDays.length) return 0;
   const db = admin();
-  const [{ data: docs }, { data: mail }] = await Promise.all([db.from("documents").select("user_id").limit(20000), db.from("mail_accounts").select("user_id").limit(20000)]);
-  const ids = [...new Set([...(docs ?? []), ...(mail ?? [])].map((r) => r.user_id as string))];
+  const [docs, mail] = await Promise.all([
+    every<{ id: string; user_id: string }>((a, b) => db.from("documents").select("id, user_id").order("id").range(a, b)),
+    every<{ user_id: string }>((a, b) => db.from("mail_accounts").select("user_id").order("user_id").range(a, b)),
+  ]);
+  const ids = [...new Set([...docs, ...mail].map((r) => r.user_id))];
   if (!ids.length) return 0;
   let sent = 0;
   for (let i = 0; i < ids.length && sent < limit; i += 200) {

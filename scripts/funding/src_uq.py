@@ -20,6 +20,10 @@ BASE = "https://scholarships.uq.edu.au"
 META = {"name": "The University of Queensland scholarships", "url": f"{BASE}/", "publisher": "The University of Queensland", "source_type": "university",
         "country": "AU", "terms": "robots.txt disallows Drupal system folders only; public scholarship pages"}
 INSTITUTION = "The University of Queensland"
+# a page can list "Domestic, International" while its eligibility asks you to be an Aboriginal and/or Torres Strait Islander
+# person: those are Australia's own Indigenous students, so the award is labelled domestic
+ATSI_ONLY = re.compile(r"\b(eligible if you:?\s*are|you must be|must be|applicants must be|open to|available to|only for)\s+(an?\s+)?(australian\s+)?"
+                       r"(aboriginal|torres strait islander)\b", re.I)
 LEVEL = {"undergraduate": ["bachelor"], "honours": ["bachelor"], "postgraduate coursework": ["master"], "postgraduate research": ["phd"],
          "higher degree by research": ["phd"], "research": ["phd"], "doctoral": ["phd"], "masters by research": ["master", "phd"], "high school": ["school"]}
 
@@ -55,6 +59,8 @@ def convert(url, html):
     student = (f.get("student type") or "").lower()
     intl = "international" in student
     dom = "domestic" in student and not intl
+    if intl and ATSI_ONLY.search(elig or ""):
+        intl, dom = False, True
     levels = sorted({x for part in (f.get("study level") or "").lower().split(", ") for k, v in LEVEL.items() if k in part for x in v})
     area = f.get("study area") or ""
     fields = ["any"] if re.search(r"\b(all|any) (study )?areas?\b", area, re.I) else sorted(set(fields_in(area)))

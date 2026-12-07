@@ -142,6 +142,8 @@ export async function mailAccount(userId: string) {
 }
 
 export async function disconnect(userId: string) {
+  // no more push notifications for this inbox (lib/gmail-push); best effort, before access goes
+  await stopWatch(userId).catch(() => {});
   const acct = await mailAccount(userId);
   if (acct?.provider === "composio") {
     // remove the connection at composio, which revokes its google access
@@ -196,6 +198,21 @@ async function gmail(userId: string): Promise<Gm> {
       return { ok: res.ok, status: res.status, json: (await res.json().catch(() => ({}))) as Record<string, unknown> };
     },
   };
+}
+
+// Gmail push (lib/gmail-push): ask Gmail to notify Ivyward's Pub/Sub topic when this inbox changes. Gmail stops after
+// 7 days unless asked again
+export async function watchInbox(userId: string, topicName: string): Promise<{ expiration: number }> {
+  const g = await gmail(userId);
+  const r = await g.call("https://gmail.googleapis.com/gmail/v1/users/me/watch", "POST", { topicName, labelIds: ["INBOX"], labelFilterBehavior: "INCLUDE" });
+  const expiration = Number(r.json.expiration);
+  if (!r.ok || !Number.isFinite(expiration)) throw new Error(`watch: ${r.status} ${String((r.json.error as { message?: string } | undefined)?.message ?? "").slice(0, 200)}`.trim());
+  return { expiration };
+}
+
+export async function stopWatch(userId: string): Promise<void> {
+  const g = await gmail(userId);
+  await g.call("https://gmail.googleapis.com/gmail/v1/users/me/stop", "POST", {});
 }
 
 export async function canReadMail(userId: string): Promise<boolean> {

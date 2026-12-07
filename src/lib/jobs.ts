@@ -12,17 +12,20 @@ export { enqueue } from "@/lib/queue";
 export type { Job } from "@/lib/queue";
 import type { Job } from "@/lib/queue";
 import { runnerWaitWhy } from "@/lib/portal-progress";
+import { MAIL_AGENT, pooled } from "@/lib/mail-batch";
 
 
 // claim and run due jobs. backoff on failure: 1m, 5m, 25m.
-export async function drain(worker: string, max = 5, onlyAgent: "runner" | "whatsapp" | null = null) {
+export async function drain(worker: string, max = 5, onlyAgent: "runner" | "whatsapp" | "mail" | null = null, parallel = 0) {
   const db = admin();
   // browser jobs only run where chromium is bundled (/api/runner/work)
   const { data: jobs, error } = await db.rpc("claim_jobs_for", { worker, max_jobs: max, only_agent: onlyAgent });
   if (error) throw new Error(`claim_jobs failed: ${error.message}`);
 
-  // run claimed jobs in parallel so one slow agent call doesn't push the rest past the function timeout
-  return Promise.all(((jobs ?? []) as Job[]).map((job) => runOne(job)));
+  // run claimed jobs in parallel so one slow agent call doesn't push the rest past the function timeout; a mail
+  // drain's hundred go a few at a time (lib/mail-batch)
+  const list = (jobs ?? []) as Job[];
+  return parallel > 0 ? pooled(list, parallel, runOne) : Promise.all(list.map((job) => runOne(job)));
 }
 
 // the agents that work on one application (planning, essays, reviews, fee waivers, the portal)
@@ -34,7 +37,7 @@ async function runOne(job: Job): Promise<{ id: string; ok: boolean; error?: stri
   try {
     if (!handler) throw new Error(`no handler for ${job.agent}.${job.task}`);
     // the stop button: a pulled "all" or per-agent ripcord holds agent work (the digest still runs)
-    if (job.agent !== "system") {
+    if (job.agent !== "system" && job.agent !== MAIL_AGENT) {
       const { data: cords } = await db.from("ripcords").select("scope_kind, scope_value").eq("user_id", job.user_id).eq("active", true);
       if ((cords ?? []).some((c) => c.scope_kind === "all" || (c.scope_kind === "agent" && c.scope_value === job.agent))) {
         await db.from("jobs").update({ status: "cancelled", last_error: "paused by you", finished_at: new Date().toISOString() }).eq("id", job.id);

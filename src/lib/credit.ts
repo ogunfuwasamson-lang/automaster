@@ -8,6 +8,7 @@ import { APPLICATION_CEILING_USD, dayStartUTC, gate, overCeiling, tierOf, type G
 import { parsePolicy, type CreditPolicy } from "@/lib/credit-policy";
 import { walletState } from "@/lib/wallet";
 import type { Category, Spend } from "@/lib/pricing";
+import { chunks, every } from "@/lib/paging";
 
 // the server side of lib/credit-rules: who each account is, what the platform has spent today, and the limits the
 // operator set (billing_settings, so no schema change). everything is cached briefly: this runs before every call.
@@ -115,12 +116,11 @@ export async function creditGate(userId: string, category: Category, spend: Spen
 // what one application has cost in AI so far: its own jobs (planning, essays, reviews, fee waivers, the portal)
 export async function applicationSpendUsd(applicationId: string): Promise<number> {
   const db = admin();
-  const { data: jobs } = await db.from("jobs").select("id").eq("payload->>applicationId", applicationId).limit(5000);
-  const ids = (jobs ?? []).map((j) => j.id as string);
+  const jobs = await every<{ id: string }>((a, b) => db.from("jobs").select("id").eq("payload->>applicationId", applicationId).order("id").range(a, b));
   let usd = 0;
-  for (let i = 0; i < ids.length; i += 200) {
-    const { data } = await db.from("agent_runs").select("cost_usd").in("job_id", ids.slice(i, i + 200)).limit(10000);
-    for (const r of data ?? []) usd += Number(r.cost_usd) || 0;
+  for (const ids of chunks(jobs.map((j) => j.id))) {
+    const runs = await every<{ id: string; cost_usd: number | string | null }>((a, b) => db.from("agent_runs").select("id, cost_usd").in("job_id", ids).order("id").range(a, b));
+    for (const r of runs) usd += Number(r.cost_usd) || 0;
   }
   return usd;
 }

@@ -1,0 +1,58 @@
+// failed scheduled passes as the console shows them (review R6; lib/caught writes the rows, one per pass and hour).
+// pure, so it's tested
+
+export type PassRow = { task: string; hour: string; count: number; last_message: string | null; last_at: string };
+export type PassFailure = { task: string; n: number; last: string; message: string };
+
+// per pass: how many failures in the rows given, and the latest error's text; the most recent first
+export function groupPassFailures(rows: readonly PassRow[]): PassFailure[] {
+  const by = new Map<string, PassFailure>();
+  for (const r of rows) {
+    const g = by.get(r.task) ?? { task: r.task, n: 0, last: r.last_at, message: r.last_message ?? "" };
+    g.n += Number(r.count) || 0;
+    if (r.last_at > g.last) {
+      g.last = r.last_at;
+      g.message = r.last_message ?? "";
+    }
+    by.set(r.task, g);
+  }
+  return [...by.values()].sort((a, b) => b.last.localeCompare(a.last));
+}
+
+// the names lib/caught is given in api/worker, and what each pass does
+const NAMES: Record<string, string> = {
+  schedule: "Reading the schedule",
+  digests: "Morning digests",
+  digestEmail: "Sending a morning digest",
+  inbox: "Inbox checks",
+  weekly: "Monday emails",
+  weeklyEmail: "Sending a Monday email",
+  outbox: "Outgoing email",
+  prices: "Exchange rates",
+  resumable: "Restarting stopped applications",
+  orphans: "Ready applications with no job",
+  announceSchools: "IndexNow: school directory",
+  indexnow: "IndexNow: new pages",
+  autoPrepareBackfill: "Auto-prepare backfill",
+  freeTierNotice: "Free tier notice",
+  nudgeReviews: "Sign-off reminders",
+  nudgeWaiting: "Weekly reminders to come back",
+  whatsapp: "WhatsApp messages",
+  payNudges: "Payment reminders",
+  creditWarning: "AI credit warning",
+  handoffBackfill: "Handover backfill",
+  shortlistBackfill: "Shortlist backfill",
+  monthlyAlerts: "Deadline alert emails",
+  moveDaily: "Planner's daily pass",
+  learning: "Nightly lessons",
+  library: "Library's daily additions",
+  fundingRecheck: "Funding recheck",
+  thousandUsers: "1,000 users notice",
+  retention: "Retention sweep",
+  gmailWatch: "Gmail push renewal",
+  rekey: "Re-key pass",
+  calendarSync: "Calendar sync",
+  calendarAsk: "Calendar invitation",
+  aiCheck: "AI provider check",
+};
+export const passName = (task: string) => NAMES[task] ?? task;

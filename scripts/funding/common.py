@@ -563,16 +563,39 @@ _HOME = {
 _INTL = re.compile(r"\b(international (students?|applicants?|candidates?|undergraduates?|postgraduates?|graduate students?)|overseas students?|"
                    r"study permit|student visa holders?|f-?1 (visa|status|students?)|non-?resident aliens?|open to all nationalities|"
                    r"students? from (any|all) countr(y|ies)|ausländische studierende|étudiants? étrangers?)\b", re.I)
+# words that shut international students out. "International students are not eligible" names them too, so these come out
+# before looking for words that let them in. "Not eligible for federal aid" is about other money, not the award, and
+# "international students who are not eligible for ..." describes who may apply: neither counts.
+_WHO = (r"(international( (and|or) [\w/-]+)? (students?|applicants?|candidates?|undergraduates?|postgraduates?|graduate students?)|overseas students?|"
+        r"students? on (a )?(student )?visas?|student visa holders?|non-?resident aliens?|f-?1 (visa holders?|students?)|study permit holders?|"
+        r"international student (and|&) scholar services)")
+_OTHER_AID = r"(?!\s+(for|to (receive|complete|file|apply for))\s+(the\s+)?(federal|state|title iv|pell|government|fafsa|financial aid|student aid|u\.?s\.? ))"
+NOT_INTL = re.compile(
+    rf"\b({_WHO}\)?,? (are|is) (currently |also |therefore )?(not (eligible|able to apply|permitted|allowed|considered|qualified)|ineligible|excluded){_OTHER_AID}"
+    rf"|{_WHO}\)?,? (may|can|do|does|will) not (apply|qualify|be (eligible|considered)){_OTHER_AID}"
+    rf"|{_WHO}\)?,? (cannot|can't|can not) (apply|qualify|be considered)"
+    rf"|not (open|available|eligible|offered) (to|for) (\w+ ){{0,2}}{_WHO}"
+    rf"|(excluding|except( for)?|with the exception of|exclud(es|ed)) (\w+ ){{0,2}}{_WHO})\b", re.I)
+
+
+def intl_in(text, said=_INTL):
+    """(lets international students in, shuts them out) from a page's words. A sentence that shuts them out names them
+    too ("students on a study permit (i.e., international students) are not eligible"): it isn't read as letting them in."""
+    parts = re.split(r"(?<=[.!?;])\s+|\n+", text or "")
+    shut = [p for p in parts if NOT_INTL.search(p)]
+    return bool(said.search(" ".join(p for p in parts if not NOT_INTL.search(p)))), bool(shut)
 
 
 def audience(text, country):
-    """(domestic_only, intl_eligible) from what a page says, or (None, None) when it doesn't say either way."""
+    """(domestic_only, intl_eligible) from what a page says, or (None, None) when it doesn't say either way (or says both)."""
     t = text or ""
-    intl = bool(_INTL.search(t))
+    intl, shut = intl_in(t)
     home = bool(_HOME.get(country) and re.search(_HOME[country], t, re.I))
+    if intl and shut:
+        return None, None
     if intl:
         return False, True
-    if home:
+    if home or shut:
         return True, False
     return None, None
 

@@ -12,18 +12,33 @@ export async function deleteAccount(uid: string): Promise<{ ok: true } | { ok: f
   await disconnect(uid).catch(() => {});
   await disconnectCalendar(uid).catch(() => {});
 
-  // documents live under <user_id>/<document_id>/<file>; list two levels and remove everything
+  // documents live under <user_id>/<document_id>/<file>; list two levels and remove everything. A listing returns at
+  // most 1,000 entries, so each folder is read page by page (review S9): past the first 1,000, files used to stay in
+  // storage after the account was gone. If any can't be removed, the account isn't deleted yet: trying again is safe
   const bucket = db.storage.from("documents");
-  const { data: folders } = await bucket.list(uid, { limit: 1000 });
-  const paths: string[] = [];
-  for (const f of folders ?? []) {
-    if (f.id) paths.push(`${uid}/${f.name}`); // a file directly in the folder
-    else {
-      const { data: files } = await bucket.list(`${uid}/${f.name}`, { limit: 1000 });
-      for (const x of files ?? []) paths.push(`${uid}/${f.name}/${x.name}`);
+  const listAll = async (prefix: string) => {
+    const out: { name: string; id: string | null }[] = [];
+    for (let offset = 0; offset < 200_000; offset += 1000) {
+      const { data, error } = await bucket.list(prefix, { limit: 1000, offset, sortBy: { column: "name", order: "asc" } });
+      if (error) throw new Error(`couldn't list ${prefix}: ${error.message}`);
+      out.push(...(data ?? []));
+      if (!data || data.length < 1000) break;
     }
+    return out;
+  };
+  try {
+    const paths: string[] = [];
+    for (const f of await listAll(uid)) {
+      if (f.id) paths.push(`${uid}/${f.name}`); // a file directly in the folder
+      else for (const x of await listAll(`${uid}/${f.name}`)) paths.push(`${uid}/${f.name}/${x.name}`);
+    }
+    for (let i = 0; i < paths.length; i += 100) {
+      const { error } = await bucket.remove(paths.slice(i, i + 100));
+      if (error) throw new Error(`couldn't remove files: ${error.message}`);
+    }
+  } catch (e) {
+    return { ok: false, error: `${e instanceof Error ? e.message : String(e)}. The account is still there: try again to finish deleting it.` };
   }
-  for (let i = 0; i < paths.length; i += 100) await bucket.remove(paths.slice(i, i + 100));
 
   const { error } = await db.auth.admin.deleteUser(uid);
   return error ? { ok: false, error: error.message } : { ok: true };

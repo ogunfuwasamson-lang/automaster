@@ -3,8 +3,15 @@ import { randomBytes } from "node:crypto";
 import { admin } from "@/lib/supabase/admin";
 import { isBot, visitRow, userIdFromCookies, VISIT_SESSION_COOKIE, SESSION_IDLE_S } from "@/lib/visits";
 import { VISITOR_COOKIE } from "@/lib/creators";
+import { RateLimiter } from "@/lib/rate-limit";
+import { clientIp } from "@/lib/link-limits";
 
 export const runtime = "nodejs";
+
+// a script can't fill the visits table (review S4): one network at most 300 page visits in 10 minutes (mobile
+// carriers put many people behind one address, so this is generous), and each page counts once per visit session
+const perNetwork = new RateLimiter(300, 10 * 60_000);
+const perPage = new RateLimiter(1, SESSION_IDLE_S * 1000);
 
 // one page visit, from the beacon every page sends (components/visit-beacon). Anonymous: the browser's random id,
 // the page, where it came from, country, device. Always answers 204 so a visit is never slowed or broken by it.
@@ -12,6 +19,7 @@ export async function POST(req: NextRequest) {
   const done = new NextResponse(null, { status: 204 });
   const ua = req.headers.get("user-agent") ?? "";
   if (isBot(ua)) return done;
+  if (!perNetwork.take(clientIp(req))) return done;
   let body: Record<string, unknown> = {};
   try {
     body = JSON.parse((await req.text()).slice(0, 4000));
@@ -38,6 +46,6 @@ export async function POST(req: NextRequest) {
     country: req.headers.get("cf-ipcountry") ?? req.headers.get("x-vercel-ip-country"),
     ownHost: req.nextUrl.hostname === "localhost" ? "tryivyward.com" : req.nextUrl.hostname,
   });
-  if (row) await admin().from("visits").insert(row).then(() => {}, () => {});
+  if (row && perPage.take(`${row.session}|${row.path}`)) await admin().from("visits").insert(row).then(() => {}, () => {});
   return done;
 }

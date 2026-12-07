@@ -19,12 +19,12 @@ import { applicationBrief, bareLink, fieldHints, host as hostOf, knownApplyUrls,
 import { createLogin, getLogin, markLogin, rotatePassword, saveIssuedLogin } from "@/lib/vault";
 import { canReadMail, recentMail } from "@/lib/gmail";
 import { extractCredentials, extractVerification, fromPortal, hostRoot } from "@/lib/verify-mail";
-import { decrypt, encrypt } from "@/lib/crypto";
+import { encrypt, openJson } from "@/lib/crypto";
 import type { StorageState } from "@/lib/browser";
 import { runEngine, type EngineDeps, type EngineState, type NavInput } from "@/lib/cloud-engine";
 import { fromPlaywright } from "@/lib/engine-page";
 import { recordQuestions } from "@/lib/portal-questions";
-import { REPEAT_NOTE, stuckBudget, stuckMark, type GuardState } from "@/lib/runner-guard";
+import { LEAN_VISION, leanRun, REPEAT_NOTE, recheckDelay, recheckLimit, stuckBudget, stuckMark, type GuardState } from "@/lib/runner-guard";
 import { resolve, keyMenu } from "@/lib/runner-map";
 import type { FillSheet } from "@/lib/fillsheet";
 import { looksLikePortal, normalizeUrl } from "@/lib/portal-url";
@@ -41,10 +41,13 @@ const sentenceCase = (t: string) => (t ? t.charAt(0).toUpperCase() + t.slice(1) 
 
 // as long as the hosting plan lets one run go (300s), leaving time to save its place; when time runs out the next
 // run starts at once from the same page with the same browser session, so the work carries on until it's done
-const RUN_BUDGET_MS = 255_000;
-// every recurring check on the platform runs every 5 minutes
-export const RECHECK_MINUTES = 5;
-const RECHECKS = 16; // after a handoff (bot check, payment), look again this many times, 5 min apart (about 80 minutes)
+// a run's time, and the grace a stuck browser step gets past it before the run stops and keeps its state. Vercel ends
+// the portal function at 300 s (api/runner/work), so there both fit under that, or the watchdog would never fire and
+// the run's progress would be lost (review A5); the self-hosted server has no such limit
+const ON_VERCEL = !!process.env.VERCEL;
+const RUN_BUDGET_MS = ON_VERCEL ? 140_000 : 255_000; // 140 + 90 s, plus up to a minute opening the browser and the page
+const HANG_GRACE_MS = ON_VERCEL ? 90_000 : 120_000;
+// rechecks after a handoff (bot check, payment, a code, an account): how often and how many, lib/runner-guard
 
 const NavOut = z.object({
   action: z.enum(["click", "fill", "goto", "wait_email", "handoff", "done"]),
@@ -168,24 +171,48 @@ async function issuedLogin(userId: string, applicationId: string, jobId: string 
 
 const PortalOut = z.object({ portal_url: z.string(), account_needed: z.enum(["yes", "no", "unknown"]), notes: z.string() });
 
-export type RunnerState = EngineState & GuardState & { autoResumes?: { day: string; n: number }; storage_enc?: string; last_url?: string; rechecks?: number; reason?: string | null; resume_at?: number; paused?: boolean; picks?: Record<string, string>; effort?: { day: string; runs: number }; resting?: string | null; refinds?: number; alerted?: string; wait?: { until: string | null; why: string } | null };
+export type RunnerState = EngineState & GuardState & { oursSince?: number; autoResumes?: { day: string; n: number }; storage_enc?: string; last_url?: string; rechecks?: number; reason?: string | null; resume_at?: number; paused?: boolean; picks?: Record<string, string>; effort?: { day: string; runs: number; since?: number }; resting?: string | null; refinds?: number; alerted?: string; wait?: { until: string | null; why: string } | null };
 
 // the most cloud runs one application gets in a day. most need under ten; a portal the agents can't get through
 // used to take 80 to 290 a day, burning model calls with nothing to show. past this, it rests until the next morning
 // and the operator is told
 export const RUNS_PER_DAY = 36;
-export function effortToday(st: Pick<RunnerState, "effort">, now = new Date()): { day: string; runs: number; over: boolean; resumeAt: Date } {
+export function effortToday(st: Pick<RunnerState, "effort">, now = new Date()): { day: string; runs: number; since: number; over: boolean; resumeAt: Date } {
   const day = now.toISOString().slice(0, 10);
   const runs = st.effort?.day === day ? st.effort.runs : 0;
+  // the run count when a person last restarted it today (review A7)
+  const since = st.effort?.day === day ? Math.min(st.effort.since ?? 0, runs) : 0;
   const resumeAt = new Date(`${day}T00:00:00Z`);
   resumeAt.setUTCDate(resumeAt.getUTCDate() + 1);
   resumeAt.setUTCHours(5, 7, 0, 0);
-  return { day, runs, over: runs >= RUNS_PER_DAY, resumeAt };
+  return { day, runs, since, over: runs >= RUNS_PER_DAY, resumeAt };
 }
 
 // a stop on our side: the applicant sees "Ivyward is working on this school's portal"; the operator gets the detail
 export async function stallAlert(applicationId: string, school: string, reason: string | null | undefined, note: string | null | undefined, url: string | null) {
+  // when it stopped, once per stop: the applicant sees how long it has been, and hears when it moves again (review P6)
+  const { data: row } = await admin().from("applications").select("runner_state").eq("id", applicationId).maybeSingle();
+  const st = (row?.runner_state ?? {}) as RunnerState;
+  if (row && !st.oursSince) await admin().from("applications").update({ runner_state: { ...st, oursSince: Date.now() } }).eq("id", applicationId);
   await alert(`runner-stall:${applicationId}:${reason ?? "stuck"}`, `${school}: the agents stopped on our side`, { application: applicationId, school, reason: reason ?? "stuck", note: note ?? "", page: url ?? "", admin: `https://tryivyward.com/admin?app=${applicationId}` }).catch(() => false);
+}
+
+// it had stopped on our side and a run is getting going again (in the cloud or in their Chrome): tell them, once per
+// stop, in the app, by email and on WhatsApp where they've written lately (lib/notify), and clear the mark (review P6)
+export async function movingAgain(userId: string, applicationId: string, school: string, state: RunnerState): Promise<void> {
+  if (!state.oursSince) return;
+  await notify({
+    userId,
+    key: `moving:${applicationId}:${state.oursSince}`,
+    kind: "info",
+    title: `Your ${school} application is moving again`,
+    body: "It had stopped on our side. The agents are carrying on, and they'll ask if they need anything from you.",
+    href: `/applications/${applicationId}`,
+    actionLabel: "Open the application",
+    email: true,
+  }).catch(() => {});
+  delete state.oursSince;
+  await setRunner(applicationId, { runner_state: { ...state } });
 }
 
 export async function setRunner(applicationId: string, patch: Record<string, unknown>) {
@@ -206,6 +233,7 @@ export interface DepsCtx {
   routes?: Record<string, string>; // the way through this school's portal, from earlier runs
   instructions?: { text: string }[]; // what the applicant told the agents about this application
   schoolNotes?: string; // where this school's application starts and what its own pages say it asks for (school-memory)
+  lean?: boolean; // several runs today already: fewer screenshots and no opus navigator (review A7, lib/runner-guard)
 }
 // the navigator has repeated itself in its last few steps, or has been at it a long while on this page
 export const navCircling = (history: string[]) => {
@@ -278,7 +306,9 @@ export function serverDeps(c: DepsCtx): EngineDeps {
       // routine steps on the small model; going in circles, the mid model; still stuck, or about to give the page
       // to the applicant for anything but a bot check or a payment, opus thinks it through first
       const level = navLevel(n.history);
-      const ladder = (["cheap", "chat", "expert"] as const).slice(level);
+      // a lean run (review A7) stops at the mid model
+      const tiers = c.lean ? (["cheap", "chat"] as const) : (["cheap", "chat", "expert"] as const);
+      const ladder = tiers.slice(Math.min(level, tiers.length - 1));
       let out = await ask(ladder[0]);
       for (const next of ladder.slice(1)) {
         if (out.action !== "handoff" || /captcha|robot|human|bot check|cloudflare|\b(pay|payment|card)\b/i.test(out.note)) break;
@@ -319,9 +349,24 @@ export function serverDeps(c: DepsCtx): EngineDeps {
       return output;
     },
     files: () => c.sheet.files.map((f) => f.key),
+    visionBudget: c.lean ? LEAN_VISION : undefined,
     resetLink: (since) => findResetLink(c.userId, c.host(), since),
     resumeLink: c.readMail ? () => findResumeLink(c.userId, c.host()) : undefined,
     portalUrl: c.goal ? null : normalizeUrl(c.sheet.portal_url),
+    // review A1: report a run that strays onto a site that isn't this application's; RUNNER_SITE_GUARD=enforce makes
+    // it go back instead of filling, off turns it off
+    siteGuard: process.env.RUNNER_SITE_GUARD === "enforce" ? "enforce" : process.env.RUNNER_SITE_GUARD === "off" ? "off" : "report",
+    strayed: async (url) => {
+      const host = hostOf(url);
+      await alert(`runner-stray:${c.applicationId}:${host}`, `${c.sheet.school}: the agents were on a site that isn't the application's`, {
+        application: c.applicationId,
+        school: c.sheet.school,
+        site: host,
+        portal: c.sheet.portal_url ?? "",
+        mode: process.env.RUNNER_SITE_GUARD === "enforce" ? "went back, filled nothing" : "reported only (RUNNER_SITE_GUARD=enforce to block)",
+      }).catch(() => false);
+      await logEvent({ userId: c.userId, actor: "agent:runner", action: "runner.strayed", applicationId: c.applicationId, channel: "portal", context: { site: host } }).catch(() => "");
+    },
     rotatePassword: async (policy) => {
       const l = await rotatePassword(c.userId, c.host(), c.applicationId, c.sheet.fields.email ?? "", policy);
       await logEvent({ userId: c.userId, actor: "agent:runner", action: "runner.password_reset", applicationId: c.applicationId, channel: "portal", context: { host: c.host() } });
@@ -587,7 +632,7 @@ export const runner: Record<string, Handler> = {
         return "";
       }
     })();
-    const storage = st.storage_enc ? (JSON.parse(decrypt(st.storage_enc)) as StorageState) : null;
+    const storage = openJson<StorageState>(st.storage_enc);
     const { openBrowser } = await import("@/lib/browser");
     const ob = await openBrowser({ storage });
     const school = f.school ?? "The school";
@@ -810,7 +855,9 @@ export const runner: Record<string, Handler> = {
       await alert(`runner-effort:${applicationId}:${effort.day}`, `${sheet.school}: ${RUNS_PER_DAY} runs today without finishing`, { application: applicationId, school: sheet.school, program: sheet.program, last_url: state.last_url ?? portal, note: (state.navHistory ?? []).slice(-4).join(" → ") }).catch(() => false);
       return { outcome: "resting", until: at.toISOString() };
     }
-    state.effort = { day: effort.day, runs: effort.runs + 1 };
+    await movingAgain(job.user_id, applicationId, sheet.school, state);
+    state.effort = { day: effort.day, runs: effort.runs + 1, since: effort.since };
+    const lean = leanRun(state.effort);
     state.resting = null;
     state.wait = null;
     state.sectionsOpened = [];
@@ -821,13 +868,13 @@ export const runner: Record<string, Handler> = {
     state.visionCalls = 0;
     // the last run already stopped stuck on this very page: a small look this time, and after two such stops the
     // page goes to the applicant instead of burning another hundred model calls on it
-    const repeat = stuckBudget(state);
+    const repeat = stuckBudget(state, lean ? LEAN_VISION : undefined);
     if (repeat === "stop") {
       await setRunner(applicationId, { runner_status: "needs_you", runner_note: REPEAT_NOTE });
       await stallAlert(applicationId, sheet.school, "stuck_repeat", REPEAT_NOTE, normalizeUrl(state.last_url));
       return { outcome: "needs_you", reason: "stuck_repeat" };
     }
-    const storage = state.storage_enc ? (JSON.parse(decrypt(state.storage_enc)) as StorageState) : null;
+    const storage = openJson<StorageState>(state.storage_enc);
     const schoolId = (app.programs as unknown as { school_id: string }).school_id;
     const portalHost = hostOf(normalizeUrl(state.last_url) ?? portal);
 
@@ -897,7 +944,7 @@ export const runner: Record<string, Handler> = {
           })
           .catch(() => {});
       });
-      const engineDeps = serverDeps({ userId: job.user_id, applicationId, jobId: job.id, sheet, readMail, host, memory, routes, instructions: told, schoolNotes });
+      const engineDeps = serverDeps({ userId: job.user_id, applicationId, jobId: job.id, sheet, readMail, host, memory, routes, instructions: told, schoolNotes, lean });
       engineDeps.netErrors = async () => refused.splice(0);
       const progress = engineDeps.progress;
       engineDeps.progress = async (n: string) => {
@@ -910,13 +957,13 @@ export const runner: Record<string, Handler> = {
           setTimeout(() => {
             timedOut = true;
             state.hangs = (state.hangs ?? 0) + 1;
-            void logEvent({ userId: job.user_id, actor: "agent:runner", action: "runner.error", applicationId, channel: "portal", context: { error: `a step didn't finish within ${Math.round((RUN_BUDGET_MS + 120_000) / 60_000)} minutes`, last: lastProgress, url: page.url() } }).catch(() => {});
+            void logEvent({ userId: job.user_id, actor: "agent:runner", action: "runner.error", applicationId, channel: "portal", context: { error: `a step didn't finish within ${Math.round((RUN_BUDGET_MS + HANG_GRACE_MS) / 60_000)} minutes`, last: lastProgress, url: page.url() } }).catch(() => {});
             done(
               (state.hangs ?? 0) >= 3
                 ? { outcome: { kind: "needs_you", reason: "stuck", note: `the portal stopped responding on the same step three times (${lastProgress || "while filling a page"}). Open the portal and do that step yourself; the agents carry on after` }, state, filled: 0 }
                 : { outcome: { kind: "wait", note: "a step stopped responding; trying again shortly", seconds: 60 }, state, filled: 0 },
             );
-          }, RUN_BUDGET_MS + 120_000),
+          }, RUN_BUDGET_MS + HANG_GRACE_MS),
         ),
       ]);
       if (!timedOut) next.hangs = 0;
@@ -1056,24 +1103,25 @@ export const runner: Record<string, Handler> = {
 
       if (outcome.kind === "needs_you") {
         // bot checks and payments: the applicant finishes that step (live view, or their own browser with the
-        // login we show them). we look again every 5 minutes and carry on once it's done.
+        // login we show them). we look again, sooner at first and then less often (lib/runner-guard), and carry on once
+        // it's done.
         const liveView = !!ob.sessionId;
         // a bot check only clears in the browser that saw it: without a live view, hand the portal over instead of looping
         if (outcome.reason === "account") {
           // generate the password now so the applicant creates the account with it; we sign in with it after
           const login = await createLogin(job.user_id, applicationId, new URL(page.url()).hostname, sheet.fields.email ?? "");
-          outcome.note = `this portal blocks automated sign-ups. Create the account yourself at ${portal} with ${login.login_email} and the password shown under "Your portal login" on this application. Already made it? Check the password matches. The agents sign in and finish the rest within 5 minutes.`;
+          outcome.note = `this portal blocks automated sign-ups. Create the account yourself at ${portal} with ${login.login_email} and the password shown under "Your portal login" on this application. Already made it? Check the password matches. The agents sign in and finish the rest once it's made.`;
           saved.last_url = portal; // start again from the landing page, which has the "log in" link
           saved.samePageCount = 0;
         }
-        const recheck = (outcome.reason === "payment" || outcome.reason === "verification" || outcome.reason === "account" || (outcome.reason === "captcha" && liveView)) && (state.rechecks ?? 0) < (outcome.reason === "account" ? 72 : RECHECKS); // about six hours to create an account
+        const recheck = (outcome.reason === "payment" || outcome.reason === "verification" || outcome.reason === "account" || (outcome.reason === "captcha" && liveView)) && (state.rechecks ?? 0) < recheckLimit(outcome.reason); // about six hours to create an account
         keep = recheck;
         const live = liveView ? await ob.liveUrl() : null;
         if (!liveView) {
           const login = await getLogin(job.user_id, new URL(page.url()).hostname, applicationId).catch(() => null);
           const signIn = login ? " sign in with the login shown below," : "";
           if (outcome.reason === "captcha" || outcome.reason === "blocked") outcome.note = "this portal blocks cloud browsers. Open the live browser to get past the check yourself, or let it run in your Chrome";
-          if (outcome.reason === "payment") outcome.note = `payment page: open the portal,${signIn} and pay the fee. the agents check back every 5 minutes and confirm the submission`;
+          if (outcome.reason === "payment") outcome.note = `payment page: open the portal,${signIn} and pay the fee. the agents check back and confirm the submission`;
           if (outcome.reason === "verification") outcome.note = outcome.note.replace("open the live view and enter it", "enter it on the portal");
           outcome.note = outcome.note.replace(/open the live view and /g, "open the portal and ");
         }
@@ -1089,7 +1137,7 @@ export const runner: Record<string, Handler> = {
           })
           .eq("id", applicationId);
         if (app.runner_status !== "needs_you") await logEvent({ userId: job.user_id, actor: "agent:runner", action: "runner.needs_you", applicationId, channel: "portal", context: { reason: outcome.reason, note: outcome.note } });
-        if (recheck) await enqueue({ userId: job.user_id, agent: "runner", task: "run", payload: { applicationId }, runAt: new Date(Date.now() + RECHECK_MINUTES * 60_000) });
+        if (recheck) await enqueue({ userId: job.user_id, agent: "runner", task: "run", payload: { applicationId }, runAt: new Date(Date.now() + recheckDelay(state.rechecks ?? 0) * 60_000) });
         // stopped on our side. never in the portal at all (no sign-in, no account, no form page) and somewhere else:
         // the link was the wrong one. the school's memory learns that, and the finder looks again once, avoiding it
         if (ourSide({ status: "packet_approved", runnerStatus: "needs_you", reason: outcome.reason, note: outcome.note })) {
@@ -1173,8 +1221,9 @@ export function carryOver(st: RunnerState, fresh = false): RunnerState {
     stuckRepeats: Math.min(st.stuckRepeats ?? 0, 1),
     decided: [], // new answers in the profile: every field gets a fresh look
     navHistory: (st.navHistory ?? []).slice(-8),
-    // someone pressed Try again or Resume (or paid): a few more runs today even past the day's cap
-    effort: st.effort && st.effort.runs > RUNS_PER_DAY - 6 ? { ...st.effort, runs: RUNS_PER_DAY - 6 } : st.effort,
+    // someone pressed Try again or Resume (or paid): a few more runs today even past the day's cap, and full-size
+    // looks again (review A7: `since`)
+    effort: st.effort ? { ...st.effort, runs: Math.min(st.effort.runs, RUNS_PER_DAY - 6), since: Math.min(st.effort.runs, RUNS_PER_DAY - 6) } : st.effort,
     resting: null,
   };
 }

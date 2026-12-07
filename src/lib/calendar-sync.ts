@@ -5,6 +5,7 @@ import { calendarAccount, gcalReady } from "@/lib/gcal";
 import { notify } from "@/lib/notify";
 import { logEvent } from "@/lib/events";
 import { ACTIVE, desiredEvents, plan, removedByUs, type DeadlineApp, type Existing, type FollowupRow, type GEvent } from "@/lib/calendar-plan";
+import { chunks, every } from "@/lib/paging";
 
 // keeps a connected google calendar in step with ivyward: every application deadline on the applicant's list, and
 // every webinar, open day, interview and due date their schools emailed about, each with reminders and a link back
@@ -141,10 +142,12 @@ export async function syncCalendar(userId: string, now = new Date()): Promise<Sy
 export async function syncDueCalendars(now = new Date()): Promise<number> {
   if (!gcalReady()) return 0;
   const slot = Math.floor(now.getTime() / 300_000) % 12;
-  const { data } = await admin().from("profiles").select("id").not("calendar_account", "is", null).limit(5000);
-  const due = (data ?? []).map((p) => p.id as string).filter((id) => parseInt(id.replace(/-/g, "").slice(0, 8), 16) % 12 === slot);
+  const data = await every<{ id: string }>((a, b) => admin().from("profiles").select("id").not("calendar_account", "is", null).order("id").range(a, b));
+  const due = data.map((p) => p.id).filter((id) => parseInt(id.replace(/-/g, "").slice(0, 8), 16) % 12 === slot);
+  // 60 a tick at most: past that, each hour starts where the last left off, so no one is skipped every hour
+  const start = due.length > 60 ? (Math.floor(now.getTime() / 3_600_000) * 60) % due.length : 0;
   let n = 0;
-  await pool(due.slice(0, 60), 4, async (id) => {
+  await pool([...due.slice(start), ...due.slice(0, start)].slice(0, 60), 4, async (id) => {
     if (await syncCalendar(id, now).catch((e) => (console.error("calendar sync failed", id, e), null))) n++;
   });
   return n;
@@ -175,18 +178,23 @@ export async function askToConnect(now = new Date()): Promise<number> {
   if (!gcalReady()) return 0;
   const db = admin();
   const day = now.toISOString().slice(0, 10);
-  const { data: rows } = await db.from("applications").select("user_id").in("status", [...ACTIVE]).gte("target_deadline", day).limit(5000);
+  const rows = await every<{ id: string; user_id: string }>((a, b) => db.from("applications").select("id, user_id").in("status", [...ACTIVE]).gte("target_deadline", day).order("id").range(a, b));
   const counts = new Map<string, number>();
-  for (const r of rows ?? []) counts.set(r.user_id as string, (counts.get(r.user_id as string) ?? 0) + 1);
+  for (const r of rows) counts.set(r.user_id, (counts.get(r.user_id) ?? 0) + 1);
   if (!counts.size) return 0;
-  const ids = [...counts.keys()];
-  const [{ data: people }, { data: asked }] = await Promise.all([
-    db.from("profiles").select("id, timezone, calendar_account").in("id", ids),
-    db.from("notifications").select("user_id").in("user_id", ids).in("dedupe_key", [CONNECT_KEY, "calendar:reconnect"]),
-  ]);
-  const done = new Set((asked ?? []).map((r) => r.user_id as string));
+  // 200 people a request: thousands of ids in one address can fail (review R5)
+  const people: { id: string; timezone: string | null; calendar_account: unknown }[] = [];
+  const done = new Set<string>();
+  for (const ids of chunks([...counts.keys()])) {
+    const [p, asked] = await Promise.all([
+      every<{ id: string; timezone: string | null; calendar_account: unknown }>((a, b) => db.from("profiles").select("id, timezone, calendar_account").in("id", ids).order("id").range(a, b)),
+      every<{ id: string; user_id: string }>((a, b) => db.from("notifications").select("id, user_id").in("user_id", ids).in("dedupe_key", [CONNECT_KEY, "calendar:reconnect"]).order("id").range(a, b)),
+    ]);
+    people.push(...p);
+    for (const r of asked) done.add(r.user_id);
+  }
   let n = 0;
-  for (const p of people ?? []) {
+  for (const p of people) {
     if (p.calendar_account || done.has(p.id as string) || localHour(p.timezone as string | null, now) !== 9) continue;
     await notify({ userId: p.id as string, key: CONNECT_KEY, kind: "setup", email: true, ...connectNotice(counts.get(p.id as string) ?? 1) }).catch(() => {});
     if (++n >= 50) break;

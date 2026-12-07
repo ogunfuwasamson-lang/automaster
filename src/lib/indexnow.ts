@@ -17,7 +17,7 @@ export function publicUrls(sinceIso?: string) {
     ...allLocalUrls().map((path) => ({ path, updated: "2026-11-01" })),
   ];
   const fresh = sinceIso ? lib.filter((p) => p.updated >= sinceIso) : lib;
-  const hubs = !sinceIso || fresh.length ? ["/", "/guides", "/scholarships", "/about", "/pricing", "/universities", "/schools", "/schools/us", "/schools/uk", "/study-abroad", "/glossary", "/tools/scholarship-finder", "/match", "/programmes", "/deadlines", "/scholarships/deadlines", "/llms.txt", "/llms-full.txt"] : [];
+  const hubs = !sinceIso || fresh.length ? ["/", "/guides", "/scholarships", "/about", "/pricing", "/universities", "/schools", "/schools/us", "/schools/uk", "/study-abroad", "/glossary", "/tools/scholarship-finder", "/match", "/programmes", "/deadlines", "/scholarships/deadlines", "/funding", "/funding/deadlines", "/llms.txt", "/llms-full.txt"] : [];
   return [...hubs, ...fresh.map((p) => p.path)].map((p) => `${SITE.url}${p}`);
 }
 
@@ -45,4 +45,13 @@ export async function programmeUrls() {
   const today = todayISO();
   const all = await publicProgrammes();
   return [...allPages(all, today).map((p) => pathOf(p.key)), ...monthsAhead(all, today).map((m) => `/deadlines/${m.month}`)].map((p) => `${SITE.url}${p}`);
+}
+
+// the funding catalog's public pages read from their official page since the date (new or re-checked), with their
+// country pages: a few hundred a day at most
+export async function fundingUrls(sinceIso: string) {
+  const [{ publicFunding }, { countrySlug, fundingPath }] = await Promise.all([import("@/lib/funding-public"), import("@/lib/funding-pages")]);
+  const fresh = (await publicFunding()).filter((r) => (r.checked_at ?? "") >= sinceIso);
+  const countries = [...new Set(fresh.flatMap((r) => r.host_countries ?? []))].map((c) => `/funding/in/${countrySlug(c)}`);
+  return [...countries, ...fresh.map((r) => fundingPath(r.slug))].map((p) => `${SITE.url}${p}`);
 }

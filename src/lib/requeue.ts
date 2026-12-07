@@ -2,6 +2,7 @@ import "server-only";
 import { admin } from "@/lib/supabase/admin";
 import { enqueue } from "@/lib/queue";
 import { logEvent } from "@/lib/events";
+import { chunks, every } from "@/lib/paging";
 
 // reasons a submission stops that the applicant fixes in Ivyward itself (a missing profile detail, an
 // unanswered question, a missing document). when their profile or documents change, the agents pick these
@@ -63,13 +64,16 @@ export async function sweepResumable(): Promise<number> {
     .limit(500);
   const users = [...new Set((apps ?? []).map((a) => a.user_id as string))];
   if (!users.length) return 0;
-  const [{ data: profs }, { data: docs }] = await Promise.all([
-    db.from("profiles").select("id, updated_at").in("id", users),
-    db.from("documents").select("user_id, created_at").in("user_id", users).order("created_at", { ascending: false }).limit(2000),
-  ]);
+  // 200 people a request (up to 500 ids in one address could fail), every document (not the first 1,000)
   const changed = new Map<string, string>();
-  for (const p of profs ?? []) changed.set(p.id, p.updated_at);
-  for (const d of docs ?? []) if ((changed.get(d.user_id) ?? "") < d.created_at) changed.set(d.user_id, d.created_at);
+  for (const ids of chunks(users)) {
+    const [profs, docs] = await Promise.all([
+      every<{ id: string; updated_at: string }>((a, b) => db.from("profiles").select("id, updated_at").in("id", ids).order("id").range(a, b)),
+      every<{ id: string; user_id: string; created_at: string }>((a, b) => db.from("documents").select("id, user_id, created_at").in("user_id", ids).order("id").range(a, b)),
+    ]);
+    for (const p of profs) changed.set(p.id, p.updated_at);
+    for (const d of docs) if ((changed.get(d.user_id) ?? "") < d.created_at) changed.set(d.user_id, d.created_at);
+  }
   let n = 0;
   for (const u of users) {
     const stale = (apps ?? []).some((a) => a.user_id === u && (changed.get(u) ?? "") > (a.runner_updated_at ?? ""));
@@ -94,12 +98,12 @@ export async function sweepOrphans(): Promise<number> {
     .limit(200);
   if (!apps?.length) return 0;
   const users = [...new Set(apps.map((a) => a.user_id as string))];
-  const [{ data: cords }, { data: open }] = await Promise.all([
+  const [{ data: cords }, open] = await Promise.all([
     db.from("ripcords").select("user_id, scope_kind, scope_value").in("user_id", users).eq("active", true),
-    db.from("jobs").select("payload").eq("agent", "runner").in("status", ["queued", "running"]).in("user_id", users).limit(2000),
+    every<{ id: string; payload: unknown }>((a, b) => db.from("jobs").select("id, payload").eq("agent", "runner").in("status", ["queued", "running"]).in("user_id", users).order("id").range(a, b)),
   ]);
   const paused = new Set((cords ?? []).filter((c) => c.scope_kind === "all" || (c.scope_kind === "agent" && c.scope_value === "runner")).map((c) => c.user_id as string));
-  const busy = new Set((open ?? []).map((j) => (j.payload as { applicationId?: string })?.applicationId).filter(Boolean));
+  const busy = new Set(open.map((j) => (j.payload as { applicationId?: string })?.applicationId).filter(Boolean));
   let n = 0;
   for (const a of apps) {
     if (paused.has(a.user_id) || busy.has(a.id)) continue;

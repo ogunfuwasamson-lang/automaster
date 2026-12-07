@@ -137,7 +137,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         {view !== "stopped" && <PlatformBanner range={range} everyone={everyone} />}
         {view === "overview" && <HomeView range={range} everyone={everyone} />}
         {view === "stopped" && <StoppedView range={range} everyone={everyone} />}
-        {view === "users" && <UsersView range={range} everyone={everyone} q={sp.q ?? ""} />}
+        {view === "users" && <UsersView range={range} everyone={everyone} q={sp.q ?? ""} page={Number(sp.page) || 1} />}
         {view === "user" && <UserView id={sp.id!} range={range} everyone={everyone} stopped={<StoppedPanel userId={sp.id!} range={range} everyone={everyone} />} />}
         {view === "growth" && <GrowthView range={range} everyone={everyone} />}
         {view === "visitors" && <VisitorsView range={range} />}

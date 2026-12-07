@@ -65,11 +65,14 @@
     ["studielink", /studielink\.nl/i, /\bstudielink\b.*\b(enrol|inschrijving|verzoek tot inschrijving)/i],
     ["uni_assist", /uni-assist\.de|my\.uni-assist/i, /\bmy ?assist\b/i],
     ["sits", /sits\.urd|\/urd\/sits|siw_(ipp|lgn|portal|sso)|e-?vision/i, /\b(e:vision|tribal sits)\b/i],
+    // not "/admissions/apply": that is any school's how-to-apply page (bu.edu, umass.edu, vt.edu), and it made an
+    // information page with a sign-in link in its menu count as an ellucian portal. before slate: an ellucian recruit
+    // address (/Apply/Account/Login) would otherwise read as slate's
+    ["ellucian", /bwskalog|bwskwpro|elluciancrmrecruit|ellucian/i, /\bellucian\b/i],
     ["slate", /\/apply\/(\?|frm|portal|status|login|account|page)|\/register\/|technolutions|\/account\/(login|register|reset)\?r=/i, /\b(powered by slate|technolutions)\b/i],
     ["peoplesoft", /\/ps[cp]\/|\/psp\/|peoplesoft|\/EMPLOYEE\/|\/CAMPUS\/HRMS|psc\/.*\/c\//i, /\b(peoplesoft|oracle)\b.*\b(campus|self service)\b/i],
-    ["collegenet", /collegenet\.com|\/cgi-bin\/WebObjects/i, /\bcollegenet\b/i],
+    ["collegenet", /collegenet\.com|applyweb\.com|\/cgi-bin\/WebObjects/i, /\bcollegenet\b/i],
     ["salesforce", /\.my\.site\.com|\.force\.com|salesforce-sites|\/s\/(application|login)/i, /\blightning\b/i],
-    ["ellucian", /bwskalog|bwskwpro|\/admissions\/apply|elluciancrmrecruit|ellucian/i, /\bellucian\b/i],
     ["applyyourself", /applyyourself\.com|hobsons|radius\.hobsons|apply\.\w+\.edu\/ayapp/i, /\bapply ?yourself\b/i],
     ["ucas", /ucas\.com/i],
     ["dreamapply", /dreamapply\.com/i, /\bdreamapply\b/i],
@@ -130,6 +133,13 @@
     if (level === "other") return false;
     const others = Object.keys(FOR).filter((l) => l !== level);
     return others.some((l) => FOR[l].test(t)) && !FOR[level].test(t);
+  }
+
+  // src/lib/verify-mail.ts
+  function hostRoot(host) {
+    const parts = host.toLowerCase().split(".").filter(Boolean);
+    const cc = parts.length >= 3 && /^(ac|co|edu|gov|org|com)$/.test(parts[parts.length - 2]) && parts[parts.length - 1].length === 2;
+    return parts.slice(cc ? -3 : -2).join(".");
   }
 
   // src/lib/labels.ts
@@ -6078,6 +6088,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     identity: object({
       full_name: s(),
       citizenship: s(),
+      other_citizenship: s().optional(),
+      // a second passport, if they hold one (decides US student visa eligibility in 2026)
       country_of_residence: s(),
       city: s()
     }),
@@ -6151,6 +6163,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   var SCALAR_FIELDS = [
     "identity.full_name",
     "identity.citizenship",
+    "identity.other_citizenship",
     "identity.country_of_residence",
     "identity.city",
     "english.route",
@@ -6646,6 +6659,24 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       return false;
     }
   };
+  function onApplicationSite(url, portalUrl, state) {
+    let host;
+    try {
+      const u = new URL(url);
+      if (u.protocol !== "https:" && u.protocol !== "http:") return true;
+      host = u.hostname.toLowerCase();
+    } catch {
+      return true;
+    }
+    const roots = [portalUrl, state.portal?.ok ? state.portal.url : null].flatMap((x) => {
+      try {
+        return x ? [hostRoot(new URL(x).hostname)] : [];
+      } catch {
+        return [];
+      }
+    });
+    return roots.includes(hostRoot(host)) || platformOf(url) !== null || IDP_HOST.test(host);
+  }
   var NOT_DONE = /\b(in ?complete|not (yet )?(started|complete[d]?|submitted)|in progress|to do|required|missing|outstanding|0 ?%|action needed|non complété|à compléter)\b/i;
   var DONE_MARK = /(^|\s)(complete[d]?|done|finished|submitted|✓|✔)(\s|$)/i;
   var SECTION_SKIP = /\b(pay|payment|submit|sign ?out|log ?out|delete|withdraw|help|faq|contact|recommend(er|ation)s?|referees?|print|download|preview)\b/i;
@@ -6706,7 +6737,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (now && now !== lc.page) state.route = [...(state.route ?? []).filter((x) => x.page !== lc.page), lc].slice(-80);
     state.lastClick = void 0;
   }
+  var EARLIER_SUBMIT = "Submit was already pressed on an earlier run, but no confirmation was seen: check the portal and your email for the school's receipt first";
+  var pressedBefore = (state, goal) => state.submitEarlier && !goal ? [EARLIER_SUBMIT] : [];
   async function reviewBeforeSubmit(page, deps2, state, extra = []) {
+    extra = [...extra, ...pressedBefore(state, deps2.goal)];
     if ((!deps2.reviewSubmit || state.reviewed) && !extra.length) return null;
     const s2 = await snap(page).catch(() => null);
     if (!s2) return null;
@@ -7113,7 +7147,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const log = (t) => state.visionHistory = [...state.visionHistory ?? [], t].slice(-14);
     const main = page.mainFrame();
     const sig = () => main.evaluate(() => window.__am.sig(), void 0).catch(() => "");
-    for (let i = 0; i < max && (state.visionCalls ?? 0) < VISION_BUDGET && idle < 3; i++) {
+    const budget = deps2.visionBudget ?? VISION_BUDGET;
+    for (let i = 0; i < max && (state.visionCalls ?? 0) < budget && idle < 3; i++) {
       if (deps2.shouldStop?.()) break;
       state.visionCalls = (state.visionCalls ?? 0) + 1;
       await main.helper().catch(() => {
@@ -7311,6 +7346,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
   async function runEngine(page, deps2, state, budgetMs) {
     const end = Date.now() + budgetMs;
+    state.submitEarlier = !!state.submitClicked;
     for (let i = 0; i < 8; i++) {
       try {
         const r = await runPass(page, deps2, state, Math.max(0, end - Date.now()));
@@ -7537,6 +7573,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         await page.goto(state.portal?.ok && state.portal.url ? state.portal.url : deps2.portalUrl, { timeout: 45e3 }).catch(() => null);
         state.samePageCount = 0;
         continue;
+      }
+      if (!deps2.goal && deps2.portalUrl && (deps2.siteGuard ?? "report") !== "off" && !onApplicationSite(s2.url, deps2.portalUrl, state)) {
+        const host = hostOf(s2.url);
+        if (!(state.strayHosts ?? []).includes(host)) {
+          state.strayHosts = [...state.strayHosts ?? [], host].slice(-10);
+          await deps2.strayed?.(s2.url).catch(() => {
+          });
+        }
+        if (deps2.siteGuard === "enforce") {
+          state.strayBacks = (state.strayBacks ?? 0) + 1;
+          state.navHistory = [...state.navHistory ?? [], `left ${host} (not part of this application): nothing filled there`].slice(-20);
+          if (state.strayBacks > 2) return { outcome: { kind: "needs_you", reason: "stuck", note: `the portal kept sending the agents to ${host}, which isn't part of this application, so they filled nothing there. If it is part of applying, open the portal and finish that step yourself` }, state, filled };
+          await page.goto(state.portal?.ok && state.portal.url ? state.portal.url : deps2.portalUrl, { timeout: 45e3 }).catch(() => null);
+          state.samePageCount = 0;
+          continue;
+        }
       }
       if (!deps2.goal && deps2.portalUrl && LEAD_PAGE.test(`${s2.url} ${s2.title}`) && !LEAD_PAGE.test(deps2.portalUrl) && (state.leadBacks ?? 0) < 3) {
         state.leadBacks = (state.leadBacks ?? 0) + 1;
@@ -7951,7 +8003,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const log = (t) => state.navHistory = [...history, t].slice(-12);
     const root2 = (u) => {
       try {
-        return new URL(u).hostname.split(".").slice(-2).join(".");
+        return hostRoot(new URL(u).hostname);
       } catch {
         return "";
       }
@@ -8998,6 +9050,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return r.action ?? null;
       },
       sheetValue: (key) => typed.get(key) ?? null,
+      // fewer screenshot steps after several runs today (review A7): Ivyward says how many when the run starts
+      visionBudget: start.visionBudget,
       files: () => sheets.get(taskId)?.files.map((f) => f.key) ?? [],
       progress: async (note) => {
         if (note === lastNote) return;

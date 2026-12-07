@@ -9,6 +9,7 @@ import { chat, getFlow, onboardStep, resumeSetup, send, sendShortlist, signup, t
 import * as F from "@/lib/whatsapp-flow";
 import { codeIn, DIAL_FOR, followupText, inWindow, isStart, isStop, linkUrl, masked, maskEmail, newCode, phoneFrom, rankNudges, shouldSend, TEMPLATES, weeklySummary, type Contact, type PreNudge } from "@/lib/whatsapp-rules";
 import { SITE } from "@/lib/site";
+import { every } from "@/lib/paging";
 
 // WhatsApp for applicants: turning it on in Settings and linking their number, every message coming in (new numbers
 // sign up and set up in the chat, lib/whatsapp-onboard), Ivyward AI's replies, STOP, and the one message when
@@ -280,10 +281,13 @@ async function sentHistory(userId: string): Promise<Map<string, { count: number;
 
 export async function sweepWhatsApp(now = new Date()): Promise<{ checked: number; sent: number }> {
   if (!whatsappReady()) return { checked: 0, sent: 0 };
-  const { data } = await db().from("whatsapp_contacts").select("user_id, code, status, phone, last_sent_at, last_sent_key, last_inbound_at").eq("status", "active").not("phone", "is", null).limit(2000);
+  // every linked number, not the first 1,000 (review R3)
+  const data = await every((a, b) =>
+    db().from("whatsapp_contacts").select("user_id, code, status, phone, last_sent_at, last_sent_key, last_inbound_at").eq("status", "active").not("phone", "is", null).order("user_id").range(a, b),
+  );
   const live = await approvedTemplates();
   let sent = 0;
-  for (const c of (data ?? []) as Row[]) {
+  for (const c of data as unknown as Row[]) {
     // cheap checks before loading anything: one message we start a day, and daytime where they are
     if (c.last_sent_at && now.getTime() - Date.parse(c.last_sent_at) < 20 * 3600_000) continue;
     const { data: prof } = await db().from("profiles").select("timezone").eq("id", c.user_id).maybeSingle();

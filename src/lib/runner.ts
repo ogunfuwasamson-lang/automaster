@@ -15,14 +15,20 @@ import { guard } from "@/lib/guard";
 import { settleBeforeSubmit } from "@/lib/billing";
 import { textPdf } from "@/lib/pdf";
 import { fitFile, type Want } from "@/lib/file-fit";
+import { keyExpired } from "@/lib/key-age";
 
 // the extension authenticates with a personal key (Authorization: Bearer amr_...). we keep only its hash.
 export async function runnerUser(req: NextRequest): Promise<string | null> {
   const token = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "").trim() ?? "";
   if (!/^amr_[\w-]{20,}$/.test(token)) return null;
   const db = admin();
-  const { data } = await db.from("runner_tokens").select("id, user_id").eq("token_hash", sha256(token)).is("revoked_at", null).maybeSingle();
+  const { data } = await db.from("runner_tokens").select("id, user_id, created_at, last_used_at").eq("token_hash", sha256(token)).is("revoked_at", null).maybeSingle();
   if (!data) return null;
+  // unused for 60 days: retired on its next try, and the extension asks to connect again (lib/key-age)
+  if (keyExpired(data)) {
+    await db.from("runner_tokens").update({ revoked_at: new Date().toISOString() }).eq("id", data.id);
+    return null;
+  }
   await db.from("runner_tokens").update({ last_used_at: new Date().toISOString() }).eq("id", data.id);
   return data.user_id as string;
 }

@@ -1,12 +1,13 @@
 import "server-only";
 import { admin } from "@/lib/supabase/admin";
 import { teamIds } from "@/lib/team";
-import { keyedHash } from "@/lib/crypto";
+import { keyedHash, keyedHashes } from "@/lib/crypto";
 import { emailHtml } from "@/lib/email-layout";
 import { SITE } from "@/lib/site";
 import { notify } from "@/lib/notify";
 import { logEvent } from "@/lib/events";
 import { personalise, toBlocks, toText, type Broadcast } from "@/lib/broadcast-format";
+import { chunks, every } from "@/lib/paging";
 
 // the operator emailing many applicants at once: who's in each group, the opt-out list, and sending through
 // resend's batch endpoint (100 a call). nothing is sent without an explicit "send" from an admin; team and test
@@ -51,8 +52,9 @@ export async function setOptOut(userId: string, off: boolean) {
 export const isOptedOut = async (userId: string) => (await optedOut()).has(userId);
 
 // the signed link in every news email that turns them off, no sign-in needed
-export const unsubscribeUrl = (userId: string) => `${SITE.url}/api/email/news?u=${userId}&t=${keyedHash(`news:${userId}`).slice(0, 24)}`;
-export const validUnsubscribe = (userId: string, t: string) => keyedHash(`news:${userId}`).slice(0, 24) === t;
+// the token: a keyed hash of its own ("links") from v2 on; links in emails sent before still work (review S8)
+export const unsubscribeUrl = (userId: string) => `${SITE.url}/api/email/news?u=${userId}&t=${keyedHash(`news:${userId}`, "links").slice(0, 24)}`;
+export const validUnsubscribe = (userId: string, t: string) => !!t && [...keyedHashes(`news:${userId}`, "links"), ...keyedHashes(`news:${userId}`)].some((h) => h.slice(0, 24) === t);
 
 type Who = { id: string; email: string | null; full_name: string | null; billing_country: string | null; created_at: string; identity: { full_name?: string } | null; first: string | null; preferred: string | null };
 // what they like to be called: the preferred name, else the first name on their papers, else their full name's first
@@ -79,17 +81,22 @@ async function lastSignIns(): Promise<{ last: Map<string, string>; banned: Set<s
 
 export async function recipients(aud: Audience, country?: string): Promise<Recipient[]> {
   const db = admin();
-  const [{ data: people }, team, off, { last, banned }] = await Promise.all([
-    db.from("profiles").select("id, email, full_name, billing_country, created_at, identity:profile->identity, first:portal_details->>legal_first_name, preferred:portal_details->>preferred_name").limit(20000),
+  const [people, team, off, { last, banned }] = await Promise.all([
+    every((a, b) =>
+      db.from("profiles").select("id, email, full_name, billing_country, created_at, identity:profile->identity, first:portal_details->>legal_first_name, preferred:portal_details->>preferred_name").order("id").range(a, b),
+    ),
     teamIds(),
     optedOut(),
     lastSignIns(),
   ]);
-  let list = ((people ?? []) as Who[]).filter((p) => p.email && /@/.test(p.email) && !banned.has(p.id) && !off.has(p.id) && (aud === "team" ? team.has(p.id) : !team.has(p.id)));
+  let list = (people as unknown as Who[]).filter((p) => p.email && /@/.test(p.email) && !banned.has(p.id) && !off.has(p.id) && (aud === "team" ? team.has(p.id) : !team.has(p.id)));
   if (aud === "listed" || aud === "started" || aud === "signed") {
-    const { data: apps } = await db.from("applications").select("user_id, status").in("user_id", list.map((p) => p.id)).neq("status", "dropped").limit(50000);
+    const apps: { user_id: string; status: string }[] = [];
+    for (const ids of chunks(list.map((p) => p.id))) {
+      apps.push(...(await every<{ id: string; user_id: string; status: string }>((a, b) => db.from("applications").select("id, user_id, status").in("user_id", ids).neq("status", "dropped").order("id").range(a, b))));
+    }
     const by = new Map<string, Set<string>>();
-    for (const a of apps ?? []) (by.get(a.user_id as string) ?? by.set(a.user_id as string, new Set()).get(a.user_id as string)!).add(a.status as string);
+    for (const a of apps) (by.get(a.user_id as string) ?? by.set(a.user_id as string, new Set()).get(a.user_id as string)!).add(a.status as string);
     const has = (id: string, ss: string[]) => ss.some((s) => by.get(id)?.has(s));
     if (aud === "listed") list = list.filter((p) => has(p.id, LISTED));
     if (aud === "signed") list = list.filter((p) => has(p.id, SIGNED));

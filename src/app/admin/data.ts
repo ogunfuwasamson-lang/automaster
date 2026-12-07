@@ -1,4 +1,5 @@
 import "server-only";
+import { every } from "@/lib/paging";
 import { creditPolicy } from "@/lib/credit";
 import { DEFAULT_POLICY } from "@/lib/credit-policy";
 import { admin } from "@/lib/supabase/admin";
@@ -99,24 +100,8 @@ const host = (u: string | null | undefined) => {
   }
 };
 
-type Page<T> = PromiseLike<{ data: T[] | null; error: { message: string } | null }>;
-
-// supabase hands back at most 1,000 rows a request whatever .limit() says: page through, or the counts are wrong
-export async function every<T>(page: (from: number, to: number) => Page<T>, cap = 200_000): Promise<T[]> {
-  const out: T[] = [];
-  for (let from = 0; from < cap; from += 1000) {
-    // a busy database drops the odd page: try it twice more before the whole console gives up (2 dec 2026)
-    let { data, error } = await page(from, from + 999);
-    for (let tries = 1; error && tries <= 2; tries++) {
-      await new Promise((r) => setTimeout(r, 500 * tries));
-      ({ data, error } = await page(from, from + 999));
-    }
-    if (error) throw new Error(error.message);
-    out.push(...(data ?? []));
-    if (!data || data.length < 1000) break;
-  }
-  return out;
-}
+// the pager lives in lib/paging (the scheduled passes page through too); the console keeps using it from here
+export { every } from "@/lib/paging";
 
 // when each account last signed in (auth keeps it; profiles don't)
 // last sign-in per account, and which accounts are deactivated (banned in auth)
@@ -146,46 +131,98 @@ const later = (a: string | null | undefined, b: string | null | undefined) => (!
 type ProfileRow = { id: string; email: string; full_name: string | null; billing_country: string | null; identity: unknown; first: string | null; last: string | null; preferred: string | null; created_at: string; plan: string | null; plan_until: string | null; monthly_budget_usd: number | null; is_admin: boolean | null; submission_credits: number | null; bonus_submissions: number | null; signup_source: unknown; referred_by: string | null; referral_rewarded_at: string | null; applying: string | null; need: string | null; budget: string | null };
 type AppRow = { id: string; user_id: string; status: string; runner_status: string | null; runner_note: string | null; runner_state: unknown; runner_updated_at: string | null; portal_url: string | null; submitted_at: string | null; programs: unknown };
 
+// review G4: what the console needs per account (first milestone times, last activity, sign-in, documents, credits),
+// from the database one page of accounts a call (admin_user_rollup, migration 0046), instead of every event,
+// document and credit row and the sign-in service 1,000 accounts at a time. null while the function isn't installed:
+// loadAdmin reads the rows instead
+export type Rollup = { user_id: string; firsts: Record<string, string> | null; last_active: string | null; last_sign_in: string | null; google_name: string | null; banned: boolean | null; docs: Record<string, number> | null; credits: number | string | null; held: number | string | null };
+async function rollup(since: string): Promise<Rollup[] | null> {
+  const out: Rollup[] = [];
+  let after: string | null = null;
+  for (let page = 0; page < 1000; page++) {
+    const { data, error } = await admin().rpc("admin_user_rollup", { p_actions: MILESTONE_ACTIONS, p_since: since, p_after: after, p_limit: 1000 });
+    if (error) {
+      if (page === 0) return null;
+      throw new Error(`admin_user_rollup: ${error.message}`);
+    }
+    const rows = (data ?? []) as Rollup[];
+    out.push(...rows);
+    if (rows.length < 1000) break;
+    after = rows[rows.length - 1].user_id;
+  }
+  return out;
+}
+
+// the same, read row by row: before migration 0046
+async function rowsPerAccount(monthAgo: string, now: string) {
+  const db = admin();
+  const [steps, activity, signin, docs, grants, held] = await Promise.all([
+    every<{ user_id: string; action: string; created_at: string }>((a, b) => db.from("events").select("user_id, action, created_at").in("action", MILESTONE_ACTIONS).order("created_at", { ascending: true }).range(a, b)),
+    // what the user did: their own actions, plus each message they sent the interviewer
+    every<{ user_id: string; created_at: string }>((a, b) => db.from("events").select("user_id, created_at").or("actor.eq.user,action.eq.interview.turn").gte("created_at", monthAgo).order("created_at", { ascending: false }).range(a, b)),
+    signIns().catch(() => ({ out: new Map<string, string>(), banned: new Set<string>(), names: new Map<string, string>() })),
+    every<{ user_id: string; kind: string }>((a, b) => db.from("documents").select("user_id, kind").range(a, b)),
+    // the credit wallet (lib/wallet): unexpired credits, and credits set aside for applications in progress
+    every<{ user_id: string; remaining: number }>((a, b) => db.from("credit_grants").select("user_id, remaining").gt("remaining", 0).or(`expires_at.is.null,expires_at.gt.${now}`).range(a, b)).catch(() => []),
+    every<{ user_id: string; amount: number }>((a, b) => db.from("credit_uses").select("user_id, amount").eq("status", "held").range(a, b)).catch(() => []),
+  ]);
+  const last = new Map<string, string>();
+  for (const e of activity) if (!last.has(e.user_id)) last.set(e.user_id, e.created_at);
+  const docKinds = new Map<string, Record<string, number>>();
+  for (const d of docs) {
+    const k = docKinds.get(d.user_id) ?? {};
+    k[d.kind] = (k[d.kind] ?? 0) + 1;
+    docKinds.set(d.user_id, k);
+  }
+  const walletOf = new Map<string, number>();
+  for (const g of grants) walletOf.set(g.user_id, (walletOf.get(g.user_id) ?? 0) + Number(g.remaining || 0));
+  const heldOf = new Map<string, number>();
+  for (const h of held) heldOf.set(h.user_id, (heldOf.get(h.user_id) ?? 0) + Number(h.amount || 0));
+  return { steps, last, signin, docKinds, walletOf, heldOf };
+}
+
+// one shape from either source
+export function fromRollup(roll: Rollup[]) {
+  const steps = roll.flatMap((r) => Object.entries(r.firsts ?? {}).map(([action, created_at]) => ({ user_id: r.user_id, action, created_at })));
+  const last = new Map<string, string>();
+  const signin = { out: new Map<string, string>(), banned: new Set<string>(), names: new Map<string, string>() };
+  const docKinds = new Map<string, Record<string, number>>();
+  const walletOf = new Map<string, number>();
+  const heldOf = new Map<string, number>();
+  for (const r of roll) {
+    if (r.last_active) last.set(r.user_id, r.last_active);
+    if (r.last_sign_in) signin.out.set(r.user_id, r.last_sign_in);
+    if (r.banned) signin.banned.add(r.user_id);
+    if (r.google_name) signin.names.set(r.user_id, r.google_name);
+    if (r.docs) docKinds.set(r.user_id, r.docs);
+    if (Number(r.credits)) walletOf.set(r.user_id, Number(r.credits));
+    if (Number(r.held)) heldOf.set(r.user_id, Number(r.held));
+  }
+  return { steps, last, signin, docKinds, walletOf, heldOf };
+}
+
 export async function loadAdmin() {
   const db = admin();
   const monthAgo = new Date(Date.now() - 30 * 86_400_000).toISOString();
   const month = monthStartUTC();
   const now = new Date().toISOString();
-  const [team, profiles, apps, steps, activity, signin, mail, docs, pays, grants, held] = await Promise.all([
+  const [team, profiles, apps, roll, mail, pays] = await Promise.all([
     teamIds(),
     every<ProfileRow>((a, b) => db.from("profiles").select("id, email, full_name, billing_country, identity:profile->identity, first:portal_details->>legal_first_name, last:portal_details->>legal_last_name, preferred:portal_details->>preferred_name, created_at, plan, plan_until, monthly_budget_usd, is_admin, submission_credits, bonus_submissions, signup_source, referred_by, referral_rewarded_at, applying:profile->goals->>applying, need:profile->funding->>need, budget:profile->funding->>annual_budget_usd").order("created_at").range(a, b)),
     every<AppRow>((a, b) => db.from("applications").select("id, user_id, status, runner_status, runner_note, runner_state, runner_updated_at, portal_url, submitted_at, programs(name, schools(name))").order("id").range(a, b)),
-    every<{ user_id: string; action: string; created_at: string }>((a, b) => db.from("events").select("user_id, action, created_at").in("action", MILESTONE_ACTIONS).order("created_at", { ascending: true }).range(a, b)),
-    // what the user did: their own actions, plus each message they sent the interviewer
-    every<{ user_id: string; created_at: string }>((a, b) => db.from("events").select("user_id, created_at").or("actor.eq.user,action.eq.interview.turn").gte("created_at", monthAgo).order("created_at", { ascending: false }).range(a, b)),
-    signIns().catch(() => ({ out: new Map<string, string>(), banned: new Set<string>(), names: new Map<string, string>() })),
+    rollup(monthAgo).catch(() => null),
     every<{ user_id: string; email: string; status: string }>((a, b) => db.from("mail_accounts").select("user_id, email, status").range(a, b)),
-    every<{ user_id: string; kind: string }>((a, b) => db.from("documents").select("user_id, kind").range(a, b)),
     every<{ user_id: string; kind: string; amount: number | null; currency: string | null; created_at: string }>((a, b) => db.from("billing_events").select("user_id, kind, amount, currency, created_at").order("created_at", { ascending: false }).range(a, b)),
-    // the credit wallet (lib/wallet): unexpired credits, and credits set aside for applications in progress
-    every<{ user_id: string; remaining: number }>((a, b) => db.from("credit_grants").select("user_id, remaining").gt("remaining", 0).or(`expires_at.is.null,expires_at.gt.${now}`).range(a, b)).catch(() => []),
-    every<{ user_id: string; amount: number }>((a, b) => db.from("credit_uses").select("user_id, amount").eq("status", "held").range(a, b)).catch(() => []),
   ]);
-  const walletOf = new Map<string, number>();
-  for (const g of grants) walletOf.set(g.user_id, (walletOf.get(g.user_id) ?? 0) + Number(g.remaining || 0));
-  const heldOf = new Map<string, number>();
-  for (const h of held) heldOf.set(h.user_id, (heldOf.get(h.user_id) ?? 0) + Number(h.amount || 0));
+  const { steps, last, signin, docKinds, walletOf, heldOf } = roll ? fromRollup(roll) : await rowsPerAccount(monthAgo, now);
 
   const policy = await creditPolicy().catch(() => DEFAULT_POLICY);
   const logins = signin.out;
-  const last = new Map<string, string>();
-  for (const e of activity) if (!last.has(e.user_id)) last.set(e.user_id, e.created_at);
   const trips = new Map(journeys(profiles.map((p) => ({ id: p.id, email: p.email, created_at: p.created_at })), steps).map((j) => [j.userId, j]));
   const email = new Map(profiles.map((p) => [p.id, p.email]));
   const gmail = new Map(mail.map((m) => [m.user_id, { email: m.email, status: m.status }]));
   const docCount = new Map<string, number>();
-  const docKinds = new Map<string, Record<string, number>>();
-  for (const d of docs) {
-    docCount.set(d.user_id, (docCount.get(d.user_id) ?? 0) + 1);
-    const k = docKinds.get(d.user_id) ?? {};
-    k[d.kind] = (k[d.kind] ?? 0) + 1;
-    docKinds.set(d.user_id, k);
-  }
+  for (const [u, k] of docKinds) docCount.set(u, Object.values(k).reduce((s, n) => s + Number(n || 0), 0));
   const payments: Payment[] = pays.map((p) => ({ userId: p.user_id, kind: p.kind, amount: p.amount != null ? Number(p.amount) : null, currency: p.currency, at: p.created_at }));
 
   const allApps: AdminApp[] = apps.map((a) => {
