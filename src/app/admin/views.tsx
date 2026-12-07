@@ -1,4 +1,3 @@
-import { MoveSwitchPanel } from "./move-switches";
 import Link from "next/link";
 import { ourSide } from "@/lib/portal-progress";
 import { Suspense } from "react";
@@ -29,14 +28,14 @@ import { APPLICATION_CEILING_USD, RESEARCH_MONTHLY_USD, dayStartUTC, tierOf, typ
 // period in the range bar (and says so), and leaves out team and test accounts unless the operator asks for everyone.
 // long lists scroll inside their own panel, so a view fits on a screen or two instead of one long page.
 
-const $ = (n: number) => `$${n.toFixed(2)}`;
-const k = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e4 ? `${Math.round(n / 1e3)}k` : n.toLocaleString());
-const pct = (n: number, of: number) => (of ? `${Math.round((n / of) * 100)}%` : "0%");
-const th = "px-4 py-2.5 text-left text-[12px] font-medium text-muted";
+export const $ = (n: number) => `$${n.toFixed(2)}`;
+export const k = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e4 ? `${Math.round(n / 1e3)}k` : n.toLocaleString());
+export const pct = (n: number, of: number) => (of ? `${Math.round((n / of) * 100)}%` : "0%");
+const th = "px-4 py-2.5 text-left text-[12.5px] font-medium text-muted";
 const td = "px-4 py-3 tabular-nums";
 const DAY = 86_400_000;
 
-function ago(iso: string | null | undefined) {
+export function ago(iso: string | null | undefined) {
   if (!iso) return "never";
   const m = Math.round((Date.now() - Date.parse(iso)) / 60_000);
   if (m < 1) return "just now";
@@ -44,11 +43,11 @@ function ago(iso: string | null | undefined) {
   if (m < 48 * 60) return `${Math.round(m / 60)} h ago`;
   return `${Math.round(m / 1440)} d ago`;
 }
-const date = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "·");
-const stamp = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) + " UTC";
+export const date = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "·");
+export const stamp = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) + " UTC";
 
 // money in its own currency: payments come in several
-function money(ps: Payment[]) {
+export function money(ps: Payment[]) {
   const by = new Map<string, number>();
   for (const p of ps) if (p.amount != null) by.set(p.currency ?? "?", (by.get(p.currency ?? "?") ?? 0) + p.amount);
   return [...by.entries()].map(([c, n]) => `${c} ${n.toLocaleString(undefined, { maximumFractionDigits: 2 })}`).join(", ") || "none";
@@ -57,18 +56,18 @@ function money(ps: Payment[]) {
 // ---- building blocks ----
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-2xl border border-line bg-surface shadow-card ${className}`}>{children}</div>;
+  return <div className={`rounded-[14px] border border-line bg-surface shadow-card ${className}`}>{children}</div>;
 }
 
 // a titled panel; `scroll` caps its height and lets the body scroll, so long lists don't stretch the page
 const SCROLL = { sm: "max-h-[16rem]", md: "max-h-[24rem]", lg: "max-h-[34rem]", xl: "max-h-[70vh]" } as const;
 export function Panel({ title, note, action, scroll, className = "", children }: { title: ReactNode; note?: ReactNode; action?: ReactNode; scroll?: keyof typeof SCROLL; className?: string; children: ReactNode }) {
   return (
-    <section className={`flex min-w-0 flex-col rounded-2xl border border-line bg-surface shadow-card ${className}`}>
-      <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-line px-4 py-2.5">
+    <section className={`flex min-w-0 flex-col rounded-[14px] border border-line bg-surface shadow-card ${className}`}>
+      <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-line/70 px-4 pb-3 pt-4">
         <div className="min-w-0">
-          <h2 className="text-[14.5px] font-semibold">{title}</h2>
-          {note && <p className="text-[12.5px] text-muted">{note}</p>}
+          <h2 className="font-serif text-[20px] font-medium leading-tight">{title}</h2>
+          {note && <p className="mt-0.5 text-[12.5px] text-muted">{note}</p>}
         </div>
         {action && <div className="text-[13px]">{action}</div>}
       </header>
@@ -77,27 +76,27 @@ export function Panel({ title, note, action, scroll, className = "", children }:
   );
 }
 
-type Tone = "go" | "stop" | "signal" | undefined;
-const toneText = (t: Tone) => (t === "go" ? "text-go" : t === "stop" ? "text-stop" : t === "signal" ? "text-signal" : "");
-const dot = (t: Tone) => (t === "go" ? "bg-go" : t === "stop" ? "bg-stop" : t === "signal" ? "bg-signal" : "bg-neutral-400");
+export type Tone = "go" | "stop" | "signal" | undefined;
+export const toneText = (t: Tone) => (t === "go" ? "text-go" : t === "stop" ? "text-stop" : t === "signal" ? "text-signal" : "");
+export const dot = (t: Tone) => (t === "go" ? "bg-go" : t === "stop" ? "bg-stop" : t === "signal" ? "bg-signal" : "bg-neutral-400");
 
-export function Kpis({ children, seven }: { children: ReactNode; seven?: boolean }) {
-  return <dl className={`grid grid-cols-2 gap-2 sm:grid-cols-3 ${seven ? "lg:grid-cols-4 2xl:grid-cols-7" : "xl:grid-cols-6"}`}>{children}</dl>;
+export function Kpis({ children }: { children: ReactNode; seven?: boolean }) {
+  return <dl className="grid grid-cols-[repeat(auto-fit,minmax(10.5rem,1fr))] gap-3">{children}</dl>;
 }
 
 export function Stat({ label, value, sub, tone }: { label: string; value: string; sub?: ReactNode; tone?: Tone }) {
   return (
-    <Card className="px-3.5 py-3">
-      <dt className="truncate text-[12px] text-muted">{label}</dt>
-      <dd className={`mt-0.5 font-serif text-[24px] leading-tight tabular-nums ${toneText(tone)}`}>{value}</dd>
-      {sub && <dd className="mt-0.5 line-clamp-2 text-[12px] text-muted">{sub}</dd>}
+    <Card className="px-4 py-3">
+      <dt className="truncate text-[12.5px] text-muted">{label}</dt>
+      <dd className={`mt-1 font-serif text-[28px] leading-none tabular-nums ${toneText(tone)}`}>{value}</dd>
+      {sub && <dd className="mt-1.5 line-clamp-2 text-[12.5px] text-muted">{sub}</dd>}
     </Card>
   );
 }
 
 export function Pill({ tone, children }: { tone?: Tone; children: ReactNode }) {
-  const cls = tone === "go" ? "border-go/30 text-go" : tone === "stop" ? "border-stop/30 text-stop" : tone === "signal" ? "border-signal/30 text-signal" : "border-line text-muted";
-  return <span className={`inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[12px] ${cls}`}>{children}</span>;
+  const cls = tone === "go" ? "bg-go/10 text-go" : tone === "stop" ? "bg-stop/10 text-stop" : tone === "signal" ? "bg-signal/10 text-signal" : "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300";
+  return <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-medium ${cls}`}>{children}</span>;
 }
 
 // a table whose header stays put while the panel around it scrolls
@@ -138,15 +137,15 @@ function Bar({ share, tone }: { share: number; tone?: Tone }) {
   );
 }
 
-function Bars({ rows, total }: { rows: [string, number][]; total: number }) {
+export function Bars({ rows, total }: { rows: [string, number][]; total: number }) {
   if (!rows.length) return <p className="px-4 py-3 text-[13px] text-muted">Nothing in this period.</p>;
   return (
     <ul className="space-y-2 px-4 py-3">
       {rows.map(([label, n]) => (
         <li key={label} className="grid grid-cols-[minmax(0,10rem)_1fr_2.5rem] items-center gap-3 text-[13px]">
           <span className="truncate">{label}</span>
-          <span className="h-2 overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
-            <span className="block h-full rounded-full bg-foreground/70" style={{ width: `${total ? (n / total) * 100 : 0}%` }} />
+          <span className="h-2.5 overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
+            <span className="block h-full rounded-full bg-foreground" style={{ width: `${total ? (n / total) * 100 : 0}%` }} />
           </span>
           <span className="text-right tabular-nums text-muted">{n}</span>
         </li>
@@ -187,13 +186,13 @@ export function Daily({ values, label, range, fmt = String }: { values: Map<stri
   );
 }
 
-const byDay = (dates: string[]) => {
+export const byDay = (dates: string[]) => {
   const m = new Map<string, number>();
   for (const d of dates) m.set(d.slice(0, 10), (m.get(d.slice(0, 10)) ?? 0) + 1);
   return m;
 };
 
-const linkCls = "underline decoration-current/30 underline-offset-4 hover:text-foreground";
+export const linkCls = "underline decoration-current/30 underline-offset-4 hover:text-foreground";
 
 // document kinds in words; short forms for the users table
 const DOC_LABEL: Record<string, string> = Object.fromEntries(DOC_KINDS);
@@ -214,10 +213,10 @@ function DocKinds({ kinds }: { kinds: Record<string, number> }) {
   );
 }
 
-type Who = { id: string; email: string; name?: string | null; location?: string | null };
+export type Who = { id: string; email: string; name?: string | null; location?: string | null };
 
 // a person, everywhere in the console: their name (or email when there's none yet) and where they are
-function UserLink({ u, r, everyone }: { u: Who; r: Range; everyone?: boolean }) {
+export function UserLink({ u, r, everyone }: { u: Who; r: Range; everyone?: boolean }) {
   return (
     <span className="min-w-0" title={u.email}>
       <Link href={href("user", r, !!everyone, { id: u.id })} className="decoration-current/30 underline-offset-4 hover:underline">
@@ -229,13 +228,13 @@ function UserLink({ u, r, everyone }: { u: Who; r: Range; everyone?: boolean }) 
 }
 
 // the same, as plain text (alert titles)
-const whoText = (u: Who) => `${u.name || u.email} (${u.location ?? "location unknown"})`;
+export const whoText = (u: Who) => `${u.name || u.email} (${u.location ?? "location unknown"})`;
 
 
 // ---- shared data ----
 
 
-async function health() {
+export async function health() {
   const db = admin();
   const [{ data: pause }, { data: lastLock }, queued, { count: gmail }, { data: lastErr }, { data: lastOk }] = await Promise.all([
     db.from("billing_settings").select("value").eq("key", "ai_paused_until").maybeSingle(),
@@ -259,37 +258,7 @@ async function health() {
     gmail: gmail ?? 0,
   };
 }
-type Health = Awaited<ReturnType<typeof health>>;
-
-function HealthStrip({ h }: { h: Health }) {
-  const workerStale = !h.lastLock || Date.now() - Date.parse(h.lastLock) > 20 * 60_000;
-  const items: [string, string, Tone][] = [
-    [
-      "AI provider",
-      h.credit
-        ? `Out of credit since ${ago(h.lastOk)}: top up at console.anthropic.com`
-        : h.pausedUntil
-          ? `Paused until ${new Date(h.pausedUntil).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" })} UTC`
-          : `Working. Last answer ${ago(h.lastOk)}`,
-      h.credit || h.pausedUntil ? "stop" : "go",
-    ],
-    ["Job worker", `Last job picked up ${ago(h.lastLock)}${h.queued ? `. ${h.queued} due, oldest ${ago(h.oldestQueued)}` : ". Nothing due"}`, workerStale && h.queued ? "stop" : workerStale ? "signal" : "go"],
-    ["Gmail connections", `${h.gmail} connected`, h.gmail ? undefined : "signal"],
-  ];
-  return (
-    <Card className="grid divide-y divide-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-      {items.map(([label, value, tone]) => (
-        <div key={label} className="flex items-start gap-3 px-4 py-3.5">
-          <span aria-hidden className={`mt-1.5 size-2 shrink-0 rounded-full ${dot(tone)}`} />
-          <div className="min-w-0">
-            <p className="text-[12.5px] text-muted">{label}</p>
-            <p className={`text-[14px] ${toneText(tone === "go" ? undefined : tone)}`}>{value}</p>
-          </div>
-        </div>
-      ))}
-    </Card>
-  );
-}
+export type Health = Awaited<ReturnType<typeof health>>;
 
 const REASON: Record<string, string> = {
   stuck: "Stuck on a page",
@@ -304,10 +273,10 @@ const REASON: Record<string, string> = {
   payment: "At the payment page",
   failed: "Run failed",
 };
-const reasonLabel = (r: string | null) => (r ? (REASON[r] ?? r) : "Other");
+export const reasonLabel = (r: string | null) => (r ? (REASON[r] ?? r) : "Other");
 
-const STATUS_ORDER = ["researching", "shortlisted", "preparing", "packet_approved", "submitted", "under_review", "interview", "waitlisted", "admitted", "accepted", "rejected", "declined", "dropped"];
-const STATUS_LABEL: Record<string, string> = {
+export const STATUS_ORDER = ["researching", "shortlisted", "preparing", "packet_approved", "submitted", "under_review", "interview", "waitlisted", "admitted", "accepted", "rejected", "declined", "dropped"];
+export const STATUS_LABEL: Record<string, string> = {
   researching: "Researching",
   shortlisted: "Shortlisted",
   preparing: "Preparing the packet",
@@ -322,8 +291,8 @@ const STATUS_LABEL: Record<string, string> = {
   declined: "Declined",
   dropped: "Dropped",
 };
-const RUNNER_LABEL: Record<string, string> = { submitted: "Submitted", failed: "Failed", needs_you: "Needs the applicant", running: "Running", ready: "Queued", paused: "Paused", idle: "Not started" };
-const runnerTone = (s: string): Tone => (s === "submitted" ? "go" : s === "failed" ? "stop" : s === "needs_you" ? "signal" : undefined);
+export const RUNNER_LABEL: Record<string, string> = { submitted: "Submitted", failed: "Failed", needs_you: "Needs the applicant", running: "Running", ready: "Queued", paused: "Paused", idle: "Not started" };
+export const runnerTone = (s: string): Tone => (s === "submitted" ? "go" : s === "failed" ? "stop" : s === "needs_you" ? "signal" : undefined);
 
 // what happened, in words. actions not listed read as their name
 const EVENT: Record<string, string> = {
@@ -384,13 +353,13 @@ const EVENT: Record<string, string> = {
   "account.reactivated": "Staff reactivated the account",
 };
 // machine chatter: left out of activity feeds
-const NOISE = ["runner.page", "runner.status_checked", "runner.resumed", "guard.allow", "guard.allow_with_undo", "system.pinged", "program.researching", "artifact.revised", "artifact.sent_back", "lesson.approve"];
-const eventLabel = (a: string) => EVENT[a] ?? a.replace(/[._]/g, " ");
-const actorLabel = (a: string) => (a === "user" ? "applicant" : a.replace(/^agent:/, ""));
+export const NOISE = ["runner.page", "runner.status_checked", "runner.resumed", "guard.allow", "guard.allow_with_undo", "system.pinged", "program.researching", "artifact.revised", "artifact.sent_back", "lesson.approve"];
+export const eventLabel = (a: string) => EVENT[a] ?? a.replace(/[._]/g, " ");
+export const actorLabel = (a: string) => (a === "user" ? "applicant" : a.replace(/^agent:/, ""));
 
-type Ev = { user_id: string; actor: string; action: string; application_id: string | null; created_at: string };
+export type Ev = { user_id: string; actor: string; action: string; application_id: string | null; created_at: string };
 
-function Activity({ rows, apps, users, r, everyone, showUser = true }: { rows: Ev[]; apps: Map<string, AdminApp>; users: Map<string, AdminUser>; r: Range; everyone: boolean; showUser?: boolean }) {
+export function Activity({ rows, apps, users, r, everyone, showUser = true }: { rows: Ev[]; apps: Map<string, AdminApp>; users: Map<string, AdminUser>; r: Range; everyone: boolean; showUser?: boolean }) {
   return (
     <ul className="divide-y divide-line">
       {rows.length ? (
@@ -418,7 +387,7 @@ function Activity({ rows, apps, users, r, everyone, showUser = true }: { rows: E
   );
 }
 
-async function recentEvents(ids: string[], r: Range, limit: number) {
+export async function recentEvents(ids: string[], r: Range, limit: number) {
   if (!ids.length) return [];
   const { data } = await admin()
     .from("events")
@@ -433,12 +402,12 @@ async function recentEvents(ids: string[], r: Range, limit: number) {
 }
 
 // agent runs inside the period (runsSince reads from a date; the end is cut here)
-async function runsIn<T extends { started_at: string }>(cols: string, r: Range, userId?: string) {
+export async function runsIn<T extends { started_at: string }>(cols: string, r: Range, userId?: string) {
   const rows = await runsSince<T>(cols.includes("started_at") ? cols : `${cols}, started_at`, r.from, userId);
   return rows.filter((x) => x.started_at <= r.to);
 }
 
-function ScopeNote({ hidden, everyone, r, view }: { hidden: number; everyone: boolean; r: Range; view: string }) {
+export function ScopeNote({ hidden, everyone, r, view }: { hidden: number; everyone: boolean; r: Range; view: string }) {
   if (everyone || !hidden) return null;
   return (
     <p className="text-[12.5px] text-muted">
@@ -447,175 +416,6 @@ function ScopeNote({ hidden, everyone, r, view }: { hidden: number; everyone: bo
         Include them
       </Link>
     </p>
-  );
-}
-
-// ---- overview ----
-
-type Attention = { tone: Tone; title: string; detail?: ReactNode; href?: string };
-
-export async function OverviewView({ range: r, everyone }: { range: Range; everyone: boolean }) {
-  const db = admin();
-  const dayAgo = new Date(Date.now() - DAY).toISOString();
-  const [h, d, runs, { data: failedJobs }, { data: admits }] = await Promise.all([
-    health(),
-    loadAdmin(),
-    runsIn<{ user_id: string; cost_usd: number | null; started_at: string }>("user_id, cost_usd, started_at", r),
-    db.from("jobs").select("user_id, agent, task, last_error").eq("status", "failed").gte("finished_at", dayAgo).limit(1000),
-    // the number Ivyward runs by: admissions backed by the school's email or the letter (agents/admission)
-    db.from("outcomes").select("user_id, application_id, value, observed_at").eq("label", "admission_verified").limit(5000),
-  ]);
-  // gmail connections that failed (any account: a setup problem hits everyone)
-  const { data: mailFails } = await db.from("events").select("user_id, context, created_at").eq("action", "mail.connect_failed").gte("created_at", dayAgo).order("created_at", { ascending: false }).limit(200);
-  const { users, ids, apps, payments, hidden } = scope(d, everyone);
-  const userMap = new Map(d.users.map((u) => [u.id, u]));
-  const appMap = new Map(d.apps.map((a) => [a.id, a]));
-  const feed = await recentEvents([...ids], r, 80);
-  const within = (iso: string | null, ms: number) => !!iso && Date.now() - Date.parse(iso) < ms;
-
-  // the bill is the bill: the headline is everything spent; the split says how much went on these users
-  const spent = runs.reduce((s, x) => s + (Number(x.cost_usd) || 0), 0);
-  const cost = runs.filter((x) => ids.has(x.user_id)).reduce((s, x) => s + (Number(x.cost_usd) || 0), 0);
-  const joined = users.filter((u) => inRange(u.joined, r));
-  const active = users.filter((u) => inRange(u.lastActive, r));
-  const reachedIn = (key: string) => users.filter((u) => inRange(u.journey.at[key as keyof typeof u.journey.at] ?? null, r)).length;
-  const submittedIn = apps.filter((a) => SUBMITTED.has(a.status) && inRange(a.submittedAt, r));
-  const pays = payments.filter((p) => inRange(p.at, r));
-  const mine = (admits ?? []).filter((a) => ids.has(a.user_id as string));
-  const admittedAll = new Set(mine.map((a) => a.user_id as string));
-  const admitted = new Set(mine.filter((a) => inRange(a.observed_at as string, r)).map((a) => a.user_id as string));
-  const funded = new Set(mine.filter((a) => Number(a.value) > 0).map((a) => a.user_id as string));
-  const cohort = r.allTime ? users : joined;
-  const byStage = STAGES.map((s) => [s.label, cohort.filter((u) => u.stage === s.key).length] as [string, number]).filter(([, n]) => n);
-  const statusRows = STATUS_ORDER.map((st) => [STATUS_LABEL[st], apps.filter((a) => a.status === st).length] as [string, number]).filter(([, n]) => n);
-  const sources = new Map<string, number>();
-  for (const u of cohort) sources.set(u.source, (sources.get(u.source) ?? 0) + 1);
-  const stageLabel = (key: string) => STAGES.find((s) => s.key === key)?.label ?? key;
-  // sign-ups AI assistants sent (founder's target, 26 nov 2026: 5,000 a week): their own sites, and the Ivyward
-  // app inside them (utm_source=ai-app, app/mcp), by week for the last 8 weeks
-  const AI = /chatgpt|openai|perplexity|gemini|bard|copilot|claude|deepseek|meta\.ai|grok|ai-app/i;
-  const weekOf = (iso: string) => {
-    const d = new Date(iso);
-    d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
-    return d.toISOString().slice(0, 10);
-  };
-  const aiWeeks = new Map<string, number>();
-  for (let i = 7; i >= 0; i--) aiWeeks.set(weekOf(new Date(Date.now() - i * 7 * DAY).toISOString()), 0);
-  for (const u of users) if (AI.test(u.source) && aiWeeks.has(weekOf(u.joined))) aiWeeks.set(weekOf(u.joined), (aiWeeks.get(weekOf(u.joined)) ?? 0) + 1);
-  const aiBy = new Map<string, number>();
-  for (const u of cohort) if (AI.test(u.source)) aiBy.set(u.source, (aiBy.get(u.source) ?? 0) + 1);
-
-  // what to look at first: live, whatever the period
-  const att: Attention[] = [];
-  const workerStale = !h.lastLock || Date.now() - Date.parse(h.lastLock) > 20 * 60_000;
-  if (h.credit) att.push({ tone: "stop", title: "The agents can't work: Anthropic credit is empty", detail: `Nothing has run since ${ago(h.lastOk)}. ${h.queued} job${h.queued === 1 ? "" : "s"} waiting. Top up at console.anthropic.com; the worker picks up within 15 minutes.` });
-  else if (h.pausedUntil) att.push({ tone: "stop", title: "AI calls are paused", detail: `The circuit breaker tripped after repeated failures. It retries at ${new Date(h.pausedUntil).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" })} UTC.` });
-  if (mailFails?.length) {
-    const why = String((mailFails[0].context as { error?: string } | null)?.error ?? "");
-    const setup = /permission|api key|unauthori[sz]ed|403|401|auth config/i.test(why);
-    const who = new Set(mailFails.map((m) => m.user_id)).size;
-    att.push({ tone: "stop", title: `Gmail connection failed ${mailFails.length} time${mailFails.length === 1 ? "" : "s"} in 24 hours, for ${who} user${who === 1 ? "" : "s"}`, detail: setup ? `A setup problem, so nobody can connect: ${why.slice(0, 220)}` : `Latest: ${why.slice(0, 220)}` });
-  }
-  if (workerStale && h.queued) att.push({ tone: "stop", title: "The job worker has stopped", detail: `No job picked up for ${ago(h.lastLock)}, with ${h.queued} due.`, href: href("system", r, everyone) });
-  const myFailed = (failedJobs ?? []).filter((j) => ids.has(j.user_id));
-  if (myFailed.length) {
-    const kinds = new Map<string, number>();
-    for (const j of myFailed) kinds.set(`${j.agent}.${j.task}`, (kinds.get(`${j.agent}.${j.task}`) ?? 0) + 1);
-    att.push({ tone: "stop", title: `${myFailed.length} job${myFailed.length === 1 ? "" : "s"} failed in 24 hours`, detail: [...kinds.entries()].map(([kk, n]) => `${kk}${n > 1 ? ` ×${n}` : ""}`).join(", "), href: href("system", r, everyone) });
-  }
-  const stopped = apps.filter((a) => a.runner === "needs_you" || a.runner === "failed");
-  const reasons = new Map<string, number>();
-  for (const a of stopped) reasons.set(a.reason ?? "other", (reasons.get(a.reason ?? "other") ?? 0) + 1);
-  if (stopped.length) {
-    const who = new Set(stopped.map((a) => a.userId)).size;
-    att.push({ tone: "signal", title: `${stopped.length} application${stopped.length === 1 ? "" : "s"} stopped, across ${who} user${who === 1 ? "" : "s"}`, detail: [...reasons.entries()].sort((a, b) => b[1] - a[1]).map(([x, n]) => `${reasonLabel(x)} ${n}`).join(", "), href: href("portals", r, everyone) });
-  }
-  // stops on our side: the applicant only sees "Ivyward is working on this school's portal", so each is ours to fix
-  const ours = stopped.filter((a) => ourSide({ status: a.status, runnerStatus: a.runner, reason: a.reason === "failed" ? null : a.reason, note: a.note }));
-  for (const a of ours.slice(0, 8))
-    att.push({ tone: "stop", title: `${a.school}: stopped on our side${a.reason ? ` (${reasonLabel(a.reason)})` : ""}`, detail: `${a.email}${a.host ? `, ${a.host}` : ""}. ${a.note.slice(0, 220)}`, href: href("user", r, everyone, { id: a.userId }) });
-  if (ours.length > 8) att.push({ tone: "stop", title: `${ours.length - 8} more stopped on our side`, href: href("portals", r, everyone) });
-  for (const u of users.filter((x) => within(x.joined, 2 * DAY)))
-    att.push({ tone: undefined, title: `New sign-up: ${whoText(u)}`, detail: `Joined ${ago(u.joined)} from ${u.source}. Furthest step: ${stageLabel(u.stage).toLowerCase()}.`, href: href("user", r, everyone, { id: u.id }) });
-  const stalled = users.filter((u) => !u.submitted && !within(u.lastActive, 3 * DAY) && !within(u.joined, 2 * DAY)).sort((a, b) => (b.lastActive ?? b.joined).localeCompare(a.lastActive ?? a.joined));
-  for (const u of stalled.slice(0, 5))
-    att.push({ tone: "signal", title: `${whoText(u)} has gone quiet`, detail: `Last active ${ago(u.lastActive ?? u.joined)}, stopped at "${stageLabel(u.stage).toLowerCase()}"${u.waiting ? `, ${u.waiting} application${u.waiting === 1 ? "" : "s"} waiting on them` : ""}.`, href: href("user", r, everyone, { id: u.id }) });
-  if (stalled.length > 5) att.push({ tone: "signal", title: `${stalled.length - 5} more users have gone quiet`, href: href("users", r, everyone) });
-
-  return (
-    <div className="space-y-4">
-      <HealthStrip h={h} />
-      <Kpis seven>
-        <Stat
-          label="Admitted students"
-          value={`${admitted.size}`}
-          sub={`${admittedAll.size} in all, ${funded.size} with funding`}
-          tone={admitted.size ? "go" : undefined}
-        />
-        <Stat label="New accounts" value={`${joined.length}`} sub={`${users.length} in all`} />
-        <Stat label="Active" value={`${active.length}`} sub="signed in or did something" />
-        <Stat label="Signed a packet" value={`${reachedIn("signed")}`} sub={`${reachedIn("shortlist")} built a shortlist`} />
-        <Stat label="Submitted" value={`${submittedIn.length}`} sub={`application${submittedIn.length === 1 ? "" : "s"} for ${new Set(submittedIn.map((a) => a.userId)).size} user${new Set(submittedIn.map((a) => a.userId)).size === 1 ? "" : "s"}`} tone={submittedIn.length ? "go" : undefined} />
-        <Stat label="Revenue" value={pays.length ? money(pays) : "0"} sub={`${new Set(pays.map((p) => p.userId)).size} paying user${new Set(pays.map((p) => p.userId)).size === 1 ? "" : "s"}`} />
-        <Stat label="AI cost" value={$(spent)} sub={`${$(cost)} on ${everyone ? "these" : "real"} users`} />
-      </Kpis>
-      <p className="text-[12.5px] text-muted">
-        Numbers above are for {r.label}.{" "}
-        {!everyone && hidden ? (
-          <>
-            {hidden} team or test account{hidden === 1 ? "" : "s"} left out.{" "}
-            <Link href={href("overview", r, true)} className={linkCls}>
-              Include them
-            </Link>
-          </>
-        ) : null}
-      </p>
-
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-        <div className="grid min-w-0 content-start gap-4">
-          <Panel title="Needs your attention" note="Live, whatever the period." scroll="md">
-            {att.length ? (
-              <ul className="divide-y divide-line">
-                {att.map((a, i) => (
-                  <li key={i} className="flex items-start gap-3 px-4 py-2.5">
-                    <span aria-hidden className={`mt-1.5 size-2 shrink-0 rounded-full ${dot(a.tone)}`} />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[13.5px] font-medium">{a.href ? <Link href={a.href} className="decoration-current/30 underline-offset-4 hover:underline">{a.title}</Link> : a.title}</p>
-                      {a.detail && <p className="mt-0.5 text-[12.5px] text-muted">{a.detail}</p>}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="px-4 py-3 text-[13px] text-muted">Nothing right now.</p>
-            )}
-          </Panel>
-          <Panel title="Activity" note={`What applicants and agents did in ${r.label}, newest first (latest 80).`} scroll="lg">
-            <Activity rows={feed} apps={appMap} users={userMap} r={r} everyone={everyone} />
-          </Panel>
-        </div>
-        <div className="grid min-w-0 content-start gap-4">
-          <Panel title="Sign-ups" note={r.label}>
-            <Daily values={byDay(users.map((u) => u.joined))} label="Sign-ups" range={r} />
-          </Panel>
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
-            <Panel title="Where they got to" note={r.allTime ? "Each account's furthest step." : "Accounts that joined in this period."}>
-              <Bars rows={byStage} total={cohort.length} />
-            </Panel>
-            <Panel title="Where they came from" note={r.allTime ? "First-touch source." : "Sign-ups in this period."} action={<Link href={href("growth", r, everyone)} className={`text-muted ${linkCls}`}>Conversion</Link>}>
-              <Bars rows={[...sources.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8)} total={cohort.length} />
-            </Panel>
-          </div>
-          <Panel title="Sent by AI assistants" note="Sign-ups by week (Mondays), last 8 weeks. Target: 5,000 a week.">
-            <Bars rows={[...aiWeeks.entries()].map(([w, n]) => [new Date(w).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }), n] as [string, number])} total={Math.max(1, ...aiWeeks.values())} />
-            {aiBy.size ? <p className="px-4 pb-3 text-[12.5px] text-muted">{r.allTime ? "All time" : r.label}: {[...aiBy.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(", ")}</p> : null}
-          </Panel>
-          <Panel title="Applications by status" note={`${apps.length} across ${new Set(apps.map((a) => a.userId)).size} users, as they stand now.`}>
-            <Bars rows={statusRows} total={apps.length} />
-          </Panel>
-        </div>
-      </div>
-    </div>
   );
 }
 
@@ -716,12 +516,24 @@ const CREDIT_USE: Record<string, string> = { application: "An application", chec
 
 // ---- one user ----
 
+const FIT_LABEL: Record<string, [string, Tone]> = { strong: ["Strong", "go"], possible: ["Good", undefined], long_shot: ["Long shot", "signal"] };
+type Match = { fit: string | null; status: string | null; created_at: string; funding_opportunities: { name: string; sponsor?: string | null; institution?: string | null; amount_min?: number | null; amount_max?: number | null; currency?: string | null; amount_usd?: number | null; deadline: string | null; url: string | null } | null };
+const matchMoney = (o: NonNullable<Match["funding_opportunities"]>) => {
+  const n = (v: number) => v.toLocaleString("en-US", { maximumFractionDigits: 0 });
+  if (o.amount_max != null || o.amount_min != null) {
+    const c = o.currency ? `${o.currency} ` : "";
+    return o.amount_min != null && o.amount_max != null && o.amount_min !== o.amount_max ? `${c}${n(o.amount_min)}–${n(o.amount_max)}` : `${c}${n((o.amount_max ?? o.amount_min)!)}`;
+  }
+  return o.amount_usd ? `$${n(o.amount_usd)}` : null;
+};
+
 export async function UserView({ id, range: r, everyone }: { id: string; range: Range; everyone: boolean }) {
   const db = admin();
   const d = await loadAdmin();
   const u = d.users.find((x) => x.id === id);
   if (!u) return <p className="text-muted">No account with that id. It may have been deleted.</p>;
-  const [runs, { data: events }, { data: errors }, { data: jobs }, { data: docs }, { data: grants }, { data: uses }] = await Promise.all([
+  const matchCols = "fit, status, created_at, funding_opportunities(name, sponsor, institution, amount_min, amount_max, currency, deadline, url)";
+  const [runs, { data: events }, { data: errors }, { data: jobs }, { data: docs }, { data: grants }, { data: uses }, matches, { data: wa }] = await Promise.all([
     runsIn<{ agent: string; cost_usd: number | null; status: string; started_at: string }>("agent, cost_usd, status, started_at", r, id),
     db.from("events").select("user_id, actor, action, application_id, created_at").eq("user_id", id).not("action", "in", `(${NOISE.join(",")})`).gte("created_at", r.from).lte("created_at", r.to).order("created_at", { ascending: false }).limit(150),
     db.from("agent_runs").select("agent, error, started_at").eq("user_id", id).eq("status", "failed").not("error", "is", null).gte("started_at", r.from).lte("started_at", r.to).order("started_at", { ascending: false }).limit(200),
@@ -729,6 +541,15 @@ export async function UserView({ id, range: r, everyone }: { id: string; range: 
     db.from("documents").select("id, kind, filename, status, created_at").eq("user_id", id).order("created_at", { ascending: false }).limit(200),
     db.from("credit_grants").select("source, amount, remaining, expires_at, created_at").eq("user_id", id).order("created_at", { ascending: false }).limit(50),
     db.from("credit_uses").select("kind, ref, amount, status, created_at").eq("user_id", id).neq("status", "released").order("created_at", { ascending: false }).limit(50),
+    // funding the agents matched for them (the catalog's columns arrive with migration 0042; before it, the old ones)
+    db
+      .from("user_funding")
+      .select(matchCols)
+      .eq("user_id", id)
+      .order("created_at", { ascending: false })
+      .limit(30)
+      .then(async (x) => (x.error ? await db.from("user_funding").select("fit, status, created_at, funding_opportunities(name, amount_usd, deadline, url)").eq("user_id", id).order("created_at", { ascending: false }).limit(30) : x)),
+    db.from("whatsapp_contacts").select("status").eq("user_id", id).maybeSingle(),
   ]);
   const mine = d.apps.filter((a) => a.userId === id).sort((a, b) => (b.updated ?? "").localeCompare(a.updated ?? ""));
   const appMap = new Map(d.apps.map((a) => [a.id, a]));
@@ -736,99 +557,156 @@ export async function UserView({ id, range: r, everyone }: { id: string; range: 
   const cats: Record<Category, number> = { research: 0, writing: 0, core: 0 };
   for (const x of runs) cats[categoryOf(x.agent)] += Number(x.cost_usd) || 0;
   const errGroups = groupErrors(errors ?? []);
+  const ours = mine.filter((a) => (a.runner === "needs_you" || a.runner === "failed") && ourSide({ status: a.status, runnerStatus: a.runner, reason: a.reason === "failed" ? null : a.reason, note: a.note }));
+  const found = ((matches.data ?? []) as unknown as Match[]).filter((m) => m.funding_opportunities);
+  const initials =
+    (u.name || u.email)
+      .split(/[\s@._-]+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((x) => x[0]!.toUpperCase())
+      .join("") || "?";
+  const steps = [{ key: "signup", label: "Signed up", at: u.joined as string | null }, ...MILESTONES.map((m) => ({ key: m.key as string, label: m.label as string, at: u.journey.at[m.key] ?? null }))];
+  const current = steps.findIndex((s) => !s.at);
+  const btn = "tap inline-flex min-h-10 items-center rounded-[10px] border border-line bg-surface px-4 text-[13.5px] transition hover:border-foreground/40";
 
   return (
-    <div className="space-y-4">
-      <div className="space-y-1">
-        <Link href={href("users", r, everyone)} className={`text-[13px] text-muted ${linkCls}`}>
-          All users
-        </Link>
-        <div className="flex flex-wrap items-center gap-3">
-          <h2 className="font-serif text-[26px] leading-tight">{u.name || u.email}</h2>
-          <TeamToggle userId={u.id} team={u.team} admin={u.admin} />
-          {u.deactivated && <Pill tone="stop">Deactivated: can&apos;t sign in, agents stopped</Pill>}
+    <div className="space-y-6">
+      <p className="text-[13px] text-muted">
+        <Link href={href("users", r, everyone)} className={linkCls}>
+          Everyone
+        </Link>{" "}
+        / {u.name || u.email}
+      </p>
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+        <div className="flex min-w-0 flex-[1_1_34rem] items-start gap-4">
+          <span aria-hidden className="grid size-14 shrink-0 place-items-center rounded-full bg-brand/10 font-serif text-[22px] text-brand">
+            {initials}
+          </span>
+          <div className="min-w-0">
+            <h1 className="break-words font-serif text-[32px] font-medium leading-tight">{u.name || u.email}</h1>
+            <p className="mt-1 text-[13.5px] text-muted">
+              {u.name ? `${u.email} · ` : ""}
+              {u.location ?? "location unknown"}
+              {u.citizenship && u.citizenship !== u.location?.split(", ").pop() ? ` (${u.citizenship} citizen)` : ""} · joined {date(u.joined)} from {u.source}
+              {u.invited ? " (invited)" : ""} · {u.lastActive ? `active ${ago(u.lastActive)}` : "no activity yet"}
+            </p>
+            <p className="mt-0.5 text-[13.5px] text-muted">
+              {u.applying === "this_cycle" ? "Applying this cycle" : u.applying === "next_year" ? "Applying next year" : u.applying === "exploring" ? "Just exploring" : "Plans not asked yet"} ·{" "}
+              {u.fundingNeed === "full" ? "needs full funding" : u.fundingNeed === "partial" ? "partial funding is fine" : u.fundingNeed === "self" ? "can pay" : "funding not asked yet"}
+              {u.budgetUsd ? `, can cover about $${u.budgetUsd.toLocaleString()} a year` : ""}
+            </p>
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+              {u.plan !== "free" ? <span className="rounded-full bg-ink px-2.5 py-0.5 text-[12px] font-semibold capitalize text-on-ink">{u.plan}</span> : <Pill>Free</Pill>}
+              <Pill tone={u.gmail?.status === "active" ? "go" : undefined}>{u.gmail?.status === "active" ? "Gmail on" : "Gmail off"}</Pill>
+              <Pill tone={wa?.status === "active" ? "go" : undefined}>{wa?.status === "active" ? "WhatsApp linked" : "No WhatsApp"}</Pill>
+              {u.deactivated ? <Pill tone="stop">Deactivated: can&apos;t sign in, agents stopped</Pill> : null}
+              <TeamToggle userId={u.id} team={u.team} admin={u.admin} />
+            </div>
+          </div>
         </div>
-        <p className="text-[13px] text-muted">
-          {u.name ? `${u.email}. ` : ""}
-          {u.location ?? "Location unknown"}
-          {u.citizenship && u.citizenship !== u.location?.split(", ").pop() ? ` (${u.citizenship} citizen)` : ""}. Joined {stamp(u.joined)} from {u.source}
-          {u.invited ? " (invited)" : ""}. Plan: {u.plan}. Last signed in {ago(u.lastSignIn)}, last active {ago(u.lastActive)}.
-        </p>
-        <p className="text-[13px] text-muted">
-          Applying: {u.applying === "this_cycle" ? "this cycle" : u.applying === "next_year" ? "next year" : u.applying === "exploring" ? "just exploring" : "not asked yet"}. Funding:{" "}
-          {u.fundingNeed === "full" ? "needs full funding" : u.fundingNeed === "partial" ? "partial is fine" : u.fundingNeed === "self" ? "can pay" : "not asked yet"}
-          {u.budgetUsd ? `, can cover about $${u.budgetUsd.toLocaleString()} a year` : ""}.
-        </p>
-        {!u.admin && <AccountActions userId={u.id} email={u.email} deactivated={u.deactivated} usersHref={href("users", r, everyone)} />}
+        <div className="flex flex-wrap gap-2">
+          <a href="#message" className="tap inline-flex min-h-10 items-center rounded-[10px] bg-ink px-4 text-[13.5px] font-medium text-on-ink">
+            Message
+          </a>
+          <a href="#credits" className={btn}>
+            Give credits
+          </a>
+          <a href="#account" className={btn}>
+            Account
+          </a>
+        </div>
       </div>
+
+      <ol aria-label="Journey" className="grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-3 rounded-[14px] border border-line bg-surface p-4 shadow-card">
+        {steps.map((s, i) => (
+          <li key={s.key} className="flex items-start gap-2.5" title={s.at && s.key !== "signup" ? `${duration(Date.parse(s.at) - Date.parse(u.joined))} after sign-up` : undefined}>
+            <span aria-hidden className={`grid size-[22px] shrink-0 place-items-center rounded-full border text-[11.5px] font-semibold ${s.at ? "border-go bg-go text-on-ink" : i === current ? "border-foreground text-foreground" : "border-line text-muted"}`}>
+              {s.at ? "✓" : i + 1}
+            </span>
+            <span className="min-w-0">
+              <span className="block text-[13px] font-medium leading-snug">{s.label}</span>
+              <span className="block text-[12px] text-muted">{s.at ? date(s.at) : "not yet"}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
 
       <Kpis>
         <Stat label="Applications" value={`${u.appCount}`} sub={`${u.submitted} submitted`} tone={u.submitted ? "go" : undefined} />
-        <Stat label="Stopped" value={`${u.waiting}`} sub="waiting on them or failed" tone={u.waiting ? "signal" : undefined} />
-        <Stat label="Documents" value={`${u.docs}`} sub={Object.keys(u.docKinds).map((kk) => DOC_SHORT[kk] ?? docLabel(kk)).join(", ") || "none uploaded"} />
-        <Stat label="Gmail" value={u.gmail?.status === "active" ? "On" : "Off"} sub={u.gmail ? `${u.gmail.email}${u.gmail.status !== "active" ? `, ${u.gmail.status}` : ""}` : "not connected"} />
+        <Stat label="Stopped" value={`${u.waiting}`} sub={ours.length ? `${ours.length} on our side` : "waiting on them or failed"} tone={ours.length ? "stop" : u.waiting ? "signal" : undefined} />
         <Stat label="Credits" value={`${u.credits}`} sub={u.held ? `${u.held} set aside for applications in progress` : "to use now"} tone={u.credits || u.held ? undefined : "signal"} />
-        <Stat label={`AI, ${r.label}`} value={$(spent)} sub={`Research ${$(cats.research)}, writing ${$(cats.writing)}, core ${$(cats.core)}. Our backstop ${$(u.budget)} a month`} tone={spent > u.budget * 0.9 ? "stop" : undefined} />
         <Stat label="Paid, all time" value={u.payments.length ? money(u.payments) : "0"} sub={`${u.payments.length} payment${u.payments.length === 1 ? "" : "s"}`} />
+        <Stat label={`AI, ${r.label}`} value={$(spent)} sub={`Research ${$(cats.research)}, writing ${$(cats.writing)}, core ${$(cats.core)}. Backstop ${$(u.budget)} a month`} tone={spent > u.budget * 0.9 ? "stop" : undefined} />
+        <Stat label="Funding matched" value={`${found.length}`} sub={`${found.filter((m) => m.fit === "strong").length} strong`} tone={found.length ? "go" : undefined} />
+        <Stat label="Documents" value={`${u.docs}`} sub={Object.keys(u.docKinds).map((kk) => DOC_SHORT[kk] ?? docLabel(kk)).join(", ") || "none uploaded"} />
       </Kpis>
 
-      <Panel title={`Applications (${mine.length})`} note="Most recently worked on first." scroll="md">
-        <Table head={["School", "Status", "Agents", "What they said", "Portal", "Updated"]} min="58rem">
-          {mine.length ? (
-            mine.map((a) => (
-              <tr key={a.id}>
-                <td className="max-w-[16rem] px-4 py-2.5">
-                  <span className="block truncate">{a.school}</span>
-                  {a.program && <span className="block truncate text-[12px] text-muted">{a.program}</span>}
-                </td>
-                <td className="px-4 py-2.5">{STATUS_LABEL[a.status] ?? a.status}</td>
-                <td className="px-4 py-2.5">
-                  <Pill tone={runnerTone(a.runner)}>{RUNNER_LABEL[a.runner] ?? a.runner}</Pill>
-                  {a.reason && a.reason !== "failed" && <span className="mt-1 block text-[12px] text-muted">{reasonLabel(a.reason)}</span>}
-                </td>
-                <td className="max-w-[22rem] px-4 py-2.5 text-[12.5px] text-muted">
-                  <span className="line-clamp-2">{a.note || "·"}</span>
-                </td>
-                <td className="max-w-[10rem] truncate px-4 py-2.5 font-mono text-[12px] text-muted">{a.host ?? "·"}</td>
-                <td className="px-4 py-2.5 text-muted">{ago(a.updated)}</td>
-              </tr>
-            ))
-          ) : (
-            <Empty cols={6}>No applications yet.</Empty>
-          )}
-        </Table>
-      </Panel>
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Panel title="History" note={`What happened on this account in ${r.label} (latest 150).`} scroll="lg">
-          <Activity rows={(events ?? []) as Ev[]} apps={appMap} users={new Map([[u.id, u]])} r={r} everyone={everyone} showUser={false} />
-        </Panel>
-        <div className="grid content-start gap-4">
-          <Panel title="Give credits" note="A refund, a goodwill top-up, a partner or ambassador reward, or your own testing. Logged with your reason.">
-            <GrantCredits userId={u.id} />
-          </Panel>
-          <Panel title="Credits in and out" note="Where their credits came from and what they were used for, newest first." scroll="sm">
-            <Table head={["When", "What", "Credits", "Left or state"]} min="30rem">
-              {[...(grants ?? []).map((g) => ({ at: g.created_at as string, what: CREDIT_SOURCE[g.source as string] ?? (g.source as string), n: `+${g.amount}`, state: `${g.remaining} left${g.expires_at ? `, until ${date(g.expires_at as string)}` : ""}` })), ...(uses ?? []).map((x) => ({ at: x.created_at as string, what: CREDIT_USE[x.kind as string] ?? (x.kind as string), n: `-${x.amount}`, state: x.status === "held" ? "set aside" : "spent" }))]
-                .sort((a, b) => b.at.localeCompare(a.at))
-                .slice(0, 60)
-                .map((row, i) => (
-                  <tr key={i}>
-                    <td className="whitespace-nowrap px-4 py-2 text-muted">{date(row.at)}</td>
-                    <td className="px-4 py-2">{row.what}</td>
-                    <td className={`${td} ${row.n.startsWith("+") ? "text-go" : ""}`}>{row.n}</td>
-                    <td className="px-4 py-2 text-muted">{row.state}</td>
+      <div className="flex flex-wrap items-start gap-6">
+        <div className="flex min-w-0 flex-[999_1_36rem] flex-col gap-6">
+          <Panel title={`Applications (${mine.length})`} note="Most recently worked on first." scroll="lg">
+            <Table head={["School", "Status", "Agents", "What they said", "Portal", "Updated"]} min="58rem">
+              {mine.length ? (
+                mine.map((a) => (
+                  <tr key={a.id}>
+                    <td className="max-w-[16rem] px-4 py-2.5">
+                      <span className="block truncate font-medium">{a.school}</span>
+                      {a.program && <span className="block truncate text-[12px] text-muted">{a.program}</span>}
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <Pill tone={SUBMITTED.has(a.status) ? "go" : undefined}>{STATUS_LABEL[a.status] ?? a.status}</Pill>
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <Pill tone={runnerTone(a.runner)}>{RUNNER_LABEL[a.runner] ?? a.runner}</Pill>
+                      {a.reason && a.reason !== "failed" && <span className="mt-1 block text-[12px] text-muted">{reasonLabel(a.reason)}</span>}
+                    </td>
+                    <td className="max-w-[22rem] px-4 py-2.5 text-[12.5px] text-muted">
+                      <span className="line-clamp-2">{a.note || "·"}</span>
+                    </td>
+                    <td className="max-w-[10rem] truncate px-4 py-2.5 font-mono text-[12px] text-muted">{a.host ?? "·"}</td>
+                    <td className="px-4 py-2.5 text-muted">{ago(a.updated)}</td>
                   </tr>
-                ))}
-              {!(grants ?? []).length && !(uses ?? []).length ? <Empty cols={4}>No credits yet.</Empty> : null}
+                ))
+              ) : (
+                <Empty cols={6}>No applications yet.</Empty>
+              )}
             </Table>
           </Panel>
-          <Panel title="Send a message" note="Lands in their Ivyward notifications, marked important, and by email if ticked. Sent messages show in History.">
-            <MessageUser userId={u.id} firstName={(u.name ?? "").split(/\s+/)[0] || null} apps={mine.slice(0, 60).map((a) => ({ id: a.id, label: `${a.school}${a.program ? `: ${a.program}` : ""}` }))} />
+
+          <Panel title="Funding matched" note="What the scholarships agent found for them, newest first. Strong matches are sent to them." scroll="md" action={<Link href={href("funding-matches", r, everyone)} className={`text-muted ${linkCls}`}>All matches</Link>}>
+            <ul className="divide-y divide-line">
+              {found.length ? (
+                found.map((m, i) => {
+                  const o = m.funding_opportunities!;
+                  const [fit, tone] = FIT_LABEL[m.fit ?? ""] ?? ["·", undefined];
+                  return (
+                    <li key={i} className="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-2.5">
+                      <span className="min-w-0 flex-[1_1_18rem]">
+                        {o.url ? (
+                          <a href={o.url} target="_blank" rel="noreferrer noopener" className="block truncate font-medium decoration-current/30 underline-offset-4 hover:underline">
+                            {o.name}
+                          </a>
+                        ) : (
+                          <span className="block truncate font-medium">{o.name}</span>
+                        )}
+                        <span className="block truncate text-[12px] text-muted">{[o.institution || o.sponsor, m.status && m.status !== "identified" ? m.status : null].filter(Boolean).join(" · ") || "·"}</span>
+                      </span>
+                      <span className="shrink-0 text-[13px] font-medium tabular-nums">{matchMoney(o) ?? ""}</span>
+                      <span className="w-24 shrink-0 text-[12.5px] text-muted">{o.deadline ? `closes ${date(o.deadline)}` : "no date given"}</span>
+                      <Pill tone={tone}>{fit}</Pill>
+                    </li>
+                  );
+                })
+              ) : (
+                <li className="px-4 py-3 text-[13px] text-muted">Nothing matched yet.</li>
+              )}
+            </ul>
           </Panel>
-          <Suspense fallback={<Panel title="Payment attempts" note="Asking Bachs…"><p className="px-4 py-3 text-[13px] text-muted">Loading…</p></Panel>}>
-            <PaymentAttempts userId={u.id} />
-          </Suspense>
+
+          <Panel title="History" note={`What happened on this account in ${r.label} (latest 150).`} scroll="lg">
+            <Activity rows={(events ?? []) as Ev[]} apps={appMap} users={new Map([[u.id, u]])} r={r} everyone={everyone} showUser={false} />
+          </Panel>
+
           <Panel title={`Documents (${(docs ?? []).length})`} note="What they uploaded, newest first, and whether the agents have read it." scroll="sm">
             <Table head={["Type", "File", "Read", "Uploaded"]} min="30rem">
               {(docs ?? []).length ? (
@@ -849,20 +727,58 @@ export async function UserView({ id, range: r, everyone }: { id: string; range: 
               )}
             </Table>
           </Panel>
-          <Panel title="Journey" note="When this account first reached each step.">
-            <Table head={["Step", "When", "After sign-up"]} min="26rem">
-              {MILESTONES.map((m) => {
-                const at = u.journey.at[m.key];
-                return (
-                  <tr key={m.key}>
-                    <td className="px-4 py-2">{m.label}</td>
-                    <td className="px-4 py-2 text-muted">{at ? stamp(at) : "not yet"}</td>
-                    <td className="px-4 py-2 tabular-nums">{at ? duration(Date.parse(at) - Date.parse(u.joined)) : <span className="text-muted">·</span>}</td>
-                  </tr>
-                );
-              })}
-            </Table>
-          </Panel>
+        </div>
+
+        <div className="flex min-w-0 flex-[1_1_22rem] flex-col gap-6">
+          {ours.map((a) => (
+            <section key={a.id} aria-label={`${a.school}: stopped on our side`} className="rounded-[14px] border border-stop/30 bg-stop/5 px-4 py-4">
+              <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-stop">Stopped on our side</p>
+              <h2 className="mt-1.5 text-[15.5px] font-semibold">
+                {a.school}
+                {a.host ? <span className="font-normal text-muted"> · {a.host}</span> : null}
+              </h2>
+              <p className="mt-1.5 text-[13.5px]">{a.note || "No note from the agents."}</p>
+              <p className="mt-1.5 text-[12.5px] text-muted">
+                {a.reason ? `${reasonLabel(a.reason)} · ` : ""}stopped {ago(a.updated)} · they see &ldquo;Ivyward is working on this school&apos;s portal&rdquo;
+              </p>
+              <Link href={href("portals", r, everyone)} className="tap mt-3 inline-flex min-h-9 items-center rounded-[9px] bg-ink px-3.5 text-[13px] font-medium text-on-ink">
+                Open portal runs
+              </Link>
+            </section>
+          ))}
+
+          <div id="message" className="scroll-mt-6">
+            <Panel title="Send a message" note="Lands in their notifications, marked important, and by email if ticked. Sent messages show in History.">
+              <MessageUser userId={u.id} firstName={(u.name ?? "").split(/\s+/)[0] || null} apps={mine.slice(0, 60).map((a) => ({ id: a.id, label: `${a.school}${a.program ? `: ${a.program}` : ""}` }))} />
+            </Panel>
+          </div>
+
+          <div id="credits" className="scroll-mt-6 grid gap-6">
+            <Panel title="Give credits" note="A refund, a goodwill top-up, a partner or ambassador reward, or your own testing. Logged with your reason.">
+              <GrantCredits userId={u.id} />
+            </Panel>
+            <Panel title="Credits in and out" note={`${u.credits} to use, ${u.held} set aside. Newest first.`} scroll="sm">
+              <Table head={["When", "What", "Credits", "Left or state"]} min="26rem">
+                {[...(grants ?? []).map((g) => ({ at: g.created_at as string, what: CREDIT_SOURCE[g.source as string] ?? (g.source as string), n: `+${g.amount}`, state: `${g.remaining} left${g.expires_at ? `, until ${date(g.expires_at as string)}` : ""}` })), ...(uses ?? []).map((x) => ({ at: x.created_at as string, what: CREDIT_USE[x.kind as string] ?? (x.kind as string), n: `-${x.amount}`, state: x.status === "held" ? "set aside" : "spent" }))]
+                  .sort((a, b) => b.at.localeCompare(a.at))
+                  .slice(0, 60)
+                  .map((row, i) => (
+                    <tr key={i}>
+                      <td className="whitespace-nowrap px-4 py-2 text-muted">{date(row.at)}</td>
+                      <td className="px-4 py-2">{row.what}</td>
+                      <td className={`${td} ${row.n.startsWith("+") ? "text-go" : ""}`}>{row.n}</td>
+                      <td className="px-4 py-2 text-muted">{row.state}</td>
+                    </tr>
+                  ))}
+                {!(grants ?? []).length && !(uses ?? []).length ? <Empty cols={4}>No credits yet.</Empty> : null}
+              </Table>
+            </Panel>
+          </div>
+
+          <Suspense fallback={<Panel title="Payment attempts" note="Asking Bachs…"><p className="px-4 py-3 text-[13px] text-muted">Loading…</p></Panel>}>
+            <PaymentAttempts userId={u.id} />
+          </Suspense>
+
           {(jobs ?? []).length > 0 && (
             <Panel title="Open and failed jobs" note="As they stand now." scroll="sm">
               <ul className="divide-y divide-line">
@@ -888,6 +804,12 @@ export async function UserView({ id, range: r, everyone }: { id: string; range: 
               <ErrorList groups={errGroups} />
             </Panel>
           )}
+
+          <div id="account" className="scroll-mt-6">
+            <Panel title="Account" note="Deactivating stops sign-in and the agents, and can be undone. Deleting is for good.">
+              <div className="px-4 py-3">{u.admin ? <p className="text-[13px] text-muted">An admin account: change it in Supabase.</p> : <AccountActions userId={u.id} email={u.email} deactivated={u.deactivated} usersHref={href("users", r, everyone)} />}</div>
+            </Panel>
+          </div>
         </div>
       </div>
     </div>
@@ -1295,90 +1217,6 @@ export async function LearningView() {
   );
 }
 
-// ---- system ----
-
-export async function SystemView({ range: r }: { range: Range }) {
-  const db = admin();
-  const { moveSwitches } = await import("@/lib/move-switches");
-  const { walletBalance, monidReady } = await import("@/lib/monid");
-  const [switches, wallet] = await Promise.all([moveSwitches(true).catch(() => null), walletBalance().catch(() => null)]);
-  const [h, failedRuns, open, failedJobs] = await Promise.all([
-    health(),
-    every<{ agent: string; error: string | null; started_at: string }>((a, b) => db.from("agent_runs").select("agent, error, started_at").eq("status", "failed").gte("started_at", r.from).lte("started_at", r.to).order("started_at", { ascending: false }).range(a, b), 20_000),
-    every<{ agent: string; task: string; status: string; run_at: string }>((a, b) => db.from("jobs").select("agent, task, status, run_at").in("status", ["queued", "running"]).order("id").range(a, b)),
-    every<{ agent: string; task: string; last_error: string | null; finished_at: string }>((a, b) => db.from("jobs").select("agent, task, last_error, finished_at").eq("status", "failed").gte("finished_at", r.from).lte("finished_at", r.to).order("finished_at", { ascending: false }).range(a, b), 5_000),
-  ]);
-  const byJob = new Map<string, { queued: number; due: number; running: number; oldest: string | null }>();
-  const now = new Date().toISOString();
-  for (const j of open) {
-    const key = `${j.agent}.${j.task}`;
-    const row = byJob.get(key) ?? { queued: 0, due: 0, running: 0, oldest: null };
-    if (j.status === "running") row.running++;
-    else {
-      row.queued++;
-      if (j.run_at <= now) {
-        row.due++;
-        if (!row.oldest || j.run_at < row.oldest) row.oldest = j.run_at;
-      }
-    }
-    byJob.set(key, row);
-  }
-  const jobErrors = groupErrors(failedJobs.map((j) => ({ agent: `${j.agent}.${j.task}`, error: j.last_error, started_at: j.finished_at })));
-  return (
-    <div className="space-y-4">
-      <HealthStrip h={h} />
-      <div className="grid gap-4 xl:grid-cols-3">
-        <Panel title="Job queue" note="Waiting or running now. Due means its start time has passed." scroll="lg">
-          <Table head={["Job", "Waiting", "Due", "Oldest due", "Running"]} min="30rem">
-            {byJob.size ? (
-              [...byJob.entries()]
-                .sort((a, b) => b[1].due - a[1].due || b[1].queued - a[1].queued)
-                .map(([key, row]) => (
-                  <tr key={key}>
-                    <td className="px-4 py-2.5 font-mono text-[12px]">{key}</td>
-                    <td className={td}>{row.queued}</td>
-                    <td className={`${td} ${row.due ? "text-signal" : ""}`}>{row.due}</td>
-                    <td className="whitespace-nowrap px-4 py-2.5 text-muted">{row.oldest ? ago(row.oldest) : "·"}</td>
-                    <td className={td}>{row.running}</td>
-                  </tr>
-                ))
-            ) : (
-              <Empty cols={5}>The queue is empty.</Empty>
-            )}
-          </Table>
-        </Panel>
-        <Panel title={`Failed jobs (${failedJobs.length})`} note={`In ${r.label}, grouped by cause.`} scroll="lg">
-          <ErrorList groups={jobErrors} />
-        </Panel>
-        <Panel title={`Failed AI calls (${k(failedRuns.length)})`} note={`In ${r.label}, grouped by cause.`} scroll="lg">
-          <ErrorList groups={groupErrors(failedRuns)} />
-        </Panel>
-      </div>
-      <div className="grid gap-4 xl:grid-cols-3">
-        <Panel title="After an admission" note="Each part of the move's work. Off stops new work of that kind; nothing already sent is undone.">
-          {switches ? <MoveSwitchPanel initial={switches} /> : <p className="px-4 py-3 text-[13px] text-muted">Couldn&apos;t read the switches.</p>}
-        </Panel>
-        <Panel title="Monid (travel and city data)" note="Flights, stays, cars, events and places. Paid per call from the Monid wallet.">
-          <div className="space-y-1 px-4 py-3 text-[13px]">
-            {!monidReady() ? (
-              <p className="text-muted">MONID_API_KEY isn&apos;t set: applicants get search links instead of live prices. Create a key at app.monid.ai (Access, API keys) and add it to the environment.</p>
-            ) : wallet ? (
-              <p>
-                Balance <span className="font-semibold tabular">${wallet.balance.toFixed(2)}</span>
-                {wallet.held ? <span className="text-muted"> · ${wallet.held.toFixed(2)} held for runs in progress</span> : null}
-                {wallet.balance < 2 ? <span className="block text-signal">Low: top up at app.monid.ai so searches don&apos;t stop.</span> : null}
-              </p>
-            ) : (
-              <p className="text-signal">The key is set but Monid didn&apos;t answer: check the key and its scopes.</p>
-            )}
-          </div>
-        </Panel>
-      </div>
-    </div>
-  );
-}
-
-
 function RunList({ rows, email, r, everyone }: { rows: Record<string, unknown>[]; email: Map<string, Who>; r: Range; everyone: boolean }) {
   return (
     <div className="space-y-2">
@@ -1466,7 +1304,7 @@ function RunList({ rows, email, r, everyone }: { rows: Record<string, unknown>[]
 // ---- errors ----
 
 // one line per cause: the same error with different ids, urls or numbers is one problem
-function groupErrors(rows: { agent: string; error: string | null; started_at: string }[]) {
+export function groupErrors(rows: { agent: string; error: string | null; started_at: string }[]) {
   const by = new Map<string, { sig: string; sample: string; agents: Set<string>; n: number; last: string }>();
   for (const r of rows) {
     const e = String(r.error ?? "");
@@ -1485,7 +1323,7 @@ function groupErrors(rows: { agent: string; error: string | null; started_at: st
   return [...by.values()].sort((a, b) => b.last.localeCompare(a.last));
 }
 
-function ErrorList({ groups }: { groups: ReturnType<typeof groupErrors> }) {
+export function ErrorList({ groups }: { groups: ReturnType<typeof groupErrors> }) {
   return (
     <ul className="divide-y divide-line">
         {groups.length ? (
@@ -1506,7 +1344,7 @@ function ErrorList({ groups }: { groups: ReturnType<typeof groupErrors> }) {
   );
 }
 
-async function lessonData() {
+export async function lessonData() {
   const db = admin();
   const empty = { proposed: [], active: [], retired: [], personal: { users: 0, lessons: 0 } };
   const { data, error } = await db.from("lessons").select("id, scope, user_id, agent, task, topic, text, status, evidence, created_at, retired_reason").order("created_at", { ascending: false }).limit(1000);
@@ -1530,7 +1368,7 @@ async function lessonData() {
 
 const TIER_LABEL: Record<Tier, string> = { paid: "Agents working (paid or holding a credit)", staff: "Staff and team", locked: "Free (no credit yet)" };
 
-function tierOfUser(u: AdminUser): Tier {
+export function tierOfUser(u: AdminUser): Tier {
   return tierOf({ staff: u.admin || u.team, paid: u.payments.length > 0 || u.plan === "pro", credits: u.credits + u.held, signedWithFree: (u.apps.packet_approved ?? 0) > 0 && u.bonus > 0 });
 }
 

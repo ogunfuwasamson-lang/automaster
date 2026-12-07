@@ -728,7 +728,12 @@ def write(source, meta, records, rejected):
     with open(os.path.join(DATA, ".sources.lock"), "w") as lk:  # collectors run side by side: one manifest update at a time
         fcntl.flock(lk, fcntl.LOCK_EX)
         man = json.load(open(man_path)) if os.path.exists(man_path) else {}
+        cats = {}
+        for r in out:
+            cats[r.get("category") or "other"] = cats.get(r.get("category") or "other", 0) + 1
         man[source] = {**meta, "collected_at": NOW, "records": len(out), "rejected": len(rejected), "by_status": by,
+                       "by_category": dict(sorted(cats.items(), key=lambda kv: -kv[1])),
+                       "needs_review": sum(1 for r in out if r.get("review_state") == "needs_review"),
                        "intl_eligible": sum(1 for r in out if r.get("intl_eligible")), "sha256": digest.hexdigest(),
                        "parts": -(-len(out) // PART_SIZE) if len(out) > PART_SIZE else 1}
         tmp = man_path + ".tmp"

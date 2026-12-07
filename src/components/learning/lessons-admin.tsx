@@ -64,6 +64,17 @@ function Row({ l, proposed }: { l: L; proposed: boolean }) {
   );
 }
 
+// only the lessons waiting for approval, as rows (the operator console's agents dashboard)
+export function LessonsWaiting({ proposed }: { proposed: L[] }) {
+  return (
+    <ul className="divide-y divide-line">
+      {proposed.map((l) => (
+        <Row key={l.id} l={l} proposed />
+      ))}
+    </ul>
+  );
+}
+
 export function LessonsAdmin({ proposed, active, retired, personal }: { proposed: L[]; active: L[]; retired: L[]; personal: { users: number; lessons: number } }) {
   const list = (xs: L[], p: boolean, empty: string) => (
     <ul className="divide-y divide-line rounded-3xl border border-line bg-surface shadow-card">{xs.length ? xs.map((l) => <Row key={l.id} l={l} proposed={p} />) : <li className="px-4 py-3 text-sm text-muted">{empty}</li>}</ul>

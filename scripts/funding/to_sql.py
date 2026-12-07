@@ -103,6 +103,20 @@ def source_sql(key, meta, records, reviews):
                    f"from jsonb_to_recordset($fund${blob}$fund$::jsonb) as x(source_ref text, reviewer text, outcome text, fields jsonb, notes text, created_at timestamptz)\n"
                    f"join public.funding_opportunities f on f.source_id = {src} and f.source_ref = x.source_ref\n"
                    "on conflict (opportunity_id, reviewer, created_at) do nothing;")
+    # staff verdicts from the console's review queue (funding_reviews, reviewer staff:<id>) outlive a reload: the latest
+    # one per record is put back over what the file says (src/app/api/admin/funding/review; the fields it may change)
+    out.append("update public.funding_opportunities f set\n"
+               "  review_state = case r.outcome when 'rejected' then 'rejected' when 'needs_review' then 'needs_review' else 'reviewed' end,\n"
+               "  deadline = case when r.fields ? 'deadline' then (r.fields->>'deadline')::date else f.deadline end,\n"
+               "  amount_min = case when r.fields ? 'amount_min' then (r.fields->>'amount_min')::numeric else f.amount_min end,\n"
+               "  amount_max = case when r.fields ? 'amount_max' then (r.fields->>'amount_max')::numeric else f.amount_max end,\n"
+               "  currency = case when r.fields ? 'currency' then r.fields->>'currency' else f.currency end,\n"
+               "  status = case when r.fields ? 'status' then r.fields->>'status' else f.status end,\n"
+               "  intl_eligible = case when r.fields ? 'intl_eligible' then (r.fields->>'intl_eligible')::boolean else f.intl_eligible end,\n"
+               "  amount_usd = case when r.fields ?| array['amount_min', 'amount_max', 'currency'] then null else f.amount_usd end\n"
+               "from (select distinct on (opportunity_id) opportunity_id, outcome, fields from public.funding_reviews\n"
+               "      where reviewer like 'staff:%' order by opportunity_id, created_at desc) r\n"
+               f"where f.id = r.opportunity_id and f.source_id = {src};")
     out.append("commit;")
     return "\n".join(guarded(key, meta, len(records), out))
 

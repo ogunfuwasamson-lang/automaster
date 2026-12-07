@@ -58,6 +58,7 @@ function Breakdown({ title, note, rows, label = (k: string) => k, total }: { tit
 export async function VisitorsView({ range: r }: { range: Range }) {
   const { data, error } = await admin().rpc("visit_report", { p_from: r.from, p_to: r.to });
   if (error) return <p className="text-sm text-stop">Couldn&apos;t load visits: {error.message}</p>;
+  if (!data) return <p className="text-sm text-muted">No visit data yet.</p>;
   const rep = data as Report;
   const daily = new Map(rep.daily.map((d) => [String(d.day).slice(0, 10), d.visitors]));
   return (
