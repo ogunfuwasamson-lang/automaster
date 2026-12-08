@@ -1,0 +1,30 @@
+{
+  "id": "v-2026-12-08",
+  "kind": "hook-demo",
+  "title": "the 28-day rule for the UK student visa",
+  "caption": "uk student visa: the money you need has to sit in your account for 28 days in a row before you apply. check the amount on gov.uk 👀 your visa steps, dated, on ivyward\n\n#ukstudentvisa #studyinuk #studyabroad #internationalstudents #studytok",
+  "ai_people": true,
+  "facts": "Ivyward student_visa_steps (United Kingdom): get your CAS, hold the funds for 28 days in a row, TB test if your country is listed, apply online and pay the IHS; features.ts (after-admission), 8 Dec 2026",
+  "sources": "hook still: Qwen image 3.0 (MiniMax was out of credit upstream); hook clip: Kling 2.6 i2v 720p 5 s (Monid)",
+  "segments": [
+    {
+      "type": "clip",
+      "seconds": 5,
+      "url": "https://v16-kling-fdl.klingai.com/bs2/upload-ylab-stunt-sgp/muse/926143054183661598/VIDEO/20261208/c1b0529f2058a78b7fbca3f3673dfd8b-2e14ee97-c283-4427-8fb0-1f37ad654b94_c2pa.mp4?cacheKey=ChtzZWN1cml0eS5rbGluZy5tZXRhX2VuY3J5cHQSsAHJVHzMdW39JBOJ_n9GjVKAy7ZompIXLmzgtVflbdhzXfpwFz2ENLqJZUh6kdMlRIT5bJ5w3bCvRHcOassRJengRp3ejXRiPnn57PfXdWjR39dXWL2-3XMaoukS_DcX0ESjFQy5c1rs7eO8VOj55kQyPce57qPXYz3zi7LD3OI8JEBNPFmjKAALUAkvSEdkAMecWlCmXTBdgtQHGdA50yynbqbzdwGhIKGKW6lKoadXkBoSOFvh80_9xnI_XufDmu_AA0PdIiC-oJeG0b1g-zZ2DsxmWRlmD2I5aov3frVjTCu8dFDNvygFMAE&x-kcdn-pid=112781&ksSecret=a840145bca3cbba6be25993bec6ca4cd&ksTime=6b3f27e5",
+      "text": "pov: you got your CAS and find out the money has to sit in your account for 28 days in a row 😭"
+    },
+    {
+      "type": "scroll",
+      "seconds": 9,
+      "url": "https://tryivyward.com/features/after-admission",
+      "text": "visa, fees and flights, every step dated, from the government's own pages",
+      "textPos": "bottom"
+    },
+    {
+      "type": "card",
+      "seconds": 2.5,
+      "text": "Ivyward",
+      "sub": "plan the move after your admission on tryivyward.com"
+    }
+  ]
+}
