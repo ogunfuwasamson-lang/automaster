@@ -24,12 +24,21 @@ the rest). Code: `src/lib/gmail-push.ts`, `src/app/api/mail/push/route.ts`.
 6. On the topic, **Create subscription**: delivery type **Push**, endpoint
    `https://<your app address>/api/mail/push?token=<the token>`, acknowledgement deadline 30 seconds, the default
    retry policy.
-7. Set these on the host (Vercel and/or Agent37) and redeploy:
+7. Set these on the host and redeploy:
 
    ```
    GMAIL_PUSH_TOPIC=projects/<PROJECT_ID>/topics/ivyward-gmail
    GMAIL_PUSH_TOKEN=<the token>
    ```
+
+   On Agent37, save each as its own GitHub Actions secret (Settings > Secrets and variables > Actions) with those
+   names: the deploy workflow puts them in the app's environment over whatever `AGENT37_ENV` holds. Then re-run
+   "Deploy to Agent37" (or push to main). On Vercel, add them under the project's Environment Variables.
+
+Ivyward's own setup (8 Dec 2026): project `automaster-512613` (the "automaster" project, which holds the
+"automaster web" OAuth client and has the Gmail API on), Pub/Sub API enabled, topic
+`projects/automaster-512613/topics/ivyward-gmail` with `gmail-api-push@system.gserviceaccount.com` as Pub/Sub
+Publisher. The push subscription and `GMAIL_PUSH_TOKEN` are made by the founder (the token is a secret).
 
 New connections get a watch straight away; every inbox already connected gets one at the next daily renewal
 (00:00 UTC). Watches are renewed when two days or less are left (Gmail stops after 7).

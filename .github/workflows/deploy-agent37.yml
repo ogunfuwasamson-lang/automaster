@@ -55,11 +55,13 @@ jobs:
           OVERRIDE_EMAIL_PROVIDERS: ${{ secrets.EMAIL_PROVIDERS }}
           OVERRIDE_MONID_API_KEY: ${{ secrets.MONID_API_KEY }}
           OVERRIDE_UNOSEND_API_KEY: ${{ secrets.UNOSEND_API_KEY }}
+          OVERRIDE_GMAIL_PUSH_TOPIC: ${{ secrets.GMAIL_PUSH_TOPIC }}
+          OVERRIDE_GMAIL_PUSH_TOKEN: ${{ secrets.GMAIL_PUSH_TOKEN }}
         run: |
           umask 077
           printf '%s\n' "$ENV_FILE" > deploy/agent37/env.production
           # a separately saved key wins over the one inside AGENT37_ENV
-          for name in COMPOSIO_API_KEY GOOGLE_PICKER_KEY WHATSAPP_TOKEN WHATSAPP_APP_SECRET WHATSAPP_VERIFY_TOKEN BREVO_API_KEY AWS_SES_REGION AWS_SES_ACCESS_KEY_ID AWS_SES_SECRET_ACCESS_KEY EMAIL_PROVIDERS MONID_API_KEY UNOSEND_API_KEY; do
+          for name in COMPOSIO_API_KEY GOOGLE_PICKER_KEY WHATSAPP_TOKEN WHATSAPP_APP_SECRET WHATSAPP_VERIFY_TOKEN BREVO_API_KEY AWS_SES_REGION AWS_SES_ACCESS_KEY_ID AWS_SES_SECRET_ACCESS_KEY EMAIL_PROVIDERS MONID_API_KEY UNOSEND_API_KEY GMAIL_PUSH_TOPIC GMAIL_PUSH_TOKEN; do
             val=$(printenv "OVERRIDE_$name" || true)
             [ -z "$val" ] && continue
             grep -v "^$name=" deploy/agent37/env.production > deploy/agent37/env.tmp || true
