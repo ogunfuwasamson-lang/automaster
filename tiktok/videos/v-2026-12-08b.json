@@ -1,5 +1,5 @@
 {
-  "id": "v-2026-12-08",
+  "id": "v-2026-12-08b",
   "kind": "hook-demo",
   "title": "the 28-day rule for the UK student visa",
   "caption": "uk student visa: the money you need has to sit in your account for 28 days in a row before you apply. check the amount on gov.uk 👀 your visa steps, dated, on ivyward\n\n#ukstudentvisa #studyinuk #studyabroad #internationalstudents #studytok",
@@ -18,7 +18,9 @@
       "seconds": 9,
       "url": "https://tryivyward.com/features/after-admission",
       "text": "visa, fees and flights, every step dated, from the government's own pages",
-      "textPos": "bottom"
+      "textPos": "bottom",
+      "from": 1000,
+      "speed": 200
     },
     {
       "type": "card",
