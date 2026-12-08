@@ -51,5 +51,11 @@ select count(*) filter (where watch_expires_at > now()) as watched,
 from public.mail_accounts where status = 'active';
 ```
 
-`watch_error` says why Gmail refused a watch. Inboxes connected through Composio use Composio's Google project,
-and Gmail may refuse a topic in another project for them: those inboxes stay on polling, which keeps working.
+`watch_error` says why Gmail refused a watch.
+
+Only inboxes connected through Ivyward's own Google app can be watched. Gmail takes a watch only on a topic in the
+Google project that owns the app the inbox signed in with, and an inbox connected through Composio signed in with
+Composio's app (project `quick-keel-416609`): Gmail answers "Invalid topicName does not match
+projects/quick-keel-416609/topics/*" (seen 8 Dec 2026, when every connected inbox was a Composio one). The daily pass
+skips those inboxes (`watchable` in lib/gmail-push-rules), and they stay on polling. Push reaches applicants once they
+connect through Ivyward's own Google app, which needs Google's verification for read access first.

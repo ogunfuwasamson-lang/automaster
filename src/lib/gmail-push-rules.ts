@@ -16,6 +16,14 @@ export function parsePush(body: unknown): { email: string; historyId: string | n
   }
 }
 
+// can this inbox be watched? Gmail takes a watch only on a topic in the Google project that owns the sign-in app.
+// An inbox connected through Composio signed in with Composio's app (project quick-keel-416609), so Gmail answers
+// "Invalid topicName" for ours, and the call goes through Composio's proxy, where a stray error could mark a working
+// connection revoked (8 dec 2026). Those inboxes stay on polling; only our own Google app's connections are watched
+export function watchable(a: { provider?: string | null; scopes?: string | null }): boolean {
+  return a.provider !== "composio" && (a.scopes ?? "").includes("gmail.readonly");
+}
+
 // when a watch should be renewed: Google stops after 7 days and recommends renewing daily; renewing when two days or
 // less are left keeps every watch alive with one call about every five days
 export function needsWatch(expiresAt: string | null | undefined, now: Date): boolean {

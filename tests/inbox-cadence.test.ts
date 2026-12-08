@@ -70,7 +70,7 @@ describe("paging: past the database's 1,000 rows a request", () => {
 });
 
 describe("gmail push: notifications and watches", async () => {
-  const { needsWatch, parsePush } = await import("@/lib/gmail-push-rules");
+  const { needsWatch, parsePush, watchable } = await import("@/lib/gmail-push-rules");
   const pushOf = (o: unknown) => ({ message: { data: Buffer.from(JSON.stringify(o)).toString("base64"), messageId: "1", publishTime: "2026-12-07T10:00:00Z" }, subscription: "s" });
 
   it("reads the inbox a notification is about, in either base64 alphabet", () => {
@@ -90,6 +90,13 @@ describe("gmail push: notifications and watches", async () => {
     expect(needsWatch("2026-12-08T12:00:00Z", now)).toBe(true);
     expect(needsWatch("2026-12-12T00:00:00Z", now)).toBe(false);
     expect(needsWatch("garbage", now)).toBe(true);
+  });
+  it("watches only inboxes connected through our own Google app, with read access", () => {
+    const read = "openid email https://www.googleapis.com/auth/gmail.readonly";
+    expect(watchable({ provider: "gmail", scopes: read })).toBe(true);
+    expect(watchable({ provider: null, scopes: read })).toBe(true);
+    expect(watchable({ provider: "composio", scopes: read })).toBe(false);
+    expect(watchable({ provider: "gmail", scopes: "openid email https://www.googleapis.com/auth/gmail.send" })).toBe(false);
   });
   it("polls a pushed inbox once every 6 hours, in its own slot", () => {
     const id = ids[3];
