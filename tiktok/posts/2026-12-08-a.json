@@ -1,0 +1,74 @@
+{
+  "id": "2026-12-08-a",
+  "format": "grid",
+  "modelled_on": "ReelFarm library: \"How to study smart...\" (807.9K views), 2x2 photo grid hook, then clean cards with arrow bullets",
+  "title": "Fully funded government scholarships in Asia opening soon",
+  "caption": "china, south korea and japan all fully fund international students 🌏 rounds open early next year, so save this and check your embassy's own page\n\n#fullyfundedscholarship #studyinchina #studyinkorea #studyinjapan #scholarships #internationalstudents #studyabroad",
+  "facts": "Ivyward scholarship_deadlines and find_scholarships (CSC, GKS, MEXT official pages), 8 Dec 2026",
+  "photos": "Unsplash (Unsplash License): Nakaharu Line (Forbidden City corner tower, Beijing), Konrad Ziemlewski (Gyeongbokgung Palace, Seoul), Valentin Beauvais (Asakusa, Tokyo), Yiran Ding (Oriental Pearl Tower, Shanghai)",
+  "alt": [
+    "Four photos: the Forbidden City corner tower in Beijing, Gyeongbokgung Palace in Seoul, a Tokyo street at night and Shanghai's Oriental Pearl Tower, with the text: 3 fully funded scholarships in Asia opening soon",
+    "China: Chinese Government Scholarship (CSC). Fully funded for bachelor's, master's and PhD. Apply through a Chinese embassy or a Chinese university. Usually January to April for a September start.",
+    "South Korea: Global Korea Scholarship (GKS). Fully funded for bachelor's, master's and PhD. Graduate applicants under 40. Usually February to March.",
+    "Japan: MEXT scholarship. Fully funded for bachelor's, master's and PhD. Research students under 35. Embassy route usually April to May.",
+    "Do this now: find your embassy's page, get transcripts and references ready, check each official page."
+  ],
+  "slides": [
+    {
+      "type": "hook",
+      "text": "3 fully funded scholarships in *asia* opening soon",
+      "images": [
+        "https://images.unsplash.com/photo-1613798518288-2e2ae91220ea?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600",
+        "https://images.unsplash.com/photo-1591273688202-4cfb3531c7a0?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600",
+        "https://images.unsplash.com/photo-1601042879364-f3947d3f9c16?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600",
+        "https://images.unsplash.com/photo-1533525906104-d38662df43f7?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+      ]
+    },
+    {
+      "type": "card",
+      "title": "china",
+      "kicker": "chinese government scholarship (CSC)",
+      "items": [
+        "*fully funded* for bachelor's, master's and PhD",
+        "apply through a chinese embassy (type A) or a chinese university (type B)",
+        "usually *january to april* for a september start"
+      ],
+      "note": "each embassy and university sets its own date"
+    },
+    {
+      "type": "card",
+      "title": "south korea",
+      "kicker": "global korea scholarship (GKS)",
+      "items": [
+        "*fully funded* for bachelor's, master's and PhD",
+        "graduate applicants must be under 40",
+        "through a korean embassy or a korean university",
+        "usually *february to march*"
+      ],
+      "note": "embassy and university tracks have different dates"
+    },
+    {
+      "type": "card",
+      "title": "japan",
+      "kicker": "MEXT scholarship",
+      "items": [
+        "*fully funded* for bachelor's, master's and PhD",
+        "research students must be under 35",
+        "embassy route: usually *april to may*, about a year before you start",
+        "university route: each university sets its own date"
+      ],
+      "note": "apply through the japanese embassy in your country"
+    },
+    {
+      "type": "card",
+      "title": "do this now",
+      "kicker": "before the rounds open",
+      "items": [
+        "find your embassy's own page: it sets the date that counts",
+        "get transcripts and reference letters ready early",
+        "save this and check each official page before you apply"
+      ],
+      "note": "every scholarship deadline in one free calendar on tryivyward.com"
+    }
+  ]
+}

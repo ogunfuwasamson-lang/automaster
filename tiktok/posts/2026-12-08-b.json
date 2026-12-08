@@ -1,0 +1,84 @@
+{
+  "id": "2026-12-08-b",
+  "format": "tips",
+  "modelled_on": "ReelFarm library: \"8 BRUTALLY honest premed tips that no advisor will tell you\" (10.9M views, 790K saves)",
+  "accent": "#7fe0c3",
+  "title": "7 honest tips for masters deadlines in the next 6 weeks",
+  "caption": "masters deadlines between now and mid-january, none of them ask for the GRE 📌 dates from each programme's official page, checked by ivyward in nov 2026. check again before you apply\n\n#mastersabroad #studyabroad #nogre #studyinuk #studyincanada #internationalstudents #studytok",
+  "facts": "Ivyward find_programmes (data science, computer science, public health; without GRE), official pages checked 13-29 Nov 2026; scholarship_deadlines (Swedish Institute), 8 Dec 2026",
+  "photos": "Unsplash (Unsplash License): Yen Vu, Clay Banks, an.nemopo, mwangi gatheca (downtown Toronto), Gery Wibowo, Paolo Conversano",
+  "alt": [
+    "A desk with a laptop, books and papers at night, with the text: 7 honest tips for masters deadlines in the next 6 weeks",
+    "Tip 1: check the GRE line before you book it. Imperial's MPH, Toronto's MPH, UBC's Master of Data Science and KTH's MSc Computer Science say it's not required.",
+    "Tip 2: UK deadlines come fast. Edinburgh Statistics with Data Science 15 December 2026, Manchester Data Science and AI 1 January 2027, Imperial's data science masters 6 January 2027.",
+    "Tip 3, over downtown Toronto: Canada closes early. UBC Master of Data Science 15 December 2026, Toronto MPH for fall 2027 15 January 2027.",
+    "Tip 4: Sweden is 15 January. KTH MSc Computer Science and MSc Scalable Computing Systems close 15 January 2027.",
+    "Tip 5: a taught masters rarely comes fully funded. Line up scholarships separately.",
+    "Tip 6: let Ivyward check the dates, with Ivyward's programme finder page on a phone.",
+    "Tip 7: ask about the English-medium letter before you book a test."
+  ],
+  "slides": [
+    {
+      "type": "hook",
+      "text": "7 *honest* tips for masters deadlines in the next 6 weeks",
+      "sub": "none of these ask for the GRE",
+      "image": "https://images.unsplash.com/photo-1764096534662-a194a348c4a0?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "1. check the GRE line before you book it",
+      "body": "a lot of top masters don't ask for it.\nimperial's MPH, toronto's MPH, UBC's master of data science and KTH's computer science all say not required.\nread the requirements page first.",
+      "image": "https://images.unsplash.com/photo-1600453364898-255c24a205d2?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "2. UK deadlines come fast",
+      "body": "edinburgh, statistics with data science: 15 december 2026.\nmanchester, data science and AI: 1 january 2027.\nimperial's data science masters: 6 january 2027.",
+      "image": "https://images.unsplash.com/photo-1685517913166-1b97a48b8d0c?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "3. canada closes earlier than you think",
+      "body": "UBC's master of data science: 15 december 2026, and it only starts in september.\ntoronto's MPH for fall 2027: 15 january 2027.",
+      "image": "https://images.unsplash.com/photo-1517935706615-2717063c2225?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "4. sweden is 15 january",
+      "body": "KTH's MSc computer science and MSc scalable computing systems close 15 january 2027.\nwant the swedish institute scholarship? that university application comes first.",
+      "image": "https://images.unsplash.com/photo-1548393488-ae8f117cbc1c?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "5. a taught masters rarely comes fully funded",
+      "body": "on most of these, full funding is rare.\nline up scholarships separately, each with its own deadline.",
+      "image": "https://images.unsplash.com/photo-1578950435899-d1c1bf932ab2?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "app",
+      "heading": "6. let ivyward check the dates",
+      "labels": [
+        "a free shortlist of programmes you can realistically get into",
+        "each deadline, fee and funding checked on the official page",
+        "deadline alerts, so nothing slips"
+      ],
+      "image": {
+        "shot": {
+          "url": "https://tryivyward.com/features/finding-programs",
+          "width": 390,
+          "height": 693,
+          "scale": 3,
+          "scrollY": 0,
+          "wait": 1500
+        }
+      }
+    },
+    {
+      "type": "tip",
+      "heading": "7. ask about the english-medium letter",
+      "body": "some programmes accept a letter from your university instead of an english test.\nKTH and toronto's MPH decide case by case.\nask before you book a test.",
+      "image": "https://images.unsplash.com/photo-1764096534662-a194a348c4a0?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600",
+      "pos": "30% 50%"
+    }
+  ]
+}
