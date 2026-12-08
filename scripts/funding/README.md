@@ -22,6 +22,9 @@ Claude builds and runs the collection in sessions; the app's agent rechecks ever
   the source looks stale, `reviewed` once Claude has checked it by hand). A sentence that shuts international students
   out ("international students are not eligible", "not open to students on a study permit") makes an award domestic,
   even though it names them; "not eligible for federal aid" is about other money and doesn't count (`common.intl_in`).
+- **For one organisation's people**: an award only for a company's employees and their families, a union's or credit
+  union's members, or one team's players is kept and labelled `details.restricted_to` with the page's own line. The
+  matcher never offers it (`lib/funding-catalog`), since Ivyward can't know who a student's parents work for.
 - **Reviews**: Claude's own checks go in `data/funding/reviews/<source>.jsonl`, one JSON line each:
   `{"source_ref", "reviewer": "claude:YYYY-MM-DD", "outcome": "ok|fixed|rejected|needs_review", "fields": {...corrected values},
   "notes", "created_at"}`. The loader applies a fix over the collected field every time it loads.
@@ -42,6 +45,9 @@ The same information is taken from other official channels instead, and each rec
 | stipendienlotse.de | its certificate has expired: not read until it's fixed (certificate checks are never switched off) | waiting |
 | BA Jobsuche (German apprenticeships) | the IHK apprenticeship market (`ihk`); the Handwerkskammern' Lehrstellen-Radar next (its search needs a postcode) | collecting |
 | grants.at | its search service needs a session token: ask OeAD for the data, or read it only through the public pages | waiting |
+| euraxess.ec.europa.eu (EURAXESS jobs and funding) | its firewall answers 403 "Disallowed by robots.txt" to every listing page after the first, although robots.txt allows `/jobs/search?page=` and `/funding/search?page=` (8 Dec 2026) | not collected; ask EURAXESS for its partners' data feed |
+| awardexplorer.utoronto.ca (Toronto's Award Explorer) | its report service answers 403 to the search form | not collected |
+| students.ubc.ca (UBC's award search) | refuses even robots.txt (403); UBC's calendar no longer lists individual awards | not collected |
 
 Unreachable from this session's network: deutschlandstipendium.de and bmftr.bund.de (connections dropped), so the Deutschlandstipendium (about 300 universities, €300 a month, open to international students) waits for another route.
 
@@ -89,6 +95,8 @@ Each collector rewrites its data file and its manifest line; re-running is safe.
 | `ukuniversities` | UK universities' own scholarship lists (one parser each) | 38 | Leeds so far (fee status, value, status); add Glasgow, Bristol, Sheffield next |
 | `educanada` | EduCanada's data file (Government of Canada) | 34 | 20 open to non-Canadians; Canadians-only ones labelled domestic |
 | `studyinsweden` | Study in Sweden's scholarships data (Swedish Institute) | 60 | university, Swedish Institute and other scholarships, with eligible countries |
+| `scholarshipamerica` | Scholarship America's programme pages (scholarshipamerica.org/scholarship/...) | 430 | the scholarships it runs for companies, foundations and community funds: status, deadline, amount, kinds of school, states, eligibility, the programme's support mailbox; 100 are for one organisation's people (`details.restricted_to`). Most are between yearly cycles (359 closed, 71 open on 8 Dec 2026); the recheck reopens them |
+| `mastercard` | the Mastercard Foundation Scholars Program's partner list (the data file its own "Where to apply" page loads) and each partner's page | 30 | one per partner university, since each runs its own admissions: open or closed, levels, country, the partner's website; for young Africans, what it covers quoted from the programme page. Four partner pages name only a city, so their country is left blank |
 | `flagship` | the site's own profiles (`src/content/scholarships.ts`), checked on the live official pages | 19 | every amount, full date and name in a profile is looked for on its official page; 11 confirmed, 8 `needs_review` with the facts not found listed in `details.unconfirmed` (several are on deeper pages: add those pages next) |
 
 ## The quarterly recheck (production)
@@ -139,7 +147,10 @@ a changed site than ended awards (`force` in either workflow, or `psql -v force=
 from the console's review queue (Funding catalog > Review queue: looks right, fix, reject; saved as `funding_reviews`
 with reviewer `staff:<id>`) are put back after every load, so a reload never undoes them.
 
-## Where the runs stand (7 Dec 2026)
+## Where the runs stand (8 Dec 2026)
+
+- 316,200 records from 25 sources: 217,687 apprenticeships from the two boards (`ihk`, `labonnealternance`) and 98,513
+  scholarships, grants, fellowships and loans. 8 Dec added `scholarshipamerica` (430) and `mastercard` (30).
 
 - `academicworks`: done. 291 portals with public awards (17 more are demonstration or retired sites), 93,641 awards,
   87,110 of them read from their own page in full. Later runs read only what's new or changed. `--combine` rebuilds
@@ -156,17 +167,25 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
    Hungaricum, Türkiye Bursları, Erasmus Mundus joint masters (each programme's scholarships), EduCanada's list (54),
    Nigeria's federal and bilateral awards (BEA, PTDF).
 3. National databases: Stipendienlotse (Germany), grants.at (Austria), Study in NL, Study in Sweden/Norway/Denmark/
-   Finland, JASSO's list of private foundations (Japan), New Zealand universities' databases.
-4. Universities' own award databases beyond AcademicWorks: Canadian award search pages (UBC, Toronto, Waterloo,
-   McGill, Alberta, ...), Australian universities' domestic scholarships, UK universities' funding searches.
-5. Funded PhDs and research grants: EURAXESS job offers through its sitemap (its robots.txt disallows query URLs).
-6. Loans: lenders' own lists of supported schools (MPOWER, Prodigy Finance) as one record per lender and school;
+   Finland, JASSO's list of private foundations (Japan), New Zealand universities' databases. Study in NL's own pages
+   hold about 15 awards (the NL Scholarship and the MENA Scholarship Programme by country): add them to
+   `src_official_pages.py`; its scholarship finder is a search robots.txt disallows.
+4. Universities' own award databases beyond AcademicWorks. Canada (tried 8 Dec 2026): Toronto refused, UBC's search
+   refuses robots, Waterloo's Awards Directory lives inside its PeopleSoft student system (no plain pages); SFU,
+   Manitoba and Saskatchewan are already in AcademicWorks. Still to try: McGill, Alberta, Western, Queen's, McMaster,
+   Ottawa, Dalhousie. UK: Glasgow has no sitemap and its list is a search robots.txt disallows; Sheffield and Bristol
+   publish lists by level (parsers next, in `src_ukuniversities.py`). Australia: universities' domestic scholarships.
+5. Funded PhDs and research grants: EURAXESS refuses listing pages after the first (see the table above).
+6. More scholarship administrators like Scholarship America: SmarterSelect next; Kaleidoscope's programme pages are
+   built by script in the browser (no readable page). The Mastercard Foundation's other programmes (EleV, Young Africa
+   Works) are not scholarships.
+7. Loans: lenders' own lists of supported schools (MPOWER, Prodigy Finance) as one record per lender and school;
    government loans by country.
-7. Apprenticeships: UK Find an Apprenticeship API (needs an API key from the developer portal, requested through the
+8. Apprenticeships: UK Find an Apprenticeship API (needs an API key from the developer portal, requested through the
    secure credential form, never pasted in chat); Switzerland's LENA; the US registered apprenticeship data. Germany's
    job agency (BA Jobsuche) was not collected: the tool used in the 4 Dec session refused the request as unauthorised
    access; it needs the founder's decision (official access, or an explicit permission).
-8. Public pages: built (7 Dec 2026) for awards open to international students (`src/app/funding`, the founder's choice); they fill in once the catalog is loaded. Widen to more records as the international labels improve.
+9. Public pages: built (7 Dec 2026) for awards open to international students (`src/app/funding`, the founder's choice); they fill in once the catalog is loaded. Widen to more records as the international labels improve.
 
 ## Matching (built 5 Dec 2026)
 

@@ -80,6 +80,8 @@ jobs:
           - src_educanada.py
           - src_studyinsweden.py
           - src_ukuniversities.py
+          - src_scholarshipamerica.py
+          - src_mastercard.py
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

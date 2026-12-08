@@ -98,6 +98,9 @@ export interface CatalogRow {
 // so a row is never offered on the strength of a loose query)
 export function eligible(r: CatalogRow, w: Wants): boolean {
   if (r.details && r.details.closed_to_new_applicants) return false;
+  // for one organisation's people only (a company's employees and their families, a credit union's members): Ivyward
+  // can't know who a student's parents work for, so these are never offered (scripts/funding: details.restricted_to)
+  if (r.details && r.details.restricted_to) return false;
   if (r.status === "closed" || r.status === "discontinued") return false;
   if (r.deadline && r.deadline < w.today) return false;
   const home = r.host_countries.some((h) => w.citizenship.includes(h));

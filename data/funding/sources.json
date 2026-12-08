@@ -352,6 +352,28 @@
   },
   "needs_review": 0
  },
+ "mastercard": {
+  "name": "Mastercard Foundation Scholars Program partners",
+  "url": "https://mastercardfdn.org/en/what-we-do/our-programs/mastercard-foundation-scholars-program/where-to-apply/",
+  "publisher": "Mastercard Foundation",
+  "source_type": "database",
+  "country": "CA",
+  "terms": "robots.txt allows everything but /quarry/; the partner list is the data file the site's own page loads",
+  "collected_at": "2026-12-08T06:39:00+00:00",
+  "records": 30,
+  "rejected": 0,
+  "by_status": {
+   "closed": 21,
+   "open": 9
+  },
+  "by_category": {
+   "scholarship": 30
+  },
+  "needs_review": 0,
+  "intl_eligible": 30,
+  "sha256": "23f5da28f5a3f065d71b6d2e14f2905354c036dc8db226758b89416ddcd0a28c",
+  "parts": 1
+ },
  "prodigy": {
   "name": "Prodigy Finance international student loans, by school",
   "url": "https://prodigyfinance.com/student-loans/",
@@ -371,6 +393,31 @@
    "loan": 714
   },
   "needs_review": 8
+ },
+ "scholarshipamerica": {
+  "name": "Scholarship America programmes",
+  "url": "https://scholarshipamerica.org/students/browse-scholarships/",
+  "publisher": "Scholarship America (administers each sponsor's programme)",
+  "source_type": "database",
+  "country": "US",
+  "terms": "robots.txt allows the programme pages; listed in the site's own scholarship sitemaps",
+  "collected_at": "2026-12-07T23:57:05+00:00",
+  "records": 430,
+  "rejected": 5,
+  "by_status": {
+   "open": 71,
+   "closed": 359
+  },
+  "by_category": {
+   "scholarship": 414,
+   "grant": 13,
+   "loan": 2,
+   "fellowship": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 9,
+  "sha256": "0b90c0b9c896899aaf9eecfb5b7d437f1597f232e827b4c9d101a5e5673088dd",
+  "parts": 1
  },
  "stipendiumhungaricum": {
   "name": "Stipendium Hungaricum, by sending partner",

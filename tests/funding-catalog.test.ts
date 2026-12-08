@@ -37,6 +37,7 @@ describe("matching a student to the funding catalog", () => {
     expect(eligible(row({ status: "closed" }), ada)).toBe(false);
     expect(eligible(row({ deadline: "2026-11-30", status: "open" }), ada)).toBe(false);
     expect(eligible(row({ details: { closed_to_new_applicants: "renewal or invitation only" } }), ada)).toBe(false);
+    expect(eligible(row({ details: { restricted_to: "Family members of full-time Georgia Power employees and retirees" } }), ada)).toBe(false);
   });
 
   it("offers a university's own awards only for universities on the list", () => {
