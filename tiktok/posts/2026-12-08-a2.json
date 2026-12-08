@@ -1,5 +1,5 @@
 {
-  "id": "2026-12-08-a",
+  "id": "2026-12-08-a2",
   "format": "grid",
   "modelled_on": "ReelFarm library: \"How to study smart...\" (807.9K views), 2x2 photo grid hook, then clean cards with arrow bullets",
   "title": "Fully funded government scholarships in Asia opening soon",
@@ -33,7 +33,8 @@
         "apply through a chinese embassy (type A) or a chinese university (type B)",
         "usually *january to april* for a september start"
       ],
-      "note": "each embassy and university sets its own date"
+      "note": "each embassy and university sets its own date",
+      "bodySize": 48
     },
     {
       "type": "card",
@@ -45,7 +46,8 @@
         "through a korean embassy or a korean university",
         "usually *february to march*"
       ],
-      "note": "embassy and university tracks have different dates"
+      "note": "embassy and university tracks have different dates",
+      "bodySize": 48
     },
     {
       "type": "card",
@@ -57,7 +59,8 @@
         "embassy route: usually *april to may*, about a year before you start",
         "university route: each university sets its own date"
       ],
-      "note": "apply through the japanese embassy in your country"
+      "note": "apply through the japanese embassy in your country",
+      "bodySize": 48
     },
     {
       "type": "card",
@@ -68,7 +71,8 @@
         "get transcripts and reference letters ready early",
         "save this and check each official page before you apply"
       ],
-      "note": "every scholarship deadline in one free calendar on tryivyward.com"
+      "note": "every scholarship deadline in one free calendar on tryivyward.com",
+      "bodySize": 48
     }
   ]
 }

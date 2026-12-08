@@ -161,7 +161,8 @@ async function renderPost(browser, postFile) {
   for (const [i, raw] of post.slides.entries()) {
     const s = { ...raw };
     if (s.image) s.image = await resolveImg(s.image);
-    if (s.images) s.images = await Promise.all(s.images.map(resolveImg));
+    // one at a time: the cache file is named from memo.size, so parallel downloads all landed in img-0 (8 Dec grid bug)
+    if (s.images) { const out = []; for (const u of s.images) out.push(await resolveImg(u)); s.images = out; }
     const layout = LAYOUTS[`${fmt}.${s.type}`];
     if (!layout) throw new Error(`${id}: no layout "${fmt}.${s.type}"`);
     const html = `<!doctype html><html><head><meta charset="utf-8">${BASE}</head><body>${layout(s, theme)}</body></html>`;
