@@ -444,6 +444,34 @@
   "sha256": "23f5da28f5a3f065d71b6d2e14f2905354c036dc8db226758b89416ddcd0a28c",
   "parts": 1
  },
+ "mcgill": {
+  "name": "McGill University's Undergraduate Scholarships and Awards calendar",
+  "url": "https://www.mcgill.ca/studentawards/undergraduate-scholarships-and-awards",
+  "publisher": "McGill University",
+  "source_type": "university",
+  "country": "CA",
+  "terms": "robots.txt asks for 5 seconds between requests (Crawl-delay: 5) and disallows nothing on these pages",
+  "collected_at": "2026-12-09T08:41:09+00:00",
+  "records": 2099,
+  "rejected": 0,
+  "by_status": {
+   "unknown": 2099
+  },
+  "by_category": {
+   "scholarship": 989,
+   "bursary": 677,
+   "prize": 365,
+   "loan": 63,
+   "fellowship": 2,
+   "studentship": 1,
+   "travel_grant": 1,
+   "work_study": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 25,
+  "sha256": "8983c16bfd585e0275b04df6a568fac9972807421fdb70f39d74a976653f70b7",
+  "parts": 1
+ },
  "prodigy": {
   "name": "Prodigy Finance international student loans, by school",
   "url": "https://prodigyfinance.com/student-loans/",

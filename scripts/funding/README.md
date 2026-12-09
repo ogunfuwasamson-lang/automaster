@@ -50,6 +50,8 @@ The same information is taken from other official channels instead, and each rec
 | students.ubc.ca (UBC's award search) | refuses even robots.txt (403); UBC's calendar no longer lists individual awards | not collected |
 | oas.org (OAS scholarships and its partnerships programme) | refuses even robots.txt (403, 9 Dec 2026) | not collected; the partner universities' own pages are the other way |
 | cambridgetrust.org (Cambridge Trust scholarships) | answers 403 to this crawler (9 Dec 2026) | not collected |
+| www.ucl.ac.uk/scholarships (UCL's scholarships finder) | answers 403 to this crawler, although robots.txt lists its sitemap (9 Dec 2026) | not collected |
+| app.smarterselect.com (SmarterSelect programmes) | robots.txt disallows everything for all crawlers (9 Dec 2026) | not collected; its client organisations' own pages are the other way |
 
 Unreachable from this session's network: deutschlandstipendium.de and bmftr.bund.de (connections dropped), so the Deutschlandstipendium (about 300 universities, €300 a month, open to international students) waits for another route. studyinkorea.go.kr (the Global Korea Scholarship) also dropped every connection (9 Dec 2026): try again from another network.
 
@@ -106,6 +108,7 @@ Each collector rewrites its data file and its manifest line; re-running is safe.
 | `turkiye` | Türkiye Scholarships (Türkiye Bursları, YTB): the full-time and short-term programme pages | 6 | associate, bachelor's and graduate scholarships (stipend in lira, tuition, a year of Turkish, accommodation, insurance, flights; one window, 10 January to 20 February), and the success, research and KATİP programmes |
 | `edinburgh` | The University of Edinburgh's funding pages for international students (registryservices.ed.ac.uk): the hubs by region, college, doctoral study, online learning and undergraduate study, and each award's page | 30 | value, what it covers, the next deadline or "the deadline has now passed", level from the award's own name, and the countries named in its eligibility (Glenmore: 66 listed; Beit: Malawi, Zambia, Zimbabwe; Nyerere: Tanzania). Surgery Online is for nationals of low- and lower-middle-income countries and tells applicants to check the World Bank's yearly listing, so its countries come from the World Bank's country API on the day of the run (`details.country_list_from`). The Desmond Tutu award (church members) and the Asylum Seeker Scholarship (asylum-seeker fee status) are labelled `details.restricted_to`. Chevening, Commonwealth and GREAT pages are left to their own sources |
 | `manchester` | The University of Manchester: the Global Futures Scholarships on each country's page (linked from the scheme's page), the Equity and Merit Scholarships and the Humanitarian Scholarships | 15 | 13 Global Futures awards (£12,000 a year for undergraduates, £12,000 or £19,000 for master's, as a tuition discount), each kept once with every country page it's on (`details.country_pages`): its countries (by domicile), rounds and deadlines, excluded courses and the self-funded rule. Egypt's page lists Mauritius for the African master's award and five other pages don't, so both lists are kept in `details.countries_differ` and Mauritius is included. Equity and Merit: master's for Ethiopia, Malawi, Rwanda, Tanzania, Uganda and Zimbabwe (tuition, airfares, living costs, visa; closed for 2027). Humanitarian: two undergraduate places for people displaced by conflict (`details.restricted_to`), nationals of four visa-brake countries excluded. GREAT and Chevening awards on the same pages are left to their sources; the Women in STEM link was a dead page (9 Dec 2026) |
+| `mcgill` | McGill University's Undergraduate Scholarships and Awards calendar: the yearly PDF linked from the calendar's page (read from the page each run, since its name changes with each revision) | 2,099 | every undergraduate award with its terms and value (678 state an amount in CAD), and where it sits in the calendar (`details.stage`): 134 entrance awards (no individual applications: students are considered through McGill's entrance scholarship application, the `apply_url`), 1,125 for current students by faculty (`details.faculty`), 752 financial assistance (bursaries and loans), 73 athletic and 15 activity awards. Varsity-team awards are labelled `details.restricted_to`; cross-references and the bare list of old restricted funds are skipped. Robots asks for 5 s between requests |
 | `flagship` | the site's own profiles (`src/content/scholarships.ts`), checked on the live official pages | 19 | every amount, full date and name in a profile is looked for on its official page; 11 confirmed, 8 `needs_review` with the facts not found listed in `details.unconfirmed` (several are on deeper pages: add those pages next) |
 
 ## The quarterly recheck (production)
@@ -159,10 +162,10 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
 
 ## Where the runs stand (9 Dec 2026)
 
-- 316,385 records from 32 sources: 217,687 apprenticeships from the two boards (`ihk`, `labonnealternance`) and 98,698
+- 318,484 records from 33 sources: 217,687 apprenticeships from the two boards (`ihk`, `labonnealternance`) and 100,797
   scholarships, grants, fellowships and loans. 8 Dec added `scholarshipamerica` (430) and `mastercard` (30); 9 Dec added
   `vliruos` (20), `worldbank` (43), `studyinnl` (44), `turkiye` (6), `ares` (10), `edinburgh` (30), `manchester` (15),
-  and Sheffield's (15) and Bristol's (2) awards in `ukuniversities`.
+  `mcgill` (2,099), and Sheffield's (15) and Bristol's (2) awards in `ukuniversities`.
 
 - `academicworks`: done. 291 portals with public awards (17 more are demonstration or retired sites), 93,641 awards,
   87,110 of them read from their own page in full. Later runs read only what's new or changed. `--combine` rebuilds
@@ -184,13 +187,14 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
    `src_official_pages.py`; its scholarship finder is a search robots.txt disallows.
 4. Universities' own award databases beyond AcademicWorks. Canada (tried 8 Dec 2026): Toronto refused, UBC's search
    refuses robots, Waterloo's Awards Directory lives inside its PeopleSoft student system (no plain pages); SFU,
-   Manitoba and Saskatchewan are already in AcademicWorks. Still to try: McGill, Alberta, Western, Queen's, McMaster,
+   Manitoba and Saskatchewan are already in AcademicWorks; McGill's calendar is collected (`mcgill`). Still to try: Alberta, Western, Queen's, McMaster,
    Ottawa, Dalhousie. UK: Leeds, Sheffield, Bristol (`ukuniversities`), Edinburgh (`edinburgh`) and Manchester (`manchester`) are collected;
    Glasgow has no sitemap and its list is a search robots.txt disallows; the Cambridge Trust refuses this crawler.
-   Next: other UK universities with country pages or award lists
-   (Warwick, Birmingham, Nottingham, King's College London, UCL). Australia: universities' domestic scholarships.
+   Next: Southampton (62 scholarship pages in its sitemap, each award on its own page); Birmingham's and
+   Nottingham's sitemaps list few award pages (their lists are searches); King's College London disallows
+   `/study-at-kings/` in robots.txt; UCL's finder refuses this crawler; Warwick's sitemap lists no award pages. Australia: universities' domestic scholarships.
 5. Funded PhDs and research grants: EURAXESS refuses listing pages after the first (see the table above).
-6. More scholarship administrators like Scholarship America: SmarterSelect next; Kaleidoscope's programme pages are
+6. More scholarship administrators like Scholarship America: SmarterSelect's robots.txt disallows all crawlers; Kaleidoscope's programme pages are
    built by script in the browser (no readable page). The Mastercard Foundation's other programmes (EleV, Young Africa
    Works) are not scholarships.
    Development-cooperation programmes still to add: TaiwanICDF's degree programmes (its list is in PDF guidebooks on

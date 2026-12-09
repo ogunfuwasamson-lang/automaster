@@ -89,6 +89,7 @@ jobs:
           - src_ares.py
           - src_edinburgh.py
           - src_manchester.py
+          - src_mcgill.py
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
