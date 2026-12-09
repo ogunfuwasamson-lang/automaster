@@ -517,6 +517,33 @@
   "sha256": "0b90c0b9c896899aaf9eecfb5b7d437f1597f232e827b4c9d101a5e5673088dd",
   "parts": 1
  },
+ "southampton": {
+  "name": "The University of Southampton's scholarships",
+  "url": "https://www.southampton.ac.uk/study/fees-funding/scholarships",
+  "publisher": "University of Southampton",
+  "source_type": "university",
+  "country": "GB",
+  "terms": "robots.txt disallows nothing on these pages; award pages listed in the site's sitemaps",
+  "collected_at": "2026-12-09T08:46:08+00:00",
+  "records": 44,
+  "rejected": 0,
+  "by_status": {
+   "open": 28,
+   "unknown": 9,
+   "closed": 2,
+   "rolling": 5
+  },
+  "by_category": {
+   "tuition_discount": 29,
+   "scholarship": 13,
+   "studentship": 1,
+   "bursary": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 32,
+  "sha256": "e81e32bed592cc9617bbf3cb334ca88aa596634435a96dc6c7beadba3f247ea2",
+  "parts": 1
+ },
  "stipendiumhungaricum": {
   "name": "Stipendium Hungaricum, by sending partner",
   "url": "https://stipendiumhungaricum.hu/partners/",
