@@ -568,23 +568,23 @@
   "source_type": "university",
   "country": "GB",
   "terms": "each university's robots.txt obeyed; their own scholarship search pages",
-  "collected_at": "2026-12-09T07:58:08+00:00",
-  "records": 53,
+  "collected_at": "2026-12-09T07:59:34+00:00",
+  "records": 55,
   "rejected": 3,
   "by_status": {
+   "open": 31,
    "closed": 10,
-   "open": 29,
    "unknown": 14
   },
   "by_category": {
-   "scholarship": 37,
+   "scholarship": 39,
    "tuition_discount": 13,
    "bursary": 2,
    "fee_waiver": 1
   },
   "needs_review": 0,
-  "intl_eligible": 35,
-  "sha256": "9f45b2b89f1d3e886a1003c0e8a0ffe7f302d3c5a2a0f97739a6300ad9d0d3e3",
+  "intl_eligible": 37,
+  "sha256": "e199dffe3021a3cc3708fbd3f6da77101bec9699be6be3562712fd0447cacd82",
   "parts": 1
  },
  "universitiesnz": {

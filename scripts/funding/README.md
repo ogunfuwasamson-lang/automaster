@@ -93,7 +93,7 @@ Each collector rewrites its data file and its manifest line; re-running is safe.
 | `ihk` | the IHK apprenticeship market (German chambers) | ~217,000 | Ausbildung offers (and dual study) from its public list pages; the click-counter links are never fetched |
 | `stipendiumhungaricum` | Stipendium Hungaricum's partner pages | 103 | one per sending partner: its national authority, official website and study options; named officials' personal addresses left out |
 | `labonnealternance` | La bonne alternance (French government) offers sitemap | ~1,840 | apprenticeships (alternance) in France, from each offer page's structured data |
-| `ukuniversities` | UK universities' own scholarship lists (one parser each) | 53 | Leeds (38: fee status, value, status) and Sheffield (15: each international award's own page, its value, whether it's automatic, the countries it's for and the date to accept an offer by; 7 are only for students from one school network or pathway provider, labelled `details.restricted_to`). Bristol next |
+| `ukuniversities` | UK universities' own scholarship lists (one parser each) | 55 | Leeds (38: fee status, value, status) and Sheffield (15: each international award's own page, its value, whether it's automatic, the countries it's for and the date to accept an offer by; 7 are only for students from one school network or pathway provider, labelled `details.restricted_to`) and Bristol (2: Think Big undergraduate and postgraduate, as its scholarships page values them; its other awards are in a search that needs JavaScript) |
 | `educanada` | EduCanada's data file (Government of Canada) | 34 | 20 open to non-Canadians; Canadians-only ones labelled domestic |
 | `studyinsweden` | Study in Sweden's scholarships data (Swedish Institute) | 60 | university, Swedish Institute and other scholarships, with eligible countries |
 | `scholarshipamerica` | Scholarship America's programme pages (scholarshipamerica.org/scholarship/...) | 430 | the scholarships it runs for companies, foundations and community funds: status, deadline, amount, kinds of school, states, eligibility, the programme's support mailbox; 100 are for one organisation's people (`details.restricted_to`). Most are between yearly cycles (359 closed, 71 open on 8 Dec 2026); the recheck reopens them |
@@ -155,9 +155,9 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
 
 ## Where the runs stand (8 Dec 2026)
 
-- 316,328 records from 29 sources: 217,687 apprenticeships from the two boards (`ihk`, `labonnealternance`) and 98,641
+- 316,330 records from 29 sources: 217,687 apprenticeships from the two boards (`ihk`, `labonnealternance`) and 98,643
   scholarships, grants, fellowships and loans. 8 Dec added `scholarshipamerica` (430) and `mastercard` (30); 9 Dec added
-  `vliruos` (20), `worldbank` (43), `studyinnl` (44), `turkiye` (6) and Sheffield's awards in `ukuniversities` (15).
+  `vliruos` (20), `worldbank` (43), `studyinnl` (44), `turkiye` (6), and Sheffield's (15) and Bristol's (2) awards in `ukuniversities`.
 
 - `academicworks`: done. 291 portals with public awards (17 more are demonstration or retired sites), 93,641 awards,
   87,110 of them read from their own page in full. Later runs read only what's new or changed. `--combine` rebuilds

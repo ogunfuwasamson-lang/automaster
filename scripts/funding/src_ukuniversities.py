@@ -91,7 +91,29 @@ def sheffield(f):
     return out
 
 
-UNIVERSITIES = [leeds, sheffield]
+BRISTOL = "https://www.bristol.ac.uk/international/fees-finance/scholarships/"
+BRISTOL_TB = "https://www.bristol.ac.uk/students/support/finances/scholarships/think-big-scholarships/"
+
+
+def bristol(f):
+    """Think Big, Bristol's flagship scheme for international students: its undergraduate and postgraduate awards, as the
+    scholarships page values them, and the deadline on the scheme's own page. Bristol's other awards are in a search
+    that only works with JavaScript, and Think Big's eligible courses are in an Airtable list."""
+    main_text = re.sub(r"\s+", " ", html_text(f.get(BRISTOL)) or "")
+    tb_text = re.sub(r"\s+", " ", html_text(f.get(BRISTOL_TB)) or "")
+    deadline = re.search(r"The application deadline is (\d{1,2} [A-Z][a-z]+ 20\d{2}) at [^.]+\.", tb_text)
+    out = []
+    for level, word in (("bachelor", "undergraduate"), ("master", "postgraduate")):
+        value = re.search(rf"Think Big {word} scholarships are valued at [^.]+\.", main_text)
+        if not value:
+            continue
+        facts = {"award value": value.group(0), "fee status": "international (overseas fee status)", "levels": [level],
+                 "deadline": parse_date(deadline.group(1)) if deadline else None, "deadline_text": deadline.group(0) if deadline else None}
+        out.append(("University of Bristol", f"Think Big {word.capitalize()} Scholarships", BRISTOL_TB, facts, f"{main_text} {tb_text}", BRISTOL))
+    return out
+
+
+UNIVERSITIES = [leeds, sheffield, bristol]
 
 
 def main():
