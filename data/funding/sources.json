@@ -201,6 +201,32 @@
   },
   "needs_review": 0
  },
+ "edinburgh": {
+  "name": "The University of Edinburgh's funding for international students",
+  "url": "https://registryservices.ed.ac.uk/student-funding/postgraduate/international",
+  "publisher": "The University of Edinburgh",
+  "source_type": "university",
+  "country": "GB",
+  "terms": "robots.txt (Drupal standard) disallows only the search; pages reached from the funding hubs",
+  "collected_at": "2026-12-09T08:24:13+00:00",
+  "records": 30,
+  "rejected": 0,
+  "by_status": {
+   "closed": 9,
+   "unknown": 11,
+   "open": 10
+  },
+  "by_category": {
+   "scholarship": 27,
+   "studentship": 1,
+   "prize": 1,
+   "fellowship": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 30,
+  "sha256": "4667ab5a4346c5f743b224f9b564c033bb763f73c6449235d36556078c8e7007",
+  "parts": 1
+ },
  "educanada": {
   "name": "EduCanada scholarships (Government of Canada)",
   "url": "https://www.educanada.ca/scholarships-bourses/search-scholarships-rechercher-bourses.aspx?lang=eng",

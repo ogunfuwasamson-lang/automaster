@@ -49,8 +49,9 @@ The same information is taken from other official channels instead, and each rec
 | awardexplorer.utoronto.ca (Toronto's Award Explorer) | its report service answers 403 to the search form | not collected |
 | students.ubc.ca (UBC's award search) | refuses even robots.txt (403); UBC's calendar no longer lists individual awards | not collected |
 | oas.org (OAS scholarships and its partnerships programme) | refuses even robots.txt (403, 9 Dec 2026) | not collected; the partner universities' own pages are the other way |
+| cambridgetrust.org (Cambridge Trust scholarships) | answers 403 to this crawler (9 Dec 2026) | not collected |
 
-Unreachable from this session's network: deutschlandstipendium.de and bmftr.bund.de (connections dropped), so the Deutschlandstipendium (about 300 universities, €300 a month, open to international students) waits for another route.
+Unreachable from this session's network: deutschlandstipendium.de and bmftr.bund.de (connections dropped), so the Deutschlandstipendium (about 300 universities, €300 a month, open to international students) waits for another route. studyinkorea.go.kr (the Global Korea Scholarship) also dropped every connection (9 Dec 2026): try again from another network.
 
 ## Files
 
@@ -103,6 +104,7 @@ Each collector rewrites its data file and its manifest line; re-running is safe.
 | `studyinnl` | Study in NL (Nuffic): the NL Scholarship page and the MENA Scholarship Programme's country pages | 44 | NL Scholarship (€5,000 in the first year, non-EEA students) once per participating institution, with its own scholarship page; MSP once per country (11), short courses for professionals |
 | `ares` | ARES International Training Scholarships (Wallonia-Brussels Federation): the current call's page | 10 | a specialised bachelor's, eight specialised master's and a continuing education course in Belgium, for permanent residents working in 32 partner countries (21 in Africa); travel, allowance, insurance, and tuition and visa costs for degrees. Built from the call page, which states every fact; a programme's own page adds its institution when ARES answers (it often drops connections through this network) |
 | `turkiye` | Türkiye Scholarships (Türkiye Bursları, YTB): the full-time and short-term programme pages | 6 | associate, bachelor's and graduate scholarships (stipend in lira, tuition, a year of Turkish, accommodation, insurance, flights; one window, 10 January to 20 February), and the success, research and KATİP programmes |
+| `edinburgh` | The University of Edinburgh's funding pages for international students (registryservices.ed.ac.uk): the hubs by region, college, doctoral study, online learning and undergraduate study, and each award's page | 30 | value, what it covers, the next deadline or "the deadline has now passed", level from the award's own name, and the countries named in its eligibility (Glenmore: 66 listed; Beit: Malawi, Zambia, Zimbabwe; Nyerere: Tanzania). Surgery Online is for nationals of low- and lower-middle-income countries and tells applicants to check the World Bank's yearly listing, so its countries come from the World Bank's country API on the day of the run (`details.country_list_from`). The Desmond Tutu award (church members) and the Asylum Seeker Scholarship (asylum-seeker fee status) are labelled `details.restricted_to`. Chevening, Commonwealth and GREAT pages are left to their own sources |
 | `flagship` | the site's own profiles (`src/content/scholarships.ts`), checked on the live official pages | 19 | every amount, full date and name in a profile is looked for on its official page; 11 confirmed, 8 `needs_review` with the facts not found listed in `details.unconfirmed` (several are on deeper pages: add those pages next) |
 
 ## The quarterly recheck (production)
@@ -154,11 +156,12 @@ a changed site than ended awards (`force` in either workflow, or `psql -v force=
 from the console's review queue (Funding catalog > Review queue: looks right, fix, reject; saved as `funding_reviews`
 with reviewer `staff:<id>`) are put back after every load, so a reload never undoes them.
 
-## Where the runs stand (8 Dec 2026)
+## Where the runs stand (9 Dec 2026)
 
-- 316,340 records from 30 sources: 217,687 apprenticeships from the two boards (`ihk`, `labonnealternance`) and 98,653
+- 316,370 records from 31 sources: 217,687 apprenticeships from the two boards (`ihk`, `labonnealternance`) and 98,683
   scholarships, grants, fellowships and loans. 8 Dec added `scholarshipamerica` (430) and `mastercard` (30); 9 Dec added
-  `vliruos` (20), `worldbank` (43), `studyinnl` (44), `turkiye` (6), `ares` (10), and Sheffield's (15) and Bristol's (2) awards in `ukuniversities`.
+  `vliruos` (20), `worldbank` (43), `studyinnl` (44), `turkiye` (6), `ares` (10), `edinburgh` (30), and Sheffield's (15)
+  and Bristol's (2) awards in `ukuniversities`.
 
 - `academicworks`: done. 291 portals with public awards (17 more are demonstration or retired sites), 93,641 awards,
   87,110 of them read from their own page in full. Later runs read only what's new or changed. `--combine` rebuilds
@@ -181,8 +184,10 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
 4. Universities' own award databases beyond AcademicWorks. Canada (tried 8 Dec 2026): Toronto refused, UBC's search
    refuses robots, Waterloo's Awards Directory lives inside its PeopleSoft student system (no plain pages); SFU,
    Manitoba and Saskatchewan are already in AcademicWorks. Still to try: McGill, Alberta, Western, Queen's, McMaster,
-   Ottawa, Dalhousie. UK: Glasgow has no sitemap and its list is a search robots.txt disallows; Sheffield and Bristol
-   publish lists by level (parsers next, in `src_ukuniversities.py`). Australia: universities' domestic scholarships.
+   Ottawa, Dalhousie. UK: Leeds, Sheffield, Bristol (`ukuniversities`) and Edinburgh (`edinburgh`) are collected;
+   Glasgow has no sitemap and its list is a search robots.txt disallows; the Cambridge Trust refuses this crawler.
+   Manchester next (its Global Futures country pages, and the Equity and Merit scholarships for six African
+   countries). Australia: universities' domestic scholarships.
 5. Funded PhDs and research grants: EURAXESS refuses listing pages after the first (see the table above).
 6. More scholarship administrators like Scholarship America: SmarterSelect next; Kaleidoscope's programme pages are
    built by script in the browser (no readable page). The Mastercard Foundation's other programmes (EleV, Young Africa

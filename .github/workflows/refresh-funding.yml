@@ -87,6 +87,7 @@ jobs:
           - src_studyinnl.py
           - src_turkiye.py
           - src_ares.py
+          - src_edinburgh.py
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
