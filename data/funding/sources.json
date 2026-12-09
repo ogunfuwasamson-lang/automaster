@@ -399,6 +399,29 @@
   },
   "needs_review": 0
  },
+ "manchester": {
+  "name": "The University of Manchester's scholarships for international students",
+  "url": "https://www.manchester.ac.uk/study/international/finance-and-scholarships/funding/",
+  "publisher": "The University of Manchester",
+  "source_type": "university",
+  "country": "GB",
+  "terms": "robots.txt disallows only content libraries, the search and campaign pages; pages reached from the funding pages",
+  "collected_at": "2026-12-09T08:31:27+00:00",
+  "records": 15,
+  "rejected": 0,
+  "by_status": {
+   "closed": 1,
+   "open": 13,
+   "upcoming": 1
+  },
+  "by_category": {
+   "scholarship": 15
+  },
+  "needs_review": 0,
+  "intl_eligible": 15,
+  "sha256": "e02664353f5ad785ba24cded52fd0cc7848789aeb7f2a612d1fc64c8f76970f7",
+  "parts": 1
+ },
  "mastercard": {
   "name": "Mastercard Foundation Scholars Program partners",
   "url": "https://mastercardfdn.org/en/what-we-do/our-programs/mastercard-foundation-scholars-program/where-to-apply/",

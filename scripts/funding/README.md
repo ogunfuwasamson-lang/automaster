@@ -105,6 +105,7 @@ Each collector rewrites its data file and its manifest line; re-running is safe.
 | `ares` | ARES International Training Scholarships (Wallonia-Brussels Federation): the current call's page | 10 | a specialised bachelor's, eight specialised master's and a continuing education course in Belgium, for permanent residents working in 32 partner countries (21 in Africa); travel, allowance, insurance, and tuition and visa costs for degrees. Built from the call page, which states every fact; a programme's own page adds its institution when ARES answers (it often drops connections through this network) |
 | `turkiye` | Türkiye Scholarships (Türkiye Bursları, YTB): the full-time and short-term programme pages | 6 | associate, bachelor's and graduate scholarships (stipend in lira, tuition, a year of Turkish, accommodation, insurance, flights; one window, 10 January to 20 February), and the success, research and KATİP programmes |
 | `edinburgh` | The University of Edinburgh's funding pages for international students (registryservices.ed.ac.uk): the hubs by region, college, doctoral study, online learning and undergraduate study, and each award's page | 30 | value, what it covers, the next deadline or "the deadline has now passed", level from the award's own name, and the countries named in its eligibility (Glenmore: 66 listed; Beit: Malawi, Zambia, Zimbabwe; Nyerere: Tanzania). Surgery Online is for nationals of low- and lower-middle-income countries and tells applicants to check the World Bank's yearly listing, so its countries come from the World Bank's country API on the day of the run (`details.country_list_from`). The Desmond Tutu award (church members) and the Asylum Seeker Scholarship (asylum-seeker fee status) are labelled `details.restricted_to`. Chevening, Commonwealth and GREAT pages are left to their own sources |
+| `manchester` | The University of Manchester: the Global Futures Scholarships on each country's page (linked from the scheme's page), the Equity and Merit Scholarships and the Humanitarian Scholarships | 15 | 13 Global Futures awards (£12,000 a year for undergraduates, £12,000 or £19,000 for master's, as a tuition discount), each kept once with every country page it's on (`details.country_pages`): its countries (by domicile), rounds and deadlines, excluded courses and the self-funded rule. Egypt's page lists Mauritius for the African master's award and five other pages don't, so both lists are kept in `details.countries_differ` and Mauritius is included. Equity and Merit: master's for Ethiopia, Malawi, Rwanda, Tanzania, Uganda and Zimbabwe (tuition, airfares, living costs, visa; closed for 2027). Humanitarian: two undergraduate places for people displaced by conflict (`details.restricted_to`), nationals of four visa-brake countries excluded. GREAT and Chevening awards on the same pages are left to their sources; the Women in STEM link was a dead page (9 Dec 2026) |
 | `flagship` | the site's own profiles (`src/content/scholarships.ts`), checked on the live official pages | 19 | every amount, full date and name in a profile is looked for on its official page; 11 confirmed, 8 `needs_review` with the facts not found listed in `details.unconfirmed` (several are on deeper pages: add those pages next) |
 
 ## The quarterly recheck (production)
@@ -158,10 +159,10 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
 
 ## Where the runs stand (9 Dec 2026)
 
-- 316,370 records from 31 sources: 217,687 apprenticeships from the two boards (`ihk`, `labonnealternance`) and 98,683
+- 316,385 records from 32 sources: 217,687 apprenticeships from the two boards (`ihk`, `labonnealternance`) and 98,698
   scholarships, grants, fellowships and loans. 8 Dec added `scholarshipamerica` (430) and `mastercard` (30); 9 Dec added
-  `vliruos` (20), `worldbank` (43), `studyinnl` (44), `turkiye` (6), `ares` (10), `edinburgh` (30), and Sheffield's (15)
-  and Bristol's (2) awards in `ukuniversities`.
+  `vliruos` (20), `worldbank` (43), `studyinnl` (44), `turkiye` (6), `ares` (10), `edinburgh` (30), `manchester` (15),
+  and Sheffield's (15) and Bristol's (2) awards in `ukuniversities`.
 
 - `academicworks`: done. 291 portals with public awards (17 more are demonstration or retired sites), 93,641 awards,
   87,110 of them read from their own page in full. Later runs read only what's new or changed. `--combine` rebuilds
@@ -184,10 +185,10 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
 4. Universities' own award databases beyond AcademicWorks. Canada (tried 8 Dec 2026): Toronto refused, UBC's search
    refuses robots, Waterloo's Awards Directory lives inside its PeopleSoft student system (no plain pages); SFU,
    Manitoba and Saskatchewan are already in AcademicWorks. Still to try: McGill, Alberta, Western, Queen's, McMaster,
-   Ottawa, Dalhousie. UK: Leeds, Sheffield, Bristol (`ukuniversities`) and Edinburgh (`edinburgh`) are collected;
+   Ottawa, Dalhousie. UK: Leeds, Sheffield, Bristol (`ukuniversities`), Edinburgh (`edinburgh`) and Manchester (`manchester`) are collected;
    Glasgow has no sitemap and its list is a search robots.txt disallows; the Cambridge Trust refuses this crawler.
-   Manchester next (its Global Futures country pages, and the Equity and Merit scholarships for six African
-   countries). Australia: universities' domestic scholarships.
+   Next: other UK universities with country pages or award lists
+   (Warwick, Birmingham, Nottingham, King's College London, UCL). Australia: universities' domestic scholarships.
 5. Funded PhDs and research grants: EURAXESS refuses listing pages after the first (see the table above).
 6. More scholarship administrators like Scholarship America: SmarterSelect next; Kaleidoscope's programme pages are
    built by script in the browser (no readable page). The Mastercard Foundation's other programmes (EleV, Young Africa
