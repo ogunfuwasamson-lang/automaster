@@ -831,5 +831,30 @@
   "intl_eligible": 43,
   "sha256": "ba44d0064397765c56c699c5c5b2ce9a9139e1c608fac799cdd136931aa3e94d",
   "parts": 1
+ },
+ "york": {
+  "name": "The University of York's funding pages",
+  "url": "https://www.york.ac.uk/study/postgraduate-taught/funding/international/",
+  "publisher": "University of York",
+  "source_type": "university",
+  "country": "GB",
+  "terms": "robots.txt disallows nothing on these pages; awards reached from the funding pages",
+  "collected_at": "2026-12-09T08:59:07+00:00",
+  "records": 42,
+  "rejected": 0,
+  "by_status": {
+   "unknown": 42
+  },
+  "by_category": {
+   "scholarship": 32,
+   "bursary": 4,
+   "loan": 3,
+   "tuition_discount": 2,
+   "studentship": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 35,
+  "sha256": "4476029a41559e5a1499e994c4d1cf0a543267cc311a2e87dfa42d78acf732c7",
+  "parts": 1
  }
 }

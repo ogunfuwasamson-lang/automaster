@@ -112,6 +112,7 @@ Each collector rewrites its data file and its manifest line; re-running is safe.
 | `mcgill` | McGill University's Undergraduate Scholarships and Awards calendar: the yearly PDF linked from the calendar's page (read from the page each run, since its name changes with each revision) | 2,099 | every undergraduate award with its terms and value (678 state an amount in CAD), and where it sits in the calendar (`details.stage`): 134 entrance awards (no individual applications: students are considered through McGill's entrance scholarship application, the `apply_url`), 1,125 for current students by faculty (`details.faculty`), 752 financial assistance (bursaries and loans), 73 athletic and 15 activity awards. Varsity-team awards are labelled `details.restricted_to`; cross-references and the bare list of old restricted funds are skipped. Robots asks for 5 s between requests |
 | `southampton` | The University of Southampton's award pages (every one its sitemaps list) | 44 | each page's key facts (funding type, total value, application deadline, who it's for), what you get, eligibility, its eligible countries and how to apply: 13 country awards (the 75th Anniversary scholarships for Nigeria, Ghana, India, China and eight more), faculty Global Talent awards, PhD and UK-student awards. An award open to every country is kept as open to all, less the countries its list leaves out (`nationalities_excluded`: the global 75th Anniversary award skips the twelve countries with their own); "No deadline" is a rolling award; nine pages in the older layout are read from their opening paragraph and dates; awards for forced migrants or by heritage are labelled `details.restricted_to`. Partner schemes (Chevening, Commonwealth, Fulbright, GREAT and others) are left to their sources |
 | `sussex` | The University of Sussex's scholarship database: the undergraduate, Masters and PhD browse pages (followed to the last page) and each award's page | 62 | what you get, type of award, who funds it, who is and isn't eligible, the number of awards, the deadline and how to apply: nine Sussex country scholarships for Masters students (India, Nigeria, Bangladesh, Egypt, Nepal, Pakistan, Sri Lanka, Türkiye, Vietnam), the Global Flourishing awards for 11 to 14 countries, Chancellor's International Scholarships, and 25 funded PhDs. Names keep the intake year, since the same award has a page per intake. The Stuart Hall Foundation studentships (Black UK residents) are labelled `details.restricted_to` |
+| `york` | The University of York's funding pages: undergraduate international scholarships, taught postgraduate funding for international and UK students, research funding, and each award's page | 42 | each page's key points (funding, academic year, who it's open to, level, number available) and its eligibility: the York International and Global Impact scholarships with their country lists, achievement and Equal Access awards (sanctuary seekers, labelled restricted), UK bursaries, and outside awards York lists for its students (CSC, BAföG, Lånekassen, COLFUTURO, John Monash, Saïd Foundation, Tan Kah Kee and others) under their own sponsor. An amount is kept only when the page names its currency ("$U120,000" and bare "$12,000" are left as notes). The funding hubs themselves are skipped |
 | `flagship` | the site's own profiles (`src/content/scholarships.ts`), checked on the live official pages | 19 | every amount, full date and name in a profile is looked for on its official page; 11 confirmed, 8 `needs_review` with the facts not found listed in `details.unconfirmed` (several are on deeper pages: add those pages next) |
 
 ## The quarterly recheck (production)
@@ -165,10 +166,10 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
 
 ## Where the runs stand (9 Dec 2026)
 
-- 318,590 records from 35 sources: 217,687 apprenticeships from the two boards (`ihk`, `labonnealternance`) and 100,903
+- 318,632 records from 36 sources: 217,687 apprenticeships from the two boards (`ihk`, `labonnealternance`) and 100,945
   scholarships, grants, fellowships and loans. 8 Dec added `scholarshipamerica` (430) and `mastercard` (30); 9 Dec added
   `vliruos` (20), `worldbank` (43), `studyinnl` (44), `turkiye` (6), `ares` (10), `edinburgh` (30), `manchester` (15),
-  `mcgill` (2,099), `southampton` (44), `sussex` (62), and Sheffield's (15) and Bristol's (2) awards in `ukuniversities`.
+  `mcgill` (2,099), `southampton` (44), `sussex` (62), `york` (42), and Sheffield's (15) and Bristol's (2) awards in `ukuniversities`.
 
 - `academicworks`: done. 291 portals with public awards (17 more are demonstration or retired sites), 93,641 awards,
   87,110 of them read from their own page in full. Later runs read only what's new or changed. `--combine` rebuilds
@@ -191,13 +192,12 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
 4. Universities' own award databases beyond AcademicWorks. Canada (tried 8 Dec 2026): Toronto refused, UBC's search
    refuses robots, Waterloo's Awards Directory lives inside its PeopleSoft student system (no plain pages); SFU,
    Manitoba and Saskatchewan are already in AcademicWorks; McGill's calendar is collected (`mcgill`). Still to try: Alberta, Western, Queen's, McMaster,
-   Ottawa, Dalhousie. UK: Leeds, Sheffield, Bristol (`ukuniversities`), Edinburgh (`edinburgh`), Manchester (`manchester`), Southampton (`southampton`) and Sussex (`sussex`) are collected;
+   Ottawa, Dalhousie. UK: Leeds, Sheffield, Bristol (`ukuniversities`), Edinburgh (`edinburgh`), Manchester (`manchester`), Southampton (`southampton`), Sussex (`sussex`) and York (`york`) are collected;
    Glasgow has no sitemap and its list is a search robots.txt disallows; the Cambridge Trust refuses this crawler.
    Not collected: Birmingham's and Nottingham's sitemaps list few award pages (their lists are searches); King's College
    London disallows `/study-at-kings/` in robots.txt; UCL's finder refuses this crawler; Warwick's sitemap lists no award
    pages. Leicester refuses even robots.txt (403); Exeter's funding search returns awards only for a submitted query
-   (no award pages); Loughborough's and Reading's scholarship addresses have moved. Next: York (an international
-   scholarships page with one page per award).
+   (no award pages); Loughborough's and Reading's scholarship addresses have moved.
    Australia: universities' domestic scholarships.
 5. Funded PhDs and research grants: EURAXESS refuses listing pages after the first (see the table above).
 6. More scholarship administrators like Scholarship America: SmarterSelect's robots.txt disallows all crawlers; Kaleidoscope's programme pages are

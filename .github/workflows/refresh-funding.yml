@@ -92,6 +92,7 @@ jobs:
           - src_mcgill.py
           - src_southampton.py
           - src_sussex.py
+          - src_york.py
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
