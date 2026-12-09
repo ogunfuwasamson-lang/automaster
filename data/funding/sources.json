@@ -811,6 +811,35 @@
   "sha256": "8b53b191ac2855d4c8ccd248e3aff7c18c42df4792a1bbc8bfe087a23490c738",
   "parts": 1
  },
+ "western": {
+  "name": "Western University's award search",
+  "url": "https://studentservices.uwo.ca/secure/Awards/awardMain.cfm",
+  "publisher": "Western University",
+  "source_type": "university",
+  "country": "CA",
+  "terms": "robots.txt (studentservices.uwo.ca) disallows only /ScheduledTasks/; the search's own page lists every award",
+  "collected_at": "2026-12-09T09:00:59+00:00",
+  "records": 2169,
+  "rejected": 0,
+  "by_status": {
+   "unknown": 1062,
+   "open": 1087,
+   "closed": 20
+  },
+  "by_category": {
+   "scholarship": 1633,
+   "bursary": 439,
+   "prize": 79,
+   "fellowship": 9,
+   "travel_grant": 6,
+   "grant": 2,
+   "studentship": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 42,
+  "sha256": "a2aa84ba614ff511873595ec84169be57a167cd0cdbd1544743e0840db5526f6",
+  "parts": 1
+ },
  "worldbank": {
   "name": "Joint Japan/World Bank Graduate Scholarship Program (JJ/WBGSP)",
   "url": "https://www.worldbank.org/en/programs/scholarships/jj-wbgsp",

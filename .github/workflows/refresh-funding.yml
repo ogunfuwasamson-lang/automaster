@@ -93,6 +93,7 @@ jobs:
           - src_southampton.py
           - src_sussex.py
           - src_york.py
+          - src_western.py
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
