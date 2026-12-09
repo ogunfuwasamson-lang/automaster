@@ -82,6 +82,9 @@ jobs:
           - src_ukuniversities.py
           - src_scholarshipamerica.py
           - src_mastercard.py
+          - src_vliruos.py
+          - src_worldbank.py
+          - src_studyinnl.py
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

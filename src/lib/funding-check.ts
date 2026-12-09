@@ -185,3 +185,10 @@ export function needsExpert(old: { amount_usd?: number | null; full_funding?: bo
   if (changes.still_offered === false) return true;
   return (old.amount_usd ?? 0) >= BIG_AWARD_USD || !!old.full_funding;
 }
+
+// a record whose deadline has passed but which lists a later date (a second application window, a later round): the
+// next one, so the daily sweep moves the deadline on instead of closing the record. null when none is left
+export function nextDeadline(deadlines: { date: string }[] | null | undefined, today: string): string | null {
+  const later = (deadlines ?? []).map((d) => d.date).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= today).sort();
+  return later[0] ?? null;
+}

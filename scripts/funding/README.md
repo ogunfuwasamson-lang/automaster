@@ -48,6 +48,7 @@ The same information is taken from other official channels instead, and each rec
 | euraxess.ec.europa.eu (EURAXESS jobs and funding) | its firewall answers 403 "Disallowed by robots.txt" to every listing page after the first, although robots.txt allows `/jobs/search?page=` and `/funding/search?page=` (8 Dec 2026) | not collected; ask EURAXESS for its partners' data feed |
 | awardexplorer.utoronto.ca (Toronto's Award Explorer) | its report service answers 403 to the search form | not collected |
 | students.ubc.ca (UBC's award search) | refuses even robots.txt (403); UBC's calendar no longer lists individual awards | not collected |
+| oas.org (OAS scholarships and its partnerships programme) | refuses even robots.txt (403, 9 Dec 2026) | not collected; the partner universities' own pages are the other way |
 
 Unreachable from this session's network: deutschlandstipendium.de and bmftr.bund.de (connections dropped), so the Deutschlandstipendium (about 300 universities, €300 a month, open to international students) waits for another route.
 
@@ -97,13 +98,17 @@ Each collector rewrites its data file and its manifest line; re-running is safe.
 | `studyinsweden` | Study in Sweden's scholarships data (Swedish Institute) | 60 | university, Swedish Institute and other scholarships, with eligible countries |
 | `scholarshipamerica` | Scholarship America's programme pages (scholarshipamerica.org/scholarship/...) | 430 | the scholarships it runs for companies, foundations and community funds: status, deadline, amount, kinds of school, states, eligibility, the programme's support mailbox; 100 are for one organisation's people (`details.restricted_to`). Most are between yearly cycles (359 closed, 71 open on 8 Dec 2026); the recheck reopens them |
 | `mastercard` | the Mastercard Foundation Scholars Program's partner list (the data file its own "Where to apply" page loads) and each partner's page | 30 | one per partner university, since each runs its own admissions: open or closed, levels, country, the partner's website; for young Africans, what it covers quoted from the programme page. Four partner pages name only a city, so their country is left blank |
+| `vliruos` | VLIR-UOS ICP Connect scholarships (Flemish development cooperation): each programme's page, the country list and the scholarships page | 20 | full scholarships (tuition, travel, insurance, living costs) for English-taught bachelor's and master's programmes in Flanders, for nationals and residents of 25 countries (16 in Africa); each programme's window or "not available for scholarship" this call; age limits quoted |
+| `worldbank` | the Joint Japan/World Bank Graduate Scholarship Program's participating programmes, eligible countries and programme page | 43 | one per participating master's programme (the scholarship is only for students admitted to one), for nationals of 87 developing countries; tuition, stipend, airfare, insurance; both 2027 application windows in `deadlines`. The list names universities, not countries: each host country is the university's location (`details.host_country_from`) |
+| `studyinnl` | Study in NL (Nuffic): the NL Scholarship page and the MENA Scholarship Programme's country pages | 44 | NL Scholarship (€5,000 in the first year, non-EEA students) once per participating institution, with its own scholarship page; MSP once per country (11), short courses for professionals |
 | `flagship` | the site's own profiles (`src/content/scholarships.ts`), checked on the live official pages | 19 | every amount, full date and name in a profile is looked for on its official page; 11 confirmed, 8 `needs_review` with the facts not found listed in `details.unconfirmed` (several are on deeper pages: add those pages next) |
 
 ## The quarterly recheck (production)
 
 `src/agents/funding.ts`, scheduled daily at 05:00 UTC by `api/worker`:
 
-1. `funding.sweep` rolls statuses over by date (open to closed after the deadline, upcoming to open) and queues the
+1. `funding.sweep` rolls statuses over by date (open to closed after the deadline, upcoming to open; a record that lists
+   a later date in `deadlines`, such as a second application window, moves on to it instead of closing) and queues the
    records due a look (`next_check_at`: a quarter after the last check, or the day after a sooner deadline), up to
    `FUNDING_RECHECKS_PER_DAY` (2,500), spread over the day.
 2. `funding.recheck` reads the record's source page (robots.txt, its own user agent `ivyward-funding-check`):
@@ -149,8 +154,9 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
 
 ## Where the runs stand (8 Dec 2026)
 
-- 316,200 records from 25 sources: 217,687 apprenticeships from the two boards (`ihk`, `labonnealternance`) and 98,513
-  scholarships, grants, fellowships and loans. 8 Dec added `scholarshipamerica` (430) and `mastercard` (30).
+- 316,307 records from 28 sources: 217,687 apprenticeships from the two boards (`ihk`, `labonnealternance`) and 98,620
+  scholarships, grants, fellowships and loans. 8 Dec added `scholarshipamerica` (430) and `mastercard` (30); 9 Dec added
+  `vliruos` (20), `worldbank` (43) and `studyinnl` (44).
 
 - `academicworks`: done. 291 portals with public awards (17 more are demonstration or retired sites), 93,641 awards,
   87,110 of them read from their own page in full. Later runs read only what's new or changed. `--combine` rebuilds
@@ -179,6 +185,11 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
 6. More scholarship administrators like Scholarship America: SmarterSelect next; Kaleidoscope's programme pages are
    built by script in the browser (no readable page). The Mastercard Foundation's other programmes (EleV, Young Africa
    Works) are not scholarships.
+   Development-cooperation programmes still to add: ARES (Wallonia-Brussels; `src_ares.py` is written, but the site
+   drops connections through this network, so it needs a calmer run), TaiwanICDF's degree programmes (its list is in
+   PDF guidebooks on an old site), ADB-Japan Scholarship institutions, Türkiye Bursları, Poland's NAWA. The Pan
+   African University's site is stale (its admissions page still shows the 2019/2020 call), so it waits. UK: Sheffield
+   has about 20 international awards, each on its own page.
 7. Loans: lenders' own lists of supported schools (MPOWER, Prodigy Finance) as one record per lender and school;
    government loans by country.
 8. Apprenticeships: UK Find an Apprenticeship API (needs an API key from the developer portal, requested through the

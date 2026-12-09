@@ -470,6 +470,28 @@
   },
   "needs_review": 0
  },
+ "studyinnl": {
+  "name": "Study in NL: the NL Scholarship and the MENA Scholarship Programme",
+  "url": "https://www.studyinnl.org/finances/nl-scholarship",
+  "publisher": "Nuffic (for the Dutch Ministry of Education and the Ministry of Foreign Affairs)",
+  "source_type": "government",
+  "country": "NL",
+  "terms": "robots.txt disallows only the search and its filters; pages from the site's own sitemap",
+  "collected_at": "2026-12-09T07:49:05+00:00",
+  "records": 44,
+  "rejected": 0,
+  "by_status": {
+   "unknown": 11,
+   "open": 33
+  },
+  "by_category": {
+   "scholarship": 44
+  },
+  "needs_review": 0,
+  "intl_eligible": 44,
+  "sha256": "3611382c4ac00f37c6c12b595a7a62ec5a3f08b9e2d9bc3b4a639e74327901dc",
+  "parts": 1
+ },
  "studyinsweden": {
   "name": "Study in Sweden scholarships",
   "url": "https://studyinsweden.se/scholarships/",
@@ -590,6 +612,50 @@
   "needs_review": 0,
   "intl_eligible": 144,
   "sha256": "0280ff34fc347c9244d09b3a7477a43ddb223429b473f633d9f3fda5b2ec8d20",
+  "parts": 1
+ },
+ "vliruos": {
+  "name": "VLIR-UOS ICP Connect scholarships",
+  "url": "https://www.vliruos.be/get-funded/study-scholarships",
+  "publisher": "VLIR-UOS (Flemish Interuniversity Council, Belgian development cooperation)",
+  "source_type": "government",
+  "country": "BE",
+  "terms": "robots.txt (Drupal standard) allows the pages; programme pages linked from the scholarships page",
+  "collected_at": "2026-12-09T07:41:09+00:00",
+  "records": 20,
+  "rejected": 0,
+  "by_status": {
+   "open": 8,
+   "closed": 9,
+   "unknown": 3
+  },
+  "by_category": {
+   "scholarship": 20
+  },
+  "needs_review": 0,
+  "intl_eligible": 20,
+  "sha256": "8b53b191ac2855d4c8ccd248e3aff7c18c42df4792a1bbc8bfe087a23490c738",
+  "parts": 1
+ },
+ "worldbank": {
+  "name": "Joint Japan/World Bank Graduate Scholarship Program (JJ/WBGSP)",
+  "url": "https://www.worldbank.org/en/programs/scholarships/jj-wbgsp",
+  "publisher": "World Bank (funded by the Government of Japan)",
+  "source_type": "government",
+  "country": "US",
+  "terms": "robots.txt allows the scholarship pages",
+  "collected_at": "2026-12-09T07:44:21+00:00",
+  "records": 43,
+  "rejected": 0,
+  "by_status": {
+   "upcoming": 43
+  },
+  "by_category": {
+   "scholarship": 43
+  },
+  "needs_review": 0,
+  "intl_eligible": 43,
+  "sha256": "ba44d0064397765c56c699c5c5b2ce9a9139e1c608fac799cdd136931aa3e94d",
   "parts": 1
  }
 }

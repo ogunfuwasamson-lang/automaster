@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { needsExpert, nextCheckAt, pageText, quoteOnPage, readable, robotsAllows, statusFor, textHash, verifiedChanges } from "@/lib/funding-check";
+import { needsExpert, nextCheckAt, nextDeadline, pageText, quoteOnPage, readable, robotsAllows, statusFor, textHash, verifiedChanges } from "@/lib/funding-check";
 
 const page = pageText(`<html><head><style>.x{}</style><script>var a=1</script></head><body>
   <h1>Example Excellence Scholarship</h1><p>Award: &euro;1,200 per month&nbsp;for up to 24 months.</p>
@@ -72,5 +72,16 @@ describe("funding recheck", () => {
     expect(needsExpert({ amount_usd: 2_000, full_funding: true }, { amount_max: 900 })).toBe(true);
     expect(needsExpert({ amount_usd: 100 }, { still_offered: false })).toBe(true);
     expect(needsExpert({ amount_usd: 50_000 }, {})).toBe(false);
+  });
+});
+
+describe("a second application window", () => {
+  it("moves the deadline on to the next listed date, and closes when none is left", () => {
+    const windows = [{ date: "2027-02-26", label: "Window 1" }, { date: "2027-05-21", label: "Window 2" }];
+    expect(nextDeadline(windows, "2027-02-27")).toBe("2027-05-21");
+    expect(nextDeadline(windows, "2027-02-26")).toBe("2027-02-26");
+    expect(nextDeadline(windows, "2027-05-22")).toBeNull();
+    expect(nextDeadline([], "2027-01-01")).toBeNull();
+    expect(nextDeadline(null, "2027-01-01")).toBeNull();
   });
 });

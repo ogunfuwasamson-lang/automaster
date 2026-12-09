@@ -4,7 +4,8 @@ import type { Handler } from "./index";
 import { admin } from "@/lib/supabase/admin";
 import { runStructured } from "@/lib/llm";
 import { safeFetch } from "@/lib/net-guard";
-import { needsExpert, nextCheckAt, quoteOnPage, readable, robotsAllows, statusFor, textHash, verifiedChanges, type Proposal } from "@/lib/funding-check";
+import { needsExpert, nextCheckAt, nextDeadline, quoteOnPage, readable, robotsAllows, statusFor, textHash, verifiedChanges, type Proposal } from "@/lib/funding-check";
+import { every } from "@/lib/paging";
 
 // the funding catalog's quarterly recheck (founder's call, 4 dec 2026). the catalog is collected from official sources
 // by scripts/funding (each fact with the page's own words for it); this agent keeps it true afterwards. every day
@@ -146,6 +147,14 @@ export const funding: Record<string, Handler> = {
     const now = new Date();
     const today = now.toISOString().slice(0, 10);
     const stamp = { updated_at: now.toISOString() };
+    // a record that lists a later date (a second application window) moves on to it instead of closing
+    const passed = await every<{ id: string; deadlines: { date: string }[] | null }>((a, b) =>
+      db.from("funding_opportunities").select("id, deadlines").eq("status", "open").lt("deadline", today).not("source_id", "is", null).order("id").range(a, b),
+    ).catch(() => []);
+    for (const r of passed) {
+      const next = nextDeadline(r.deadlines, today);
+      if (next) await db.from("funding_opportunities").update({ deadline: next, ...stamp }).eq("id", r.id);
+    }
     await db.from("funding_opportunities").update({ status: "closed", ...stamp }).eq("status", "open").lt("deadline", today).not("source_id", "is", null);
     await db.from("funding_opportunities").update({ status: "open", ...stamp }).eq("status", "upcoming").lte("opens_on", today).gte("deadline", today);
     // a re-collected source the quarterly refresh hasn't reached in four months: its offers may be long gone, so they
