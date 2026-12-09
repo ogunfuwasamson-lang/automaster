@@ -641,6 +641,31 @@
   },
   "needs_review": 0
  },
+ "sussex": {
+  "name": "The University of Sussex's scholarship database",
+  "url": "https://www.sussex.ac.uk/study/fees-funding/masters-scholarships",
+  "publisher": "University of Sussex",
+  "source_type": "university",
+  "country": "GB",
+  "terms": "robots.txt disallows nothing on these pages; awards reached from the database's browse pages",
+  "collected_at": "2026-12-09T08:54:08+00:00",
+  "records": 62,
+  "rejected": 0,
+  "by_status": {
+   "open": 60,
+   "closed": 2
+  },
+  "by_category": {
+   "tuition_discount": 32,
+   "scholarship": 25,
+   "studentship": 4,
+   "bursary": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 23,
+  "sha256": "0c140213856c4c27836b3070891b38afe611ccac4d31a4be23451565c3b0ecce",
+  "parts": 1
+ },
  "swissexcellence": {
   "name": "Swiss Government Excellence Scholarships, by country",
   "url": "https://www.sbfi.admin.ch/en/swiss-government-excellence-scholarships",
