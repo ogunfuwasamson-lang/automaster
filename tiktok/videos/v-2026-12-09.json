@@ -1,0 +1,32 @@
+{
+  "id": "v-2026-12-09",
+  "kind": "hook-demo",
+  "title": "the eiffel scholarship has no form you fill in yourself",
+  "caption": "the eiffel scholarship: you can't apply on your own. your french school nominates you, and its internal deadline is often november or december. ask your school this week 👀 who can apply and the real deadline, checked on ivyward\n\n#eiffelscholarship #studyinfrance #campusfrance #scholarships #mastersabroad #internationalstudents #studytok",
+  "ai_people": true,
+  "facts": "Ivyward find_scholarships (France, Master's) and scholarship_deadlines: France Excellence Eiffel, partly funded, master's and PhD, international students nominated by a French higher-education institution; institutions nominate to Campus France by early January, internal deadlines often November or December 2026; official page campusfrance.org. Page /scholarships/eiffel-excellence exists on main. 9 Dec 2026",
+  "sources": "hook still: Qwen image 3.0 (MiniMax out of credit upstream again); hook clip: Kling 2.6 i2v 720p 5 s (Monid)",
+  "segments": [
+    {
+      "type": "clip",
+      "seconds": 5,
+      "url": "https://v16-kling-fdl.klingai.com/bs2/upload-ylab-stunt-sgp/muse/926143054183661598/VIDEO/20261209/2d6b62e99baf627277e6316150da8fae-4be96ff9-d826-4470-8594-37df69d60cf1_c2pa.mp4?cacheKey=ChtzZWN1cml0eS5rbGluZy5tZXRhX2VuY3J5cHQSsAHi4PVmokxl4EvGSOoOLxjAnnACvY6cQ-fOzu6kZrz2awDFmJ2iZfnO3KHsuH-4_jxPhna5mmuSZxU9YOymjqZfeDpEk3By-XiaOUXoYO0apya8eG4ao4Xb19zSfmXUEh7VlqZOuFJTDLiulxi9GPJYx6Jp3INLK5l1-VOHzIx6MO36bLepiZSZCxqPpiomEG57B4G0wldSY8vzCE-VR3fAonG2_0fX10R65HCwfwMXDRoSk8Q9wF5iLa3FHD-a4yQLv8RpIiC7XmWw9aIXyIl3_UyWqZmq-cdyJ1WG_w9VBtBWVeHSCygFMAE&x-kcdn-pid=112781&ksSecret=11b70ea8f5fdf0d1e6b813144bfe642f&ksTime=6b407828",
+      "text": "pov: you search for the eiffel scholarship application form and find out only your french school can nominate you 😭"
+    },
+    {
+      "type": "scroll",
+      "seconds": 9,
+      "url": "https://tryivyward.com/scholarships/eiffel-excellence",
+      "text": "who can apply and the real deadline, from the official page",
+      "textPos": "bottom",
+      "from": 0,
+      "speed": 200
+    },
+    {
+      "type": "card",
+      "seconds": 2.5,
+      "text": "Ivyward",
+      "sub": "every scholarship deadline, free, on tryivyward.com"
+    }
+  ]
+}
