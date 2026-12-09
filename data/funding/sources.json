@@ -538,6 +538,29 @@
   },
   "needs_review": 0
  },
+ "turkiye": {
+  "name": "Türkiye Scholarships (Türkiye Bursları)",
+  "url": "https://www.turkiyeburslari.gov.tr/fulltimeprograms",
+  "publisher": "Presidency for Turks Abroad and Related Communities (YTB), Republic of Türkiye",
+  "source_type": "government",
+  "country": "TR",
+  "terms": "robots.txt is empty (allows all); the programme pages",
+  "collected_at": "2026-12-09T07:54:12+00:00",
+  "records": 6,
+  "rejected": 0,
+  "by_status": {
+   "upcoming": 3,
+   "unknown": 2,
+   "rolling": 1
+  },
+  "by_category": {
+   "scholarship": 6
+  },
+  "needs_review": 0,
+  "intl_eligible": 6,
+  "sha256": "8c6ac8257e7d75074e9219a97edb7cf7d44b6f71487faf8b9a7e3cf8dcfe3b40",
+  "parts": 1
+ },
  "ukuniversities": {
   "name": "UK universities' own scholarship lists",
   "url": "https://www.leeds.ac.uk/scholarships",
@@ -545,23 +568,24 @@
   "source_type": "university",
   "country": "GB",
   "terms": "each university's robots.txt obeyed; their own scholarship search pages",
-  "collected_at": "2026-12-05T05:33:25+00:00",
-  "records": 38,
-  "rejected": 0,
+  "collected_at": "2026-12-09T07:58:08+00:00",
+  "records": 53,
+  "rejected": 3,
   "by_status": {
    "closed": 10,
-   "open": 28
+   "open": 29,
+   "unknown": 14
   },
-  "intl_eligible": 20,
-  "sha256": "422bfa5c4d24bdf87e45e125babf6ff32a5f43a92764d11079b77157a882aef0",
-  "parts": 1,
   "by_category": {
-   "scholarship": 24,
-   "tuition_discount": 11,
+   "scholarship": 37,
+   "tuition_discount": 13,
    "bursary": 2,
    "fee_waiver": 1
   },
-  "needs_review": 0
+  "needs_review": 0,
+  "intl_eligible": 35,
+  "sha256": "9f45b2b89f1d3e886a1003c0e8a0ffe7f302d3c5a2a0f97739a6300ad9d0d3e3",
+  "parts": 1
  },
  "universitiesnz": {
   "name": "Universities New Zealand scholarships",

@@ -93,7 +93,7 @@ Each collector rewrites its data file and its manifest line; re-running is safe.
 | `ihk` | the IHK apprenticeship market (German chambers) | ~217,000 | Ausbildung offers (and dual study) from its public list pages; the click-counter links are never fetched |
 | `stipendiumhungaricum` | Stipendium Hungaricum's partner pages | 103 | one per sending partner: its national authority, official website and study options; named officials' personal addresses left out |
 | `labonnealternance` | La bonne alternance (French government) offers sitemap | ~1,840 | apprenticeships (alternance) in France, from each offer page's structured data |
-| `ukuniversities` | UK universities' own scholarship lists (one parser each) | 38 | Leeds so far (fee status, value, status); add Glasgow, Bristol, Sheffield next |
+| `ukuniversities` | UK universities' own scholarship lists (one parser each) | 53 | Leeds (38: fee status, value, status) and Sheffield (15: each international award's own page, its value, whether it's automatic, the countries it's for and the date to accept an offer by; 7 are only for students from one school network or pathway provider, labelled `details.restricted_to`). Bristol next |
 | `educanada` | EduCanada's data file (Government of Canada) | 34 | 20 open to non-Canadians; Canadians-only ones labelled domestic |
 | `studyinsweden` | Study in Sweden's scholarships data (Swedish Institute) | 60 | university, Swedish Institute and other scholarships, with eligible countries |
 | `scholarshipamerica` | Scholarship America's programme pages (scholarshipamerica.org/scholarship/...) | 430 | the scholarships it runs for companies, foundations and community funds: status, deadline, amount, kinds of school, states, eligibility, the programme's support mailbox; 100 are for one organisation's people (`details.restricted_to`). Most are between yearly cycles (359 closed, 71 open on 8 Dec 2026); the recheck reopens them |
@@ -101,6 +101,7 @@ Each collector rewrites its data file and its manifest line; re-running is safe.
 | `vliruos` | VLIR-UOS ICP Connect scholarships (Flemish development cooperation): each programme's page, the country list and the scholarships page | 20 | full scholarships (tuition, travel, insurance, living costs) for English-taught bachelor's and master's programmes in Flanders, for nationals and residents of 25 countries (16 in Africa); each programme's window or "not available for scholarship" this call; age limits quoted |
 | `worldbank` | the Joint Japan/World Bank Graduate Scholarship Program's participating programmes, eligible countries and programme page | 43 | one per participating master's programme (the scholarship is only for students admitted to one), for nationals of 87 developing countries; tuition, stipend, airfare, insurance; both 2027 application windows in `deadlines`. The list names universities, not countries: each host country is the university's location (`details.host_country_from`) |
 | `studyinnl` | Study in NL (Nuffic): the NL Scholarship page and the MENA Scholarship Programme's country pages | 44 | NL Scholarship (€5,000 in the first year, non-EEA students) once per participating institution, with its own scholarship page; MSP once per country (11), short courses for professionals |
+| `turkiye` | Türkiye Scholarships (Türkiye Bursları, YTB): the full-time and short-term programme pages | 6 | associate, bachelor's and graduate scholarships (stipend in lira, tuition, a year of Turkish, accommodation, insurance, flights; one window, 10 January to 20 February), and the success, research and KATİP programmes |
 | `flagship` | the site's own profiles (`src/content/scholarships.ts`), checked on the live official pages | 19 | every amount, full date and name in a profile is looked for on its official page; 11 confirmed, 8 `needs_review` with the facts not found listed in `details.unconfirmed` (several are on deeper pages: add those pages next) |
 
 ## The quarterly recheck (production)
@@ -154,9 +155,9 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
 
 ## Where the runs stand (8 Dec 2026)
 
-- 316,307 records from 28 sources: 217,687 apprenticeships from the two boards (`ihk`, `labonnealternance`) and 98,620
+- 316,328 records from 29 sources: 217,687 apprenticeships from the two boards (`ihk`, `labonnealternance`) and 98,641
   scholarships, grants, fellowships and loans. 8 Dec added `scholarshipamerica` (430) and `mastercard` (30); 9 Dec added
-  `vliruos` (20), `worldbank` (43) and `studyinnl` (44).
+  `vliruos` (20), `worldbank` (43), `studyinnl` (44), `turkiye` (6) and Sheffield's awards in `ukuniversities` (15).
 
 - `academicworks`: done. 291 portals with public awards (17 more are demonstration or retired sites), 93,641 awards,
   87,110 of them read from their own page in full. Later runs read only what's new or changed. `--combine` rebuilds
@@ -188,8 +189,9 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
    Development-cooperation programmes still to add: ARES (Wallonia-Brussels; `src_ares.py` is written, but the site
    drops connections through this network, so it needs a calmer run), TaiwanICDF's degree programmes (its list is in
    PDF guidebooks on an old site), ADB-Japan Scholarship institutions, Türkiye Bursları, Poland's NAWA. The Pan
-   African University's site is stale (its admissions page still shows the 2019/2020 call), so it waits. UK: Sheffield
-   has about 20 international awards, each on its own page.
+   African University's site is stale (its admissions page still shows the 2019/2020 call), so it waits. NAWA (Poland)
+   has three programmes, but Banach's countries are only in a PDF and General Anders is for people of Polish origin.
+   Switzerland's apprenticeship board (LENA on berufsberatung.ch) is a script-driven search with no plain pages.
 7. Loans: lenders' own lists of supported schools (MPOWER, Prodigy Finance) as one record per lender and school;
    government loans by country.
 8. Apprenticeships: UK Find an Apprenticeship API (needs an API key from the developer portal, requested through the

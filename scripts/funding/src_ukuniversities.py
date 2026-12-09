@@ -11,7 +11,7 @@ import urllib.parse
 from bs4 import BeautifulSoup
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import Blocked, Fetcher, HTTPError, category_of, check, clean, money_line, record, write
+from common import Blocked, Fetcher, HTTPError, category_of, check, clean, html_text, iso, money_line, parse_date, record, write
 
 SOURCE = "ukuniversities"
 META = {"name": "UK universities' own scholarship lists", "url": "https://www.leeds.ac.uk/scholarships", "publisher": "each university",
@@ -40,7 +40,58 @@ def leeds(f):
     return out
 
 
-UNIVERSITIES = [leeds]
+SHEFFIELD = "https://www.sheffield.ac.uk"
+SHEFFIELD_LISTS = [f"{SHEFFIELD}/international/fees-and-funding/scholarships/postgraduate", f"{SHEFFIELD}/international/fees-and-funding/scholarships/undergraduate"]
+NAMES = {"South Korea": "KR", "Türkiye": "TR", "USA": "US", "Taiwan": "TW", "Vietnam": "VN", "mainland China": "CN", "Gaza": "PS"}
+# an award only for students of one school network or pathway provider (GEMS, SABIS, NCUK, ...): never offered to others
+ONLY_FROM = re.compile(r"(?:currently studying at|joining the University (?:in [A-Z][a-z]+ 20\d{2} )?(?:from|and)|must be (?:a )?(?:student|studying) (?:at|with)|completed? (?:an? )?)"
+                       r"\s*(?:a |an |the )?(?:[A-Z][\w&'-]* ){0,4}(?:School|College|Academy|institution|Centre|Center|Foundation Year|programme)s?\b[^.]{0,80}")
+
+
+def sheffield(f):
+    """the international scholarships Sheffield lists by level, each read from its own page: the value, whether it's
+    automatic, the countries it's for, and the date an offer must be accepted by."""
+    out, seen = [], set()
+    for page in SHEFFIELD_LISTS:
+        level = "master" if "postgraduate" in page else "bachelor"
+        s = BeautifulSoup(f.get(page), "lxml")
+        for a in (s.select_one("main") or s).select("a[href]"):
+            name = clean(a.get_text(" ", strip=True))
+            href = urllib.parse.urljoin(page, a["href"]).replace("://sheffield.ac.uk", "://www.sheffield.ac.uk")
+            if not name or href in seen or not re.search(r"scholarship|sports|esps", f"{name} {href}", re.I) or re.search(r"/phd/|external|winners", href):
+                continue
+            if href.rstrip("/") in [x.rstrip("/") for x in SHEFFIELD_LISTS] or href.rstrip("/").endswith("/scholarships"):
+                continue
+            seen.add(href)
+            try:
+                html = f.get(href)
+            except (HTTPError, Blocked):
+                continue
+            text = html_text(html, sep="\n") or ""
+            lines = [x for x in text.split("\n") if x.strip()]
+            main = BeautifulSoup(html, "lxml").select_one("main")
+            lead = clean(main.select_one("p").get_text(" ", strip=True)) if main and main.select_one("p") else None
+            flat = re.sub(r"\s+", " ", text)
+            only = ONLY_FROM.search(flat)
+            national = re.search(r"national of (?:and currently residing in )?([A-Z][a-z]+)", flat)
+            after = lambda label: lines[lines.index(label) + 1] if label in lines and lines.index(label) + 1 < len(lines) else None
+            regions = re.search(r"from the following countries/regions: ([^.]+?)\.", text.replace("\n", " "))
+            names = [x.strip() for x in re.split(r",| and ", regions.group(1)) if x.strip()] if regions else []
+            accept = re.search(r"accept your offer from the University before [^.]*?on [A-Z][a-z]+day (\d{1,2} [A-Z][a-z]+ 20\d{2})", text.replace("\n", " "))
+            value = after("Value:") or (lead if lead and "£" in lead else None)
+            nat = sorted({NAMES.get(n) or iso(n) for n in names if NAMES.get(n) or iso(n)})
+            if not nat and national and (NAMES.get(national.group(1)) or iso(national.group(1))):
+                nat = [NAMES.get(national.group(1)) or iso(national.group(1))]
+            facts = {"award value": value, "allocation": after("Allocation:"), "fee status": "international", "lead": lead,
+                     "restricted_to": only.group(0) if only else None,
+                     "levels": [level], "nationalities": nat,
+                     "deadline": parse_date(accept.group(1)) if accept else None, "deadline_text": accept.group(0) if accept else None,
+                     "countries_text": regions.group(0) if regions else None}
+            out.append(("The University of Sheffield", name, href, facts, text.replace("\n", " "), href))
+    return out
+
+
+UNIVERSITIES = [leeds, sheffield]
 
 
 def main():
@@ -61,14 +112,19 @@ def main():
             r = record(
                 SOURCE, f"{collect.__name__}/{link.rstrip('/').rsplit('/', 2)[-2] if '/scholarship/' in link else name}",
                 name=name, url=link, source_url=page_url, sponsor=uni, provider_type="university", institution=uni,
-                provider_country="GB", host_countries=["GB"], levels=[], fields=[],
+                provider_country="GB", host_countries=["GB"], levels=facts.get("levels") or [], fields=[], nationalities=facts.get("nationalities") or [],
                 domestic_only=not intl and bool(fee), intl_eligible=intl if fee else None,
                 category=category_of(f"{name} {value or ''}"),
                 amount_min=lo, amount_max=hi, currency=cur, amount_note=value,
                 status="open" if (facts.get("status") or "").lower() == "open" else ("closed" if (facts.get("status") or "").lower() == "closed" else None),
-                application_mode="direct", description=f"{name}: {value}." if value else None, language="en",
-                details={"fee_status": facts.get("fee status"), "listed_status": facts.get("status"), **({"percent_off": int(pct.group(1))} if pct else {})},
-                evidence={k: v for k, v in {"name": name, "amount": value, "eligibility": facts.get("fee status")}.items() if v},
+                deadline=facts.get("deadline"),
+                application_mode="automatic" if "automatic" in (facts.get("allocation") or "").lower() else "direct",
+                description=f"{name}: {value}." if value else None, language="en",
+                details={k: v for k, v in {"fee_status": facts.get("fee status"), "listed_status": facts.get("status"), "allocation": facts.get("allocation"),
+                                           "restricted_to": facts.get("restricted_to"), "lead": facts.get("lead"),
+                                           "deadline_text": facts.get("deadline_text"), **({"percent_off": int(pct.group(1))} if pct else {})}.items() if v},
+                evidence={k: v for k, v in {"name": name, "amount": value, "eligibility": facts.get("countries_text") or (facts.get("fee status") if collect is leeds else None),
+                                            "deadline": facts.get("deadline_text"), "restricted_to": facts.get("restricted_to")}.items() if v},
                 review_state="auto_verified",
             )
             bad = check(r, text)
