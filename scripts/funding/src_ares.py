@@ -40,8 +40,14 @@ def main():
     closed = re.search(r"The \d{4}-\d{4} scholarship call for applications is closed", text)
     next_call = re.search(r"Next call: ([A-Z][a-z]+ 20\d{2})", text)
     deadline_m = re.search(r"Deadline: (?:[A-Z][a-z]+day )?(\d{1,2} [A-Z][a-z]+ 20\d{2})", text)
-    countries_txt = " ".join(x for x in lines if re.match(r"^:?\s*[A-Z][\w' ]+(, [A-Z][\w' ]+)+( and [A-Z][\w' ]+)?\.$", x) or x.startswith(": "))
-    names = [n.strip(" .:") for n in re.split(r",| and ", countries_txt) if n.strip(" .:")]
+    # the countries, region by region (": Benin, Burkina Faso, ... and Zimbabwe."), up to the next heading
+    names = []
+    if "Eligible countries" in lines:
+        for x in lines[lines.index("Eligible countries") + 1:]:
+            if x.startswith("Duration"):
+                break
+            if x.startswith(": "):
+                names += [n.strip(" .") for n in re.split(r", | and ", x[2:].rstrip(".")) if n.strip(" .")]
     codes = sorted({NAMES.get(n) or iso(n) for n in names if NAMES.get(n) or iso(n)})
     includes = []
     if "The scholarship includes:" in lines:
@@ -56,12 +62,13 @@ def main():
     records, rejected = [], []
     for title, href in items:
         url = BASE + href
+        # the programme's own page adds its institution and description; every other fact is on the call page, so a
+        # programme page that can't be fetched (ARES drops connections through some networks) leaves those two out
         try:
             page = f.get(url)
-        except (HTTPError, Blocked) as e:
-            rejected.append({"source_ref": href.split("/")[-1], "name": title, "problems": [str(e)]})
-            continue
-        plines, _ = lines_of(page)
+        except (HTTPError, Blocked):
+            page = ""
+        plines, _ = lines_of(page) if page else ([], None)
         inst = next((m.group(0) for x in plines[:40] for m in [INSTITUTION.search(x)] if m), None)
         about = next((x for x in plines if len(x) > 150), None)
         level = "bachelor" if re.search(r"bachelier|bachelor", title, re.I) else "other" if re.search(r"certificat|continuing", title, re.I) else "master"
@@ -85,7 +92,7 @@ def main():
                                         "who": who.group(0) if who else None}.items() if v},
             review_state="auto_verified",
         )
-        bad = check(r, f"{text}\n{html_text(page) or ''}")
+        bad = check(r, f"{text}\n{html_text(page) or ''}" if page else text)
         (rejected if bad else records).append({"source_ref": r["source_ref"], "name": r["name"], "problems": bad} if bad else r)
     write(SOURCE, META, records, rejected)
     print(f"programmes {len(items)}, kept {len(records)}, rejected {len(rejected)}, countries {len(codes)} of {len(names)}, fetched {f.fetched}")

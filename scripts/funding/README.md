@@ -101,6 +101,7 @@ Each collector rewrites its data file and its manifest line; re-running is safe.
 | `vliruos` | VLIR-UOS ICP Connect scholarships (Flemish development cooperation): each programme's page, the country list and the scholarships page | 20 | full scholarships (tuition, travel, insurance, living costs) for English-taught bachelor's and master's programmes in Flanders, for nationals and residents of 25 countries (16 in Africa); each programme's window or "not available for scholarship" this call; age limits quoted |
 | `worldbank` | the Joint Japan/World Bank Graduate Scholarship Program's participating programmes, eligible countries and programme page | 43 | one per participating master's programme (the scholarship is only for students admitted to one), for nationals of 87 developing countries; tuition, stipend, airfare, insurance; both 2027 application windows in `deadlines`. The list names universities, not countries: each host country is the university's location (`details.host_country_from`) |
 | `studyinnl` | Study in NL (Nuffic): the NL Scholarship page and the MENA Scholarship Programme's country pages | 44 | NL Scholarship (€5,000 in the first year, non-EEA students) once per participating institution, with its own scholarship page; MSP once per country (11), short courses for professionals |
+| `ares` | ARES International Training Scholarships (Wallonia-Brussels Federation): the current call's page | 10 | a specialised bachelor's, eight specialised master's and a continuing education course in Belgium, for permanent residents working in 32 partner countries (21 in Africa); travel, allowance, insurance, and tuition and visa costs for degrees. Built from the call page, which states every fact; a programme's own page adds its institution when ARES answers (it often drops connections through this network) |
 | `turkiye` | Türkiye Scholarships (Türkiye Bursları, YTB): the full-time and short-term programme pages | 6 | associate, bachelor's and graduate scholarships (stipend in lira, tuition, a year of Turkish, accommodation, insurance, flights; one window, 10 January to 20 February), and the success, research and KATİP programmes |
 | `flagship` | the site's own profiles (`src/content/scholarships.ts`), checked on the live official pages | 19 | every amount, full date and name in a profile is looked for on its official page; 11 confirmed, 8 `needs_review` with the facts not found listed in `details.unconfirmed` (several are on deeper pages: add those pages next) |
 
@@ -155,9 +156,9 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
 
 ## Where the runs stand (8 Dec 2026)
 
-- 316,330 records from 29 sources: 217,687 apprenticeships from the two boards (`ihk`, `labonnealternance`) and 98,643
+- 316,340 records from 30 sources: 217,687 apprenticeships from the two boards (`ihk`, `labonnealternance`) and 98,653
   scholarships, grants, fellowships and loans. 8 Dec added `scholarshipamerica` (430) and `mastercard` (30); 9 Dec added
-  `vliruos` (20), `worldbank` (43), `studyinnl` (44), `turkiye` (6), and Sheffield's (15) and Bristol's (2) awards in `ukuniversities`.
+  `vliruos` (20), `worldbank` (43), `studyinnl` (44), `turkiye` (6), `ares` (10), and Sheffield's (15) and Bristol's (2) awards in `ukuniversities`.
 
 - `academicworks`: done. 291 portals with public awards (17 more are demonstration or retired sites), 93,641 awards,
   87,110 of them read from their own page in full. Later runs read only what's new or changed. `--combine` rebuilds
@@ -186,9 +187,8 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
 6. More scholarship administrators like Scholarship America: SmarterSelect next; Kaleidoscope's programme pages are
    built by script in the browser (no readable page). The Mastercard Foundation's other programmes (EleV, Young Africa
    Works) are not scholarships.
-   Development-cooperation programmes still to add: ARES (Wallonia-Brussels; `src_ares.py` is written, but the site
-   drops connections through this network, so it needs a calmer run), TaiwanICDF's degree programmes (its list is in
-   PDF guidebooks on an old site), ADB-Japan Scholarship institutions, Türkiye Bursları, Poland's NAWA. The Pan
+   Development-cooperation programmes still to add: TaiwanICDF's degree programmes (its list is in PDF guidebooks on
+   an old site), ADB-Japan Scholarship institutions (its participating-institutions page has moved). The Pan
    African University's site is stale (its admissions page still shows the 2019/2020 call), so it waits. NAWA (Poland)
    has three programmes, but Banach's countries are only in a PDF and General Anders is for people of Polish origin.
    Switzerland's apprenticeship board (LENA on berufsberatung.ch) is a script-driven search with no plain pages.

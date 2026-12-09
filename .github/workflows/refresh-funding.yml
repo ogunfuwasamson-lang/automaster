@@ -86,6 +86,7 @@ jobs:
           - src_worldbank.py
           - src_studyinnl.py
           - src_turkiye.py
+          - src_ares.py
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

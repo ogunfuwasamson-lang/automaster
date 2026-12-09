@@ -35,6 +35,27 @@
   "sha256": "ed3919f3cc8b286acf2cdb37c60bac585a8e206eebf81fd0cc33d5e1bd967b9b",
   "parts": 5
  },
+ "ares": {
+  "name": "ARES International Training Scholarships",
+  "url": "https://www.ares-ac.be/en/international-training-scholarships-2027-2028",
+  "publisher": "ARES (Wallonia-Brussels Federation, Belgian development cooperation)",
+  "source_type": "government",
+  "country": "BE",
+  "terms": "robots.txt (Drupal standard) allows the pages; the call page and each programme's page",
+  "collected_at": "2026-12-09T08:00:17+00:00",
+  "records": 10,
+  "rejected": 0,
+  "by_status": {
+   "closed": 10
+  },
+  "by_category": {
+   "scholarship": 10
+  },
+  "needs_review": 0,
+  "intl_eligible": 10,
+  "sha256": "c9e8f0cec19952a0d00b76c0237bfec8494e74f7dcca55c42d3e828deeb9839c",
+  "parts": 1
+ },
  "australiaawardsafrica": {
   "name": "Australia Awards in Africa",
   "url": "https://australiaawardsafrica.org/awards/types-of-awards/",
