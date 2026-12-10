@@ -1,0 +1,83 @@
+{
+  "id": "2026-12-10-a",
+  "format": "tips",
+  "modelled_on": "ReelFarm library: \"8 BRUTALLY honest premed tips that no advisor will tell you\" (10.9M views, 790K saves)",
+  "accent": "#ffd166",
+  "title": "7 honest tips to get your application fee waived",
+  "caption": "before you pay another application fee, ask for a waiver 💸 for a january deadline, that means asking this month. from ivyward's fee waiver guide (updated 31 oct 2026). each school sets its own rules, so read its admissions page\n\n#feewaiver #gradschool #mastersabroad #phdapplication #studyabroad #internationalstudents #studytok",
+  "facts": "Ivyward guide how-to-get-application-fee-waivers (updated 31 Oct 2026, sources MIT, Stanford, Georgia Tech, Brown); features.ts funding (agents check waiver rules, draft a request you approve, the application waits for the answer, fees paid by you on the school's site), 10 Dec 2026",
+  "photos": "Unsplash (Unsplash License): Szabo Viktor, charlesdeluvio, Roberto Cortese, byVlado, Pauline Bernard, Kelly Sikkema, Fujiphilm",
+  "alt": [
+    "A laptop glowing on a desk in the dark, with the text: 7 honest tips to get your application fee waived",
+    "Tip 1: ask before you pay. If the waiver comes after you've paid, the fee is rarely refunded.",
+    "Tip 2: ask early. Requests usually need to arrive one to three weeks before the deadline. MIT wanted them by 18 November for a 1 December deadline.",
+    "Tip 3: go to the virtual info session. Many programmes give attendees a waiver code that works whatever your nationality.",
+    "Tip 4: no form? Email the programme coordinator, short and specific: why the fee is hard, why you fit, and that you haven't paid yet.",
+    "Tip 5: international? Ask the department. A department may still waive the fee case by case, especially for PhD applicants.",
+    "Tip 6: let Ivyward ask for you, with Ivyward's fees and funding page on a phone.",
+    "Tip 7: a pending request doesn't move the deadline. If the answer is no on deadline day, you still pay and submit that day."
+  ],
+  "slides": [
+    {
+      "type": "hook",
+      "text": "7 *honest* tips to get your application fee waived",
+      "sub": "most people just pay. ask first.",
+      "image": "https://images.unsplash.com/photo-1559854036-2409f22a918a?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "1. ask before you pay",
+      "body": "if the waiver comes through after you've paid, the fee is rarely refunded.\nsend the request, then wait for the answer.",
+      "image": "https://images.unsplash.com/photo-1541560052-5e137f229371?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "2. ask early",
+      "body": "requests usually need to arrive 1 to 3 weeks before the deadline.\nMIT wanted them by 18 november for a 1 december deadline.\njanuary deadline? ask this month.",
+      "image": "https://images.unsplash.com/photo-1586880244406-556ebe35f282?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "3. go to the virtual info session",
+      "body": "many programmes give attendees a waiver code.\nit works whatever your nationality.",
+      "image": "https://images.unsplash.com/photo-1760473749293-c921e8ca6a4b?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "4. no form? email the coordinator",
+      "body": "keep it short and specific:\nwhy the fee is hard for you, why you fit the programme, and that you haven't paid yet.\nno reply in 5 working days? one polite follow-up.",
+      "image": "https://images.unsplash.com/photo-1629184510982-cf91280c1d53?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "5. international? ask the department",
+      "body": "the graduate school's rule may leave you out, but some departments still waive fees case by case, especially for PhD applicants.",
+      "image": "https://images.unsplash.com/photo-1663524789640-09950e318dac?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "app",
+      "heading": "6. let ivyward ask for you",
+      "labels": [
+        "agents check each programme's fee waiver rules",
+        "no form? a short request drafted for you to approve",
+        "the application waits for the answer, so you don't pay a fee that could be waived"
+      ],
+      "image": {
+        "shot": {
+          "url": "https://tryivyward.com/features/funding",
+          "width": 390,
+          "height": 693,
+          "scale": 3,
+          "scrollY": 0,
+          "wait": 1500
+        }
+      }
+    },
+    {
+      "type": "tip",
+      "heading": "7. a pending request doesn't move the deadline",
+      "body": "if the answer is no on deadline day, you still pay and submit that day.\nand one waiver covers one application.",
+      "image": "https://images.unsplash.com/photo-1652155255914-1fb9b269a3dd?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    }
+  ]
+}

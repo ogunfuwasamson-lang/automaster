@@ -1,0 +1,91 @@
+{
+  "id": "2026-12-10-b",
+  "format": "grid",
+  "modelled_on": "ReelFarm library: \"How to study smart...\" (807.9K views), 2x2 photo grid hook, then clean cards with arrow bullets",
+  "title": "How a fully funded PhD works in the US, Canada, the UK and Germany",
+  "caption": "a strong PhD offer usually comes with funding, but how you get it depends on the country 🎓 from ivyward's PhD funding guide (updated 31 oct 2026). nigerian applicants: check the current US student visa position before you apply there\n\n#phd #fullyfundedphd #phdlife #gradschool #studyabroad #internationalstudents #studytok",
+  "facts": "Ivyward guide fully-funded-phd-how-funding-works (updated 31 Oct 2026; sources UKRI, EURAXESS); features.ts finding-programs (free shortlist, bachelor's to PhD), 10 Dec 2026",
+  "photos": "Unsplash (Unsplash License): Mia Anderson (Commonwealth Avenue, Boston University campus, Boston), Zarif Ali (University of Toronto at sunset), Jose Llamas (Cambridge University), Angel Tasevski (Heidelberg Castle, old town and Old Bridge)",
+  "alt": [
+    "Four photos: Commonwealth Avenue on Boston University's campus, the University of Toronto at sunset, Cambridge University, and Heidelberg Castle above the old town, with the text: how a fully funded PhD works in 4 countries",
+    "United States: funding comes with the offer. Most admitted PhD students are fully funded with a tuition waiver and a monthly stipend, often health insurance, through teaching or research assistantships and fellowships, usually for about five years.",
+    "Canada: many universities guarantee a minimum funding package, from assistantships, scholarships and your supervisor's grants. Admission often comes after a supervisor agrees to take you.",
+    "United Kingdom: funding is tied to a studentship, a specific project or doctoral training programme, from research councils, universities or charities, usually for three to four years. International students can hold most UKRI studentships, with a cap on places.",
+    "Germany, the Netherlands and Scandinavia: often a salaried job as a doctoral researcher with employee benefits. You apply for a specific advertised position.",
+    "Do this now: read recent papers, check lab pages for openings, email supervisors before you apply, ask what share of students are funded and for how long."
+  ],
+  "slides": [
+    {
+      "type": "hook",
+      "text": "how a *fully funded* PhD works in 4 countries",
+      "images": [
+        "https://images.unsplash.com/photo-1705215872931-52fb20649043?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600",
+        "https://images.unsplash.com/photo-1696380118282-2fc7a09632d3?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600",
+        "https://images.unsplash.com/photo-1519081329869-ce34398c38db?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600",
+        "https://images.unsplash.com/photo-1792336215797-47af126d8c87?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+      ]
+    },
+    {
+      "type": "card",
+      "title": "united states",
+      "kicker": "the funding comes with the offer",
+      "items": [
+        "most admitted PhD students are *fully funded*",
+        "a tuition waiver and a monthly stipend, often health insurance too",
+        "paid through teaching or research assistantships and fellowships",
+        "usually guaranteed for about *five years*"
+      ],
+      "note": "you apply to the programme, not for the funding",
+      "bodySize": 46
+    },
+    {
+      "type": "card",
+      "title": "canada",
+      "kicker": "a guaranteed minimum at many universities",
+      "items": [
+        "funding from assistantships, scholarships and your supervisor's grants",
+        "admission often comes *after a supervisor agrees* to take you"
+      ],
+      "note": "contact supervisors before you apply",
+      "bodySize": 46
+    },
+    {
+      "type": "card",
+      "title": "united kingdom",
+      "kicker": "funding is tied to a studentship",
+      "items": [
+        "you apply for a *specific funded project* or a doctoral training programme",
+        "funded by research councils (UKRI), universities or charities",
+        "usually *three to four years*",
+        "international students can hold most UKRI studentships, with a cap on places"
+      ],
+      "note": "look on FindAPhD and jobs.ac.uk",
+      "bodySize": 44
+    },
+    {
+      "type": "card",
+      "title": "germany",
+      "kicker": "and the netherlands and scandinavia",
+      "items": [
+        "often a *salaried job* as a doctoral researcher",
+        "a salary and employee benefits",
+        "you apply for a *specific advertised position*"
+      ],
+      "note": "search EURAXESS and university job boards",
+      "bodySize": 46
+    },
+    {
+      "type": "card",
+      "title": "do this now",
+      "kicker": "before you apply anywhere",
+      "items": [
+        "read recent papers and note who does the work you want to do",
+        "check their lab pages for openings or funded projects",
+        "email them briefly *before* you apply",
+        "ask the programme what share of students are funded, and for how long"
+      ],
+      "note": "a free shortlist of PhD programmes on tryivyward.com",
+      "bodySize": 44
+    }
+  ]
+}
