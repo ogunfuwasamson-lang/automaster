@@ -13,6 +13,7 @@ describe("WhatsApp is required in web setup", () => {
   it("comes after the matches and before Gmail", () => {
     expect(SETUP.matches).toBeLessThan(SETUP.whatsapp);
     expect(SETUP.whatsapp).toBeLessThan(SETUP.connect);
+    expect(SETUP.connect).toBeLessThan(SETUP.cards); // the question cards come last
   });
 });
 

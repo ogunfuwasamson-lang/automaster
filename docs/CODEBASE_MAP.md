@@ -173,6 +173,10 @@ The engine hooks the extension uses: `onFilled` (each answer put in), `beforeNex
 ## Profile and data
 
 `lib/profile.ts` (the profile object), `lib/profile-store.ts` (safe concurrent updates), `lib/profile-chapters.ts`,
+`lib/cards.ts` (the one-tap question cards in the chat panel, on WhatsApp and on setup's last screen; that screen's
+order and sets are `lib/card-deck.ts`), `lib/sharpen.ts` (the match questions). What setup's first screen answered
+(start date, a second field) is never asked again: `withSetupAnswers` in `lib/profile-chapters.ts` and `answered` in
+`lib/sharpen.ts`.
 `lib/details-schema.ts`, `lib/portal-fields.ts`, `lib/portal-questions.ts`, `lib/doc-kinds.ts`, `lib/upload-client.ts`,
 `lib/supabase/` (server, browser and admin clients), `lib/crypto.ts` (encryption at rest: v1, or v2 with a key per
 job and the key named in each secret once `TOKEN_ENCRYPTION_V2=on`; changing the key with `TOKEN_ENCRYPTION_KEY_OLD`),
@@ -201,8 +205,10 @@ the search term people type (llms.txt, structured data keywords) or a school's o
 `messages`, `logins`, `reports`, `settings` (Gmail, Chrome, controls), `connect-chrome`, `move` and `practice` (after an
 admission). The shortlist's Funding tab (`?view=scholarships`) lists matched awards soonest deadline first, filters by
 level and destination, and lets the student mark each one (applying, applied, awarded with the amount, not awarded,
-not for me: `lib/funding-status.ts`, `api/funding/[id]`). Onboarding is `app/onboarding/`;
-sign-in is `app/login/` and `app/auth/`.
+not for me: `lib/funding-status.ts`, `api/funding/[id]`). Onboarding is `app/onboarding/`: six screens
+(`lib/setup-steps.ts`), the last one optional, the question cards (`components/onboarding/question-cards.tsx` over
+`api/questions/deck`): up to ten at a time, the next ten once six of a set are answered, answers saved through
+`api/questions` like any card. Sign-in is `app/login/` and `app/auth/`.
 
 ## Operator console (`src/app/admin/`)
 

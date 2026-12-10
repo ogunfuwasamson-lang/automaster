@@ -5,10 +5,10 @@ import { SETUP } from "@/lib/setup-steps";
 // review P5/G7: where people stop in setup, the required WhatsApp step included
 describe("setup, screen by screen", () => {
   it("names each screen's event, and nothing else", () => {
-    expect([1, 2, SETUP.matches, SETUP.whatsapp, SETUP.connect].map(setupAction)).toEqual(["setup.what", "setup.where", "setup.matches", "setup.whatsapp", "setup.connect"]);
+    expect([1, 2, SETUP.matches, SETUP.whatsapp, SETUP.connect, SETUP.cards].map(setupAction)).toEqual(["setup.what", "setup.where", "setup.matches", "setup.whatsapp", "setup.connect", "setup.cards"]);
     expect(setupAction("done")).toBe("setup.done");
     expect(setupAction("skipped")).toBe("setup.skipped");
-    for (const bad of [0, 6, "1", "whatever", null, undefined, { step: 1 }]) expect(setupAction(bad)).toBeNull();
+    for (const bad of [0, 7, "1", "whatever", null, undefined, { step: 1 }]) expect(setupAction(bad)).toBeNull();
     expect(SETUP_ACTIONS).toContain("whatsapp.linked");
   });
   it("counts who saw each screen and where each account stopped", () => {

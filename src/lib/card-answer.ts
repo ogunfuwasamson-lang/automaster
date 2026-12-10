@@ -15,7 +15,7 @@ export async function answerCard(
   uid: string,
   id: string,
   answer: string | null,
-  o: { sessionId?: string | null; via?: "web" | "whatsapp" } = {},
+  o: { sessionId?: string | null; via?: "web" | "whatsapp"; from?: "setup" } = {},
 ): Promise<{ ok: true; next: Ask | null; reply: string; left: number } | { ok: false; error: string; status: number }> {
   let next: Ask | null;
   let reply: string;
@@ -53,7 +53,7 @@ export async function answerCard(
     actor: "user",
     action: "profile.card_answered",
     ...(o.via === "whatsapp" ? { channel: "whatsapp" } : {}),
-    context: { kind: id.startsWith("s:") ? "sharpen" : id.startsWith("d:") ? "detail" : "portal", key: id.startsWith("s:") || id.startsWith("d:") ? id : null, skipped: !answer?.trim(), chat: !!o.sessionId },
+    context: { kind: id.startsWith("s:") ? "sharpen" : id.startsWith("d:") ? "detail" : "portal", key: id.startsWith("s:") || id.startsWith("d:") ? id : null, skipped: !answer?.trim(), chat: !!o.sessionId, ...(o.from ? { from: o.from } : {}) },
   }).catch(() => {});
   // from the chat: keep the conversation in Ivyward AI's history so it knows what was answered
   if (o.sessionId) {

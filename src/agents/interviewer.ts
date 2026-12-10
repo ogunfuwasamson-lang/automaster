@@ -12,7 +12,7 @@ import { research } from "@/lib/research";
 import { runActions, seasonOverview } from "@/lib/assistant";
 import { toAsk, type Ask } from "@/lib/ask";
 import { detailsBrief, type PortalDetails } from "@/lib/portal-fields";
-import { CHAPTERS, chapterStates, detailAsk, fieldFor, formReadiness, type Level } from "@/lib/profile-chapters";
+import { CHAPTERS, chapterStates, detailAsk, fieldFor, formReadiness, withSetupAnswers, type Level } from "@/lib/profile-chapters";
 import { saveDetail } from "@/lib/detail-answers";
 import { lightTurn } from "@/lib/chat-routing";
 
@@ -111,7 +111,7 @@ export async function interviewTurn(userId: string, sessionId: string, userText:
   const us = usStudyBlocked(profile.identity.citizenship ?? ((row?.portal_details as PortalDetails | null)?.passport_country as string | undefined), profile.identity.other_citizenship);
   const usNote = us ? usSuspensionNote(us) : null;
   // the application-profile chapter in progress: the one they asked for, else the one the last question came from
-  const details = (row?.portal_details as PortalDetails | null) ?? {};
+  const details = withSetupAnswers(row?.portal_details as PortalDetails | null, profile.goals);
   const level = (profile.goals.study_level as Level | null) ?? null;
   const asked = userText ? CHAPTERS.find((c) => userText.toLowerCase().includes(`chapter: ${c.title.toLowerCase()}`)) : undefined;
   const { data: lastAgent } = await db.from("interview_turns").select("meta").eq("user_id", userId).eq("role", "agent").order("created_at", { ascending: false }).limit(1).maybeSingle();
@@ -130,7 +130,7 @@ export async function interviewTurn(userId: string, sessionId: string, userText:
 ${profileBrief(profile, row?.target_term)}
 
 profile details already on file (never ask these again):
-${detailsBrief(row?.portal_details as PortalDetails | null, "all") || "(none yet)"}
+${detailsBrief(details, "all") || "(none yet)"}
 
 documents on file: ${(docs ?? []).map((d) => (d.extracted as { kind?: string } | null)?.kind ?? d.filename).join(", ") || "none"}
 

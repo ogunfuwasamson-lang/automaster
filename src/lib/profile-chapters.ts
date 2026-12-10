@@ -48,6 +48,17 @@ export const skippedKeys = (d: PortalDetails | null | undefined): Set<string> =>
 
 const answered = (d: PortalDetails | null | undefined, key: string) => !!(d?.[key] ?? "").toString().trim();
 
+// what setup's first screen ("What you're applying for": level, fields and start date) already answers, so no card
+// or chapter asks it again (founder, 10 dec 2026): with two or more fields given, the second is the back-up subject.
+// worked out when read, never saved, so it follows their fields when they change; anything typed in the profile wins.
+// (the start date answers "when are you applying?", a match question: lib/sharpen)
+export function withSetupAnswers(d: PortalDetails | null | undefined, goals: { fields?: string[] | null } | null | undefined): PortalDetails {
+  const base = d ?? {};
+  const fields = (goals?.fields ?? []).map((f) => f.trim()).filter(Boolean);
+  if (fields.length < 2 || answered(base, "second_choice_field") || skippedKeys(base).has("second_choice_field")) return base;
+  return { ...base, second_choice_field: fields[1] };
+}
+
 // the questions in a chapter that apply to this applicant, in order
 export function chapterQuestions(c: Chapter, level: Level | null, d: PortalDetails | null | undefined): DetailField[] {
   return c.keys

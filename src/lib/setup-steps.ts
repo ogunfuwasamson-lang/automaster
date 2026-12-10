@@ -1,6 +1,7 @@
 // web setup's screens by number (app/onboarding): the wizard, the page that opens it on a step, and the app's
 // redirect for accounts that haven't linked WhatsApp all use these
-export const SETUP = { matches: 3, whatsapp: 4, connect: 5 } as const;
+// 6: the question cards ("a few things only you know"), the last screen and skippable (founder, 10 dec 2026)
+export const SETUP = { matches: 3, whatsapp: 4, connect: 5, cards: 6 } as const;
 
 // WhatsApp is required in web setup for accounts made from this moment (founder, 26 nov 2026). accounts made
 // before it aren't sent back to setup for it.

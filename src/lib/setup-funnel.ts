@@ -10,6 +10,7 @@ export const SETUP_STEPS = [
   { key: "whatsapp", label: "WhatsApp screen", action: "setup.whatsapp" },
   { key: "linked", label: "WhatsApp linked", action: "whatsapp.linked" },
   { key: "connect", label: "Gmail and calendar", action: "setup.connect" },
+  { key: "cards", label: "Question cards", action: "setup.cards" },
   { key: "done", label: "Finished setup", action: "setup.done" },
 ] as const;
 export const SETUP_SKIPPED = "setup.skipped";
@@ -19,7 +20,7 @@ export const SETUP_ACTIONS: string[] = [...SETUP_STEPS.map((s) => s.action), SET
 export function setupAction(step: unknown): string | null {
   if (step === "done") return "setup.done";
   if (step === "skipped") return SETUP_SKIPPED;
-  const byScreen: Record<number, string> = { 1: "setup.what", 2: "setup.where", [SETUP.matches]: "setup.matches", [SETUP.whatsapp]: "setup.whatsapp", [SETUP.connect]: "setup.connect" };
+  const byScreen: Record<number, string> = { 1: "setup.what", 2: "setup.where", [SETUP.matches]: "setup.matches", [SETUP.whatsapp]: "setup.whatsapp", [SETUP.connect]: "setup.connect", [SETUP.cards]: "setup.cards" };
   return typeof step === "number" ? (byScreen[step] ?? null) : null;
 }
 

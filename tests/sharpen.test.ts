@@ -35,6 +35,13 @@ describe("sharpen your matches", () => {
     expect(matchCriteria(p)).toEqual({ need: "partial", budget: 15000, avoidTests: true, waiver: true });
   });
 
+  it("doesn't ask when they're applying once setup's first screen has their start date", () => {
+    const p = masters();
+    expect(sharpenState(p).open.map((q) => q.key)).toContain("applying");
+    const started = { ...p, goals: { ...p.goals, target_term: "fall-2027" } };
+    expect(sharpenState(started).open.map((q) => q.key)).not.toContain("applying");
+  });
+
   it("doesn't ask the budget of someone who needs full funding, or what's already known", () => {
     let p = applySharpen(masters(), "funding", "full");
     expect(sharpenState(p).open.map((q) => q.key)).not.toContain("budget");

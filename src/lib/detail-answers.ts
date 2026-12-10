@@ -1,7 +1,7 @@
 import "server-only";
 import { admin } from "@/lib/supabase/admin";
 import { NEVER_FILL } from "@/lib/never-fill";
-import { CHAPTERS, chapterStates, detailAsk, fieldFor, nextQuestions, type Level } from "@/lib/profile-chapters";
+import { CHAPTERS, chapterStates, detailAsk, fieldFor, nextQuestions, withSetupAnswers, type Level } from "@/lib/profile-chapters";
 import type { PortalDetails } from "@/lib/portal-fields";
 import { loadProfile } from "@/lib/profile";
 import { resumeAfterProfileChange } from "@/lib/requeue";
@@ -46,7 +46,8 @@ export async function saveDetail(userId: string, key: string, raw: string | null
 
 export async function detailsAndLevel(userId: string): Promise<{ details: PortalDetails; level: Level | null }> {
   const { data } = await admin().from("profiles").select("portal_details, profile").eq("id", userId).single();
-  return { details: (data?.portal_details as PortalDetails) ?? {}, level: (loadProfile(data?.profile).goals.study_level as Level | null) ?? null };
+  const p = loadProfile(data?.profile);
+  return { details: withSetupAnswers(data?.portal_details as PortalDetails | null, p.goals), level: (p.goals.study_level as Level | null) ?? null };
 }
 
 // what to say and ask after an answer: the next question in the same chapter, a short "done" when a chapter

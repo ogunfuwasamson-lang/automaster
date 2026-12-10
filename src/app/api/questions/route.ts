@@ -19,7 +19,13 @@ export async function GET() {
 }
 
 // ids: a portal question (uuid), a form question ("d:<key>"), or a match fact ("s:<key>", lib/cards)
-const Body = z.object({ id: z.union([z.uuid(), z.string().regex(/^d:[a-z0-9_]{2,40}$/), z.string().regex(/^s:[a-z]{3,20}$/)]), answer: z.string().max(2000).nullable(), sessionId: z.uuid().nullable().optional() });
+// from: "setup" when answered on setup's question-cards screen (app/onboarding), to count those apart
+const Body = z.object({
+  id: z.union([z.uuid(), z.string().regex(/^d:[a-z0-9_]{2,40}$/), z.string().regex(/^s:[a-z]{3,20}$/)]),
+  answer: z.string().max(2000).nullable(),
+  sessionId: z.uuid().nullable().optional(),
+  from: z.literal("setup").optional(),
+});
 
 // a tapped (or typed) answer: straight into the profile, no AI needed. answers the next question too, in the chat.
 export async function POST(req: NextRequest) {
@@ -27,8 +33,8 @@ export async function POST(req: NextRequest) {
   if (!auth) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "bad request" }, { status: 400 });
-  const { id, answer, sessionId } = parsed.data;
-  const out = await answerCard(auth.user.id, id, answer, { sessionId });
+  const { id, answer, sessionId, from } = parsed.data;
+  const out = await answerCard(auth.user.id, id, answer, { sessionId, from });
   if (!out.ok) return NextResponse.json({ error: out.error }, { status: out.status });
   return NextResponse.json({ ok: true, next: out.next, reply: out.reply, left: out.left });
 }

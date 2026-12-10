@@ -165,6 +165,8 @@ const TABLES: Record<string, Record<string, unknown>[]> = {
   ...MOVE_TABLES,
   outcomes: ADMITS.map((a) => ({ application_id: a.id, label: "admission_verified" })),
   profiles: [{ id: "u1", profile: PROFILE, portal_details: { email: "ada@example.com", phone: "+234 800 000 0000", city: "Lagos", country: "Nigeria" }, fee_envelope_cents: 20000, digest_enabled: true, is_admin: true, plan: "pro", email: "ada@example.com", monthly_budget_usd: null, created_at: ago(9000) }],
+  // linked, as the events below say, so setup can be previewed past its WhatsApp step (the question cards, step 6)
+  whatsapp_contacts: [{ user_id: "u1", status: "active", code: "IVY4821", phone: "2348000000000", linked_at: ago(4000) }],
   documents: [
     { id: "d1", kind: "cv", filename: "Ada-Okafor-CV.pdf", status: "extracted", extracted: { summary: "CV with 7 years in fintech partnerships and business development." }, created_at: ago(5000) },
     { id: "d2", kind: "transcript", filename: "UNILAG-transcript.pdf", status: "extracting", extracted: null, created_at: ago(2) },

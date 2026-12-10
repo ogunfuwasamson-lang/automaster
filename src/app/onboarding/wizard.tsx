@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { CampusInk } from "@/components/landing/campus-ink";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Check, FileUp, X, LoaderCircle, GraduationCap, Globe2, BookOpen, FlaskConical, Sparkles, Mail, CalendarDays, CircleCheck, MessageCircle } from "lucide-react";
+import { Check, FileUp, X, LoaderCircle, GraduationCap, Globe2, BookOpen, FlaskConical, Sparkles, Mail, CalendarDays, CircleCheck, MessageCircle, Layers } from "lucide-react";
 import { ThemeButton } from "@/components/theme";
 import { toast } from "sonner";
 import { Button, buttonClass } from "@/components/ui/button";
@@ -16,6 +16,7 @@ import { guessKind } from "@/lib/doc-kinds";
 import { SharpenCard } from "@/components/profile/sharpen-card";
 import { WhatsAppChannel } from "@/components/growth/whatsapp-channel";
 import { LinkWhatsApp, WhatsAppPreview, isLinked, type WaState } from "@/components/whatsapp/link-whatsapp";
+import { QuestionCards } from "@/components/onboarding/question-cards";
 import { SETUP } from "@/lib/setup-steps";
 
 const LEVELS: [string, string, string][] = [
@@ -33,11 +34,14 @@ const TERMS = ["Fall 2027", "Spring 2028", "Fall 2028"];
 // most people (nov 2026). gmail and the calendar come last, after the matches, and either can be skipped: without
 // gmail an application waits whenever a portal emails a code (founder's call, 24 nov 2026: ask for both in setup).
 // WhatsApp comes after the matches and can't be skipped (founder's call, 26 nov 2026: most people never came back to
-// the dashboard or opened the emails; WhatsApp is how the agents reach them)
-const STEPS = ["What you're applying for", "Where to study", "Your first matches", "WhatsApp", "Gmail and calendar"];
-const STEP_ICON = [GraduationCap, Globe2, Sparkles, MessageCircle, Mail];
-const STEP_HINT = ["Level, fields and start date", "Regions the agents search", "Programmes that fit, and your documents", "Where your agents reach you", "So the agents can act for you"];
-const { matches: MATCHES, whatsapp: WHATSAPP, connect: CONNECT } = SETUP;
+// the dashboard or opened the emails; WhatsApp is how the agents reach them). the question cards come last and can be
+// skipped (founder's call, 10 dec 2026: many people didn't give the agents enough to finish a form): sets of up to ten
+// of what forms ask that documents don't answer, the next set only after six or more of a set are answered. the
+// agents start as the cards open, so nothing waits on them.
+const STEPS = ["What you're applying for", "Where to study", "Your first matches", "WhatsApp", "Gmail and calendar", "A few things only you know"];
+const STEP_ICON = [GraduationCap, Globe2, Sparkles, MessageCircle, Mail, Layers];
+const STEP_HINT = ["Level, fields and start date", "Regions the agents search", "Programmes that fit, and your documents", "Where your agents reach you", "So the agents can act for you", "What forms ask that documents don't answer"];
+const { matches: MATCHES, whatsapp: WHATSAPP, connect: CONNECT, cards: CARDS } = SETUP;
 const LAST = STEPS.length;
 
 const MAIL_NOTICE: Record<string, [string, boolean]> = {
@@ -185,6 +189,12 @@ export function Onboarding(props: {
       setBusy(false);
     }
     setStep((s) => Math.min(s + 1, LAST));
+  }
+
+  // into the question cards: the agents start now (kickoff is safe to repeat), so they work while the cards are answered
+  function toCards() {
+    void fetch("/api/onboarding/kickoff", { method: "POST", keepalive: true }).catch(() => null);
+    setStep(CARDS);
   }
 
   // setup's done: the agents start (the request outlives the page change) and the dashboard takes over
@@ -561,8 +571,10 @@ export function Onboarding(props: {
             )}
 
             {step === CONNECT && (
-              <Connect gmail={props.gmail} calendar={props.calendar} busy={busy} onStart={start} onBack={() => setStep(WHATSAPP)} />
+              <Connect gmail={props.gmail} calendar={props.calendar} onNext={toCards} onBack={() => setStep(WHATSAPP)} />
             )}
+
+            {step === CARDS && <QuestionCards busy={busy} onFinish={start} onBack={() => setStep(CONNECT)} />}
           </motion.section>
         </AnimatePresence>
         </div>
@@ -571,9 +583,9 @@ export function Onboarding(props: {
   );
 }
 
-// the last screen: gmail (portal codes, sending as you, replies) and google calendar (deadlines and school events).
+// the fifth screen: gmail (portal codes, sending as you, replies) and google calendar (deadlines and school events).
 // both go through google's own screen and come back here (api/mail/callback, api/calendar/callback)
-function Connect({ gmail, calendar, busy, onStart, onBack }: { gmail: { available: boolean; email: string | null; active: boolean; composio: boolean; notice: string | null }; calendar: { available: boolean; connected: boolean; notice: string | null }; busy: boolean; onStart: () => void; onBack: () => void }) {
+function Connect({ gmail, calendar, onNext, onBack }: { gmail: { available: boolean; email: string | null; active: boolean; composio: boolean; notice: string | null }; calendar: { available: boolean; connected: boolean; notice: string | null }; onNext: () => void; onBack: () => void }) {
   const mailDone = gmail.active || !gmail.available;
   const calDone = calendar.connected || !calendar.available;
   const done = mailDone && calDone;
@@ -642,9 +654,8 @@ function Connect({ gmail, calendar, busy, onStart, onBack }: { gmail: { availabl
 
       <div className="space-y-3">
         <div className="flex flex-wrap gap-3">
-          <Button size="lg" variant={done ? "primary" : "ghost"} disabled={busy} onClick={onStart}>
-            {busy ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : null}
-            {busy ? "Starting your agents…" : done ? "Start my agents" : "Skip for now"}
+          <Button size="lg" variant={done ? "primary" : "ghost"} onClick={onNext}>
+            {done ? "Continue" : "Skip for now"}
           </Button>
           <Button size="lg" variant="ghost" onClick={onBack}>Back</Button>
         </div>

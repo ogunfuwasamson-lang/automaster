@@ -105,7 +105,8 @@ export function answered(p: Profile, key: SharpenKey, passportCountry?: string |
     case "grades":
       return p.education.some((e) => !!e.grade || e.gpa != null) || p.confirmed_facts.some((f) => f.topic === "degree result");
     case "applying":
-      return !!p.goals.applying;
+      // setup's first screen asks when they want to start (goals.target_term): that answers it (founder, 10 dec 2026)
+      return !!p.goals.applying || !!p.goals.target_term;
   }
 }
 

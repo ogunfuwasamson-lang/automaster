@@ -2,7 +2,7 @@ import "server-only";
 import { admin } from "@/lib/supabase/admin";
 import { loadProfile } from "@/lib/profile";
 import { PORTAL_DETAIL_FIELDS, type PortalDetails } from "@/lib/portal-fields";
-import { chapterStates, type Level } from "@/lib/profile-chapters";
+import { chapterStates, withSetupAnswers, type Level } from "@/lib/profile-chapters";
 import { journey, todaysTask, type Journey, type Task, type TodayInput } from "@/lib/today";
 import { sharpenState } from "@/lib/sharpen";
 import { appNeeds, heldDocs } from "@/lib/doc-data";
@@ -23,8 +23,8 @@ export async function loadToday(userId: string): Promise<{ task: Task | null; jo
     // the journey's ticks (api/journey) and the steps that tick themselves, oldest first so the latest wins
     db.from("events").select("action, application_id, context").eq("user_id", userId).in("action", ["journey.step", "scholarships.school_checked"]).order("created_at", { ascending: true }).limit(2000),
   ]);
-  const details = (prof?.portal_details ?? {}) as PortalDetails;
   const profile = loadProfile(prof?.profile);
+  const details = withSetupAnswers(prof?.portal_details as PortalDetails | null, profile.goals);
   const level = (profile.goals.study_level ?? null) as Level | null;
   const states = chapterStates(details, level);
   const kinds = new Set((docs ?? []).map((d) => d.kind as string));
