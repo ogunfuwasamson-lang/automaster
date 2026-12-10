@@ -1,0 +1,32 @@
+{
+  "id": "v-2026-12-10",
+  "kind": "hook-demo",
+  "title": "the mastercard foundation scholarship has no single deadline",
+  "caption": "the mastercard foundation scholars program: there's no one deadline. each partner university sets its own, often between november and march, so some may be open right now 👀 who can apply and where, checked on ivyward\n\n#mastercardfoundation #mastercardfoundationscholars #africanstudents #scholarships #studyabroad #nigerianstudents #studytok",
+  "ai_people": true,
+  "facts": "Ivyward find_scholarships (Nigeria, Bachelor's) and scholarship_deadlines: Mastercard Foundation Scholars Program, fully funded, bachelor's and master's, young Africans with financial need and a commitment to giving back, at partner universities; deadline set by each partner university, often November to March for the following autumn; official page mastercardfdn.org. Page /scholarships/mastercard-foundation exists on main (200). 10 Dec 2026",
+  "sources": "hook still: MiniMax image-01 (Monid); hook clip: Kling 2.6 i2v 720p 5 s (Monid)",
+  "segments": [
+    {
+      "type": "clip",
+      "seconds": 5,
+      "url": "https://v16-kling-fdl.klingai.com/bs2/upload-ylab-stunt-sgp/muse/926143054183661598/VIDEO/20261210/a7509a855ace9173f175e54938e0894e-6ec589d9-731e-4816-b771-5ae5c24fac99_c2pa.mp4?cacheKey=ChtzZWN1cml0eS5rbGluZy5tZXRhX2VuY3J5cHQSsAFOpZk3jFS2lM3HfnBN71c8SLir3C7m2IDlKr1MiELU04BXig9beeli4gnZsUMhN0gKNq6TxDHDeFVIZeH1AOkwjsFewM_wrR-JvbrN5kRkHLqndZTSqY1un3sbjVnx73TvZgw-8Z0QHqHxcsGopmWh1B2AHO8npJ036HJLSZA_aL7eLJyedC3iAe8FC2c1qw2-_szzUK7O_9o8zPvd1q9jbAasGnIXFZkWfKqsb0JI5BoSf6vJMx190TgGD4GP2nZFxCPDIiD2iT6FKvKrb42dOVtneCIlOaJgNLgDDWvQ673r1z8yvCgFMAE&x-kcdn-pid=112781&ksSecret=5e2c5528e3595cf4a5149f274ae98446&ksTime=6b41c937",
+      "text": "pov: you look for the one mastercard foundation scholarship deadline and find out every partner university sets its own 😭"
+    },
+    {
+      "type": "scroll",
+      "seconds": 9,
+      "url": "https://tryivyward.com/scholarships/mastercard-foundation",
+      "text": "who can apply and when, from the official page",
+      "textPos": "bottom",
+      "from": 0,
+      "speed": 200
+    },
+    {
+      "type": "card",
+      "seconds": 2.5,
+      "text": "Ivyward",
+      "sub": "every scholarship deadline, free, on tryivyward.com"
+    }
+  ]
+}
