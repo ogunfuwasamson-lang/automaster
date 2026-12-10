@@ -333,6 +333,32 @@
   },
   "needs_review": 0
  },
+ "guelph": {
+  "name": "The University of Guelph's award searches",
+  "url": "https://www.uoguelph.ca/regweb/studentfinance/apps/awards",
+  "publisher": "University of Guelph",
+  "source_type": "university",
+  "country": "CA",
+  "terms": "robots.txt disallows nothing on these pages; the searches' A-to-Z browse pages",
+  "collected_at": "2026-12-10T16:44:47+00:00",
+  "records": 1747,
+  "rejected": 0,
+  "by_status": {
+   "unknown": 805,
+   "open": 942
+  },
+  "by_category": {
+   "scholarship": 1131,
+   "bursary": 287,
+   "prize": 228,
+   "travel_grant": 99,
+   "assistantship": 2
+  },
+  "needs_review": 0,
+  "intl_eligible": 1107,
+  "sha256": "bf90c9077f40796e7aed6ccfc9ddfedde6ccae459a7d39a090e09c5472d978aa",
+  "parts": 1
+ },
  "ihk": {
   "name": "IHK apprenticeship market (Ausbildung in Germany)",
   "url": "https://meine-ausbildung-in-deutschland.de/",
