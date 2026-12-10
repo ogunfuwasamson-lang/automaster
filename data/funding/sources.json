@@ -840,6 +840,34 @@
   "sha256": "0280ff34fc347c9244d09b3a7477a43ddb223429b473f633d9f3fda5b2ec8d20",
   "parts": 1
  },
+ "uvic": {
+  "name": "The University of Victoria's award searches",
+  "url": "https://webfilters.uvic.ca/scholarships",
+  "publisher": "University of Victoria",
+  "source_type": "university",
+  "country": "CA",
+  "terms": "robots.txt allows everything; the rows the search pages load from their own data address",
+  "collected_at": "2026-12-10T16:47:41+00:00",
+  "records": 2040,
+  "rejected": 0,
+  "by_status": {
+   "open": 391,
+   "unknown": 1253,
+   "upcoming": 396
+  },
+  "by_category": {
+   "scholarship": 1567,
+   "bursary": 321,
+   "prize": 102,
+   "fellowship": 25,
+   "travel_grant": 22,
+   "grant": 3
+  },
+  "needs_review": 0,
+  "intl_eligible": 73,
+  "sha256": "e3c1912762cea3f8140a0c30ee380d8d52a5dec37eba67993c0ae63f04874f0a",
+  "parts": 1
+ },
  "vliruos": {
   "name": "VLIR-UOS ICP Connect scholarships",
   "url": "https://www.vliruos.be/get-funded/study-scholarships",

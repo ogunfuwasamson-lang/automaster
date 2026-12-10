@@ -96,6 +96,7 @@ jobs:
           - src_western.py
           - src_queens.py
           - src_guelph.py
+          - src_uvic.py
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
