@@ -199,7 +199,10 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
    Manitoba and Saskatchewan are already in AcademicWorks; McGill's calendar (`mcgill`), Western's award search (`western`), Queen's award lists (`queens`), Guelph's award searches (`guelph`) and UVic's (`uvic`) are collected. Alberta refuses even robots.txt
    (403); McMaster's calendar asks for 120 seconds between requests (too slow to read award by award). Dalhousie considers
    its 2,000+ entrance awards through one application and lists none of them; uOttawa's sitemap has no award pages;
-   Carleton's award site is mostly a glossary. Next: Calgary (one page per award under /registrar/awards/). UK: Leeds, Sheffield, Bristol (`ukuniversities`), Edinburgh (`edinburgh`), Manchester (`manchester`), Southampton (`southampton`), Sussex (`sussex`) and York (`york`) are collected;
+   Carleton's award site is mostly a glossary. Calgary's award search returns awards only through its
+   search form (a Drupal view loaded by script; the few award pages are linked from news, not listed). Next: Ontario
+   and Atlantic universities not yet tried (Laurier, Brock, Windsor, UNB, Acadia), and Australian universities'
+   domestic scholarships. UK: Leeds, Sheffield, Bristol (`ukuniversities`), Edinburgh (`edinburgh`), Manchester (`manchester`), Southampton (`southampton`), Sussex (`sussex`) and York (`york`) are collected;
    Glasgow has no sitemap and its list is a search robots.txt disallows; the Cambridge Trust refuses this crawler.
    Not collected: Birmingham's and Nottingham's sitemaps list few award pages (their lists are searches); King's College
    London disallows `/study-at-kings/` in robots.txt; UCL's finder refuses this crawler; Warwick's sitemap lists no award
