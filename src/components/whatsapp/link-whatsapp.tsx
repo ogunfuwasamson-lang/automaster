@@ -14,6 +14,9 @@ export type WaState = {
   linked?: boolean;
   canMessage?: boolean;
   sent?: { to: string; at: string; failed?: string };
+  // Ivyward has tried a number they typed, so they may carry on with email; and whether they did (lib/setup-steps)
+  emailOk?: boolean;
+  emailChosen?: boolean;
 };
 
 // linked once: a number that later replied STOP stays linked (their opt-out is respected, not asked again)

@@ -3,11 +3,13 @@ import * as z from "zod/v4";
 import { requireUser } from "@/lib/supabase/server";
 import { connectByMessage, turnOff, turnOn, whatsappState } from "@/lib/whatsapp-server";
 import { logEvent } from "@/lib/events";
-import { blockedIn, countryFrom } from "@/lib/setup-steps";
+import { blockedIn, countryFrom, mayUseEmail } from "@/lib/setup-steps";
 
 // the applicant's WhatsApp updates switch (settings and setup). "on" needs their consent. "email_instead": in setup,
-// where WhatsApp is blocked, they carry on with email (only counted; nothing changes). "send": Ivyward messages the
-// number they typed, and they tap Connect there (a number without a country code takes the one where they are)
+// they carry on with email: where WhatsApp is blocked, or once Ivyward has tried a number they typed (founder, 10 dec
+// 2026: "only those who can't use it"); after it, the app stops sending them back to the step. "send": Ivyward
+// messages the number they typed, and they tap Connect there (a number without a country code takes the one where
+// they are)
 const Body = z.object({ action: z.enum(["on", "off", "email_instead", "send"]), consent: z.boolean().optional(), phone: z.string().max(40).optional() });
 
 export async function GET() {
@@ -23,7 +25,12 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: "bad request" }, { status: 400 });
   if (parsed.data.action === "email_instead") {
     const where = blockedIn(countryFrom(req.headers));
-    await logEvent({ userId: auth.user.id, actor: "user", action: "whatsapp.email_instead", context: { country: where } }).catch(() => "");
+    const now = await whatsappState(auth.user.id);
+    if (!mayUseEmail({ blocked: where, tried: !!now.emailOk })) {
+      return NextResponse.json({ error: "Type your WhatsApp number first. If WhatsApp can't reach it, you can carry on with email." }, { status: 400 });
+    }
+    const reason = where ? "blocked" : now.sent?.failed ? "not_reached" : "chose";
+    await logEvent({ userId: auth.user.id, actor: "user", action: "whatsapp.email_instead", context: { country: where, reason } }).catch(() => "");
     return NextResponse.json(await whatsappState(auth.user.id));
   }
   if (parsed.data.action === "send") {

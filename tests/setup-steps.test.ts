@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { blockedIn, countryFrom, needsWhatsApp, SETUP } from "@/lib/setup-steps";
+import { blockedIn, countryFrom, mayUseEmail, needsWhatsApp, SETUP } from "@/lib/setup-steps";
 
 describe("WhatsApp is required in web setup", () => {
   it("holds accounts made since the change until their number is linked", () => {
@@ -13,6 +13,18 @@ describe("WhatsApp is required in web setup", () => {
   it("comes after the matches and before Gmail", () => {
     expect(SETUP.matches).toBeLessThan(SETUP.whatsapp);
     expect(SETUP.whatsapp).toBeLessThan(SETUP.connect);
+  });
+});
+
+describe("no WhatsApp: carrying on with email", () => {
+  it("opens once Ivyward has tried a number they typed, or where WhatsApp is blocked", () => {
+    expect(mayUseEmail({ blocked: null, tried: false })).toBe(false);
+    expect(mayUseEmail({ blocked: null, tried: true })).toBe(true);
+    expect(mayUseEmail({ blocked: "China", tried: false })).toBe(true);
+  });
+  it("stops sending them back to the step once they've chosen it", () => {
+    expect(needsWhatsApp("2026-12-06T08:00:00Z", false, "ET", true)).toBe(false);
+    expect(needsWhatsApp("2026-12-06T08:00:00Z", false, "ET", false)).toBe(true);
   });
 });
 

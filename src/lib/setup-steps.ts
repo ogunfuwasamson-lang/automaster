@@ -13,8 +13,14 @@ export const WHATSAPP_REQUIRED_SINCE = "2026-11-26T22:00:00Z";
 export const WHATSAPP_BLOCKED: Record<string, string> = { CN: "China", KP: "North Korea", RU: "Russia", TM: "Turkmenistan" };
 export const blockedIn = (country: string | null | undefined): string | null => (country ? (WHATSAPP_BLOCKED[country.toUpperCase()] ?? null) : null);
 
-export const needsWhatsApp = (createdAt: string | null | undefined, linked: boolean, country?: string | null) =>
-  !linked && !blockedIn(country) && !!createdAt && Date.parse(createdAt) >= Date.parse(WHATSAPP_REQUIRED_SINCE);
+// someone who can't use WhatsApp carries on with email (founder, 10 dec 2026: 200 stuck at this step; of the last
+// week's 190 Connect messages to Ethiopian numbers, 72 failed, 55 because the number isn't on WhatsApp). WhatsApp
+// stays the first ask: email opens once Ivyward has tried a number they typed (delivered or not), or anywhere
+// WhatsApp is blocked. having chosen it, the app no longer sends them back to the step.
+export const mayUseEmail = (o: { blocked: string | null; tried: boolean }) => !!o.blocked || o.tried;
+
+export const needsWhatsApp = (createdAt: string | null | undefined, linked: boolean, country?: string | null, choseEmail = false) =>
+  !linked && !choseEmail && !blockedIn(country) && !!createdAt && Date.parse(createdAt) >= Date.parse(WHATSAPP_REQUIRED_SINCE);
 
 // the country they're connecting from: the host's header (set on Agent37), else Cloudflare's
 export const countryFrom = (h: { get(name: string): string | null }) => (h.get("x-vercel-ip-country") ?? h.get("cf-ipcountry") ?? "").toUpperCase() || null;

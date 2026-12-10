@@ -108,6 +108,9 @@ export async function recipients(aud: Audience, country?: string): Promise<Recip
   if (aud === "whatsapp_pending") {
     const { data: wa } = await db.from("whatsapp_contacts").select("user_id").eq("status", "pending").is("linked_at", null).lt("consented_at", new Date(Date.now() - 86_400_000).toISOString()).limit(20000); // a day on: not someone still in setup
     const pending = new Set((wa ?? []).map((w) => w.user_id as string));
+    // and not those who said they don't use WhatsApp and chose email (founder, 10 dec 2026)
+    const { data: chose } = await db.from("events").select("user_id").eq("action", "whatsapp.email_instead").limit(20000);
+    for (const c of chose ?? []) pending.delete(c.user_id as string);
     list = list.filter((p) => pending.has(p.id));
   }
   if (aud === "country") {

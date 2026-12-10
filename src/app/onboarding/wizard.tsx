@@ -110,8 +110,12 @@ export function Onboarding(props: {
   const [wa, setWa] = useState<WaState>(props.whatsapp);
   const linked = isLinked(wa);
   const optional = !!props.whatsappBlocked;
-  // nothing after the WhatsApp step opens until their number is linked
-  const [step, setStep] = useState(Math.min(Math.max(props.initialStep, 1), isLinked(props.whatsapp) || props.whatsappBlocked ? LAST : WHATSAPP));
+  // past the WhatsApp step: linked, blocked where they are, or they can't use WhatsApp and chose email (founder, 10
+  // dec 2026)
+  const through = linked || optional || !!wa.emailChosen;
+  const [emailBusy, setEmailBusy] = useState(false);
+  // nothing after the WhatsApp step opens until their number is linked (or they've chosen email)
+  const [step, setStep] = useState(Math.min(Math.max(props.initialStep, 1), isLinked(props.whatsapp) || props.whatsappBlocked || props.whatsapp.emailChosen ? LAST : WHATSAPP));
   const [busy, setBusy] = useState(false);
   const [level, setLevel] = useState(props.level ?? "");
   const [fields, setFields] = useState<string[]>(props.fields);
@@ -228,7 +232,7 @@ export function Onboarding(props: {
               // leaving setup early still starts the agents on what they have
               void fetch("/api/onboarding/kickoff", { method: "POST", keepalive: true }).catch(() => null);
               // except WhatsApp: the one step that can't be skipped
-              if (!linked && !optional) {
+              if (!through) {
                 e.preventDefault();
                 setStep(WHATSAPP);
                 toast("Link your WhatsApp to finish. It's the one step you can't skip.");
@@ -532,9 +536,31 @@ export function Onboarding(props: {
                 </div>
                 <div className="space-y-3">
                   <div className="flex flex-wrap gap-3">
-                    {linked ? (
+                    {linked || wa.emailChosen ? (
                       <Button size="lg" onClick={() => setStep(CONNECT)}>
                         Continue
+                      </Button>
+                    ) : !optional && wa.emailOk ? (
+                      <Button
+                        size="lg"
+                        variant={wa.sent?.failed ? "primary" : "secondary"}
+                        disabled={emailBusy}
+                        onClick={async () => {
+                          setEmailBusy(true);
+                          try {
+                            const res = await fetch("/api/whatsapp", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "email_instead" }) });
+                            const json = await res.json().catch(() => ({}));
+                            if (!res.ok) throw new Error(json.error ?? "Something went wrong");
+                            setWa(json as WaState);
+                            setStep(CONNECT);
+                          } catch (err) {
+                            toast.error((err as Error).message);
+                          } finally {
+                            setEmailBusy(false);
+                          }
+                        }}
+                      >
+                        I don&apos;t use WhatsApp, continue with email
                       </Button>
                     ) : optional ? (
                       <Button
@@ -553,8 +579,12 @@ export function Onboarding(props: {
                   </div>
                   {!linked && optional ? (
                     <p className="max-w-xl text-[13px] text-muted">WhatsApp is blocked in {props.whatsappBlocked}, so this step is optional for you. Without it, your agents email you when an application needs you.</p>
+                  ) : !linked && wa.emailChosen ? (
+                    <p className="max-w-xl text-[13px] text-muted">You&apos;re on email: your agents email you when an application needs you. You can still link WhatsApp here, or later in Settings.</p>
+                  ) : !linked && wa.emailOk ? (
+                    <p className="max-w-xl text-[13px] text-muted">No WhatsApp? Carry on with email: your agents email you when an application needs you. You can link WhatsApp later in Settings.</p>
                   ) : !linked ? (
-                    <p className="max-w-xl text-[13px] text-muted">This step is required: it&apos;s how your agents reach you when an application can&apos;t move without you.</p>
+                    <p className="max-w-xl text-[13px] text-muted">This step is how your agents reach you when an application can&apos;t move without you. No WhatsApp? Type your number above anyway: if WhatsApp can&apos;t reach it, you can carry on with email.</p>
                   ) : null}
                 </div>
               </div>
