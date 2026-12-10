@@ -492,6 +492,32 @@
   },
   "needs_review": 8
  },
+ "queens": {
+  "name": "Queen's University's financial aid and awards pages",
+  "url": "https://www.queensu.ca/registrar/financial-aid",
+  "publisher": "Queen's University",
+  "source_type": "university",
+  "country": "CA",
+  "terms": "robots.txt asks for 10 seconds between requests (Crawl-delay: 10) and disallows nothing on these pages",
+  "collected_at": "2026-12-10T16:40:23+00:00",
+  "records": 1769,
+  "rejected": 0,
+  "by_status": {
+   "unknown": 1769
+  },
+  "by_category": {
+   "scholarship": 1074,
+   "bursary": 536,
+   "prize": 149,
+   "fellowship": 5,
+   "grant": 4,
+   "travel_grant": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 20,
+  "sha256": "8e73d8ee93066e6305fb2433b8ac1fee93da100c34a6c3c009bbb83d01b44bf2",
+  "parts": 1
+ },
  "scholarshipamerica": {
   "name": "Scholarship America programmes",
   "url": "https://scholarshipamerica.org/students/browse-scholarships/",
