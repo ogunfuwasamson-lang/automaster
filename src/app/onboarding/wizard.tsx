@@ -533,7 +533,7 @@ export function Onboarding(props: {
                 <div>
                   <h1 className="text-[34px] font-bold leading-[1.05] tracking-[-0.045em] sm:text-[42px]">Link your WhatsApp</h1>
                   <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted">
-                    Your agents message you there when an application needs you: a form to sign, a document a school asks for, a deadline close by. Reply to ask Ivyward AI anything, or send a document straight from your phone.
+                    Your agents message you there when an application needs you: a form to sign, a document a school asks for, a deadline close by. Reply to ask Ivyward AI anything, or send a document straight from your phone. The same number goes on your school forms as your phone.
                   </p>
                 </div>
                 <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_17rem]">

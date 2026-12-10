@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DECK_MAX, NEXT_SET_AT, SETUP_PRIORITY, orderDeck, wantsNextSet } from "@/lib/card-deck";
-import { CHAPTERS, chapterStates, withSetupAnswers } from "@/lib/profile-chapters";
+import { CHAPTERS, chapterStates, phoneFromWhatsApp, withSetupAnswers } from "@/lib/profile-chapters";
 import { PORTAL_DETAIL_FIELDS } from "@/lib/portal-fields";
 
 // setup's question cards (founder, 10 dec 2026): sets of up to ten, the forms' most needed facts first
@@ -67,5 +67,18 @@ describe("what setup's first screen already answers", () => {
     const skipped = { _skipped: ["second_choice_field"] } as unknown as Parameters<typeof withSetupAnswers>[0];
     expect(withSetupAnswers(skipped, { fields: ["Business", "Finance"] }).second_choice_field).toBeUndefined();
     expect(withSetupAnswers(null, null)).toEqual({});
+  });
+});
+
+describe("the linked WhatsApp number as their phone", () => {
+  it("is saved with its dialling code when they haven't given a phone", () => {
+    expect(phoneFromWhatsApp({}, "2348031234567")).toBe("+2348031234567");
+    expect(phoneFromWhatsApp(null, "+44 7700 900123")).toBe("+447700900123");
+  });
+
+  it("never replaces a phone they gave, or a 'doesn't apply', and ignores a number that can't be one", () => {
+    expect(phoneFromWhatsApp({ phone: "+1 415 555 0100" }, "2348031234567")).toBeNull();
+    expect(phoneFromWhatsApp({ _skipped: ["phone"] } as unknown as Parameters<typeof phoneFromWhatsApp>[0], "2348031234567")).toBeNull();
+    expect(phoneFromWhatsApp({}, "12345")).toBeNull();
   });
 });

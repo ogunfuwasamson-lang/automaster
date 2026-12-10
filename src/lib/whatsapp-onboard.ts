@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash, randomInt, randomUUID, timingSafeEqual } from "node:crypto";
 import { admin } from "@/lib/supabase/admin";
+import { phoneToForms } from "@/lib/whatsapp-phone";
 import { SITE } from "@/lib/site";
 import { logEvent } from "@/lib/events";
 import { enqueue } from "@/lib/queue";
@@ -196,6 +197,8 @@ async function linkAccount(m: Msg, state: State): Promise<string> {
       if (!error) break;
     }
   await logEvent({ userId, actor: "user", action: created ? "whatsapp.signed_up" : "whatsapp.linked", channel: "whatsapp", context: { via: "whatsapp", created } }).catch(() => "");
+  // the number is their phone on school forms too, unless they've given one (lib/whatsapp-phone)
+  await phoneToForms(userId, m.from).catch(() => false);
 
   const have = await answersFor(userId);
   const next = F.nextStep(have);

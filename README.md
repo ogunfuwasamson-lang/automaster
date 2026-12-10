@@ -179,7 +179,7 @@ restricted scope, so it's the stricter review). or connect through composio (bel
 ## setup (one time, ~15 min)
 
 1. **supabase**: create a free project at supabase.com. region: closest to you (eu-west works well from lagos).
-2. sql editor → run every file in `supabase/migrations/` in order, `0001_init.sql` to the last (`0047_login_answers.sql`).
+2. sql editor → run every file in `supabase/migrations/` in order, `0001_init.sql` to the last (`0048_whatsapp_phone.sql`).
 3. auth → url configuration: set site url to your app's url, add `https://YOUR-APP/auth/callback` to redirect urls.
 4. **host**: agent37 (see [deploy/agent37/README.md](deploy/agent37/README.md)), or vercel: import the github repo and
    add env vars from `.env.example`.
@@ -251,9 +251,10 @@ the agents work for an account once it has a submission credit, bought or earned
 
 what the code can't do for itself:
 
-1. **run migrations 0041 to 0047** in order in the supabase sql editor. 0041 must be run before this branch merges to
+1. **run migrations 0041 to 0048** in order in the supabase sql editor. 0041 must be run before this branch merges to
    `main`. what they add: 0041 after an admission, 0042 the funding catalog, 0043 the alert email limit, 0044 gmail push,
-   0045 scheduled-pass failure counts, 0046 the console's per-account numbers, 0047 saved security answers.
+   0045 scheduled-pass failure counts, 0046 the console's per-account numbers, 0047 saved security answers, 0048 the
+   linked whatsapp number as the phone on forms for accounts linked before (new links save it themselves).
 2. **load the funding catalog**: Actions > Load funding catalog (needs the `SUPABASE_DB_URL` secret).
 3. **gmail push** (optional, saves the 5-minute inbox checks): create the pub/sub topic and set `GMAIL_PUSH_TOPIC` and
    `GMAIL_PUSH_TOKEN` ([docs/GMAIL_PUSH.md](docs/GMAIL_PUSH.md)).

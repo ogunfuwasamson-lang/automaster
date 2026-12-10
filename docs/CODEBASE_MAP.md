@@ -176,7 +176,8 @@ The engine hooks the extension uses: `onFilled` (each answer put in), `beforeNex
 `lib/cards.ts` (the one-tap question cards in the chat panel, on WhatsApp and on setup's last screen; that screen's
 order and sets are `lib/card-deck.ts`), `lib/sharpen.ts` (the match questions). What setup's first screen answered
 (start date, a second field) is never asked again: `withSetupAnswers` in `lib/profile-chapters.ts` and `answered` in
-`lib/sharpen.ts`.
+`lib/sharpen.ts`. The number linked on WhatsApp is their phone on forms (`lib/whatsapp-phone.ts`, saved as they link;
+`0048_whatsapp_phone.sql` for accounts linked before).
 `lib/details-schema.ts`, `lib/portal-fields.ts`, `lib/portal-questions.ts`, `lib/doc-kinds.ts`, `lib/upload-client.ts`,
 `lib/supabase/` (server, browser and admin clients), `lib/crypto.ts` (encryption at rest: v1, or v2 with a key per
 job and the key named in each secret once `TOKEN_ENCRYPTION_V2=on`; changing the key with `TOKEN_ENCRYPTION_KEY_OLD`),

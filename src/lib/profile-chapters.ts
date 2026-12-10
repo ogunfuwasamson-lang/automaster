@@ -59,6 +59,15 @@ export function withSetupAnswers(d: PortalDetails | null | undefined, goals: { f
   return { ...base, second_choice_field: fields[1] };
 }
 
+// the number they link on WhatsApp is their phone on school forms too (founder, 10 dec 2026), unless they've typed
+// one or said it doesn't apply: what to save, or null to leave the details as they are (lib/whatsapp-phone)
+export function phoneFromWhatsApp(d: PortalDetails | null | undefined, from: string): string | null {
+  const digits = from.replace(/\D/g, "");
+  if (digits.length < 8 || digits.length > 15) return null;
+  if (answered(d, "phone") || skippedKeys(d).has("phone")) return null;
+  return `+${digits}`;
+}
+
 // the questions in a chapter that apply to this applicant, in order
 export function chapterQuestions(c: Chapter, level: Level | null, d: PortalDetails | null | undefined): DetailField[] {
   return c.keys

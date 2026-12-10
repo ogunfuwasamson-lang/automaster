@@ -9,6 +9,7 @@ import { chat, getFlow, onboardStep, resumeSetup, send, sendShortlist, signup, t
 import * as F from "@/lib/whatsapp-flow";
 import { codeIn, DIAL_FOR, followupText, inWindow, isStart, isStop, linkUrl, masked, maskEmail, newCode, phoneFrom, pickNudge, shouldSend, TEMPLATES, type Contact } from "@/lib/whatsapp-rules";
 import { SITE } from "@/lib/site";
+import { phoneToForms } from "@/lib/whatsapp-phone";
 import { every } from "@/lib/paging";
 
 // WhatsApp for applicants: turning it on in Settings and linking their number, every message coming in (new numbers
@@ -154,6 +155,8 @@ export async function handleInbound(m: Inbound): Promise<string> {
       await db().from("whatsapp_contacts").update({ phone: null, status: "pending", updated_at: now }).eq("phone", m.from).neq("user_id", c.user_id);
       await db().from("whatsapp_contacts").update({ phone: m.from, status: "active", linked_at: now, last_inbound_at: now, stopped_at: null, updated_at: now }).eq("user_id", c.user_id);
       await logEvent({ userId: c.user_id as string, actor: "user", action: "whatsapp.linked" }).catch(() => "");
+      // and it's their phone on school forms, unless they've given one (lib/whatsapp-phone)
+      await phoneToForms(c.user_id as string, m.from).catch(() => false);
       await markRead(m.id);
       await sendText(m.from, WELCOME(await firstName(c.user_id as string)));
       // something to look at straight away: the shortlist setup just made, as a list they can open and start from
