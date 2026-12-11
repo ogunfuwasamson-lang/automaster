@@ -18,7 +18,7 @@ const US_PHD: QA = [
 
 const MIDDLE_EAST: QA = [
   "Which Middle East universities offer fully funded master's?",
-  `Two strong examples are KAUST in Saudi Arabia and MBZUAI in Abu Dhabi. KAUST's fellowship covers full tuition, a US$20,000 yearly stipend for master's students, housing, health insurance and relocation, though students with outside funding may not get it. MBZUAI gives most full-time admitted graduate students full tuition, on-campus housing and a monthly stipend of AED 8,000 for master's students, but its Master in Artificial Intelligence is mainly fee-paying. Check each university's admissions site for 2027 deadlines. ${CHECKED} on the KAUST and MBZUAI admissions sites.`,
+  `Two strong examples are KAUST in Saudi Arabia and MBZUAI in Abu Dhabi. KAUST's fellowship covers tuition, housing, health insurance and relocation for every admitted master's student, though students with outside funding may not get it; its Fall 2027 deadline is 3 January 2027. MBZUAI's master's scholarship pays free tuition, a monthly stipend of AED 15,500 for international students, a yearly flight home and health insurance; most programmes close on 15 December 2026, and its Master in Applied Artificial Intelligence is fee-paying. ${CHECKED} on the KAUST and MBZUAI admissions sites.`,
 ];
 
 const ERASMUS_MUNDUS: QA = [

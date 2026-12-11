@@ -182,55 +182,6 @@ Ivyward handles the Studielink and university applications, tracks the earlier s
   related: ["scholarships/erasmus-mundus", "student-visa-proof-of-funds", "study-in-germany-tuition-free"],
 };
 
-export const australia: Guide = {
-  slug: "study-in-australia",
-  title: "Studying a master's in Australia as an international student",
-  seoTitle: "Master's in Australia: intakes, visa and costs",
-  description: "How Australian university applications and intakes work, the student visa's financial requirement (AUD 29,710 a year for living costs), the Genuine Student test, and funding options.",
-  category: "Countries",
-  updated: U,
-  keywords: ["masters in Australia", "study in Australia for international students", "Australia student visa 2026", "subclass 500 financial requirement", "Australia Awards", "Research Training Program scholarship"],
-  answer:
-    "You apply directly to Australian universities (or through an authorised agent) for two main intakes, February and July. For the student visa (subclass 500) you must show AUD 29,710 a year for living costs plus first-year tuition and travel, and pass the Genuine Student requirement. Research degrees are often funded through Research Training Program scholarships; coursework master's degrees are usually self-funded.",
-  body: `
-## Intakes and applying
-
-- Two main intakes: **February** (Semester 1) and **July** (Semester 2); some courses offer more.
-- Apply directly on the university's site, typically three to six months before the intake.
-- After an offer and acceptance, you receive a **Confirmation of Enrolment (CoE)** for the visa.
-
-## The student visa (subclass 500)
-
-- **Living costs:** AUD 29,710 for a single applicant for 12 months (since 10 May 2024), plus first-year tuition and travel; more for family members.
-- **Genuine Student requirement:** you explain why you want to study this course in Australia.
-- **Visa fee:** check the Department of Home Affairs' current pricing; it has risen sharply in recent years.
-- **Health cover:** Overseas Student Health Cover is compulsory.
-
-## Funding
-
-- **Research Training Program (RTP) scholarships** for research master's and PhDs: tuition offset and often a living stipend.
-- University merit scholarships for coursework students, usually partial.
-- **Australia Awards** for applicants from eligible partner countries.
-
-## After you graduate
-
-The Temporary Graduate visa (subclass 485) allows post-study work; length depends on your qualification and current rules.
-
-## How Ivyward helps
-
-Ivyward includes Australian programs when Australia is one of your regions, fills in each university's application and finds the scholarships you qualify for, including research scholarships.
-`,
-  faq: [
-    ["How much money do I need for an Australian student visa?", "AUD 29,710 for 12 months of living costs for a single applicant, plus first-year tuition and travel."],
-    ["What are the intakes for Australian universities?", "Mainly February and July, with some courses offering other start dates."],
-  ],
-  sources: [
-    ["One Planet Migration Law: student visa financial requirements 2026", "https://oneplanetmigrationlaw.com.au/immigration-blog/student-visa-500-financial-capacity-requirement-2026/"],
-    ["Department of Home Affairs: Student visa (subclass 500)", "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500"],
-  ],
-  related: ["student-visa-proof-of-funds", "fully-funded-phd-how-funding-works", "how-to-build-a-university-shortlist"],
-};
-
 export const scholarshipEssay: Guide = {
   slug: "how-to-write-a-scholarship-essay",
   title: "How to write a scholarship essay that wins",

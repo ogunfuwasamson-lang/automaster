@@ -23,16 +23,21 @@ import { vsChatgpt } from "./vs-chatgpt";
 import { ghana, kenya, india, pakistan } from "./origin";
 import { bachelors, undergradAid, france, sweden, japan, korea, china, hungaryTurkey, publicHealth, engineeringCs, businessLaw, agricultureEducation } from "./wave3";
 import { aiApplyForMe, portalProblems, payFeesNigeria, transcriptsNigeria, wes, howMany, timeline2027, slate } from "./wave4";
-import { deadlines2027, ireland, netherlands, australia, scholarshipEssay, academicCv, scams, mba, cheapest } from "./more";
+import { deadlines2027, ireland, netherlands, scholarshipEssay, academicCv, scams, mba, cheapest } from "./more";
 import { fullyFunded2027, howToGetFullyFunded, chevening2027, commonwealth2027, erasmus2027, daad2027, mastercard2027, studyAbroadFree } from "./wave6";
 import { mext2027, gks2027, csc2027, noAppFee } from "./wave7";
 import { postStudyWork } from "./wave8";
 import { ethiopia, openJanMar2027, applyFromEthiopia, admissionFirst, eligibilityEdgeCases } from "./wave9";
+import { mauritius, mauritiusScholarship, australiaAwards, middleEastFunded, australia2027 } from "./wave10";
 import { ukVisaAfterAdmission, canadaPermitAfterAdmission, usVisaAfterAdmission } from "./after-admission";
 import { lowGpa, gpaConvert, moiLetter, canadaNoIelts, ukNoIelts, usaNoIelts, noGre, januaryIntake, costByCountry, ageLimits, gapYears, oneVsTwoYear, offers, chooseCountry } from "./wave5";
 
 // order within a category is the order on /guides
 export const GUIDES: Guide[] = [
+  middleEastFunded,
+  mauritiusScholarship,
+  mauritius,
+  australiaAwards,
   aiApplyForMe,
   portalProblems,
   chooseCountry,
@@ -105,7 +110,7 @@ export const GUIDES: Guide[] = [
   germany,
   ireland,
   netherlands,
-  australia,
+  australia2027,
   cheapest,
   france,
   sweden,
