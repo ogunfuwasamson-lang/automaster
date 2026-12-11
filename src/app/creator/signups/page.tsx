@@ -1,6 +1,6 @@
 import { Check, Minus } from "lucide-react";
 import { linksOf, referralsOf } from "@/lib/creators";
-import { naira } from "@/lib/creator-terms";
+import { usd } from "@/lib/creator-terms";
 import { Box, Stat, StatusPill, shortDay } from "../parts";
 import { liveCreator } from "../live";
 
@@ -33,13 +33,13 @@ export default async function Signups() {
       </header>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Accounts made" value={(rows.length - count("duplicate")).toLocaleString()} sub="All time" />
-        <Stat label="Qualified" value={count("qualified").toLocaleString()} tone="go" sub={naira(rows.reduce((a, r) => a + (r.status === "qualified" ? r.earn_ngn : 0), 0)) + " earned"} />
-        <Stat label="Still in progress" value={waiting.length.toLocaleString()} sub={waiting.length ? `${noCv} need a CV, ${noProfile} their profile` : "Nobody waiting"} />
+        <Stat label="Qualified" value={count("qualified").toLocaleString()} tone="go" sub={usd(rows.reduce((a, r) => a + (r.status === "qualified" ? Number(r.earn_usd) : 0) + (r.pack_status === "held" || r.pack_status === "released" ? Number(r.pack_usd) : 0), 0)) + " earned"} />
+        <Stat label="Still in progress" value={waiting.length.toLocaleString()} sub={waiting.length ? `${noCv} need a CV, ${noProfile} to finish onboarding` : "Nobody waiting"} />
         <Stat label="Not counted" value={(count("duplicate") + count("rejected")).toLocaleString()} tone={count("duplicate") + count("rejected") ? "signal" : undefined} sub="Duplicates and accounts the team removed" />
       </div>
       {waiting.length ? (
         <p className="rounded-2xl border border-line bg-surface px-4 py-3 text-[14px] text-muted">
-          {waiting.length.toLocaleString()} {waiting.length === 1 ? "person has" : "people have"} started but not finished. In your next video, remind viewers to upload their CV and finish setup: it takes about 90 seconds, and it&apos;s when they start seeing programmes that fit them.
+          {waiting.length.toLocaleString()} {waiting.length === 1 ? "person has" : "people have"} started but not finished. In your next video, remind viewers to upload their CV and finish onboarding: it takes a few minutes, and it&apos;s when they start seeing programmes that fit them.
         </p>
       ) : null}
       <Box title="Everyone" note={rows.length >= 300 ? "The latest 300." : undefined}>
@@ -66,14 +66,19 @@ export default async function Signups() {
                       <div className="flex flex-wrap gap-x-3 gap-y-1">
                         <Step done label="Account" />
                         <Step done={r.has_cv} label="CV" />
-                        <Step done={r.has_profile} label="Profile" />
+                        <Step done={r.has_profile} label="Onboarding" />
+                        {r.pack_status === "held" || r.pack_status === "released" ? <Step done label="First pack" /> : null}
                       </div>
                     </td>
                     <td className="py-3">
                       <StatusPill status={r.status} />
                       {r.reason ? <p className="mt-1 max-w-[14rem] text-[12px] text-muted">{r.reason}</p> : null}
                     </td>
-                    <td className="whitespace-nowrap px-5 py-3 text-right tabular-nums sm:px-6">{r.status === "qualified" ? naira(r.earn_ngn) : "·"}</td>
+                    <td className="whitespace-nowrap px-5 py-3 text-right tabular-nums sm:px-6">
+                      {earned(r) ? usd(earned(r)) : "·"}
+                      {unlocksOn(r) ? <p className="text-[12px] text-muted">unlocks {shortDay(unlocksOn(r)!)}</p> : null}
+                      {r.pack_status === "refunded" ? <p className="text-[12px] text-signal">pack refunded</p> : null}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -85,4 +90,14 @@ export default async function Signups() {
       </Box>
     </div>
   );
+}
+
+type Row = Awaited<ReturnType<typeof referralsOf>>[number];
+// what one sign-up has earned: onboarding (if it qualified and was under the cap) and its first pack, unless refunded
+const earned = (r: Row) => (r.status === "qualified" ? Number(r.earn_usd) : 0) + (r.pack_status === "held" || r.pack_status === "released" ? Number(r.pack_usd) : 0);
+// the latest day any of it is still held to
+function unlocksOn(r: Row): string | null {
+  const now = Date.now();
+  const days = [r.status === "qualified" && Number(r.earn_usd) > 0 ? r.release_at : null, r.pack_status === "held" ? r.pack_release_at : null].filter((d): d is string => !!d && new Date(d).getTime() > now);
+  return days.sort().at(-1) ?? null;
 }

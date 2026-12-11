@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Check, Copy, LoaderCircle, LogOut, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
-import { TERMS, naira } from "@/lib/creator-terms";
+import { TERMS, usd } from "@/lib/creator-terms";
 import { CURRENCIES } from "@/lib/payout-methods";
 
 // the creator studio's interactive parts (app/creator): the tabs, copying links, and the forms
@@ -422,7 +422,7 @@ export function BankForm({ bank }: { bank: { currency: string; method: string; a
       ) : null}
       {cur ? (
         <p className="text-xs text-muted">
-          {cur.code === "NGN" ? "" : "Your earnings are counted in naira and converted at the day's rate when we send them; the payout reference shows what was sent. "}
+          {cur.code === "USD" ? "" : "Your earnings are counted in US dollars and converted to your currency at the day's rate when we send them; the payout reference shows what was sent. "}
           Payouts go only to these details. They&apos;re stored encrypted, and this page only shows the last four digits.
         </p>
       ) : null}
@@ -443,9 +443,9 @@ export function BankForm({ bank }: { bank: { currency: string; method: string; a
 
 export function WithdrawForm({ available, hasBank, waiting, active }: { available: number; hasBank: boolean; waiting: boolean; active: boolean }) {
   const router = useRouter();
-  const [amount, setAmount] = useState(available >= TERMS.minWithdrawal ? String(available) : "");
+  const [amount, setAmount] = useState(available >= TERMS.minWithdrawal ? available.toFixed(2) : "");
   const [busy, setBusy] = useState(false);
-  const n = Number(amount.replace(/[^\d]/g, ""));
+  const n = Math.floor(Number(amount) * 100) / 100 || 0;
   const why = !active
     ? "Payouts are paused on your account."
     : waiting
@@ -453,7 +453,7 @@ export function WithdrawForm({ available, hasBank, waiting, active }: { availabl
       : !hasBank
         ? "Add your payout details below first."
         : available < TERMS.minWithdrawal
-          ? `You can withdraw once you have ${naira(TERMS.minWithdrawal)} or more.`
+          ? `You can withdraw once ${usd(TERMS.minWithdrawal)} or more has cleared its ${TERMS.holdDays}-day hold.`
           : null;
   return (
     <form
@@ -463,7 +463,7 @@ export function WithdrawForm({ available, hasBank, waiting, active }: { availabl
         setBusy(true);
         try {
           await send("/api/creator/withdrawals", "POST", { amount: n });
-          toast.success(`Requested ${naira(n)}. It'll be in your account within ${TERMS.payoutHours} hours.`);
+          toast.success(`Requested ${usd(n)}. It'll be in your account within ${TERMS.payoutHours} hours.`);
           router.refresh();
         } catch (err) {
           toast.error(err instanceof Error ? err.message : "Couldn't send the request.");
@@ -474,9 +474,9 @@ export function WithdrawForm({ available, hasBank, waiting, active }: { availabl
       <div className="flex flex-wrap items-end gap-2">
         <Field label="Amount" className="min-w-0 flex-1">
           <div className="flex items-center rounded-xl border border-line bg-surface pl-3.5 text-sm focus-within:border-neutral-400">
-            <span className="text-muted">₦</span>
-            <input value={amount ? Number(amount).toLocaleString("en-NG") : ""} onChange={(e) => setAmount(e.target.value.replace(/[^\d]/g, "").slice(0, 9))} inputMode="numeric" disabled={!!why} className="h-11 min-w-0 flex-1 bg-transparent px-1.5 tabular-nums outline-none disabled:opacity-50" aria-describedby="withdraw-note" />
-            <button type="button" disabled={!!why} onClick={() => setAmount(String(available))} className="mr-1.5 rounded-lg px-2.5 py-1.5 text-[12.5px] font-semibold text-muted hover:bg-neutral-100 hover:text-foreground disabled:opacity-40 dark:hover:bg-neutral-800">
+            <span className="text-muted">$</span>
+            <input value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, "").replace(/^(\d*\.\d{0,2}).*$/, "$1").slice(0, 9))} inputMode="decimal" disabled={!!why} className="h-11 min-w-0 flex-1 bg-transparent px-1.5 tabular-nums outline-none disabled:opacity-50" aria-describedby="withdraw-note" />
+            <button type="button" disabled={!!why} onClick={() => setAmount(available.toFixed(2))} className="mr-1.5 rounded-lg px-2.5 py-1.5 text-[12.5px] font-semibold text-muted hover:bg-neutral-100 hover:text-foreground disabled:opacity-40 dark:hover:bg-neutral-800">
               Max
             </button>
           </div>
@@ -487,7 +487,7 @@ export function WithdrawForm({ available, hasBank, waiting, active }: { availabl
         </Button>
       </div>
       <p id="withdraw-note" className={`text-[13px] ${why ? "text-signal" : "text-muted"}`}>
-        {why ?? `Sent by bank transfer within ${TERMS.payoutHours} hours. The smallest payout is ${naira(TERMS.minWithdrawal)}.`}
+        {why ?? `Sent in your currency within ${TERMS.payoutHours} hours. The smallest payout is ${usd(TERMS.minWithdrawal)}.`}
       </p>
     </form>
   );

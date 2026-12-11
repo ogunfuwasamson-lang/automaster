@@ -44,6 +44,8 @@ describe("worker: when each recurring task runs in a day", () => {
     expect(ran.get("payNudges")!.every((t) => t.endsWith(":00"))).toBe(true);
     expect(ran.get("whatsapp")!.every((t) => t.endsWith(":20"))).toBe(true);
     expect(ran.get("calendarAsk")).toHaveLength(24);
+    expect(ran.get("creatorPilot")).toHaveLength(24);
+    expect(ran.get("creatorPilot")!.every((t) => t.endsWith(":15"))).toBe(true);
   });
 
   // review R1: these two were pinned to minutes the worker's 5-minute checks never reached

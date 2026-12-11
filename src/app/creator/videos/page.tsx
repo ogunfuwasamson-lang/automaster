@@ -24,7 +24,7 @@ export default async function Videos() {
       <header>
         <h1 className="font-serif text-[34px] leading-tight">Videos</h1>
         <p className="mt-1 text-[14.5px] text-muted">
-          Add the link to every video you post about Ivyward. The guide asks for at least {TERMS.videosPerMonth} original videos a month, one a week, vertical and 30 to 90 seconds.
+          Add the link to every video you post about Ivyward. The guide asks for at least {TERMS.videosPerMonth} original videos a month, vertical, 30 to 90 seconds and marked as a paid partnership.
         </p>
       </header>
 

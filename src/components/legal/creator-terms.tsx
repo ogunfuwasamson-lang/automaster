@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { TERMS, bonusFor, naira } from "@/lib/creator-terms";
+import { TERMS, pilotProgress, usd } from "@/lib/creator-terms";
 export { CREATOR_TERMS_VERSION } from "@/lib/creator-terms";
 
 // the creator partnership's terms and conditions: the public page (/creator-terms) and the application (/creator)
@@ -52,7 +52,7 @@ export function CreatorTermsBody() {
         <ul>
           <li>creates a new Ivyward account;</li>
           <li>uploads their CV; and</li>
-          <li>completes the basic profile in setup (the degree they&apos;re applying for and where they want to study).</li>
+          <li>completes onboarding in setup: the degree level they&apos;re applying for, their field, where they want to study, their citizenship and their funding need.</li>
         </ul>
         <p>These never count, and we may remove them from your numbers at any time, including after they were counted:</p>
         <ul>
@@ -69,29 +69,28 @@ export function CreatorTermsBody() {
         <h2>6. What you&apos;re paid</h2>
         <ul>
           <li>
-            <strong>The pay floor.</strong> A calendar month pays once you reach {n(TERMS.payFrom)} qualified sign-ups in it. From then on, every qualified sign-up in that month earns your rate, counting the first {n(TERMS.payFrom)}. A month that ends with fewer than {n(TERMS.payFrom)} qualified sign-ups pays nothing, and its sign-ups don&apos;t carry into the next month.
+            <strong>Onboarding.</strong> {usd(TERMS.onboardUsd)} for every qualified sign-up, up to {usd(TERMS.onboardCapUsd)} in total ({n(pilotProgress(0).capAt)} qualified sign-ups). Qualified sign-ups past that still count toward your numbers but aren&apos;t paid for onboarding.
           </li>
           <li>
-            <strong>Your rate.</strong> {naira(TERMS.rate)} per qualified sign-up, unless your dashboard shows a different rate agreed with you. A sign-up earns the rate in force on the day it qualifies.
+            <strong>First pack.</strong> {usd(TERMS.packUsd)} more when a qualified sign-up buys their first Ivyward application pack within {TERMS.packWindowDays} days of making their account. Only their first pack counts, and there&apos;s no cap. If that pack is refunded, its {usd(TERMS.packUsd)} is taken back: from your held earnings if it hasn&apos;t cleared yet, or from your future earnings if it has.
           </li>
           <li>
-            <strong>The bonus.</strong> For every full {n(TERMS.bonusStep)} qualified sign-ups above {n(TERMS.bonusFrom)} in a month, you earn a bonus of {naira(TERMS.bonusPerStep)}, with no upper limit. For example, {n(1000)} qualified sign-ups in a month earn {naira(1000 * TERMS.rate)} at the standard rate plus a {naira(bonusFor(1000))} bonus: {naira(1000 * TERMS.rate + bonusFor(1000))}. The bonus is added once the month has ended.
+            <strong>The bonus.</strong> {usd(TERMS.bonusUsd)}, once, when you reach {n(TERMS.bonusAt)} qualified sign-ups.
           </li>
           <li>
-            <strong>The monthly target.</strong> The target is {n(TERMS.target)} qualified sign-ups a month. It&apos;s the goal we plan campaigns around; missing it doesn&apos;t reduce what you&apos;ve earned.
+            <strong>The hold.</strong> Each amount can be withdrawn {TERMS.holdDays} days after it&apos;s earned, so duplicate accounts and refunds can be taken out first.
           </li>
-          <li>Months run on West Africa Time (Lagos). A sign-up belongs to the month in which it qualified, not the month the account was made.</li>
-          <li>Earnings are counted in Nigerian naira.</li>
+          <li>Earnings are counted in US dollars and paid in your own currency.</li>
         </ul>
       </section>
 
       <section>
         <h2>7. Payouts</h2>
         <ul>
-          <li>You can ask for a payout from your dashboard once your available balance is {naira(TERMS.minWithdrawal)} or more. You can have one request open at a time.</li>
+          <li>You can ask for a payout from your dashboard once {usd(TERMS.minWithdrawal)} or more has cleared its hold. You can have one request open at a time.</li>
           <li>We send payouts by bank transfer or mobile money within {TERMS.payoutHours} hours of your request, unless the request needs a review under these terms or a payment network is down, in which case we&apos;ll tell you and send it as soon as we can.</li>
           <li>Payouts go only to the payout details saved in your dashboard, in the name you give. Check them carefully: if money reaches the wrong account because the details you gave were wrong, we&apos;ll help you ask for it back, but we can&apos;t pay it twice.</li>
-          <li>If you&apos;re paid in a currency other than naira, we convert at the rate available to us on the day we send it. We pay our own transfer fees. Charges taken by intermediary or receiving banks, mostly on international transfers, can reduce the amount you receive.</li>
+          <li>We convert to your currency at the rate available to us on the day we send it. We pay our own transfer fees. Charges taken by intermediary or receiving banks, mostly on international transfers, can reduce the amount you receive.</li>
           <li>We may hold a payout for up to 30 days while we review unusual activity, such as a sudden jump in sign-ups from one device, network or place. If sign-ups turn out not to qualify, we remove them, and if they were already paid, we deduct that amount from your future earnings or ask you to repay it.</li>
           <li>You&apos;re responsible for any tax on what you earn and for registering where your country requires it. We may ask for tax information, and we&apos;ll withhold tax where the law requires us to.</li>
         </ul>
@@ -100,7 +99,7 @@ export function CreatorTermsBody() {
       <section>
         <h2>8. The content you make</h2>
         <ul>
-          <li>Post at least {TERMS.videosPerMonth} original videos about Ivyward each month, at least one a week, ideally 30 to 90 seconds and vertical (9:16), on TikTok, Instagram or other platforms we&apos;ve agreed with you.</li>
+          <li>Post at least {TERMS.videosPerMonth} original videos about Ivyward each month, ideally 30 to 90 seconds and vertical (9:16), on TikTok, Instagram or other platforms we&apos;ve agreed with you.</li>
           <li>Add the link to each video in your dashboard. We review what you post and may ask you to change or remove a video that breaks these terms.</li>
           <li>Missing the content minimum doesn&apos;t cancel pay you&apos;ve earned, but if it keeps happening we may pause your account.</li>
           <li>Your content must be your own work. Don&apos;t copy another creator&apos;s video or script word for word, and make sure you have the rights to the music, footage and images you use.</li>

@@ -308,8 +308,8 @@ const TABLES: Record<string, Record<string, unknown>[]> = {
   ],
   creator_banks: [{ creator_id: "c1", currency: "NGN", method: "bank", account_name: "Toluwani Adeyemi", label: "Guaranty Trust Bank (GTBank), ending 4821", updated_at: ago(60 * 24 * 15) }],
   creator_withdrawals: [
-    { id: "w2", creator_id: "c1", amount_ngn: 10000, status: "pending", reference: null, note: null, requested_at: ago(180), processed_at: null, bank: { currency: "NGN", method: "bank", account_name: "Toluwani Adeyemi", label: "Guaranty Trust Bank (GTBank), ending 4821" } },
-    { id: "w1", creator_id: "c1", amount_ngn: 35000, status: "paid", reference: "GTB-000231884", note: null, requested_at: ago(60 * 24 * 8), processed_at: ago(60 * 24 * 8 - 300), bank: { currency: "NGN", method: "bank", account_name: "Toluwani Adeyemi", label: "Guaranty Trust Bank (GTBank), ending 4821" } },
+    { id: "w2", creator_id: "c1", amount_ngn: 10000, amount_usd: 7.4, currency: "NGN", amount_local: 10000, status: "pending", reference: null, note: null, requested_at: ago(180), processed_at: null, bank: { currency: "NGN", method: "bank", account_name: "Toluwani Adeyemi", label: "Guaranty Trust Bank (GTBank), ending 4821" } },
+    { id: "w1", creator_id: "c1", amount_ngn: 35000, amount_usd: null, currency: null, amount_local: null, status: "paid", reference: "GTB-000231884", note: null, requested_at: ago(60 * 24 * 8), processed_at: ago(60 * 24 * 8 - 300), bank: { currency: "NGN", method: "bank", account_name: "Toluwani Adeyemi", label: "Guaranty Trust Bank (GTBank), ending 4821" } },
   ],
 };
 
@@ -317,11 +317,16 @@ const TABLES: Record<string, Record<string, unknown>[]> = {
 const lagosDay = (n: number) => new Date(Date.now() + 3600_000 + n * 86_400_000).toISOString().slice(0, 10);
 const RPC: Record<string, () => unknown> = {
   creator_qualify: () => 0,
+  creator_qualify_v2: () => 0,
+  creator_pilot_tick: () => ({}),
+  creator_pack_refunded: () => 1,
+  creator_balance_usd: () => [{ creator_id: "c1", onboarded: 41, packs: 6, held_usd: 9.5, released_usd: 28, withdrawn_usd: 7.4, payable_usd: 20.6 }],
   creator_link_stats: () => [
     { link_id: "l1", visits: 6310, visits_since: 3890, signups: 731, qualified: 641, qualified_since: 344 },
     { link_id: "l2", visits: 902, visits_since: 902, signups: 121, qualified: 111, qualified_since: 68 },
   ],
   creator_funnel: () => [{ signups: 498, with_cv: 451, with_profile: 433, qualified: 412, duplicates: 9 }],
+  creator_funnel_v2: () => [{ signups: 58, with_cv: 49, with_profile: 43, qualified: 41, duplicates: 2 }],
   creator_daily: () =>
     Array.from({ length: 30 }, (_, i) => {
       const w = Math.sin(i / 3) * 0.4 + 1 + i / 30;
@@ -341,6 +346,26 @@ const RPC: Record<string, () => unknown> = {
       reason: i === 3 ? "Same device as an earlier sign-up" : null,
       qualified_at: i % 4 === 1 || i === 3 ? null : ago(i * 190),
       earn_ngn: i % 4 === 1 || i === 3 ? 0 : 350,
+      link_id: i % 3 ? "l1" : "l2",
+      has_cv: i % 4 !== 1 || i % 8 === 1,
+      has_profile: i % 4 !== 1,
+      initial: "ABCDEFGHIJKLMN"[i],
+      email: null,
+    })),
+  creator_referral_list_usd: () =>
+    Array.from({ length: 14 }, (_, i) => ({
+      id: `r${i}`,
+      creator_id: "c1",
+      user_id: null,
+      created_at: ago(i * 190 + 20),
+      status: i === 3 ? "duplicate" : i % 4 === 1 ? "pending" : "qualified",
+      reason: i === 3 ? "Same device as an earlier sign-up" : null,
+      qualified_at: i % 4 === 1 || i === 3 ? null : ago(i * 190),
+      earn_usd: i % 4 === 1 || i === 3 ? 0 : 0.5,
+      release_at: i % 4 === 1 || i === 3 ? null : new Date(Date.now() + (14 * 1440 - i * 190) * 60_000).toISOString(),
+      pack_usd: i % 5 === 0 ? 2 : 0,
+      pack_status: i % 5 === 0 ? "held" : "none",
+      pack_release_at: i % 5 === 0 ? new Date(Date.now() + (14 * 1440 - i * 150) * 60_000).toISOString() : null,
       link_id: i % 3 ? "l1" : "l2",
       has_cv: i % 4 !== 1 || i % 8 === 1,
       has_profile: i % 4 !== 1,

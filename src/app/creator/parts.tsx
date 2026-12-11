@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { TERMS, bonusFor, naira, nextBonus, weeksOf } from "@/lib/creator-terms";
+import { TERMS, pilotEarnings, pilotProgress, usd, weeksOf } from "@/lib/creator-terms";
 
 // the creator studio's building blocks (server-rendered)
 
@@ -31,72 +31,53 @@ export function Stat({ label, value, sub, tone }: { label: string; value: string
 }
 
 // qualified sign-ups this month: where pay starts, where the bonus starts (a mark for every bonus step), and the target
-export function TargetMeter({ qualified }: { qualified: number }) {
-  const top = Math.max(TERMS.target + 2 * TERMS.bonusStep, Math.ceil((qualified + 1) / TERMS.bonusStep) * TERMS.bonusStep);
-  const share = Math.min(1, qualified / top);
-  const steps = Array.from({ length: Math.floor((top - TERMS.bonusFrom) / TERMS.bonusStep) }, (_, i) => TERMS.bonusFrom + (i + 1) * TERMS.bonusStep);
-  const nb = nextBonus(qualified);
-  const bonus = bonusFor(qualified);
-  const toPay = TERMS.payFrom - qualified;
-  const toBonus = TERMS.bonusFrom - qualified;
-  const left = TERMS.target - qualified;
+// onboarded students so far against the pilot's two milestones: the bonus at TERMS.bonusAt, and the cap on onboarding
+// pay (after which first packs still pay)
+export function PilotMeter({ onboarded, packs }: { onboarded: number; packs: number }) {
+  const p = pilotProgress(onboarded);
+  const top = Math.max(p.capAt, onboarded);
   const at = (n: number) => `${(n / top) * 100}%`;
-  const now = toPay > 0 ? "pay" : toBonus > 0 ? "bonus" : left > 0 ? "target" : "past";
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <p>
-          <span className="font-serif text-[56px] leading-none tabular-nums tracking-[-0.02em] sm:text-[64px]">{qualified.toLocaleString()}</span>
-          <span className="ml-2 text-[15px] text-muted">of {TERMS.target.toLocaleString()} qualified sign-ups</span>
+          <span className="font-serif text-[56px] leading-none tabular-nums tracking-[-0.02em] sm:text-[64px]">{onboarded.toLocaleString()}</span>
+          <span className="ml-2 text-[15px] text-muted">student{onboarded === 1 ? "" : "s"} onboarded through your links</span>
         </p>
         <p className="text-[14px] text-muted">
-          {now === "pay" ? (
+          {!p.bonusEarned ? (
             <>
-              <span className="font-medium text-foreground">{toPay.toLocaleString()} more</span> and this month starts paying
+              <span className="font-medium text-foreground">{p.toBonus.toLocaleString()} more</span> for your {usd(TERMS.bonusUsd)} bonus
             </>
-          ) : now === "bonus" ? (
+          ) : !p.capped ? (
             <>
-              This month is paying. <span className="font-medium text-foreground">{toBonus.toLocaleString()} more</span> and bonuses start
+              Bonus earned. <span className="font-medium text-foreground">{p.toCap.toLocaleString()} more</span> until onboarding pay reaches its {usd(TERMS.onboardCapUsd)} cap
             </>
           ) : (
-            <>
-              {bonus ? (
-                <>
-                  Bonus so far <span className="font-medium text-foreground">{naira(bonus)}</span>.{" "}
-                </>
-              ) : null}
-              <span className="font-medium text-foreground">{nb.need} more</span> for {naira(nb.bonus)}
-              {now === "target" ? <> · {left.toLocaleString()} to the target</> : null}
-            </>
+            <>Onboarding pay has reached its {usd(TERMS.onboardCapUsd)} cap. First packs still pay {usd(TERMS.packUsd)} each.</>
           )}
+          {packs ? <> · {packs.toLocaleString()} first pack{packs === 1 ? "" : "s"} bought</> : null}
         </p>
       </div>
-      <div className="relative mt-5" role="img" aria-label={`${qualified} qualified sign-ups this month. Pay starts at ${TERMS.payFrom}, bonuses at ${TERMS.bonusFrom}; the target is ${TERMS.target}.`}>
+      <div className="relative mt-5" role="img" aria-label={`${onboarded} students onboarded. The bonus comes at ${TERMS.bonusAt}; onboarding pay stops at ${p.capAt}.`}>
         <div className="h-3 overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
-          <div className={`h-full rounded-full transition-[width] duration-700 ${toPay > 0 ? "bg-brand/55" : "bg-brand"}`} style={{ width: `${share * 100}%` }} />
+          <div className={`h-full rounded-full transition-[width] duration-700 ${p.bonusEarned ? "bg-brand" : "bg-brand/55"}`} style={{ width: `${Math.min(1, onboarded / top) * 100}%` }} />
         </div>
-        {[TERMS.payFrom, TERMS.bonusFrom, ...steps].map((m) => (
-          <span key={m} className={`absolute top-0 h-3 -translate-x-1/2 bg-surface ${m === TERMS.payFrom || m === TERMS.bonusFrom || m === TERMS.target ? "w-[3px]" : "w-px"}`} style={{ left: at(m) }} aria-hidden />
-        ))}
+        <span className="absolute top-0 h-3 w-[3px] -translate-x-1/2 bg-surface" style={{ left: at(TERMS.bonusAt) }} aria-hidden />
         <div className="relative mt-2 h-4 text-[11.5px] tabular-nums text-muted" aria-hidden>
           <span className="absolute left-0">0</span>
-          {(
-            [
-              [TERMS.payFrom, "pay starts", "pay"],
-              [TERMS.bonusFrom, "bonus starts", "bonus"],
-              [TERMS.target, "target", "target"],
-            ] as const
-          ).map(([m, word, stage]) => (
-            <span key={m} className={`absolute -translate-x-1/2 whitespace-nowrap ${now === stage ? "font-semibold text-foreground" : ""}`} style={{ left: at(m) }}>
-              {m.toLocaleString()}
-              <span className="hidden md:inline"> {word}</span>
-            </span>
-          ))}
-          <span className="absolute right-0 hidden sm:inline">{top.toLocaleString()}</span>
+          <span className={`absolute -translate-x-1/2 whitespace-nowrap ${!p.bonusEarned ? "font-semibold text-foreground" : ""}`} style={{ left: at(TERMS.bonusAt) }}>
+            {TERMS.bonusAt}
+            <span className="hidden md:inline"> bonus</span>
+          </span>
+          <span className={`absolute right-0 whitespace-nowrap ${p.bonusEarned ? "font-semibold text-foreground" : ""}`}>
+            {p.capAt.toLocaleString()}
+            <span className="hidden md:inline"> cap</span>
+          </span>
         </div>
       </div>
       <p className="mt-3 text-[12.5px] text-muted">
-        A month pays once it reaches {TERMS.payFrom} qualified sign-ups: then {naira(TERMS.rate)} for every one of them. From {TERMS.bonusFrom}, every {TERMS.bonusStep} more adds {naira(TERMS.bonusPerStep)} to the month&apos;s bonus: 1,000 pays {naira(1000 * TERMS.rate + bonusFor(1000))}.
+        {usd(TERMS.onboardUsd)} for every student who signs up through your link, uploads a CV and finishes their profile, up to {usd(TERMS.onboardCapUsd)}. {usd(TERMS.packUsd)} more when one of them buys their first application pack within {TERMS.packWindowDays} days, with no cap. Everything is held for {TERMS.holdDays} days before you can withdraw it.
       </p>
     </div>
   );
@@ -130,35 +111,34 @@ export function Funnel({ steps }: { steps: [string, number, string][] }) {
 }
 
 // what a month pays at each step: nothing below the pay floor, then every qualified sign-up, then a bonus for every
-// hundred from the bonus start
-export function PayLadder({ qualified, rate }: { qualified: number; rate: number }) {
-  const rows = [TERMS.payFrom - 1, TERMS.payFrom, TERMS.bonusFrom, 600, 800, 1000, TERMS.target, 2000];
-  const pay = (q: number) => (q >= TERMS.payFrom ? q * rate : 0);
+// what the pilot pays at a few sizes, onboarding and bonus only: first packs add TERMS.packUsd each on top
+export function PilotLadder({ onboarded }: { onboarded: number }) {
+  const rows = [10, TERMS.bonusAt - 1, TERMS.bonusAt, 50, 100, pilotProgress(0).capAt];
   return (
-    <table className="w-full text-[14px]">
+    <table className="w-full text-[14px] tabular-nums">
       <thead>
         <tr className="text-left text-[12px] text-muted">
-          <th className="pb-2 font-medium">Qualified</th>
-          <th className="pb-2 text-right font-medium">Base</th>
+          <th className="pb-2 pl-2 font-medium">Students onboarded</th>
+          <th className="pb-2 text-right font-medium">Onboarding</th>
           <th className="pb-2 text-right font-medium">Bonus</th>
-          <th className="pb-2 text-right font-medium">Total</th>
+          <th className="pb-2 pr-2 text-right font-medium">Total</th>
         </tr>
       </thead>
-      <tbody className="tabular-nums">
+      <tbody>
         {rows.map((q, i) => {
-          const here = i === 0 ? qualified < TERMS.payFrom : qualified >= q && (i === rows.length - 1 || qualified < rows[i + 1]);
+          const here = onboarded >= q && (i === rows.length - 1 || onboarded < rows[i + 1]);
+          const bonus = q >= TERMS.bonusAt ? TERMS.bonusUsd : 0;
           return (
-            <tr key={q} className={`border-t border-line ${here ? "bg-brand/[0.06] font-medium" : ""}`}>
+            <tr key={q} className={`border-t border-line ${here ? "bg-brand/[0.07] font-medium" : ""}`}>
               <td className="py-2 pl-2">
-                {i === 0 ? `Under ${TERMS.payFrom}` : q.toLocaleString()}
-                {q === TERMS.payFrom ? <span className="ml-1.5 text-[12px] text-muted">pay starts</span> : null}
-                {q === TERMS.bonusFrom ? <span className="ml-1.5 text-[12px] text-muted">bonus starts</span> : null}
-                {q === TERMS.target ? <span className="ml-1.5 text-[12px] text-muted">target</span> : null}
-                {here ? <span className="ml-1.5 text-[12px] text-brand">you&apos;re here</span> : null}
+                {q.toLocaleString()}
+                {q === TERMS.bonusAt ? <span className="ml-1.5 text-[12px] text-muted">bonus</span> : null}
+                {i === rows.length - 1 ? <span className="ml-1.5 text-[12px] text-muted">cap</span> : null}
+                {here ? <span className="ml-1.5 text-[12px] text-brand">you</span> : null}
               </td>
-              <td className="py-2 text-right">{naira(pay(q))}</td>
-              <td className="py-2 text-right text-muted">{bonusFor(q) ? naira(bonusFor(q)) : "·"}</td>
-              <td className="py-2 pr-2 text-right">{naira(pay(q) + bonusFor(q))}</td>
+              <td className="py-2 text-right">{usd(pilotEarnings(q, 0) - bonus)}</td>
+              <td className="py-2 text-right text-muted">{bonus ? usd(bonus) : "·"}</td>
+              <td className="py-2 pr-2 text-right">{usd(pilotEarnings(q, 0))}</td>
             </tr>
           );
         })}
@@ -167,7 +147,6 @@ export function PayLadder({ qualified, rate }: { qualified: number; rate: number
   );
 }
 
-// the weeks of this month and whether each has a video, for "at least one a week"
 export function WeekDots({ month, days, today }: { month: string; days: string[]; today: string }) {
   const weeks = weeksOf(month);
   return (

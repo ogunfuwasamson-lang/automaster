@@ -62,6 +62,8 @@ async function handle(req: NextRequest) {
   if (await due("whatsapp")) await sweepWhatsApp().catch(caught("whatsapp", null));
   if (await due("payNudges")) await sendPayNudges().catch(caught("payNudges", 0));
   if (await due("creditWarning")) await warnIfCreditLow().catch(caught("creditWarning", false));
+  // creator pilot pay (lib/creators): award first packs, the bonus, and release what has cleared its hold
+  if (await due("creatorPilot")) await creatorPilotTick().catch(caught("creatorPilot", null));
   // once: people the old flow left behind (essays finished but never handed over; setup left before the shortlist)
   if (tick) await handoffBackfillOnce().catch(caught("handoffBackfill", null));
   // once: the shortlist for applicants whose setup named no field (their degree's subject is searched instead)
@@ -242,3 +244,10 @@ async function scheduleLibrary(now = new Date()) {
 
 export const GET = handle;
 export const POST = handle;
+
+// creator pilot pay, once an hour (supabase/migrations/0049 creator_pilot_tick): first-pack awards, the bonus, and
+// releasing pay past its hold. a database error is thrown so lib/caught logs and counts it
+async function creatorPilotTick() {
+  const { error } = await admin().rpc("creator_pilot_tick");
+  if (error) throw new Error(error.message);
+}

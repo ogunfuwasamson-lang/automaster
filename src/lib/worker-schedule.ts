@@ -36,6 +36,9 @@ export const SCHEDULE = {
   whatsapp: { period: "hour", at: 20 },
   // the one-time ask to connect a calendar, at 9am the applicant's time
   calendarAsk: { period: "hour", at: 20 },
+  // creator pilot pay: first-pack awards, the 25-student bonus, and releasing pay past its 14-day hold
+  // (creator_pilot_tick, supabase/migrations/0049)
+  creatorPilot: { period: "hour", at: 15 },
   // warn the operator before the AI credit runs out
   creditWarning: { period: "half-hour", at: 10 },
 } as const satisfies Record<string, Slot>;

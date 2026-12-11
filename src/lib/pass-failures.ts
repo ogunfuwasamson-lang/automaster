@@ -40,6 +40,7 @@ const NAMES: Record<string, string> = {
   whatsapp: "WhatsApp messages",
   payNudges: "Payment reminders",
   creditWarning: "AI credit warning",
+  creatorPilot: "Creator pilot pay",
   handoffBackfill: "Handover backfill",
   shortlistBackfill: "Shortlist backfill",
   monthlyAlerts: "Deadline alert emails",

@@ -83,25 +83,23 @@ export function CreatorStatus({ id, status }: { id: string; status: string }) {
   );
 }
 
-export function RateEditor({ id, rate }: { id: string; rate: number }) {
+// a first pack that was refunded: the operator enters its payment reference, and the creator's $2 for it comes back
+// off their balance (lib/creators markPackRefunded)
+export function PackRefund() {
   const { busy, run } = useAct();
-  const [v, setV] = useState(String(rate));
-  const changed = Number(v) !== rate;
+  const [v, setV] = useState("");
   return (
     <form
-      className="flex items-center gap-1"
+      className="flex flex-wrap items-center gap-1.5"
       onSubmit={(e) => {
         e.preventDefault();
-        void run({ action: "rate", id, rate: Number(v) }, "Rate changed: it applies to sign-ups that qualify from now on");
+        if (v.trim().length >= 3) void run({ action: "pack_refund", reference: v.trim() }, "Pack award taken back");
       }}
     >
-      <span className="text-[12.5px] text-muted">₦</span>
-      <input className={`${input} w-16 tabular-nums`} value={v} onChange={(e) => setV(e.target.value.replace(/[^\d]/g, ""))} inputMode="numeric" aria-label="Rate per qualified sign-up" />
-      {changed ? (
-        <button className={btn} disabled={busy}>
-          Save
-        </button>
-      ) : null}
+      <input className={`${input} w-64`} value={v} onChange={(e) => setV(e.target.value)} placeholder="Payment reference of the refunded pack" aria-label="Payment reference of the refunded pack" />
+      <button className={btn} disabled={busy || v.trim().length < 3}>
+        Take back the award
+      </button>
     </form>
   );
 }

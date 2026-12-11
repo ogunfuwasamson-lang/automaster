@@ -1,21 +1,22 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { TERMS, bonusFor, monthLabel, naira } from "@/lib/creator-terms";
+import { TERMS, monthLabel, usd } from "@/lib/creator-terms";
 import type { Creator, overviewOf } from "@/lib/creators";
 import { ApplyForm, CopyButton, DailyBars, MainLink, NewLink } from "./ui";
 import { CREATOR_TERMS_VERSION, CreatorTermsBody } from "@/components/legal/creator-terms";
-import { Box, Funnel, PayLadder, Stat, StatusPill, TargetMeter, WeekDots, shortDay } from "./parts";
+import { Box, Funnel, PilotLadder, PilotMeter, Stat, StatusPill, WeekDots, shortDay } from "./parts";
 
 // the creator studio's home screens (app/creator/page): the application, waiting for review, turned down, and the
 // overview, each drawn from data passed in
 
 function Terms() {
   const rows: [string, string][] = [
-    ["Pay", `${naira(TERMS.rate)} for every qualified sign-up, once you reach ${TERMS.payFrom} in a month`],
-    ["Monthly target", `${TERMS.target.toLocaleString()} qualified sign-ups`],
-    ["Bonus", `${naira(TERMS.bonusPerStep)} for every ${TERMS.bonusStep} above ${TERMS.bonusFrom} in a month: 1,000 pays ${naira(1000 * TERMS.rate + bonusFor(1000))}`],
-    ["Videos", `At least ${TERMS.videosPerMonth} a month, one a week, 30 to 90 seconds, vertical`],
-    ["Payouts", `To your bank or mobile money, in your currency, within ${TERMS.payoutHours} hours of asking`],
+    ["Onboarding", `${usd(TERMS.onboardUsd)} for every student who signs up through your link and finishes onboarding, up to ${usd(TERMS.onboardCapUsd)}`],
+    ["First pack", `${usd(TERMS.packUsd)} more when one of them buys their first application pack within ${TERMS.packWindowDays} days`],
+    ["Bonus", `${usd(TERMS.bonusUsd)} once you reach ${TERMS.bonusAt} onboarded students`],
+    ["Hold", `Each amount can be withdrawn ${TERMS.holdDays} days after it's earned`],
+    ["Videos", `At least ${TERMS.videosPerMonth} a month, 30 to 90 seconds, vertical, marked as a paid partnership`],
+    ["Payouts", `From ${usd(TERMS.minWithdrawal)}, to your bank or mobile money in your own currency, within ${TERMS.payoutHours} hours of asking`],
   ];
   return (
     <dl className="divide-y divide-line">
@@ -29,7 +30,7 @@ function Terms() {
   );
 }
 
-const QUALIFIES = ["Opens Ivyward through your link", "Creates an account", "Uploads their CV", "Finishes their basic profile in setup"];
+const QUALIFIES = ["Opens Ivyward through your link", "Creates an account", "Uploads their CV", "Finishes onboarding: degree level, field, where they want to study, citizenship and funding need"];
 
 export function Apply({ name }: { name: string }) {
   return (
@@ -53,7 +54,7 @@ export function Apply({ name }: { name: string }) {
               </li>
             ))}
           </ol>
-          <p className="mt-4 text-[13px] text-muted">It takes a student about 90 seconds. A second account from the same phone doesn&apos;t count.</p>
+          <p className="mt-4 text-[13px] text-muted">It takes a student a few minutes. A second account from the same phone doesn&apos;t count.</p>
         </Box>
       </div>
       <div className="space-y-8">
@@ -141,7 +142,6 @@ export function Overview({ c, o, today }: { c: Creator; o: OverviewData; today: 
   const [y, m] = o.month.split("-").map(Number);
   const daysLeft = new Date(Date.UTC(y, m, 0)).getUTCDate() - Number(today.slice(8));
   const main = o.links[0];
-  const mo = o.money.thisMonth;
   const posts = o.posts.length;
   return (
     <div className="space-y-6">
@@ -157,23 +157,18 @@ export function Overview({ c, o, today }: { c: Creator; o: OverviewData; today: 
             {hello()}, {c.name.split(/\s+/)[0]}
           </h1>
           <p className="mt-1 text-[14.5px] text-muted">
-            {monthLabel(o.month)}: {daysLeft === 0 ? "the last day of the month" : `${daysLeft} day${daysLeft === 1 ? "" : "s"} left`}. {naira(c.rate_ngn)} a qualified sign-up once the month reaches {TERMS.payFrom}.
+            {monthLabel(o.month)}: {daysLeft === 0 ? "the last day of the month" : `${daysLeft} day${daysLeft === 1 ? "" : "s"} left`}. {usd(TERMS.onboardUsd)} for every student you onboard, {usd(TERMS.packUsd)} more on their first pack.
           </p>
         </div>
       </header>
 
       <Box>
-        <TargetMeter qualified={mo.qualified} />
+        <PilotMeter onboarded={o.money.onboarded} packs={o.money.packs} />
       </Box>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat
-          label="Earned this month"
-          value={naira(mo.base)}
-          tone={mo.unlocked ? undefined : "signal"}
-          sub={!mo.unlocked ? `Pays once you reach ${TERMS.payFrom}: ${(TERMS.payFrom - mo.qualified).toLocaleString()} to go` : mo.bonus ? `Plus a ${naira(mo.bonus)} bonus when the month closes` : `${mo.qualified.toLocaleString()} × ${naira(c.rate_ngn)}`}
-        />
-        <Stat label="Ready to withdraw" value={naira(o.money.available)} tone={o.money.available >= TERMS.minWithdrawal ? "go" : undefined} sub={<Link href="/creator/payouts" className="underline underline-offset-4 hover:text-foreground">{o.money.pending ? `${naira(o.money.pending)} on its way` : "Request a payout"}</Link>} />
+        <Stat label="Earned so far" value={usd(o.money.earned)} sub={o.money.held ? `${usd(o.money.held)} still in its ${TERMS.holdDays}-day hold` : "All of it past the hold"} />
+        <Stat label="Ready to withdraw" value={usd(o.money.available)} tone={o.money.available >= TERMS.minWithdrawal ? "go" : undefined} sub={<Link href="/creator/payouts" className="underline underline-offset-4 hover:text-foreground">{o.money.pending ? `${usd(o.money.pending)} on its way` : "Request a payout"}</Link>} />
         <Stat label="Visits this month" value={o.funnel.visits.toLocaleString()} sub={`${o.funnel.signups.toLocaleString()} made an account`} />
         <Stat label="Videos this month" value={`${posts} of ${TERMS.videosPerMonth}`} tone={posts >= TERMS.videosPerMonth ? "go" : undefined} sub={<Link href="/creator/videos" className="underline underline-offset-4 hover:text-foreground">Add a video</Link>} />
       </div>
@@ -240,8 +235,8 @@ export function Overview({ c, o, today }: { c: Creator; o: OverviewData; today: 
               ["Visited through your links", o.funnel.visits, "One per person per day. Link previews aren't counted."],
               ["Made an account", o.funnel.signups, o.funnel.duplicates ? `${o.funnel.duplicates} more were second accounts from the same phone and don't count.` : "Signed up with email or Google."],
               ["Uploaded a CV", o.funnel.with_cv, "Tell viewers to have their CV ready: it's the step most people skip."],
-              ["Finished their profile", o.funnel.with_profile, "Degree level and where they want to study."],
-              ["Qualified", o.funnel.qualified, "All of the above: these are the ones you're paid for."],
+              ["Finished onboarding", o.funnel.with_profile, "Degree level, field, where they want to study, citizenship and funding need."],
+              ["Qualified", o.funnel.qualified, `All of the above: each one pays ${usd(TERMS.onboardUsd)}.`],
             ]}
           />
         </Box>
@@ -254,7 +249,7 @@ export function Overview({ c, o, today }: { c: Creator; o: OverviewData; today: 
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-        <Box title="Videos this month" note={`At least ${TERMS.videosPerMonth} a month, one every week.`} action={<Link href="/creator/videos" className="text-[13.5px] font-medium underline underline-offset-4">Add a video</Link>}>
+        <Box title="Videos this month" note={`At least ${TERMS.videosPerMonth} a month.`} action={<Link href="/creator/videos" className="text-[13.5px] font-medium underline underline-offset-4">Add a video</Link>}>
           <WeekDots month={o.month} days={o.posts.map((p) => p.posted_on)} today={today} />
           {o.posts.length ? (
             <ul className="mt-5 divide-y divide-line">
@@ -272,8 +267,8 @@ export function Overview({ c, o, today }: { c: Creator; o: OverviewData; today: 
             <p className="mt-4 text-[13.5px] text-muted">No videos added for {monthLabel(o.month)} yet. Post one, then paste its link on the Videos page.</p>
           )}
         </Box>
-        <Box title="What a month pays" note={`At ${naira(c.rate_ngn)} a qualified sign-up. Nothing until the month reaches ${TERMS.payFrom}; from then every qualified sign-up is yours to withdraw, and the bonus once the month closes.`}>
-          <PayLadder qualified={mo.qualified} rate={c.rate_ngn} />
+        <Box title="What the pilot pays" note={`Onboarding and the bonus. Every first pack adds ${usd(TERMS.packUsd)} on top, with no cap.`}>
+          <PilotLadder onboarded={o.money.onboarded} />
         </Box>
       </div>
 

@@ -1,47 +1,41 @@
-// the creator partnership's terms (the campaign guide, 24 nov 2026; target, pay floor and bonus start changed the
-// same day). pure,
-// so the dashboard, the operator console, the payout check and the tests read the same numbers.
-//   pay:     a month pays once it reaches PAY_FROM qualified sign-ups: then RATE naira for every one of them. a month
-//            that ends below PAY_FROM pays nothing. on top, a bonus of BONUS_PER_STEP for every full BONUS_STEP
-//            qualified sign-ups above BONUS_FROM (cumulative), paid once the month is over: 1,000 in a month pays
-//            ₦350,000 base and ₦100,000 bonus. TARGET is the monthly goal; the bonus keeps growing past it.
-//   counts:  someone who came through the creator's link, made an account, uploaded a CV and finished the basic
-//            profile in setup (level and regions). duplicates (the same device as an earlier sign-up) don't count.
-//   content: VIDEOS_PER_MONTH original videos a month, at least one a week.
-// months run on Lagos time. earnings are counted in naira; a creator paid in another currency gets it converted at
-// the day's rate when it's sent.
+// the creator pilot's terms (founder, 11 dec 2026). pure, so the dashboard, the operator console, the payout check and
+// the tests read the same numbers. the database holds the same numbers in creator_pay_settings (supabase/migrations
+// 0048 to 0050), which is what actually prices each sign-up; keep the two in step.
+//   onboarding: ONBOARD_USD for every student who came through the creator's link, made an account, uploaded a CV and
+//               filled every profile field the pilot asks for (creator_pay_settings.required_paths). capped at
+//               ONBOARD_CAP_USD a creator (200 students); sign-ups past the cap still count, unpaid.
+//   pack:       PACK_USD more when that student buys their first application pack within PACK_WINDOW_DAYS of
+//               signing up. no cap: each one comes with a sale. a refunded pack takes it back.
+//   bonus:      BONUS_USD once, at BONUS_AT onboarded students.
+//   hold:       every amount waits HOLD_DAYS before it can be withdrawn, so duplicates and refunds drop out.
+//   payouts:    from MIN_WITHDRAWAL_USD, in the creator's own currency at the day's rate.
+//   content:    VIDEOS_PER_MONTH original videos a month, marked as a paid partnership.
+// duplicates (the same device as an earlier sign-up), self-referrals and existing accounts don't count.
 
 export const TERMS = {
-  rate: 350,
-  payFrom: 300,
-  bonusFrom: 500,
-  target: 1500,
-  bonusStep: 100,
-  bonusPerStep: 20_000,
-  videosPerMonth: 4,
-  minWithdrawal: 5_000,
-  payoutHours: 24,
+  onboardUsd: 0.5,
+  packUsd: 2,
+  packWindowDays: 60,
+  holdDays: 14,
+  bonusUsd: 5,
+  bonusAt: 25,
+  onboardCapUsd: 100,
+  minWithdrawal: 5,
+  videosPerMonth: 2,
+  payoutHours: 48,
   maxLinks: 10,
 } as const;
 
 export const ZONE = "Africa/Lagos";
 
 // the version of the creator terms (components/legal/creator-terms) an applicant agrees to
-export const CREATOR_TERMS_VERSION = "24 November 2026";
+export const CREATOR_TERMS_VERSION = "11 December 2026";
 
-export const naira = (n: number) => `₦${Math.round(n).toLocaleString("en-NG")}`;
-
-// the bonus for a month with this many qualified sign-ups
-export function bonusFor(qualified: number): number {
-  if (qualified <= TERMS.bonusFrom) return 0;
-  return Math.floor((qualified - TERMS.bonusFrom) / TERMS.bonusStep) * TERMS.bonusPerStep;
-}
-
-// the next bonus step: how many more qualified sign-ups it takes, and what the bonus becomes
-export function nextBonus(qualified: number): { need: number; at: number; bonus: number } {
-  const at = qualified < TERMS.bonusFrom + TERMS.bonusStep ? TERMS.bonusFrom + TERMS.bonusStep : TERMS.bonusFrom + (Math.floor((qualified - TERMS.bonusFrom) / TERMS.bonusStep) + 1) * TERMS.bonusStep;
-  return { need: at - qualified, at, bonus: bonusFor(at) };
-}
+// dollars as the dashboard shows them: cents only when there are some
+export const usd = (n: number) => {
+  const v = Math.round(n * 100) / 100;
+  return `$${v.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 })}`;
+};
 
 // "2026-11" for a moment, in Lagos
 export function monthKey(d: Date | string): string {
@@ -59,21 +53,23 @@ export const monthLabel = (key: string) => new Date(`${key}-01T12:00:00Z`).toLoc
 // the first moment of a Lagos month, as an ISO string (Lagos is UTC+1 all year)
 export const monthStart = (key: string) => new Date(`${key}-01T00:00:00+01:00`).toISOString();
 
-// unlocked: the month has reached the pay floor, so its base pay counts
-export type Month = { key: string; qualified: number; base: number; bonus: number; closed: boolean; unlocked: boolean };
+// where a creator stands against the pilot's milestones, from how many onboarded students they have
+export function pilotProgress(onboarded: number): { toBonus: number; bonusEarned: boolean; capAt: number; toCap: number; capped: boolean } {
+  const capAt = Math.round(TERMS.onboardCapUsd / TERMS.onboardUsd);
+  return {
+    toBonus: Math.max(0, TERMS.bonusAt - onboarded),
+    bonusEarned: onboarded >= TERMS.bonusAt,
+    capAt,
+    toCap: Math.max(0, capAt - onboarded),
+    capped: onboarded >= capAt,
+  };
+}
 
-// what a creator has earned, month by month, from their qualified sign-ups per month (and what those earned at the
-// creator's rate). a month's base pay counts as soon as it reaches the pay floor; its bonus once the month is over.
-export function earnings(rows: { month: string; qualified: number; base: number }[], now = new Date()): { months: Month[]; earned: number; pendingBonus: number; lockedBase: number } {
-  const cur = monthKey(now);
-  const months = [...rows]
-    .sort((a, b) => b.month.localeCompare(a.month))
-    .map((m) => ({ key: m.month, qualified: m.qualified, base: m.base, bonus: bonusFor(m.qualified), closed: m.month < cur, unlocked: m.qualified >= TERMS.payFrom }));
-  const earned = months.reduce((a, m) => a + (m.unlocked ? m.base + (m.closed ? m.bonus : 0) : 0), 0);
-  const pendingBonus = months.filter((m) => !m.closed).reduce((a, m) => a + m.bonus, 0);
-  // this month's pay that's still below the floor (it counts once the month reaches it)
-  const lockedBase = months.filter((m) => !m.closed && !m.unlocked).reduce((a, m) => a + m.base, 0);
-  return { months, earned, pendingBonus, lockedBase };
+// what this many onboarded students and first packs earn, bonus included
+export function pilotEarnings(onboarded: number, packs: number): number {
+  const capAt = Math.round(TERMS.onboardCapUsd / TERMS.onboardUsd);
+  const onboarding = Math.min(onboarded, capAt) * TERMS.onboardUsd;
+  return Math.round((onboarding + packs * TERMS.packUsd + (onboarded >= TERMS.bonusAt ? TERMS.bonusUsd : 0)) * 100) / 100;
 }
 
 // the weeks of a month (monday to sunday, as far as they fall in it), for the one-video-a-week check

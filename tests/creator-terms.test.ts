@@ -1,49 +1,33 @@
 import { describe, expect, it } from "vitest";
 import { checkDetails, describe as describeDetails } from "@/lib/payout-methods";
-import { CODE, TERMS, bonusFor, cleanCode, dayKey, earnings, isBot, monthKey, monthStart, nextBonus, platformOf, weeksOf } from "@/lib/creator-terms";
+import { CODE, TERMS, cleanCode, dayKey, isBot, monthKey, monthStart, pilotEarnings, pilotProgress, platformOf, usd, weeksOf } from "@/lib/creator-terms";
 
 describe("creator pay", () => {
-  it("pays the bonus per full hundred from 500", () => {
-    expect(bonusFor(0)).toBe(0);
-    expect(bonusFor(500)).toBe(0);
-    expect(bonusFor(599)).toBe(0);
-    expect(bonusFor(600)).toBe(20_000);
-    expect(bonusFor(1500)).toBe(200_000);
-    // the founder's example: 1,000 in a month is N350,000 base and N100,000 bonus
-    expect(1000 * TERMS.rate + bonusFor(1000)).toBe(450_000);
+  // the founder's pilot terms, 11 dec 2026 (supabase/migrations/0048 holds the same numbers)
+  it("has the approved pilot numbers", () => {
+    expect(TERMS).toMatchObject({ onboardUsd: 0.5, packUsd: 2, packWindowDays: 60, holdDays: 14, bonusUsd: 5, bonusAt: 25, onboardCapUsd: 100, minWithdrawal: 5 });
   });
 
-  it("names the next bonus step", () => {
-    expect(nextBonus(120)).toEqual({ need: 480, at: 600, bonus: 20_000 });
-    expect(nextBonus(600)).toEqual({ need: 100, at: 700, bonus: 40_000 });
-    expect(nextBonus(1651)).toEqual({ need: 49, at: 1700, bonus: 240_000 });
+  it("pays onboarding up to the cap, packs without one, and the bonus from 25", () => {
+    expect(pilotEarnings(0, 0)).toBe(0);
+    expect(pilotEarnings(24, 0)).toBe(12);
+    expect(pilotEarnings(25, 0)).toBe(17.5);
+    expect(pilotEarnings(25, 3)).toBe(23.5);
+    // onboarding stops at $100 (200 students); packs keep paying
+    expect(pilotEarnings(200, 0)).toBe(105);
+    expect(pilotEarnings(450, 40)).toBe(185);
   });
 
-  it("pays a month only from the floor, base at once, bonus once it's over", () => {
-    const now = new Date("2026-12-10T12:00:00Z");
-    const e = earnings(
-      [
-        { month: "2026-10", qualified: 299, base: 299 * TERMS.rate },
-        { month: "2026-11", qualified: 1610, base: 1610 * TERMS.rate },
-        { month: "2026-12", qualified: 1605, base: 1605 * TERMS.rate },
-      ],
-      now,
-    );
-    expect(e.months.map((m) => [m.key, m.qualified, m.closed, m.unlocked])).toEqual([
-      ["2026-12", 1605, false, true],
-      ["2026-11", 1610, true, true],
-      ["2026-10", 299, true, false],
-    ]);
-    // october ended below 300 and pays nothing; november pays base and bonus; december's base counts, its bonus waits
-    expect(e.earned).toBe(1610 * 350 + 220_000 + 1605 * 350);
-    expect(e.pendingBonus).toBe(220_000);
-    expect(e.lockedBase).toBe(0);
+  it("says how far a creator is from the bonus and the cap", () => {
+    expect(pilotProgress(10)).toEqual({ toBonus: 15, bonusEarned: false, capAt: 200, toCap: 190, capped: false });
+    expect(pilotProgress(25).bonusEarned).toBe(true);
+    expect(pilotProgress(230)).toMatchObject({ toCap: 0, capped: true });
   });
 
-  it("holds this month's pay until it reaches the floor", () => {
-    const e = earnings([{ month: "2026-12", qualified: 120, base: 120 * TERMS.rate }], new Date("2026-12-10T12:00:00Z"));
-    expect(e.earned).toBe(0);
-    expect(e.lockedBase).toBe(120 * 350);
+  it("shows dollars, with cents only when there are some", () => {
+    expect(usd(5)).toBe("$5");
+    expect(usd(0.5)).toBe("$0.50");
+    expect(usd(1234.5)).toBe("$1,234.50");
   });
 
   it("puts a sign-up in its Lagos month", () => {
