@@ -47,7 +47,7 @@ export function levelOfDegree(degree: string | null, name = ""): StudyLevel | nu
   const t = `${degree ?? ""} ${name}`.toLowerCase();
   if (/\bph\.?\s?d\b|doctor|dphil|doctoral/.test(t)) return "phd";
   if (/master|\bm\.?\s?(sc|s|a|eng|res|phil|ba|pa|pp|ph|sw|sn|asc|fa|ed|arch|plan|im|st|com|bus)\b|\bmba\b|\bllm\b|\bmim\b|\bmasc\b|erasmus mundus/.test(t)) return "masters";
-  if (/bachelor|\bb\.?\s?(sc|a|eng|ba|com|ed|arch|tech|s)\b|undergrad|\bhons\b|honours/.test(t)) return "undergraduate";
+  if (/bachelor|\bb\.?\s?(sc|a|eng|ba|com|ed|arch|tech|s|asc|math|cs)\b|\bhb\.?\s?sc\b|undergrad|\bhons\b|honours/.test(t)) return "undergraduate";
   return null;
 }
 

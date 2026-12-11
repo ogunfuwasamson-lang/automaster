@@ -44,16 +44,15 @@ export default function AiPage() {
             </p>
             <h3>Claude</h3>
             <ol>
-              <li>Open Claude&apos;s connector directory and search for Ivyward, then select Connect.</li>
               <li>
-                Or add it yourself: open Plugins, select Add → Add custom connector, name it Ivyward, paste <code>{SERVER}</code>, choose No sign-in and select Add.
+                Open Plugins, select Add → Add custom connector, name it Ivyward, paste <code>{SERVER}</code>, choose No sign-in and select Add.
               </li>
               <li>In a chat, turn Ivyward on from the tools menu and ask a question.</li>
             </ol>
             <h3>ChatGPT</h3>
             <ol>
-              <li>Open the plugin directory in ChatGPT and search for Ivyward, then add it.</li>
-              <li>Developers can also connect the server in developer mode: create an app or connector with the address above and no authentication.</li>
+              <li>Turn on developer mode in ChatGPT&apos;s settings.</li>
+              <li>Create an app or connector with the address above and no authentication, then turn it on in a chat.</li>
             </ol>
             <h3>Other MCP clients</h3>
             <p>Any client that supports remote MCP servers over streamable HTTP can use the same address. The server answers JSON-RPC over POST and keeps no session.</p>

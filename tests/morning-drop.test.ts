@@ -45,6 +45,9 @@ describe("instant matches", () => {
     expect(levelOfDegree("MSc")).toBe("masters");
     expect(levelOfDegree("Master of Science")).toBe("masters");
     expect(levelOfDegree("MBA")).toBe("masters");
+    expect(levelOfDegree("HBSc", "Data Science, St. George campus")).toBe("undergraduate");
+    expect(levelOfDegree("BASc")).toBe("undergraduate");
+    expect(levelOfDegree("MASc")).toBe("masters");
     expect(levelOfDegree("Thesis master's (research-based)")).toBe("masters");
     expect(levelOfDegree("PhD")).toBe("phd");
     expect(levelOfDegree("Bachelor of Engineering (Honours)")).toBe("undergraduate");
