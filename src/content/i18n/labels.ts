@@ -27,6 +27,7 @@ export const L = {
     open: "Ouvert",
     check: "À vérifier",
     no: "Non ouvert",
+    closed: "Fermé pour 2027",
   },
   es: {
     locale: "es_ES",
@@ -53,6 +54,7 @@ export const L = {
     open: "Abierta",
     check: "Por verificar",
     no: "No abierta",
+    closed: "Cerrada para 2027",
   },
   pt: {
     locale: "pt_BR",
@@ -79,6 +81,7 @@ export const L = {
     open: "Aberta",
     check: "Verificar",
     no: "Não aberta",
+    closed: "Encerrada para 2027",
   },
   ar: {
     locale: "ar_AR",
@@ -105,6 +108,7 @@ export const L = {
     open: "متاحة",
     check: "تحقّق",
     no: "غير متاحة",
+    closed: "مغلقة لعام 2027",
   },
 } satisfies Record<Lang, Record<string, string>>;
 

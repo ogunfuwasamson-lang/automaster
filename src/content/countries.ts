@@ -1,3 +1,4 @@
+import { CALENDAR, phaseOf } from "./scholarship-calendar";
 // "study abroad from <country>" pages: what's open to citizens of each country, from lists we've checked.
 // Commonwealth eligibility: CSC Master's list for 2027/28. US entry restrictions: the proclamation effective
 // 1 January 2026 (NAFSA summary). Re-check both before each cycle.
@@ -207,13 +208,20 @@ const THE = new Set(["United States", "United Kingdom", "Netherlands", "United A
 export const inText = (o: Pick<Origin, "name">) => (THE.has(o.name) ? `the ${o.name}` : o.name);
 export const atStart = (o: Pick<Origin, "name">) => (THE.has(o.name) ? `The ${o.name}` : o.name);
 
-export type Fit = { name: string; href: string; status: "open" | "check" | "no"; note: string };
+export type Fit = { name: string; href: string; status: "open" | "check" | "no" | "closed"; note: string };
+
+// an award you could apply for whose 2027-entry round has closed, by the scholarship calendar: every round
+// listed for it reads as closed (Gates Cambridge's US round is closed but its international one isn't)
+function roundClosed(href: string, now?: string) {
+  const rounds = CALENDAR.filter((e) => e.href === href);
+  return rounds.length > 0 && rounds.every((e) => phaseOf(e, now) === "closed");
+}
 
 // EPOS and JJ/WBGSP are for developing countries: every listed country except the high-income ones
 const DEVELOPING = (o: Origin) => !o.highIncome && o.name !== "Chile";
 
 // which major scholarships a citizen can go for, with the reason
-export function fitsFor(o: Origin): Fit[] {
+export function fitsFor(o: Origin, now?: string): Fit[] {
   // (status per award; the home-country exceptions are the award's own rules: Gates and Chevening exclude UK
   // citizens, MEXT Japanese, DAAD's inbound awards Germans, the Fulbright Foreign Student Program Americans)
   const africa = o.region === "Africa";
@@ -221,7 +229,7 @@ export function fitsFor(o: Origin): Fit[] {
   const usFull = US_FULL.has(o.name);
   const usPartial = US_PARTIAL.has(o.name);
   const us = usFull || usPartial;
-  return [
+  const fits: Fit[] = [
     o.iso === "GB"
       ? { name: "Chevening (UK, master's)", href: "/scholarships/chevening", status: "no", note: "Not for British citizens" }
       : { name: "Chevening (UK, master's)", href: "/scholarships/chevening", status: "check", note: "Open to most countries. Confirm yours is on the Chevening country list" },
@@ -247,6 +255,7 @@ export function fitsFor(o: Origin): Fit[] {
     { name: "Stipendium Hungaricum (Hungary)", href: "/scholarships/stipendium-hungaricum", status: "check", note: "Check that your country is a partner this year" },
     { name: "JJ/WBGSP (development master's)", href: "/scholarships/joint-japan-world-bank", status: DEVELOPING(o) ? "open" : "no", note: DEVELOPING(o) ? "Needs three years of development work" : "For developing World Bank member countries" },
   ];
+  return fits.map((f): Fit => (f.status !== "no" && roundClosed(f.href, now) ? { ...f, status: "closed" } : f));
 }
 
 export function usLine(o: Origin) {

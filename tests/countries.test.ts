@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ORIGINS, fitsFor, origin, usLine } from "@/content/countries";
 import { LOCAL, LANGS } from "@/content/i18n";
 
-const status = (slug: string, award: string) => fitsFor(origin(slug)!).find((f) => f.name.startsWith(award))?.status;
+const status = (slug: string, award: string, now = "2026-12-11") => fitsFor(origin(slug)!, now).find((f) => f.name.startsWith(award))?.status;
 
 describe("home-country pages", () => {
   it("has one page per country", () => {
@@ -19,6 +19,13 @@ describe("home-country pages", () => {
     expect(status("united-states", "Gates Cambridge")).toBe("open");
     expect(status("germany", "JJ/WBGSP")).toBe("no");
     expect(status("nigeria", "JJ/WBGSP")).toBe("open");
+  });
+  it("marks rounds that have closed for 2027 entry", () => {
+    expect(status("mozambique", "Commonwealth Master's")).toBe("closed");
+    expect(status("nigeria", "Chevening")).toBe("closed");
+    expect(status("united-kingdom", "Chevening")).toBe("no");
+    expect(status("nigeria", "Gates Cambridge")).toBe("open");
+    expect(status("nigeria", "Gates Cambridge", "2027-01-07")).toBe("closed");
   });
   it("gives every high-income outbound country a home route", () => {
     for (const o of ORIGINS.filter((x) => x.outbound)) {

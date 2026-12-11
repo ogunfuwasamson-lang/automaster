@@ -51,7 +51,7 @@ export async function generateMetadata({ params }: { params: Promise<{ country: 
   };
 }
 
-const LABEL = { open: "Open to you", check: "Check the rules", no: "Not open" } as const;
+const LABEL = { open: "Open to you", check: "Check the rules", no: "Not open", closed: "Closed for 2027 entry" } as const;
 
 // the visa and tuition rules a citizen meets in each big destination, home left out
 function visaLines(o: Origin): [string, string][] {
@@ -168,7 +168,7 @@ export default async function CountryPage({ params }: { params: Promise<{ countr
                         {f.name}
                       </Link>
                     </td>
-                    <td className={`px-4 py-2.5 font-medium ${f.status === "open" ? "text-go" : f.status === "no" ? "text-muted" : ""}`}>{LABEL[f.status]}</td>
+                    <td className={`px-4 py-2.5 font-medium ${f.status === "open" ? "text-go" : f.status === "no" || f.status === "closed" ? "text-muted" : ""}`}>{LABEL[f.status]}</td>
                     <td className="px-4 py-2.5 text-muted">{f.note}</td>
                   </tr>
                 ))}

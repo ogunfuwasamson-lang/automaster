@@ -277,7 +277,7 @@ export function LocalCountryPage({ lang, slug }: { lang: Lang; slug: string }) {
                         {f.name}
                       </Link>
                     </td>
-                    <td className={`px-4 py-2.5 font-medium ${f.status === "open" ? "text-go" : f.status === "no" ? "text-muted" : ""}`}>{t[f.status]}</td>
+                    <td className={`px-4 py-2.5 font-medium ${f.status === "open" ? "text-go" : f.status === "no" || f.status === "closed" ? "text-muted" : ""}`}>{t[f.status]}</td>
                     <td className="px-4 py-2.5 text-muted">{f.note}</td>
                   </tr>
                 ))}

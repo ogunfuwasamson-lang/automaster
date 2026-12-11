@@ -32,7 +32,7 @@ export function libraryMarkdown(kind: string, slug: string): string | null {
   if (kind === "study-abroad") {
     const o = origin(slug);
     if (!o) return null;
-    const label = { open: "open", check: "check the rules", no: "not open" } as const;
+    const label = { open: "open", check: "check the rules", no: "not open", closed: "closed for 2027 entry" } as const;
     return `# Study abroad from ${inText(o)}: scholarships, admissions and visas\n\nSource: ${SITE.url}/study-abroad/${o.slug}\nLast checked: 2026-11-01\n\n## Major fully funded scholarships for ${o.demonym} citizens\n\n${fitsFor(o).map((f) => `- ${f.name}: ${label[f.status]}. ${f.note}. ${SITE.url}${f.href}`).join("\n")}${o.local?.length ? `\n\nHome-country awards: ${o.local.join("; ")}.` : ""}${o.fundAbroad ? `\n\nStudent finance you can take abroad: ${o.fundAbroad}.` : ""}\n\n## US visas\n\n${usLine(o)}\n`;
   }
   return null;

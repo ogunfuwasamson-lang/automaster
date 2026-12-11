@@ -17,7 +17,7 @@ export function openScholarships(citizenship: string | null | undefined, regions
   const o = ORIGINS.find((x) => x.name.toLowerCase() === citizenship.toLowerCase() || x.demonym.toLowerCase() === citizenship.toLowerCase());
   if (!o) return [];
   return fitsFor(o)
-    .filter((f) => f.status === "open")
+    .filter((f) => f.status === "open" || f.status === "closed") // eligibility, as before the closed-round label
     .filter((f) => {
       const where = WHERE.find(([re]) => re.test(f.name))?.[1];
       return !where || !regions.length || where.some((r) => regions.includes(r));
