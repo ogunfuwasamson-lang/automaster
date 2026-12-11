@@ -183,7 +183,7 @@ export const china2027: Guide = {
 ## Two ways in
 
 - **On a Chinese Government Scholarship:** apply on campuschina.org through the Chinese embassy in your country (Type A) or a university authorised to recruit scholarship students (Type B). Each embassy and university sets its own deadline, mostly between January and April for a September start. The age limits are under 25 for bachelor's, under 35 for master's and under 40 for PhD. [See the 2027-28 guide](/guides/chinese-government-scholarship-2027).
-- **Self-funded or on a university scholarship:** apply directly to the university's international student office through its own online system. Many universities also have their own scholarships for international students.
+- **Self-funded or on a university scholarship:** apply directly to the university's international student office through its own online system.
 
 ## Applying to a Chinese university
 
