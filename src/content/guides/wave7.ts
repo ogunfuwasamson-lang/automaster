@@ -207,24 +207,24 @@ export const noAppFee: Guide = {
   title: "Universities with no application fee for 2027 entry: a checked list, plus automatic waivers",
   seoTitle: "No application fee universities: 2027 checked list",
   description:
-    "Universities and programmes that charge no application fee for 2027 entry, each checked on the school's own page on 21 November 2026, plus Cambridge's automatic waiver for nationals of 51 countries and the schools that waive fees for some programmes.",
+    "Universities and programmes that charge no application fee for 2027 entry, each checked on the school's own page on 11 December 2026, plus Cambridge's automatic waiver for nationals of 51 countries and the schools that waive fees for some programmes.",
   category: "Funding",
-  updated: U,
+  updated: "2026-12-11",
   keywords: ["universities with no application fee", "no application fee universities 2027", "free application universities for international students", "masters with no application fee", "phd no application fee", "uk universities no application fee", "application fee waiver cambridge", "universities without application fee", "lse application fee waiver", "oxford application fee waiver", "uk universities application fee waiver"],
   answer:
-    "Checked on official pages on 21 November 2026: the University of Buckingham (UK) charges no fee for postgraduate applications except Education courses; the University of Tasmania (Australia) charges no application fee; Imperial College London charges none for MRes, PhD and EngD courses; Northeastern's D'Amore-McKim School of Business (US) waives fees for all campus programmes starting in 2027; Wayne State University (US) charges no fee for doctoral programmes; and Rotterdam School of Management's full-time PhD has no fee. Cambridge waives its fee automatically for nationals of 51 listed countries. Fee rules change every year, so check the page before you pay.",
+    "Checked on official pages on 11 December 2026: the University of Buckingham (UK) charges no fee for postgraduate applications except Education courses; the University of Tasmania (Australia) charges no application fee; the University of Arkansas for Medical Sciences Graduate School (US) charges no application fee; Imperial College London charges none for MRes, PhD and EngD courses; Wayne State University (US) charges none for doctoral programmes; and Rotterdam School of Management's full-time PhD has no fee. Cambridge waives its fee automatically for nationals of 51 listed countries. Fee rules change every year, so check the page before you pay.",
   body: `
 Most lists of "free application universities" are copied from older lists. This one starts from Ivyward's programme library and keeps only what the school's own page says today.
 
-## No application fee (checked 21 November 2026)
+## No application fee (checked 11 December 2026)
 
 | University | What's free | What the official page says |
 |---|---|---|
 | University of Buckingham (UK) | Postgraduate applications, except Education courses | "There's no fee, and you can apply at any time during the year." |
 | University of Tasmania (Australia) | All international applications | "The University of Tasmania does not charge an application fee." |
 | Imperial College London (UK) | MRes, PG certificates and diplomas, PhD and EngD | No fee for these; MSc applications are £80 (£100 at the Business School, £150 for the MBA). The page quotes these for 2024 to 2026 entry |
-| Northeastern University, D'Amore-McKim School of Business (US) | All campus-based programmes starting in 2027 | "Application fees are waived for all campus-based programs that start in 2027." |
-| Wayne State University (US) | Doctoral programmes and graduate certificates | Doctoral applicants are not required to pay; master's applicants pay $50 |
+| University of Arkansas for Medical Sciences, Graduate School (US) | Graduate applications, including international | "There is no application fee." |
+| Wayne State University (US) | Doctoral programmes and graduate certificates | Doctoral applicants are not required to pay; master's applicants pay $50 for Fall 2027 and later |
 | Rotterdam School of Management (ERIM), Erasmus University (Netherlands) | Full-time PhD in Management | "No, there is no application fee." The PhD is salaried. |
 | University of Edinburgh (UK) | Some research master's, for example the MScR in Integrated Micro and Nano Systems | "There is no fee to apply to this programme." Check each programme page. |
 
@@ -250,7 +250,7 @@ To find your country's Human Development Index group for Bristol, check the UN's
 
 ## Fees change every year
 
-A school that was free last year can charge this year. The University of South Carolina's Graduate School, for example, had waived its $50 application fee and reinstated it on 1 August 2026. Check the official page for your year of entry before you rely on any list, this one included.
+A school that was free last year can charge this year. The University of South Carolina's Graduate School, for example, had waived its $50 application fee and reinstated it on 1 August 2026. Schools can also open short free windows: the University at Buffalo's College of Arts and Sciences waived fees for most master's applications, international applicants included, during free application weeks from 19 October to 2 November 2026, so watch for one next autumn. Check the official page for your year of entry before you rely on any list, this one included.
 
 ## If your school charges a fee
 
@@ -261,7 +261,7 @@ Most schools still waive fees for some applicants: attendees of information sess
 Ivyward checks the fee and the waiver rules for each programme on your list, asks for waivers before the deadline, and stops at payment so you decide what to pay.
 `,
   faq: [
-    ["Which universities have no application fee for international students?", "Checked on 21 November 2026: the University of Buckingham (postgraduate, except Education), the University of Tasmania, Imperial College London (MRes, PhD and EngD only), Northeastern's D'Amore-McKim School of Business (campus programmes starting in 2027), Wayne State University (doctoral programmes) and Rotterdam School of Management's full-time PhD."],
+    ["Which universities have no application fee for international students?", "Checked on 11 December 2026: the University of Buckingham (postgraduate, except Education), the University of Tasmania, the University of Arkansas for Medical Sciences Graduate School, Imperial College London (MRes, PhD and EngD only), Wayne State University (doctoral programmes) and Rotterdam School of Management's full-time PhD."],
     ["Does Cambridge waive the application fee?", "Yes, automatically, for nationals of 51 listed countries (including Bangladesh, Ethiopia, Nepal, Rwanda, Tanzania, Uganda and Zambia) who have lived there since birth. Other international applicants pay."],
     ["Are UK universities free to apply to for a master's?", "Some are, many aren't. Buckingham charges no postgraduate fee (except Education), and Imperial charges none for research degrees, but Imperial charges £80 to £150 for MSc and MBA applications. Check each university's page."],
     ["Does LSE waive the application fee?", "Yes, for applicants facing persistent financial hardship (applicants in countries with armed conflict or without access to banking are particularly considered) and for forced migrants. Start your application, then submit LSE's waiver form at least 10 working days before your application or funding deadline."],
@@ -273,7 +273,7 @@ Ivyward checks the fee and the waiver rules for each programme on your list, ask
     ["University of Buckingham: how to apply for postgraduate study", "https://www.buckingham.ac.uk/admissions/applyonline/how-to-apply-postgraduate-study/"],
     ["University of Tasmania: apply as an international student", "https://www.utas.edu.au/study/apply/international-students"],
     ["Imperial College London: postgraduate application fee", "https://www.imperial.ac.uk/study/apply/postgraduate-taught/application-process/application-fee/"],
-    ["Northeastern D'Amore-McKim: admissions FAQ", "https://damore-mckim.northeastern.edu/admissions/faq/"],
+    ["UAMS Graduate School: international application", "https://gradschool.uams.edu/prospective-students/application-international"],
     ["Wayne State University Graduate School: FAQ", "https://gradschool.wayne.edu/admissions/frequently-asked-questions"],
     ["Rotterdam School of Management: full-time PhD FAQ", "https://www.rsm.nl/faculty-research/phd-in-management/full-time-phd-programme/faq/"],
     ["University of Edinburgh: MScR Integrated Micro and Nano Systems", "https://study.ed.ac.uk/programmes/postgraduate-research/27-integrated-micro-and-nano-systems-imns"],
@@ -282,6 +282,7 @@ Ivyward checks the fee and the waiver rules for each programme on your list, ask
     ["University of Oxford: application fee waivers", "https://www.ox.ac.uk/admissions/graduate/applying-to-oxford/application-guide/declaration-and-payment/application-fee-waivers"],
     ["LSE: administrative fee waiver", "https://www.lse.ac.uk/study-at-lse/Graduate/Applicants/How-do-I/Secure/Administrative-fee-waiver"],
     ["University of South Carolina Graduate School: apply", "https://sc.edu/study/colleges_schools/graduate_school/apply/index.php"],
+    ["University at Buffalo College of Arts and Sciences: free application weeks", "https://arts-sciences.buffalo.edu/academics/graduate/admissions/free.html"],
   ],
   related: ["how-to-get-application-fee-waivers", "how-to-study-abroad-for-free", "application-deadlines-2027-intake", "fully-funded-scholarships-2027"],
 };

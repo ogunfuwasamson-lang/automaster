@@ -27,6 +27,7 @@ import { deadlines2027, ireland, netherlands, australia, scholarshipEssay, acade
 import { fullyFunded2027, howToGetFullyFunded, chevening2027, commonwealth2027, erasmus2027, daad2027, mastercard2027, studyAbroadFree } from "./wave6";
 import { mext2027, gks2027, csc2027, noAppFee } from "./wave7";
 import { postStudyWork } from "./wave8";
+import { ethiopia, openJanMar2027, applyFromEthiopia, admissionFirst, eligibilityEdgeCases } from "./wave9";
 import { ukVisaAfterAdmission, canadaPermitAfterAdmission, usVisaAfterAdmission } from "./after-admission";
 import { lowGpa, gpaConvert, moiLetter, canadaNoIelts, ukNoIelts, usaNoIelts, noGre, januaryIntake, costByCountry, ageLimits, gapYears, oneVsTwoYear, offers, chooseCountry } from "./wave5";
 
@@ -55,6 +56,9 @@ export const GUIDES: Guide[] = [
   transcriptsNigeria,
   wes,
   fullyFunded2027,
+  openJanMar2027,
+  admissionFirst,
+  eligibilityEdgeCases,
   howToGetFullyFunded,
   studyAbroadFree,
   commonwealth2027,
@@ -73,6 +77,8 @@ export const GUIDES: Guide[] = [
   africanScholarships,
   ghana,
   kenya,
+  ethiopia,
+  applyFromEthiopia,
   india,
   pakistan,
   scholarshipEssay,

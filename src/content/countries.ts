@@ -40,7 +40,7 @@ export const ORIGINS: Origin[] = [
   { slug: "kenya", name: "Kenya", demonym: "Kenyan", region: "Africa", iso: "KE", exam: "a strong English grade in the KCSE", guide: "scholarships-for-kenyan-students" },
   { slug: "south-africa", name: "South Africa", demonym: "South African", region: "Africa", iso: "ZA", exam: "English Home Language or First Additional Language in the NSC (matric)" },
   { slug: "egypt", name: "Egypt", demonym: "Egyptian", region: "Africa", iso: "EG" },
-  { slug: "ethiopia", name: "Ethiopia", demonym: "Ethiopian", region: "Africa", iso: "ET" },
+  { slug: "ethiopia", name: "Ethiopia", demonym: "Ethiopian", region: "Africa", iso: "ET", guide: "scholarships-for-ethiopian-students" },
   { slug: "uganda", name: "Uganda", demonym: "Ugandan", region: "Africa", iso: "UG", exam: "English in the UCE/UACE" },
   { slug: "tanzania", name: "Tanzania", demonym: "Tanzanian", region: "Africa", iso: "TZ", exam: "English in the CSEE/ACSEE" },
   { slug: "rwanda", name: "Rwanda", demonym: "Rwandan", region: "Africa", iso: "RW" },
