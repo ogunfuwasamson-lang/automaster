@@ -476,6 +476,7 @@ Add tuition, living costs (at least the visa figure), the visa fee and health co
 Give Ivyward your budget and regions and it builds a shortlist you can afford, including scholarships that close the gap.
 `,
   faq: [
+    ["How much does it cost to live in Germany as a student?", "In DAAD's breakdown of average student spending, the total is €867 a month, with €332 of it for rent. Public universities charge no tuition for a first degree, except that Baden-Württemberg charges students from outside the EU €1,500 a semester; doctoral students there are exempt. Checked 11 December 2026 on DAAD's everyday costs page and Baden-Württemberg's science ministry page."],
     ["Which country is free to study for international students?", "Most public universities in Germany charge no tuition, though there are exceptions for non-EU students in Baden-Württemberg and at some universities. You still need living costs."],
     ["Is Norway still free for international students?", "No. Norway has charged tuition to students from outside the EU/EEA and Switzerland since 2023."],
   ],

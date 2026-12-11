@@ -1,4 +1,4 @@
-import { CHINA_CSC } from "@/content/landing-faq";
+import { CHINA_CSC, FRANCE_EEF } from "@/content/landing-faq";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -84,6 +84,7 @@ export default async function SchoolPage({ params }: P) {
     [`Is ${s.name} officially recognised?`, `${s.name} is listed by the ${registryName(s.registry)}${s.recognition ? `: ${s.recognition}` : ""}.`],
     copy.visaQ,
     ...(s.country === "CN" ? [CHINA_CSC] : []),
+    ...(s.country === "FR" ? [FRANCE_EEF] : []),
     [`Can Ivyward apply to ${s.name} for me?`, `Yes. Ivyward's agents find the right ${s.name} application, create your account, fill in every page from your profile, upload your documents and ask for an application fee waiver where one is available. You review and sign before anything is submitted.`],
   ];
 

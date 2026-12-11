@@ -274,6 +274,7 @@ Nosso [calendário de prazos por mês](/deadlines) mostra os programas que nosso
 A Ivyward acompanha cada rodada de cada programa e bolsa da sua lista, inclusive as prioritárias e as de financiamento, e prepara suas candidaturas a tempo da mais cedo.
 `,
     faq: [
+      ["Brasileiros que querem estudar na França em 2027: quais são os prazos?", "O Brasil usa o procedimento Études en France da Campus France. Para o primeiro ano de licenciatura numa universidade (o DAP), o prazo termina em 15 de dezembro de 2026; o Parcoursup vai de 18 de janeiro a 11 de março de 2027; e as candidaturas a mestrado no Mon Master vão de fevereiro a março de 2027. Verificado em 11 de dezembro de 2026 na página de candidaturas da Campus France."],
       ["Ainda dá tempo para as bolsas de 2027?", "Para muitas, sim. Chevening e Commonwealth fecharam, mas Gates Cambridge (rodada internacional), Clarendon, Erasmus Mundus, Türkiye Bursları, GKS e a bolsa do governo chinês estão abertas ou vão abrir."],
       ["Quando se candidatar a um mestrado nos EUA para 2027?", "Entre dezembro de 2026 e fevereiro de 2027 na maioria dos programas; os doutorados costumam fechar no início ou em meados de dezembro."],
     ],

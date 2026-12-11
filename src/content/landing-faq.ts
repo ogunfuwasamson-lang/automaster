@@ -31,6 +31,21 @@ const MANAAKI: QA = [
   `Yes, through the Manaaki New Zealand Scholarships, for citizens of eligible developing countries. Massey University lists its Manaaki places for Pacific and ASEAN countries, with applications open from 1 March to 10 April 2027. The full award pays tuition, NZ$615 a week to live on, a NZ$3,000 establishment allowance, insurance and return flights. ${CHECKED} on Massey University's Manaaki page.`,
 ];
 
+const CANADA_PGWP: QA = [
+  "Can I work in Canada after a master's?",
+  `Usually, yes. Canada says you can apply for a 3-year post-graduation work permit after a master's, even one shorter than 2 years, as long as the programme lasted at least 8 months (900 hours in Quebec) and you meet the permit's other rules. ${CHECKED} on IRCC's post-graduation work permit page.`,
+];
+
+const US_STEM_OPT: QA = [
+  "Can I work in the US after this master's?",
+  `On an F-1 visa you usually get 12 months of post-completion OPT. If your degree is in a field on the US government's STEM list, you can extend it by 24 months, working for an employer enrolled in E-Verify. Ask the school whether this programme counts as STEM before you accept. ${CHECKED} on the US government's Study in the States STEM OPT page.`,
+];
+
+export const FRANCE_EEF: QA = [
+  "How do I apply to a French university from abroad for 2027?",
+  `If you live in one of the 75 countries that use Campus France's Études en France procedure, you apply through it. For a first-year bachelor's at a university (the DAP), it closes on 15 December 2026. Parcoursup, for other first-year bachelor's courses, runs from 18 January to 11 March 2027, and master's applications on Mon Master run from February to March 2027. ${CHECKED} on Campus France's application page.`,
+];
+
 export const CHINA_CSC: QA = [
   "How do I apply to a Chinese university with a Chinese Government Scholarship for 2027?",
   `Apply online for the 2027/28 Chinese Government Scholarship, then send the paper file to the Chinese embassy in your country by its own deadline, which differs by country: the embassy in Bangladesh asks for applications by 10 January 2027, and the embassy in South Sudan by 5 February 2027. The South Sudan embassy says every applicant needs a pre-admission letter from a Chinese university, so contact the university's international office first. The scholarship covers tuition, accommodation, a living allowance and medical insurance, but not the flight to China. ${CHECKED} on the Chinese embassies' 2027/2028 scholarship notices.`,
@@ -44,6 +59,12 @@ const LANDING: Record<string, QA[]> = {
     ],
   ],
   "/universities/university-of-waterloo": [CANADA_ENGINEERING],
+  "/universities/ucl": [
+    [
+      "How many UCL master's can I apply to, and when do they close?",
+      `You can apply to at most two taught master's at UCL for the same year, and they must be different courses. Each course sets its own dates and may close early: the Economics MSc for September 2027, for example, takes applications from 19 October 2026 to 5pm UK time on 21 May 2027, with a £90 fee, and charges overseas students £40,800 for 2027/28. ${CHECKED} on UCL's graduate FAQ and Economics MSc pages.`,
+    ],
+  ],
   "/universities/manchester": [
     [
       "Is there a closing date for a Manchester master's?",
@@ -69,13 +90,25 @@ const LANDING: Record<string, QA[]> = {
       `Most are tuition discounts for self-funding students. The Vice Chancellor's Postgraduate International Scholarship takes £7,000 off a master's, with 100 awards for September 2027 and January 2028. Country awards give £4,000 to students living in Nigeria, Ghana, Kenya or Pakistan, and £7,000 to students living in India. ${CHECKED} on Stirling's postgraduate scholarships page.`,
     ],
   ],
-  "/programmes/canada": [CANADA_ENGINEERING],
-  "/programmes/canada/electrical-engineering": [CANADA_ENGINEERING],
-  "/programmes/canada/civil-engineering": [CANADA_ENGINEERING],
+  "/programmes/canada": [CANADA_ENGINEERING, CANADA_PGWP],
+  "/programmes/canada/electrical-engineering": [CANADA_ENGINEERING, CANADA_PGWP],
+  "/programmes/canada/civil-engineering": [CANADA_ENGINEERING, CANADA_PGWP],
+  "/programmes/canada/without-gre": [CANADA_PGWP],
+  "/programmes/canada/management": [CANADA_PGWP],
+  "/programmes/canada/fully-funded": [CANADA_PGWP],
+  "/programmes/usa/computer-science": [US_STEM_OPT],
+  "/programmes/usa/business-analytics": [US_STEM_OPT],
+  "/programmes/usa/finance": [US_STEM_OPT],
   "/programmes/usa/phd": [US_PHD],
   "/programmes/middle-east/fully-funded": [MIDDLE_EAST],
   "/programmes/europe/artificial-intelligence": [ERASMUS_MUNDUS],
   "/programmes/australia-new-zealand": [MANAAKI],
+  "/study-abroad/algeria": [
+    [
+      "When do Algerian students apply to study in France for 2027?",
+      `Through Campus France Algérie's Études en France platform. For a first-year bachelor's at a university (the DAP), files are due by 15 December 2026; for other courses (outside the DAP), the new deadline is 22 December 2026, and the interview has to be done by 15 March 2027. Campus France Algérie has posted notices about moved dates, so confirm with it before you rely on these. ${CHECKED} on Campus France Algérie's 2027 campaign page.`,
+    ],
+  ],
   "/study-abroad/jordan": [
     [
       "What scholarships can Jordanian students still apply for?",
