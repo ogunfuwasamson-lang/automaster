@@ -399,6 +399,7 @@ DAAD's scholarship database lists awards by country and level, including researc
     ["When is the DAAD 2027 deadline?", "Each EPOS course sets its own deadline for the 2027-28 intake. DAAD publishes the full list; check your course there."],
     ["Does DAAD pay tuition?", "Most German public universities charge no tuition, so DAAD pays living costs, insurance and travel. Some awards cover fees where a course charges them."],
     ["Do I need work experience for DAAD EPOS?", "Usually yes: at least two years of relevant work experience."],
+    ["How much does DAAD EPOS pay a month?", "992 euros a month for master's students and 1,400 euros a month for doctoral candidates, plus health insurance and travel. You usually need a four-year bachelor's degree in the upper third of your class, no more than six years old. Checked 11 December 2026 in DAAD's scholarship database."],
   ],
   sources: [
     ["DAAD: EPOS in the scholarship database", "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/?detail=50076777"],

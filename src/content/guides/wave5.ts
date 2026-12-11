@@ -164,6 +164,7 @@ When you choose the English-medium route, Ivyward writes this email from your ow
     ["Do UK universities accept a medium of instruction letter?", "Some do, case by case, and many automatically accept degrees from majority English-speaking countries. The visa can have its own English rule, so check with the university."],
     ["How long does it take to get an MOI letter?", "From a few days to several weeks, depending on your university. Request it as soon as you start applying."],
     ["Can an MOI letter replace IELTS for a scholarship?", "Sometimes. Scholarships set their own rules, and some require a recognised test. Read the scholarship's language requirement separately from the university's."],
+    ["Can I get a UK Student visa without IELTS?", "Often, yes. For degree-level study the UK says your university can assess your English itself, at CEFR level B2, and a degree taught in English outside the UK also counts as proof. Checked 11 December 2026 on GOV.UK's Student visa English page."],
   ],
   sources: [
     ["UKCISA: English language requirements", "https://www.ukcisa.org.uk/"],

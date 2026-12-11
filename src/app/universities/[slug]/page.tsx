@@ -1,3 +1,4 @@
+import { landingFaq } from "@/content/landing-faq";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -49,6 +50,7 @@ export default async function UniversityPage({ params }: { params: Promise<{ slu
           [`Does ${u.short} waive the application fee?`, u.fees.waiver],
         ] as [string, string][])
       : []),
+    ...landingFaq(path),
     [`What visa do I need to study at ${u.short}?`, cn.visa],
     [`Can Ivyward apply to ${u.short} for me?`, `Yes. Ivyward's agents create your account on ${u.short}'s application portal, fill in every page from your profile, upload your documents and submit once you've signed the packet. They also ask for an application fee waiver first where ${u.short} allows one.`],
   ];

@@ -1,3 +1,4 @@
+import { landingFaq } from "@/content/landing-faq";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -242,6 +243,7 @@ export function LocalCountryPage({ lang, slug }: { lang: Lang; slug: string }) {
     [k.faqQ[0](c.adj), `${open.map((f) => f.name).join(lang === "fr" ? " ; " : lang === "ar" ? "؛ " : "; ")}.`],
     [k.faqQ[1](c.adj), localUsLine(lang, c)],
     [k.faqQ[2](the(c)), cw ? k.cwYes(the(c)) : k.cwNo(the(c))],
+    ...landingFaq(path),
   ];
   const peers = localCountries(lang).filter((x) => x.slug !== c.slug).map((x) => ({ href: countryUrl(lang, x.slug), title: x.name }));
   return (
@@ -446,7 +448,7 @@ export function LocalScholarshipPage({ lang, slug }: { lang: SchLang; slug: stri
   );
   return (
     <LocalShell lang={lang} crumbs={[[k.root, t.home], [en.name, path]]} english={`/scholarships/${slug}`}>
-      <ArticleJsonLd path={path} title={k.title(en.name)} description={ls.summary} updated={en.updated} about={[en.name]} />
+      <ArticleJsonLd path={path} title={k.title(en.name)} description={ls.summary} updated={en.updated} faq={landingFaq(path)} about={[en.name]} />
       <div className="mx-auto max-w-[760px] px-5 pb-20 pt-10 sm:pt-14">
         <LocalCrumbs items={[["Ivyward", t.home], [k.root, t.home]]} />
         <h1 className="mt-5 text-[38px] leading-[1.08] sm:text-[50px]">{en.name}</h1>
@@ -472,6 +474,7 @@ export function LocalScholarshipPage({ lang, slug }: { lang: SchLang; slug: stri
           </a>
         </p>
         <LocalCta lang={lang} title={k.cta(en.name)} body={k.ctaBody} />
+        <LocalFaq lang={lang} items={landingFaq(path)} />
         <p className="mt-6 text-[13.5px] leading-relaxed text-muted">{k.disclaimer(en.funder)}</p>
         <LocalRelated lang={lang} items={others.map((o) => ({ href: `${lang === "fr" ? "/fr/bourses" : "/es/becas"}/${o.slug}`, title: enScholarship(o.slug)?.name ?? o.slug }))} />
       </div>

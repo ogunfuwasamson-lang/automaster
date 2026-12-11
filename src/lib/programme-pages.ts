@@ -1,3 +1,4 @@
+import { landingFaq } from "@/content/landing-faq";
 // the public programme pages (/programmes/...): lists built from the library our agents research and check on
 // official pages, with deadlines, tuition, test rules, english-letter acceptance and how realistic full funding
 // is. each page answers one search ("master's in business analytics in canada", "us master's without the gre",
@@ -241,6 +242,7 @@ export function faqOf(key: PageKey, rows: PublicProgramme[], today: string): [st
     out.push([`What is an English-medium letter?`, `An official letter from your university, on letterhead, signed and stamped, confirming that your degree was taught and assessed in English. Many schools accept it instead of IELTS or TOEFL. Some accept it only case by case, so check the programme's page or email admissions before relying on it.`]);
   if (key.kind !== "bachelors")
     out.push([`Are there fully funded options?`, s.funded ? `For ${s.funded} of the ${s.n} programmes, our agents found full funding realistic or possible for international students (assistantships, school scholarships, or external awards). Funding is competitive and often decided with admission, so apply early.` : `None of these programmes showed full funding as realistic for international students. Look at external scholarships for ${d.name}, or programmes where funding comes with admission, such as research degrees.`]);
+  out.push(...landingFaq(pathOf(key)));
   out.push([`How does Ivyward help?`, `Ivyward's AI agents build a shortlist that fits your profile from programmes like these, write your essays from your real stories, fill in each school's application form and track every deadline. You review and sign each application before anything is submitted.`]);
   return out;
 }
