@@ -291,35 +291,6 @@ Ivyward matches you to GKS and university scholarships, drafts your study plan a
   related: ["scholarships/global-korea-scholarship", "study-in-japan", "how-to-write-a-scholarship-essay"],
 };
 
-export const china: Guide = {
-  slug: "study-in-china",
-  title: "Studying in China: Chinese Government Scholarship, English-taught programmes and applying",
-  seoTitle: "Study in China: CSC scholarship and how to apply",
-  description: "How the Chinese Government Scholarship works (Type A through embassies, Type B through universities), English-taught programmes, and how to apply.",
-  category: "Countries",
-  updated: U,
-  keywords: ["study in China", "Chinese Government Scholarship", "CSC scholarship", "masters in China in English", "study in China for African students"],
-  answer:
-    "Most international students who study in China on full funding hold the Chinese Government Scholarship, applied for through the Chinese embassy in their country (Type A) or directly through a designated university (Type B), usually between January and April for a September start. It covers tuition, housing, a monthly stipend and medical insurance, and many master's and PhD programmes are taught in English.",
-  body: `
-## Applying
-
-1. Pick universities and programmes, ideally English-taught ones in your field.
-2. Email a potential supervisor; a pre-admission or acceptance letter strengthens your application.
-3. Apply on the Campus China portal with your embassy's or university's agency number.
-4. Upload your study plan, two recommendation letters, transcripts and a physical examination form.
-
-Details on the [Chinese Government Scholarship profile](/scholarships/chinese-government-scholarship).
-
-## How Ivyward helps
-
-Ivyward finds English-taught programmes that fit you, drafts your study plan and supervisor emails from your record, and tracks embassy and university deadlines.
-`,
-  faq: [["Do I need to speak Chinese to study in China?", "Not always. Many master's and PhD programmes are taught in English."]],
-  sources: [["Campus China", "https://www.campuschina.org/"]],
-  related: ["scholarships/chinese-government-scholarship", "how-to-email-a-professor", "affordable-countries-to-study-abroad"],
-};
-
 export const hungaryTurkey: Guide = {
   slug: "study-in-hungary-and-turkiye-on-scholarship",
   title: "Studying in Hungary or Türkiye on a government scholarship",
