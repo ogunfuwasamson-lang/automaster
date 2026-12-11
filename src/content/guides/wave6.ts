@@ -11,9 +11,9 @@ export const fullyFunded2027: Guide = {
   slug: "fully-funded-scholarships-2027",
   title: "Fully funded scholarships for 2027: which are open now, and when the rest open",
   seoTitle: "Fully funded scholarships 2027: open now and coming up",
-  description: "The big fully funded scholarships for international students starting in 2027: which are still open in November 2026, which open in early 2027, which have closed, and what each one pays for.",
+  description: "The big fully funded scholarships for international students starting in 2027: which are still open in December 2026, which open in early 2027, which have closed, and what each one pays for.",
   category: "Funding",
-  updated: U,
+  updated: "2026-12-11",
   keywords: [
     "fully funded scholarships 2027",
     "fully funded scholarships 2027 for international students",
@@ -24,25 +24,27 @@ export const fullyFunded2027: Guide = {
     "postgraduate scholarships 2027",
   ],
   answer:
-    "Still open in late November 2026 for a 2027 start: Gates Cambridge (international round, 8 December 2026 or 6 January 2027 by course), Commonwealth Shared Scholarships (8 December 2026), Clarendon at Oxford (with your course's December or January deadline), Erasmus Mundus master's (each programme's own deadline, mostly October to February), DAAD's EPOS courses in Germany, and Mastercard Foundation partner universities. Opening in early 2027: Türkiye Bursları, the Chinese Government Scholarship, Global Korea and Stipendium Hungaricum. Already closed for 2027: Chevening (6 October 2026), Knight-Hennessy and Commonwealth Master's (20 October 2026).",
+    "Still open on 11 December 2026 for a 2027 start: Gates Cambridge (courses with a 6 January 2027 deadline; the 8 December round has passed), Clarendon at Oxford (with your course's January deadline), Erasmus Mundus master's (each programme's own deadline), DAAD's EPOS courses in Germany, and Mastercard Foundation partner universities. Opening in early 2027: Türkiye Bursları (10 January to 20 February), the Swedish Institute scholarship (SI applications 9 to 25 February), the Joint Japan/World Bank scholarship (18 January to 26 February), the Chinese Government Scholarship, Global Korea and Stipendium Hungaricum. Closed for 2027: Chevening, Knight-Hennessy, Commonwealth Master's and Commonwealth Shared Scholarships (8 December 2026).",
   body: `
+For a month-by-month list of what you can still apply for, see [scholarships still open, January to March 2027](/guides/scholarships-closing-january-to-march-2027).
+
 ## Still open for a 2027 start
 
-These were taking applications when we last checked. Dates are the funder's own; confirm on the official page before you plan around them.
+These were taking applications when we last checked, on 11 December 2026. Dates are the funder's own; confirm on the official page before you plan around them.
 
-- **Gates Cambridge (international round)**: full cost of a postgraduate degree at Cambridge for non-UK citizens. You apply through your Cambridge course application by **8 December 2026 or 6 January 2027**, depending on the course. [Profile](/scholarships/gates-cambridge)
-- **Commonwealth Shared Scholarships (UK)**: a one-year master's at a participating UK university for citizens of eligible Commonwealth countries who couldn't otherwise afford it. Tuition, airfare and a monthly stipend of £1,712 (£2,000 in London). Closes **16:00 GMT on 8 December 2026** on CSC Central, and you must also apply to the course.
-- **Clarendon (Oxford)**: considered automatically with your Oxford graduate application if you apply by the course's December or January funding deadline. [Profile](/scholarships/clarendon)
+- **Gates Cambridge (international round)**: full cost of a postgraduate degree at Cambridge for non-UK citizens. The 8 December 2026 round has passed; you can still apply through a Cambridge course with a **6 January 2027** deadline. Results by 8 March 2027. [Profile](/scholarships/gates-cambridge)
+- **Clarendon (Oxford)**: considered automatically with your Oxford graduate application if you apply by the course's December or January deadline, with no separate scholarship form. [Profile](/scholarships/clarendon)
 - **Erasmus Mundus Joint Master's (Europe)**: tuition, travel and €1,400 a month for the whole programme. Each programme sets its own deadline, mostly between October and February. [Guide](/guides/erasmus-mundus-2027)
 - **DAAD EPOS (Germany)**: a monthly stipend, insurance and travel for development-related master's courses, for professionals from developing countries with about two years' work experience. Each course sets its deadline for the 2027/28 intake. [Guide](/guides/daad-scholarships-2027)
 - **Mastercard Foundation Scholars**: tuition, housing, a stipend and travel for young Africans with financial need, through partner universities, which set their own deadlines, often November to March. [Guide](/guides/mastercard-foundation-scholarship-2027)
-- **Eiffel Excellence (France)**: French institutions nominate candidates; their internal deadlines fall in November and December 2026.
+- **Eiffel Excellence (France)**: French institutions nominate candidates; their internal deadlines fell in November and December 2026, so ask your institution whether it still takes candidates.
 
 ## Opening in early 2027
 
 - **Stipendium Hungaricum (Hungary)**: usually closes mid-January for a September start. Your country's sending authority may set an earlier date.
-- **Türkiye Bursları**: usually January to February.
-- **Swedish Institute Scholarships for Global Professionals**: you apply to the university in mid-January 2027, then to SI in February.
+- **Türkiye Bursları**: the official calendar gives 10 January to 20 February.
+- **Swedish Institute Scholarships for Global Professionals**: you apply to the university by 15 January 2027, then to SI from 9 to 25 February 2027.
+- **Joint Japan/World Bank Graduate Scholarship**: for nationals of developing countries; window 1 runs from 18 January to 26 February 2027, window 2 from 29 March to 21 May 2027.
 - **Chinese Government Scholarship**: usually January to April, through an embassy or a university.
 - **Global Korea Scholarship**: usually February to March.
 - **MEXT (Japan), embassy route**: usually April to May, for a start in 2028.
@@ -51,6 +53,7 @@ These were taking applications when we last checked. Dates are the funder's own;
 
 - **Chevening**: closed on 6 October 2026. Shortlisted applicants hear in mid-February 2027. The next round usually opens in early August. [Timeline](/guides/chevening-scholarship-2027-2028)
 - **Commonwealth Master's and PhD (UK)**: the CSC form closed on 20 October 2026; your nominating agency's deadline was earlier. [Guide](/guides/commonwealth-scholarships-2027)
+- **Commonwealth Shared Scholarships (UK)**: closed at 16:00 GMT on 8 December 2026.
 - **Knight-Hennessy (Stanford)**: closed on 6 October 2026.
 - **Rhodes (Oxford)**: most constituencies closed between July and October 2026.
 
@@ -68,7 +71,7 @@ A fully funded award pays tuition **and** a living allowance, usually with trave
 See every date in one place on the [scholarship deadline calendar](/scholarships/deadlines).
 `,
   faq: [
-    ["Which fully funded scholarships are still open for 2027?", "As of late November 2026: Gates Cambridge (international round, 8 December 2026 or 6 January 2027), Commonwealth Shared Scholarships (8 December 2026), Clarendon with Oxford's December or January deadlines, Erasmus Mundus programmes (mostly October to February), DAAD EPOS courses and Mastercard Foundation partner universities. Hungary, Türkiye, China, Korea and Japan open in early 2027."],
+    ["Which fully funded scholarships are still open for 2027?", "As of 11 December 2026: Gates Cambridge (courses with a 6 January 2027 deadline), Clarendon with Oxford's January deadlines, Erasmus Mundus programmes, DAAD EPOS courses and Mastercard Foundation partner universities. Türkiye Bursları (10 January to 20 February), the Swedish Institute (9 to 25 February) and the Joint Japan/World Bank scholarship (18 January to 26 February) open in early 2027, and Hungary, China, Korea and Japan follow."],
     ["Is Chevening open for 2027?", "No. The 2027/28 round closed on 6 October 2026. Shortlisting is in mid-February 2027 and the next round usually opens in early August 2027."],
     ["Can I get a fully funded master's without IELTS?", "Often yes. Many universities accept a medium-of-instruction letter or another English test, and the award then follows the university's rule. Chevening itself has no English test; your UK university sets that."],
     ["When should I apply for 2027 scholarships?", "Now for the ones still open, and by January for most European and UK university funding deadlines. The government awards in Asia and Türkiye open between January and May."],
@@ -77,10 +80,15 @@ See every date in one place on the [scholarship deadline calendar](/scholarships
     ["CSC: Commonwealth Shared Scholarships, 2027 applications", "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-shared-scholarships-applications/"],
     ["Chevening: application timeline", "https://www.chevening.org/scholarships/application-timeline/"],
     ["Gates Cambridge: how to apply", "https://www.gatescambridge.org/apply/"],
+    ["Gates Cambridge: timeline", "https://www.gatescambridge.org/apply/timeline/"],
+    ["University of Oxford: Clarendon Scholarships for applicants", "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/clarendon/applicants"],
+    ["Türkiye Bursları: application calendar", "https://www.turkiyeburslari.gov.tr/calendar"],
+    ["Karlstad University: SI Scholarship for Global Professionals", "https://kau.se/en/si-scholarship-global-professionals"],
+    ["World Bank: Joint Japan/World Bank Graduate Scholarship Program", "https://www.worldbank.org/en/programs/scholarships/jj-wbgsp"],
     ["EACEA: Erasmus Mundus catalogue", "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en"],
     ["DAAD: EPOS deadlines for intake 2027/2028", "https://static.daad.de/media/daad_de/pdfs_nicht_barrierefrei/in-deutschland-studieren-forschen-lehren/daad_epos_deadlines.pdf"],
   ],
-  related: ["how-to-get-a-fully-funded-scholarship", "fully-funded-masters-scholarships-international-students", "application-deadlines-2027-intake"],
+  related: ["scholarships-closing-january-to-march-2027", "how-to-get-a-fully-funded-scholarship", "fully-funded-masters-scholarships-international-students", "application-deadlines-2027-intake"],
 };
 
 export const howToGetFullyFunded: Guide = {
