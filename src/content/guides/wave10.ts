@@ -36,9 +36,9 @@ export const mauritius: Guide = {
   answer:
     "You apply directly to the university, mostly for an August start, and once enrolled you apply online for a student entry permit before you travel, then for a residence permit after you arrive. The permit asks for proof of at least MUR 150,000 in funds, a police certificate and a full medical report. Citizens of African Union and African Commonwealth countries can also apply for the Government of Mauritius scholarship, which covers tuition, a living allowance and return airfare at public universities; the 2027 round closes on 31 March 2027.",
   body: `
-## Why students choose Mauritius
+## Why look at Mauritius
 
-Mauritius teaches in English and French, sits within a few hours' flight of most of Southern and Eastern Africa, and its government funds students from across Africa to study at its public universities through the [Mauritius–Africa Scholarship Scheme](/guides/mauritius-africa-scholarship-scheme-2027).
+The Government of Mauritius pays for students from across Africa to study at its public universities through the [Mauritius–Africa Scholarship Scheme](/guides/mauritius-africa-scholarship-scheme-2027), and international students may work part time while they study.
 
 ## Where you can study
 
@@ -209,7 +209,7 @@ ${AFRICA_PRICE} The agents check your eligibility, track when the next round ope
 `,
   faq: [
     ["When do Australia Awards applications open?", "The round for 2027 starts opened on 1 February 2026 and closed on 30 April 2026. The 2028 round's dates weren't published as of 11 December 2026."],
-    ["What is the age limit for Australia Awards Africa?", "There's a minimum, not a maximum: for the 2027 intake, applicants had to be at least 25 on 1 February 2027."],
+    ["What is the age limit for Australia Awards Africa?", "For the 2027 intake, applicants had to be at least 25 on 1 February 2027."],
     ["Do I need work experience for Australia Awards?", "In Africa, yes: at least five years after graduating, in a field related to your study, and you must be employed when you apply."],
     ["Can I stay in Australia after an Australia Award?", "No. Scholars must leave Australia for at least two years after the scholarship ends."],
   ],
@@ -282,8 +282,8 @@ export const australia2027: Guide = {
 ## Intakes and applying
 
 - Two main intakes: **February** (Semester 1) and **July** (Semester 2); some courses start at other times.
-- Apply on the university's own site, usually three to six months before the start.
-- After you accept an offer and pay the deposit, the university issues a **Confirmation of Enrolment (CoE)**, which you need for the visa.
+- Apply on the university's own site.
+- After you accept an offer, the university issues a **Confirmation of Enrolment (CoE)**, which you need for the visa.
 
 ## The student visa (subclass 500)
 
