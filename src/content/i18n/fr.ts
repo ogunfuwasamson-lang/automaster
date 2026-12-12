@@ -184,7 +184,7 @@ Ivyward repère les programmes où vos intérêts de recherche correspondent aux
       ["Faut-il un master pour un doctorat aux États-Unis ?", "Non. Beaucoup d'étudiants entrent en doctorat directement après la licence. Au Royaume-Uni et en Europe, un master est généralement attendu."],
     ],
     sources: [
-      ["UKRI : studentships et formation doctorale (en anglais)", "https://www.ukri.org/what-we-do/developing-people-and-skills/find-studentships-and-doctoral-training/"],
+      ["UKRI : studentships et formation doctorale (en anglais)", "https://www.ukri.org/apply-for-funding/ukri-funded-studentships/"],
       ["EURAXESS : offres de recherche en Europe", "https://euraxess.ec.europa.eu/"],
     ],
     related: ["bourses-master-entierement-financees", "etudier-au-canada"],
@@ -367,7 +367,7 @@ Ivyward couvre aussi la licence : liste d'universités réaliste, essais rédig�
       ["Peut-on étudier gratuitement aux États-Unis en licence ?", "Oui, pour certains : les universités need-blind pour les internationaux qui couvrent tout le besoin (Harvard, Yale, Princeton, MIT…) financent les étudiants admis selon les revenus de leur famille."],
     ],
     sources: [
-      ["The Profs : dates UCAS 2027 (en anglais)", "https://www.theprofs.co.uk/student-resources/university-applications/ucas-key-dates-and-deadlines-for-2027-entry/"],
+      ["UCAS : date limite 2027 (en anglais)", "https://www.ucas.com/events/2027-entry-deadline-for-all-undergraduate-courses-except-those-with-a-15-october-deadline-475546"],
       ["Oriel Admissions : universités need-blind pour internationaux (2026, en anglais)", "https://orieladmissions.com/need-blind-need-aware-international-students/"],
     ],
     related: ["exoneration-frais-de-dossier", "bourses-master-entierement-financees"],

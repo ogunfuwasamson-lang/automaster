@@ -58,7 +58,7 @@ Ivyward covers bachelor's programmes as well as master's and PhDs: it shortlists
     ["Can international students get a Common App fee waiver?", "Yes. International students with financial need can request a Common App fee waiver, which a school counsellor usually needs to confirm."],
   ],
   sources: [
-    ["The Profs: UCAS key dates for 2027 entry", "https://www.theprofs.co.uk/student-resources/university-applications/ucas-key-dates-and-deadlines-for-2027-entry/"],
+    ["UCAS: 2027 entry deadline", "https://www.ucas.com/events/2027-entry-deadline-for-all-undergraduate-courses-except-those-with-a-15-october-deadline-475546"],
     ["Oriel Admissions: need-blind and need-aware colleges for international students (2026)", "https://orieladmissions.com/need-blind-need-aware-international-students/"],
     ["Common App: fees and fee waivers", "https://www.commonapp.org/static/653ded5d8d0d5d685e10ae814a7b2c85/Understanding-App-Fees-and-Waivers.pdf"],
   ],

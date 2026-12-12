@@ -78,7 +78,7 @@ Ivyward shortlists PhD programs where your research interests match faculty and 
     ["Do I need a master's to apply for a PhD?", "Not in the US, where many students join a PhD straight from a bachelor's. In the UK and much of Europe, a master's is usually expected."],
   ],
   sources: [
-    ["UKRI: studentships and doctoral training", "https://www.ukri.org/what-we-do/developing-people-and-skills/find-studentships-and-doctoral-training/"],
+    ["UKRI: studentships and doctoral training", "https://www.ukri.org/apply-for-funding/ukri-funded-studentships/"],
     ["EURAXESS: research jobs in Europe", "https://euraxess.ec.europa.eu/"],
     ["Nairametrics: US visa restrictions and Nigerian students (Feb 2026)", "https://nairametrics.com/2026/02/24/visa-restrictions-us-says-nigerian-students-with-valid-f1-j1-visas-unaffected/"],
   ],

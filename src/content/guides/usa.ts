@@ -53,7 +53,7 @@ Ivyward builds your shortlist across the regions you choose, checks every schola
   sources: [
     ["Nairametrics: US says Nigerian students with valid F-1 and J-1 visas unaffected (Feb 2026)", "https://nairametrics.com/2026/02/24/visa-restrictions-us-says-nigerian-students-with-valid-f1-j1-visas-unaffected/"],
     ["Boston University ISSO: Visa Integrity Fee", "https://www.bu.edu/isso/2026/05/19/visa-integrity-fee/"],
-    ["Study in the States: SEVIS I-901 fee", "https://studyinthestates.dhs.gov/sevis-help-hub/student-records/fm-student-employment/i-901-sevis-fee"],
+    ["Study in the States: SEVIS I-901 fee", "https://studyinthestates.dhs.gov/students/prepare/paying-the-i-901-sevis-fee"],
     ["Council of Graduate Schools: April 15 resolution", "https://cgsnet.org/resources/for-current-prospective-graduate-students/april-15-resolution"],
   ],
   related: ["fully-funded-phd-how-funding-works", "graduate-assistantships-explained", "scholarships-for-nigerian-and-african-students", "student-visa-proof-of-funds"],

@@ -93,7 +93,7 @@ Ivyward ticks the funding and assistantship options in every application, finds 
     ["How much does a graduate assistant earn?", "It varies by university and appointment. For 2026-27, UW–Madison's minimum for a 50% teaching assistant is $30,614 for the academic year, and George Mason's minimum for a full-time (20 hours a week) graduate assistant is $20,790 for nine months."],
   ],
   sources: [
-    ["US Department of Homeland Security, Study in the States: on-campus employment", "https://studyinthestates.dhs.gov/students/work/on-campus-employment"],
+    ["US Department of Homeland Security, Study in the States: student employment, including on-campus jobs", "https://studyinthestates.dhs.gov/sevis-help-hub/student-records/fm-student-employment/student-employment-overview"],
     ["UW–Madison Graduate School: minimum graduate assistant stipends for 2026-27", "https://grad.wisc.edu/2025/12/08/uw-madison-minimum-graduate-assistant-stipends-to-increase-by-5-percent/"],
     ["George Mason University: graduate assistant stipend rates", "https://graduate.gmu.edu/financial-support/assistantships-lecturers/stipend-rates"],
   ],
