@@ -35,10 +35,12 @@ import { bangladesh, sriLanka, cameroon, somalia, vietnam, latinAmerica, manches
 import { indonesia, nepal, morocco, arabWorld, mozambique, franceApply, ucl, toronto, canadaEngineering, aiEurope } from "./wave12";
 import { ukVisaAfterAdmission, canadaPermitAfterAdmission, usVisaAfterAdmission } from "./after-admission";
 import { fulbrightHomeRule } from "./wave15";
+import { fundedMastersNigeria, cheveningNigeria, ukVisaNigeria, wesNigeria, worldBankInternship, fulbright2028 } from "./wave16";
 import { lowGpa, gpaConvert, moiLetter, canadaNoIelts, ukNoIelts, usaNoIelts, noGre, januaryIntake, costByCountry, ageLimits, gapYears, oneVsTwoYear, offers, chooseCountry } from "./wave5";
 
 // order within a category is the order on /guides
 export const GUIDES: Guide[] = [
+  fundedMastersNigeria, cheveningNigeria, ukVisaNigeria, wesNigeria, worldBankInternship, fulbright2028,
   usPhd, usNursing, asiaBachelors, socialWorkAfrica,
   manchesterWarwick, europeMbaFinance, usAnalyticsFinance, europeEngineering, latinAmerica, bangladesh, vietnam, sriLanka, cameroon, somalia,
   indonesia, franceApply, arabWorld, canadaEngineering, ucl, mozambique, nepal, morocco, toronto, aiEurope,

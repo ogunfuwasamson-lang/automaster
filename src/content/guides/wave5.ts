@@ -65,7 +65,7 @@ export const gpaConvert: Guide = {
   seoTitle: "Convert your grades to a US 4.0 GPA (any country)",
   description: "How grade conversion to the US 4.0 scale works for UK classes, percentages, 5-point and 10-point CGPAs, 20-point and 1-to-5 scales, when to convert at all, and which tools schools trust.",
   category: "Applying",
-  updated: "2026-11-14",
+  updated: "2026-12-12",
   keywords: ["convert gpa to 4.0 scale", "cgpa to gpa conversion", "convert percentage to gpa", "uk degree class to gpa", "5 point cgpa to 4 point gpa", "10 point cgpa to 4 point", "wes gpa calculator"],
   answer:
     "Usually you don't convert at all: most applications ask for your grades on your own university's scale, and the school or a credential evaluator converts them. When a form insists on a 4.0 figure, convert course by course (each grade to its US letter-grade value, weighted by credits), not by dividing your overall average. WES's free iGPA calculator does this for most countries, and its result is the number US schools are most likely to recognise.",
@@ -90,7 +90,7 @@ These are rough guides only. Evaluators use their own tables, and your universit
 
 - **UK degree classes**: a First is usually treated in the upper range (around 3.7 to 4.0), a 2:1 around 3.3 to 3.6, and a 2:2 around 2.7 to 3.0.
 - **Percentages (South Asia, China, parts of the Middle East)**: the mapping depends on the country's grading norms; 60% can be strong in one system and average in another. Use an evaluator's table.
-- **5-point CGPA (common in West Africa)** and **10-point CGPA (common in India)**: convert each course grade on the transcript's key, not the final CGPA.
+- **Nigerian and West African 5-point CGPA** and **10-point CGPA (common in India)**: convert each course grade on the transcript's key, not the final CGPA. Nigerian graduates: see [WES evaluation from Nigeria](/guides/wes-evaluation-from-nigeria) and [fully funded master's scholarships for Nigerians](/guides/fully-funded-masters-scholarships-for-nigerians).
 - **1.0 to 5.0 (Germany and others, where 1.0 is best)** and **0 to 20 (France and others)**: these run differently from US grades; a 14/20 in France is a good mark. Always quote the original alongside any conversion.
 
 ## Tools schools trust
@@ -101,8 +101,13 @@ These are rough guides only. Evaluators use their own tables, and your universit
 ## How Ivyward helps
 
 Ivyward reads your transcript, keeps your grades exactly as your university reports them, and fills in each portal's GPA fields the way that school asks: original scale where it wants that, the converted figure where it wants that. See [WES credential evaluation](/guides/wes-credential-evaluation).
+
+Grades on the low side? See [master's abroad with a low GPA](/guides/masters-abroad-with-low-gpa) and [scholarship eligibility with a low GPA, a gap or a field change](/guides/scholarship-eligibility-low-gpa-gap-field-change).
 `,
   faq: [
+    ["What is a 4.5 CGPA out of 5 on a 4.0 scale?", "It depends on your course grades, not the final CGPA. Convert each course using your transcript's grading key, weight by credits, or use WES's iGPA calculator for an estimate."],
+    ["What is a Nigerian first class in US GPA?", "It depends on the course grades behind it, so convert course by course or use WES's iGPA calculator. As a rough guide, UK-style classes sit around 3.7 to 4.0 for a First, 3.3 to 3.6 for a 2:1 and 2.7 to 3.0 for a 2:2."],
+    ["Do UK universities want my GPA converted?", "Usually not. UK universities publish their own entry requirements for Nigerian degrees, so enter your class or CGPA on your own university's scale."],
     ["How do I convert a 5-point CGPA to a 4-point GPA?", "Convert each course grade using your transcript's grading key and a published table, weight by credits, and average. Dividing the CGPA by 5 and multiplying by 4 is a rough shortcut that usually comes out lower than evaluators' figures."],
     ["What is a 2:1 in GPA?", "Roughly 3.3 to 3.6 on the US scale, but evaluators and schools use their own tables. Quote '2:1 (Upper Second Class Honours)' and let the school convert where it can."],
     ["Should I report my converted GPA or my original grades?", "Your original grades, on your university's scale, unless the form asks specifically for a US-equivalent figure."],
@@ -112,7 +117,7 @@ Ivyward reads your transcript, keeps your grades exactly as your university repo
     ["WES iGPA calculator", "https://applications.wes.org/igpa-calculator/"],
     ["WES: credential evaluation", "https://www.wes.org/"],
   ],
-  related: ["wes-credential-evaluation", "masters-abroad-with-low-gpa", "apply-to-us-universities-as-an-international-student"],
+  related: ["wes-credential-evaluation", "wes-evaluation-from-nigeria", "masters-abroad-with-low-gpa", "apply-to-us-universities-as-an-international-student"],
 };
 
 export const moiLetter: Guide = {

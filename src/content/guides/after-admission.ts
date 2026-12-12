@@ -53,7 +53,7 @@ The most common refusals come from a balance that dipped below the amount for ev
 
 ## The TB test
 
-You need a tuberculosis test if you're coming to the UK for more than 6 months and you live in a listed country. **Nigeria, Ghana, Kenya, India, Pakistan and Bangladesh are on the list; Egypt isn't.** The test is a chest x-ray at a clinic the UK has approved in your country. The certificate is valid for **6 months from the date of the x-ray**, so don't take it too early.
+You need a tuberculosis test if you're coming to the UK for more than 6 months and you live in a listed country. **Nigeria, Ghana, Kenya, India, Pakistan and Bangladesh are on the list; Egypt isn't.** The test is a chest x-ray at a clinic the UK has approved in your country. The certificate is valid for **6 months from the date of the x-ray**, so don't take it too early. Applying from Nigeria? See [UK student visa from Nigeria](/guides/uk-student-visa-from-nigeria).
 
 ## Fees
 

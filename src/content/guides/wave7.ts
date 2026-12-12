@@ -214,7 +214,7 @@ export const noAppFee: Guide = {
   answer:
     "Checked on official pages on 11 December 2026: the University of Buckingham (UK) charges no fee for postgraduate applications except Education courses; the University of Tasmania (Australia) charges no application fee; the University of Arkansas for Medical Sciences Graduate School (US) charges no application fee; Imperial College London charges none for MRes, PhD and EngD courses; Wayne State University (US) charges none for doctoral programmes; and Rotterdam School of Management's full-time PhD has no fee. Cambridge waives its fee automatically for nationals of 51 listed countries. Fee rules change every year, so check the page before you pay.",
   body: `
-Most lists of "free application universities" are copied from older lists. This one starts from Ivyward's programme library and keeps only what the school's own page says today.
+Most lists of "free application universities" are copied from older lists. This one starts from Ivyward's programme library and keeps only what the school's own page says today. No free option on your list? [Ask for a waiver](/guides/how-to-get-application-fee-waivers).
 
 ## No application fee (checked 11 December 2026)
 
@@ -255,6 +255,8 @@ A school that was free last year can charge this year. The University of South C
 ## If your school charges a fee
 
 Most schools still waive fees for some applicants: attendees of information sessions, people from research-preparation programmes, and applicants facing hardship. See [how to get application fee waivers](/guides/how-to-get-application-fee-waivers), and ask at least two weeks before the deadline. Never pay before you've asked, because fees are rarely refunded.
+
+Applying from Nigeria? See [how to pay application fees from Nigeria](/guides/how-to-pay-university-application-fees-from-nigeria) and [fully funded master's scholarships for Nigerians](/guides/fully-funded-masters-scholarships-for-nigerians).
 
 ## How Ivyward helps
 

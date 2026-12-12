@@ -13,7 +13,7 @@ export const fullyFunded2027: Guide = {
   seoTitle: "Fully funded scholarships 2027: open now and coming up",
   description: "The big fully funded scholarships for international students starting in 2027: which are still open in December 2026, which open in early 2027, which have closed, and what each one pays for.",
   category: "Funding",
-  updated: "2026-12-11",
+  updated: "2026-12-12",
   keywords: [
     "fully funded scholarships 2027",
     "fully funded scholarships 2027 for international students",
@@ -26,7 +26,7 @@ export const fullyFunded2027: Guide = {
   answer:
     "Still open on 11 December 2026 for a 2027 start: Gates Cambridge (courses with a 6 January 2027 deadline; the 8 December round has passed), Clarendon at Oxford (with your course's January deadline), Erasmus Mundus master's (each programme's own deadline), DAAD's EPOS courses in Germany, and Mastercard Foundation partner universities. Opening in early 2027: Türkiye Bursları (10 January to 20 February), the Swedish Institute scholarship (SI applications 9 to 25 February), the Joint Japan/World Bank scholarship (18 January to 26 February), the Chinese Government Scholarship, Global Korea and Stipendium Hungaricum. Closed for 2027: Chevening, Knight-Hennessy, Commonwealth Master's and Commonwealth Shared Scholarships (closed 10 December 2026).",
   body: `
-For a month-by-month list of what you can still apply for, see [scholarships still open, January to March 2027](/guides/scholarships-closing-january-to-march-2027).
+For a month-by-month list of what you can still apply for, see [scholarships still open, January to March 2027](/guides/scholarships-closing-january-to-march-2027). For master's awards only, see the [fully funded master's scholarships list](/guides/fully-funded-masters-scholarships-international-students). By nationality: [fully funded master's for Nigerians](/guides/fully-funded-masters-scholarships-for-nigerians) and [scholarships for Nigerian and African students](/guides/scholarships-for-nigerian-and-african-students).
 
 ## Still open for a 2027 start
 
@@ -34,8 +34,8 @@ These were taking applications when we last checked, on 11 December 2026. Dates 
 
 - **Gates Cambridge (international round)**: full cost of a postgraduate degree at Cambridge for non-UK citizens. The 8 December 2026 round has passed; you can still apply through a Cambridge course with a **6 January 2027** deadline. Results by 8 March 2027. [Profile](/scholarships/gates-cambridge)
 - **Clarendon (Oxford)**: considered automatically with your Oxford graduate application if you apply by the course's December or January deadline, with no separate scholarship form. [Profile](/scholarships/clarendon)
-- **Erasmus Mundus Joint Master's (Europe)**: tuition, travel and €1,400 a month for the whole programme. Each programme sets its own deadline, mostly between October and February. [Guide](/guides/erasmus-mundus-2027)
-- **DAAD EPOS (Germany)**: a monthly stipend, insurance and travel for development-related master's courses, for professionals from developing countries with about two years' work experience. Each course sets its deadline for the 2027/28 intake. [Guide](/guides/daad-scholarships-2027)
+- **Erasmus Mundus Joint Master's (Europe)**: €1,400 a month for the whole programme, and no tuition for scholarship holders. Each programme sets its own deadline, mostly between October and January. [Guide](/guides/erasmus-mundus-2027)
+- **DAAD EPOS (Germany)**: €992 a month for master's students, plus insurance and travel, for development-related courses (apply to up to three), for professionals from developing countries with about two years' work experience. Each course sets its deadline for the 2027/28 intake. [Guide](/guides/daad-scholarships-2027)
 - **Mastercard Foundation Scholars**: tuition, housing, a stipend and travel for young Africans with financial need, through partner universities, which set their own deadlines, often November to March. [Guide](/guides/mastercard-foundation-scholarship-2027)
 - **Eiffel Excellence (France)**: French institutions nominate candidates; their internal deadlines fell in November and December 2026, so ask your institution whether it still takes candidates.
 
@@ -51,7 +51,7 @@ These were taking applications when we last checked, on 11 December 2026. Dates 
 
 ## Closed for 2027 (plan for 2028)
 
-- **Chevening**: closed on 6 October 2026. Shortlisted applicants hear in mid-February 2027. The next round usually opens in early August. [Timeline](/guides/chevening-scholarship-2027-2028)
+- **Chevening**: closed on 6 October 2026. Shortlisted applicants hear in mid-February 2027. The next round usually opens in early August 2027. [Timeline](/guides/chevening-scholarship-2027-2028), and [Chevening for Nigerians](/guides/chevening-for-nigerians)
 - **Commonwealth Master's and PhD (UK)**: the CSC form closed on 20 October 2026; your nominating agency's deadline was earlier. [Guide](/guides/commonwealth-scholarships-2027)
 - **Commonwealth Shared Scholarships (UK)**: closed at 16:00 GMT on 10 December 2026.
 - **Knight-Hennessy (Stanford)**: closed on 6 October 2026.
@@ -72,6 +72,7 @@ See every date in one place on the [scholarship deadline calendar](/scholarships
 `,
   faq: [
     ["Which fully funded scholarships are still open for 2027?", "As of 11 December 2026: Gates Cambridge (courses with a 6 January 2027 deadline), Clarendon with Oxford's January deadlines, Erasmus Mundus programmes, DAAD EPOS courses and Mastercard Foundation partner universities. Türkiye Bursları (10 January to 20 February), the Swedish Institute (9 to 25 February) and the Joint Japan/World Bank scholarship (18 January to 26 February) open in early 2027, and Hungary, China, Korea and Japan follow."],
+    ["Which fully funded scholarships can Nigerians still apply for in 2027?", "Erasmus Mundus programmes, DAAD EPOS courses and Mastercard Foundation partner universities. Chevening and the Commonwealth Scholarships have closed for 2027-28."],
     ["Is Chevening open for 2027?", "No. The 2027/28 round closed on 6 October 2026. Shortlisting is in mid-February 2027 and the next round usually opens in early August 2027."],
     ["Can I get a fully funded master's without IELTS?", "Often yes. Many universities accept a medium-of-instruction letter or another English test, and the award then follows the university's rule. Chevening itself has no English test; your UK university sets that."],
     ["When should I apply for 2027 scholarships?", "Now for the ones still open, and by January for most European and UK university funding deadlines. The government awards in Asia and Türkiye open between January and May."],
@@ -171,7 +172,7 @@ export const chevening2027: Guide = {
   seoTitle: "Chevening 2027-28: timeline, essays and next round",
   description: "Chevening's 2027-28 round closed in October 2026. What happens next (shortlisting in February, interviews March to April, results from June), the four essays, and how to prepare for the next round.",
   category: "Funding",
-  updated: U,
+  updated: "2026-12-12",
   keywords: ["chevening 2027", "chevening 2027 deadline", "chevening 2027 timeline", "chevening 2027-2028", "chevening 2027 essay questions", "chevening 2027 application", "chevening scholarship 2027"],
   answer:
     "Applications for Chevening 2027-28 closed in October 2026 (6 October in most countries). Shortlisted applicants are told in mid-February 2027, interviews run in March and April at British embassies and high commissions, results come from mid-June, and scholars must hold an unconditional UK university offer by 17:00 BST on 8 July 2027. Studies start in September or October 2027. The next round usually opens in early August.",
@@ -206,6 +207,13 @@ Chevening asks for your own words. If you use tools to check spelling or structu
 - At least **2,800 hours** of work experience (about two years full time), and you must have finished your first degree at least two years before the deadline.
 - Three eligible UK master's courses; you apply to the universities separately.
 - You agree to return home for at least two years after the award.
+- You aren't resident in the UK when you apply.
+
+You can't apply if you hold British or dual British citizenship (British Overseas Territories citizens and BN(O) holders applying from Hong Kong are exceptions), or if you work for a UK government department, the British Council or a partner UK university (or one of their wholly owned subsidiaries), are an immediate relative of someone who does, or worked for one of them in the last two years.
+
+## Applying from Nigeria
+
+Nigeria is Chevening-eligible, and Chevening's Nigeria page says the 2027-28 round is closed. See [Chevening for Nigerians](/guides/chevening-for-nigerians) for the next round, and [UK student visa from Nigeria](/guides/uk-student-visa-from-nigeria) for after an award.
 
 ## If you applied this year
 
@@ -215,8 +223,9 @@ Chevening asks for your own words. If you use tools to check spelling or structu
 ## If you're aiming for 2028-29
 
 - Count your work hours now. If you're short of 2,800, plan the year so you aren't.
-- Pick your three courses by July and check their entry requirements.
+- Pick your three courses by July and check their entry requirements. See [how to apply for a master's in the UK](/guides/apply-for-masters-in-the-uk).
 - Draft the essays in June and July, so August is for polishing, not starting.
+- Plan your English evidence for the universities: some accept a [medium-of-instruction letter](/guides/medium-of-instruction-letter).
 `,
   faq: [
     ["Is Chevening 2027 still open?", "No. The 2027-28 round closed in October 2026. The next round usually opens in early August."],
@@ -224,13 +233,18 @@ Chevening asks for your own words. If you use tools to check spelling or structu
     ["When are Chevening 2027 interviews?", "March to April 2027. Upload your documents at least seven working days before your interview."],
     ["What is the unconditional offer deadline for Chevening 2027-28?", "17:00 BST on 8 July 2027."],
     ["Does Chevening require IELTS?", "Chevening itself has no English requirement, but your UK university does."],
+    ["Can Nigerians apply for Chevening?", "Yes. Nigeria is Chevening-eligible. The 2027-28 round has closed, and the next usually opens in early August."],
+    ["Can I apply if I work for the British Council?", "No. Employees of the British Council, UK government departments and partner UK universities, their immediate relatives, and anyone who worked for them in the last two years can't apply."],
+    ["Can dual British citizens apply for Chevening?", "No, except British Overseas Territories citizens and BN(O) holders applying from Hong Kong."],
   ],
   sources: [
     ["Chevening: application timeline", "https://www.chevening.org/scholarships/application-timeline/"],
     ["Chevening: eligibility criteria", "https://www.chevening.org/resource-hub/guidance/eligibility/"],
     ["Chevening: application criteria", "https://www.chevening.org/resource-hub/guidance/application-criteria/"],
+    ["Chevening: eligibility", "https://www.chevening.org/eligibility"],
+    ["Chevening: Nigeria", "https://www.chevening.org/scholarships/nigeria/"],
   ],
-  related: ["scholarships/chevening", "how-to-write-a-scholarship-essay", "fully-funded-scholarships-2027"],
+  related: ["scholarships/chevening", "chevening-for-nigerians", "how-to-write-a-scholarship-essay", "fully-funded-scholarships-2027"],
 };
 
 export const commonwealth2027: Guide = {
@@ -265,7 +279,7 @@ export const commonwealth2027: Guide = {
 - A citizen of, or refugee in, an eligible Commonwealth country, and permanently resident there (the list includes Nigeria, Ghana, Kenya, India, Bangladesh, Pakistan and others; check the CSC page for yours).
 - At least an upper second-class (2:1) first degree, or a lower second plus a relevant master's.
 - Unable to afford UK study without the scholarship.
-- You haven't studied or worked for a year or more in a high-income country.
+- You haven't studied or worked for more than one academic year in a high-income country.
 - Able to start in the UK by September 2027. There is **no age limit**.
 
 ## How the Shared Scholarship application works
@@ -284,17 +298,24 @@ The CSC scores development impact heavily. Say what specific problem at home the
 ## Next year's Master's and PhD rounds
 
 For 2028-29, find your national nominating agency early. Its deadline, often August to October, comes before the CSC's own, and missing it ends the application whatever the CSC date says.
+
+## Other routes
+
+From Nigeria, see [fully funded master's for Nigerians](/guides/fully-funded-masters-scholarships-for-nigerians), [Chevening for Nigerians](/guides/chevening-for-nigerians) and [UK student visa from Nigeria](/guides/uk-student-visa-from-nigeria). Erasmus Mundus is still open for many 2027 programmes: see [Erasmus Mundus 2027](/guides/erasmus-mundus-2027).
 `,
   faq: [
     ["Is the Commonwealth Scholarship 2027 still open?", "No. The Master's and PhD schemes closed in October 2026, and the Commonwealth Shared Scholarships closed at 16:00 GMT on 10 December 2026."],
     ["Is there an age limit for the Commonwealth Shared Scholarship?", "No. There is no age limit."],
     ["How much is the Commonwealth Scholarship stipend for 2027-28?", "£1,712 a month, or £2,000 at universities in the London area, plus tuition and airfare."],
     ["Can Nigerians apply for Commonwealth Shared Scholarships?", "Yes, Nigeria is an eligible country. You must also meet the residence, degree and financial-need rules."],
+    ["When do Commonwealth Scholarships open for 2028-29?", "Usually from mid-2027. Check your national nominating agency and the CSC's pages."],
+    ["Do Commonwealth scholars get more in London?", "Yes: £2,000 a month at universities in the London area, against £1,712 elsewhere."],
   ],
   sources: [
     ["CSC: Commonwealth Shared Scholarships", "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-shared-scholarships"],
     ["CSC: Commonwealth Shared Scholarships, 2027 applications", "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-shared-scholarships-applications/"],
     ["CSC: Commonwealth Master's Scholarships", "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-masters-scholarships/"],
+    ["CSC: Commonwealth Master's Scholarships 2027", "https://cscuk.fcdo.gov.uk/masters"],
     ["CSC: university contacts for Shared Scholarships", "https://cscuk.fcdo.gov.uk/commonwealth-shared-scholarships-university-contact-details/"],
     ["CSC: frequently asked questions", "https://cscuk.fcdo.gov.uk/commonwealth-scholarships-frequently-asked-questions/"],
   ],
@@ -305,52 +326,69 @@ export const erasmus2027: Guide = {
   slug: "erasmus-mundus-2027",
   title: "Erasmus Mundus 2027: how the scholarship works, deadlines and choosing programmes",
   seoTitle: "Erasmus Mundus 2027: deadlines and how to apply",
-  description: "Erasmus Mundus joint master's starting in 2027: what the scholarship pays (tuition, travel, €1,400 a month), when programmes close, how many you can apply to, and how to pick and write for them.",
+  description: "Erasmus Mundus joint master's for a 2027 start: €1,400 a month for the whole programme, no tuition for scholarship holders, most deadlines October to January, one award per person.",
   category: "Funding",
-  updated: U,
+  updated: "2026-12-12",
   keywords: ["erasmus mundus 2027", "erasmus mundus 2027 deadline", "erasmus mundus 2027 programs", "erasmus mundus 2027-2029", "erasmus mundus 2027 intake", "erasmus mundus 2027 catalogue", "erasmus mundus scholarship"],
   answer:
-    "Erasmus Mundus Joint Master's are one- to two-year master's taught by several universities in at least two European countries. The scholarship covers tuition and insurance, a contribution to travel and installation, and €1,400 a month for the whole programme, and it's open to any nationality. There's no central application: you apply to each programme's consortium, up to three in a year, by its own deadline, mostly between October and February for a September 2027 start.",
+    "Erasmus Mundus Joint Master's are one- to two-year master's taught by several universities in at least two European countries. The scholarship pays €1,400 a month for the whole programme, meant to cover travel, visa, installation and living costs, and programmes may not charge scholarship holders tuition. It's open to any nationality. There's no central application: you apply to each programme's consortium by its own deadline, mostly between October and January for a September 2027 start, and you can hold only one Erasmus Mundus Joint Master's scholarship.",
   body: `
 ## What the scholarship pays
 
-- Full participation costs: tuition, insurance, library and lab fees
-- **€1,400 a month** for the full length of the programme
-- A contribution to travel and installation costs
+- **€1,400 a month** multiplied by the programme's length (for example 12, 18 or 24 months), meant to cover travel, visa, installation and living costs
+- **No tuition:** programmes may not charge scholarship holders tuition fees or other mandatory costs
+
+## Who can apply
+
+You need a bachelor's degree, or to be in the last year of one and graduate before the master's starts. A qualification at bachelor's level that is officially recognised in the country that awarded it also counts. Students of any nationality can apply.
 
 ## Deadlines for the 2027 intake
 
-Each programme sets its own deadline. Most fall between **October 2026 and February 2027**, and many close in January. Some programmes have an earlier scholarship deadline and a later self-funded one. Check each programme's site and note the scholarship date.
+Each programme sets its own deadline. Most fall between **October 2026 and January 2027**. See [scholarships closing January to March 2027](/guides/scholarships-closing-january-to-march-2027) for later dates. Some programmes have an earlier scholarship deadline and a later self-funded one. Check each programme's site and note the scholarship date.
 
 ## How to choose programmes
 
 - Search the **Erasmus Mundus Catalogue** on the EACEA site by field.
 - Read the mobility track: which universities and countries you'd live in each semester.
-- Check entry requirements: a bachelor's in a related field, sometimes specific courses or credits, and English (many accept a medium-of-instruction letter or several tests).
-- You can apply to **up to three programmes** a year and hold only one Erasmus Mundus scholarship.
+- Check entry requirements: a bachelor's in a related field, sometimes specific courses or credits, and English (some accept a [medium-of-instruction letter](/guides/medium-of-instruction-letter)).
+- Check each programme's rules on how many applications you can make. You can hold only one Erasmus Mundus Joint Master's scholarship.
 
 ## What to send
 
 - Transcripts and degree certificate (or proof you'll graduate before the start)
-- A motivation letter written for that consortium: why its track and partners fit your plan
+- A motivation letter written for that consortium: why its track and partners fit your plan (see the [statement of purpose guide](/guides/statement-of-purpose-guide))
 - Two references
-- English evidence and a CV, often in Europass format
+- English evidence and a CV, often in Europass format (see [CV for a master's application](/guides/cv-for-masters-application))
 
 ## Making each application count
 
 - Treat each programme as a separate competition. Scholarships are ranked within the programme.
 - Name the semesters and partner universities that matter to you and why.
 - Show the outcome you want after the degree, and evidence you've started toward it.
+
+## Avoid scams
+
+The EU says its scholarships are never granted for a fee, and warns of many attempted frauds. Anyone asking you to pay to be selected is not official.
+
+## For Nigerian and African applicants
+
+With Chevening and the Commonwealth Scholarships closed for 2027-28, Erasmus Mundus is one of the main fully funded routes still open for a 2027 start. See [fully funded master's for Nigerians](/guides/fully-funded-masters-scholarships-for-nigerians) and, for Germany, [DAAD scholarships 2027](/guides/daad-scholarships-2027).
 `,
   faq: [
-    ["Is Erasmus Mundus fully funded?", "Yes for scholarship holders: tuition and insurance, a travel and installation contribution, and €1,400 a month for the whole programme."],
-    ["When is the Erasmus Mundus 2027 deadline?", "Each programme sets its own, mostly between October 2026 and February 2027 for a September 2027 start."],
-    ["How many Erasmus Mundus programmes can I apply to?", "Up to three a year."],
+    ["Is Erasmus Mundus fully funded?", "Yes for scholarship holders: programmes can't charge them tuition, and they get €1,400 a month for the whole programme to cover travel, visa, installation and living costs."],
+    ["When is the Erasmus Mundus 2027 deadline?", "Each programme sets its own, mostly between October 2026 and January 2027 for a September 2027 start."],
+    ["How many Erasmus Mundus programmes can I apply to?", "The EU's pages set no number, so check each programme's rules. You can hold only one Erasmus Mundus Joint Master's scholarship."],
     ["Can Africans and Asians apply for Erasmus Mundus?", "Yes. Erasmus Mundus scholarships are open to any nationality."],
+    ["How much does Erasmus Mundus pay per month in 2027?", "€1,400 a month for the full length of the programme."],
+    ["Can I get two Erasmus Mundus scholarships?", "No. Someone who already received an Erasmus Mundus Joint Master's scholarship can't get another."],
+    ["Can I apply in my final year of university?", "Yes, if you graduate before the master's starts."],
+    ["Is there a fee to get an Erasmus Mundus scholarship?", "No. The EU says its scholarships are never granted for a fee. Some universities charge an application fee, so ask for a waiver first."],
   ],
   sources: [
     ["EACEA: Erasmus Mundus catalogue", "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en"],
     ["EACEA: Erasmus Mundus Joint Masters scholarships", "https://www.eacea.ec.europa.eu/scholarships_en"],
+    ["Erasmus+ Programme Guide: Erasmus Mundus", "https://erasmus-plus.ec.europa.eu/programme-guide/part-b/key-action-2/erasmus-mundus"],
+    ["Erasmus+: Erasmus Mundus Joint Masters for students", "https://erasmus-plus.ec.europa.eu/opportunities/individuals/students/erasmus-mundus-joint-masters"],
   ],
   related: ["scholarships/erasmus-mundus", "fully-funded-scholarships-2027", "study-in-the-netherlands"],
 };
@@ -359,22 +397,22 @@ export const daad2027: Guide = {
   slug: "daad-scholarships-2027",
   title: "DAAD scholarships 2027-28: EPOS deadlines, eligibility and how to apply",
   seoTitle: "DAAD scholarship 2027-28: EPOS deadlines and how to apply",
-  description: "DAAD's EPOS scholarships for development-related master's in Germany, intake 2027-28: deadlines by course, the two-year work rule, what it pays, and how to apply through the university.",
+  description: "DAAD EPOS 2027-28: €992 a month for master's students, two years of work experience, apply straight to the course, up to three courses, no tuition.",
   category: "Funding",
-  updated: U,
+  updated: "2026-12-12",
   keywords: ["daad 2027", "daad 2027 deadline", "daad scholarship 2027", "daad epos 2027", "daad masters scholarship 2027", "daad 2027/2028", "daad phd 2027"],
   answer:
-    "DAAD's EPOS programme funds professionals from developing countries for development-related master's and some PhD courses in Germany. It pays a monthly stipend, health insurance and travel, for 12 to 42 months depending on the course. You apply to the course itself, not to DAAD, by the course's deadline for the 2027-28 intake, which DAAD publishes in one list. You usually need two years' relevant work experience and a degree no more than six years old.",
+    "DAAD's EPOS programme funds professionals from developing countries for development-related master's and some PhD courses in Germany. It pays €992 a month for master's students and €1,400 a month for doctoral candidates, plus insurance and a travel allowance, for 12 to 42 months depending on the course. You apply directly to up to three courses, not to DAAD, by each course's deadline for the 2027-28 intake. You need at least two years of professional experience after your first degree and a degree normally no more than six years old.",
   body: `
 ## What EPOS pays
 
-- A monthly stipend for living costs
-- Health, accident and liability insurance
-- A travel allowance
+- **€992 a month** for master's students, or **€1,400 a month** for doctoral candidates (from February 2026)
+- Payments toward health, accident and personal liability insurance
+- A travel allowance, unless your home country or another funder covers it
 - For some courses, a German language course before the start
 - Funding for 12 to 42 months, depending on the course
 
-German public universities mostly charge no tuition, so the stipend covers living costs.
+DAAD's EPOS FAQ says you don't pay tuition fees, though the university may charge registration or enrolment fees.
 
 ## Deadlines for 2027-28
 
@@ -382,17 +420,20 @@ Each EPOS course sets its own deadline, in the year before the course starts. DA
 
 ## Who can apply
 
-- A citizen of a developing country (DAAD's list)
-- A bachelor's degree, usually completed no more than six years before you apply
-- At least two years of relevant work experience
-- The course's language requirement, often English
+- A citizen of a developing country (DAAD's list, which includes Nigeria)
+- A degree that is normally no more than six years old
+- At least two years of professional experience after your first degree, at the time you apply
+- Not resident in Germany for more than 15 months at the application deadline
+- The course's language requirement: for German-taught courses, a B1 certificate when you apply
 
 ## How to apply
 
-1. Pick an EPOS course whose subject matches your work history. Relevance is scored heavily.
-2. Apply to the course using the EPOS application form and the university's own steps.
-3. Send a motivation letter tied to your work and plans, a CV, references, and proof of work experience (an employer's letter with your role and dates).
-4. The university shortlists and forwards candidates to DAAD.
+1. Pick up to three EPOS courses whose subjects match your work history, and list them in priority order on the DAAD forms.
+2. Apply directly to each university. DAAD doesn't forward applications or documents sent to it.
+3. Send the same motivation letter to every course, saying why you chose them and why in that order (see the [statement of purpose guide](/guides/statement-of-purpose-guide)), plus a CV ([CV for a master's application](/guides/cv-for-masters-application)), references and proof of work experience.
+4. Apply before the deadline: late applications aren't accepted. Most selection finishes in March.
+
+From Nigeria or elsewhere in Africa, compare EPOS with the other open routes in [fully funded master's for Nigerians](/guides/fully-funded-masters-scholarships-for-nigerians) and [Erasmus Mundus 2027](/guides/erasmus-mundus-2027).
 
 ## Other DAAD routes
 
@@ -400,13 +441,19 @@ DAAD's scholarship database lists awards by country and level, including researc
 `,
   faq: [
     ["When is the DAAD 2027 deadline?", "Each EPOS course sets its own deadline for the 2027-28 intake. DAAD publishes the full list; check your course there."],
-    ["Does DAAD pay tuition?", "Most German public universities charge no tuition, so DAAD pays living costs, insurance and travel. Some awards cover fees where a course charges them."],
-    ["Do I need work experience for DAAD EPOS?", "Usually yes: at least two years of relevant work experience."],
-    ["How much does DAAD EPOS pay a month?", "992 euros a month for master's students and 1,400 euros a month for doctoral candidates, plus health insurance and travel. You usually need a four-year bachelor's degree in the upper third of your class, no more than six years old. Checked 11 December 2026 in DAAD's scholarship database."],
+    ["Does DAAD pay tuition?", "EPOS scholars don't pay tuition fees, but the university may charge registration or enrolment fees."],
+    ["Do I need work experience for DAAD EPOS?", "Yes: at least two years of professional experience after your first degree, at the time you apply."],
+    ["How much does DAAD EPOS pay a month?", "992 euros a month for master's students and 1,400 euros a month for doctoral candidates, plus health insurance and travel. You usually need a four-year bachelor's degree in the upper third of your class, no more than six years old."],
+    ["Can Nigerians apply for DAAD EPOS?", "Yes. Nigeria is on the list of developing countries DAAD uses for EPOS."],
+    ["How many DAAD EPOS courses can I apply to?", "Up to three, in priority order, with the same motivation letter for each."],
+    ["Do I apply to DAAD or the university?", "The university. DAAD doesn't forward applications sent to it."],
+    ["When are DAAD EPOS results?", "Most selection finishes in March."],
   ],
   sources: [
     ["DAAD: EPOS in the scholarship database", "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/?detail=50076777"],
     ["DAAD: list of EPOS deadlines, intake 2027/2028", "https://static.daad.de/media/daad_de/pdfs_nicht_barrierefrei/in-deutschland-studieren-forschen-lehren/daad_epos_deadlines.pdf"],
+    ["DAAD: developing countries list for EPOS", "https://static.daad.de/media/daad_de/pdfs_nicht_barrierefrei/in-deutschland-studieren-forschen-lehren/dac_laenderliste_epos.pdf"],
+    ["DAAD: EPOS frequently asked questions", "https://static.daad.de/media/daad_de/pdfs_nicht_barrierefrei/in-deutschland-studieren-forschen-lehren/epos_faq_en.pdf"],
     ["DAAD: about EPOS", "https://www.daad.de/en/information-services-for-higher-education-institutions/further-information-on-daad-programmes/epos/"],
   ],
   related: ["scholarships/daad", "study-in-germany-tuition-free", "fully-funded-scholarships-2027"],

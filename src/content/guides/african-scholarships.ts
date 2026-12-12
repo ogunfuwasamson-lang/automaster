@@ -7,11 +7,13 @@ export const africanScholarships: Guide = {
   description:
     "The fully funded scholarships open to Nigerians and other Africans, which countries are realistic in 2026–27 given visa changes, and how to put together a competitive plan.",
   category: "Funding",
-  updated: "2026-10-31",
+  updated: "2026-12-12",
   keywords: ["scholarships for Nigerian students", "scholarships for African students", "fully funded scholarships for Nigerians", "study abroad from Nigeria", "masters scholarships for Africans", "scholarships for Ghanaian students", "scholarships for Kenyan students"],
   answer:
     "The strongest fully funded options for Nigerians and many other Africans are Chevening and Commonwealth Master's Scholarships (UK), the Mastercard Foundation Scholars Program, Erasmus Mundus (Europe), DAAD (Germany), Stipendium Hungaricum, Türkiye Bursları, MEXT (Japan), GKS (Korea) and the Chinese Government Scholarship. Since 1 January 2026, new US student visas for Nigerian nationals have been partially suspended, so UK, European, Canadian and Asian options deserve more weight in a 2027 plan.",
   body: `
+Start with the step-by-step guides: [fully funded master's scholarships for Nigerians](/guides/fully-funded-masters-scholarships-for-nigerians), [Chevening for Nigerians](/guides/chevening-for-nigerians), [UK student visa from Nigeria](/guides/uk-student-visa-from-nigeria) and [WES evaluation from Nigeria](/guides/wes-evaluation-from-nigeria).
+
 ## What changed in 2026
 
 A US presidential proclamation that took effect on **1 January 2026** partially suspended new visas, including F, M and J student and exchange visas, for nationals of 20 partially restricted countries, Nigeria among them (19 more countries face full restrictions). In February 2026 the US Mission in Nigeria said students who already held valid F-1 or J-1 visas were not affected. If you are a Nigerian national, treat new US study as uncertain until the policy changes, and check the embassy's current guidance.
@@ -39,6 +41,8 @@ Other destinations changed too:
 | [Rhodes](/scholarships/rhodes) | UK (Oxford) | West Africa and other African constituencies |
 | [Gates Cambridge](/scholarships/gates-cambridge) | UK (Cambridge) | All non-UK nationals |
 
+**Where things stand on 12 December 2026:** Chevening and Commonwealth (Master's and Shared) are closed for 2027-28; Chevening's next round usually opens in early August. Erasmus Mundus programmes are open, most closing between October and January, and DAAD EPOS deadlines are set by each course. Gates Cambridge has a 6 January 2027 deadline for some courses.
+
 ## Making a competitive application from Nigeria
 
 - **Use your work experience.** Many awards favour professionals. Quantify what you did: revenue, people served, systems built.
@@ -52,6 +56,7 @@ Other destinations changed too:
 Ivyward is priced for African applicants: in Africa, the checked shortlist is free and ₦10,000 (or the local equivalent) buys 60 credits: an application uses 10. The agents shortlist programs and scholarships you're eligible for, factor in current visa rules, draft and fact-check your essays, ask for fee waivers and fill in each portal. You review and sign everything.
 `,
   faq: [
+    ["Which scholarships can Nigerians apply for right now?", "As of 12 December 2026: Erasmus Mundus programmes (most close between October and January), DAAD EPOS courses (deadlines by course) and Gates Cambridge courses with a 6 January 2027 deadline. Chevening and Commonwealth have closed for 2027-28."],
     ["Can Nigerians still study in the US in 2027?", "New US student visas for Nigerian nationals have been partially suspended since 1 January 2026, though students already holding valid F-1 or J-1 visas are not affected. Check the US Mission in Nigeria's current guidance before applying."],
     ["What is the best fully funded scholarship for Nigerians?", "It depends on your profile. Chevening suits professionals with leadership experience, Commonwealth Master's suits applicants focused on development, and Erasmus Mundus suits those who want a multi-country program. Many applicants apply to several."],
     ["Do I need IELTS to study in the UK from Nigeria?", "Not always. Many UK universities accept an English credit in WAEC or NECO, or a degree taught in English. Check each university and scholarship."],

@@ -134,6 +134,8 @@ Many US graduate programs waive application fees for international applicants wh
 
 Banks set limits for international card spending, and they change. Check your bank's current limit before the deadline week, not on the day.
 
+Next steps: [fully funded master's scholarships for Nigerians](/guides/fully-funded-masters-scholarships-for-nigerians) and [WES evaluation from Nigeria](/guides/wes-evaluation-from-nigeria).
+
 ## Let the agents do the rest
 
 [Ivyward](/) asks for fee waivers for you, fills in every page, and stops at the fee so you pay on the school's own page. In Nigeria, ₦10,000 buys 60 credits, and an application uses 10; see [pricing](/pricing).
@@ -181,6 +183,8 @@ Expect anything from two weeks to a few months, depending on the university and 
 
 WES needs transcripts sent **directly by your university** in a sealed envelope, along with your degree certificate. See [WES credential evaluation](/guides/wes-credential-evaluation).
 
+Next steps: [fully funded master's scholarships for Nigerians](/guides/fully-funded-masters-scholarships-for-nigerians) and [WES evaluation from Nigeria](/guides/wes-evaluation-from-nigeria).
+
 ## While you wait
 
 Apply with the unofficial copy where allowed. [Ivyward](/) uploads your scanned transcript to each portal and converts photos and Word files to PDF when a portal only takes PDF.
@@ -211,6 +215,8 @@ export const wes: Guide = {
 - **Canada**: universities usually assess transcripts themselves. The WES ECA is for Express Entry and other immigration programs.
 - **UK and Europe**: generally not used.
 
+Nigerian graduates: WES hasn't needed secondary school results for Nigerian degree evaluations since 27 September 2019. See [WES evaluation from Nigeria](/guides/wes-evaluation-from-nigeria).
+
 ## Which report
 
 - **Document-by-document**: confirms your degree's equivalent. Cheaper.
@@ -238,7 +244,7 @@ Allow several weeks after WES receives everything. Order as soon as a school on 
     ["World Education Services", "https://www.wes.org/"],
     ["IRCC: education credential assessment", "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/education-assessed.html"],
   ],
-  related: ["how-to-get-transcripts-from-nigerian-universities", "apply-to-us-universities-as-an-international-student"],
+  related: ["wes-evaluation-from-nigeria", "how-to-get-transcripts-from-nigerian-universities", "apply-to-us-universities-as-an-international-student"],
 };
 
 export const howMany: Guide = {

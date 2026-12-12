@@ -7,12 +7,12 @@ export const feeWaivers: Guide = {
   description:
     "Who qualifies for an application fee waiver, the routes most people miss, how international applicants get them, and the email that works when there's no form.",
   category: "Funding",
-  updated: "2026-10-31",
+  updated: "2026-12-12",
   keywords: ["application fee waiver", "graduate school application fee waiver", "fee waiver for international students", "how to request an application fee waiver", "free application universities", "grad school fee waiver email"],
   answer:
     "Most universities waive the application fee for applicants with financial hardship, people from certain programs (research-preparation schemes, national service, some partner organisations), and attendees of recruitment events. US domestic applicants qualify most easily; many schools limit waivers for international applicants, but a polite, specific request to the program, sent at least two weeks before the deadline, often still works. Always wait for the decision before you pay, because fees are rarely refunded.",
   body: `
-Application fees add up fast. At US graduate schools they usually run from about $50 to $150 per program, UK universities increasingly charge postgraduate application fees, and a shortlist of eight to ten programs can cost more than a month's rent in many countries. A fee waiver removes that cost for one application. Here is how they actually get granted.
+Application fees add up fast. At US graduate schools they usually run from about $50 to $150 per program, UK universities increasingly charge postgraduate application fees, and a shortlist of eight to ten programs can cost more than a month's rent in many countries. A fee waiver removes that cost for one application. Here is how they actually get granted. Some schools charge nothing at all: see [universities with no application fee](/guides/universities-with-no-application-fee). If there's no waiver form, use the email template further down this page.
 
 ## Who usually qualifies for a fee waiver
 
@@ -64,6 +64,12 @@ Keep it short and specific. Address the program coordinator by name where you ca
 > [Full name, email, applicant ID if you have one]
 
 Send it at least two weeks before the deadline. If you hear nothing in five working days, send one polite follow-up.
+
+## Applying from Nigeria
+
+Ask for the waiver first and pay only once it's refused. See [how to pay application fees from Nigeria](/guides/how-to-pay-university-application-fees-from-nigeria) and [fully funded master's scholarships for Nigerians](/guides/fully-funded-masters-scholarships-for-nigerians).
+
+Before you pay for a long list, see [how many universities you should apply to](/guides/how-many-universities-should-i-apply-to) and [master's in the USA without the GRE](/guides/masters-in-usa-without-gre).
 
 ## How many waivers is realistic?
 
