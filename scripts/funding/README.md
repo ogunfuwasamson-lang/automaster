@@ -139,6 +139,13 @@ a changed site than ended awards (`force` in either workflow, or `psql -v force=
 from the console's review queue (Funding catalog > Review queue: looks right, fix, reject; saved as `funding_reviews`
 with reviewer `staff:<id>`) are put back after every load, so a reload never undoes them.
 
+## In production (12 Dec 2026)
+
+`funding_opportunities` holds 318,911 records from 23 sources: 5,771 marked open to international students, 8,296
+domestic-only (the rest don't say), 2,420 tied to a programme in the checked library, 274 waiting in the review queue
+and 35 reviewed by hand. Lookups by `intl_eligible` and slug, by `program_id`, and the review queue's count each have
+a partial index (`0052_funding_lookup_indexes.sql`, built concurrently on 12 Dec after they hit the 8 s timeout).
+
 ## Where the runs stand (7 Dec 2026)
 
 - `academicworks`: done. 291 portals with public awards (17 more are demonstration or retired sites), 93,641 awards,

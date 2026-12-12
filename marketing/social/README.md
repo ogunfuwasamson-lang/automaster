@@ -1,5 +1,9 @@
 # Ivyward on X, LinkedIn and TikTok (through Buffer)
 
+**Status (12 Dec 2026):** the X and LinkedIn calendar below ends on 13 Dec 2026. The "Ivyward social: Buffer top-up"
+task is still on (every 3 hours); once every entry is in the past it writes nothing and says the calendar has
+finished. A new calendar has to be written and added here for X and LinkedIn to keep posting.
+
 **TikTok changed on 7 Dec 2026:** photo slideshows and UGC-style videos, 2 slideshows + 1 video a day, made and
 scheduled by the daily task "Ivyward TikTok: daily slideshows and video". The playbook, renderers and posts live on
 the `social-media` branch in `tiktok/` (start with `tiktok/README.md`). The top-up task below no longer touches TikTok.

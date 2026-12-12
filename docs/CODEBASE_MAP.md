@@ -1,7 +1,8 @@
 # Codebase map
 
 Where things live in Ivyward, and which file to open for a given job. Start at the README for what the product does;
-come here to find the code. Keep this file up to date when you add, move or retire a module.
+come here to find the code. Keep this file up to date when you add, move or retire a module. Last brought up to date
+12 Dec 2026 (main at the creator pilot, migrations to 0053).
 
 ## Top level
 
@@ -13,15 +14,18 @@ come here to find the code. Keep this file up to date when you add, move or reti
 | `src/components/` | React components, grouped by area |
 | `src/content/` | Written library content (guides, university notes, glossary) |
 | `src/middleware.ts` | Sign-in gate; lists the public paths |
-| `supabase/migrations/` | Database schema, numbered (`0001_init.sql` onwards); `cron.sql` schedules the worker |
+| `supabase/migrations/` | Database schema, numbered (`0001_init.sql` to `0053`; two numbers, 0043 and 0044, have two files each); `cron.sql` schedules the worker from `pg_cron` (a backup to Agent37's scheduler) |
+| `supabase/functions/` | Edge functions that load the institution registries into `hed_institutions` (`import-hed`, `import-ipeds`, `import-ofs`) |
 | `extension/` | The Chrome extension (built from source by `scripts/build-extension.mjs`, `npm run build:extension`) |
-| `deploy/agent37/` | Production deploy: `deploy.sh`, `Dockerfile`, `cron.mjs` (hits `/api/worker` every 60s), `front.mjs` |
-| `deploy/cloudflare/` | Edge in front of the site |
-| `.github/workflows/` | `ci.yml` (tests), `deploy-agent37.yml` (deploy on push to `main`), `fetch-registries.yml`, `load-funding.yml` (the funding catalog into Supabase) |
-| `scripts/` | Extension build and packing, institution registry loaders (`hed/`), the funding catalog's collectors (`funding/`, runbook in its README) |
+| `deploy/agent37/` | Production deploy: `deploy.sh`, `Dockerfile`, `cron.mjs` (hits `/api/worker` every 60s), `front.mjs`, `start.sh`, `env.example` (every setting's name) |
+| `deploy/cloudflare/` | `worker.js`: forwards tryivyward.com to the Agent37 instance with the visitor's domain and country |
+| `.github/workflows/` | `ci.yml` (types, lint, tests on every push and pull request), `deploy-agent37.yml` (deploy on push to `main`), `fetch-registries.yml`, `load-funding.yml` (the funding catalog into Supabase), `refresh-funding.yml` (its quarterly re-collection), `apply-seed.yml` (where ~500 schools' applications start), `facebook-video.yml` (posts one video to the Facebook Page) |
+| `scripts/` | Extension build and packing, institution registry loaders (`hed/`), the funding catalog's collectors (`funding/`, runbook in its README), `apply-seed/` |
 | `data/funding/` | The collected funding records, one gzipped JSON-lines file per source, with the manifest, rejects and Claude's reviews |
-| `tests/` | Vitest: unit tests, plus browser end-to-end tests of the runner (`engine-e2e.test.ts`) |
-| `docs/security/` | Security audit report |
+| `evals/` | The agents' eval baseline (`baseline.json`); how to add a case is in its README |
+| `tests/` | Vitest: 104 test files, unit tests plus browser end-to-end tests of the runner (`engine-e2e.test.ts`) |
+| `docs/` | This map, `GMAIL_PUSH.md` (setting up Gmail push), `security/` (the November audit and the incident response plan) |
+| `marketing/` | Social post scripts and copies (`social/`), the Facebook runbook and videos (`facebook/`) |
 
 ## Request flow
 
@@ -36,6 +40,11 @@ come here to find the code. Keep this file up to date when you add, move or reti
 4. Agents call the model through `lib/llm.ts` (metered into `agent_runs`, budget-checked by `lib/budget.ts`) and record
    what they did in `events` (`lib/events.ts`, append-only).
 5. Every agent action passes `lib/guard.ts` → `lib/policy.ts` (the autonomy dial).
+6. The worker's recurring passes (retention, learning, prices, the library, IndexNow, funding rechecks, the move, re-key,
+   pay nudges, WhatsApp, the calendar ask, creator pay, the AI credit warning) each run once per period on the first
+   call at or after their time, so a missed call doesn't skip a day (`lib/worker-schedule.ts`). The worker's routes
+   answer only to `CRON_SECRET` (`lib/cron-auth.ts`), and `lib/kick.ts` starts the portal worker or an extra drain at
+   the app's own address, never the request's host.
 
 ## Agents (`src/agents/`)
 
@@ -120,6 +129,16 @@ The part most fixes touch. Read in this order:
 | `lib/browser.ts`, `lib/live.ts` | Cloud browsers and the live view |
 | `lib/never-fill.ts`, `lib/net-guard.ts` | Fields never typed into; addresses the browser may never reach |
 | `lib/portal-url.ts`, `lib/apply-crawl.ts` | Finding the real application site |
+| `lib/portal-check.ts` | Is this link really where this applicant's application starts (not a look-alike page, not one meant for another level or local students) |
+| `lib/portal-platforms.ts` | A short playbook per common application system, given to the navigator; account URLs per system |
+| `lib/password-policy.ts` | A school's password rules, read from its sign-up page or error, so the generated password is accepted |
+| `lib/profile-answers.ts`, `lib/question-filter.ts` | Whether the profile already answers a form's question before it goes to the applicant; questions never put to them (security answers, placeholders) |
+| `lib/net-errors.ts` | The reason a site's server gave for refusing a save, when the page hides it |
+| `lib/upload-limits.ts`, `lib/file-fit.ts`, `lib/doc-pdf.ts`, `lib/pdf.ts` | What an upload box takes; a document made to fit it (photo to JPG, Word to PDF); essays as text PDFs |
+| `lib/labels.ts`, `lib/country-codes.ts` | Label clean-up (bundled into the extension); country names to ISO codes for boxes that take one |
+| `lib/portal-progress.ts` | What the applicant sees of a run: milestones and one plain sentence |
+| `lib/stops.ts`, `lib/restart.ts` | Every way agent work stops, sorted by what restarts it; the operator's restart buttons (with a dry run) |
+| `lib/system-deadlines.ts` | Closing dates set by an application system (UCAS) rather than the university |
 | `lib/school-memory.ts`, `lib/lessons.ts` | What the agents learned about each school and in general |
 | `app/api/runner/*` | Endpoints the Chrome extension calls (tasks, engine, map, check; `panel` for questions, run history, corrections, tab facts and status checks) |
 | `extension/` | The Chrome extension that runs the same engine in the applicant's browser (see below) |
@@ -157,18 +176,36 @@ The engine hooks the extension uses: `onFilled` (each answer put in), `beforeNex
 
 | File | Role |
 |---|---|
-| `lib/gmail.ts` | The applicant's Gmail through Composio (connect, read, send) |
+| `lib/gmail.ts` | The applicant's Gmail through Composio (connect, read, send); `GMAIL_READ=0` drops the read scope |
 | `app/api/mail/*` | Gmail connect and callback |
-| `lib/inbox.ts` | Reads school emails and classifies them |
+| `lib/inbox.ts`, `lib/mail-text.ts` | Reads school emails and classifies them; an email as readable plain text |
+| `lib/inbox-cadence.ts`, `lib/gmail-push.ts`, `lib/gmail-push-rules.ts` | How often each inbox is read; Gmail push (Pub/Sub) with polling as the fallback (`docs/GMAIL_PUSH.md`, `0044_gmail_push.sql`) |
 | `lib/followups.ts` | Acts on what a school email asks for |
 | `lib/outbox.ts`, `lib/mime.ts` | Outgoing mail with an undo window |
-| `lib/mailer.ts`, `lib/email-layout.ts`, `lib/digest.ts`, `lib/weekly.ts` | Ivyward's own emails to the applicant |
+| `lib/mailer.ts`, `lib/ses.ts` | Ivyward's own email through up to four providers (Unosend, Resend, Brevo, SES), the next tried when one refuses |
+| `lib/email-layout.ts`, `lib/digest.ts`, `lib/weekly.ts`, `lib/activity.ts`, `lib/email-journey.ts`, `lib/mail-batch.ts` | The morning digest and Monday email: layout, the activity lines, the journey strip, sending in batches |
+| `lib/notify.ts` | A notice to the applicant, once (keyed), with email only when asked for |
+| `lib/alerts.ts`, `lib/redact.ts` | The operator's alert emails (one per kind of failure an hour, to `ADMIN_ALERT_EMAIL`), with personal details taken out |
 | `lib/gcal.ts`, `lib/calendar.ts` | Calendar invites |
+| `lib/calendar-sync.ts`, `lib/calendar-plan.ts` | Keeps a connected Google Calendar in step: deadlines and the dates schools emailed about, with reminders |
 
 ## Billing and plans
 
-`lib/plans.ts` (plans and limits), `lib/geo-pricing.ts` (price by country; `lib/home-page.ts` turns it into the homepage's two cards), `lib/billing.ts` (payments, `paymentNeeded()`),
-`lib/bachs.ts` (African payments), `lib/limits.ts` (checked before work is queued), `lib/referrals.ts` (invite credits).
+Everything is paid in credits: 25 welcome credits for every account; in Africa a pack (₦10,000 or the local
+equivalent) gives 60 credits for 30 days; elsewhere Pro ($20 a month) gives 160 a month. An application uses 10, a check
+or a funding request 1.
+
+| File | Role |
+|---|---|
+| `lib/credit-prices.ts` | The price list in credits (pure; the pricing page, the app and the agents read it) |
+| `lib/wallet.ts` | The credit ledger (`0034`): balance, grants, an application's credits set aside and spent, each charge tied to one thing so a retry can't charge twice |
+| `lib/credit-rules.ts`, `lib/budget.ts` | Tiers (paid, staff, locked) and the monthly AI backstops; `gate()` before any model call |
+| `lib/credit-policy.ts`, `lib/nudge-rules.ts`, `lib/nudge.ts` | Who gets AI credit first and how engaged free applicants are asked to pay; edited from the console (stored in `billing_settings`) |
+| `lib/free-tier.ts`, `lib/drop.ts` | What a locked account gets with no model call; an unpaid shortlist spread over mornings (3 programmes a day) |
+| `lib/plans.ts`, `lib/geo-pricing.ts`, `lib/fx.ts` | Plans and limits; price by country (`lib/home-page.ts` turns it into the homepage's cards); African pack prices from the monthly exchange rate |
+| `lib/billing.ts`, `lib/bachs.ts`, `app/api/billing/*` | Payments through Bachs (naira, cedis, shillings, CFA francs, dollars): checkout, webhook, manage |
+| `lib/limits.ts`, `lib/referrals.ts` | Checked before work is queued; invite credits |
+| `app/(app)/credits`, `app/(app)/unlock` | The wallet page and the page that starts the agents |
 
 ## Profile and data
 
@@ -177,6 +214,92 @@ The engine hooks the extension uses: `onFilled` (each answer put in), `beforeNex
 `lib/supabase/` (server, browser and admin clients), `lib/crypto.ts` (encryption at rest: v1, or v2 with a key per
 job and the key named in each secret once `TOKEN_ENCRYPTION_V2=on`; changing the key with `TOKEN_ENCRYPTION_KEY_OLD`),
 `lib/rekey.ts` (the daily re-key pass; it also saves each portal login's security answers, `0047_login_answers.sql`).
+
+Questions and documents:
+
+| File | Role |
+|---|---|
+| `lib/cards.ts`, `lib/card-answer.ts`, `lib/detail-answers.ts`, `lib/ask.ts` | Questions with a fixed form asked as cards (chat panel and profile) and saved straight to the profile with no AI call; the right control for each question |
+| `lib/sharpen.ts`, `lib/open-scholarships.ts` | "Sharpen your matches": the few facts that decide which programmes and scholarships fit; the big scholarships a citizenship opens |
+| `lib/doc-checklist.ts`, `lib/doc-data.ts` | The documents one application needs, which the applicant has, and a way through for the rest |
+| `lib/readable-file.ts`, `lib/upload-client.ts` | Which files the agents can read, checked before and after upload |
+| `lib/document-register.ts` | Routes an uploaded proof to the agent that reads it (a visa decision to the visa agent, the rest to the planner) |
+| `lib/tailored-cv.ts`, `lib/cv-check.ts` | A CV for one programme from the applicant's own facts; every number and organisation in it must already be in them |
+
+## Applications and writing
+
+| File | Role |
+|---|---|
+| `lib/app-state.ts`, `lib/app-plan.ts` | The application statuses and allowed moves (the database trigger is the source of truth); one application's remaining steps and who does each |
+| `lib/prepare.ts`, `lib/writing.ts`, `lib/levels.ts` | Starting an application (strategist, then drafts); word limits and rounds; how admissions and funding work at each level |
+| `lib/approve-packet.ts`, `lib/attest.ts` | Signing: the attestation over every piece as it stands (website or WhatsApp) |
+| `lib/review-ready.ts`, `lib/instructions.ts` | "Ready for you" when the writers finish, with reminders; what the applicant told the agents about one application, kept as events |
+| `lib/decisions.ts`, `lib/admission-rules.ts`, `lib/admission-state.ts` | Recording a school's decision; whether a letter or email backs an admission |
+| `lib/scholarships.ts`, `lib/scholarship-kind.ts` | Applying for a scholarship as an application whose programme is the award |
+| `lib/fit.ts`, `lib/match-rules.ts`, `lib/matches.ts`, `lib/kickoff.ts` | Shortlist rules the model can't override; instant matches from the checked library (no model call); a new applicant's first shortlist jumps the queue |
+| `lib/library-targets.ts` | Which searches grow the checked programme list most usefully (`agents/library`) |
+| `lib/us-visa-suspension.ts`, `lib/us-hold.ts`, `lib/destination-advice.ts`, `lib/advice-server.ts` | The 2026 US student visa suspension by nationality and what the agents do about it; where an applicant's chances look better than the places they picked |
+| `lib/first-submission.ts` | Time from sign-up to the first submission, step by step (the console's measure) |
+
+## The applicant's home (dashboard and chat)
+
+| File | Role |
+|---|---|
+| `lib/today.ts`, `lib/today-data.ts` | Today's task: the one small thing that moves the applicant closest to a submission (the dashboard leads with it, the morning email names it) |
+| `lib/waiting.ts` | One list of what's waiting on the applicant, each with one button |
+| `lib/journey-map.ts`, `lib/journey-steps.ts` | The whole journey from profile to first day in school, as a map; the steps after an admission by destination |
+| `lib/assistant.ts`, `lib/chat-routing.ts` | Ivyward AI's view of the season and the actions it hands to the agents; which model a chat turn goes to |
+| `components/home/`, `components/chat/` | The dashboard's cards (today, deadlines, journey map, weekly report, new for you) and the chat dock |
+
+## WhatsApp
+
+| File | Role |
+|---|---|
+| `app/api/whatsapp/webhook/route.ts` | Meta's webhook: the verify check (GET) and every message to Ivyward's number (POST, signed with `WHATSAPP_APP_SECRET`) |
+| `app/api/whatsapp/route.ts` | Settings and setup actions: turn on, link a number, Connect, `email_instead` |
+| `lib/whatsapp.ts` | The Cloud API client (messages, templates); the number's and the account's ids are defaults here, the token and secrets come from the environment |
+| `lib/whatsapp-server.ts` | Linking a number, every incoming message, Ivyward AI's replies, STOP; `whatsappState()` and `choseEmail()` for setup |
+| `lib/whatsapp-onboard.ts`, `lib/whatsapp-flow.ts` | Signing up and setting up in the chat: email code, setup questions as buttons and lists, CV, shortlist, starting an application |
+| `lib/whatsapp-rules.ts`, `lib/whatsapp-after.ts` | When Ivyward messages first (one thing, at most one a day, never while they're on the site) and the message templates; the nudges after an admission |
+| `lib/whatsapp-sign.ts` | A written application as a PDF with a Sign button |
+| `lib/setup-steps.ts` | Web setup's WhatsApp step: required since 26 Nov 2026, optional where WhatsApp is blocked, email for anyone it can't reach (`mayUseEmail()`) |
+| `components/whatsapp/link-whatsapp.tsx`, `app/onboarding/wizard.tsx` | The linking card and the setup wizard |
+| `agents/whatsapp.ts` | Work too slow for the webhook |
+
+## Growth, creators and broadcasts
+
+| File | Role |
+|---|---|
+| `lib/creators.ts`, `lib/creator-terms.ts`, `lib/creator-auth.ts`, `lib/payout-methods.ts` | The creator pilot: links (`/c/<code>`), visits, sign-ups and pay ($0.50 per onboarded student up to $100, $2 per first pack within 60 days, $5 at 25 students, 14-day hold, payouts from $5 in the creator's currency). Tables and the hourly pay pass in `0048`–`0051`; the database's `creator_pay_settings` is what actually prices each sign-up |
+| `app/creator/`, `app/api/creator/*`, `app/creator-terms/` | The creator's dashboard (links, sign-ups, videos, payouts), its API and the terms |
+| `app/ambassadors/` | The ambassador application form |
+| `lib/broadcast.ts`, `lib/broadcast-format.ts`, `lib/broadcast-templates.ts`, `app/api/admin/broadcast` | The operator emailing groups of applicants (count, preview, test, send with the group's count as confirmation), with an opt-out list |
+| `lib/deadline-alerts.ts`, `lib/alert-limits.ts`, `app/alerts/` | Monthly scholarship deadline alerts for visitors (double opt-in), with a cap on confirmation emails |
+| `lib/share-school.ts`, `lib/share-data.ts`, `app/s/[id]` | Sharing a programme with the sharer's invite code; the card WhatsApp shows under the link |
+| `lib/auth-landing.ts`, `lib/visits.ts`, `components/visit-beacon.tsx` | Crediting the invite and channel on first sign-in; anonymous page visits (`0040_visits.sql`) |
+| `components/growth/` | Invite card, alert sign-up, share row, the WhatsApp channel card, the embed code |
+
+## Ivyward in AI assistants (MCP)
+
+| File | Role |
+|---|---|
+| `app/mcp/route.ts` | The MCP server: streamable HTTP, stateless, no sign-in, JSON-RPC 2.0 over POST; nothing about the caller is stored |
+| `lib/mcp-tools.ts` | The read-only tools (programmes, scholarships, deadlines, schools, student-visa steps), each answer linking the official page it was checked on |
+| `app/ai/page.tsx` | Public setup page for ChatGPT, Claude's connectors and other clients |
+| `public/.well-known/mcp-registry-auth` | Domain proof for the `com.tryivyward` namespace in the MCP registry (public key only) |
+| `app/llms.txt`, `app/llms-full.txt` | The site described for AI tools |
+
+## Security and privacy
+
+| File | Role |
+|---|---|
+| `lib/public-paths.ts`, `src/middleware.ts` | The addresses anyone can open, matched by whole segments; everyone else goes to sign-in |
+| `lib/csp.ts`, `lib/theme-script.ts`, `app/api/csp-report` | The script policy on signed-in pages (report-only for now) |
+| `lib/rate-limit.ts`, `lib/link-limits.ts`, `lib/email-typo.ts` | Limits on public endpoints that write and on sign-in links sent without Turnstile; a mistyped mail domain caught before the link goes nowhere |
+| `lib/retention-rules.ts`, `lib/retention.ts` | How long non-account data is kept (visits 13 months, AI prompts and finished jobs 90 days), applied daily; the privacy page states the same |
+| `lib/delete-account.ts` | Deleting an account: stop the agents, revoke Gmail and Calendar, remove files, then the sign-in |
+| `lib/key-age.ts` | Extension keys unused for 60 days stop working |
+| `lib/paging.ts` | Reads past Supabase's 1,000-row limit, so no list silently stops at 1,000 |
 
 ## Public site, SEO and the school directory
 
@@ -187,7 +310,13 @@ job and the key named in each secret once `TOKEN_ENCRYPTION_V2=on`; changing the
 | `app/features/` | One page per thing the agents do (`lib/features.ts`), each with a coded demo (`components/landing/feature-demo.tsx`) |
 | `components/landing/` | Shared public-site pieces: the header, phone menu and footer (`site-chrome.tsx`, `site-menu.tsx`, `site-nav.ts`, `social-icons.tsx`), the campus drawing (`campus-ink.tsx`), the feature pages' tour views (`product-tour.tsx`) and the Gmail, Calendar and Chrome cards (`connect-demos.tsx`) |
 | `app/guides`, `app/universities`, `app/scholarships`, `app/glossary`, `app/study-abroad` | The library (`src/content/`, `lib/markdown.ts`, `lib/library-md.ts`) |
-| `app/schools/` | Public school directory, one page per institution (`lib/directory.ts`, `lib/institutions.ts`) |
+| `app/schools/` | Public school directory, one page per institution (`lib/directory.ts`, `lib/institutions.ts`; what each says about applying from abroad, by country: `lib/directory-copy.ts`) |
+| `app/programmes/` | Public programme lists by destination, field and kind, from the checked library (`lib/programme-pages.ts`, `lib/programme-data.ts`, public fields only), own sitemap |
+| `app/deadlines/[month]` | Every application deadline in one month, soonest first |
+| `app/match/`, `lib/goal-parse.ts` | The public matcher: plain words ("a master's in finance, in Canada or the UK") to level, fields and regions |
+| `app/tools/scholarship-finder`, `app/embed/scholarship-finder`, `lib/scholarship-countries.ts` | An eligibility screen over the scholarship profiles, and the same finder for other sites to embed |
+| `lib/faq.ts`, `content/landing-faq.ts`, `lib/meta-text.ts` | Questions answered first-sentence-first (landing page, FAQPage data, llms.txt); the landing answers behind Google and ChatGPT visits; meta descriptions inside Bing's 25–160 characters |
+| `lib/chrome-store.ts` | The extension's Chrome Web Store listing (`CHROME_STORE_LIVE=0` brings back the manual download) |
 | `app/funding/` | Public funding pages: every catalog award open to international students (`/funding/<award>`), by destination (`/funding/in/<country>`), deadlines by month, own sitemap (`lib/funding-public.ts` reads, `lib/funding-pages.ts` words) |
 | `app/llms.txt`, `app/robots.ts`, `app/sitemap.ts`, `app/md/` | AI and search discovery; `lib/indexnow.ts` pings search engines |
 | `app/es`, `app/fr`, `app/pt`, `app/ar` | Translated pages |
@@ -213,7 +342,7 @@ quarterly refresh date and what a staff fix may change; tested in `tests/admin-s
 |---|---|---|
 | Home | What's broken, what waits on the operator, health tiles, the period at a glance, where people stop, AI sign-ups, latest | `home-view.tsx` |
 | People | Everyone, a person's page (journey, applications, funding matched, stopped-on-our-side, message, credits, account), Growth (with setup screen by screen: `lib/setup-funnel.ts`, recorded by `api/onboarding/seen`), Visitors, Creators | `views.tsx`, `visitors-view.tsx`, `creators-view.tsx` |
-| Applications | Where people stop, portal runs | `views.tsx` |
+| Applications | Stopped (a restart for every reason), where people stop, portal runs | `views.tsx`, `lib/stops.ts`, `lib/restart.ts` |
 | Money | Revenue and credits | `views.tsx` |
 | Funding catalog | Overview, review queue (looks right, fix, reject), sources, rechecks, matches | `funding-view.tsx`, `funding-review.tsx`, `api/admin/funding/review` |
 | Agents and system | Health and queue, failures (jobs, AI calls and scheduled passes), AI costs, switches (with the AI pause), learning, email and WhatsApp | `system-view.tsx`, `ai-pause.tsx`, `api/admin/ai-pause`, `views.tsx` |
@@ -243,5 +372,12 @@ accounts are listed in `lib/team.ts`. Staff verdicts on catalog records are save
 | `db.test.ts` | Database rules (needs `TEST_DATABASE_URL`) |
 | `move-plan.test.ts`, `after-admission.test.ts`, `move-redesign.test.ts` | The move plan and the visa's clock, the decision watch, offers, WhatsApp after an admission, credits, privacy, the money view, the agents' feed |
 | `monid.test.ts`, `scam.test.ts`, `markdown-safe.test.ts` | The Monid client, scam signals, safe markdown |
+| `evals.test.ts`, `evals-pages.test.ts` | Real portal questions and saved stop pages; `evals/baseline.json` only moves up |
+| `whatsapp*.test.ts`, `setup-steps.test.ts`, `setup-funnel.test.ts` | WhatsApp sign-up, Connect, follow-ups and signing; setup's WhatsApp step and the email way through |
+| `funding-*.test.ts` | The funding catalog's rules, rechecks, public pages and the student's statuses |
+| `creator-terms.test.ts`, `credit-rules.test.ts`, `bachs.test.ts`, `nudge-rules.test.ts` | Creator pay, credits and backstops, payments, pay nudges |
+| `mcp.test.ts`, `public-paths.test.ts`, `middleware-public.test.ts`, `csp.test.ts`, `rate-limit.test.ts`, `redact.test.ts` | The MCP server, public addresses, the script policy, limits, redaction |
+| `worker-schedule.test.ts`, `caught.test.ts`, `mail-batch.test.ts`, `admin-rollup.test.ts` | The worker's clock, failed passes, mail batches, the console's rollup |
 
-Run everything with `npx vitest run`; browser tests skip when no browser is available.
+Run everything with `npm test` (`vitest run`); browser tests skip when no browser is available, and `db.test.ts`
+needs `TEST_DATABASE_URL`. CI also runs `npm run typecheck` and `npm run lint`.

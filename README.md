@@ -2,41 +2,58 @@
 
 agents that run a bachelor's, master's or PhD application cycle for anyone, in any field, to universities anywhere
 (US, Canada, UK, Europe, Asia, Australia/NZ, Middle East, Africa, Latin America): intake, shortlist,
-drafts, funding, submission prep. you review, they run.
+drafts, funding, submission, and after the admission the visa, the money and the move. you review, they run.
+live at [tryivyward.com](https://tryivyward.com).
 
 **Finding your way around the code:** see the [codebase map](docs/CODEBASE_MAP.md) for what each folder and module
-does, and which files to open for the portal runner, AI costs, email, billing and the operator console.
+does, and which files to open for the portal runner, WhatsApp, AI costs, email, credits, creators and the operator
+console. Production deploys are in [deploy/agent37/README.md](deploy/agent37/README.md); the funding catalog's
+runbook is [scripts/funding/README.md](scripts/funding/README.md).
 
 ## strategy: admissions first
 
 1. **get as many good admits as possible.** recon searches each region you pick from its top-ranked
    universities down, and only holds a program back for things that block admission (a required test
    you won't take, english proof you can't meet, closed deadlines). funding is shown, never used as a filter.
-2. **then work every admit for money.** the closer agent (phase 4) goes after merit reconsideration,
-   assistantships posted after admission, departmental awards, competing offers, and outside scholarships
-   matched to the applicant's own hooks (field, employers, awards, ventures, region, citizenship).
+2. **then work every admit for money.** the closer agent goes after merit reconsideration, assistantships posted after
+   admission, departmental awards, competing offers, and outside scholarships matched to the applicant's own hooks
+   (field, employers, awards, ventures, region, citizenship). the funding catalog (below) is matched first.
 
-## status
+## what's live (12 dec 2026)
 
-| phase | what | state |
+| part | what | state |
 |---|---|---|
-| 0 | schema, autonomy policy, job queue, agent runtime, event log, tests | done |
-| 1 | intake: doc upload, extraction, voice interview | done |
-| 2 | recon + deadline tracker | done |
-| 3 | strategist, writer, red team | done |
-| 4 | closer: fee waivers, post-admission funding, outreach; sends through the applicant's gmail | done |
-| 5 | cloud runner: finds the portal, creates the account, fills, uploads and submits signed packets from our servers (extension optional) | done |
-| 6 | dashboard (pipeline, stop button, outgoing mail, runner), editable dial, morning digest | done |
-| 7 | after an admission: decision watch, offer comparison, the move plan, sponsors, visa, travel (monid), the new city | built; needs migration 0041 and `MONID_API_KEY` |
+| core | schema, autonomy policy, job queue, agent runtime, event log, tests | live |
+| intake | doc upload, extraction, the profile interview, one-tap "sharpen your matches" cards | live |
+| recon | instant matches from the checked library, then shortlist research and the deadline tracker | live |
+| writing | strategist, writer, red team; tailored CVs that can only use the applicant's own facts | live |
+| closer | fee waivers, post-admission funding, outreach; sends through the applicant's Gmail | live |
+| cloud runner | finds the application form, creates the account, fills, uploads and submits signed packets from our servers | live |
+| chrome extension | the same engine in the applicant's own browser; on the Chrome Web Store since 2 nov 2026 | live |
+| dashboard | today's task, what's waiting on you, the journey map, the stop button, outgoing mail, morning email | live |
+| WhatsApp | sign up and set up in the chat, updates when something needs you, sign an application from the phone | live |
+| after an admission | decision watch, offer comparison, the move plan, sponsors, visa, travel (monid), the new city | live (migration 0041) |
+| funding catalog | 318,911 awards, loans and apprenticeships from 23 official sources, rechecked each quarter | live |
+| public library | guides, programme and funding pages, school directory, deadlines by month, 5 languages | live |
+| AI assistants | a read-only MCP server (`/mcp`) for ChatGPT, Claude and other assistants; setup at `/ai` | live |
+| creator pilot | creators' links, sign-ups and pay in dollars with a 14-day hold (migrations 0048–0051) | live |
+| operator console | `/admin`: six sections (home, people, applications, money, funding catalog, agents and system) | live |
 
 ## how it's wired
 
-- **next.js 15** on agent37 (`deploy/agent37/`, deployed by GitHub Actions on every push to `main`). server routes
-  only; the service-role key never touches the browser. module-by-module guide: [docs/CODEBASE_MAP.md](docs/CODEBASE_MAP.md).
-- **supabase**: auth (magic link), postgres, storage (private `documents` bucket).
+- **next.js 15** on agent37 (`deploy/agent37/`, deployed by GitHub Actions on every push to `main`), behind a
+  cloudflare worker that keeps tryivyward.com's DNS. server routes only; the service-role key never touches the
+  browser. module-by-module guide: [docs/CODEBASE_MAP.md](docs/CODEBASE_MAP.md).
+- **supabase**: auth (email link, code or Google), postgres, storage (private `documents` bucket). 54 migrations in
+  `supabase/migrations/`, numbered `0001` to `0053`.
 - **job queue in postgres** (`jobs` table + `claim_jobs()` with `skip locked`). no extra service.
-  supabase `pg_cron` hits `/api/worker` every minute; new jobs also get kicked inline with `after()`.
-- **claude** via `@anthropic-ai/sdk` structured outputs. every call is logged to `agent_runs`.
+  `deploy/agent37/cron.mjs` calls `/api/worker` every minute (supabase `pg_cron` can stay on as a backup ping); new
+  jobs also get kicked inline with `after()`. recurring passes (retention, learning, prices, the library, funding
+  rechecks, the move, pay nudges, WhatsApp, creator pay) run on their own clock: `src/lib/worker-schedule.ts`.
+- **claude** via `@anthropic-ai/sdk` structured outputs, four tiers (`src/lib/llm.ts`): haiku 5.5 for research and
+  parsing, sonnet 5.5 for writing and chat, opus 5.5 for the few calls where a mistake loses an application (a page
+  the other models gave up on, the last look before submit, the essays' fact check). every call is logged to
+  `agent_runs` with its cost.
 - **events** table is append-only (trigger-enforced). it's the audit log and the learning data.
 
 ### the autonomy dial
@@ -54,18 +71,35 @@ every agent action goes through `guard()` → `decide()` in `src/lib/policy.ts`.
 | decide.offer (accept or decline), email.personal (sponsors), travel.book | always you |
 
 hard floors enforced in the database, not just the app:
-- an application can't move to `submitted` without `packet_approved_at` (only set from your review screen)
+- an application can't move to `submitted` without `packet_approved_at` (only set from your review screen, or
+  WhatsApp's Sign button after you've read the PDF)
 - moving back to `preparing` wipes the approval, so edited packets get re-reviewed
 - `sign` can't be set to anything but `approve`
 - events can't be edited or deleted
 
 ripcords (`ripcords` table) stop everything, one agent, one capability, or one school until released.
 
-## after an admission (phase 7)
+## WhatsApp
+
+Ivyward's own WhatsApp number (Meta's Cloud API; webhook at `/api/whatsapp/webhook`, signed with the app secret):
+
+- **start in the chat**: someone says hi, confirms their email with a code, answers the same setup questions as the web
+  (as buttons and lists), sends their CV, and gets their shortlist in the chat (`lib/whatsapp-onboard.ts`).
+- **web setup's WhatsApp step**: required for accounts made since 26 nov 2026, except where WhatsApp is blocked (China,
+  North Korea, Russia, Turkmenistan) and for anyone it can't reach. Ivyward messages the number they type (Connect);
+  if the message doesn't arrive, or they say they don't use WhatsApp, they carry on with email (`lib/setup-steps.ts`).
+- **updates**: a message when something needs the applicant, about that one thing, at most one Ivyward starts a day,
+  never while they're using the site (`lib/whatsapp-rules.ts`). STOP turns them off.
+- **signing**: a written application arrives as a PDF with a Sign button (`lib/whatsapp-sign.ts`).
+
+env: `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_BUSINESS_ACCOUNT_ID`, `WHATSAPP_VERIFY_TOKEN`,
+`WHATSAPP_APP_SECRET` (optional `WHATSAPP_API_VERSION`).
+
+## after an admission
 
 the agents don't wait to be told a school said yes. once a decision is likely (by level, from the later of submission
 and deadline) they look for it in the applicant's email and ask on the dashboard or WhatsApp, with taps, at most every
-three weeks. once an offer is confirmed:
+three weeks. an admission counts once the school's email or letter backs it. once an offer is confirmed:
 
 - **offers**: each one's cost a year after aid, the reply date, what the country allows for work. accepting or
   declining is always the applicant's tap (`decide.offer`); the decline email to the other schools is drafted for them.
@@ -84,65 +118,95 @@ three weeks. once an offer is confirmed:
 - **the new city**: a guide, and each week the events worth a look (their field first), career fairs and student groups.
 - also: an opt-in scam shield for the inbox, a share page for family or a sponsor (`/p/<token>`, no amounts or
   documents), and operator switches to turn each part off (admin).
-- **the page itself**: a boarding pass with the days left and the dates that matter, then tabs (overview, money, visa,
-  travel, settling in, city). the overview is this week's few things (one button each), what the agents did, and the
-  road to the first day by month. on the dashboard, one card replaces the application map once an offer is accepted.
 
 planning, reminders, travel and the city are free to the applicant: the move's agents have their own monthly AI
-allowance. **monid** (`MONID_API_KEY`, a github secret or the agent37 env) gives the travel and city agents live
-flights, stays, cars and events; without it they fall back to search links. module guide: the "after an admission"
-section of the [codebase map](docs/CODEBASE_MAP.md).
+allowance ($4, `MOVE_MONTHLY_USD`). **monid** (`MONID_API_KEY`) gives the travel and city agents live flights, stays,
+cars and events; without it they fall back to search links.
 
-## the cloud runner (phase 5)
+## the cloud runner
 
-nothing to install. when the applicant signs a packet, `runner.run` jobs (only claimed by `/api/runner/work`, the one
-function that bundles chromium via `@sparticuz/chromium`) drive the portal from our servers:
+nothing to install. when the applicant signs a packet, `runner.run` jobs (only claimed by `/api/runner/work`, the
+function with a full chromium) drive the application form from our servers:
 
-- `runner.find_portal` researches the official application url if we don't have it.
-- `cloud-engine.ts` classifies each page (login, sign-up, verification, form, captcha, payment, confirmation) and acts.
-  sign-up uses the applicant's email and a generated 16-char password kept aes-gcm encrypted in `portal_accounts`;
-  the applicant can reveal it on the application page and change it later.
-- verification codes/links are read from the applicant's gmail (read scope), matched to the portal's domain.
-- each run lasts ~200s; cookies are saved encrypted in `applications.runner_state` so the next run resumes.
-- bot checks, payments and unanswerable questions hand off to the applicant (`needs_you`); we re-check every
-  10 minutes and carry on once they've done that one step. captchas are never solved automatically.
+- `runner.find_portal` researches the official application url if we don't have it, and checks it's really where
+  this applicant's application starts (`lib/portal-check.ts`).
+- `cloud-engine.ts` classifies each page (login, sign-up, verification, form, captcha, payment, confirmation) and acts,
+  with a short playbook for the common application systems (`lib/portal-platforms.ts`).
+- sign-up uses the applicant's email and a generated password that fits the site's rules, kept aes-gcm encrypted in
+  `portal_accounts`; the applicant can reveal it on the application page (Logins) and change it later.
+- verification codes and links are read from the applicant's Gmail, matched to the portal's domain.
+- each run lasts ~200s; cookies are saved encrypted in `applications.runner_state` so the next run resumes. rechecks
+  back off, and after three runs in a day a run gets a smaller budget (`lib/runner-guard.ts`).
+- bot checks, payments and unanswerable questions hand off to the applicant (`needs_you`); stops on our side go to the
+  operator's Stopped tab with a restart. captchas are never solved automatically.
 - set `BROWSERBASE_API_KEY` to use browserbase instead (long-lived sessions + a live view link for handoffs).
 
-## the browser extension (optional)
+## the browser extension
 
-a chrome extension (`extension/`, zipped to `public/ivyward-runner.zip` by `npm run pack:extension`) that works in the
-applicant's own browser, where they're already signed in to portals:
+the Ivyward runner on the Chrome Web Store (`extension/`; `CHROME_STORE_LIVE=0` brings back the manual download from
+`public/ivyward-runner.zip`, built by `npm run build:extension` and `npm run pack:extension`). it works in the
+applicant's own browser, where they're already signed in to application sites:
 
 1. the applicant approves and **signs** the packet (`applications.attestation`). that statement is what lets the runner
-   tick a portal's certification box for them. sending the packet back to `preparing` wipes it (db trigger).
-2. the extension polls `/api/runner/tasks` with a personal key (`runner_tokens`, sha256 only), opens the portal,
-   and on every page sends the field labels to `/api/runner/map`. rules map most labels; haiku maps the rest by
-   picking a fill-sheet **key**, never writing a value, so it can't invent facts.
+   tick a form's certification box for them. sending the packet back to `preparing` wipes it (db trigger).
+2. the extension polls `/api/runner/tasks` with a personal key (`runner_tokens`, sha256 only; a key unused for 60 days
+   stops working), opens the form, and on every page maps the field labels. rules map most labels; haiku maps the rest
+   by picking a fill-sheet **key**, never writing a value, so it can't invent facts.
 3. it uploads the approved essays (as pdf) and documents, presses next, and at the final submit asks
    `/api/runner/check` (packet approved + attested + dial + ripcords) before clicking.
 4. it never fills passwords, id numbers or card fields, and stops (`needs_you`) at bot checks, payments, sign-ins,
    account passwords, and any required question the profile doesn't answer.
-5. "submitted" is reported only after the portal shows a confirmation; the db still refuses it without packet approval.
+5. "submitted" is reported only after the site shows a confirmation; the db still refuses it without packet approval.
 
-## email (phase 4 sending)
+## credits, plans and AI cost control
 
-send-only gmail access (`gmail.send`): we can send as the applicant but can't read their mail. refresh tokens are
-aes-256-gcm encrypted (`TOKEN_ENCRYPTION_KEY`) in `mail_accounts`, which has no user-facing rls policy.
-outbox: draft → scheduled (undo window) → sent by the worker. agent-drafted emails follow the dial
-(`email.new_contact`, default: on its own with a 10 min undo); the applicant's own "approve & send" has a 1 min undo.
+everyone gets the whole product; what differs is how they pay (`lib/geo-pricing.ts`, `lib/credit-prices.ts`):
 
-google cloud setup: create an oauth client (web), add redirect `https://YOUR-APP/api/mail/callback`, enable the
-gmail api, add the `gmail.send` scope to the consent screen. while the app is in testing, add users as test users
-(up to 100); for the public launch submit it for google's verification (gmail.send is a sensitive scope, not restricted).
+| | |
+|---|---|
+| every new account | 25 welcome credits (don't expire) |
+| in Africa | a pack: ₦10,000 or the local equivalent (refreshed monthly from the exchange rate) for 60 credits that last 30 days, paid through Bachs |
+| everywhere else | Pro: $20 a month for 160 credits each paid month |
+| an invite | 10 credits each when a friend joins through your link and finishes setup |
+| using them | an application 10 (set aside when the agents start it, spent at submission, given back if it's dropped); checking a programme or a scholarship 1; a funding request 1. checks of programmes already in the checked library are free |
 
-## setup (one time, ~15 min)
+- every model call is metered (`agent_runs.cost_usd`, official per-token prices in `src/lib/pricing.ts`) and
+  budget-checked first (`lib/budget.ts`, `lib/credit-rules.ts`). monthly AI backstops guard against a fault, not sold
+  as allowances: a locked account $0.50, welcome credits $4, research $10, and $3 per application before the team
+  checks it.
+- the funding catalog's rechecks have their own allowance (`FUNDING_DAILY_USD`, `FUNDING_MONTHLY_USD`).
+- when the provider account fails or runs out, the AI pauses everywhere (`lib/ai-health.ts`) and the operator gets a
+  warning before the credit runs out; queued work waits and resumes after a test call passes.
+- system prompts and fact sheets are prompt-cached. program research is shared across users for 30 days.
 
-1. **supabase**: create a free project at supabase.com. region: closest to you (eu-west works well from lagos).
-2. sql editor → paste and run `supabase/migrations/0001_init.sql`, then `0002_storage.sql`.
-3. auth → url configuration: set site url to your vercel url, add `https://YOUR-APP.vercel.app/auth/callback` to redirect urls.
-4. **vercel**: import the github repo. add env vars from `.env.example`. deploy.
-5. sql editor → edit placeholders in `supabase/cron.sql` and run it.
-6. open the app, sign in, hit **test agent loop** on the dashboard. an event `system.pinged` should appear within a few seconds.
+## email
+
+- **sign-in links** are sent by supabase through its own smtp settings (authentication → emails → smtp), with limits
+  on links sent without a passing Turnstile check (`lib/link-limits.ts`).
+- **Ivyward's own email** (morning digests, Monday emails, notices, the operator's broadcasts) goes from tryivyward.com
+  through up to four providers, the next tried when one refuses (`src/lib/mailer.ts`): Unosend (`UNOSEND_API_KEY`),
+  Resend (`RESEND_API_KEY`), Brevo (`BREVO_API_KEY`), Amazon SES (`AWS_SES_*`). `EMAIL_PROVIDERS` sets the order.
+- **emails to schools and sponsors** always go from the applicant's own Gmail (`src/lib/gmail.ts`), never from
+  Ivyward's domain. outbox: draft → scheduled (undo window) → sent by the worker. agent-drafted emails follow the dial;
+  the applicant's own "approve & send" has a 1 min undo.
+- **gmail connection** goes through composio (`COMPOSIO_API_KEY`, `COMPOSIO_GMAIL_AUTH_CONFIG`): applicants connect
+  through composio's google-verified app, and every gmail api call goes through composio's proxy. scopes: send, and
+  read (`GMAIL_READ=0` drops read). read is what finds verification codes, decisions and school requests; inboxes are
+  read every 5 minutes for applicants a school may write to soon, hourly for the rest, or as mail arrives with Gmail
+  push ([docs/GMAIL_PUSH.md](docs/GMAIL_PUSH.md)). refresh tokens for our own google app are aes-256-gcm encrypted
+  (`TOKEN_ENCRYPTION_KEY`) in `mail_accounts`, which has no user-facing rls policy.
+- **calendar**: deadlines and the dates schools email about go on a connected Google Calendar
+  (`COMPOSIO_CALENDAR_AUTH_CONFIG`, `lib/calendar-sync.ts`).
+
+## setup (a new environment)
+
+1. **supabase**: create a project (eu-west works well from lagos). run the migrations in `supabase/migrations/` in
+   order, then set auth → url configuration (site url and `https://YOUR-HOST/auth/callback`).
+2. **env**: copy `.env.example` and fill it in. the list of names is in that file and in `deploy/agent37/env.example`.
+3. **host**: production runs on agent37 behind cloudflare; follow [deploy/agent37/README.md](deploy/agent37/README.md).
+   the app can still run on vercel, but `vercel.json` only calls the worker once a day: give it an every-minute caller
+   such as supabase `pg_cron` (`supabase/cron.sql`, edit the placeholders first).
+4. open `/api/health`: it says whether the supabase, anthropic and cron settings are present. then sign in.
 
 ## local dev
 
@@ -152,37 +216,26 @@ npm i
 npm run dev
 ```
 
-tests (policy unit tests always run; db tests need a throwaway postgres superuser url):
+checks (CI runs the same on every push and pull request):
 
 ```sh
-TEST_DATABASE_URL=postgres://am:am@localhost/am_test npm test
+npm run typecheck
+npm test                     # vitest: 104 test files; browser tests skip without chromium
+TEST_DATABASE_URL=postgres://am:am@localhost/am_test npm test   # adds the database rules (db.test.ts)
 ```
+
+preview the operator console without a database: `AM_PREVIEW=1 npm run dev`, then `/admin?all=1`.
 
 ## runbook
 
-- **agent misbehaving**: dashboard ripcord (phase 6) or `insert into ripcords(user_id, scope_kind) values ('<uid>', 'all');`
-- **job stuck**: `select * from jobs where status in ('running','failed') order by created_at desc;` stale `running` jobs are reclaimed after 10 min, up to `max_attempts`.
+- **agent misbehaving**: dashboard ripcord or `insert into ripcords(user_id, scope_kind) values ('<uid>', 'all');`
+- **pause all AI**: operator console → agents and system → switches → AI pause.
+- **work stopped for someone**: operator console → applications → Stopped, with a restart for every reason
+  (`lib/stops.ts`, `lib/restart.ts`).
+- **job stuck**: `select * from jobs where status in ('running','failed') order by created_at desc;` stale `running`
+  jobs are reclaimed after 10 min, up to `max_attempts`.
 - **what did an agent do and why**: `select actor, action, reasoning, context from events where user_id = '<uid>' order by created_at desc;`
-- **llm spend**: `select agent, sum(input_tokens), sum(output_tokens) from agent_runs group by agent;`
-
-## plans and AI cost control
-
-| plan | price | AI budget / month | limits |
-|---|---|---|---|
-| free | $0 | $1.50 | 1 region, 1 shortlist run (6 programs), 1 application, 5 documents |
-| pro | $49 / month | $25 | all regions, 6 runs x 20 programs, 15 applications, 40 documents |
-| season pass | $199 / 6 months | $25 / month | same as pro, paid once per cycle |
-
-- every model call is metered (`agent_runs.cost_usd`, official per-token prices in `src/lib/pricing.ts`) and
-  budget-checked first. the monthly budget is split research 35% / writing 45% / core 20% so one feature can't starve the rest.
-- over budget: the call is refused, queued work parks until the 1st (or until the plan changes), the dashboard says so.
-- model tiers: haiku 5.5 for web research and parsing (the bulk of tokens), sonnet 5.5 for writing, review and chat.
-  system prompts and fact sheets are prompt-cached. program research is shared across users for 30 days.
-- per-user override: `profiles.monthly_budget_usd`. plan: `profiles.plan` (billing will set it).
-
-## email
-
-- **sign-in links** are sent by supabase through resend smtp (`smtp.resend.com:465`, user `resend`, sender `Ivyward <hello@tryivyward.com>`). set in supabase → authentication → emails → smtp settings. the rate limit (30/hour to start) is under authentication → rate limits.
-- **Ivyward's own email** (the daily digest) goes from the applicant's gmail if they connected it, otherwise through resend (`src/lib/mailer.ts`, needs `RESEND_API_KEY`; optional `EMAIL_FROM`, `EMAIL_REPLY_TO`).
-- **emails to schools** always go from the applicant's own gmail (`src/lib/gmail.ts`), never from Ivyward's domain.
-- **gmail connection** goes through composio when `COMPOSIO_API_KEY` and `COMPOSIO_GMAIL_AUTH_CONFIG` are set: applicants connect through composio's google-verified app (consent screen says "Composio"), and every gmail api call goes through composio's proxy (`src/lib/gmail.ts`). without them, our own google oauth app is used (test users only until google verifies it).
+- **llm spend**: `select agent, sum(cost_usd) from agent_runs group by agent order by 2 desc;`
+- **a scheduled pass failing**: counted by name per hour in `task_failures`, shown on agents and system; the operator
+  gets one email per pass a day (`ADMIN_ALERT_EMAIL`).
+- **security incidents**: [docs/security/INCIDENT_RESPONSE_PLAN.md](docs/security/INCIDENT_RESPONSE_PLAN.md).

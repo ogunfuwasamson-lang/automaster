@@ -1,5 +1,10 @@
 # Ivyward on Facebook and LinkedIn: the daily runbook
 
+> **Status (12 Dec 2026): paused.** Every run this runbook drives is switched off: the Facebook Page posting run, the
+> laptop posting run and the daily drafts run since 29–30 Nov 2026, when the Facebook account was locked. X and
+> LinkedIn posts go through Buffer (`marketing/social/README.md`), and TikTok has its own daily slideshow and video run
+> (the `social-media` branch, `tiktok/README.md`). Keep this runbook for when Facebook comes back.
+
 **From 21 Nov 2026 the runs are split between the cloud and Samson's laptop.** Read "Who does what" first; it
 overrides the older sections below wherever they differ. Each run starts fresh, so
 everything it needs is here or in the review page.
