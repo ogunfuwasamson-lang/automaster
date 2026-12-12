@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SCHOLARSHIPS } from "@/content";
-import { Script } from "@/components/seo/json-ld";
+import { ORG, Script } from "@/components/seo/json-ld";
 import { Cta, Faq, LibraryShell } from "@/components/library/library";
 import { SITE } from "@/lib/site";
 import { Finder } from "./finder";
@@ -23,16 +23,24 @@ const FAQ: [string, string][] = [
 export default function FinderPage() {
   return (
     <LibraryShell crumbs={[["Tools", "/tools/scholarship-finder"], ["Scholarship finder", "/tools/scholarship-finder"]]}>
+      {/* a WebPage, not a WebApplication: application markup without ratings or reviews is flagged as invalid */}
       <Script
         data={{
           "@context": "https://schema.org",
-          "@type": "WebApplication",
-          name: "Ivyward scholarship finder",
-          url: `${SITE.url}/tools/scholarship-finder`,
-          applicationCategory: "EducationalApplication",
-          operatingSystem: "Web",
-          offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-          publisher: { "@id": `${SITE.url}/#org` },
+          "@graph": [
+            ORG,
+            {
+              "@type": "WebPage",
+              "@id": `${SITE.url}/tools/scholarship-finder#page`,
+              name: "Ivyward scholarship finder",
+              url: `${SITE.url}/tools/scholarship-finder`,
+              description: metadata.description,
+              isPartOf: { "@id": `${SITE.url}/#site` },
+              publisher: { "@id": `${SITE.url}/#org` },
+              about: ["fully funded scholarships", "scholarship eligibility"],
+            },
+            { "@type": "FAQPage", "@id": `${SITE.url}/tools/scholarship-finder#faq`, mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
+          ],
         }}
       />
       <div className="mx-auto max-w-5xl px-5 pb-20 pt-12 sm:pt-16">

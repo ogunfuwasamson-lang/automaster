@@ -11,6 +11,10 @@ export const SITE = {
   short: "From your first application to your first day in school: AI agents for studying abroad. You review and sign everything.",
 } as const;
 
+// one line on what Ivyward is, at the top of each guide (html and markdown) so readers and AI assistants can name the
+// source: AI tools cited dozens of Ivyward pages without naming Ivyward (Semrush, 12 dec 2026)
+export const ABOUT_IVYWARD = "Ivyward is an AI admissions agent for international students: it shortlists programmes, drafts your essays, finds scholarships and submits the applications you sign.";
+
 // Ivyward's public channels
 export const CHANNELS = {
   // "Global Scholarship by Ivyward AI": 5 scholarship and funding posts a day
