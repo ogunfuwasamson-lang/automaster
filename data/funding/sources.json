@@ -56,6 +56,35 @@
   "sha256": "c9e8f0cec19952a0d00b76c0237bfec8494e74f7dcca55c42d3e828deeb9839c",
   "parts": 1
  },
+ "auckland": {
+  "name": "The University of Auckland's scholarships, awards and prizes",
+  "url": "https://www.auckland.ac.nz/en/study/scholarships-and-awards/find-a-scholarship.html",
+  "publisher": "University of Auckland",
+  "source_type": "university",
+  "country": "NZ",
+  "terms": "robots.txt has no rule for these pages; every scholarship page in the sitemap",
+  "collected_at": "2026-12-12T12:30:51+00:00",
+  "records": 722,
+  "rejected": 5,
+  "by_status": {
+   "closed": 302,
+   "unknown": 403,
+   "upcoming": 16,
+   "open": 1
+  },
+  "by_category": {
+   "scholarship": 409,
+   "prize": 304,
+   "bursary": 4,
+   "travel_grant": 3,
+   "grant": 1,
+   "fellowship": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 46,
+  "sha256": "2a23c2d534cca10f1c2da554ee2a7119106cfd8e75afca77aab2ac6c951e88f2",
+  "parts": 1
+ },
  "australiaawardsafrica": {
   "name": "Australia Awards in Africa",
   "url": "https://australiaawardsafrica.org/awards/types-of-awards/",
@@ -626,6 +655,35 @@
   "sha256": "e81e32bed592cc9617bbf3cb334ca88aa596634435a96dc6c7beadba3f247ea2",
   "parts": 1
  },
+ "standrews": {
+  "name": "The University of St Andrews' scholarships catalogue",
+  "url": "https://www.st-andrews.ac.uk/study/scholarships/scholarships-catalogue/",
+  "publisher": "University of St Andrews",
+  "source_type": "university",
+  "country": "GB",
+  "terms": "robots.txt's 10-second delay kept; every award page in the sitemap",
+  "collected_at": "2026-12-12T12:21:15+00:00",
+  "records": 154,
+  "rejected": 58,
+  "by_status": {
+   "open": 80,
+   "closed": 35,
+   "unknown": 39
+  },
+  "by_category": {
+   "scholarship": 139,
+   "bursary": 7,
+   "grant": 3,
+   "fellowship": 2,
+   "tuition_discount": 1,
+   "studentship": 1,
+   "loan": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 100,
+  "sha256": "6a99a8ae548177f01769269f313654a5eeadbdf7869352e681d206aaacd451e4",
+  "parts": 1
+ },
  "stipendiumhungaricum": {
   "name": "Stipendium Hungaricum, by sending partner",
   "url": "https://stipendiumhungaricum.hu/partners/",
@@ -878,6 +936,32 @@
   "sha256": "e199dffe3021a3cc3708fbd3f6da77101bec9699be6be3562712fd0447cacd82",
   "parts": 1
  },
+ "unb": {
+  "name": "The University of New Brunswick's awards",
+  "url": "https://www.unb.ca/academics/calendar/undergraduate/current/awards/search/",
+  "publisher": "University of New Brunswick",
+  "source_type": "university",
+  "country": "CA",
+  "terms": "robots.txt disallows neither calendar; the undergraduate awards table, the rows the graduate awards page loads, and each award's own page",
+  "collected_at": "2026-12-12T11:23:09+00:00",
+  "records": 1567,
+  "rejected": 342,
+  "by_status": {
+   "unknown": 1567
+  },
+  "by_category": {
+   "scholarship": 1176,
+   "bursary": 340,
+   "prize": 26,
+   "fellowship": 21,
+   "travel_grant": 3,
+   "research_grant": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 34,
+  "sha256": "454ac273f0489b9e3d307c3f51b3836cc3fefc88553dd97b1538a3144fee82c6",
+  "parts": 1
+ },
  "universitiesnz": {
   "name": "Universities New Zealand scholarships",
   "url": "https://www.universitiesnz.ac.nz/scholarships-and-awards",
@@ -978,6 +1062,32 @@
   "needs_review": 0,
   "intl_eligible": 20,
   "sha256": "8b53b191ac2855d4c8ccd248e3aff7c18c42df4792a1bbc8bfe087a23490c738",
+  "parts": 1
+ },
+ "waikato": {
+  "name": "The University of Waikato's scholarships",
+  "url": "https://www.waikato.ac.nz/study/scholarships/find-a-scholarship/",
+  "publisher": "University of Waikato",
+  "source_type": "university",
+  "country": "NZ",
+  "terms": "robots.txt's 10-second delay kept; every scholarship page in the sitemap",
+  "collected_at": "2026-12-12T11:47:27+00:00",
+  "records": 118,
+  "rejected": 0,
+  "by_status": {
+   "closed": 67,
+   "open": 29,
+   "unknown": 22
+  },
+  "by_category": {
+   "scholarship": 115,
+   "prize": 1,
+   "travel_grant": 1,
+   "bursary": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 6,
+  "sha256": "5422d3a45c0adb19b52954fc793f6e005fe3c096a67e5ab90f90d3120742c785",
   "parts": 1
  },
  "western": {

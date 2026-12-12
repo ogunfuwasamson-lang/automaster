@@ -110,7 +110,9 @@ def convert(url, html):
     host = urllib.parse.urlsplit(contact[1]).netloc if contact else ""
     outside = bool(contact and re.match(r"^https?://", contact[1]) and not re.search(r"st-?andrews", host)
                    and not re.match(r"(?i)^(ask a question|contact( us)?|e-?mail|enquir\w+|get in touch)$", contact[0] or ""))
-    emails = sorted(set(EMAIL.findall(f.get("Contact") or "")) | ({contact[1][7:]} if contact and contact[1].startswith("mailto:") else set()))
+    # a mailto: link can end with the sentence's full stop ("mailto:pgscholarships@st-andrews.ac.uk.")
+    mailto = contact[1][7:].split("?")[0].rstrip(".,;") if contact and contact[1].startswith("mailto:") else ""
+    emails = sorted({e for e in set(EMAIL.findall(f.get("Contact") or "")) | {mailto} if e and EMAIL.fullmatch(e)})
     sponsor = re.sub(r"\s+(website|web ?page)$", "", contact[0], flags=re.I) if outside and contact[0] else INSTITUTION
     evidence = {k: v for k, v in {"name": name, "amount": first_value if (lo or hi) else None,
                                   "deadline": f.get("Application period closes") if closes else None}.items() if v}
