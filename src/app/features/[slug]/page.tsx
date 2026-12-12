@@ -38,7 +38,7 @@ export default async function FeaturePage({ params }: { params: Promise<{ slug: 
           "@context": "https://schema.org",
           "@graph": [
             ORG,
-            { "@type": "WebPage", "@id": `${url}#page`, url, name: f.metaTitle, description: f.description, isPartOf: { "@id": `${SITE.url}/#site` }, about: { "@id": f.store ? `${SITE.url}/#chrome-runner` : `${SITE.url}/#app` }, inLanguage: "en" },
+            { "@type": "WebPage", "@id": `${url}#page`, url, name: f.metaTitle, description: f.description, isPartOf: { "@id": `${SITE.url}/#site` }, about: f.store ? { "@type": "Thing", name: "Ivyward runner (Chrome extension)", url: CHROME_STORE_URL } : { "@id": `${SITE.url}/#service` }, inLanguage: "en" },
             { "@type": "FAQPage", "@id": `${url}#faq`, mainEntity: f.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
           ],
         }}
