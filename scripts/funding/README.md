@@ -126,6 +126,7 @@ Each collector rewrites its data file and its manifest line; re-running is safe.
 | `waikato` | The University of Waikato's find-a-scholarship pages, at robots.txt's 10-second delay | 118 | whether it's accepting applications, the closing date, value, study levels, subject areas, description and eligibility, and the regulations PDF |
 | `surrey` | The University of Surrey's scholarship, bursary and studentship pages (`/fees-and-funding/scholarships-and-bursaries/...` and `/studentships/...`) | 72 | the key information table (study level, which students, what it's based on, amount; "off tuition fees" is a `tuition_discount`) or a studentship's facts (stipend: its largest yearly figure; application deadline), eligibility criteria and how to apply ("no need to apply" is automatic). Care-leaver, asylum-seeker and widening-participation awards are `restricted_to` |
 | `memorial` | Memorial University of Newfoundland's scholarship pages (every page `www.mun.ca/scholarships/site-map/` lists; Memorial has no sitemap.xml) | 1,158 | faculty, school and campus pages list each award as a heading and its terms; every content block is read (one page holds 123 awards, one block each), an award listed on two pages is kept once (the international page marks it open to international students), single-award pages (Schulich Leader, SHAD, Harrison McCain) are one award each, and the international entrance page's list is the scholarships international entrants are automatically considered for. Value where the terms state one ("valued at $1,000"), else the endowment note; places (Newfoundland and Labrador high schools, regions), Indigenous students and women labelled `restricted_to`; Doctor of Medicine and PharmD aren't read as PhDs |
+| `canterbury` | The University of Canterbury's scholarship pages (`/study/getting-started/scholarships/...` in the sitemap) | 348 | list pages (undergraduate, postgraduate, incoming first-year and doctoral scholarships by subject; equity lists) give each award as a card with its purpose, value and closing date (a yearly date such as "31 March" becomes the next one); prestigious and external awards (Rhodes, Sims Empire, Fulbright) have a page each. An award on several lists is kept once, with the lists noted; an equity list doesn't make an award restricted (it also lists awards its group can apply for among others): only the award's own words do. UC's full database is a search form on CommunityForce and isn't read |
 | `flagship` | the site's own profiles (`src/content/scholarships.ts`), checked on the live official pages | 19 | every amount, full date and name in a profile is looked for on its official page; 11 confirmed, 8 `needs_review` with the facts not found listed in `details.unconfirmed` (several are on deeper pages: add those pages next) |
 
 ## The quarterly recheck (production)
@@ -179,8 +180,8 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
 
 ## Where the runs stand (12 Dec 2026)
 
-- 331,928 records from 48 sources: 217,687 apprenticeships from the two boards (`ihk`, `labonnealternance`) and 114,241
-  scholarships, grants, fellowships and loans. 12 Dec added `memorial` (1,158), `unb` (1,904), `sydney` (1,059), `standrews` (154), `auckland` (722), `massey` (384), `waikato` (118), `surrey` (72). 8 Dec added `scholarshipamerica` (430) and `mastercard` (30); 9 Dec added
+- 332,276 records from 49 sources: 217,687 apprenticeships from the two boards (`ihk`, `labonnealternance`) and 114,589
+  scholarships, grants, fellowships and loans. 12 Dec added `canterbury` (348), `memorial` (1,158), `unb` (1,904), `sydney` (1,059), `standrews` (154), `auckland` (722), `massey` (384), `waikato` (118), `surrey` (72). 8 Dec added `scholarshipamerica` (430) and `mastercard` (30); 9 Dec added
   `vliruos` (20), `worldbank` (43), `studyinnl` (44), `turkiye` (6), `ares` (10), `edinburgh` (30), `manchester` (15),
   `mcgill` (2,099), `southampton` (44), `sussex` (62), `york` (42), `western` (2,169), `queens` (1,769), `guelph` (1,747), `uvic` (2,040), and Sheffield's (15) and Bristol's (2) awards in `ukuniversities`.
 
@@ -227,9 +228,11 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
      listings. Not collectable: ANU's robots.txt disallows every address with a query string (`/*?*`), which covers its
      paged sitemaps and its listing beyond the first 10 of 412; Melbourne, Monash, Macquarie, QUT and Deakin refuse even
      robots.txt (403); UNSW's and UWA's sitemaps list no scholarship pages.
-   - New Zealand: collected Auckland (`auckland`), Massey (`massey`) and Waikato (`waikato`, at its 10-second delay),
+   - New Zealand: collected Auckland (`auckland`), Massey (`massey`), Waikato (`waikato`, at its 10-second delay) and Canterbury (`canterbury`),
      with Universities New Zealand's national awards (`universitiesnz`). Not collectable: Otago and Victoria University of
-     Wellington refuse even robots.txt (403). Next: Canterbury (about 60 award pages in categories, no database).
+     Wellington refuse even robots.txt (403). Canterbury's pages are collected (`canterbury`); its full database is a search form on
+     CommunityForce (scholarshipscanterbury.communityforce.com: search results only after submitting the form; robots.txt there returns the
+     login page), not read.
 5. Funded PhDs and research grants: EURAXESS refuses listing pages after the first (see the table above).
 6. More scholarship administrators like Scholarship America: SmarterSelect's robots.txt disallows all crawlers; Kaleidoscope's programme pages are
    built by script in the browser (no readable page). The Mastercard Foundation's other programmes (EleV, Young Africa

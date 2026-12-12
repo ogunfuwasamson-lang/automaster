@@ -134,6 +134,35 @@
   },
   "needs_review": 259
  },
+ "canterbury": {
+  "name": "The University of Canterbury's scholarship pages",
+  "url": "https://www.canterbury.ac.nz/study/getting-started/scholarships/",
+  "publisher": "University of Canterbury",
+  "source_type": "university",
+  "country": "NZ",
+  "terms": "robots.txt disallows only a private folder; every scholarship page in the sitemap (the full database is a search form elsewhere)",
+  "collected_at": "2026-12-12T12:52:59+00:00",
+  "records": 348,
+  "rejected": 0,
+  "by_status": {
+   "unknown": 128,
+   "open": 220
+  },
+  "by_category": {
+   "scholarship": 312,
+   "prize": 12,
+   "grant": 9,
+   "fellowship": 6,
+   "bursary": 5,
+   "research_grant": 2,
+   "travel_grant": 1,
+   "studentship": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 17,
+  "sha256": "e15cae6bb38d5955c7b865bc326bcbc1685642c00c935669565c1e36dbbc699e",
+  "parts": 1
+ },
  "cgs": {
   "name": "Chinese Government Scholarship, from Chinese embassies' notices",
   "url": "https://www.campuschina.org/",
