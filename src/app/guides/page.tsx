@@ -5,7 +5,7 @@ import { ItemListJsonLd } from "@/components/seo/json-ld";
 import { Cta, LibraryShell } from "@/components/library/library";
 
 export const metadata: Metadata = {
-  title: "Admissions guides: fee waivers, scholarships, funding and applying abroad",
+  title: "Guides: scholarships, fee waivers, applying abroad",
   description:
     "Plain, checked answers on getting into university abroad: application fee waivers, fully funded master's and PhD scholarships, assistantships, statements of purpose, student visas, and using AI on applications.",
   alternates: { canonical: "/guides", types: { "application/rss+xml": "/guides/feed.xml" }, languages: { en: "/guides", fr: "/fr", es: "/es", pt: "/pt", ar: "/ar", "x-default": "/guides" } },

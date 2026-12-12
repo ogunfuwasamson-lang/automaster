@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageTitle } from "@/lib/meta-text";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Crumbs, Cta, LibraryShell } from "@/components/library/library";
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const c = SLUG_COUNTRY[(await params).country];
   if (!c) return {};
   return {
-    title: `Universities in ${COUNTRY_IN[c]} by ${REGION_WORD[c]}`,
+    title: pageTitle(`Universities in ${COUNTRY_IN[c]} by ${REGION_WORD[c]}`, `Universities in ${COUNTRY_IN[c]}`),
     description: `Every degree-granting university and college in ${COUNTRY_IN[c]} from the official register, with official links and how international students apply.`,
     alternates: { canonical: `/schools/${COUNTRY_SLUG[c]}` },
   };

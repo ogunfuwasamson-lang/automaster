@@ -7,7 +7,7 @@ import { LibraryShell } from "@/components/library/library";
 // public documentation for Ivyward's MCP server (app/mcp, lib/mcp-tools): what the Claude connectors directory and
 // the ChatGPT plugin directory link to as "documentation". keep the tool list read from lib/mcp-tools so it can't drift.
 export const metadata: Metadata = {
-  title: "Ivyward in ChatGPT and Claude: programmes, scholarships and visa steps",
+  title: "Ivyward in ChatGPT and Claude: scholarships, visas",
   description: "Add Ivyward to ChatGPT, Claude or any MCP client: checked programmes, scholarships, deadlines, university look-ups and student-visa steps. No sign-in.",
   alternates: { canonical: "/ai" },
 };

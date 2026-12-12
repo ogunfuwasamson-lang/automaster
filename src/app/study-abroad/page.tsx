@@ -5,7 +5,7 @@ import { ItemListJsonLd } from "@/components/seo/json-ld";
 import { Cta, LibraryShell } from "@/components/library/library";
 
 export const metadata: Metadata = {
-  title: "Study abroad by home country: scholarships and visa rules for your nationality",
+  title: "Study abroad by home country: scholarships, visas",
   description: "Pick your country to see which fully funded scholarships are open to you, the 2026–27 visa rules for your nationality, and how to apply for a bachelor's, master's or PhD abroad.",
   alternates: { canonical: "/study-abroad" },
 };

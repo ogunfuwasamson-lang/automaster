@@ -6,7 +6,7 @@ import { SiteJsonLd } from "@/components/seo/json-ld";
 import { Cta, Faq, LibraryShell } from "@/components/library/library";
 
 export const metadata: Metadata = {
-  title: "About Ivyward: AI agents for university admissions, scholarships and funding",
+  title: "About Ivyward: AI agents for university admissions",
   description:
     "What Ivyward is, who it's for, what its AI agents do and don't do, how it handles your data, and how it compares with consultants and chatbots.",
   alternates: { canonical: "/about" },

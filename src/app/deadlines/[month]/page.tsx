@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { PageLinks, ProgrammePage } from "@/components/library/programme-page";
 import { publicProgrammes, todayISO } from "@/lib/programme-data";
 import { DESTINATIONS, MIN_ROWS, MONTH_RE, monthName, monthRows, monthsAhead, statsOf } from "@/lib/programme-pages";
-import { metaDescription } from "@/lib/meta-text";
+import { metaDescription, pageTitle } from "@/lib/meta-text";
 
 export const revalidate = 21600;
 export const dynamicParams = true;
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   if (rows.length < MIN_ROWS) return { robots: { index: false } };
   const m = monthName(month);
   return {
-    title: `University application deadlines in ${m}`,
+    title: pageTitle(`University application deadlines in ${m}`, `Application deadlines in ${m}`),
     description: metaDescription(`${rows.length} master's, PhD and bachelor's application deadlines in ${m} for international students, with tuition, test rules and funding, checked on official pages.`),
     alternates: { canonical: `/deadlines/${month}` },
   };

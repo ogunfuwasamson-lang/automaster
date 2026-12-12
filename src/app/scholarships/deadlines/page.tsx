@@ -10,7 +10,7 @@ import { WhatsAppChannel } from "@/components/growth/whatsapp-channel";
 export const revalidate = 86400;
 
 const PATH = "/scholarships/deadlines";
-const TITLE = "Scholarship deadlines for 2027 entry: what's open now";
+const TITLE = "Scholarship deadlines for 2027 entry";
 const DESCRIPTION =
   "When Chevening, Gates Cambridge, Clarendon, Erasmus Mundus, Knight-Hennessy, DAAD, MEXT, GKS, Türkiye Bursları and other fully funded scholarships close for 2027 entry, which are still open, and which open next.";
 

@@ -12,7 +12,7 @@ import { LOCAL_SCHOLARSHIPS, localScholarship, localizeLinks, scholarshipHref, t
 import { scholarship as enScholarship } from "@/content";
 import { ArticleJsonLd, ItemListJsonLd } from "@/components/seo/json-ld";
 import { LocalAnswer, LocalCrumbs, LocalCta, LocalFaq, LocalRelated, LocalShell, LocalSources } from "./local";
-import { metaDescription } from "@/lib/meta-text";
+import { metaDescription, pageTitle, nameForms } from "@/lib/meta-text";
 
 // ---------- guides ----------
 
@@ -31,7 +31,7 @@ export function localGuideMetadata(lang: Lang, slug: string): Metadata {
     }
   }
   return {
-    title: g.seoTitle ?? g.title,
+    title: pageTitle(g.seoTitle ?? g.title, g.title),
     description: metaDescription(g.description),
     keywords: g.keywords,
     alternates: { canonical: self, languages },
@@ -73,6 +73,7 @@ const COPY = {
   fr: {
     title: (c: string) => `Étudier à l'étranger depuis ${c} : bourses, admissions et visas pour 2027`,
     seo: (adj: string, name: string) => `Bourses pour étudiants ${adj} : étudier à l'étranger (${name}, 2027)`,
+    seoShort: (adj: string) => `Bourses pour étudiants ${adj} (2027)`,
     desc: (adj: string) => `Les bourses entièrement financées ouvertes aux étudiants ${adj} pour la licence, le master et le doctorat à l'étranger, les exonérations de frais de dossier et les règles de visa 2026-2027.`,
     table: (adj: string) => `Bourses entièrement financées pour les étudiants ${adj}`,
     col: ["Bourse", "Pour vous", "Pourquoi"],
@@ -104,6 +105,7 @@ const COPY = {
   es: {
     title: (c: string) => `Estudiar en el extranjero desde ${c}: becas, admisiones y visados para 2027`,
     seo: (adj: string, name: string) => `Becas para estudiantes ${adj}: estudiar en el extranjero (${name}, 2027)`,
+    seoShort: (adj: string) => `Becas para estudiantes ${adj} (2027)`,
     desc: (adj: string) => `Las becas totalmente financiadas abiertas a estudiantes ${adj} para licenciatura, maestría y doctorado en el extranjero, exenciones de tasas y las reglas de visado 2026-2027.`,
     table: (adj: string) => `Becas totalmente financiadas para estudiantes ${adj}`,
     col: ["Beca", "Para ti", "Por qué"],
@@ -135,6 +137,7 @@ const COPY = {
   pt: {
     title: (c: string) => `Estudar no exterior saindo ${c}: bolsas, admissões e vistos para 2027`,
     seo: (adj: string, name: string) => `Bolsas para estudantes ${adj}: estudar no exterior (${name}, 2027)`,
+    seoShort: (adj: string) => `Bolsas para estudantes ${adj} (2027)`,
     desc: (adj: string) => `As bolsas totalmente financiadas abertas a estudantes ${adj} para graduação, mestrado e doutorado no exterior, isenção de taxas e as regras de visto de 2026-2027.`,
     table: (adj: string) => `Bolsas totalmente financiadas para estudantes ${adj}`,
     col: ["Bolsa", "Para você", "Por quê"],
@@ -166,6 +169,7 @@ const COPY = {
   ar: {
     title: (c: string) => `الدراسة في الخارج من ${c}: المنح والقبول والتأشيرات لعام 2027`,
     seo: (adj: string, name: string) => `منح دراسية للطلاب ${adj}: الدراسة في الخارج (${name}، 2027)`,
+    seoShort: (adj: string) => `منح دراسية للطلاب ${adj} (2027)`,
     desc: (adj: string) => `المنح الممولة بالكامل المتاحة للطلاب ${adj} للبكالوريوس والماجستير والدكتوراه في الخارج، والإعفاء من رسوم التقديم، وقواعد التأشيرات لعامي 2026 و2027.`,
     table: (adj: string) => `منح ممولة بالكامل للطلاب ${adj}`,
     col: ["المنحة", "بالنسبة لك", "السبب"],
@@ -211,7 +215,7 @@ export function localCountryMetadata(lang: Lang, slug: string): Metadata {
   const k = COPY[lang];
   const self = countryUrl(lang, c.slug);
   return {
-    title: k.seo(c.adj, c.name),
+    title: pageTitle(k.seo(c.adj, c.name), k.seoShort(c.adj), k.seoShort(c.adj).replace(/ \(2027\)$/, "")),
     description: metaDescription(k.desc(c.adj)),
     alternates: { canonical: self, languages: { [lang]: self, en: `/study-abroad/${c.en}`, "x-default": `/study-abroad/${c.en}` } },
     openGraph: { type: "article", title: k.title(placeFor(lang, c)), description: metaDescription(k.desc(c.adj)), url: self, locale: L[lang].locale },
@@ -324,7 +328,7 @@ export function LocalCountryPage({ lang, slug }: { lang: Lang; slug: string }) {
 export function localHubMetadata(lang: Lang): Metadata {
   const k = COPY[lang];
   return {
-    title: k.hub,
+    title: pageTitle(k.hub),
     description: metaDescription(k.hubDesc),
     alternates: { canonical: L[lang].home, languages: { en: "/guides", fr: "/fr", es: "/es", pt: "/pt", ar: "/ar", "x-default": "/guides" } },
     openGraph: { title: k.hub, description: metaDescription(k.hubDesc), url: L[lang].home, locale: L[lang].locale },
@@ -401,8 +405,8 @@ export function LocalHub({ lang }: { lang: Lang }) {
 // ---------- scholarship profiles (French and Spanish) ----------
 
 const SCH = {
-  fr: { root: "Bourses", title: (n: string) => `${n} : conditions, ce qu'elle couvre et comment postuler`, desc: "Qui peut postuler, ce que la bourse finance, la date limite habituelle et la procédure.", facts: ["Pays d'études", "Pour qui", "Date limite habituelle", "Financement"], covers: "Ce qu'elle couvre", elig: "Qui peut postuler", how: "Comment postuler", official: "Page officielle :", disclaimer: (f: string) => `Les règles, montants et dates changent à chaque cycle. Vérifiez sur la page officielle. Ivyward n'est pas affilié à ${f}.`, full: "Entièrement financée", partial: "Financement partiel", varies: "Variable", cta: (n: string) => `Postulez à ${n} avec Ivyward`, ctaBody: "Ivyward vérifie votre éligibilité, rédige vos essais à partir de votre parcours en signalant toute affirmation non justifiée, suit chaque date limite et dépose les candidatures universitaires nécessaires. Vous relisez et signez tout." },
-  es: { root: "Becas", title: (n: string) => `${n}: requisitos, qué cubre y cómo postular`, desc: "Quién puede postular, qué financia la beca, el plazo habitual y cómo postular.", facts: ["País de estudio", "Para quién", "Plazo habitual", "Financiación"], covers: "Qué cubre", elig: "Quién puede postular", how: "Cómo postular", official: "Página oficial:", disclaimer: (f: string) => `Las reglas, montos y fechas cambian en cada ciclo. Confirma en la página oficial. Ivyward no está afiliado a ${f}.`, full: "Totalmente financiada", partial: "Financiación parcial", varies: "Variable", cta: (n: string) => `Postula a ${n} con Ivyward`, ctaBody: "Ivyward revisa tu elegibilidad, redacta tus ensayos a partir de tu trayectoria señalando cualquier afirmación sin respaldo, sigue cada plazo y envía las postulaciones universitarias necesarias. Tú revisas y firmas todo." },
+  fr: { root: "Bourses", title: (n: string) => `${n} : conditions, ce qu'elle couvre et comment postuler`, seo: (n: string) => `${n} : conditions et candidature`, seoShort: (n: string) => `${n} : comment postuler`, desc: "Qui peut postuler, ce que la bourse finance, la date limite habituelle et la procédure.", facts: ["Pays d'études", "Pour qui", "Date limite habituelle", "Financement"], covers: "Ce qu'elle couvre", elig: "Qui peut postuler", how: "Comment postuler", official: "Page officielle :", disclaimer: (f: string) => `Les règles, montants et dates changent à chaque cycle. Vérifiez sur la page officielle. Ivyward n'est pas affilié à ${f}.`, full: "Entièrement financée", partial: "Financement partiel", varies: "Variable", cta: (n: string) => `Postulez à ${n} avec Ivyward`, ctaBody: "Ivyward vérifie votre éligibilité, rédige vos essais à partir de votre parcours en signalant toute affirmation non justifiée, suit chaque date limite et dépose les candidatures universitaires nécessaires. Vous relisez et signez tout." },
+  es: { root: "Becas", title: (n: string) => `${n}: requisitos, qué cubre y cómo postular`, seo: (n: string) => `${n}: requisitos y cómo postular`, seoShort: (n: string) => `${n}: cómo postular`, desc: "Quién puede postular, qué financia la beca, el plazo habitual y cómo postular.", facts: ["País de estudio", "Para quién", "Plazo habitual", "Financiación"], covers: "Qué cubre", elig: "Quién puede postular", how: "Cómo postular", official: "Página oficial:", disclaimer: (f: string) => `Las reglas, montos y fechas cambian en cada ciclo. Confirma en la página oficial. Ivyward no está afiliado a ${f}.`, full: "Totalmente financiada", partial: "Financiación parcial", varies: "Variable", cta: (n: string) => `Postula a ${n} con Ivyward`, ctaBody: "Ivyward revisa tu elegibilidad, redacta tus ensayos a partir de tu trayectoria señalando cualquier afirmación sin respaldo, sigue cada plazo y envía las postulaciones universitarias necesarias. Tú revisas y firmas todo." },
 } as const;
 
 type SchLang = keyof typeof SCH;
@@ -414,7 +418,7 @@ export function localScholarshipMetadata(lang: SchLang, slug: string): Metadata 
   const self = `${lang === "fr" ? "/fr/bourses" : "/es/becas"}/${slug}`;
   const languages: Record<string, string> = { en: `/scholarships/${slug}`, "x-default": `/scholarships/${slug}`, ...translationsOfScholarship(slug) };
   return {
-    title: SCH[lang].title(en.name),
+    title: pageTitle(...nameForms(en.name).flatMap((n) => [SCH[lang].seo(n), SCH[lang].seoShort(n)])),
     description: `${ls.summary.split(". ")[0]}. ${SCH[lang].desc}`.slice(0, 300),
     alternates: { canonical: self, languages },
     openGraph: { type: "article", title: SCH[lang].title(en.name), url: self, locale: L[lang].locale },

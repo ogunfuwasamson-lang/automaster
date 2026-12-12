@@ -9,7 +9,7 @@ import { Crumbs, Cta, Faq, LibraryShell, Related, ShortAnswer, longDate } from "
 import { COUNTRY_NAME, COUNTRY_SLUG, SLUG_COUNTRY, controlLabel, findSchool, inRegion, regionLabel, registryName, schoolPath, worthIndexing, type DirSchool } from "@/lib/directory";
 import { schoolCopy } from "@/lib/directory-copy";
 import { SITE } from "@/lib/site";
-import { metaDescription } from "@/lib/meta-text";
+import { metaDescription, pageTitle } from "@/lib/meta-text";
 
 // one page per degree-granting institution in the official registries: the facts we hold, the official links,
 // and how applying from abroad works there. rendered on first visit and kept for a day.
@@ -40,7 +40,10 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   if (!s) return {};
   const description = metaDescription(`How to apply to ${s.name}${s.nameLocal && s.nameLocal !== s.name ? ` (${s.nameLocal})` : ""} in ${place(s)} from abroad: the official links, what to prepare, and the ${VISA_NAME[s.country]} visa steps.`);
   return {
-    title: s.nameLocal && s.nameLocal !== s.name ? `How to apply to ${s.name} (${s.nameLocal})` : `How to apply to ${s.name}: admissions, international applicants`,
+    title:
+      s.nameLocal && s.nameLocal !== s.name
+        ? pageTitle(`How to apply to ${s.name} (${s.nameLocal})`, `How to apply to ${s.name}`, `Apply to ${s.name}`, s.name)
+        : pageTitle(`How to apply to ${s.name}: admissions, international applicants`, `How to apply to ${s.name}: international applicants`, `How to apply to ${s.name}`, `Apply to ${s.name}`, s.name),
     description,
     alternates: { canonical: schoolPath(s) },
     openGraph: { type: "article", title: title(s), description, url: schoolPath(s) },
