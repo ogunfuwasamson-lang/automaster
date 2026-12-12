@@ -448,6 +448,36 @@
   "sha256": "e02664353f5ad785ba24cded52fd0cc7848789aeb7f2a612d1fc64c8f76970f7",
   "parts": 1
  },
+ "massey": {
+  "name": "Massey University's scholarships and awards",
+  "url": "https://www.massey.ac.nz/study/scholarships-and-awards/",
+  "publisher": "Massey University",
+  "source_type": "university",
+  "country": "NZ",
+  "terms": "robots.txt has no rule for these pages; every award page in the sitemap",
+  "collected_at": "2026-12-12T12:01:31+00:00",
+  "records": 384,
+  "rejected": 1,
+  "by_status": {
+   "upcoming": 244,
+   "closed": 33,
+   "open": 97,
+   "unknown": 10
+  },
+  "by_category": {
+   "scholarship": 308,
+   "bursary": 36,
+   "grant": 21,
+   "fellowship": 10,
+   "travel_grant": 4,
+   "research_grant": 3,
+   "studentship": 2
+  },
+  "needs_review": 0,
+  "intl_eligible": 11,
+  "sha256": "f2bf8c7a2d223104d10ddd159a75010f56b1a77cc086000f8fd356836453eca6",
+  "parts": 1
+ },
  "mastercard": {
   "name": "Mastercard Foundation Scholars Program partners",
   "url": "https://mastercardfdn.org/en/what-we-do/our-programs/mastercard-foundation-scholars-program/where-to-apply/",
@@ -692,6 +722,33 @@
    "travel_grant": 1
   },
   "needs_review": 0
+ },
+ "surrey": {
+  "name": "The University of Surrey's scholarships, bursaries and studentships",
+  "url": "https://www.surrey.ac.uk/fees-and-funding/scholarships-and-bursaries",
+  "publisher": "University of Surrey",
+  "source_type": "university",
+  "country": "GB",
+  "terms": "robots.txt has no rule for these pages; every award page in the sitemap",
+  "collected_at": "2026-12-12T12:02:39+00:00",
+  "records": 72,
+  "rejected": 8,
+  "by_status": {
+   "closed": 17,
+   "open": 36,
+   "unknown": 19
+  },
+  "by_category": {
+   "scholarship": 29,
+   "tuition_discount": 20,
+   "studentship": 17,
+   "bursary": 5,
+   "grant": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 33,
+  "sha256": "f765353e3ec6ccb080207c3242151d778b8ae559056b60179fd4e5177bc1ee96",
+  "parts": 1
  },
  "sussex": {
   "name": "The University of Sussex's scholarship database",

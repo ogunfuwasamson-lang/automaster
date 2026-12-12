@@ -191,24 +191,37 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
    Hungaricum, Türkiye Bursları, Erasmus Mundus joint masters (each programme's scholarships), EduCanada's list (54),
    Nigeria's federal and bilateral awards (BEA, PTDF).
 3. National databases: Stipendienlotse (Germany), grants.at (Austria), Study in NL, Study in Sweden/Norway/Denmark/
-   Finland, JASSO's list of private foundations (Japan), New Zealand universities' databases. Study in NL's own pages
-   hold about 15 awards (the NL Scholarship and the MENA Scholarship Programme by country): add them to
-   `src_official_pages.py`; its scholarship finder is a search robots.txt disallows.
-4. Universities' own award databases beyond AcademicWorks. Canada (tried 8 Dec 2026): Toronto refused, UBC's search
-   refuses robots, Waterloo's Awards Directory lives inside its PeopleSoft student system (no plain pages); SFU,
-   Manitoba and Saskatchewan are already in AcademicWorks; McGill's calendar (`mcgill`), Western's award search (`western`), Queen's award lists (`queens`), Guelph's award searches (`guelph`) and UVic's (`uvic`) are collected. Alberta refuses even robots.txt
-   (403); McMaster's calendar asks for 120 seconds between requests (too slow to read award by award). Dalhousie considers
-   its 2,000+ entrance awards through one application and lists none of them; uOttawa's sitemap has no award pages;
-   Carleton's award site is mostly a glossary. Calgary's award search returns awards only through its
-   search form (a Drupal view loaded by script; the few award pages are linked from news, not listed). Next: Ontario
-   and Atlantic universities not yet tried (Laurier, Brock, Windsor, UNB, Acadia), and Australian universities'
-   domestic scholarships. UK: Leeds, Sheffield, Bristol (`ukuniversities`), Edinburgh (`edinburgh`), Manchester (`manchester`), Southampton (`southampton`), Sussex (`sussex`) and York (`york`) are collected;
-   Glasgow has no sitemap and its list is a search robots.txt disallows; the Cambridge Trust refuses this crawler.
-   Not collected: Birmingham's and Nottingham's sitemaps list few award pages (their lists are searches); King's College
-   London disallows `/study-at-kings/` in robots.txt; UCL's finder refuses this crawler; Warwick's sitemap lists no award
-   pages. Leicester refuses even robots.txt (403); Exeter's funding search returns awards only for a submitted query
-   (no award pages); Loughborough's and Reading's scholarship addresses have moved.
-   Australia: universities' domestic scholarships.
+   Finland, JASSO's list of private foundations (Japan). Study in NL's own pages hold about 15 awards (the NL Scholarship
+   and the MENA Scholarship Programme by country): add them to `src_official_pages.py`; its scholarship finder is a
+   search robots.txt disallows. Stipendienlotse's certificate fails verification from this network (12 Dec 2026; not
+   bypassed). grants.at's sitemap lists only its help pages: its grants come from a separate search service
+   (ajs.scholarships.at, behind a web application firewall), with no plain page per grant.
+4. Universities' own award databases beyond AcademicWorks (a sitemap probe of each university first: robots.txt, then
+   the award pages its sitemaps list, fetching only what robots.txt allows).
+   - Canada: collected McGill's calendar (`mcgill`), Western's award search (`western`), Queen's award lists (`queens`),
+     Guelph's (`guelph`) and UVic's (`uvic`) award searches, and UNB's two calendars (`unb`). SFU, Manitoba and
+     Saskatchewan are in AcademicWorks. Not collectable: Toronto refused; UBC's search refuses robots; Waterloo's
+     Awards Directory lives inside its PeopleSoft student system; Alberta and Brock refuse even robots.txt (403);
+     McMaster's calendar asks for 120 seconds between requests; Dalhousie lists none of its entrance awards; uOttawa's
+     sitemap has no award pages; Carleton's award site is mostly a glossary; Calgary's and Windsor's award searches
+     return awards only for a submitted form; Laurier's sitemaps list no award directory (awards sit on programme
+     pages); Acadia describes its awards in general terms (one emailed application each fall); Concordia's award pages
+     are spread across departments and news. Toronto Metropolitan has no sitemap.xml. Next: Memorial (no sitemap.xml, but its
+     `/scholarships/` pages list awards by entrance route, faculty, campus and study abroad, with a site map page).
+   - UK: collected Leeds, Sheffield, Bristol (`ukuniversities`), Edinburgh, Manchester, Southampton, Sussex, York, St
+     Andrews' catalogue (`standrews`, at its 10-second delay) and Surrey (`surrey`). Not collectable: Glasgow (a search
+     robots.txt disallows), the Cambridge Trust and UCL (refuse this crawler), Birmingham and Nottingham (lists are
+     searches), King's College London (`/study-at-kings/` disallowed), Warwick (no award pages), Exeter (a submitted
+     query only), Loughborough and Reading (addresses moved), Bath (award pages are news and guides); Leicester, Oxford,
+     Durham, Cardiff and Queen's Belfast refuse even robots.txt (403); Aberdeen, Strathclyde, Liverpool and Newcastle list
+     no award pages in a sitemap. Next: UEA (mostly PDFs), Kent (17 studentships), Lancaster (help-portal pages).
+   - Australia: collected Sydney (`sydney`) and UQ (`uq`); Study Australia (`studyaustralia`) covers international
+     listings. Not collectable: ANU's robots.txt disallows every address with a query string (`/*?*`), which covers its
+     paged sitemaps and its listing beyond the first 10 of 412; Melbourne, Monash, Macquarie, QUT and Deakin refuse even
+     robots.txt (403); UNSW's and UWA's sitemaps list no scholarship pages.
+   - New Zealand: collected Auckland (`auckland`), Massey (`massey`) and Waikato (`waikato`, at its 10-second delay),
+     with Universities New Zealand's national awards (`universitiesnz`). Not collectable: Otago and Victoria University of
+     Wellington refuse even robots.txt (403). Next: Canterbury (about 60 award pages in categories, no database).
 5. Funded PhDs and research grants: EURAXESS refuses listing pages after the first (see the table above).
 6. More scholarship administrators like Scholarship America: SmarterSelect's robots.txt disallows all crawlers; Kaleidoscope's programme pages are
    built by script in the browser (no readable page). The Mastercard Foundation's other programmes (EleV, Young Africa

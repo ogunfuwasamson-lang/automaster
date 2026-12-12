@@ -97,6 +97,13 @@ jobs:
           - src_queens.py
           - src_guelph.py
           - src_uvic.py
+          - src_unb.py
+          - src_sydney.py
+          - src_standrews.py
+          - src_auckland.py
+          - src_massey.py
+          - src_waikato.py
+          - src_surrey.py
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

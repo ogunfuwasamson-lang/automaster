@@ -34,9 +34,9 @@ class Blocked(Exception):
 
 
 class HTTPError(Exception):
-    def __init__(self, url, status):
-        super().__init__(f"{status} {url}")
-        self.url, self.status = url, status
+    def __init__(self, url, status, location=None):
+        super().__init__(f"{status} {url}" + (f" -> {location}" if location else ""))
+        self.url, self.status, self.location = url, status, location
 
 
 # ---------- robots.txt, with the wildcard rules Python's robotparser ignores ----------
@@ -106,7 +106,9 @@ class Fetcher:
         k = hashlib.sha256(url.encode()).hexdigest()
         return os.path.join(CACHE, k[:2], k)
 
-    def get(self, url, binary=False, cache=True, headers=None):
+    def get(self, url, binary=False, cache=True, headers=None, redirects=True):
+        """redirects=False: a redirect comes back as HTTPError with its location instead of being followed, so the caller
+        can check where it leads (another site has its own robots.txt)."""
         path = self._path(url)
         if cache and os.path.exists(path):
             raw = open(path, "rb").read()
@@ -119,7 +121,7 @@ class Fetcher:
             if wait > 0:
                 time.sleep(wait)
             try:
-                r = self.s.get(url, timeout=self.timeout, headers=headers)
+                r = self.s.get(url, timeout=self.timeout, headers=headers, allow_redirects=redirects)
             except requests.RequestException:
                 self.last[host] = time.time()
                 time.sleep(3 * (attempt + 1))
@@ -128,6 +130,8 @@ class Fetcher:
             if r.status_code in (429, 502, 503, 504):
                 time.sleep(int(r.headers.get("Retry-After", "0") or 0) or 10 * (attempt + 1))
                 continue
+            if not redirects and 300 <= r.status_code < 400:
+                raise HTTPError(url, r.status_code, urllib.parse.urljoin(url, r.headers.get("Location", "")))
             if r.status_code >= 400:
                 raise HTTPError(url, r.status_code)
             self.fetched += 1
