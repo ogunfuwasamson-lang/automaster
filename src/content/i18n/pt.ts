@@ -392,4 +392,74 @@ A Ivyward mostra a anuidade e as chances de financiamento de cada programa da su
     ],
     related: ["estudar-na-alemanha-de-graca", "bolsas-mestrado-totalmente-financiadas", "estudar-no-exterior-sem-ielts"],
   },
+  {
+    lang: "pt",
+    slug: "bolsas-para-mocambicanos-e-angolanos",
+    en: "scholarships-for-mozambican-and-lusophone-african-students",
+    title: "Bolsas de estudo no exterior para estudantes de Moçambique, Angola, Cabo Verde, Guiné-Bissau e São Tomé",
+    seoTitle: "Bolsas para moçambicanos e angolanos estudarem fora",
+    description: "As bolsas abertas a estudantes de Moçambique e dos PALOP: Commonwealth (só Moçambique), Chevening, PEC-PG do Brasil, Stipendium Hungaricum, DAAD, MEXT, Türkiye Bursları e Erasmus Mundus, e a regra de visto americano para angolanos.",
+    updated: "2026-12-12",
+    keywords: ["bolsas de estudo para moçambicanos", "bolsas para angolanos", "bolsas para cabo-verdianos", "PEC-PG 2027", "bolsa Commonwealth Moçambique", "bolsas Stipendium Hungaricum Angola"],
+    answer:
+      "Moçambique é o único país africano de língua portuguesa elegível para as bolsas de mestrado Commonwealth, cuja ronda de 2027/28 fechou a 20 de outubro de 2026. Os cinco países (Moçambique, Angola, Cabo Verde, Guiné-Bissau e São Tomé e Príncipe) têm página na Chevening, são parceiros do Stipendium Hungaricum da Hungria e podem concorrer ao programa Helmut-Schmidt do DAAD. Desde 1 de janeiro de 2026, novos vistos de estudante americanos estão suspensos para cidadãos angolanos.",
+    body: `
+## Que bolsa serve a que país
+
+| Bolsa | Moçambique | Angola | Cabo Verde | Guiné-Bissau | São Tomé |
+|---|---|---|---|---|---|
+| Commonwealth (mestrado) | Sim | Não | Não | Não | Não |
+| Chevening | Sim | Sim | Sim | Sim | Sim |
+| Stipendium Hungaricum | Sim | Sim | Sim | Sim | Sim |
+| DAAD Helmut-Schmidt | Sim | Sim | Sim | Sim | Sim |
+| Erasmus Mundus, Türkiye Bursları | Sim | Sim | Sim | Sim | Sim |
+
+## Commonwealth (Moçambique)
+
+Os moçambicanos candidatam-se às bolsas de mestrado Commonwealth através de uma entidade nomeadora, não diretamente. A bolsa paga propinas, passagens e £1.712 por mês (£2.000 em Londres). A ronda de 2027/28 fechou a 20 de outubro de 2026.
+
+## Chevening
+
+Os cinco países têm página na Chevening, e a ronda de 2027-28 já fechou. A próxima segue o mesmo padrão: abre em agosto e fecha em outubro.
+
+## Estudar em português: Brasil e Portugal
+
+- **Brasil, PEC-PG:** o programa brasileiro de pós-graduação para estudantes de países parceiros. A chamada de 2026 (CNPq, CAPES e Itamaraty) oferece até 100 bolsas de mestrado de 24 meses e 100 de doutorado de 48 meses, com seleção e início entre março de 2027 e março de 2028. Cada universidade publica o seu calendário; confirme com a embaixada do Brasil se o seu país participa.
+- **Brasil, PEC-G:** o equivalente para a licenciatura. Peça à embaixada do Brasil a chamada de 2027.
+- **Portugal, Camões:** o Camões, I.P. tem bolsas de cooperação para estudar em Portugal e as bolsas ProCultura para cidadãos de Angola, Cabo Verde, Guiné-Bissau, Moçambique, São Tomé e Príncipe e Timor-Leste. Não encontrámos uma chamada aberta; consulte o Camões e a embaixada de Portugal.
+
+## Hungria, Turquia e Alemanha
+
+- **Stipendium Hungaricum:** os cinco países são parceiros. A chamada de 2027/2028 foi anunciada como "em breve" a 26 de novembro de 2026; o prazo do ano anterior foi 15 de janeiro.
+- **Türkiye Bursları:** candidaturas de 10 de janeiro a 20 de fevereiro, todos os anos.
+- **DAAD Helmut-Schmidt:** mestrado em políticas públicas e boa governação na Alemanha, aberto aos cinco países.
+
+## Japão
+
+As rondas MEXT de 2027 (pesquisa e licenciatura) da Embaixada do Japão em Moçambique fecharam a 29 de maio de 2026, em papel, na embaixada em Maputo. A embaixada do Japão em Angola também gere a MEXT.
+
+## Mastercard Foundation
+
+Candidata-se ao programa Mastercard Foundation Scholars através de uma universidade parceira, não da fundação, e cada parceira define o seu prazo.
+
+## Vistos americanos para angolanos
+
+Uma proclamação em vigor desde 1 de janeiro de 2026 suspendeu parcialmente a entrada de cidadãos angolanos, incluindo os vistos de estudante F, M e J. Moçambique, Cabo Verde, Guiné-Bissau e São Tomé não constam.
+`,
+    faq: [
+      ["Angolanos podem candidatar-se às bolsas Commonwealth?", "Não. Dos países africanos de língua portuguesa, só Moçambique está na lista das bolsas de mestrado Commonwealth."],
+      ["O que é o PEC-PG?", "O programa brasileiro para estudantes de pós-graduação de países parceiros. A chamada de 2026 oferece até 100 bolsas de mestrado e 100 de doutorado, com seleção pelas universidades entre março de 2027 e março de 2028."],
+    ],
+    sources: [
+      ["Commonwealth Master's Scholarships (em inglês)", "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-masters-scholarships/"],
+      ["Chevening em Moçambique (em inglês)", "https://www.chevening.org/scholarship/mozambique/"],
+      ["CNPq: Chamada Pública 16/2026 (PEC-PG)", "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-16-2026/copy_of_ChamadaPblica_CNPq_CAPES_MRE_16_2026_2717524.pdf"],
+      ["Camões, I.P.: bolsas de estudo", "https://www.instituto-camoes.pt/activity/o-que-fazemos/bolsas-estudo"],
+      ["Stipendium Hungaricum: parceiros (em inglês)", "https://stipendiumhungaricum.hu/partners/"],
+      ["DAAD: programa Helmut-Schmidt (em inglês)", "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/?detail=50026397"],
+      ["Embaixada do Japão em Moçambique: MEXT 2027", "https://www.mz.emb-japan.go.jp/itpr_ja/11_000001_00251.html"],
+      ["Casa Branca: proclamação de dezembro de 2025 (em inglês)", "https://www.whitehouse.gov/presidential-actions/2025/12/restricting-and-limiting-the-entry-of-foreign-nationals-to-protect-the-security-of-the-united-states/"],
+    ],
+    related: ["bolsas-para-estudantes-lusofonos", "bolsas-mestrado-totalmente-financiadas"],
+  },
 ];
