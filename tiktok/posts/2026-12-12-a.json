@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-12-a",
+  "format": "label",
+  "modelled_on": "ReelFarm library: \"Where the Elite Educate Their Children\" (365.8K views), serif text on white line boxes over real photos",
+  "title": "Public health masters closing between now and 30 January",
+  "caption": "master of public health programmes with deadlines between now and 30 january 🩺 dates from each programme's official page, checked by ivyward 28 to 29 november 2026. check again before you apply\n\n#publichealth #mph #mastersabroad #studyincanada #studyinuk #internationalstudents #studytok",
+  "facts": "Ivyward find_programmes (public health): UBC Master of Public Health 15 Dec 2026 (checked 28 Nov), Imperial College London MPH 6 Jan 2027, GRE not required (checked 28 Nov), University of Toronto MPH fall 2027 intake 15 Jan 2027, GRE not required (checked 29 Nov), Western University MPH, course-based professional master's, 30 Jan 2027 (checked 28 Nov). 12 Dec 2026",
+  "photos": "Unsplash (Unsplash License): Maxime Galliot (library), Prince Deol (Stanley Park Seawall, downtown Vancouver), Katya Korovkina (Marylebone, London), Dawson Lovell (Flatiron building, Toronto), Scott Webb (downtown London, Ontario), Bree Anne (library)",
+  "alt": [
+    "A library with tall bookshelves, with the text: public health masters closing soon",
+    "The Stanley Park Seawall and downtown Vancouver at sunset. University of British Columbia: Master of Public Health, closes 15 December 2026.",
+    "A street in Marylebone, London, with a red telephone box. Imperial College London: Master of Public Health, closes 6 January 2027, the GRE isn't required.",
+    "The Flatiron building in Toronto in the snow. University of Toronto: Master of Public Health for fall 2027, closes 15 January 2027, the GRE isn't required.",
+    "A street in downtown London, Ontario. Western University: Master of Public Health, closes 30 January 2027.",
+    "A library with tall bookshelves, with the text: dates move, check each one on the official page before you apply. A free shortlist of programmes you can realistically get into, on Ivyward."
+  ],
+  "slides": [
+    { "type": "slide", "hook": true, "text": "public health masters closing *soon*", "sub": "deadlines from each programme's official page\n(as of 12 december 2026)",
+      "image": "https://images.unsplash.com/photo-1701677092609-271d9c9ce71f?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600" },
+    { "type": "slide", "text": "canada: UBC", "size": 66,
+      "sub": "master of public health, in vancouver.\ncloses 15 december 2026.",
+      "image": "https://images.unsplash.com/photo-1674340344714-60088fbfbde3?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600" },
+    { "type": "slide", "text": "uk: imperial college london", "size": 64,
+      "sub": "master of public health.\ncloses 6 january 2027. the GRE isn't required.",
+      "image": "https://images.unsplash.com/photo-1627245084666-199325217d5b?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600" },
+    { "type": "slide", "text": "canada: university of toronto", "size": 64,
+      "sub": "master of public health, fall 2027 intake.\ncloses 15 january 2027. the GRE isn't required.",
+      "image": "https://images.unsplash.com/photo-1514924013411-cbf25faa35bb?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600" },
+    { "type": "slide", "text": "canada: western university", "size": 64,
+      "sub": "master of public health, in london, ontario.\ncloses 30 january 2027.",
+      "image": "https://images.unsplash.com/photo-1604842311343-ced6568172c0?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600" },
+    { "type": "slide", "text": "dates move. check each one on the official page before you apply.", "size": 58,
+      "sub": "a free shortlist of programmes you can realistically get into, on ivyward",
+      "image": "https://images.unsplash.com/photo-1677461404800-55ba48012cce?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600" }
+  ]
+}
