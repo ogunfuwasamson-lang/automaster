@@ -45,7 +45,7 @@ runbook is [scripts/funding/README.md](scripts/funding/README.md).
   cloudflare worker that keeps tryivyward.com's DNS. server routes only; the service-role key never touches the
   browser. module-by-module guide: [docs/CODEBASE_MAP.md](docs/CODEBASE_MAP.md).
 - **supabase**: auth (email link, code or Google), postgres, storage (private `documents` bucket). 54 migrations in
-  `supabase/migrations/`, numbered `0001` to `0053`.
+  `supabase/migrations/`, numbered `0001` to `0053` (0013 was never used; 0043 and 0044 have two files each).
 - **job queue in postgres** (`jobs` table + `claim_jobs()` with `skip locked`). no extra service.
   `deploy/agent37/cron.mjs` calls `/api/worker` every minute (supabase `pg_cron` can stay on as a backup ping); new
   jobs also get kicked inline with `after()`. recurring passes (retention, learning, prices, the library, funding
