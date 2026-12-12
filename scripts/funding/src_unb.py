@@ -8,6 +8,7 @@ Usage: python3 -I src_unb.py
 import os
 import re
 import sys
+import urllib.parse
 
 from bs4 import BeautifulSoup
 
@@ -72,7 +73,11 @@ def page(html):
     """(name, {label: value}, {section: text}, page text) from an award's own page."""
     s = BeautifulSoup(html, "lxml")
     field = next((b for b in s.find_all("strong") if b.get_text(strip=True) == "Field"), None)
-    h1 = field.find_previous("h1") if field else s.find("h1")
+    # the award's own heading: the content column's (the site's search box has an <h1> of its own, and a prize's page
+    # may have no "Field" line to start from)
+    heads = s.find_all("h1")
+    h1 = s.select_one("div.col-lg-10 h1") or s.select_one("#mcontent h1") or (field.find_previous("h1") if field else None) \
+        or (heads[-1] if heads else None)
     name = clean(h1.get_text(" ", strip=True)) if h1 else None
     facts = {}
     if field:
@@ -97,8 +102,9 @@ def page(html):
 
 def build(kind, ref, url, list_name, list_type, list_field, list_value, html):
     page_name, facts, parts, text = page(html)
-    # the awards table's name: a page without a "Field" line would otherwise give the site's own heading ("Search UNB")
-    name = re.sub(r"\s+", " ", list_name or page_name or "").strip() or None
+    # the award's own page names it (the table sometimes differs: "OCNI" for "OCI"); the table's name if the page has none
+    own = page_name if page_name and not re.match(r"(?i)^search unb$", page_name) else None
+    name = re.sub(r"\s+", " ", own or list_name or "").strip() or None
     if not name:
         return None
     terms = parts.get("Conditions", "")
@@ -108,6 +114,11 @@ def build(kind, ref, url, list_name, list_type, list_field, list_value, html):
     places = re.match(r"(\d+)", facts.get("Number", ""))
     duration = (facts.get("Duration") or "").rstrip(".") or None
     line, lo, hi, cur = money_line(value, "CAD", dollar="CAD") if re.search(r"\$\s?\d", value) else (None, None, None, None)
+    if not (lo or hi):  # no "Value" line: an amount the conditions state ("An annual prize of $2,400 to be awarded ...")
+        m = re.search(r"\b(?:prize|award|scholarship|bursary|fellowship|grant)s? of (?:up to )?(\$\s?\d[\d,]*(?:\.\d\d)?)", terms, re.I)
+        if m:
+            value = m.group(1)
+            line, lo, hi, cur = money_line(value, "CAD", dollar="CAD")
     domestic, intl = audience(terms, "CA")
     who = next((m for m in RESTRICT.finditer(terms) if not preferred(terms, m.start()) and not biography(terms, m.start(), m.end())), None)
     if kind == "grad":
@@ -165,7 +176,7 @@ def main():
         if href in seen:
             continue
         seen.add(href)
-        work.append(("ug", "/ug/" + href.rsplit(".", 1)[0], UG + href, name, typ, field, value))
+        work.append(("ug", "/ug/" + href.rsplit(".", 1)[0], UG + urllib.parse.quote(href), name, typ, field, value))  # one address has a space
     for gid, name, typ, field, value in grad_rows(f.get(GRAD + "_resources/php/load_awards.php")):
         if gid in seen:
             continue

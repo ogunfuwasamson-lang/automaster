@@ -943,23 +943,23 @@
   "source_type": "university",
   "country": "CA",
   "terms": "robots.txt disallows neither calendar; the undergraduate awards table, the rows the graduate awards page loads, and each award's own page",
-  "collected_at": "2026-12-12T11:23:09+00:00",
-  "records": 1567,
-  "rejected": 342,
+  "collected_at": "2026-12-12T12:33:51+00:00",
+  "records": 1904,
+  "rejected": 5,
   "by_status": {
-   "unknown": 1567
+   "unknown": 1904
   },
   "by_category": {
-   "scholarship": 1176,
-   "bursary": 340,
-   "prize": 26,
+   "scholarship": 1177,
+   "prize": 361,
+   "bursary": 341,
    "fellowship": 21,
    "travel_grant": 3,
    "research_grant": 1
   },
   "needs_review": 0,
   "intl_eligible": 34,
-  "sha256": "454ac273f0489b9e3d307c3f51b3836cc3fefc88553dd97b1538a3144fee82c6",
+  "sha256": "17d8f35b06428b3452575a31a8c54d4e087544069f8006093b5ef25556fd7939",
   "parts": 1
  },
  "universitiesnz": {
@@ -1071,7 +1071,7 @@
   "source_type": "university",
   "country": "NZ",
   "terms": "robots.txt's 10-second delay kept; every scholarship page in the sitemap",
-  "collected_at": "2026-12-12T11:47:27+00:00",
+  "collected_at": "2026-12-12T12:32:19+00:00",
   "records": 118,
   "rejected": 0,
   "by_status": {
@@ -1087,7 +1087,7 @@
   },
   "needs_review": 0,
   "intl_eligible": 6,
-  "sha256": "5422d3a45c0adb19b52954fc793f6e005fe3c096a67e5ab90f90d3120742c785",
+  "sha256": "e5e74f0fa33c848a1e419fe96e44f07abd0e4e2eb5509a97402ecf5d05deaba9",
   "parts": 1
  },
  "western": {
