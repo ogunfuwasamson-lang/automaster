@@ -797,6 +797,38 @@
   },
   "needs_review": 0
  },
+ "sydney": {
+  "name": "The University of Sydney's scholarships",
+  "url": "https://www.sydney.edu.au/scholarships/",
+  "publisher": "The University of Sydney",
+  "source_type": "university",
+  "country": "AU",
+  "terms": "robots.txt has no rule for these pages; every scholarship page in the sitemap",
+  "collected_at": "2026-12-12T12:09:15+00:00",
+  "records": 1059,
+  "rejected": 50,
+  "by_status": {
+   "closed": 568,
+   "unknown": 378,
+   "rolling": 31,
+   "open": 67,
+   "upcoming": 15
+  },
+  "by_category": {
+   "scholarship": 1025,
+   "fellowship": 11,
+   "prize": 9,
+   "grant": 5,
+   "bursary": 4,
+   "travel_grant": 2,
+   "research_grant": 2,
+   "studentship": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 180,
+  "sha256": "495b4781fccd6a6e6c9311d1fa902e24febd44412f36b43983e9e5978403a540",
+  "parts": 1
+ },
  "turkiye": {
   "name": "Türkiye Scholarships (Türkiye Bursları)",
   "url": "https://www.turkiyeburslari.gov.tr/fulltimeprograms",
