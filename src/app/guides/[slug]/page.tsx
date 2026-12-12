@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageTitle } from "@/lib/meta-text";
 import { notFound } from "next/navigation";
 import { GUIDES, guide, relatedCards } from "@/content";
 import { DESTINATIONS } from "@/lib/programme-pages";
@@ -19,7 +20,7 @@ import { ShareRow } from "@/components/growth/share-row";
 import { ArticleJsonLd } from "@/components/seo/json-ld";
 import { TranslationLinks } from "@/components/library/translation-links";
 import { Crumbs, Cta, Faq, LibraryShell, Related, ShortAnswer, Sources, longDate } from "@/components/library/library";
-import { metaDescription, pageTitle } from "@/lib/meta-text";
+import { metaDescription } from "@/lib/meta-text";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
