@@ -557,6 +557,35 @@
   "sha256": "8983c16bfd585e0275b04df6a568fac9972807421fdb70f39d74a976653f70b7",
   "parts": 1
  },
+ "memorial": {
+  "name": "Memorial University of Newfoundland's scholarships, bursaries and awards",
+  "url": "https://www.mun.ca/scholarships/",
+  "publisher": "Memorial University of Newfoundland",
+  "source_type": "university",
+  "country": "CA",
+  "terms": "robots.txt disallows only the upcoming calendar and staging; every page the scholarships site map lists",
+  "collected_at": "2026-12-12T12:46:29+00:00",
+  "records": 1158,
+  "rejected": 0,
+  "by_status": {
+   "unknown": 1155,
+   "closed": 2,
+   "open": 1
+  },
+  "by_category": {
+   "scholarship": 911,
+   "bursary": 176,
+   "prize": 51,
+   "travel_grant": 16,
+   "fellowship": 2,
+   "fee_waiver": 1,
+   "research_grant": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 15,
+  "sha256": "7eb124d50625bd44841c2bace4414b2417e3c74d150c1e40ec88f6eecc3a9aaa",
+  "parts": 1
+ },
  "prodigy": {
   "name": "Prodigy Finance international student loans, by school",
   "url": "https://prodigyfinance.com/student-loans/",

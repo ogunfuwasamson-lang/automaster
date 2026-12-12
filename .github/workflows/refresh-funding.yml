@@ -104,6 +104,7 @@ jobs:
           - src_massey.py
           - src_waikato.py
           - src_surrey.py
+          - src_memorial.py
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
