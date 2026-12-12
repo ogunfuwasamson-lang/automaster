@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { SiteFooter, SiteHeader } from "@/components/landing/site-chrome";
 import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
+import { ABOUT_IVYWARD } from "@/lib/site";
 
 // shared pieces of the public library (guides and scholarship profiles). pages stay static so they load fast
 // and every crawler sees the full text.
@@ -53,6 +54,20 @@ export function ShortAnswer({ children }: { children: ReactNode }) {
       <p className="font-serif text-[19px] leading-snug">The short answer</p>
       <div className="mt-2 text-[16px] leading-relaxed text-foreground/90">{children}</div>
     </div>
+  );
+}
+
+// one line saying who wrote the page and what Ivyward is, so a reader (or an AI assistant quoting the page) can name
+// the source. AI tools cited dozens of Ivyward pages without naming Ivyward (Semrush, 12 dec 2026)
+export function AboutIvyward() {
+  return (
+    <p className="mt-4 text-[14.5px] leading-relaxed text-muted">
+      From the{" "}
+      <Link href="/about" className="text-brand underline decoration-current/30 underline-offset-4">
+        Ivyward
+      </Link>{" "}
+      team. {ABOUT_IVYWARD}
+    </p>
   );
 }
 

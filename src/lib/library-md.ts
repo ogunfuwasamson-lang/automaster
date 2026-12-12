@@ -1,6 +1,6 @@
 import { GUIDES, SCHOLARSHIPS, guide, scholarship } from "@/content";
 import { COUNTRY_NOTES, UNIVERSITIES, university } from "@/content/universities";
-import { SITE } from "@/lib/site";
+import { SITE, ABOUT_IVYWARD } from "@/lib/site";
 import { FEATURES, featureBySlug } from "@/lib/features";
 import { ORIGINS, fitsFor, origin, usLine, inText } from "@/content/countries";
 
@@ -10,7 +10,7 @@ export function libraryMarkdown(kind: string, slug: string): string | null {
   if (kind === "guides") {
     const g = guide(slug);
     if (!g) return null;
-    return `# ${g.title}\n\nSource: ${SITE.url}/guides/${g.slug}\nLast checked: ${g.updated}\nPublisher: Ivyward (${SITE.url})\n\n> ${g.answer}\n\n${g.body.trim().replace(/\]\(\//g, `](${SITE.url}/`)}\n\n## Questions people ask\n\n${g.faq.map(([q, a]) => `### ${q}\n\n${a}`).join("\n\n")}\n\n## Sources\n\n${g.sources.map(([t, u]) => `- [${t}](${u})`).join("\n")}\n`;
+    return `# ${g.title}\n\nSource: ${SITE.url}/guides/${g.slug}\nLast checked: ${g.updated}\nPublisher: Ivyward (${SITE.url})\n\n${ABOUT_IVYWARD}\n\n> ${g.answer}\n\n${g.body.trim().replace(/\]\(\//g, `](${SITE.url}/`)}\n\n## Questions people ask\n\n${g.faq.map(([q, a]) => `### ${q}\n\n${a}`).join("\n\n")}\n\n## Sources\n\n${g.sources.map(([t, u]) => `- [${t}](${u})`).join("\n")}\n`;
   }
   if (kind === "scholarships") {
     const s = scholarship(slug);

@@ -18,7 +18,7 @@ import { AlertSignup } from "@/components/growth/alert-signup";
 import { ShareRow } from "@/components/growth/share-row";
 import { ArticleJsonLd } from "@/components/seo/json-ld";
 import { TranslationLinks } from "@/components/library/translation-links";
-import { Crumbs, Cta, Faq, LibraryShell, Related, ShortAnswer, Sources, longDate } from "@/components/library/library";
+import { AboutIvyward, Crumbs, Cta, Faq, LibraryShell, Related, ShortAnswer, Sources, longDate } from "@/components/library/library";
 import { metaDescription } from "@/lib/meta-text";
 
 export const dynamicParams = false;
@@ -60,6 +60,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             <Crumbs items={[["Guides", "/guides"], [g.category, `/guides#${g.category.toLowerCase().replace(/\s+/g, "-")}`]]} />
             <h1 className="mt-5 text-[38px] leading-[1.08] sm:text-[52px]">{g.title}</h1>
             <p className="mt-4 text-[18px] leading-relaxed text-muted">{g.description}</p>
+            <AboutIvyward />
             <p className="mt-4 text-[13.5px] text-muted">
               <span>Checked against official sources on {longDate(g.updated)}</span>
               <span className="mx-2" aria-hidden>

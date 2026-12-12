@@ -1,5 +1,5 @@
 import { CHROME_STORE_URL } from "@/lib/chrome-store";
-import { FACTS, PLAN_OFFERS, SITE, CHANNELS } from "@/lib/site";
+import { PLAN_OFFERS, SITE, CHANNELS } from "@/lib/site";
 
 // structured data (schema.org JSON-LD): tells search engines and AI assistants what Ivyward is, what it costs,
 // and the answers to common questions, in a form they read directly.
@@ -14,28 +14,18 @@ export function SiteJsonLd({ faq }: { faq?: [string, string][] }) {
   const graph: unknown[] = [
     ORG,
     { "@type": "WebSite", "@id": `${SITE.url}/#site`, url: SITE.url, name: SITE.name, description: SITE.short, publisher: { "@id": `${SITE.url}/#org` }, inLanguage: "en" },
+    // Ivyward described as a service, not a SoftwareApplication: search engines treat SoftwareApplication markup
+    // without ratings or reviews as invalid (Semrush site audit, 12 dec 2026), and there are no public reviews to
+    // quote. The Chrome runner is still listed through the organisation's sameAs link to its store page
     {
-      "@type": "SoftwareApplication",
-      "@id": `${SITE.url}/#chrome-runner`,
-      name: "Ivyward runner",
-      url: CHROME_STORE_URL,
-      installUrl: CHROME_STORE_URL,
-      applicationCategory: "BrowserApplication",
-      operatingSystem: "Chrome, Edge, Brave",
-      description: "Free Chrome extension that lets Ivyward's agents finish university application forms in your own browser when a school's site blocks cloud browsers. Bot checks are always left to you.",
-      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-      publisher: { "@id": `${SITE.url}/#org` },
-    },
-    {
-      "@type": "SoftwareApplication",
-      "@id": `${SITE.url}/#app`,
+      "@type": "Service",
+      "@id": `${SITE.url}/#service`,
       name: SITE.name,
       url: SITE.url,
-      applicationCategory: "EducationalApplication",
-      operatingSystem: "Web",
+      serviceType: "University application and scholarship assistance for international students",
+      areaServed: "Worldwide",
       description: SITE.description,
-      featureList: FACTS.join(" "),
-      publisher: { "@id": `${SITE.url}/#org` },
+      provider: { "@id": `${SITE.url}/#org` },
       offers: PLAN_OFFERS.map((o) => ({ "@type": "Offer", name: o.name, price: o.price, priceCurrency: "USD", description: o.description, url: `${SITE.url}/pricing` })),
     },
   ];
