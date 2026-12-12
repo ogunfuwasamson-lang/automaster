@@ -194,13 +194,14 @@ Ivyward encuentra programas donde tus intereses encajan con el profesorado y la 
   {
     lang: "es",
     slug: "becas-para-latinoamericanos",
+    en: "scholarships-for-latin-american-students",
     title: "Becas para estudiantes latinoamericanos en el extranjero",
     seoTitle: "Becas para latinoamericanos: maestría o doctorado (2027)",
     description: "Las becas internacionales y nacionales que pueden ganar estudiantes de México, Colombia, Perú, Chile y el resto de América Latina, y las reglas de visado 2026-2027.",
-    updated: U,
+    updated: "2026-12-12",
     keywords: ["becas para latinoamericanos", "becas para mexicanos", "becas para colombianos", "becas para peruanos", "becas para chilenos", "estudiar en el extranjero con beca"],
     answer:
-      "Los estudiantes latinoamericanos pueden postular a la mayoría de las grandes becas internacionales (Chevening, Erasmus Mundus, DAAD, Gates Cambridge, Clarendon, Knight-Hennessy, MEXT, GKS, Türkiye Bursları y la beca del gobierno chino) y, además, a programas de su propio país como Becas Chile, COLFUTURO en Colombia, PRONABEC en Perú o CAPES en Brasil. Desde el 1 de enero de 2026, Estados Unidos restringe los nuevos visados de estudiante para nacionales de Cuba, Venezuela y Haití, pero no de México, Colombia, Perú ni Chile.",
+      "Los estudiantes latinoamericanos pueden postular a la mayoría de las grandes becas internacionales (Chevening, Erasmus Mundus, DAAD, Gates Cambridge, Clarendon, Knight-Hennessy, MEXT, GKS, Türkiye Bursları y la beca del gobierno chino) y, además, a programas de su propio país como Becas Chile, COLFUTURO en Colombia, PRONABEC en Perú o CAPES en Brasil. La próxima convocatoria en abrir es la de COLFUTURO, del 4 de enero al 4 de marzo de 2027. Desde el 1 de enero de 2026, Estados Unidos restringe los nuevos visados de estudiante para nacionales de Cuba, Venezuela y Haití, pero no de México, Colombia, Perú ni Chile.",
     body: `
 ## Becas internacionales abiertas a latinoamericanos
 
@@ -216,10 +217,23 @@ Ivyward encuentra programas donde tus intereses encajan con el profesorado y la 
 
 ## Becas de tu país
 
-- **Chile:** Becas Chile (ANID)
-- **Colombia:** COLFUTURO (crédito-beca)
-- **Perú:** PRONABEC
-- **Brasil:** CAPES
+| Programa | País | Próxima fecha |
+|---|---|---|
+| COLFUTURO Crédito-Beca 2027 | Colombia | Del 4 de enero al 4 de marzo de 2027; resultados el 18 de mayo de 2027 |
+| PRONABEC Beca Generación del Bicentenario | Perú | Convocatoria extraordinaria 2026: seleccionados el 15 de diciembre de 2026 |
+| SECIHTI Becas al Extranjero | México | La convocatoria 2027 "se publicará próximamente" |
+| Becas Chile (ANID) | Chile | Revisa el sitio de ANID |
+| CAPES | Brasil | Revisa el sitio de CAPES |
+
+- **COLFUTURO:** crédito de hasta 50.000 dólares para maestría o doctorado en el exterior; hasta el 65 % se condona si te gradúas y regresas a Colombia.
+- **PRONABEC:** cubre matrícula, pasajes, alojamiento, seguro y otros gastos, sin límite de edad. Los estudios deben empezar entre el 1 de julio de 2026 y el 31 de diciembre de 2027.
+- **SECIHTI:** financia maestrías de hasta 24 meses y doctorados de hasta 48. La convocatoria 2026 fue del 23 de marzo al 22 de mayo de 2026.
+
+## Fulbright y Chevening
+
+- **Fulbright:** la convocatoria de maestría está cerrada en Colombia, Chile y Perú. En México, COMEXUS lista Posgrado Regular y Posgrado STEM Regional sin fechas por ahora.
+- **Chevening:** la ronda 2027-2028 cerró en México, Colombia, Perú y Chile. Los preseleccionados reciben aviso a mediados de febrero de 2027.
+- **Stipendium Hungaricum:** México, Colombia, Perú, Chile, Argentina, Ecuador y Brasil son países socios.
 
 ## Reglas de visado 2026-2027
 
@@ -236,7 +250,14 @@ Ivyward revisa cada beca según tu nacionalidad, arma una lista de programas a l
       ["¿Qué becas pueden ganar los mexicanos para estudiar afuera?", "Chevening, Erasmus Mundus, DAAD, Gates Cambridge, Clarendon, Knight-Hennessy, MEXT, GKS y Türkiye Bursları, entre otras. Revisa la elegibilidad en la página oficial de cada una."],
       ["¿Cuánto cuesta Ivyward en América Latina?", "Preparar es gratis. Tus tres primeros envíos son gratis; después, Pro cuesta 20 dólares al mes por hasta diez envíos."],
     ],
-    sources: [["NAFSA: proclamación del 16 de diciembre de 2025 (en inglés)", "https://www.nafsa.org/regulatory-information/proclamation-december-16-2025-travel-ban-effective-january-1-2026"]],
+    sources: [
+      ["NAFSA: proclamación del 16 de diciembre de 2025 (en inglés)", "https://www.nafsa.org/regulatory-information/proclamation-december-16-2025-travel-ban-effective-january-1-2026"],
+      ["COLFUTURO: convocatoria Crédito-Beca", "https://www.colfuturo.org/programas/credito-beca/convocatoria"],
+      ["PRONABEC: Beca Generación del Bicentenario", "https://www.pronabec.gob.pe/beca-generacion-bicentenario/"],
+      ["SECIHTI: Becas al Extranjero", "https://secihti.mx/becas-al-extranjero/"],
+      ["COMEXUS: becas para mexicanos", "https://comexus.org.mx/becas_mexicanos_home.php"],
+      ["Chevening: calendario (en inglés)", "https://www.chevening.org/scholarships/application-timeline/"],
+    ],
     related: ["becas-maestria-totalmente-financiadas", "estudiar-en-alemania-gratis"],
   },
   {

@@ -30,12 +30,14 @@ import { postStudyWork } from "./wave8";
 import { ethiopia, openJanMar2027, applyFromEthiopia, admissionFirst, eligibilityEdgeCases } from "./wave9";
 import { mauritius, mauritiusScholarship, australiaAwards, middleEastFunded, australia2027 } from "./wave10";
 import { newZealand, caribbean, china2027 } from "./wave11";
+import { bangladesh, sriLanka, cameroon, somalia, vietnam, latinAmerica, manchesterWarwick, usAnalyticsFinance, europeEngineering, europeMbaFinance } from "./wave13";
 import { indonesia, nepal, morocco, arabWorld, mozambique, franceApply, ucl, toronto, canadaEngineering, aiEurope } from "./wave12";
 import { ukVisaAfterAdmission, canadaPermitAfterAdmission, usVisaAfterAdmission } from "./after-admission";
 import { lowGpa, gpaConvert, moiLetter, canadaNoIelts, ukNoIelts, usaNoIelts, noGre, januaryIntake, costByCountry, ageLimits, gapYears, oneVsTwoYear, offers, chooseCountry } from "./wave5";
 
 // order within a category is the order on /guides
 export const GUIDES: Guide[] = [
+  manchesterWarwick, europeMbaFinance, usAnalyticsFinance, europeEngineering, latinAmerica, bangladesh, vietnam, sriLanka, cameroon, somalia,
   indonesia, franceApply, arabWorld, canadaEngineering, ucl, mozambique, nepal, morocco, toronto, aiEurope,
   newZealand,
   caribbean,
