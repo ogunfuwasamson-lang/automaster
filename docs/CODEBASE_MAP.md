@@ -14,7 +14,7 @@ come here to find the code. Keep this file up to date when you add, move or reti
 | `src/components/` | React components, grouped by area |
 | `src/content/` | Written library content (guides, university notes, glossary) |
 | `src/middleware.ts` | Sign-in gate; lists the public paths |
-| `supabase/migrations/` | Database schema, numbered (`0001_init.sql` to `0053`; two numbers, 0043 and 0044, have two files each); `cron.sql` schedules the worker from `pg_cron` (a backup to Agent37's scheduler) |
+| `supabase/migrations/` | Database schema, numbered (`0001_init.sql` to `0053`: 54 files, as 0013 was never used and 0043 and 0044 have two files each); `cron.sql` schedules the worker from `pg_cron` (a backup to Agent37's scheduler) |
 | `supabase/functions/` | Edge functions that load the institution registries into `hed_institutions` (`import-hed`, `import-ipeds`, `import-ofs`) |
 | `extension/` | The Chrome extension (built from source by `scripts/build-extension.mjs`, `npm run build:extension`) |
 | `deploy/agent37/` | Production deploy: `deploy.sh`, `Dockerfile`, `cron.mjs` (hits `/api/worker` every 60s), `front.mjs`, `start.sh`, `env.example` (every setting's name) |
