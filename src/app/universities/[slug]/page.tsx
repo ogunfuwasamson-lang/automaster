@@ -8,7 +8,7 @@ import { ArticleJsonLd, Script } from "@/components/seo/json-ld";
 import { ShareRow } from "@/components/growth/share-row";
 import { Crumbs, Cta, Faq, LibraryShell, Related, ShortAnswer, longDate } from "@/components/library/library";
 import { SITE } from "@/lib/site";
-import { metaDescription } from "@/lib/meta-text";
+import { metaDescription, pageTitle } from "@/lib/meta-text";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -25,7 +25,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     u.fees ? `${u.fees.summary} Plus deadlines, funding and visa rules.` : `How graduate applications to ${u.name} work: deadlines, funding, fee waivers and ${u.country} student visa rules for 2026–27.`,
   );
   return {
-    title: u.fees ? `Apply to ${u.short}: application fee, waivers and deadlines` : `How to apply to ${u.short}: deadlines, funding, fee waivers`,
+    title: u.fees
+      ? pageTitle(`Apply to ${u.short}: application fee, waivers and deadlines`, `Apply to ${u.short}: fees, waivers and deadlines`, `Apply to ${u.short}: fee waivers and deadlines`)
+      : pageTitle(`How to apply to ${u.short}: deadlines, funding, fee waivers`, `Apply to ${u.short}: deadlines, funding, fee waivers`, `Apply to ${u.short}: deadlines and funding`),
     description,
     keywords: [`how to apply to ${u.name}`, `${u.short} application deadline`, `${u.short} graduate admissions`, `${u.short} scholarships for international students`, `${u.short} application fee waiver`, `${u.short} masters`, `${u.short} PhD funding`],
     alternates: { canonical: `/universities/${u.slug}`, types: { "text/markdown": `/md/universities/${u.slug}` } },

@@ -5,7 +5,7 @@ import { ItemListJsonLd } from "@/components/seo/json-ld";
 import { Cta, LibraryShell } from "@/components/library/library";
 
 export const metadata: Metadata = {
-  title: "How to apply to top universities as an international student",
+  title: "How to apply to top universities from abroad",
   description:
     "Application guides for universities international students apply to most: Harvard, MIT, Stanford, Oxford, Cambridge, Imperial, LSE, Toronto, McGill, UBC, TUM, ETH Zurich and more. Deadlines, funding, fee waivers and visa rules.",
   alternates: { canonical: "/universities" },

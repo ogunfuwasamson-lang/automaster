@@ -12,7 +12,7 @@ import { ShareRow } from "@/components/growth/share-row";
 import { PageLinks } from "@/components/library/programme-page";
 import { DESTINATIONS } from "@/lib/programme-pages";
 import { Crumbs, Cta, Faq, LibraryShell, Related, ShortAnswer, longDate } from "@/components/library/library";
-import { metaDescription } from "@/lib/meta-text";
+import { metaDescription, pageTitle } from "@/lib/meta-text";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: { params: Promise<{ country: 
       : `Fully funded scholarships open to ${o.demonym} students, application fee waivers, and the 2026–27 student visa rules in the US, UK, Canada and Europe.`,
   );
   return {
-    title: `Scholarships for ${o.demonym} students: study abroad from ${inText(o)} (2027)`,
+    title: pageTitle(`Scholarships for ${o.demonym} students (2027)`, `Scholarships for ${o.demonym} students`, `Study abroad from ${inText(o)}: scholarships`),
     description,
     keywords: o.outbound
       ? [`study abroad from ${o.name}`, `scholarships for ${o.demonym} students to study abroad`, `masters abroad for ${o.demonym} students`, `PhD abroad from ${o.name}`, `cheapest countries to study abroad for ${o.demonym}s`, `${o.demonym} student visa UK Europe`, ...(o.local ?? []).slice(0, 3)]

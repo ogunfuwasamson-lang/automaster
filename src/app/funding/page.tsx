@@ -12,7 +12,7 @@ import { countText, countryName, countrySlug, fundingPath } from "@/lib/funding-
 // memory for an hour (lib/funding-public)
 export const dynamic = "force-dynamic";
 
-const TITLE = "Scholarships and funding open to international students";
+const TITLE = "Scholarships and grants for international students";
 
 export const metadata: Metadata = {
   title: TITLE,

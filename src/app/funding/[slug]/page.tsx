@@ -4,7 +4,7 @@ import { ArticleJsonLd } from "@/components/seo/json-ld";
 import { AlertSignup } from "@/components/growth/alert-signup";
 import { ShareRow } from "@/components/growth/share-row";
 import { Crumbs, Cta, LibraryShell, Related, ShortAnswer, longDate } from "@/components/library/library";
-import { metaDescription } from "@/lib/meta-text";
+import { metaDescription, pageTitle } from "@/lib/meta-text";
 import { fundingBySlug, publicFunding } from "@/lib/funding-public";
 import { amountText, categoryText, countryName, countrySlug, coverLines, deadlineText, fundingPath, levelText, listText, modeText, requirementLines, summaryLine } from "@/lib/funding-pages";
 
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const lead = (r.description ?? "").split(/(?<=\.)\s/)[0] ?? "";
   const description = metaDescription(`${lead ? `${lead} ` : ""}${summaryLine(r)} Amount, deadline, requirements and the official link.`);
   const path = fundingPath(r.slug);
-  return { title: title(r.name), description, alternates: { canonical: path }, openGraph: { type: "article", title: title(r.name), description, url: path } };
+  return { title: pageTitle(title(r.name), `${r.name}: deadline and eligibility`, `${r.name}: how to apply`, r.name), description, alternates: { canonical: path }, openGraph: { type: "article", title: title(r.name), description, url: path } };
 }
 
 function Paragraphs({ text }: { text: string }) {

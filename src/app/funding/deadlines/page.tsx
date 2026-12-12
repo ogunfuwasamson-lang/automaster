@@ -10,7 +10,7 @@ import { byMonth, monthText } from "@/lib/funding-pages";
 // build can't reach the database); the catalog is kept in memory for an hour
 export const dynamic = "force-dynamic";
 
-const TITLE = "Funding deadlines for international students, month by month";
+const TITLE = "Funding deadlines for international students";
 
 export const metadata: Metadata = {
   title: TITLE,

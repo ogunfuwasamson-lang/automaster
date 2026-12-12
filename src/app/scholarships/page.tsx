@@ -6,7 +6,7 @@ import { Cta, LibraryShell } from "@/components/library/library";
 import { WhatsAppChannel } from "@/components/growth/whatsapp-channel";
 
 export const metadata: Metadata = {
-  title: "Fully funded scholarships for international students, by country",
+  title: "Fully funded scholarships for international study",
   description:
     "Profiles of the major fully funded master's and PhD scholarships for international students, including Chevening, Commonwealth, DAAD, Erasmus Mundus, Gates Cambridge, Knight-Hennessy, MEXT and Mastercard Foundation: who can apply, what they cover and when they close.",
   alternates: { canonical: "/scholarships" },

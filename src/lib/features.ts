@@ -53,7 +53,7 @@ export const FEATURES: Feature[] = [
     nav: "Essays",
     title: "Essays from your own facts.",
     lead: "Ivyward drafts your statements of purpose and essays from your own CV and answers, checks every claim against your documents, and leaves the final words and the signature to you.",
-    metaTitle: "Statement of purpose and essay drafts, fact-checked",
+    metaTitle: "Statement of purpose drafts, fact-checked",
     description:
       "Ivyward drafts statements of purpose and application essays from facts in your own profile and documents, checks every claim against them, and flags anything you couldn't back up. You edit, approve and sign.",
     demo: "essays",
@@ -103,7 +103,7 @@ export const FEATURES: Feature[] = [
     nav: "Fees and funding",
     title: "Funding, asked for.",
     lead: "Agents ask for application fee waivers before you pay, find scholarships that match your profile, and after an admission ask for merit reconsideration and assistantships. You approve every request.",
-    metaTitle: "Application fee waivers, scholarships and merit aid, asked for you",
+    metaTitle: "Fee waivers and merit aid, requested for you",
     description:
       "Ivyward's agents check each program's fee waiver rules and ask before you pay, find and apply for scholarships that match your profile, and after an admission ask for merit reconsideration and assistantships. You approve every request.",
     demo: "funding",
@@ -128,7 +128,7 @@ export const FEATURES: Feature[] = [
     nav: "After you're admitted",
     title: "Admitted. Now the rest.",
     lead: "Confirm your admission, compare your offers and accept the one you choose. Then Ivyward plans the move with you: funding, your visa, flights and first nights, and your first weeks in the new city, with every step dated.",
-    metaTitle: "After your admission: compare offers, funding, student visa, flights and your first weeks",
+    metaTitle: "After your admission: offers, visa and flights",
     description:
       "Once a university admits you, Ivyward confirms the admission from the school's email or your letter, compares what each offer costs you after aid and when you must reply, and plans your move: more funding at your school and beyond it, a visa pack from the government's own pages with a mock interview, flights watched for fare drops, first nights near campus, a city guide and what's on each week. Every step is dated, and you hear when one is due.",
     demo: "funding",
@@ -156,7 +156,7 @@ export const FEATURES: Feature[] = [
     nav: "School replies",
     title: "School replies, read for you.",
     lead: "Connect Gmail and Ivyward reads what your schools send: decisions, interview invites, document requests, fee-waiver replies. Anything that needs you goes to the top of your list.",
-    metaTitle: "University emails read and sorted for you, with Gmail",
+    metaTitle: "University emails read and sorted, with Gmail",
     description:
       "Connect Gmail and Ivyward reads the emails your schools send, works out what each one means, and puts anything that needs you at the top of your list. Nothing in your inbox is moved or deleted, and you can disconnect at any time.",
     demo: "inbox",
@@ -181,7 +181,7 @@ export const FEATURES: Feature[] = [
     nav: "Deadlines",
     title: "Every deadline on your calendar.",
     lead: "Connect Google Calendar and every application deadline lands there, with reminders a week, two days and a day before. Interviews, webinars and due dates from school emails are added too.",
-    metaTitle: "University application deadlines on your Google Calendar",
+    metaTitle: "Application deadlines on your Google Calendar",
     description:
       "Connect Google Calendar and Ivyward puts every application deadline on it with reminders a week, two days and a day before, plus interviews, webinars, open days and due dates your schools email about, each linked back to its application.",
     demo: "calendar",
@@ -207,7 +207,7 @@ export const FEATURES: Feature[] = [
     nav: "Chrome extension",
     title: "Ivyward for Chrome.",
     lead: "Some application forms only work in your own browser. The free Ivyward extension fills them there, page by page, in a tab you can watch, and waits for your yes before anything is submitted.",
-    metaTitle: "Ivyward for Chrome: finish university applications in your own browser",
+    metaTitle: "Ivyward for Chrome: apply in your own browser",
     description:
       "The free Ivyward extension lets the agents finish university application forms in your own Chrome when a school's site blocks cloud browsers. You watch, pause or take over at any time, review every answer, and approve before anything is submitted.",
     demo: "chrome",

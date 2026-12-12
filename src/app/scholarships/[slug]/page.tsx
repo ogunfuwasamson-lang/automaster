@@ -8,7 +8,7 @@ import { TranslationLinks } from "@/components/library/translation-links";
 import { ShareRow } from "@/components/growth/share-row";
 import { Crumbs, Cta, Faq, LibraryShell, Related, ShortAnswer, longDate } from "@/components/library/library";
 import { WhatsAppChannel } from "@/components/growth/whatsapp-channel";
-import { metaDescription } from "@/lib/meta-text";
+import { metaDescription, pageTitle, nameForms } from "@/lib/meta-text";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!s) return {};
   const description = metaDescription(`${s.summary.split(". ")[0]}. Who can apply, what it pays for, the usual deadline and how to apply.`);
   return {
-    title: metaTitle(s),
+    title: pageTitle(...nameForms(s.name).flatMap((n) => [`${n}: eligibility and how to apply`, `${n}: how to apply`])),
     description,
     keywords: [s.name, `${s.name} eligibility`, `${s.name} deadline`, `${s.country} scholarship`, `${s.funding.toLowerCase()} scholarship ${s.country}`, ...s.levels.map((l) => `${l} scholarship ${s.country}`)],
     alternates: {

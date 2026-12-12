@@ -5,7 +5,7 @@ export const SITE = {
   name: "Ivyward",
   url: "https://tryivyward.com",
   tagline: "Your way in.",
-  title: "Ivyward: study abroad with AI agents, from application to your first day",
+  title: "Study abroad with AI agents, start to finish | Ivyward",
   description:
     "Ivyward takes international students from their first application to their first day in school. AI agents shortlist programmes that fit you, draft and fact-check your essays, fill in and submit each school's online application, ask for fee waivers and find scholarships. After an admission they chase funding, and your dashboard walks you through the visa, school fees and travel, step by step. You review and sign everything. Start free with 25 credits.",
   short: "From your first application to your first day in school: AI agents for studying abroad. You review and sign everything.",

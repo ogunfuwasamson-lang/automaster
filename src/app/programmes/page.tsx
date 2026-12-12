@@ -10,7 +10,7 @@ import { DESTINATIONS, FIELD_PAGES, allPages, monthName, monthsAhead, pathOf } f
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Programmes by country and field, with deadlines and fees",
+  title: "Programmes by country and field, with deadlines",
   description: "Master's, PhD and bachelor's programmes for international students by destination and field: deadlines, tuition, test rules and funding, checked.",
   alternates: { canonical: "/programmes" },
 };

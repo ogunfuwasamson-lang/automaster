@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageTitle } from "@/lib/meta-text";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ItemListJsonLd } from "@/components/seo/json-ld";
@@ -31,7 +32,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   if (!c) return {};
   const name = countryName(c.code);
   return {
-    title: title(name),
+    title: pageTitle(title(name), `Scholarships in ${name} for international students`, `Scholarships in ${name}`),
     description: `${c.rows.length.toLocaleString("en")} scholarships, grants and loans in ${name} that international students can apply for, each checked against its official page, with amounts and deadlines.`,
     alternates: { canonical: `/funding/in/${countrySlug(c.code)}` },
   };

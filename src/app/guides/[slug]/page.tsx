@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageTitle } from "@/lib/meta-text";
 import { notFound } from "next/navigation";
 import { GUIDES, guide, relatedCards } from "@/content";
 import { DESTINATIONS } from "@/lib/programme-pages";
@@ -37,7 +38,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!g) return {};
   const description = metaDescription(g.description);
   return {
-    title: g.seoTitle ?? g.title,
+    title: pageTitle(g.seoTitle ?? g.title, g.title),
     description,
     keywords: g.keywords,
     alternates: { canonical: `/guides/${g.slug}`, types: { "text/markdown": `/md/guides/${g.slug}` }, languages: langs(g.slug) },
