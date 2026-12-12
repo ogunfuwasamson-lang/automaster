@@ -1,0 +1,33 @@
+{
+  "id": "v-2026-12-12",
+  "kind": "hook-demo",
+  "title": "the clarendon scholarship has no separate application form",
+  "caption": "the clarendon scholarship at oxford: there's no separate form to fill in. you're considered automatically when you apply to your oxford course by its december or january deadline marked for funding. any nationality 🎓 details from the official page, checked on ivyward\n\n#clarendon #oxford #fullyfundedscholarship #scholarships #mastersabroad #studyinuk #internationalstudents #studytok",
+  "ai_people": true,
+  "facts": "Ivyward find_scholarships (UK, Master's) and scholarship_deadlines: Clarendon Fund Scholarships, fully funded, master's and PhD, graduate applicants to Oxford of any nationality, judged on academic merit; automatic consideration with the Oxford application; apply for the Oxford course by its December or January deadline marked for funding consideration; official page ox.ac.uk/clarendon. Page /scholarships/clarendon linked on main (src/content/countries.ts, guides). 12 Dec 2026",
+  "sources": "hook still: MiniMax image-01 (Monid); hook clip: Kling 2.6 i2v 720p 5 s (Monid)",
+  "segments": [
+    {
+      "type": "clip",
+      "seconds": 5,
+      "url": "https://v16-kling-fdl.klingai.com/bs2/upload-ylab-stunt-sgp/muse/926143054183661598/VIDEO/20261212/14b6974bf4298793adb83e90354a435a-243c9573-05c5-4174-bb5f-96c075b9f92c_c2pa.mp4?cacheKey=ChtzZWN1cml0eS5rbGluZy5tZXRhX2VuY3J5cHQSsAEMzhQbDDwgrR7BfXoMITwMS4SM5gbPecmj7-Tlumacq0BUZc9YW2dGr1TyAJCj1GArhqK-qvBjbhyZ-y_c-q57R8lmIz61VWxYVxDYgS56an0Bfnj2bvqP8eKTeRXzjw3s91Trry-pSz_CacZKFkOSds_5ZV-BZocfMT_yCDzvLGgG8xM9L2kY5bGL9AglGVw-nN6hZYzmhjXiFfKcEMMlpVv4Pq7Jzt3MW_ED2EHShBoSbgFFnrpiqTZzapT733K7iU3CIiDC7aZrIfXhkQYNezbSD6edBVrdmlpa698tWctA00PNfigFMAE&x-kcdn-pid=112781&ksSecret=9c889d84159856ed35eb3acdcdecdc8a&ksTime=6b446cfc",
+      "text": "pov: you spend an hour looking for the clarendon scholarship application form and find out there isn't one 😭"
+    },
+    {
+      "type": "scroll",
+      "seconds": 9,
+      "url": "https://tryivyward.com/scholarships/clarendon",
+      "text": "you're considered when you apply to your oxford course by its funding deadline",
+      "textPos": "bottom",
+      "from": 0,
+      "speed": 200
+    },
+    {
+      "type": "card",
+      "seconds": 2.5,
+      "text": "Ivyward",
+      "sub": "every scholarship deadline, free, on tryivyward.com"
+    }
+  ],
+  "seconds": 16.52
+}
