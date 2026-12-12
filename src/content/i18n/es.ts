@@ -186,7 +186,7 @@ Ivyward encuentra programas donde tus intereses encajan con el profesorado y la 
       ["¿Necesito maestría para un doctorado en Estados Unidos?", "No. Muchos estudiantes entran al doctorado directamente desde la licenciatura. En el Reino Unido y Europa suele esperarse una maestría."],
     ],
     sources: [
-      ["UKRI: studentships (en inglés)", "https://www.ukri.org/what-we-do/developing-people-and-skills/find-studentships-and-doctoral-training/"],
+      ["UKRI: studentships (en inglés)", "https://www.ukri.org/apply-for-funding/ukri-funded-studentships/"],
       ["EURAXESS", "https://euraxess.ec.europa.eu/"],
     ],
     related: ["becas-maestria-totalmente-financiadas", "becas-para-latinoamericanos"],
@@ -343,7 +343,7 @@ Ivyward también cubre el pregrado: lista realista de universidades, ensayos red
       ["¿Se puede estudiar gratis en una universidad de EE. UU.?", "Para algunos, sí: las universidades need-blind para internacionales que cubren toda la necesidad (Harvard, Yale, Princeton, MIT…) financian a los admitidos según los ingresos de su familia."],
     ],
     sources: [
-      ["The Profs: fechas UCAS 2027 (en inglés)", "https://www.theprofs.co.uk/student-resources/university-applications/ucas-key-dates-and-deadlines-for-2027-entry/"],
+      ["UCAS: plazo para 2027 (en inglés)", "https://www.ucas.com/events/2027-entry-deadline-for-all-undergraduate-courses-except-those-with-a-15-october-deadline-475546"],
       ["Oriel Admissions: universidades need-blind (2026, en inglés)", "https://orieladmissions.com/need-blind-need-aware-international-students/"],
     ],
     related: ["exencion-tasa-de-solicitud", "becas-maestria-totalmente-financiadas"],

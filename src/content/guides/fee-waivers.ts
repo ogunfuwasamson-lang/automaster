@@ -90,7 +90,7 @@ Ivyward's agents read each program's waiver policy, apply for any waiver you qua
     ["MIT Graduate Admissions: application fee waiver", "https://oge.mit.edu/graduate-admissions/applications/application-fee-waiver"],
     ["Stanford Graduate Admissions: application fee", "https://gradadmissions.stanford.edu/apply/application-fee"],
     ["Georgia Tech: application fee waivers", "https://grad.gatech.edu/admissions/application-fee-waivers"],
-    ["Brown University: fee waiver and reduction", "https://gradfunding.brown.edu/financial-aid-basics/fee-waiver-and-reduction"],
+    ["Brown University: fee waiver and reduction", "https://graduateschool.brown.edu/apply/application-fee-waivers"],
   ],
   related: ["universities-with-no-application-fee", "fully-funded-masters-scholarships-international-students", "how-to-apply-to-graduate-school", "how-to-email-a-professor"],
 };

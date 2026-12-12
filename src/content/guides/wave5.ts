@@ -54,7 +54,7 @@ Ivyward's agents build a shortlist that fits your actual record: they read each 
   sources: [
     ["UCAS: postgraduate entry requirements", "https://www.ucas.com/postgraduate"],
     ["EducationUSA: graduate admissions", "https://educationusa.state.gov/"],
-    ["DAAD: requirements for study in Germany", "https://www2.daad.de/deutschland/en/"],
+    ["DAAD: requirements for study in Germany", "https://www.daad.de/en/studying-in-germany/requirements/overview/"],
   ],
   related: ["how-to-build-a-university-shortlist", "statement-of-purpose-guide", "convert-gpa-to-us-4-scale"],
 };
@@ -403,7 +403,7 @@ Ivyward's [deadline lists by month](/deadlines) show what's closing soon, and it
     ["When is the German summer semester 2027 deadline?", "Often 15 January 2027 for courses that use uni-assist, but universities set their own dates and some are earlier. uni-assist asks you to apply at least 8 weeks before the deadline."],
   ],
   sources: [
-    ["Aberystwyth University: January 2027 courses", "https://www.aber.ac.uk/en/study-with-us/pg-studies/study-options/jan2027/"],
+    ["Aberystwyth University: postgraduate start dates", "https://www.aber.ac.uk/en/study-with-us/pg-studies/apply/dates/"],
     ["Loughborough University: begin your studies in January 2027", "https://lboro.ac.uk/study/postgraduate/masters-degrees/january-start/"],
     ["Liverpool John Moores University: January 2027 intake", "https://cm-prod.ljmu.ac.uk/campaigns/january-intake-2027"],
     ["Toronto Metropolitan University: January start", "https://www.torontomu.ca/international/admissions/how-to-apply/january-start/"],
@@ -555,7 +555,7 @@ Ivyward's interviewer asks about each period on your CV, turns the answers into 
     ["Should I mention my gap in my statement of purpose?", "Briefly, if it isn't obvious from your CV, and turn it into evidence: what you did and why it leads to this degree."],
   ],
   sources: [
-    ["UCAS: personal statements", "https://www.ucas.com/undergraduate/applying-to-university/writing-your-personal-statement"],
+    ["UCAS: personal statements", "https://www.ucas.com/applying/applying-to-university/writing-your-personal-statement"],
     ["EducationUSA: applying", "https://educationusa.state.gov/"],
   ],
   related: ["statement-of-purpose-guide", "cv-for-masters-application", "student-visa-proof-of-funds"],
@@ -647,7 +647,7 @@ Ivyward tracks each offer's conditions and deadlines, reminds you what's left, a
     ["What if I miss a condition?", "Contact admissions immediately. Some will still accept you, defer you or offer another course."],
   ],
   sources: [
-    ["UCAS: conditional and unconditional offers", "https://www.ucas.com/undergraduate/after-you-apply/types-offer"],
+    ["UCAS: conditional and unconditional offers", "https://www.ucas.com/applying/after-you-apply/types-of-offers"],
     ["GOV.UK: Student visa", "https://www.gov.uk/student-visa"],
   ],
   related: ["apply-for-masters-in-the-uk", "how-to-apply-to-graduate-school", "student-visa-proof-of-funds"],
@@ -696,7 +696,7 @@ Ivyward's [matcher](/match) shows programmes that fit your field and budget acro
   sources: [
     ["GOV.UK: Graduate visa", "https://www.gov.uk/graduate-visa"],
     ["IRCC: work after graduation", "https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/work/after-graduation.html"],
-    ["DAAD: study in Germany", "https://www2.daad.de/deutschland/en/"],
+    ["DAAD: study in Germany", "https://www.daad.de/en/"],
   ],
   related: ["post-study-work-visas-by-country", "affordable-countries-to-study-abroad", "cost-of-masters-abroad-by-country", "fully-funded-masters-scholarships-international-students"],
 };

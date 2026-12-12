@@ -65,7 +65,7 @@ Ivyward is priced for African applicants: in Africa, the checked shortlist is fr
   sources: [
     ["Nairametrics: US says Nigerian students with valid F-1 and J-1 visas unaffected (Feb 2026)", "https://nairametrics.com/2026/02/24/visa-restrictions-us-says-nigerian-students-with-valid-f1-j1-visas-unaffected/"],
     ["Nairametrics: UK raises student visa proof of funds from 30 November 2026", "https://nairametrics.com/2026/10/28/uk-raises-student-visa-proof-of-funds-to-14130-from-november-30/"],
-    ["BUILA: shorter Graduate route from January 2027", "https://www.buila.ac.uk/articles/shorter-graduate-route-from-january-2027-uk-govt-confirms"],
+    ["GOV.UK: Graduate visa (18 months if you apply from 1 January 2027)", "https://www.gov.uk/graduate-visa"],
     ["CIC News: Canada raises study permit proof of funds (Aug 2026)", "https://www.cicnews.com/2026/08/canada-hikes-funds-needed-by-study-permit-applicants-0879805.html"],
     ["Commonwealth Scholarship Commission: Master's Scholarships", "https://cscuk.fcdo.gov.uk/masters"],
   ],

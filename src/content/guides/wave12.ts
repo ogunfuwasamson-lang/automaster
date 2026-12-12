@@ -911,7 +911,7 @@ See [post-study work visas by country](/guides/post-study-work-visas-by-country)
 
 // ---------------------------------------------------------------- AI master's in Europe
 
-const UVA_APPLY = "https://www.uva.nl/en/programmes/masters/artificial-intelligence/application-and-admission/international-prior-education/international-prior-education-foldout-menu.html";
+const UVA_APPLY = "https://www.uva.nl/en/masters/masters-programmes/artificial-intelligence/application-and-admission";
 const UVA_MERIT = "https://www.uva.nl/en/masters/masters-programmes/artificial-intelligence/amsterdam-merit-scholarship";
 const KTH_ML = "https://www.kth.se/en/studies/master/machine-learning/";
 const KTH_FEES = "https://www.kth.se/en/studies/master/machine-learning/fees-machine-learning-1.909974";

@@ -73,7 +73,7 @@ Ivyward applies to UK universities directly on their portals: it creates each ac
   sources: [
     ["GOV.UK: Student visa", "https://www.gov.uk/student-visa"],
     ["Nairametrics: UK raises student visa proof of funds from 30 November 2026", "https://nairametrics.com/2026/10/28/uk-raises-student-visa-proof-of-funds-to-14130-from-november-30/"],
-    ["BUILA: shorter Graduate route from January 2027", "https://www.buila.ac.uk/articles/shorter-graduate-route-from-january-2027-uk-govt-confirms"],
+    ["GOV.UK: Graduate visa (18 months if you apply from 1 January 2027)", "https://www.gov.uk/graduate-visa"],
   ],
   related: ["scholarships/chevening", "scholarships/commonwealth-masters", "student-visa-proof-of-funds", "statement-of-purpose-guide"],
 };
