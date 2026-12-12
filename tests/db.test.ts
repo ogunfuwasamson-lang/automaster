@@ -147,6 +147,32 @@ d("database invariants", () => {
     await expect(db.query(`delete from events where id = $1`, [rows[0].id])).rejects.toThrow(/append-only/);
   });
 
+  it("trigger functions are off the public API but still fire for roles that can't execute them", async () => {
+    for (const role of ["anon", "authenticated"]) {
+      for (const fn of ["handle_new_user()", "events_append_only()"]) {
+        const { rows } = await db.query(`select has_function_privilege($1, $2, 'execute') as ok`, [role, `public.${fn}`]);
+        expect(rows[0].ok).toBe(false);
+      }
+    }
+    // stands in for supabase_auth_admin and the app: allowed to write the tables, no EXECUTE on the functions
+    await db.query("begin");
+    try {
+      await db.query("create role trigger_probe nologin bypassrls");
+      await db.query("grant usage on schema auth to trigger_probe; grant insert on auth.users to trigger_probe; grant usage on schema public to trigger_probe; grant select, insert, update on public.events to trigger_probe");
+      await db.query("set local role trigger_probe");
+      const uid = "00000000-0000-0000-0000-0000000000c1";
+      await db.query(`insert into auth.users(id, email) values ($1, 'carol@x.com')`, [uid]);
+      await db.query("reset role");
+      const p = await db.query(`select count(*)::int as n from profiles where id = $1`, [uid]);
+      expect(p.rows[0].n).toBe(1);
+      const ev = await db.query(`insert into events(user_id, actor, action) values ($1, 'agent:test', 'x') returning id`, [uid]);
+      await db.query("set local role trigger_probe");
+      await expect(db.query(`update public.events set action = 'y' where id = $1`, [ev.rows[0].id])).rejects.toThrow(/append-only/);
+    } finally {
+      await db.query("rollback");
+    }
+  });
+
   it("sign grant cannot be loosened", async () => {
     await expect(
       db.query(`update grants set mode = 'auto' where user_id = $1 and capability = 'sign'`, [ALICE]),
