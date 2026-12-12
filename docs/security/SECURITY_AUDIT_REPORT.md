@@ -82,3 +82,20 @@ Existing controls verified to work (by reading the code and, where marked, by te
 - **Secrets rotation.** No secret was found in the repository or history scan; rotate `CRON_SECRET` and the
   Supabase service-role key once the move off Vercel is done, since they'll have been copied between systems.
 - **Postcss in Next's tooling**: clears with the next Next.js minor upgrade.
+
+## 6. Since this report
+
+- **7 Dec 2026, the review's security items (S1–S9):** the worker's secret is sent only to the app's own address, never
+  a request's host (`lib/kick.ts`); deadline-alert sign-ups can't flood an inbox (`lib/alert-limits.ts`); a script
+  policy on the signed-in pages, report-only first (`lib/csp.ts`, reports to `/api/csp-report`); limits on the public
+  endpoints that write (`lib/rate-limit.ts`); public addresses match whole segments (`lib/public-paths.ts`); retention
+  periods applied daily and stated on the privacy page (`lib/retention.ts`); operator alert emails leave out personal
+  details (`lib/redact.ts`); a key per job and a way to change the encryption key (`lib/crypto.ts`, `lib/rekey.ts`);
+  deleting an account removes every stored file (`lib/delete-account.ts`). Chrome extension keys unused for 60 days
+  stop working (`lib/key-age.ts`).
+- **12 Dec 2026:** three trigger functions (`handle_new_user`, `events_append_only`, `rls_auto_enable`) were taken off
+  the public API by revoking EXECUTE from `public`, `anon` and `authenticated` (`0053_lock_trigger_functions.sql`).
+  Supabase's security advisor still lists, for later: nine functions without a fixed `search_path`, `pg_net` in the
+  public schema, and leaked-password protection off.
+- Still open from section 5: the script policy is report-only and not yet enforced; whether `CRON_SECRET` and the
+  service-role key were rotated after the move off Vercel isn't recorded here.
