@@ -24,7 +24,7 @@ export const fullyFunded2027: Guide = {
     "postgraduate scholarships 2027",
   ],
   answer:
-    "Still open on 11 December 2026 for a 2027 start: Gates Cambridge (courses with a 6 January 2027 deadline; the 8 December round has passed), Clarendon at Oxford (with your course's January deadline), Erasmus Mundus master's (each programme's own deadline), DAAD's EPOS courses in Germany, and Mastercard Foundation partner universities. Opening in early 2027: Türkiye Bursları (10 January to 20 February), the Swedish Institute scholarship (SI applications 9 to 25 February), the Joint Japan/World Bank scholarship (18 January to 26 February), the Chinese Government Scholarship, Global Korea and Stipendium Hungaricum. Closed for 2027: Chevening, Knight-Hennessy, Commonwealth Master's and Commonwealth Shared Scholarships (8 December 2026).",
+    "Still open on 11 December 2026 for a 2027 start: Gates Cambridge (courses with a 6 January 2027 deadline; the 8 December round has passed), Clarendon at Oxford (with your course's January deadline), Erasmus Mundus master's (each programme's own deadline), DAAD's EPOS courses in Germany, and Mastercard Foundation partner universities. Opening in early 2027: Türkiye Bursları (10 January to 20 February), the Swedish Institute scholarship (SI applications 9 to 25 February), the Joint Japan/World Bank scholarship (18 January to 26 February), the Chinese Government Scholarship, Global Korea and Stipendium Hungaricum. Closed for 2027: Chevening, Knight-Hennessy, Commonwealth Master's and Commonwealth Shared Scholarships (closed 10 December 2026).",
   body: `
 For a month-by-month list of what you can still apply for, see [scholarships still open, January to March 2027](/guides/scholarships-closing-january-to-march-2027).
 
@@ -53,7 +53,7 @@ These were taking applications when we last checked, on 11 December 2026. Dates 
 
 - **Chevening**: closed on 6 October 2026. Shortlisted applicants hear in mid-February 2027. The next round usually opens in early August. [Timeline](/guides/chevening-scholarship-2027-2028)
 - **Commonwealth Master's and PhD (UK)**: the CSC form closed on 20 October 2026; your nominating agency's deadline was earlier. [Guide](/guides/commonwealth-scholarships-2027)
-- **Commonwealth Shared Scholarships (UK)**: closed at 16:00 GMT on 8 December 2026.
+- **Commonwealth Shared Scholarships (UK)**: closed at 16:00 GMT on 10 December 2026.
 - **Knight-Hennessy (Stanford)**: closed on 6 October 2026.
 - **Rhodes (Oxford)**: most constituencies closed between July and October 2026.
 
@@ -237,12 +237,12 @@ export const commonwealth2027: Guide = {
   slug: "commonwealth-scholarships-2027",
   title: "Commonwealth Scholarships 2027-28: Master's, PhD and Shared, deadlines and how to apply",
   seoTitle: "Commonwealth Scholarship 2027-28: deadlines and how to apply",
-  description: "The three Commonwealth Scholarships for UK study from September 2027: which have closed, why the Shared Scholarships are still open until 8 December 2026, who's eligible and what they pay.",
+  description: "The three Commonwealth Scholarships for UK study from September 2027: all three have now closed, including the Shared Scholarships on 10 December 2026. Who's eligible, what they pay and how to plan for 2028-29.",
   category: "Funding",
-  updated: U,
+  updated: "2026-12-12",
   keywords: ["commonwealth scholarship 2027", "commonwealth scholarship 2027 deadline", "commonwealth scholarship 2027-28", "commonwealth shared scholarship", "commonwealth scholarship 2027 requirements", "commonwealth masters scholarships 2027", "commonwealth phd scholarships 2027"],
   answer:
-    "For UK study starting in September 2027, the Commonwealth Master's and PhD Scholarships closed in October 2026, but the Commonwealth Shared Scholarships are open until 16:00 GMT on Tuesday 8 December 2026. They pay full tuition, return airfare and £1,712 a month (£2,000 in London) for a one-year master's at a participating UK university, for citizens of eligible Commonwealth countries who couldn't otherwise afford it. You apply on CSC Central and to the course; universities nominate candidates in March 2027.",
+    "For UK study starting in September 2027, all three Commonwealth Scholarships have closed: the Master's and PhD Scholarships in October 2026, and the Commonwealth Shared Scholarships at 16:00 GMT on Thursday 10 December 2026. The Shared Scholarships pay full tuition, return airfare and £1,712 a month (£2,000 in London) for a one-year master's at a participating UK university, for citizens of eligible Commonwealth countries who couldn't otherwise afford it. If you applied, universities nominate candidates to the CSC in March 2027. If you missed it, plan for the 2028-29 round.",
   body: `
 ## The three schemes for 2027-28
 
@@ -250,7 +250,7 @@ export const commonwealth2027: Guide = {
 | --- | --- | --- | --- |
 | Commonwealth Master's | One-year master's | Through your country's nominating agency, then CSC Central | Closed (CSC form closed 20 October 2026) |
 | Commonwealth PhD | PhD | Through a nominating agency, then CSC Central | Closed |
-| Commonwealth Shared | One-year master's at participating universities | CSC Central plus the university course application | **Open until 16:00 GMT, 8 December 2026** |
+| Commonwealth Shared | One-year master's at participating universities | CSC Central plus the university course application | Closed (16:00 GMT, 10 December 2026) |
 
 ## What the Shared Scholarship pays
 
@@ -268,11 +268,13 @@ export const commonwealth2027: Guide = {
 - You haven't studied or worked for a year or more in a high-income country.
 - Able to start in the UK by September 2027. There is **no age limit**.
 
-## How to apply before 8 December
+## How the Shared Scholarship application works
+
+The 2027-28 round closed at 16:00 GMT on 10 December 2026. The steps below are how it worked, so you can prepare for the next round.
 
 1. Choose an eligible master's at a participating UK university (the CSC lists university contacts).
 2. Apply to the course itself through the university.
-3. Complete the scholarship application on **CSC Central** and upload your documents before 16:00 GMT on 8 December 2026.
+3. Complete the scholarship application on **CSC Central** and upload your documents before the CSC deadline (16:00 GMT on 10 December 2026 for the 2027-28 round).
 4. Universities make the first selection and nominate candidates to the CSC in March 2027.
 
 ## Writing the application
@@ -284,12 +286,13 @@ The CSC scores development impact heavily. Say what specific problem at home the
 For 2028-29, find your national nominating agency early. Its deadline, often August to October, comes before the CSC's own, and missing it ends the application whatever the CSC date says.
 `,
   faq: [
-    ["Is the Commonwealth Scholarship 2027 still open?", "The Master's and PhD schemes closed in October 2026. The Commonwealth Shared Scholarships are open until 16:00 GMT on 8 December 2026."],
+    ["Is the Commonwealth Scholarship 2027 still open?", "No. The Master's and PhD schemes closed in October 2026, and the Commonwealth Shared Scholarships closed at 16:00 GMT on 10 December 2026."],
     ["Is there an age limit for the Commonwealth Shared Scholarship?", "No. There is no age limit."],
     ["How much is the Commonwealth Scholarship stipend for 2027-28?", "£1,712 a month, or £2,000 at universities in the London area, plus tuition and airfare."],
     ["Can Nigerians apply for Commonwealth Shared Scholarships?", "Yes, Nigeria is an eligible country. You must also meet the residence, degree and financial-need rules."],
   ],
   sources: [
+    ["CSC: Commonwealth Shared Scholarships", "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-shared-scholarships"],
     ["CSC: Commonwealth Shared Scholarships, 2027 applications", "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-shared-scholarships-applications/"],
     ["CSC: Commonwealth Master's Scholarships", "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-masters-scholarships/"],
     ["CSC: university contacts for Shared Scholarships", "https://cscuk.fcdo.gov.uk/commonwealth-shared-scholarships-university-contact-details/"],

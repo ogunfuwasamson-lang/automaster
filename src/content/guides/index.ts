@@ -34,6 +34,7 @@ import { usPhd, asiaBachelors, usNursing, socialWorkAfrica } from "./wave14";
 import { bangladesh, sriLanka, cameroon, somalia, vietnam, latinAmerica, manchesterWarwick, usAnalyticsFinance, europeEngineering, europeMbaFinance } from "./wave13";
 import { indonesia, nepal, morocco, arabWorld, mozambique, franceApply, ucl, toronto, canadaEngineering, aiEurope } from "./wave12";
 import { ukVisaAfterAdmission, canadaPermitAfterAdmission, usVisaAfterAdmission } from "./after-admission";
+import { fulbrightHomeRule } from "./wave15";
 import { lowGpa, gpaConvert, moiLetter, canadaNoIelts, ukNoIelts, usaNoIelts, noGre, januaryIntake, costByCountry, ageLimits, gapYears, oneVsTwoYear, offers, chooseCountry } from "./wave5";
 
 // order within a category is the order on /guides
@@ -130,6 +131,7 @@ export const GUIDES: Guide[] = [
   ukVisaAfterAdmission,
   canadaPermitAfterAdmission,
   usVisaAfterAdmission,
+  fulbrightHomeRule,
   proofOfFunds,
   postStudyWork,
   bestAiTools,

@@ -95,7 +95,7 @@ export const SCHOLARSHIPS: Scholarship[] = [
       "Gates Cambridge pays the full cost of a postgraduate degree at the University of Cambridge for applicants from outside the UK: university fees, a maintenance allowance, one economy flight each way and visa costs. Around 80 scholarships are awarded each year. You apply through the normal Cambridge graduate application and tick the Gates Cambridge box. US citizens apply in the October round; everyone else by the December or January funding deadline for their course.",
     covers: ["The University Composition Fee", "A maintenance allowance for a single student", "One economy airfare at the start and end of the course", "The visa and Immigration Health Surcharge", "Discretionary funding for academic development, family and fieldwork"],
     eligibility: ["Citizen of any country outside the United Kingdom", "Applying for a full-time master's (one year or more) or PhD at Cambridge", "Outstanding intellectual ability, leadership potential and a commitment to improving the lives of others"],
-    deadline: "For 2027 entry: US citizens resident in the US by 14 October 2026 (closed); everyone else by 8 December 2026 or 6 January 2027, depending on the course, as listed in the Cambridge Course Directory.",
+    deadline: "For 2027 entry: US citizens resident in the US by 14 October 2026 (closed); everyone else by 8 December 2026 (passed) or 6 January 2027, depending on the course, as listed in the Cambridge Course Directory.",
     howToApply: [
       "Apply to your Cambridge course through the university's graduate application portal",
       "Complete the Gates Cambridge section in the same form, including a personal statement and a reference that speaks to leadership",
@@ -103,7 +103,7 @@ export const SCHOLARSHIPS: Scholarship[] = [
     ],
     tips: ["The Gates statement is separate from your course statement. Make it about leadership and social commitment", "Ask one referee to write specifically about leadership and impact", "Apply in the earliest funding round your course allows"],
     url: "https://www.gatescambridge.org/",
-    updated: "2026-11-15",
+    updated: "2026-12-12",
     faq: [
       ["Is Gates Cambridge fully funded?", "Yes. It covers Cambridge fees, a living allowance, flights, visa costs and the health surcharge."],
       ["Do I need a separate application for Gates Cambridge?", "No separate portal. You apply in the Cambridge graduate application and complete the Gates Cambridge section there."],
@@ -415,14 +415,14 @@ export const SCHOLARSHIPS: Scholarship[] = [
     funding: "Fully funded",
     forWhom: "International secondary-school students nominated by their school, applying to the University of Toronto",
     summary:
-      "The Lester B. Pearson International Scholarship at the University of Toronto covers tuition, books, incidental fees and full residence support for four years of undergraduate study, for exceptional international students. You must be nominated by your secondary school, and apply to the University of Toronto by its November deadline. It is one of the few fully funded undergraduate scholarships for international students.",
+      "The Lester B. Pearson International Scholarship at the University of Toronto covers tuition, books, incidental fees and full residence support for four years of undergraduate study, for exceptional international students. You must be nominated by your secondary school and apply to the University of Toronto in October, then complete the Pearson application by early November. It is one of the few fully funded undergraduate scholarships for international students.",
     covers: ["Tuition", "Books and incidental fees", "Full residence support for four years"],
     eligibility: ["International student (not a Canadian citizen or permanent resident)", "In your final year of secondary school or graduated no earlier than the previous June", "Nominated by your school", "Exceptional academic results and creativity, plus leadership in your school or community"],
-    deadline: "School nominations and University of Toronto applications are due in early-to-mid November.",
-    howToApply: ["Ask your school counsellor to nominate you in October", "Apply to the University of Toronto by its November deadline", "Complete the Pearson application, including essays and a reference"],
+    deadline: "For 2027 entry (closed): school nominations by 9 October 2026, the University of Toronto application by 16 October 2026, and the Pearson application and documents by 6 November 2026.",
+    howToApply: ["Ask your school counsellor to nominate you before the early-October nomination deadline", "Apply to the University of Toronto by its mid-October Pearson deadline", "Complete the Pearson application and documents by early November"],
     tips: ["Start the nomination conversation with your school early", "Show a pattern of leadership and originality, not a list of activities"],
-    url: "https://future.utoronto.ca/pearson/about/",
-    updated: U,
+    url: "https://future.utoronto.ca/pearson-scholarship/",
+    updated: "2026-12-12",
     faq: [["Is the Lester B. Pearson scholarship for master's students?", "No. It is for international students starting an undergraduate degree at the University of Toronto."]],
   },
 ];

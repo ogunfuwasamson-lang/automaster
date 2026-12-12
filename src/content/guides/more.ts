@@ -6,23 +6,23 @@ export const deadlines2027: Guide = {
   slug: "application-deadlines-2027-intake",
   title: "September 2027 intake (Fall 2027): university and scholarship deadlines by country",
   seoTitle: "September 2027 intake: deadlines by country (Fall 2027)",
-  description: "When to apply for a September 2027 start, checked 21 November 2026: which scholarships are still open, the UCAS dates, and the usual university deadlines in the US, UK, Canada, Germany, the Netherlands, Australia and Asia.",
+  description: "When to apply for a September 2027 start, checked 21 November 2026 and updated 12 December 2026: which scholarships are still open, the UCAS dates, and the usual university deadlines in the US, UK, Canada, Germany, the Netherlands, Australia and Asia.",
   category: "Applying",
-  updated: "2026-11-21",
+  updated: "2026-12-12",
   keywords: ["september 2027 intake", "september intake 2027 uk", "fall 2027 intake", "fall 2027 application deadlines", "masters application deadlines 2027", "scholarship deadlines 2027", "when to apply for masters abroad", "September 2027 intake deadlines", "PhD application deadlines 2027", "ucas deadline 2027"],
   answer:
-    "For a September 2027 start, applications are open now. Still open for funding: the Commonwealth Shared Scholarships (until 16:00 GMT on 8 December 2026), Gates Cambridge's international round (8 December 2026 or 6 January 2027, by course), Erasmus Mundus programmes (to about February) and the Chinese Government Scholarship (embassy deadlines from January to March). Chevening and Commonwealth Master's closed in October. US PhD deadlines fall mostly in December, US and Canadian master's from December to February, and UK master's are often rolling into spring. UK undergraduate applications are due through UCAS by 18:00 UK time on 13 January 2027.",
+    "For a September 2027 start, applications are open now. Still open for funding: Gates Cambridge's international round for courses with a 6 January 2027 deadline (the 8 December 2026 date has passed), Erasmus Mundus programmes (to about February) and the Chinese Government Scholarship (embassy deadlines from January to March). Chevening and Commonwealth Master's closed in October, and the Commonwealth Shared Scholarships closed at 16:00 GMT on 10 December 2026. US PhD deadlines fall mostly in December, US and Canadian master's from December to February, and UK master's are often rolling into spring. UK undergraduate applications are due through UCAS by 18:00 UK time on 13 January 2027.",
   body: `
-## Scholarships for 2027 entry (checked 21 November 2026)
+## Scholarships for 2027 entry (checked 21 November 2026; Commonwealth Shared and Gates Cambridge updated 12 December 2026)
 
 | Scholarship | Usual window | 2027/28 status |
 |---|---|---|
 | [Chevening](/guides/chevening-scholarship-2027-2028) | August to early October | Closed 6 October 2026; interviews March to April 2027 |
-| [Commonwealth Shared](/guides/commonwealth-scholarships-2027) | October to December | **Open until 16:00 GMT, 8 December 2026** |
+| [Commonwealth Shared](/guides/commonwealth-scholarships-2027) | October to December | Closed 16:00 GMT, 10 December 2026 |
 | [Commonwealth Master's](/scholarships/commonwealth-masters) | Nominator deadline, then October | CSC form closed 20 October 2026 |
 | [Knight-Hennessy](/scholarships/knight-hennessy) | Early to mid October | Closed for 2027 |
 | [Rhodes](/scholarships/rhodes) | July to October by constituency | Most constituencies closed |
-| [Gates Cambridge](/scholarships/gates-cambridge) | Mid-October (US), early December or January (others) | International round open: 8 December 2026 or 6 January 2027, by course |
+| [Gates Cambridge](/scholarships/gates-cambridge) | Mid-October (US), early December or January (others) | International round: the 8 December 2026 date has passed; courses with a 6 January 2027 deadline are still open |
 | [Clarendon](/scholarships/clarendon) | Oxford course deadline in December or January | Open |
 | [Erasmus Mundus](/guides/erasmus-mundus-2027) | October to February, per programme | Open for many programmes |
 | [DAAD / EPOS](/guides/daad-scholarships-2027) | Per course | Check each course's own deadline |
@@ -67,7 +67,7 @@ Ivyward tracks every round for every programme and scholarship on your list, inc
 `,
   faq: [
     ["When is the deadline for the September 2027 intake?", "It depends on the country and course. US PhD deadlines are mostly in December 2026, US and Canadian master's from December 2026 to February 2027, UK master's often rolling into spring, Germany often 15 July for the winter semester, and UK undergraduate applications through UCAS by 18:00 UK time on 13 January 2027."],
-    ["Is it too late to apply for 2027 scholarships?", "No. Chevening and Commonwealth Master's have closed, but the Commonwealth Shared Scholarships are open until 8 December 2026, the Gates Cambridge international round closes on 8 December 2026 or 6 January 2027 by course, and Clarendon, Erasmus Mundus, the Chinese Government Scholarship, Eiffel, Stipendium Hungaricum, SISGP, Türkiye Bursları and GKS are open or coming up."],
+    ["Is it too late to apply for 2027 scholarships?", "No. Chevening, Commonwealth Master's and the Commonwealth Shared Scholarships (10 December 2026) have closed, but Gates Cambridge is still open for courses with a 6 January 2027 deadline, and Clarendon, Erasmus Mundus, the Chinese Government Scholarship, Eiffel, Stipendium Hungaricum, SISGP, Türkiye Bursları and GKS are open or coming up."],
     ["What is the UCAS deadline for 2027 entry?", "15 October 2026 for Oxford, Cambridge and most medicine, dentistry and veterinary courses; 18:00 UK time on 13 January 2027 for equal consideration on all other courses. You can apply late until 30 June 2027, and Clearing opens on 2 July 2027."],
     ["How early can I apply for a UK Student visa for September 2027?", "Up to 6 months before your course starts. Decisions usually take about 3 weeks, and you need your CAS from the university first."],
   ],
@@ -77,6 +77,7 @@ Ivyward tracks every round for every programme and scholarship on your list, inc
     ["uni-assist: deadlines and processing time", "https://www.uni-assist.de/en/how-to-apply/plan-your-application/deadlines-processing-time/"],
     ["GOV.UK: apply for a Student visa", "https://www.gov.uk/student-visa/apply"],
     ["Commonwealth Scholarship Commission: Shared Scholarships", "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-shared-scholarships-applications/"],
+    ["Gates Cambridge: application timeline", "https://www.gatescambridge.org/apply/timeline/"],
     ["Chevening: application timeline", "https://www.chevening.org/scholarships/application-timeline/"],
     ["Council of Graduate Schools: April 15 resolution", "https://cgsnet.org/resources/for-current-prospective-graduate-students/april-15-resolution"],
   ],
