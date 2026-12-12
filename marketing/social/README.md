@@ -1,8 +1,7 @@
 # Ivyward on X, LinkedIn and TikTok (through Buffer)
 
-**Status (12 Dec 2026):** the X and LinkedIn calendar below ends on 13 Dec 2026. The "Ivyward social: Buffer top-up"
-task is still on (every 3 hours); once every entry is in the past it writes nothing and says the calendar has
-finished. A new calendar has to be written and added here for X and LinkedIn to keep posting.
+**Status (12 Dec 2026):** a new one-month calendar runs from 14 Dec 2026 to 13 Jan 2027 (below). The first one
+(30 Nov – 13 Dec) is kept in `archive/`. The next calendar is needed by 13 Jan 2027.
 
 **TikTok changed on 7 Dec 2026:** photo slideshows and UGC-style videos, 2 slideshows + 1 video a day, made and
 scheduled by the daily task "Ivyward TikTok: daily slideshows and video". The playbook, renderers and posts live on
@@ -13,19 +12,32 @@ on the free plan, which holds at most **10 scheduled posts per channel at a time
 posts live here, and a small scheduled task ("Ivyward social: Buffer top-up") moves the next ones into Buffer as
 slots open. It never writes new posts.
 
-## The calendar (30 Nov – 13 Dec 2026, Lagos time)
+## The calendar (14 Dec 2026 – 13 Jan 2027, Lagos time)
 
 | File | Channel | Per day | Times (Lagos) |
 |---|---|---|---|
-| `x_posts.json` (from `x_2026-11-30.py`) | X, @use_ivyward | 15 (text, guide share card images, guide links) | 07:32 … 20:46 |
-| `linkedin_posts.json` (from `linkedin_2026-11-30.py`) | LinkedIn, Ivyward company page | 3, each with the guide's share card | 08:36, 12:42, 17:18 |
-| `tiktok_posts.json` (from `tiktok_2026-11-30.py`) | TikTok, @use_ivyward | **retired 7 Dec 2026** (faceless videos; the unposted ones are drafts in Buffer) | — |
+| `x_posts.json` | X, @use_ivyward | 15: text, guide links, guide share cards and generated images (465 in all, 61 with an image) | 07:32 … 20:46 |
+| `linkedin_posts.json` | LinkedIn, Ivyward company page | 3, each with a guide's share card or a generated image (93 in all) | 08:36, 12:42, 17:18 |
 
-Each entry has `id`, `dueAt` (ISO, +01:00), `text`, and `image` (+ `alt`) or `url` (TikTok video). Images are the
-site's own share cards (`https://tryivyward.com/guides/<slug>/opengraph-image`). TikTok videos are rendered with
-`marketing/video/render.mjs` (spec `"tall": true`) and served from the public Supabase Storage bucket `social`
-(`https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/tiktok/<id>.mp4`), uploaded by the
-workflow on the `social-media` branch.
+Both files are built by `python3 x_2026-12-14.py` from `x_days_2026_12_14_{a,b}.py` and
+`linkedin_days_2026_12_14_{a,b}.py`. The build checks every post before it writes anything: X's 280-character limit
+(a link counts as 23), each guide link against `src/content/guides`, the rules below, and that each generated image is
+used once on X and once on LinkedIn. Edit the `*_days_*` files and build again; never edit the JSON by hand.
+
+Each entry has `id`, `dueAt` (ISO, +01:00), `text`, and `image` (+ `alt`). Two kinds of image:
+- the site's own share cards: `https://tryivyward.com/guides/<slug>/opengraph-image`;
+- 20 generated images (Kling Image 4.0, free on Monid for a limited time, 20 images a day per workspace): scenes and
+  objects only, with no faces, no readable text, no logos and no real landmarks. They're in `media/calendar-2026-12/` on
+  the `social-media` branch, which uploads them to the public Supabase Storage bucket `social`:
+  `https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/<key>.jpg`. The keys and
+  alt texts are in `IMAGES` in `x_2026-12-14.py`.
+
+Dated facts in this calendar come from the site's guides as checked on 11–12 Dec 2026 (scholarship rounds, the UK
+Graduate visa change on 1 Jan 2027, January MBA rounds, UCAS on 13 Jan, Sweden on 15 Jan). If a guide changes before a
+post goes out, change the post too.
+
+The first calendar (30 Nov – 13 Dec 2026, with the retired TikTok videos) is in `archive/`, built by `x_2026-11-30.py`,
+`linkedin_2026-11-30.py` and `tiktok_2026-11-30.py`.
 
 Rules the posts follow (and any edit must keep): facts only from official sources or the site's checked guides; no
 Ivyward prices; never promise admission; no testimonials or made-up students; don't name the founder or say where
