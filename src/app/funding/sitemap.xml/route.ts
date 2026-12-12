@@ -8,6 +8,9 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   const all = await publicFunding();
+  // publicFunding() gives [] when the catalog query fails or times out (12 dec 2026: the live sitemap listed only the
+  // two hub pages). say the sitemap is unavailable instead, so crawlers keep the last good copy and retry
+  if (!all.length) return new Response("funding catalog unavailable, try again shortly\n", { status: 503, headers: { "retry-after": "600" } });
   const countries = [...new Set(all.flatMap((r) => r.host_countries ?? []))];
   const urls: [string, string][] = [
     ["/funding", ""],
