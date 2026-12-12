@@ -29,6 +29,7 @@ export const PUBLIC = [
   // search engines and AI crawlers: the sitemap, robots rules, llms.txt and the share-card images
   "/robots.txt",
   "/sitemap.xml",
+  "/sitemap-pages.xml", // the site's own pages, listed in the sitemap index at /sitemap.xml
   "/llms.txt",
   "/llms-full.txt",
   "/001a4b28caf4a499498bf53b8c331098.txt", // the IndexNow key file (src/lib/indexnow.ts)
