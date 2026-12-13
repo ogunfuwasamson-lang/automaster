@@ -604,6 +604,86 @@ def audience(text, country):
     return None, None
 
 
+# ---------- who an award is limited to, from its own words ----------
+
+GROUP_WORDS = re.compile(r"\b(care leavers?|care[- ]experienced|estranged|asylum seekers?|refugees?|sanctuary scholars?|women|female|black|"
+                         r"disabilit\w*|disabled|(?:son|daughter|child|children|dependant|dependent)s? of)\b", re.I)
+# "meet at least one of the following": a group is one way in, not the only one
+_ALTERNATIVES = re.compile(r"\b((at least|any) one of the following|one or more of the following|(meet|satisfy|fulfil) one of the following|"
+                           r"any of the following|widening participation (criteria|background|eligibility))\b", re.I)
+_NOT_A_LIMIT = re.compile(r"\b(prefer\w*|priority|encouraged|especially|particularly welcome|access requirements|reasonable adjustments?|"
+                          r"please contact|if you have a disability|disability (service|advisory|support|team)|support (for|available))\b", re.I)
+
+
+_THRESHOLD = re.compile(r"\b(?:household |family |annual |residual |parental )?incomes?\b[^.;£$€]{0,40}?[£$€]\s?\d[\d,.]*\s*k?\b"
+                        r"(?:\s*(?:and|to|-|–)\s*[£$€]?\s?\d[\d,.]*\s*k?\b)?", re.I)
+
+
+def without_thresholds(text):
+    """money text without the income limits in it, so a limit isn't read as the award's value ("£1,700 a year if your
+    household income is less than £20,000" -> "£1,700 a year if your")."""
+    return _THRESHOLD.sub(" ", text or "")
+
+
+def group_limit(name, text, words=GROUP_WORDS):
+    """the words that limit an award to a group (women, care leavers, Black students...), or None. A preference, a
+    contact line and one of several ways to qualify are not limits."""
+    if words.search(name or ""):
+        return f"{name} (who it's for, from its name)"
+    if _ALTERNATIVES.search(text or ""):
+        return None
+    for s in re.split(r"(?<=[.;])\s+", text or ""):
+        if words.search(s) and not _NOT_A_LIMIT.search(s):
+            return clean(s)[:300]
+    return None
+
+
+_PLACE = r"(?:the\s+)?[A-Z][\w'’.-]+(?:\s+[A-Z][\w'’.-]+){0,3}"
+_FROM_PLACES = re.compile(rf"\b(?:students?|applicants?|candidates?|nationals?|citizens?|scholars?|graduates?)\s+(?:from|of)\s+"
+                          rf"({_PLACE}(?:\s*,\s*{_PLACE})*(?:\s*,?\s+(?:and|or)\s+{_PLACE})?)")
+_DEMONYM = re.compile(r"\b(?:(?:to|for)\s+([A-Z][a-z]+)\s+(?:students?|nationals?|citizens?|applicants?|graduates?|candidates?)|"
+                      r"([A-Z][a-z]+)\s+(?:nationals?|citizens?))\b")
+
+
+def _country(place):
+    """'Jordan', 'the United States', or a country followed by other capitalised words ('Jordan The Bseisu') -> its code."""
+    words = re.sub(r"^the\s+", "", place.strip(), flags=re.I).split()
+    for n in range(len(words), 0, -1):
+        c = iso(" ".join(words[:n]))
+        if c:
+            return c
+    return None
+
+
+_HOST_NAMES = {"GB": r"\bUK\b|United Kingdom|British|England|English|Scotland|Scottish|Wales|Welsh|Northern Ireland|\bhome (fee )?(status|students?)",
+               "AU": r"Australian?|New Zealand|\bdomestic\b", "NZ": r"New Zealand|\bNZ\b|Australian?|\bdomestic\b",
+               "CA": r"Canadian?|Canada|\bdomestic\b", "US": r"\bU\.?S\.?\b|United States|American|\bdomestic\b",
+               "IE": r"Irish|Ireland|\bEU\b|European Union", "FR": r"French|France", "DE": r"German|Germany"}
+
+
+def nationalities_in(text, host=None):
+    """the countries an award is limited to by its own words ("students from Palestine, Syria, Lebanon and Jordan",
+    "German nationals"). A sentence that also names the host country is about home students and adds nothing, and so does
+    a preference."""
+    out = set()
+    for sentence in re.split(r"(?<=[.;:!?])\s+", text or ""):
+        if re.search(r"\b(prefer\w*|priority)\b", sentence, re.I):
+            continue
+        found = set()
+        for m in _FROM_PLACES.finditer(sentence):
+            codes = [_country(p) for p in re.split(r"\s*,\s*|\s+(?:and|or)\s+", m.group(1)) if p.strip()]
+            if codes and all(codes):
+                found.update(codes)
+        for m in _DEMONYM.finditer(sentence):
+            c = iso(m.group(1) or m.group(2))
+            if c:
+                found.add(c)
+        if host and (host in found or (found and re.search(_HOST_NAMES.get(host, r"(?!)"), sentence))):
+            continue
+        out |= found
+    return sorted(out)
+
+
 # awards a new applicant can't apply for: renewals, invitations, former holders only (they stay in the catalog, flagged)
 CLOSED_TO_NEW = re.compile(r"\b(renewals? only|for (current|previous|returning|former|existing) (recipients|scholars|scholarship holders|grantees|fellows) only|"
                            r"only (current|previous|returning|former|existing) (recipients|scholars|scholarship holders|grantees)|current recipients only|"

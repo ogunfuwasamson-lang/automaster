@@ -61,7 +61,7 @@ Unreachable from this session's network: deutschlandstipendium.de and bmftr.bund
 
 | Path | What |
 |---|---|
-| `common.py` | fetcher, robots, text, countries, money, dates, levels and fields, award types, requirements, the record and its checks, the writer |
+| `common.py` | fetcher, robots, text, countries, money (with income limits kept out of amounts: `without_thresholds`), dates, levels and fields, award types, requirements, who an award is limited to from its own words (`group_limit`, `nationalities_in`), the record and its checks, the writer |
 | `countries.json` | ISO 3166 countries with names, variants and demonyms |
 | `src_<source>.py` | one collector per source (below) |
 | `review.py` | Claude's hand checks: `sample` prints records to check, `add` records a review |
@@ -126,6 +126,10 @@ Each collector rewrites its data file and its manifest line; re-running is safe.
 | `waikato` | The University of Waikato's find-a-scholarship pages, at robots.txt's 10-second delay | 118 | whether it's accepting applications, the closing date, value, study levels, subject areas, description and eligibility, and the regulations PDF |
 | `surrey` | The University of Surrey's scholarship, bursary and studentship pages (`/fees-and-funding/scholarships-and-bursaries/...` and `/studentships/...`) | 72 | the key information table (study level, which students, what it's based on, amount; "off tuition fees" is a `tuition_discount`) or a studentship's facts (stipend: its largest yearly figure; application deadline), eligibility criteria and how to apply ("no need to apply" is automatic). Care-leaver, asylum-seeker and widening-participation awards are `restricted_to` |
 | `memorial` | Memorial University of Newfoundland's scholarship pages (every page `www.mun.ca/scholarships/site-map/` lists; Memorial has no sitemap.xml) | 1,158 | faculty, school and campus pages list each award as a heading and its terms; every content block is read (one page holds 123 awards, one block each), an award listed on two pages is kept once (the international page marks it open to international students), single-award pages (Schulich Leader, SHAD, Harrison McCain) are one award each, and the international entrance page's list is the scholarships international entrants are automatically considered for. Value where the terms state one ("valued at $1,000"), else the endowment note; places (Newfoundland and Labrador high schools, regions), Indigenous students and women labelled `restricted_to`; Doctor of Medicine and PharmD aren't read as PhDs |
+| `imperial` | Imperial College London's scholarships search (`/study/fees-and-funding/scholarships-search/<award>.php` in the sitemap) | 225 | each page's "Scholarship overview" facts (degree level, value, number of awards, academic year, tuition fee status, deadline with its Open/Closed word, departments) and its eligibility and application sections. An award with pages for several academic years is kept once, from its latest year (109 earlier-year pages folded in, listed in `details.other_years`). "Home" fee status alone is domestic; awards for women, Black or disabled students, refugees or care leavers are labelled `restricted_to` from their own words (not where the group is one of several ways to qualify), and nationality limits ("students from Palestine, Syria, Lebanon and Jordan", "German students") go in `nationalities`; funded PhD projects are `studentship` |
+| `qmul` | Queen Mary University of London's scholarships (`/scholarships/items/<award>.html` in the sitemap) | 75 | each page's "About the award" facts (level, course, country or region, value, number of awards, deadline) and its "More information". The site publishes most awards twice ("x" and "x-1"): one is kept (75 duplicates folded in). A list of countries under Country/Region becomes `nationalities` (Women in STEM: Bangladesh, India, Nepal, Pakistan, Sri Lanka); "Home" or "United Kingdom" is domestic, "All" or "Overseas" open to international students; household-income limits aren't read as the value. Robots asks for 1 s between requests |
+| `sherbrooke` | The Université de Sherbrooke's répertoire des bourses (`/admission/couts-et-aide-financiere/bourses-et-aide-financiere/repertoire-des-bourses/details/<reference>` in the sitemap; French) | 73 | each award's summary (reference, donor, deadline, value written "2000$", where it can be held, levels: 1er, 2e and 3e cycle are bachelor's, master's and PhD), objective, criteria and conditions. Canadian citizenship or permanent residence alone is domestic; a valid Canadian study permit among the criteria opens it to international students. The faculty list becomes subject fields; awards for Indigenous students (Premières Nations, Inuit, Métis) are labelled `restricted_to`. The sitemap lists 77 of the directory's pages; its search isn't read |
+| `brunel` | Brunel University of London's scholarships, discounts and PhD studentships (`/scholarships/<award>` and `/research/research-degrees/phd-studentships/<project>` in the sitemap) | 65 | a scholarship's summary block (open or closed, level, value, automatic or not), its award details (value, how many, application process) and eligibility; a studentship's side panel (who it's available to; the deadline, written month/day/year) with its eligibility and how to apply, and the stipend where stated. A studentship is one funded project, so the 202 whose deadline passed more than a year before the run are left out (rejected as old). EU applicants count as international (they pay overseas fees) |
 | `canterbury` | The University of Canterbury's scholarship pages (`/study/getting-started/scholarships/...` in the sitemap) | 348 | list pages (undergraduate, postgraduate, incoming first-year and doctoral scholarships by subject; equity lists) give each award as a card with its purpose, value and closing date (a yearly date such as "31 March" becomes the next one); prestigious and external awards (Rhodes, Sims Empire, Fulbright) have a page each. An award on several lists is kept once, with the lists noted; an equity list doesn't make an award restricted (it also lists awards its group can apply for among others): only the award's own words do. UC's full database is a search form on CommunityForce and isn't read |
 | `flagship` | the site's own profiles (`src/content/scholarships.ts`), checked on the live official pages | 19 | every amount, full date and name in a profile is looked for on its official page; 11 confirmed, 8 `needs_review` with the facts not found listed in `details.unconfirmed` (several are on deeper pages: add those pages next) |
 
@@ -178,10 +182,10 @@ a changed site than ended awards (`force` in either workflow, or `psql -v force=
 from the console's review queue (Funding catalog > Review queue: looks right, fix, reject; saved as `funding_reviews`
 with reviewer `staff:<id>`) are put back after every load, so a reload never undoes them.
 
-## Where the runs stand (12 Dec 2026)
+## Where the runs stand (13 Dec 2026)
 
-- 332,276 records from 49 sources: 217,687 apprenticeships from the two boards (`ihk`, `labonnealternance`) and 114,589
-  scholarships, grants, fellowships and loans. 12 Dec added `canterbury` (348), `memorial` (1,158), `unb` (1,904), `sydney` (1,059), `standrews` (154), `auckland` (722), `massey` (384), `waikato` (118), `surrey` (72). 8 Dec added `scholarshipamerica` (430) and `mastercard` (30); 9 Dec added
+- 332,714 records from 53 sources: 217,687 apprenticeships from the two boards (`ihk`, `labonnealternance`) and 115,027
+  scholarships, grants, fellowships and loans. 13 Dec added `imperial` (225), `qmul` (75), `sherbrooke` (73), `brunel` (65). 12 Dec added `canterbury` (348), `memorial` (1,158), `unb` (1,904), `sydney` (1,059), `standrews` (154), `auckland` (722), `massey` (384), `waikato` (118), `surrey` (72). 8 Dec added `scholarshipamerica` (430) and `mastercard` (30); 9 Dec added
   `vliruos` (20), `worldbank` (43), `studyinnl` (44), `turkiye` (6), `ares` (10), `edinburgh` (30), `manchester` (15),
   `mcgill` (2,099), `southampton` (44), `sussex` (62), `york` (42), `western` (2,169), `queens` (1,769), `guelph` (1,747), `uvic` (2,040), and Sheffield's (15) and Bristol's (2) awards in `ukuniversities`.
 
@@ -208,7 +212,8 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
 4. Universities' own award databases beyond AcademicWorks (a sitemap probe of each university first: robots.txt, then
    the award pages its sitemaps list, fetching only what robots.txt allows).
    - Canada: collected McGill's calendar (`mcgill`), Western's award search (`western`), Queen's award lists (`queens`),
-     Guelph's (`guelph`) and UVic's (`uvic`) award searches, UNB's two calendars (`unb`) and Memorial's pages (`memorial`). SFU, Manitoba and
+     Guelph's (`guelph`) and UVic's (`uvic`) award searches, UNB's two calendars (`unb`), Memorial's pages (`memorial`) and Sherbrooke's répertoire des bourses (`sherbrooke`,
+     in French). SFU, Manitoba and
      Saskatchewan are in AcademicWorks. Not collectable: Toronto refused; UBC's search refuses robots; Waterloo's
      Awards Directory lives inside its PeopleSoft student system; Alberta and Brock refuse even robots.txt (403);
      McMaster's calendar asks for 120 seconds between requests; Dalhousie lists none of its entrance awards; uOttawa's
@@ -218,7 +223,8 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
      are spread across departments and news. Toronto Metropolitan has no sitemap.xml. Memorial (`memorial`) is read from its
      scholarships site map page.
    - UK: collected Leeds, Sheffield, Bristol (`ukuniversities`), Edinburgh, Manchester, Southampton, Sussex, York, St
-     Andrews' catalogue (`standrews`, at its 10-second delay) and Surrey (`surrey`). Not collectable: Glasgow (a search
+     Andrews' catalogue (`standrews`, at its 10-second delay), Surrey (`surrey`), Imperial's scholarships search (`imperial`), Queen Mary's
+     award pages (`qmul`) and Brunel's scholarships and current PhD studentships (`brunel`). Not collectable: Glasgow (a search
      robots.txt disallows), the Cambridge Trust and UCL (refuse this crawler), Birmingham and Nottingham (lists are
      searches), King's College London (`/study-at-kings/` disallowed), Warwick (no award pages), Exeter (a submitted
      query only), Loughborough and Reading (addresses moved), Bath (award pages are news and guides); Leicester, Oxford,

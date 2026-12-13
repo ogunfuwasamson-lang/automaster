@@ -107,6 +107,35 @@
   },
   "needs_review": 0
  },
+ "brunel": {
+  "name": "Brunel University of London's scholarships, discounts and PhD studentships",
+  "url": "https://www.brunel.ac.uk/scholarships/",
+  "publisher": "Brunel University of London",
+  "source_type": "university",
+  "country": "GB",
+  "terms": "robots.txt has no rule for these pages; every award and studentship page in the sitemap (studentships whose deadline passed more than a year ago are left out)",
+  "collected_at": "2026-12-13T14:43:14+00:00",
+  "records": 65,
+  "rejected": 202,
+  "by_status": {
+   "closed": 32,
+   "unknown": 12,
+   "open": 21
+  },
+  "by_category": {
+   "studentship": 43,
+   "tuition_discount": 9,
+   "scholarship": 9,
+   "loan": 1,
+   "prize": 1,
+   "bursary": 1,
+   "fee_waiver": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 25,
+  "sha256": "b5bfbe90836c9c4c678a81cc6878f72c76e3832141b0a53e5db6d03b4ddd1879",
+  "parts": 1
+ },
  "campusfrance": {
   "name": "CampusBourses (Campus France scholarship catalogue)",
   "url": "https://campusbourses.campusfrance.org/",
@@ -440,6 +469,35 @@
   },
   "needs_review": 0
  },
+ "imperial": {
+  "name": "Imperial College London's scholarships search",
+  "url": "https://www.imperial.ac.uk/study/fees-and-funding/scholarships-search/",
+  "publisher": "Imperial College London",
+  "source_type": "university",
+  "country": "GB",
+  "terms": "robots.txt has no rule for these pages; every award page in the sitemap, the latest academic year of each",
+  "collected_at": "2026-12-13T14:40:12+00:00",
+  "records": 225,
+  "rejected": 0,
+  "by_status": {
+   "closed": 126,
+   "open": 55,
+   "unknown": 44
+  },
+  "by_category": {
+   "scholarship": 171,
+   "studentship": 26,
+   "bursary": 20,
+   "fellowship": 5,
+   "loan": 1,
+   "prize": 1,
+   "grant": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 139,
+  "sha256": "1b59a401cae5730a2264e444a91a3505f87ce5ad0bef544209ab48010f0b5995",
+  "parts": 1
+ },
  "jasso": {
   "name": "Scholarship for International Students in Japan (JASSO pamphlet)",
   "url": "https://www.studyinjapan.go.jp/en/planning/scholarships/other-scholarships/",
@@ -635,6 +693,34 @@
   },
   "needs_review": 8
  },
+ "qmul": {
+  "name": "Queen Mary University of London's scholarships",
+  "url": "https://www.qmul.ac.uk/scholarships/",
+  "publisher": "Queen Mary University of London",
+  "source_type": "university",
+  "country": "GB",
+  "terms": "robots.txt has no rule for these pages and a crawl-delay of 1 second; every award page in the sitemap",
+  "collected_at": "2026-12-13T14:37:55+00:00",
+  "records": 75,
+  "rejected": 0,
+  "by_status": {
+   "closed": 34,
+   "open": 3,
+   "unknown": 31,
+   "rolling": 7
+  },
+  "by_category": {
+   "scholarship": 53,
+   "bursary": 9,
+   "tuition_discount": 6,
+   "fee_waiver": 6,
+   "studentship": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 41,
+  "sha256": "a5be8573ee015c65a0a847ae2f619f89d70a4ee2dcc0f2f419aee8ee79324ddf",
+  "parts": 1
+ },
  "queens": {
   "name": "Queen's University's financial aid and awards pages",
   "url": "https://www.queensu.ca/registrar/financial-aid",
@@ -684,6 +770,31 @@
   "needs_review": 0,
   "intl_eligible": 9,
   "sha256": "0b90c0b9c896899aaf9eecfb5b7d437f1597f232e827b4c9d101a5e5673088dd",
+  "parts": 1
+ },
+ "sherbrooke": {
+  "name": "Université de Sherbrooke's répertoire des bourses",
+  "url": "https://www.usherbrooke.ca/admission/couts-et-aide-financiere/bourses-et-aide-financiere/repertoire-des-bourses",
+  "publisher": "Université de Sherbrooke",
+  "source_type": "university",
+  "country": "CA",
+  "terms": "robots.txt has no rule for these pages; every award page in the sitemap (French)",
+  "collected_at": "2026-12-13T14:39:57+00:00",
+  "records": 73,
+  "rejected": 4,
+  "by_status": {
+   "closed": 67,
+   "rolling": 2,
+   "open": 4
+  },
+  "by_category": {
+   "scholarship": 65,
+   "bursary": 7,
+   "travel_grant": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 44,
+  "sha256": "399b3e9e114bc88e6e259e962f6f6c0511e4e6a3eea0011bebd2c84518233719",
   "parts": 1
  },
  "southampton": {

@@ -106,6 +106,10 @@ jobs:
           - src_surrey.py
           - src_memorial.py
           - src_canterbury.py
+          - src_imperial.py
+          - src_qmul.py
+          - src_sherbrooke.py
+          - src_brunel.py
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
