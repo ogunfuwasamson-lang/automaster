@@ -1,0 +1,135 @@
+[
+ {
+  "source_ref": "fees-funding/scholarships",
+  "name": null,
+  "problems": [
+   "not an award page (the scholarships index)"
+  ]
+ },
+ {
+  "source_ref": "fees-funding/scholarships/goldsmiths-company-postgraduate-bursaries",
+  "name": null,
+  "problems": [
+   "not an award page (no value, eligibility or how to apply)"
+  ]
+ },
+ {
+  "source_ref": "fees-funding/scholarships/goldsmiths-equity-awards/goldsmiths-equity-awards-application-form",
+  "name": null,
+  "problems": [
+   "not an award page (an application form, FAQ or details page under an award)"
+  ]
+ },
+ {
+  "source_ref": "fees-funding/scholarships/goldsmiths-excellence-fee-waiver/goldsmiths-excellence-fee-waiver-details",
+  "name": null,
+  "problems": [
+   "not an award page (an application form, FAQ or details page under an award)"
+  ]
+ },
+ {
+  "source_ref": "fees-funding/scholarships/migrant-futures-studentships/mfi-studentships-application-form",
+  "name": null,
+  "problems": [
+   "not an award page (an application form, FAQ or details page under an award)"
+  ]
+ },
+ {
+  "source_ref": "fees-funding/scholarships/new-cross-fire-bursaries/new-cross-fire-bursaries-application-form",
+  "name": null,
+  "problems": [
+   "not an award page (an application form, FAQ or details page under an award)"
+  ]
+ },
+ {
+  "source_ref": "fees-funding/scholarships/palestinian-scholarship/faq",
+  "name": null,
+  "problems": [
+   "not an award page (an application form, FAQ or details page under an award)"
+  ]
+ },
+ {
+  "source_ref": "fees-funding/scholarships/palestinian-scholarship/humanitarian-scholarship-application-form",
+  "name": null,
+  "problems": [
+   "not an award page (an application form, FAQ or details page under an award)"
+  ]
+ },
+ {
+  "source_ref": "fees-funding/scholarships/pgce-disabled-students-bursaries-form",
+  "name": null,
+  "problems": [
+   "not an award page (no value, eligibility or how to apply)"
+  ]
+ },
+ {
+  "source_ref": "pg/fees-funding/school-awards",
+  "name": null,
+  "problems": [
+   "not an award page (a school's list of programme awards)"
+  ]
+ },
+ {
+  "source_ref": "pg/fees-funding/school-awards/art",
+  "name": null,
+  "problems": [
+   "not an award page (a school's list of programme awards)"
+  ]
+ },
+ {
+  "source_ref": "pg/fees-funding/school-awards/computing",
+  "name": null,
+  "problems": [
+   "not an award page (a school's list of programme awards)"
+  ]
+ },
+ {
+  "source_ref": "pg/fees-funding/school-awards/creative-management",
+  "name": null,
+  "problems": [
+   "not an award page (a school's list of programme awards)"
+  ]
+ },
+ {
+  "source_ref": "pg/fees-funding/school-awards/design",
+  "name": null,
+  "problems": [
+   "not an award page (a school's list of programme awards)"
+  ]
+ },
+ {
+  "source_ref": "pg/fees-funding/school-awards/global-change",
+  "name": null,
+  "problems": [
+   "not an award page (a school's list of programme awards)"
+  ]
+ },
+ {
+  "source_ref": "pg/fees-funding/school-awards/mccs",
+  "name": null,
+  "problems": [
+   "not an award page (a school's list of programme awards)"
+  ]
+ },
+ {
+  "source_ref": "pg/fees-funding/school-awards/mind-body-society",
+  "name": null,
+  "problems": [
+   "not an award page (a school's list of programme awards)"
+  ]
+ },
+ {
+  "source_ref": "pg/fees-funding/school-awards/mind-body-society/itt-bursaries",
+  "name": null,
+  "problems": [
+   "not an award page (a school's list of programme awards)"
+  ]
+ },
+ {
+  "source_ref": "pg/fees-funding/school-awards/music-english-theatre",
+  "name": null,
+  "problems": [
+   "not an award page (a school's list of programme awards)"
+  ]
+ }
+]

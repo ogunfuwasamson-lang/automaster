@@ -606,13 +606,17 @@ def audience(text, country):
 
 # ---------- who an award is limited to, from its own words ----------
 
-GROUP_WORDS = re.compile(r"\b(care leavers?|care[- ]experienced|estranged|asylum seekers?|refugees?|sanctuary scholars?|women|female|black|"
+GROUP_WORDS = re.compile(r"\b(care leavers?|care[- ]experienced|estranged|asylum seekers?|refugees?|sanctuary scholars?|women(?!['’]s)|female|black|"
                          r"disabilit\w*|disabled|(?:son|daughter|child|children|dependant|dependent)s? of)\b", re.I)
 # "meet at least one of the following": a group is one way in, not the only one
 _ALTERNATIVES = re.compile(r"\b((at least|any) one of the following|one or more of the following|(meet|satisfy|fulfil) one of the following|"
-                           r"any of the following|widening participation (criteria|background|eligibility))\b", re.I)
+                           r"any of the following|widening participation (criteria|background|eligibility)|(priority|equity) groups?|"
+                           r"circumstance(?:s|\(s\)|/s)?\s+(?:that|which)\s+(?:impacts?|affects?)|one of these|be either)\b", re.I)
 _NOT_A_LIMIT = re.compile(r"\b(prefer\w*|priority|encouraged|especially|particularly welcome|access requirements|reasonable adjustments?|"
-                          r"please contact|if you have a disability|disability (service|advisory|support|team)|support (for|available))\b", re.I)
+                          r"please contact|if you have a disability|disability (service|advisory|support|team)|support (for|available)|"
+                          r"part[- ]time|exceptional circumstances|special consideration|hold (their|the) scholarship|excluding|encourag\w*|"
+                          r"carer responsibilit\w*|career (breaks?|interruptions?)|admissions? schemes?|includes?|"
+                          r"disability (field|sector|studies|services)|may (also )?be considered)\b", re.I)
 
 
 _THRESHOLD = re.compile(r"\b(?:household |family |annual |residual |parental )?incomes?\b[^.;£$€]{0,40}?[£$€]\s?\d[\d,.]*\s*k?\b"
@@ -625,6 +629,17 @@ def without_thresholds(text):
     return _THRESHOLD.sub(" ", text or "")
 
 
+def own_text(el):
+    """an element's own words, without the lists, paragraphs and blocks nested in it: the line of a list item that
+    introduces a sub-list ("and one or more of the following:"), which a reader taking only innermost items would lose."""
+    parts = []
+    for c in el.contents:
+        if getattr(c, "name", None) in ("ul", "ol", "p", "div", "li", "table"):
+            continue
+        parts.append(c.get_text(" ", strip=True) if hasattr(c, "get_text") else str(c))
+    return clean(" ".join(parts)) or ""
+
+
 def group_limit(name, text, words=GROUP_WORDS):
     """the words that limit an award to a group (women, care leavers, Black students...), or None. A preference, a
     contact line and one of several ways to qualify are not limits."""
@@ -633,13 +648,15 @@ def group_limit(name, text, words=GROUP_WORDS):
     if _ALTERNATIVES.search(text or ""):
         return None
     for s in re.split(r"(?<=[.;])\s+", text or ""):
+        if s.count(")") > s.count("("):  # the tail of a bracketed list of examples ("(e.g. disabilities, carer responsibilities)")
+            continue
         if words.search(s) and not _NOT_A_LIMIT.search(s):
             return clean(s)[:300]
     return None
 
 
 _PLACE = r"(?:the\s+)?[A-Z][\w'’.-]+(?:\s+[A-Z][\w'’.-]+){0,3}"
-_FROM_PLACES = re.compile(rf"\b(?:students?|applicants?|candidates?|nationals?|citizens?|scholars?|graduates?)\s+(?:from|of)\s+"
+_FROM_PLACES = re.compile(rf"\b(?:students?|applicants?|candidates?|nationals?|citizens?|scholars?|graduates?)\s+(?:from|of|domiciled in|(?:who are )?resident in)\s+"
                           rf"({_PLACE}(?:\s*,\s*{_PLACE})*(?:\s*,?\s+(?:and|or)\s+{_PLACE})?)")
 _DEMONYM = re.compile(r"\b(?:(?:to|for)\s+([A-Z][a-z]+)\s+(?:students?|nationals?|citizens?|applicants?|graduates?|candidates?)|"
                       r"([A-Z][a-z]+)\s+(?:nationals?|citizens?))\b")

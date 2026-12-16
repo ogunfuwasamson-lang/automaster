@@ -1,0 +1,506 @@
+[
+ {
+  "source_ref": "international/apply/scholarships/academic",
+  "name": null,
+  "problems": [
+   "not a scholarship page (no overview)"
+  ]
+ },
+ {
+  "source_ref": "international/apply/scholarships/academic/vc-scholarship",
+  "name": null,
+  "problems": [
+   "not a scholarship page (no overview)"
+  ]
+ },
+ {
+  "source_ref": "international/apply/scholarships/alumni",
+  "name": null,
+  "problems": [
+   "not a scholarship page (no overview)"
+  ]
+ },
+ {
+  "source_ref": "international/apply/scholarships/sponsors/australiaawards",
+  "name": null,
+  "problems": [
+   "not a scholarship page (no overview)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/a-phd-scholarship-for-a-phd-student-to-work-in-a-dementia-care-project",
+  "name": "A PhD scholarship for a PhD student to work in a dementia care project",
+  "problems": [
+   "an old project scholarship (closed 2025-01-06)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/a-phd-scholarship-for-a-phd-student-to-work-in-a-dementia-care-project1",
+  "name": "National Industry PhD scholarship for a PhD student to work in a dementia care project",
+  "problems": [
+   "an old project scholarship (closed 2025-05-14)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/adversarial-research-scholarship",
+  "name": "Adversarial Research Scholarship",
+  "problems": [
+   "an old project scholarship (closed 2023-01-26)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/arc-future-fellowship-project-phd-scholarship-social-and-economic-impacts-of-drought-in-rural-australia",
+  "name": "Australian Research Council (ARC) Future Fellowship Project PhD Scholarship - Social and economic impacts of drought in rural Australia",
+  "problems": [
+   "an old project scholarship (closed 2024-12-31)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/arc-training-centre-for-biofilm-research-and-innovation-phd-scholarship-biofilm-control-in-potable-water-plumbing-system-material-science",
+  "name": "ARC Training Centre for Biofilm Research and Innovation PhD Scholarship: Biofilm control in potable water plumbing system (Material Science)",
+  "problems": [
+   "an old project scholarship (closed 2025-07-31)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/arc-training-centre-for-biofilm-research-and-innovation-phd-scholarship-water-quality-and-biofouling-in-the-marine-ecosystem",
+  "name": "ARC Training Centre for Biofilm Research and Innovation PhD Scholarship: Water quality and biofouling in the marine ecosystem",
+  "problems": [
+   "an old project scholarship (closed 2024-11-22)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/australian-research-council-arc-centre-of-excellence-in-plants-for-space",
+  "name": "Australian Research Council (ARC) Centre of Excellence in Plants for Space",
+  "problems": [
+   "an old project scholarship (closed 2025-04-29)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/australian-research-council-arc-discovery-grant-indigenous-phd-scholarship-the-great-exhibitions-and-their-lost-indigenous-objects",
+  "name": "Australian Research Council (ARC) Discovery Grant - Indigenous PhD scholarship – ‘The Great Exhibitions and their Lost Indigenous Objects’",
+  "problems": [
+   "an old project scholarship (closed 2025-02-07)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/australian-research-council-arc-discovery-grant-tackling-methamphetamine-supply-in-rural-and-regional-australia",
+  "name": "Australian Research Council (ARC) Discovery Grant – Tackling methamphetamine supply in rural and regional Australia",
+  "problems": [
+   "an old project scholarship (closed 2024-09-19)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/australian-research-council-arc-discovery-grant-understanding-ageism-in-australia",
+  "name": "Australian Research Council (ARC) Discovery Grant: Understanding Ageism in Australia",
+  "problems": [
+   "an old project scholarship (closed 2024-04-19)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/australian-research-council-arc-future-fellowship-phd-scholarship",
+  "name": "Australian Research Council (ARC) Future Fellowship PhD Scholarship",
+  "problems": [
+   "an old project scholarship (closed 2023-12-31)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/australian-research-council-future-fellowship-phd-scholarship-1-supramolecular-adsorbents-that-trap-perfluorinated-pollutants",
+  "name": "Australian Research Council Future Fellowship PhD Scholarship 1: Supramolecular adsorbents that trap perfluorinated pollutants",
+  "problems": [
+   "an old project scholarship (closed 2025-12-01)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/australian-research-council-future-fellowship-phd-scholarship-2-supramolecular-adsorbents-that-trap-perfluorinated-pollutants",
+  "name": "Australian Research Council Future Fellowship PhD Scholarship 2: Supramolecular adsorbents that trap perfluorinated pollutants",
+  "problems": [
+   "an old project scholarship (closed 2025-12-01)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/combined-phd-fracp-accredited-sleep-medicine-advanced-training-position",
+  "name": "Combined PhD & FRACP-accredited Sleep Medicine Advanced Training Position",
+  "problems": [
+   "an old project scholarship (closed 2024-08-25)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/contesting-conquests-hdr-scholarship-opportunity",
+  "name": "Contesting Conquests – HDR Scholarship Opportunity",
+  "problems": [
+   "an old project scholarship (closed 2025-03-07)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/csiro-postgraduate-scholarships-top-up-scholarships",
+  "name": "CSIRO Postgraduate Scholarships - Top-Up scholarships",
+  "problems": [
+   "an old project scholarship (closed 2023-11-01)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/csrio-postgraduate-scholarships",
+  "name": "CSIRO Postgraduate Scholarships",
+  "problems": [
+   "an old project scholarship (closed 2023-11-01)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/development-of-a-dissolvable-antibacterial-microneedle-patch-for-deep-wound-biofilms",
+  "name": "Development of a dissolvable antibacterial microneedle patch for deep wound biofilms",
+  "problems": [
+   "an old project scholarship (closed 2025-07-11)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/ensuring-the-safe-deployment-of-generative-ai-for-healthcare",
+  "name": "Ensuring the Safe Deployment of Generative AI for Healthcare",
+  "problems": [
+   "an old project scholarship (closed 2025-05-31)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/enterprise-phd-scholarship-making-headgear-a-habit-promoting-protective-headwear-for-children-in-contact-sports",
+  "name": "Enterprise PhD Scholarship: Making Headgear a Habit: Promoting Protective Headwear for Children in Contact Sports",
+  "problems": [
+   "an old project scholarship (closed 2025-06-20)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/enterprise-phd-scholarship-national-industry-phd-scholarship-for-a-phd-student-to-work-in-psychology-ai-and-education-technology",
+  "name": "Enterprise PhD Scholarship: Industry PhD scholarship for a PhD student to work in Psychology, AI and Education Technology",
+  "problems": [
+   "an old project scholarship (closed 2025-08-30)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/enterprise-phd-scholarship-promoting-mental-health-in-an-elite-sporting-setting",
+  "name": "Enterprise PhD Scholarship: Promoting Mental Health in an Elite Sporting Setting",
+  "problems": [
+   "an old project scholarship (closed 2025-06-20)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/ferrotronics-for-novel-data-storage-and-neuromorphic-applications",
+  "name": "Ferrotronics for novel data storage and neuromorphic applications",
+  "problems": [
+   "an old project scholarship (closed 2024-12-31)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/flinders-and-additive-surgical-industry-phd-scholarship-biomedical-engineering",
+  "name": "Flinders and Additive Surgical Industry PhD Scholarship: Biomedical Engineering",
+  "problems": [
+   "an old project scholarship (closed 2024-08-16)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/flinders-and-cybercs-industry-enterprise-phd-scholarship-in-cybersecurity-and-advanced-persistent-threats-project-1",
+  "name": "Flinders and CyberCX Industry Enterprise PhD Scholarship in Cybersecurity and Advanced Persistent Threats (Project 1)",
+  "problems": [
+   "an old project scholarship (closed 2025-05-31)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/flinders-and-cybercx-industry-enterprise-phd-scholarship-in-cybersecurity-and-offensive-security-project-2",
+  "name": "Flinders and CyberCX Industry Enterprise PhD Scholarship in Cybersecurity and Offensive Security (Project 2)",
+  "problems": [
+   "an old project scholarship (closed 2025-02-25)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/flinders-and-eyre-shellfish-ltd-industry-enterprise-phd-scholarship-in-aquaculture",
+  "name": "Flinders and Eyre Shellfish Ltd Industry Enterprise PhD Scholarship in Aquaculture",
+  "problems": [
+   "an old project scholarship (closed 2025-03-01)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/flinders-and-geotechnical-engineering-technology-consulting-getc-pty-ltd-industry-phd-scholarship-the-behaviour-of-solar-farm-pile-foundations-in-reactive-soils-and-implications-for-their-design",
+  "name": "Flinders and Geotechnical Engineering Technology Consulting (GETC) Pty Ltd Industry PhD Scholarship: The behaviour of solar farm pile foundations in reactive soils and implications for their design",
+  "problems": [
+   "an old project scholarship (closed 2024-04-14)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/flinders-and-st-peters-college-industry-phd-scholarship-athletic-development",
+  "name": "Flinders and St Peter’s College Industry PhD Scholarship: Athletic Development",
+  "problems": [
+   "an old project scholarship (closed 2024-02-27)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/flinders-and-swan-foresight-phd-enterprise-scholarship-on-safety-and-security-compliance-in-future-renewable-energy-systems",
+  "name": "Flinders and Swan Foresight PhD Enterprise Scholarship: On Safety and Security Compliance in Future Renewable Energy Systems",
+  "problems": [
+   "an old project scholarship (closed 2024-09-30)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/flinders-community-bridging-services-cbs-inc-and-department-for-health-and-wellbeing-industry-enterprise-phd-scholarship-health-services-research",
+  "name": "Flinders, Community Bridging Services (CBS) Inc. and Department for Health and Wellbeing Industry Enterprise PhD Scholarship: Health Services Research",
+  "problems": [
+   "an old project scholarship (closed 2025-03-12)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/flinders-phd-enterprise-scholarship-healthy-ageing-and-primary-care",
+  "name": "Flinders PhD Enterprise Scholarship: Healthy Ageing and Primary Care",
+  "problems": [
+   "an old project scholarship (closed 2023-10-11)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/flinders-phd-in-resilience-understanding-of-the-concept-of-resilience-and-its-applications-in-preparing-for-and-surviving-through-long-term-drought",
+  "name": "Flinders PhD in Resilience: understanding of the concept of resilience and its application(s) in preparing for and surviving through long term drought.",
+  "problems": [
+   "an old project scholarship (closed 2024-09-30)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/flinders-phd-scholarship-australian-aboriginal-or-torres-strait-islander-childrens-understanding-of-home-in-state-care",
+  "name": "Flinders PhD Scholarship: Australian Aboriginal or Torres Strait Islander children's understanding of home in state care",
+  "problems": [
+   "an old project scholarship (closed 2023-05-31)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/go-beyond-scholarship",
+  "name": null,
+  "problems": [
+   "301 https://www.flinders.edu.au/scholarships/go-beyond-scholarship -> http://www.flinders.edu.au/international/apply/scholarships/academic"
+  ]
+ },
+ {
+  "source_ref": "scholarships/goomes-phd-scholarship-in-oesophageal-cancer-research",
+  "name": "Goomes PhD Scholarship in Oesophageal Cancer Research",
+  "problems": [
+   "an old project scholarship (closed 2025-03-31)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/industry-enterprise-phd-scholarship-seen-heard-and-supported-co-designing-an-evidence-based-young-carers-service-model",
+  "name": "Industry Enterprise PhD Scholarship - Seen, Heard and Supported: Co-designing an evidence-based Young Carers service model",
+  "problems": [
+   "an old project scholarship (closed 2025-06-30)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/industry-phd-scholarship-estimation-of-loading-capacity-of-piles-using-machine-learning",
+  "name": "Industry PhD Scholarship: Estimation of loading capacity of piles using machine learning",
+  "problems": [
+   "an old project scholarship (closed 2025-06-08)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/medical-research-foundation-fund-mrff-grant-the-power-of-parents-co-designing-health-communications-to-reduce-adolescent-drinking",
+  "name": "Medical Research Foundation Fund (MRFF) Grant: The Power of Parents: Co-Designing Health Communications To Reduce Adolescent Drinking",
+  "problems": [
+   "an old project scholarship (closed 2024-09-30)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/medical-research-future-fund-mrff-primary-health-care-research-grant-equitable-access-to-full-blood-evaluation-testing-at-the-point-of-care-in-remote-primary-health",
+  "name": "Medical Research Future Fund (MRFF) Primary Health Care Research Grant: Equitable access to full blood evaluation testing at the point-of-care in remote primary health",
+  "problems": [
+   "an old project scholarship (closed 2024-10-30)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/movember-institute-of-mens-health-indigenous-phd-scholarship",
+  "name": "Movember Institute of Men’s Health Indigenous PhD Scholarship",
+  "problems": [
+   "an old project scholarship (closed 2025-05-04)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/new-catalysts-to-harness-electricity-and-visible-light-for-chemical-synthesis",
+  "name": "New catalysts to harness electricity and visible light for chemical synthesis",
+  "problems": [
+   "an old project scholarship (closed 2024-11-01)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/nhmrc-investigator-grant-new-health-economic-tools-for-improving-the-health-and-wellbeing-of-older-australians",
+  "name": "NHMRC Investigator Grant - New health economic tools for improving the health and wellbeing of older Australians",
+  "problems": [
+   "an old project scholarship (closed 2024-11-15)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/nsw-government-education-screen-use-and-addiction-research-fund",
+  "name": "NSW Government – Education - Screen Use and Addiction Research Fund",
+  "problems": [
+   "an old project scholarship (closed 2024-08-31)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/orsr-enterprise-phd-scholarship",
+  "name": "The Flinders-ORSR Enterprise PhD scholarship",
+  "problems": [
+   "an old project scholarship (closed 2022-06-13)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/phd-scholarship,-new-treatment-for-a-neurological-disorder-in-collaboration-with-overseas-industry-partner",
+  "name": "PhD scholarship, New treatment for a neurological disorder in collaboration with overseas industry partner",
+  "problems": [
+   "an old project scholarship (closed 2023-03-15)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/phd-scholarship-enhancing-adherence-and-self-management-in-the-treatment-of-respiratory-conditions-engagement-project",
+  "name": "PhD Scholarship - Enhancing adherence and self-management in the treatment of respiratory conditions (ENGAGEMENT) Project",
+  "problems": [
+   "an old project scholarship (closed 2025-03-31)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/phd-scholarship-flinders-caring-futures-institutes-cancer-survivorship-program",
+  "name": "PhD Scholarship - Flinders Caring Futures Institute’s Cancer Survivorship Program",
+  "problems": [
+   "an old project scholarship (closed 2024-08-14)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/phd-scholarship-improving-clinical-outcomes-in-lung-cancer-and-mesothelioma",
+  "name": "PhD Scholarship - Improving clinical outcomes in lung cancer and mesothelioma",
+  "problems": [
+   "an old project scholarship (closed 2025-02-04)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/phd-scholarship-improving-health-communication-for-the-prevention-of-e-cigarette-use-in-young-people",
+  "name": "PhD Scholarship: Improving health communication for the prevention of E-cigarette use in young people",
+  "problems": [
+   "an old project scholarship (closed 2023-06-06)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/phd-scholarship-in-early-vertebrate-evolution-australian-research-council-arc-discovery-grant",
+  "name": "PhD Scholarship: In Early Vertebrate Evolution, Australian Research Council (ARC) Discovery Grant",
+  "problems": [
+   "an old project scholarship (closed 2023-07-31)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/phd-scholarship-navigating-a-noisy-world-listening-and-language-skills-in-children-with-hearing-loss",
+  "name": "PhD Scholarship: Navigating a noisy world: listening and language skills in children with hearing loss",
+  "problems": [
+   "an old project scholarship (closed 2024-11-30)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/phd-scholarship-opportunity-evaluation-of-shedder-phenomenon-in-forensic-science",
+  "name": "PhD scholarship opportunity: Evaluation of shedder phenomenon in forensic science",
+  "problems": [
+   "an old project scholarship (closed 2025-02-12)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/phd-scholarship-opportunity-utilising-mine-tailings-in-concrete-3d-printing",
+  "name": "PhD Scholarship Opportunity: Utilising Mine Tailings in Concrete 3D Printing",
+  "problems": [
+   "an old project scholarship (closed 2025-08-04)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/phd-scholarship-social-policy-arc-discovery-grant-young-people-with-disability-and-young-carers-opportunities-and-contributions",
+  "name": "PhD Scholarship – Social Policy - ARC Discovery Grant: Young People with Disability & Young Carers: Opportunities & Contributions",
+  "problems": [
+   "an old project scholarship (closed 2024-03-04)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/phd-scholarship-tackling-the-consumption-of-sexual-violence-on-screen",
+  "name": "PhD Scholarship: Tackling the consumption of sexual violence on screen",
+  "problems": [
+   "an old project scholarship (closed 2025-07-06)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/phd-scholarship-violent-and-misogynistic-ideologies-in-online-spaces",
+  "name": "PhD Scholarship: Violent and Misogynistic Ideologies in Online Spaces",
+  "problems": [
+   "an old project scholarship (closed 2025-05-30)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/phd-scholarships-artificial-intelligence-and-image-analysis",
+  "name": "PhD Scholarships Artificial Intelligence and Image Analysis (with some opportunities for the SA Government’s prestigious Industry Doctoral Training Centres Pilots)",
+  "problems": [
+   "an old project scholarship (closed 2023-07-15)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/phd-scholarships-for-australian-research-council-arc-linkage-grant-oceanographic-modelling",
+  "name": "PhD scholarships for Australian Research Council (ARC) Linkage Grant Oceanographic modelling",
+  "problems": [
+   "an old project scholarship (closed 2024-07-30)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/phd-scholarships-for-the-global-hydrogen-production-hypt-centre",
+  "name": "PhD scholarships for the Global Hydrogen Production (HyPT) Centre",
+  "problems": [
+   "an old project scholarship (closed 2024-10-16)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/phd-scholarships-machine-learning-and-image-segmentation",
+  "name": "PhD Scholarships – Machine Learning and Image Segmentation",
+  "problems": [
+   "an old project scholarship (closed 2023-07-15)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/playford-trust-defence-science-and-technology-group-phd-scholarship",
+  "name": "Playford Trust / Defence Science and Technology Group PhD Scholarship",
+  "problems": [
+   "an old project scholarship (closed 2024-01-19)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/playford-trust-phd-scholarships",
+  "name": "Playford Trust / PhD Scholarships",
+  "problems": [
+   "an old project scholarship (closed 2025-01-17)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/registry-of-senior-australians-rosa-phd-scholarship-opportunities",
+  "name": "Registry of Senior Australians (ROSA) PhD Scholarship Opportunities",
+  "problems": [
+   "an old project scholarship (closed 2025-09-25)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/sanfl-industry-phd-scholarship",
+  "name": "The SANFL Industry PhD Scholarship: Sociocultural impact and legacy of AFL Gather Round on South Australian communities",
+  "problems": [
+   "an old project scholarship (closed 2024-01-12)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/the-power-of-parents-co-designing-health-communications-to-reduce-adolescent-drinking",
+  "name": "The Power of Parents: Co-designing health communications to reduce adolescent drinking",
+  "problems": [
+   "an old project scholarship (closed 2025-03-30)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/the-ralph-ernst-phd-scholarship",
+  "name": "The Ralph Ernst PhD Scholarship",
+  "problems": [
+   "an old project scholarship (closed 2025-01-31)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/water-research-australia-grant-",
+  "name": "Water Research Australia Grant",
+  "problems": [
+   "an old project scholarship (closed 2022-05-23)"
+  ]
+ }
+]

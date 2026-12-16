@@ -110,6 +110,28 @@ jobs:
           - src_qmul.py
           - src_sherbrooke.py
           - src_brunel.py
+          - src_cranfield.py
+          - src_flinders.py
+          - src_goldsmiths.py
+          - src_hull.py
+          - src_hw.py
+          - src_napier.py
+          - src_plymouth.py
+          - src_scu.py
+          - src_shu.py
+          - src_stir.py
+          - src_swinburne.py
+          - src_uea.py
+          - src_unisq.py
+          - src_uow.py
+          - src_uts.py
+          - src_westernsydney.py
+          - src_westminster.py
+          - src_vu.py
+          - src_lincoln.py
+          - src_rmit.py
+          - src_bradford.py
+          - src_royalholloway.py
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

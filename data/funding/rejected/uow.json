@@ -1,0 +1,72 @@
+[
+ {
+  "source_ref": "domestic--cadet",
+  "name": null,
+  "problems": [
+   "not an award page (no value or scholarship details)"
+  ]
+ },
+ {
+  "source_ref": "domestic--country-coast-scholarship--schools",
+  "name": null,
+  "problems": [
+   "not an award page (an index, FAQ or guide)"
+  ]
+ },
+ {
+  "source_ref": "domestic--current-student-scholarships",
+  "name": null,
+  "problems": [
+   "not an award page (an index, FAQ or guide)"
+  ]
+ },
+ {
+  "source_ref": "domestic--faqs",
+  "name": null,
+  "problems": [
+   "not an award page (an index, FAQ or guide)"
+  ]
+ },
+ {
+  "source_ref": "domestic--future-student-scholarships",
+  "name": null,
+  "problems": [
+   "not an award page (an index, FAQ or guide)"
+  ]
+ },
+ {
+  "source_ref": "domestic--interview-award-process",
+  "name": null,
+  "problems": [
+   "not an award page (an index, FAQ or guide)"
+  ]
+ },
+ {
+  "source_ref": "domestic--placement-grant--self-assessment-guide",
+  "name": null,
+  "problems": [
+   "not an award page (an index, FAQ or guide)"
+  ]
+ },
+ {
+  "source_ref": "domestic--postgraduate",
+  "name": null,
+  "problems": [
+   "not an award page (an index, FAQ or guide)"
+  ]
+ },
+ {
+  "source_ref": "international--ge",
+  "name": null,
+  "problems": [
+   "a page about an outside government's scheme (Indonesia's LPDP, Russia's GE), not a UOW award"
+  ]
+ },
+ {
+  "source_ref": "international--lpdp",
+  "name": null,
+  "problems": [
+   "a page about an outside government's scheme (Indonesia's LPDP, Russia's GE), not a UOW award"
+  ]
+ }
+]

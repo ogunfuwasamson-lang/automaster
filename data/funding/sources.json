@@ -107,6 +107,31 @@
   },
   "needs_review": 0
  },
+ "bradford": {
+  "name": "The University of Bradford's scholarships",
+  "url": "https://www.bradford.ac.uk/scholarships/",
+  "publisher": "University of Bradford",
+  "source_type": "university",
+  "country": "GB",
+  "terms": "robots.txt has no rule for these pages; every award page in the sitemap (pages marked no longer available are left out)",
+  "collected_at": "2026-12-16T19:35:34+00:00",
+  "records": 25,
+  "rejected": 45,
+  "by_status": {
+   "unknown": 23,
+   "open": 2
+  },
+  "by_category": {
+   "scholarship": 18,
+   "tuition_discount": 3,
+   "bursary": 2,
+   "loan": 2
+  },
+  "needs_review": 0,
+  "intl_eligible": 7,
+  "sha256": "13d8681662aca80f63187a2c24ddab92f67c8f5fe24131262e0cb77280023a87",
+  "parts": 1
+ },
  "brunel": {
   "name": "Brunel University of London's scholarships, discounts and PhD studentships",
   "url": "https://www.brunel.ac.uk/scholarships/",
@@ -114,13 +139,13 @@
   "source_type": "university",
   "country": "GB",
   "terms": "robots.txt has no rule for these pages; every award and studentship page in the sitemap (studentships whose deadline passed more than a year ago are left out)",
-  "collected_at": "2026-12-13T14:43:14+00:00",
+  "collected_at": "2026-12-16T19:35:34+00:00",
   "records": 65,
   "rejected": 202,
   "by_status": {
-   "closed": 32,
+   "closed": 43,
    "unknown": 12,
-   "open": 21
+   "open": 10
   },
   "by_category": {
    "studentship": 43,
@@ -133,7 +158,7 @@
   },
   "needs_review": 0,
   "intl_eligible": 25,
-  "sha256": "b5bfbe90836c9c4c678a81cc6878f72c76e3832141b0a53e5db6d03b4ddd1879",
+  "sha256": "3b896b96796de756935339b76232be3e28ac787c93cd5bd5809c551fb1906e93",
   "parts": 1
  },
  "campusfrance": {
@@ -235,6 +260,36 @@
    "fellowship": 5
   },
   "needs_review": 0
+ },
+ "cranfield": {
+  "name": "Cranfield University's funding opportunities",
+  "url": "https://www.cranfield.ac.uk/funding",
+  "publisher": "Cranfield University",
+  "source_type": "university",
+  "country": "GB",
+  "terms": "robots.txt has no rule for these pages; every funding-opportunity page in the sitemap",
+  "collected_at": "2026-12-16T19:35:34+00:00",
+  "records": 99,
+  "rejected": 8,
+  "by_status": {
+   "rolling": 67,
+   "closed": 19,
+   "unknown": 1,
+   "open": 12
+  },
+  "by_category": {
+   "scholarship": 57,
+   "bursary": 12,
+   "studentship": 8,
+   "grant": 7,
+   "loan": 7,
+   "tuition_discount": 5,
+   "fellowship": 3
+  },
+  "needs_review": 0,
+  "intl_eligible": 79,
+  "sha256": "abe8ead819f9cdc620dbc7119149a684a13a9883af804315d058b7244aaf5fbe",
+  "parts": 1
  },
  "csc": {
   "name": "Commonwealth Scholarships and Fellowships (CSC UK)",
@@ -377,6 +432,36 @@
   },
   "needs_review": 8
  },
+ "flinders": {
+  "name": "Flinders University's scholarships",
+  "url": "https://www.flinders.edu.au/scholarships",
+  "publisher": "Flinders University",
+  "source_type": "university",
+  "country": "AU",
+  "terms": "robots.txt asks for 1 s between requests and has no rule for these pages; every scholarship page in the sitemap (project scholarships that closed more than a year before the run are left out)",
+  "collected_at": "2026-12-16T19:35:34+00:00",
+  "records": 303,
+  "rejected": 72,
+  "by_status": {
+   "closed": 225,
+   "open": 70,
+   "unknown": 4,
+   "upcoming": 4
+  },
+  "by_category": {
+   "scholarship": 278,
+   "fellowship": 6,
+   "bursary": 6,
+   "studentship": 5,
+   "grant": 4,
+   "travel_grant": 3,
+   "loan": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 36,
+  "sha256": "255f9cdc99330953fb5a28f62e479ee66dc9fcfdcd24bc26059351f4c8487c44",
+  "parts": 1
+ },
  "fulbright": {
   "name": "Fulbright Foreign Student and FLTA programs, by country",
   "url": "https://foreign.fulbrightonline.org/apply",
@@ -397,6 +482,35 @@
    "assistantship": 63
   },
   "needs_review": 0
+ },
+ "goldsmiths": {
+  "name": "Goldsmiths, University of London's scholarships, bursaries and fee waivers",
+  "url": "https://www.gold.ac.uk/fees-funding/scholarships/",
+  "publisher": "Goldsmiths, University of London",
+  "source_type": "university",
+  "country": "GB",
+  "terms": "robots.txt has no rule for these pages; every award page in the sitemap (not forms, FAQs or school lists)",
+  "collected_at": "2026-12-16T19:35:34+00:00",
+  "records": 52,
+  "rejected": 19,
+  "by_status": {
+   "unknown": 24,
+   "closed": 21,
+   "open": 7
+  },
+  "by_category": {
+   "scholarship": 25,
+   "fee_waiver": 12,
+   "bursary": 8,
+   "studentship": 4,
+   "other": 1,
+   "tuition_discount": 1,
+   "grant": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 9,
+  "sha256": "ce3a5148087856a74cda92f0cb8fcdeaa20ba32e6d67b65e1c7be50f7f8fb136",
+  "parts": 1
  },
  "great": {
   "name": "GREAT Scholarships, from the universities' own pages",
@@ -446,6 +560,64 @@
   "sha256": "bf90c9077f40796e7aed6ccfc9ddfedde6ccae459a7d39a090e09c5472d978aa",
   "parts": 1
  },
+ "hull": {
+  "name": "The University of Hull's scholarships and awards",
+  "url": "https://www.hull.ac.uk/study/undergraduate/fees-and-funding/scholarships-and-awards",
+  "publisher": "University of Hull",
+  "source_type": "university",
+  "country": "GB",
+  "terms": "robots.txt has no rule for these pages and no crawl-delay; every award page in the sitemap",
+  "collected_at": "2026-12-16T19:35:34+00:00",
+  "records": 25,
+  "rejected": 0,
+  "by_status": {
+   "unknown": 19,
+   "open": 3,
+   "closed": 3
+  },
+  "by_category": {
+   "scholarship": 11,
+   "tuition_discount": 6,
+   "grant": 3,
+   "bursary": 3,
+   "studentship": 1,
+   "fee_waiver": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 9,
+  "sha256": "29bf9204d258da089c5da42ea1618d6323d216a1c3b8e5d997abca7a76dff73a",
+  "parts": 1
+ },
+ "hw": {
+  "name": "Heriot-Watt University's scholarships, bursaries and discounts (UK, Dubai and Malaysia campuses)",
+  "url": "https://www.hw.ac.uk/study/fees-and-funding/scholarships-and-bursaries",
+  "publisher": "Heriot-Watt University",
+  "source_type": "university",
+  "country": "GB",
+  "terms": "robots.txt has no rule for these pages and no crawl-delay; every single-award page in the sitemap",
+  "collected_at": "2026-12-16T19:35:34+00:00",
+  "records": 49,
+  "rejected": 4,
+  "by_status": {
+   "unknown": 25,
+   "closed": 15,
+   "upcoming": 2,
+   "open": 7
+  },
+  "by_category": {
+   "scholarship": 31,
+   "tuition_discount": 8,
+   "bursary": 4,
+   "fee_waiver": 2,
+   "grant": 2,
+   "studentship": 1,
+   "loan": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 35,
+  "sha256": "73346101fb9f1a82745d5efc79edcc9290cc05e72f75ffcd0d4f2f3308a03198",
+  "parts": 1
+ },
  "ihk": {
   "name": "IHK apprenticeship market (Ausbildung in Germany)",
   "url": "https://meine-ausbildung-in-deutschland.de/",
@@ -476,7 +648,7 @@
   "source_type": "university",
   "country": "GB",
   "terms": "robots.txt has no rule for these pages; every award page in the sitemap, the latest academic year of each",
-  "collected_at": "2026-12-13T14:40:12+00:00",
+  "collected_at": "2026-12-16T19:35:34+00:00",
   "records": 225,
   "rejected": 0,
   "by_status": {
@@ -495,7 +667,7 @@
   },
   "needs_review": 0,
   "intl_eligible": 139,
-  "sha256": "1b59a401cae5730a2264e444a91a3505f87ce5ad0bef544209ab48010f0b5995",
+  "sha256": "07d91c7b0df021f42eabe51aed99bb39885518c8b5209a5051f94cc86e7ab811",
   "parts": 1
  },
  "jasso": {
@@ -540,6 +712,28 @@
    "apprenticeship": 1816
   },
   "needs_review": 0
+ },
+ "lincoln": {
+  "name": "The University of Lincoln's scholarships and bursaries",
+  "url": "https://www.lincoln.ac.uk/studywithus/scholarshipsandbursaries/",
+  "publisher": "University of Lincoln",
+  "source_type": "university",
+  "country": "GB",
+  "terms": "robots.txt has no rule for these pages; every award page in the sitemap",
+  "collected_at": "2026-12-16T19:35:34+00:00",
+  "records": 25,
+  "rejected": 0,
+  "by_status": {
+   "unknown": 25
+  },
+  "by_category": {
+   "scholarship": 21,
+   "bursary": 4
+  },
+  "needs_review": 0,
+  "intl_eligible": 18,
+  "sha256": "c2316d9a5d93deec225932b760e26fbbc17b4e55e8b4aec74047f6dc4627d6e2",
+  "parts": 1
  },
  "manchester": {
   "name": "The University of Manchester's scholarships for international students",
@@ -673,6 +867,58 @@
   "sha256": "7eb124d50625bd44841c2bace4414b2417e3c74d150c1e40ec88f6eecc3a9aaa",
   "parts": 1
  },
+ "napier": {
+  "name": "Edinburgh Napier University's scholarships and bursaries",
+  "url": "https://www.napier.ac.uk/study-with-us/bursaries",
+  "publisher": "Edinburgh Napier University",
+  "source_type": "university",
+  "country": "GB",
+  "terms": "robots.txt has no rule for these pages; every award page in the sitemap",
+  "collected_at": "2026-12-16T19:35:34+00:00",
+  "records": 38,
+  "rejected": 1,
+  "by_status": {
+   "unknown": 29,
+   "closed": 8,
+   "open": 1
+  },
+  "by_category": {
+   "scholarship": 32,
+   "grant": 4,
+   "tuition_discount": 2
+  },
+  "needs_review": 0,
+  "intl_eligible": 22,
+  "sha256": "d532c0474fecce946a176a6c3cb4cfef1e2a3823e98754818b781a49773bd20d",
+  "parts": 1
+ },
+ "plymouth": {
+  "name": "The University of Plymouth's scholarships, bursaries, support funds and PhD studentships",
+  "url": "https://www.plymouth.ac.uk/study/funding",
+  "publisher": "University of Plymouth",
+  "source_type": "university",
+  "country": "GB",
+  "terms": "robots.txt has no rule for these pages and no crawl-delay; every award and studentship page in the sitemap",
+  "collected_at": "2026-12-16T19:35:34+00:00",
+  "records": 36,
+  "rejected": 0,
+  "by_status": {
+   "unknown": 14,
+   "closed": 1,
+   "open": 21
+  },
+  "by_category": {
+   "studentship": 18,
+   "scholarship": 9,
+   "grant": 6,
+   "bursary": 2,
+   "tuition_discount": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 23,
+  "sha256": "dde6e8322277fec91ba45d4b55600eb291187f5cb5a59030c5a52a32e7212a13",
+  "parts": 1
+ },
  "prodigy": {
   "name": "Prodigy Finance international student loans, by school",
   "url": "https://prodigyfinance.com/student-loans/",
@@ -700,7 +946,7 @@
   "source_type": "university",
   "country": "GB",
   "terms": "robots.txt has no rule for these pages and a crawl-delay of 1 second; every award page in the sitemap",
-  "collected_at": "2026-12-13T14:37:55+00:00",
+  "collected_at": "2026-12-16T19:35:33+00:00",
   "records": 75,
   "rejected": 0,
   "by_status": {
@@ -718,7 +964,7 @@
   },
   "needs_review": 0,
   "intl_eligible": 41,
-  "sha256": "a5be8573ee015c65a0a847ae2f619f89d70a4ee2dcc0f2f419aee8ee79324ddf",
+  "sha256": "200d3b70a16a1076b0b8aa1e2172170d6e744d7f58502dc8757cd2d133fec034",
   "parts": 1
  },
  "queens": {
@@ -747,6 +993,58 @@
   "sha256": "8e73d8ee93066e6305fb2433b8ac1fee93da100c34a6c3c009bbb83d01b44bf2",
   "parts": 1
  },
+ "rmit": {
+  "name": "RMIT University's scholarships",
+  "url": "https://www.rmit.edu.au/scholarships",
+  "publisher": "RMIT University",
+  "source_type": "university",
+  "country": "AU",
+  "terms": "robots.txt has no rule for these pages; every award page in the sitemap",
+  "collected_at": "2026-12-16T19:35:34+00:00",
+  "records": 360,
+  "rejected": 9,
+  "by_status": {
+   "upcoming": 10,
+   "closed": 103,
+   "open": 18,
+   "unknown": 229
+  },
+  "by_category": {
+   "scholarship": 340,
+   "grant": 9,
+   "bursary": 9,
+   "travel_grant": 1,
+   "loan": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 67,
+  "sha256": "4dc45362666d0e119530f6e0f82bdaee0de1f0a304d9ba01243f4265acface71",
+  "parts": 1
+ },
+ "royalholloway": {
+  "name": "Royal Holloway's scholarships and research funding",
+  "url": "https://www.royalholloway.ac.uk/studying-here/fees-and-funding/scholarships/",
+  "publisher": "Royal Holloway, University of London",
+  "source_type": "university",
+  "country": "GB",
+  "terms": "robots.txt has no rule for these pages; every scholarship and source-of-funding page in the sitemap",
+  "collected_at": "2026-12-16T19:35:34+00:00",
+  "records": 37,
+  "rejected": 22,
+  "by_status": {
+   "open": 18,
+   "unknown": 19
+  },
+  "by_category": {
+   "scholarship": 19,
+   "tuition_discount": 17,
+   "studentship": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 31,
+  "sha256": "eb44bb216c20e2db90bcaa92fb5732b754cf3264257da7bfbbbb9877f0584322",
+  "parts": 1
+ },
  "scholarshipamerica": {
   "name": "Scholarship America programmes",
   "url": "https://scholarshipamerica.org/students/browse-scholarships/",
@@ -772,6 +1070,31 @@
   "sha256": "0b90c0b9c896899aaf9eecfb5b7d437f1597f232e827b4c9d101a5e5673088dd",
   "parts": 1
  },
+ "scu": {
+  "name": "Southern Cross University's scholarships",
+  "url": "https://www.scu.edu.au/scholarships/",
+  "publisher": "Southern Cross University",
+  "source_type": "university",
+  "country": "AU",
+  "terms": "robots.txt has no rule for the award pages (the all-scholarships listing is disallowed and not read); every scholarship page in the sitemap",
+  "collected_at": "2026-12-16T19:35:34+00:00",
+  "records": 64,
+  "rejected": 6,
+  "by_status": {
+   "open": 36,
+   "rolling": 3,
+   "unknown": 17,
+   "closed": 8
+  },
+  "by_category": {
+   "scholarship": 63,
+   "bursary": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 3,
+  "sha256": "a116079fe27c9f97c8058663a79c9dffae1a3e21a3ff88f9fbb1610b2715ec56",
+  "parts": 1
+ },
  "sherbrooke": {
   "name": "Université de Sherbrooke's répertoire des bourses",
   "url": "https://www.usherbrooke.ca/admission/couts-et-aide-financiere/bourses-et-aide-financiere/repertoire-des-bourses",
@@ -779,7 +1102,7 @@
   "source_type": "university",
   "country": "CA",
   "terms": "robots.txt has no rule for these pages; every award page in the sitemap (French)",
-  "collected_at": "2026-12-13T14:39:57+00:00",
+  "collected_at": "2026-12-16T19:35:34+00:00",
   "records": 73,
   "rejected": 4,
   "by_status": {
@@ -794,7 +1117,34 @@
   },
   "needs_review": 0,
   "intl_eligible": 44,
-  "sha256": "399b3e9e114bc88e6e259e962f6f6c0511e4e6a3eea0011bebd2c84518233719",
+  "sha256": "b98d73249f6813053a8523fa4752ea262202a62dc9db30a409c2ee08e8356a8a",
+  "parts": 1
+ },
+ "shu": {
+  "name": "Sheffield Hallam University's scholarships, bursaries and doctoral funding",
+  "url": "https://www.shu.ac.uk/funding/scholarships-and-bursaries",
+  "publisher": "Sheffield Hallam University",
+  "source_type": "university",
+  "country": "GB",
+  "terms": "robots.txt has no rule for these pages; every scholarship and doctoral funding page in the sitemap",
+  "collected_at": "2026-12-16T19:35:34+00:00",
+  "records": 27,
+  "rejected": 4,
+  "by_status": {
+   "closed": 9,
+   "open": 5,
+   "unknown": 13
+  },
+  "by_category": {
+   "scholarship": 12,
+   "tuition_discount": 5,
+   "studentship": 5,
+   "bursary": 4,
+   "travel_grant": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 12,
+  "sha256": "e65a99f5131a108db6da0ef0978372d01523332ea9ffced1741fa9f2c43a7716",
   "parts": 1
  },
  "southampton": {
@@ -874,6 +1224,33 @@
    "scholarship": 103
   },
   "needs_review": 0
+ },
+ "stir": {
+  "name": "The University of Stirling's scholarships",
+  "url": "https://www.stir.ac.uk/scholarships/",
+  "publisher": "University of Stirling",
+  "source_type": "university",
+  "country": "GB",
+  "terms": "robots.txt has no rule for these pages and no crawl-delay; every award page in the sitemap",
+  "collected_at": "2026-12-16T19:35:34+00:00",
+  "records": 61,
+  "rejected": 8,
+  "by_status": {
+   "closed": 19,
+   "open": 7,
+   "unknown": 35
+  },
+  "by_category": {
+   "scholarship": 42,
+   "fee_waiver": 8,
+   "tuition_discount": 6,
+   "studentship": 4,
+   "bursary": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 43,
+  "sha256": "231e0b7a8a15f2561f0ba2d287751ed503f1445470b56b612e63428b727354c2",
+  "parts": 1
  },
  "studyaustralia": {
   "name": "Study Australia scholarship search",
@@ -1002,6 +1379,34 @@
   "sha256": "0c140213856c4c27836b3070891b38afe611ccac4d31a4be23451565c3b0ecce",
   "parts": 1
  },
+ "swinburne": {
+  "name": "Swinburne University of Technology's scholarships",
+  "url": "https://www.swinburne.edu.au/courses/scholarships/",
+  "publisher": "Swinburne University of Technology",
+  "source_type": "university",
+  "country": "AU",
+  "terms": "robots.txt has no rule for these pages; every scholarship page in the sitemap",
+  "collected_at": "2026-12-16T19:35:34+00:00",
+  "records": 72,
+  "rejected": 0,
+  "by_status": {
+   "closed": 34,
+   "open": 34,
+   "unknown": 4
+  },
+  "by_category": {
+   "scholarship": 59,
+   "fee_waiver": 4,
+   "tuition_discount": 4,
+   "grant": 3,
+   "bursary": 1,
+   "prize": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 6,
+  "sha256": "10b3847a3a91b388bc2caf7c90e79328fb9d9b5074b6d61b726393f3387a7e94",
+  "parts": 1
+ },
  "swissexcellence": {
   "name": "Swiss Government Excellence Scholarships, by country",
   "url": "https://www.sbfi.admin.ch/en/swiss-government-excellence-scholarships",
@@ -1079,6 +1484,32 @@
   "sha256": "8c6ac8257e7d75074e9219a97edb7cf7d44b6f71487faf8b9a7e3cf8dcfe3b40",
   "parts": 1
  },
+ "uea": {
+  "name": "The University of East Anglia's scholarships",
+  "url": "https://www.uea.ac.uk/study/fees-and-funding/scholarships",
+  "publisher": "University of East Anglia",
+  "source_type": "university",
+  "country": "GB",
+  "terms": "robots.txt has no rule for these pages; every scholarship page in the sitemap that gives the award's facts",
+  "collected_at": "2026-12-16T19:35:34+00:00",
+  "records": 51,
+  "rejected": 45,
+  "by_status": {
+   "unknown": 19,
+   "open": 31,
+   "closed": 1
+  },
+  "by_category": {
+   "scholarship": 43,
+   "bursary": 6,
+   "tuition_discount": 1,
+   "loan": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 29,
+  "sha256": "bfe5bca36e1e78ae2878c727b4ec01b447bd7425759fda86433ce4da9eb0f0c8",
+  "parts": 1
+ },
  "ukuniversities": {
   "name": "UK universities' own scholarship lists",
   "url": "https://www.leeds.ac.uk/scholarships",
@@ -1131,6 +1562,32 @@
   "sha256": "17d8f35b06428b3452575a31a8c54d4e087544069f8006093b5ef25556fd7939",
   "parts": 1
  },
+ "unisq": {
+  "name": "The University of Southern Queensland's scholarships",
+  "url": "https://www.unisq.edu.au/scholarships",
+  "publisher": "University of Southern Queensland",
+  "source_type": "university",
+  "country": "AU",
+  "terms": "robots.txt has no rule for these pages; every scholarship page in the sitemap, with the scholarship finders' tags",
+  "collected_at": "2026-12-16T19:35:34+00:00",
+  "records": 80,
+  "rejected": 0,
+  "by_status": {
+   "open": 41,
+   "unknown": 12,
+   "closed": 27
+  },
+  "by_category": {
+   "scholarship": 69,
+   "bursary": 9,
+   "grant": 1,
+   "travel_grant": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 24,
+  "sha256": "f4a230b2246ac97417e66ba71e878e0f380917415f8cf7791346c92788448a69",
+  "parts": 1
+ },
  "universitiesnz": {
   "name": "Universities New Zealand scholarships",
   "url": "https://www.universitiesnz.ac.nz/scholarships-and-awards",
@@ -1152,6 +1609,32 @@
    "fellowship": 2
   },
   "needs_review": 0
+ },
+ "uow": {
+  "name": "The University of Wollongong's research and coursework scholarships",
+  "url": "https://www.uow.edu.au/study/scholarships/",
+  "publisher": "University of Wollongong",
+  "source_type": "university",
+  "country": "AU",
+  "terms": "robots.txt has no rule for these pages; every scholarship page in the sitemap under /research/graduate-research/scholarships/items/ and /study/scholarships/",
+  "collected_at": "2026-12-16T19:35:34+00:00",
+  "records": 27,
+  "rejected": 10,
+  "by_status": {
+   "unknown": 20,
+   "open": 6,
+   "closed": 1
+  },
+  "by_category": {
+   "scholarship": 16,
+   "tuition_discount": 8,
+   "grant": 2,
+   "fee_waiver": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 15,
+  "sha256": "07fd4353de4b50fb86d6e74ecbf334fc4f07b5e1ca8497e88be172dac3cc9ace",
+  "parts": 1
  },
  "uq": {
   "name": "The University of Queensland scholarships",
@@ -1180,6 +1663,32 @@
   "needs_review": 0,
   "intl_eligible": 144,
   "sha256": "0280ff34fc347c9244d09b3a7477a43ddb223429b473f633d9f3fda5b2ec8d20",
+  "parts": 1
+ },
+ "uts": {
+  "name": "The University of Technology Sydney's scholarships search",
+  "url": "https://www.uts.edu.au/for-students/admissions-entry/scholarships/scholarships-search",
+  "publisher": "University of Technology Sydney",
+  "source_type": "university",
+  "country": "AU",
+  "terms": "robots.txt has no rule for these pages; every scholarship page in the sitemap",
+  "collected_at": "2026-12-16T19:35:34+00:00",
+  "records": 175,
+  "rejected": 2,
+  "by_status": {
+   "unknown": 60,
+   "closed": 93,
+   "open": 19,
+   "upcoming": 3
+  },
+  "by_category": {
+   "scholarship": 118,
+   "prize": 55,
+   "studentship": 2
+  },
+  "needs_review": 0,
+  "intl_eligible": 18,
+  "sha256": "c199b23e5209ba1b7fe3b98283c91e45167ec6a4c027cab32973a5de05888558",
   "parts": 1
  },
  "uvic": {
@@ -1231,6 +1740,31 @@
   "needs_review": 0,
   "intl_eligible": 20,
   "sha256": "8b53b191ac2855d4c8ccd248e3aff7c18c42df4792a1bbc8bfe087a23490c738",
+  "parts": 1
+ },
+ "vu": {
+  "name": "Victoria University's scholarships (Melbourne)",
+  "url": "https://www.vu.edu.au/apply-to-study/scholarships",
+  "publisher": "Victoria University",
+  "source_type": "university",
+  "country": "AU",
+  "terms": "robots.txt has no rule for these pages; every scholarship page in the sitemap",
+  "collected_at": "2026-12-16T19:35:34+00:00",
+  "records": 57,
+  "rejected": 2,
+  "by_status": {
+   "closed": 1,
+   "unknown": 56
+  },
+  "by_category": {
+   "scholarship": 52,
+   "grant": 3,
+   "bursary": 1,
+   "tuition_discount": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 8,
+  "sha256": "cf52e862a775b9ce799c307f246cbf317c017670bb096dd70fbd7b73136e52e6",
   "parts": 1
  },
  "waikato": {
@@ -1286,6 +1820,57 @@
   "needs_review": 0,
   "intl_eligible": 42,
   "sha256": "a2aa84ba614ff511873595ec84169be57a167cd0cdbd1544743e0840db5526f6",
+  "parts": 1
+ },
+ "westernsydney": {
+  "name": "Western Sydney University's scholarships",
+  "url": "https://www.westernsydney.edu.au/scholarships",
+  "publisher": "Western Sydney University",
+  "source_type": "university",
+  "country": "AU",
+  "terms": "robots.txt has no rule for these pages; every scholarship page in the sitemap under /scholarships/all-scholarships/ and /international/applying/fees-and-costs/scholarships/",
+  "collected_at": "2026-12-16T19:35:34+00:00",
+  "records": 154,
+  "rejected": 0,
+  "by_status": {
+   "unknown": 143,
+   "closed": 2,
+   "rolling": 9
+  },
+  "by_category": {
+   "scholarship": 135,
+   "tuition_discount": 16,
+   "grant": 2,
+   "bursary": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 17,
+  "sha256": "4fd030ad6818c632ba9e13484eb998ae733abf7ce7cfdf3dcf575bf98dc0b8fe",
+  "parts": 1
+ },
+ "westminster": {
+  "name": "The University of Westminster's scholarships and MPhil/PhD studentships",
+  "url": "https://www.westminster.ac.uk/study/fees-and-funding/scholarships",
+  "publisher": "University of Westminster",
+  "source_type": "university",
+  "country": "GB",
+  "terms": "robots.txt has no rule for these pages; every scholarship and studentship page in the sitemap",
+  "collected_at": "2026-12-16T19:35:34+00:00",
+  "records": 13,
+  "rejected": 23,
+  "by_status": {
+   "closed": 6,
+   "open": 4,
+   "unknown": 3
+  },
+  "by_category": {
+   "scholarship": 10,
+   "fee_waiver": 2,
+   "bursary": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 7,
+  "sha256": "56b32d9acc0b3c82ec2a45c0c3dc92257f1ead73b03f72cdd97a58ea948d0d80",
   "parts": 1
  },
  "worldbank": {
