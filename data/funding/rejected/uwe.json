@@ -1,0 +1,23 @@
+[
+ {
+  "source_ref": "british-chevening-scholarship",
+  "name": "British Chevening Scholarship",
+  "problems": [
+   "a partner scheme collected from its own source"
+  ]
+ },
+ {
+  "source_ref": "commonwealth-shared-scholarship",
+  "name": "Commonwealth Scholarships",
+  "problems": [
+   "a partner scheme collected from its own source"
+  ]
+ },
+ {
+  "source_ref": "great-scholarships",
+  "name": "GREAT Scholarships 2027",
+  "problems": [
+   "a partner scheme collected from its own source"
+  ]
+ }
+]

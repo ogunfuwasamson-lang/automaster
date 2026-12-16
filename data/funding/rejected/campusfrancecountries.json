@@ -1,0 +1,1577 @@
+[
+ {
+  "source_ref": "india/charpak-lab-2019",
+  "name": null,
+  "problems": [
+   "not a scholarship page (too little text to describe a programme)"
+  ]
+ },
+ {
+  "source_ref": "india/charpak-scholarships",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "india/co-financed-scholarships",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "india/co-financedscholarships",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "india/eu-funding-for-students-and-researchers",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "india/france-excellence-charpak-scholarship-program",
+  "name": null,
+  "problems": [
+   "not a scholarship page (no who it is for and how to apply)"
+  ]
+ },
+ {
+  "source_ref": "india/institutional-scholarships",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "india/result-charpak-master-scholarship-2021",
+  "name": null,
+  "problems": [
+   "not a scholarship page (results or recipients)"
+  ]
+ },
+ {
+  "source_ref": "india/result-charpakmasterscholarship-2022",
+  "name": null,
+  "problems": [
+   "not a scholarship page (results or recipients)"
+  ]
+ },
+ {
+  "source_ref": "india/result-of-the-charpak-lab-scholarship-programme-2019",
+  "name": null,
+  "problems": [
+   "not a scholarship page (results or recipients)"
+  ]
+ },
+ {
+  "source_ref": "india/result-of-the-charpak-master-scholarship-programme-2019",
+  "name": null,
+  "problems": [
+   "not a scholarship page (results or recipients)"
+  ]
+ },
+ {
+  "source_ref": "india/result-of-the-charpak-master-scholarship-programme-2020",
+  "name": null,
+  "problems": [
+   "not a scholarship page (results or recipients)"
+  ]
+ },
+ {
+  "source_ref": "india/results-charpak-exchange-scholarship-2019-autumn-session",
+  "name": null,
+  "problems": [
+   "not a scholarship page (results or recipients)"
+  ]
+ },
+ {
+  "source_ref": "india/results-charpak-exchange-scholarship-2020-spring-session",
+  "name": null,
+  "problems": [
+   "not a scholarship page (results or recipients)"
+  ]
+ },
+ {
+  "source_ref": "india/results-charpak-exchange-scholarship-autumn2021",
+  "name": null,
+  "problems": [
+   "not a scholarship page (results or recipients)"
+  ]
+ },
+ {
+  "source_ref": "india/results-declared-for-charpak-programmes",
+  "name": null,
+  "problems": [
+   "not a scholarship page (results or recipients)"
+  ]
+ },
+ {
+  "source_ref": "india/results-of-the-charpak-exchange-scholarship-2020-autumn-session",
+  "name": null,
+  "problems": [
+   "not a scholarship page (results or recipients)"
+  ]
+ },
+ {
+  "source_ref": "india/results-of-the-charpak-exchange-scholarship-2021-spring-session",
+  "name": null,
+  "problems": [
+   "not a scholarship page (results or recipients)"
+  ]
+ },
+ {
+  "source_ref": "india/results-of-the-charpak-lab-scholarship-2022",
+  "name": null,
+  "problems": [
+   "not a scholarship page (results or recipients)"
+  ]
+ },
+ {
+  "source_ref": "india/results-of-the-charpak-lab-scholarship-programme-2021",
+  "name": null,
+  "problems": [
+   "not a scholarship page (results or recipients)"
+  ]
+ },
+ {
+  "source_ref": "india/results-of-the-eiffel-excellence-scholarship-program-for-2019",
+  "name": null,
+  "problems": [
+   "not a scholarship page (results or recipients)"
+  ]
+ },
+ {
+  "source_ref": "india/results_charpakexchange2022_springsession",
+  "name": null,
+  "problems": [
+   "not a scholarship page (results or recipients)"
+  ]
+ },
+ {
+  "source_ref": "india/scholarship-results",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "india/scholarships-for-indian-students",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "india/scholarships-for-women",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "india/bahman-samandari-scholarship",
+  "name": "Bahman Samandari Scholarship",
+  "problems": [
+   "another edition of the same programme is kept (india/bahman-samandari-scholarship-2020-21)"
+  ]
+ },
+ {
+  "source_ref": "india/charpak-exchange-scholarship-2022-spring-session",
+  "name": "Charpak Exchange scholarship 2022 (spring session)",
+  "problems": [
+   "another edition of the same programme is kept (india/charpak-exchange-scholarship-autumn-session)"
+  ]
+ },
+ {
+  "source_ref": "india/charpak-exchange-scholarship-spring-session-jan-june",
+  "name": "Charpak Exchange Scholarship - Spring session (Jan-June)",
+  "problems": [
+   "another edition of the same programme is kept (india/charpak-exchange-scholarship-autumn-session)"
+  ]
+ },
+ {
+  "source_ref": "india/call-for-application-eiffel-scholarship-program-of-excellence-2022",
+  "name": "Call for application : Eiffel scholarship program of excellence 2022",
+  "problems": [
+   "another edition of the same programme is kept (india/eiffel_scholarship_2024)"
+  ]
+ },
+ {
+  "source_ref": "india/bahman-samandari-scholarship-2020-21",
+  "name": "Bahman Samandari Scholarship 2020-21",
+  "problems": [
+   "an old call (its title names 2020)"
+  ]
+ },
+ {
+  "source_ref": "india/ens-paris-saclay-international-scholarship-program-2019-2020",
+  "name": "ENS Paris-Saclay International Scholarship Program 2019 - 2020",
+  "problems": [
+   "an old call (its title names 2020)"
+  ]
+ },
+ {
+  "source_ref": "india/erasmus-mundus-joint-master-s-degree-scholarship-2021",
+  "name": "Erasmus Mundus Joint Master's degree scholarship 2021",
+  "problems": [
+   "an old call (its title names 2021)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/fr/agenda/world-indonesia-scholarship-wish-festival-2019",
+  "name": null,
+  "problems": [
+   "not a scholarship page (an event listing)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/fr/bourse-d-excellence-master-ifi-ambassade-de-france-en-indonesie",
+  "name": null,
+  "problems": [
+   "not a scholarship page (an announcement without programme details)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/fr/bourse-de-co-financement-isdb-gouvernement-francais",
+  "name": null,
+  "problems": [
+   "not readable (a id page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/fr/bourse-pour-les-etudiants-indonesiens",
+  "name": null,
+  "problems": [
+   "section 'CONDITIONS ET CADRE DE LA BOURSE': not a scholarship page (too little text to describe a programme)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/fr/bourses-kartini-sains-2021",
+  "name": null,
+  "problems": [
+   "not readable (a id page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/fr/bourses-thematiques-2021",
+  "name": null,
+  "problems": [
+   "not readable (a id page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/fr/cnes-phd-and-post-doctoral-grants",
+  "name": null,
+  "problems": [
+   "not readable (a id page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/fr/erc-starting-grants-2023-4oo-laureats-en-europe-50-pour-la-france",
+  "name": null,
+  "problems": [
+   "not readable (a id page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/fr/etudier-en-france-avec-une-bourse-lpdp",
+  "name": null,
+  "problems": [
+   "not readable (a id page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/fr/la-fondation-montpellier-business-school-attribue-une-bourse-d-excellence-a-une-etudiante",
+  "name": null,
+  "problems": [
+   "not readable (a id page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/fr/les-bourses-destinees-aux-etudiants-etrangers-en-france",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/fr/les-laureats-2020-du-programme-de-bourses-eiffel",
+  "name": null,
+  "problems": [
+   "not a scholarship page (results or recipients)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/fr/programme-de-bourses-co-financees-entre-la-banque-islamique-de-developpement-et-la-france",
+  "name": null,
+  "problems": [
+   "not readable (a id page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/fr/programme-de-bourses-d-excellence-master-2019-ifi-ambassade-de-france-en-indonesie",
+  "name": null,
+  "problems": [
+   "not readable (a id page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/fr/programme-de-bourses-france-excellence-s2-ifi-ambassade-de-france-en-indonesie",
+  "name": null,
+  "problems": [
+   "not readable (a id page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/fr/programme-de-bourses-partielles-d3-s1-ifi-ambassade-de-france-en-indonesie",
+  "name": null,
+  "problems": [
+   "not readable (a id page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/fr/programme-de-bourses-partielles-dut-licence-ifi-ambassade-de-france-en-indonesie",
+  "name": null,
+  "problems": [
+   "not readable (a id page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/fr/revalorisation-des-bourses-et-des-aides-etudiantes-aider-plus-aider-mieux",
+  "name": null,
+  "problems": [
+   "not readable (a id page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/id/agenda/world-indonesia-scholarship-wish-festival-2019",
+  "name": null,
+  "problems": [
+   "not a scholarship page (an event listing)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/id/beasiswa-co-funding-tahap-1-tahun-2026-lpdp-france-program-master",
+  "name": null,
+  "problems": [
+   "not readable (a id page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/id/beasiswa-france-excellence-eiffel-0",
+  "name": null,
+  "problems": [
+   "not readable (a id page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/id/beasiswa-france-excellence-eiffel-pendaftaran-2026-dibuka",
+  "name": null,
+  "problems": [
+   "not readable (a id page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/id/cnes-phd-and-post-doctoral-grants",
+  "name": null,
+  "problems": [
+   "not readable (a id page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/id/erc-starting-grants-2023-400-pemenang-di-eropa-50-dari-prancis",
+  "name": null,
+  "problems": [
+   "not readable (a id page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/id/program-beasiswa-unggulan-eiffel",
+  "name": null,
+  "problems": [
+   "not readable (a id page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/id/recipients-of-the-eiffel-excellence-scholarship-program-for-2020",
+  "name": null,
+  "problems": [
+   "not a scholarship page (results or recipients)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/fr/bourse-pour-les-etudiants-indonesiens#programme-de-bourse-lpdp-france-doctorat-2026",
+  "name": "Programme de bourse LPDP-France Doctorat 2026",
+  "problems": [
+   "another edition of the same programme is kept (indonesie/fr/appel-a-candidatures-programme-de-bourse-lpdp-france-doctorat-2026)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/fr/bourse-pour-les-etudiants-indonesiens#bourse-prioritaire-lpdp-france-master-2025",
+  "name": "bourse prioritaire LPDP - France Master 2025",
+  "problems": [
+   "another edition of the same programme is kept (indonesie/fr/bourse-de-co-financement-2026-lpdp-france-master)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/fr/bourses-d-excellence-de-master-mopga-2020",
+  "name": "BOURSES D'EXCELLENCE DE MASTER - MOPGA 2020",
+  "problems": [
+   "another edition of the same programme is kept (indonesie/fr/bourse-pour-les-etudiants-indonesiens#make-our-planet-great-again-mopga)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/fr/campagne-d-inscription-ouverte-pour-les-bourses-lpdp-france-master-2025",
+  "name": "Campagne d’Inscription Ouverte pour Les Bourses LPDP France Master 2025",
+  "problems": [
+   "another edition of the same programme is kept (indonesie/fr/bourse-de-co-financement-2026-lpdp-france-master)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/fr/le-programme-de-bourses-france-excellence-eiffel",
+  "name": "Le programme de bourses France Excellence Eiffel",
+  "problems": [
+   "another edition of the same programme is kept (indonesie/fr/bourse-pour-les-etudiants-indonesiens#bourse-eiffel)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/fr/mopga-2023-financement-de-bourses-de-sejour-de-recherche-pour-jeunes-chercheurs",
+  "name": "MOPGA 2023 : Financement de bourses de séjour de recherche pour jeunes chercheurs",
+  "problems": [
+   "another edition of the same programme is kept (indonesie/fr/bourse-pour-les-etudiants-indonesiens#make-our-planet-great-again-mopga)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/fr/bourse-pour-les-etudiants-indonesiens#make-our-planet-great-again-mopga",
+  "name": "MAKE OUR PLANET GREAT AGAIN (MOPGA)",
+  "problems": [
+   "another edition of the same programme is kept (indonesie/fr/mopga-2027-bourses-de-sejour-de-recherche-pour-jeunes-chercheurs)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/fr/bourse-pour-les-etudiants-indonesiens#bourse-eiffel",
+  "name": "BOURSE EIFFEL",
+  "problems": [
+   "another edition of the same programme is kept (indonesie/fr/programme-de-bourses-france-excellence-eiffel)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/id/2020-phd-funding-campaign-by-universite-cote-d-azur",
+  "name": "2020 PhD Funding Campaign by Université Côte d'Azur",
+  "problems": [
+   "another edition of the same programme is kept (indonesie/fr/2020-phd-funding-campaign-by-universite-cote-d-azur)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/id/application-for-masters-degree-with-scholarships-in-ens-de-lyon",
+  "name": "Application for Masters degree with scholarships in ENS de Lyon",
+  "problems": [
+   "another edition of the same programme is kept (indonesie/fr/application-for-masters-degree-with-scholarships-in-ens-de-lyon)"
+  ]
+ },
+ {
+  "source_ref": "indonesie/fr/2020-phd-funding-campaign-by-universite-cote-d-azur",
+  "name": "2020 PhD Funding Campaign by Université Côte d'Azur",
+  "problems": [
+   "an old call (its title names 2020)"
+  ]
+ },
+ {
+  "source_ref": "turquie/fr/bourse-de-master-en-mathematiques-ou-informatique-fondamentale-fondation-sciences-mathematiques-de",
+  "name": null,
+  "problems": [
+   "not a scholarship page (no who it is for and how to apply)"
+  ]
+ },
+ {
+  "source_ref": "turquie/fr/bourse-jean-monnet",
+  "name": null,
+  "problems": [
+   "not a scholarship page (too little text to describe a programme)"
+  ]
+ },
+ {
+  "source_ref": "turquie/fr/bourses-cofinancees-par-l-ambassade-de-france-en-turquie-et-la-fondation-tev",
+  "name": null,
+  "problems": [
+   "not readable (a tr page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "turquie/fr/bourses-de-recherche-2020",
+  "name": null,
+  "problems": [
+   "not readable (a tr page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "turquie/fr/bourses-de-theses-en-france-dans-les-domaines-du-numerique",
+  "name": null,
+  "problems": [
+   "not a scholarship page (no who it is for and how to apply)"
+  ]
+ },
+ {
+  "source_ref": "turquie/fr/bourses-de-theses-en-france-systemes-numeriques-societe-numerique",
+  "name": null,
+  "problems": [
+   "not a scholarship page (no who it is for and how to apply)"
+  ]
+ },
+ {
+  "source_ref": "turquie/fr/les-bourses",
+  "name": null,
+  "problems": [
+   "section 'Bourses du Gouvernement Français cofinancées avec ': not a scholarship page (no who it is for and what it gives)"
+  ]
+ },
+ {
+  "source_ref": "turquie/fr/les-bourses",
+  "name": null,
+  "problems": [
+   "section 'Bourse de master FSMP': not a scholarship page (no who it is for and what it gives)"
+  ]
+ },
+ {
+  "source_ref": "turquie/fr/les-bourses",
+  "name": null,
+  "problems": [
+   "section 'Bourses Jean Monnet': not a scholarship page (no who it is for and what it gives)"
+  ]
+ },
+ {
+  "source_ref": "turquie/fr/master-europeen-pour-l-industrie-en-electronique-hyperfrequence-et-photonique-emimep-bourse",
+  "name": null,
+  "problems": [
+   "not a scholarship page (no who it is for and how to apply)"
+  ]
+ },
+ {
+  "source_ref": "turquie/fr/mopga-2026-bourses-de-sejour-de-recherche-pour-jeunes-chercheurs",
+  "name": null,
+  "problems": [
+   "not a scholarship page (too little text to describe a programme)"
+  ]
+ },
+ {
+  "source_ref": "turquie/tr/2026-france-excellence-eiffel-bursu-basvuru-cagrisi",
+  "name": null,
+  "problems": [
+   "not readable (a tr page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "turquie/tr/eiffel-mukemellik-bursu",
+  "name": null,
+  "problems": [
+   "not readable (a tr page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "turquie/fr/bourses-d-excellence-eiffel",
+  "name": "Bourses d'excellence \"Eiffel\"",
+  "problems": [
+   "another edition of the same programme is kept (turquie/fr/appel-a-candidatures-france-excellence-eiffel-2026)"
+  ]
+ },
+ {
+  "source_ref": "turquie/fr/appel-a-candidatures-france-excellence-eiffel-2026",
+  "name": "Appel à candidatures France Excellence Eiffel 2026",
+  "problems": [
+   "another edition of the same programme is kept (turquie/fr/les-bourses#bourses-eiffel)"
+  ]
+ },
+ {
+  "source_ref": "turquie/fr/les-bourses#mopga-2027-bourses-de-sejour-de-recherche-pour-jeunes-chercheurs",
+  "name": "MOPGA 2027 : Bourses de séjour de recherche pour jeunes chercheurs",
+  "problems": [
+   "another edition of the same programme is kept (turquie/fr/mopga-2027-bourses-de-sejour-de-recherche-pour-jeunes-chercheurs)"
+  ]
+ },
+ {
+  "source_ref": "turquie/fr/programme-de-bourses-de-recherche-prestij",
+  "name": "Programme de bourses de recherche PRESTIJ",
+  "problems": [
+   "another edition of the same programme is kept (turquie/fr/les-bourses#programme-de-bourses-de-recherche-prestij)"
+  ]
+ },
+ {
+  "source_ref": "turquie/fr/les-bourses#programme-de-bourses-de-recherche-prestij",
+  "name": "Programme de bourses de recherche PRESTIJ",
+  "problems": [
+   "another edition of the same programme is kept (turquie/fr/programme-de-bourses-de-recherche-prestij-0)"
+  ]
+ },
+ {
+  "source_ref": "turquie/fr/bourses-de-recherche-2021",
+  "name": "Bourses de Recherche 2021",
+  "problems": [
+   "an old call (its title names 2021)"
+  ]
+ },
+ {
+  "source_ref": "ghana/cost-funding",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "ghana/eiffel-scholarship-implementation",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "ghana/faq-of-the-scholarship-application",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "ghana/france-scholarships-2021",
+  "name": null,
+  "problems": [
+   "not a scholarship page (no who it is for and how to apply)"
+  ]
+ },
+ {
+  "source_ref": "ghana/french-embassy-in-ghana-scholarship-for-master-students-2026",
+  "name": null,
+  "problems": [
+   "not a scholarship page (no who it is for and how to apply)"
+  ]
+ },
+ {
+  "source_ref": "ghana/grant-opportunities-for-masters-programmes-at-nantes-universite",
+  "name": null,
+  "problems": [
+   "not a scholarship page (no who it is for and how to apply)"
+  ]
+ },
+ {
+  "source_ref": "ghana/recipients-of-the-eiffel-excellence-scholarship-program-for-2020",
+  "name": null,
+  "problems": [
+   "not a scholarship page (results or recipients)"
+  ]
+ },
+ {
+  "source_ref": "ghana/scholarship-programs",
+  "name": null,
+  "problems": [
+   "section 'ENS Paris-Saclay international scholarship program': not a scholarship page (no who it is for and what it gives)"
+  ]
+ },
+ {
+  "source_ref": "ghana/scholarships-for-the-2020-2021-academic-year",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "ghana/steps-to-apply-for-the-eiffel-scholarship-program",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "ghana/eiffel-scholarship-call-for-application",
+  "name": "EIFFEL SCHOLARSHIP CALL FOR APPLICATION",
+  "problems": [
+   "another edition of the same programme is kept (ghana/eiffel-scholarship-program-of-excellence-2022)"
+  ]
+ },
+ {
+  "source_ref": "ghana/master-s-degree-phd-scholarship-programmes-2020-2021-for-ghanaian-students",
+  "name": "Master’s Degree & PhD Scholarship Programmes 2020-2021 For Ghanaian Students",
+  "problems": [
+   "another edition of the same programme is kept (ghana/call-for-applications-master-s-degree-phd-scholarship-programmes-2021-2022-for-ghanaian-students)"
+  ]
+ },
+ {
+  "source_ref": "ghana/eiffel-scholarship-program-of-excellence-2022",
+  "name": "Eiffel scholarship program of excellence 2022",
+  "problems": [
+   "another edition of the same programme is kept (ghana/scholarship-programs#eiffel-excellence-scholarship)"
+  ]
+ },
+ {
+  "source_ref": "ghana/sciencespo-the-emile-boutmy-scholarship-2022",
+  "name": "SciencesPO-The Emile Boutmy Scholarship 2022",
+  "problems": [
+   "another edition of the same programme is kept (ghana/scholarship-programs#sciences-po-the-emile-boutmy-scholarship)"
+  ]
+ },
+ {
+  "source_ref": "ghana/call-for-applications-master-s-degree-phd-scholarship-programmes-2021-2022-for-ghanaian-students",
+  "name": "Call for Applications - Master’s Degree & PhD Scholarship Programmes 2021-2022 For Ghanaian Students",
+  "problems": [
+   "an old call (its title names 2022)"
+  ]
+ },
+ {
+  "source_ref": "ghana/montpellier-business-school-international-excellence-scholarship-for-2020-2022",
+  "name": "Montpellier Business School International Excellence Scholarship for 2020-2022",
+  "problems": [
+   "an old call (its title names 2022)"
+  ]
+ },
+ {
+  "source_ref": "ghana/sciences-po-scholarships-2021",
+  "name": "Sciences Po Scholarships 2021",
+  "problems": [
+   "an old call (its title names 2021)"
+  ]
+ },
+ {
+  "source_ref": "ghana/university-of-grenoble-alpes-idex-masters-scholarship-20202021",
+  "name": "University of Grenoble Alpes IDEX MASTERS SCHOLARSHIP 2020/2021",
+  "problems": [
+   "an old call (its title names 2021)"
+  ]
+ },
+ {
+  "source_ref": "liban/agenda/fondation-mbs-bourse-internationale-d-excellence",
+  "name": null,
+  "problems": [
+   "not a scholarship page (an event listing)"
+  ]
+ },
+ {
+  "source_ref": "liban/agenda/programme-de-bourses-co-financees-isdb-france",
+  "name": null,
+  "problems": [
+   "not a scholarship page (an event listing)"
+  ]
+ },
+ {
+  "source_ref": "liban/agenda/programme-de-bourses-co-financees-isdb-france-0",
+  "name": null,
+  "problems": [
+   "not a scholarship page (an event listing)"
+  ]
+ },
+ {
+  "source_ref": "liban/bourses-d-etudes-et-dispositif-exceptionnel-de-soutien-aux-universites-au-liban-en-2022",
+  "name": null,
+  "problems": [
+   "not a scholarship page (no who it is for and how to apply)"
+  ]
+ },
+ {
+  "source_ref": "liban/les-bourses-de-mobilite-etudiante",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "liban/les-bourses-destinees-aux-etudiants-etrangers-en-france",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "liban/les-bourses-destinees-aux-etudiants-etrangers-en-france-0",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "liban/appel-a-candidatures-2021-bourses-d-etudes-cofinancees-0",
+  "name": "Appel à candidatures 2021 - bourses d'études cofinancées",
+  "problems": [
+   "another edition of the same programme is kept (liban/appel-a-candidatures-2021-bourses-d-etudes-cofinancees)"
+  ]
+ },
+ {
+  "source_ref": "liban/appel-a-candidatures-2023-bourses-forsa",
+  "name": "Appel à candidatures 2023 - Bourses FORSA",
+  "problems": [
+   "another edition of the same programme is kept (liban/appel-a-candidatures-bourses-forsa-2024)"
+  ]
+ },
+ {
+  "source_ref": "liban/appel-a-candidatures-bourses-forsa-2024",
+  "name": "Appel à candidatures bourses FORSA 2024",
+  "problems": [
+   "another edition of the same programme is kept (liban/appel-a-candidatures-bourses-forsa-2025)"
+  ]
+ },
+ {
+  "source_ref": "liban/appel-a-candidatures-bourses-safar",
+  "name": "Appel à candidatures - bourses SAFAR",
+  "problems": [
+   "another edition of the same programme is kept (liban/appel-a-candidatures-bourses-doctorales-safar-2022)"
+  ]
+ },
+ {
+  "source_ref": "liban/appel-a-candidatures-bourses-doctorales-safar-2022",
+  "name": "Appel à candidatures : Bourses doctorales SAFAR 2022",
+  "problems": [
+   "another edition of the same programme is kept (liban/appel-a-candidatures-bourses-safar-2024)"
+  ]
+ },
+ {
+  "source_ref": "liban/lancement-de-l-appel-a-candidatures-2021-pour-le-programme-de-bourses-scientifiques-safar",
+  "name": "Lancement de l'appel à candidatures 2021 pour le programme de bourses scientifiques Safar",
+  "problems": [
+   "another edition of the same programme is kept (liban/appel-a-candidatures-bourses-safar-2024)"
+  ]
+ },
+ {
+  "source_ref": "liban/appel-a-candidatures-2021-bourses-d-etudes-cofinancees",
+  "name": "Appel à candidatures 2021 - bourses d'études cofinancées",
+  "problems": [
+   "an old call (its title names 2021)"
+  ]
+ },
+ {
+  "source_ref": "liban/appel-a-candidatures-bourses-safar-2024",
+  "name": "Appel à candidatures bourses SAFAR 2024",
+  "problems": [
+   "an old call (its title names 2024)"
+  ]
+ },
+ {
+  "source_ref": "vietnam/fr/appel-a-candidatures-2024-programme-de-bourses-france-excellence",
+  "name": null,
+  "problems": [
+   "not readable (a vi page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "vietnam/fr/appel-a-candidatures-2025-programme-de-bourses-france-excellence",
+  "name": null,
+  "problems": [
+   "not readable (a vi page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "vietnam/fr/appel-a-candidatures-france-excellence-eiffel-2025",
+  "name": null,
+  "problems": [
+   "not readable (a vi page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "vietnam/fr/bourses-d-excellence-appel-a-candidatures-2019",
+  "name": null,
+  "problems": [
+   "not readable (a vi page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "vietnam/fr/bourses-d-excellence-appel-a-candidatures-2020",
+  "name": null,
+  "problems": [
+   "not readable (a vi page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "vietnam/fr/la-bourse-france-excellence-eiffel",
+  "name": null,
+  "problems": [
+   "not readable (a vi page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "vietnam/fr/le-programme-de-bourses-d-excellence-eiffel-2021-2022",
+  "name": null,
+  "problems": [
+   "not readable (a vi page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "vietnam/fr/le-programme-de-bourses-eiffel-2022-2023",
+  "name": null,
+  "problems": [
+   "not readable (a vi page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "vietnam/fr/les-bourses-destinees-aux-etudiants-etrangers-en-france",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "vietnam/fr/listes-des-laureats-du-programme-de-bourses-france-excellence-pour-l-annee-2019",
+  "name": null,
+  "problems": [
+   "not a scholarship page (results or recipients)"
+  ]
+ },
+ {
+  "source_ref": "vietnam/fr/mopga-2025-bourses-de-sejour-de-recherche-pour-jeunes-chercheurs",
+  "name": null,
+  "problems": [
+   "not readable (a vi page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "vietnam/fr/resultats-2019-du-programme-de-bourses-eiffel",
+  "name": null,
+  "problems": [
+   "not readable (a vi page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "vietnam/fr/upsaclay-light-in-paris-bourses-de-doctorat-en-sciences-de-la-lumiere",
+  "name": null,
+  "problems": [
+   "not readable (a vi page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "vietnam/vi/chuong-trinh-hoc-bong-eiffel-2021-2022",
+  "name": null,
+  "problems": [
+   "not readable (a vi page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "vietnam/vi/chuong-trinh-hoc-bong-eiffel-2022-2023",
+  "name": null,
+  "problems": [
+   "not readable (a vi page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "vietnam/vi/chuong-trinh-hoc-bong-france-excellence-eiffel-2024",
+  "name": null,
+  "problems": [
+   "not readable (a vi page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "vietnam/vi/danh-sach-sinh-vien-dat-hoc-bong-eiffel",
+  "name": null,
+  "problems": [
+   "not readable (a vi page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "vietnam/vi/hoc-bong-france-excellence-eiffel",
+  "name": null,
+  "problems": [
+   "not readable (a vi page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "vietnam/vi/mo-don-ung-tuyen-hoc-bong-eiffel-2025",
+  "name": null,
+  "problems": [
+   "not readable (a vi page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "vietnam/vi/mo-don-ung-tuyen-hoc-bong-eiffel-2027",
+  "name": null,
+  "problems": [
+   "not readable (a vi page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "vietnam/fr/bourse-d-excellence-eiffel",
+  "name": "Bourse d'Excellence Eiffel",
+  "problems": [
+   "another edition of the same programme is kept (vietnam/fr/appel-a-candidatures-france-excellence-eiffel-2027)"
+  ]
+ },
+ {
+  "source_ref": "vietnam/vi/2019-call-for-marie-sklodowska-curie-actions-individual-scholarships-is-now-open",
+  "name": "2019 Call for Marie Skłodowska-Curie Actions' Individual Scholarships is now open!",
+  "problems": [
+   "another edition of the same programme is kept (vietnam/fr/2019-call-for-marie-sklodowska-curie-actions-individual-scholarships-is-now-open)"
+  ]
+ },
+ {
+  "source_ref": "vietnam/fr/2019-call-for-marie-sklodowska-curie-actions-individual-scholarships-is-now-open",
+  "name": "2019 Call for Marie Skłodowska-Curie Actions' Individual Scholarships is now open!",
+  "problems": [
+   "an old call (its title names 2019)"
+  ]
+ },
+ {
+  "source_ref": "vietnam/fr/les-bourses-d-excellence-de-l-ens-de-lyon-2020",
+  "name": "Les Bourses d'Excellence de l'ENS de Lyon - 2020",
+  "problems": [
+   "an old call (its title names 2020)"
+  ]
+ },
+ {
+  "source_ref": "pakistan/campus-bourses-scholarship-search-engine",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "pakistan/finance-your-studies-scholarships",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "pakistan/organising-your-stay-as-a-scholarship-holder",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "pakistan/results-of-excellence-master-scholarship-program-2022-2023",
+  "name": null,
+  "problems": [
+   "not a scholarship page (results or recipients)"
+  ]
+ },
+ {
+  "source_ref": "pakistan/results-of-make-our-planet-great-again-scholarship-2022-2023",
+  "name": null,
+  "problems": [
+   "not a scholarship page (results or recipients)"
+  ]
+ },
+ {
+  "source_ref": "pakistan/results-of-the-eiffel-excellence-scholarship-program-for-2022",
+  "name": null,
+  "problems": [
+   "not a scholarship page (results or recipients)"
+  ]
+ },
+ {
+  "source_ref": "pakistan/scholarship-from-the-regional-authorities",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "pakistan/scholarship-programs",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "pakistan/scholarships-for-foreign-students-in-france",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "pakistan/the-foreign-ministry-s-scholarship",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "pakistan/the-foreign-ministry-s-scholarship-0",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "pakistan/the-ministry-of-higher-education-s-scholarship",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "pakistan/the-ministry-of-higher-education-s-scholarship-0",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "pakistan/tips-advice-from-scholarship-holders",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "pakistan/call-for-eiffel-applications",
+  "name": "Call for Eiffel applications",
+  "problems": [
+   "another edition of the same programme is kept (pakistan/eiffel-scholarship-program-of-excellence)"
+  ]
+ },
+ {
+  "source_ref": "kenya/2021-results-of-the-eiffel-scholarship-program",
+  "name": null,
+  "problems": [
+   "not a scholarship page (results or recipients)"
+  ]
+ },
+ {
+  "source_ref": "kenya/20252026-scholarships-for-students-of-the-university-of-nairobi",
+  "name": null,
+  "problems": [
+   "not a scholarship page (no who it is for and how to apply)"
+  ]
+ },
+ {
+  "source_ref": "kenya/gobelins-and-netflix-are-offering-scholarship-opportunities-for-african-animators",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "kenya/open-call-for-regional-scholarships-opportunities-2022-2023",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "kenya/open-call-for-regional-scholarships-opportunities-2022-2023-0",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "kenya/scholarship-programs",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "kenya/scholarships-for-foreign-students-in-france",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "kenya/the-2021-winners-of-the-eiffel-scholarship-program",
+  "name": null,
+  "problems": [
+   "not a scholarship page (results or recipients)"
+  ]
+ },
+ {
+  "source_ref": "kenya/eiffel-excellence-program-2021-applications",
+  "name": "EIFFEL EXCELLENCE PROGRAM 2021 APPLICATIONS",
+  "problems": [
+   "another edition of the same programme is kept (kenya/eiffel-scholarship-program-of-excellence)"
+  ]
+ },
+ {
+  "source_ref": "kenya/the-eiffel-scholarship-program",
+  "name": "THE EIFFEL SCHOLARSHIP PROGRAM",
+  "problems": [
+   "another edition of the same programme is kept (kenya/eiffel-scholarship-program-of-excellence)"
+  ]
+ },
+ {
+  "source_ref": "kenya/eiffel-scholarship-program-of-excellence",
+  "name": "EIFFEL SCHOLARSHIP PROGRAM OF EXCELLENCE",
+  "problems": [
+   "another edition of the same programme is kept (kenya/the-eiffel-scholarship-program-0)"
+  ]
+ },
+ {
+  "source_ref": "kenya/the-france-excellence-eiffel-scholarship-program",
+  "name": "The France Excellence Eiffel scholarship program",
+  "problems": [
+   "another edition of the same programme is kept (kenya/the-eiffel-scholarship-program-0)"
+  ]
+ },
+ {
+  "source_ref": "kenya/french-embassy-kenya-scholarship-opportunity-20232024",
+  "name": "FRENCH EMBASSY KENYA SCHOLARSHIP OPPORTUNITY 2023/2024",
+  "problems": [
+   "an old call (its title names 2024)"
+  ]
+ },
+ {
+  "source_ref": "maroc/bourses-eiffel-et-mopga",
+  "name": null,
+  "problems": [
+   "not a scholarship page (too little text to describe a programme)"
+  ]
+ },
+ {
+  "source_ref": "maroc/erc-synergy-grant-2022-15-projets-francais-selectionnes",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "maroc/le-cout-des-etudes-les-bourses",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "maroc/les-bourses-destinees-aux-etudiants-etrangers-en-france",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "maroc/programmes-de-bourses",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "tunisie/les-bourses-exonerations-et-aides-proposees",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "tunisie/phd-scholarship-digital-science-digital-society-campagne-2021-de-bourses-de-theses",
+  "name": null,
+  "problems": [
+   "not a scholarship page (no who it is for and how to apply)"
+  ]
+ },
+ {
+  "source_ref": "tunisie/resultats-2021-du-programme-de-bourses-eiffel",
+  "name": null,
+  "problems": [
+   "not a scholarship page (results or recipients)"
+  ]
+ },
+ {
+  "source_ref": "tunisie/resultats-2022-du-programme-de-bourses-eiffel",
+  "name": null,
+  "problems": [
+   "not a scholarship page (results or recipients)"
+  ]
+ },
+ {
+  "source_ref": "tunisie/s-informer-sur-le-cout-et-les-bourses-d-etudes",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "tunisie/appel-a-candidatures-france-excellence-eiffel-2026",
+  "name": "Appel à candidatures France Excellence Eiffel 2026",
+  "problems": [
+   "another edition of the same programme is kept (tunisie/le-programme-de-bourses-france-excellence-eiffel)"
+  ]
+ },
+ {
+  "source_ref": "tunisie/bourses-pour-l-etude-des-religions-2022",
+  "name": "Bourses pour l'étude des religions 2022",
+  "problems": [
+   "an old call (its title names 2022)"
+  ]
+ },
+ {
+  "source_ref": "thailande/en/French-research-funding-Thai-researchers-nstda",
+  "name": null,
+  "problems": [
+   "not a scholarship page (an event listing)"
+  ]
+ },
+ {
+  "source_ref": "thailande/en/mopga-scholarship-programme-2023",
+  "name": null,
+  "problems": [
+   "not readable (a th page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "thailande/en/scholarships-for-foreign-students-in-france",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "thailande/th/French-research-funding-Thai-researchers-nstda",
+  "name": null,
+  "problems": [
+   "not a scholarship page (an event listing)"
+  ]
+ },
+ {
+  "source_ref": "thailande/th/phc-siam-mobility-grant-call-for-project-proposal-2020-2021",
+  "name": null,
+  "problems": [
+   "not readable (a th page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "thailande/th/scholarships-for-thai-students-in-france",
+  "name": null,
+  "problems": [
+   "not readable (a th page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "thailande/en/the-annual-franco-thai-scholarship-program-2020",
+  "name": "The annual Franco-Thai scholarship program - 2020",
+  "problems": [
+   "an old call (its title names 2020)"
+  ]
+ },
+ {
+  "source_ref": "philippines/agenda/let-s-study-in-france-master-s-with-the-philfrance-scholarships",
+  "name": null,
+  "problems": [
+   "not a scholarship page (an event listing)"
+  ]
+ },
+ {
+  "source_ref": "philippines/scholarships-for-filipinos",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "nigeria/eiffel-scholarship-program-of-excellence",
+  "name": "Eiffel scholarship program of excellence",
+  "problems": [
+   "another edition of the same programme is kept (nigeria/the-eiffel-excellence-scholarship-program)"
+  ]
+ },
+ {
+  "source_ref": "nigeria/call-for-application-2024-high-level-research-stay-sshn-scholarship",
+  "name": "Call for application 2024 - High Level Research Stay (SSHN) scholarship !",
+  "problems": [
+   "an old call (its title names 2024)"
+  ]
+ },
+ {
+  "source_ref": "nigeria/call-for-application-2024-short-stays-scholarship-french-sciences",
+  "name": "CALL FOR APPLICATION 2024 - Short stays scholarship “French + Sciences”",
+  "problems": [
+   "an old call (its title names 2024)"
+  ]
+ },
+ {
+  "source_ref": "nigeria/call-for-applications-total-international-masters-degree-scholarships-20212022",
+  "name": "Call for Applications Total International Masters Degree Scholarships 2021/2022",
+  "problems": [
+   "an old call (its title names 2022)"
+  ]
+ },
+ {
+  "source_ref": "algerie/les-bourses-destinees-aux-etudiants-etrangers-en-france",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "algerie/les-bourses-destinees-aux-etudiants-etrangers-en-france-0",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "algerie/programmes-de-bourses-de-l-institut-francais-d-algerie",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "algerie/mopga-2025-bourses-de-sejour-de-recherche-pour-jeunes-chercheurs",
+  "name": "MOPGA 2025 : Bourses de séjour de recherche pour jeunes chercheurs",
+  "problems": [
+   "another edition of the same programme is kept (algerie/mopga-2026-bourses-de-sejour-de-recherche-pour-jeunes-chercheurs)"
+  ]
+ },
+ {
+  "source_ref": "senegal/opportunite-de-bourse-d-excellence-master-2-graduate-school-ieis",
+  "name": null,
+  "problems": [
+   "not a scholarship page (too little text to describe a programme)"
+  ]
+ },
+ {
+  "source_ref": "japon/ja/bourse-france-excellence-eiffel",
+  "name": null,
+  "problems": [
+   "not readable (a ja page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "japon/ja/bourses-et-financement",
+  "name": null,
+  "problems": [
+   "not readable (a ja page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "japon/fr/bourses-et-financement#bourse-france-excellence-eiffel",
+  "name": "Bourse France Excellence Eiffel",
+  "problems": [
+   "another edition of the same programme is kept (japon/fr/bourse-france-excellence-eiffel)"
+  ]
+ },
+ {
+  "source_ref": "bangladesh/en/eiffel-scholarship-2025",
+  "name": null,
+  "problems": [
+   "not a scholarship page (too little text to describe a programme)"
+  ]
+ },
+ {
+  "source_ref": "bangladesh/en/explore-eiffel-tower",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "bangladesh/en/french-government-releases-exceptional-support-for-financially-exposed-students-students-grants-and",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "bangladesh/en/scholarships-for-foreign-students-in-france",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "bangladesh/en/eiffel-scholarship-program-of-excellence-call-for-applications-is-open-until-january-9th-2020",
+  "name": "Eiffel scholarship program of excellence : Call for applications is open until January 9th 2020",
+  "problems": [
+   "an old call (its title names 2020)"
+  ]
+ },
+ {
+  "source_ref": "egypte/en/scholarships-for-egyptian-students-in-france",
+  "name": null,
+  "problems": [
+   "section 'Make Our Planet Great Again (MOPGA) Program': not a scholarship page (no who it is for and what it gives)"
+  ]
+ },
+ {
+  "source_ref": "egypte/en/scholarships-for-egyptian-students-in-france",
+  "name": null,
+  "problems": [
+   "section 'The Civil Society Leadership Award (CSLA)': not a scholarship page (no who it is for and what it gives)"
+  ]
+ },
+ {
+  "source_ref": "egypte/en/the-french-government-s-scholarship-holders-day-2018-2019",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ },
+ {
+  "source_ref": "egypte/fr/les-bourses-d-etudes-pour-les-etudiants-egyptiens",
+  "name": null,
+  "problems": [
+   "section 'Bourse Make Our Planet Great Again/MOPGA (Master e': not a scholarship page (no who it is for and what it gives)"
+  ]
+ },
+ {
+  "source_ref": "egypte/fr/les-bourses-d-etudes-pour-les-etudiants-egyptiens",
+  "name": null,
+  "problems": [
+   "section 'Le Civil Society Leadership Award': not a scholarship page (no who it is for and what it gives)"
+  ]
+ },
+ {
+  "source_ref": "egypte/fr/les-bourses-d-etudes-pour-les-etudiants-egyptiens",
+  "name": null,
+  "problems": [
+   "section 'Les bourses de l'Agence Universitaire de la franco': not a scholarship page (too little text to describe a programme)"
+  ]
+ },
+ {
+  "source_ref": "egypte/fr/les-bourses-d-etudes-pour-les-etudiants-egyptiens#bourse-de-master-rifaa-al-tahtawi",
+  "name": "BOURSE DE MASTER RIFAA AL TAHTAWI",
+  "problems": [
+   "another edition of the same programme is kept (egypte/en/scholarships-for-egyptian-students-in-france#rifaa-al-tahtawi-master-level-scholarship)"
+  ]
+ },
+ {
+  "source_ref": "egypte/fr/les-bourses-d-etudes-pour-les-etudiants-egyptiens#bourse-d-etudes-en-sciences-religieuses",
+  "name": "Bourse d'études en sciences religieuses",
+  "problems": [
+   "another edition of the same programme is kept (egypte/en/scholarships-for-egyptian-students-in-france#scholarships-in-theology)"
+  ]
+ },
+ {
+  "source_ref": "egypte/fr/les-bourses-d-etudes-pour-les-etudiants-egyptiens#programme-dexcellence-eiffel",
+  "name": "Programme d’Excellence Eiffel",
+  "problems": [
+   "another edition of the same programme is kept (egypte/en/scholarships-for-egyptian-students-in-france#eiffel-excellence-scholarships)"
+  ]
+ },
+ {
+  "source_ref": "egypte/fr/les-bourses-d-etudes-pour-les-etudiants-egyptiens#les-bourses-de-mobilite-du-programme-erasmus",
+  "name": "Les bourses de mobilité du programme ERASMUS+",
+  "problems": [
+   "another edition of the same programme is kept (egypte/en/scholarships-for-egyptian-students-in-france#the-erasmus-mobility-scholarships)"
+  ]
+ },
+ {
+  "source_ref": "coree/bourses-de-recherche-sur-l-histoire-et-le-parcours-des-collections-2020-2021",
+  "name": null,
+  "problems": [
+   "not readable (a ko page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "coree/elaseumuseu-munduseu-joint-master-scholarship-techniques-heritage-territories-of-industry-tpti",
+  "name": null,
+  "problems": [
+   "not readable (a ko page; the programme is on the English or French page)"
+  ]
+ },
+ {
+  "source_ref": "coree/emjmd-scholarships-2022-2024-universite-de-limoges-0",
+  "name": "EMJMD scholarships (2022-2024) : Université de Limoges",
+  "problems": [
+   "an old call (its title names 2024)"
+  ]
+ },
+ {
+  "source_ref": "usa/grants-scholarships-and-fellowships",
+  "name": null,
+  "problems": [
+   "not a scholarship page (a guide or list)"
+  ]
+ }
+]

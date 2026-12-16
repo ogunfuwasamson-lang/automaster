@@ -1,0 +1,30 @@
+[
+ {
+  "source_ref": "findscholarships",
+  "name": null,
+  "problems": [
+   "not a scholarship (an index or search page with no selection criteria)"
+  ]
+ },
+ {
+  "source_ref": "findscholarshipsbackup",
+  "name": null,
+  "problems": [
+   "not a scholarship (an index or search page with no selection criteria)"
+  ]
+ },
+ {
+  "source_ref": "scholarships-results-new",
+  "name": null,
+  "problems": [
+   "not a scholarship (an index or search page with no selection criteria)"
+  ]
+ },
+ {
+  "source_ref": "scholarshipsresults",
+  "name": null,
+  "problems": [
+   "not a scholarship (an index or search page with no selection criteria)"
+  ]
+ }
+]

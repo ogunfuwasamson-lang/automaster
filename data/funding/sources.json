@@ -1,4 +1,30 @@
 {
+ "aalto": {
+  "name": "Aalto University's grants and awards",
+  "url": "https://www.aalto.fi/en/grants-and-awards",
+  "publisher": "Aalto University",
+  "source_type": "university",
+  "country": "FI",
+  "terms": "robots.txt has no rule for these pages; every page under /en/grants-and-awards/ in the sitemap that describes something to apply for",
+  "collected_at": "2026-12-16T19:52:24+00:00",
+  "records": 57,
+  "rejected": 52,
+  "by_status": {
+   "unknown": 21,
+   "closed": 35,
+   "open": 1
+  },
+  "by_category": {
+   "scholarship": 24,
+   "grant": 18,
+   "research_grant": 12,
+   "travel_grant": 3
+  },
+  "needs_review": 0,
+  "intl_eligible": 1,
+  "sha256": "148bb31fc0fd044f9739497ebf4ed57dcd60fb490f37b4d1854bf221d63cb659",
+  "parts": 1
+ },
  "academicworks": {
   "name": "University scholarship portals on AcademicWorks",
   "url": "https://www.blackbaud.com/products/blackbaud-awards-management",
@@ -187,6 +213,32 @@
    "fee_waiver": 2
   },
   "needs_review": 259
+ },
+ "campusfrancecountries": {
+  "name": "Campus France's country sites: scholarships",
+  "url": "https://www.campusfrance.org/",
+  "publisher": "Campus France (French embassies' country offices)",
+  "source_type": "government",
+  "country": "FR",
+  "terms": "robots.txt (Drupal's standard file) does not disallow these pages; every scholarship page in each country site's sitemap",
+  "collected_at": "2026-12-16T20:04:39+00:00",
+  "records": 98,
+  "rejected": 225,
+  "by_status": {
+   "open": 9,
+   "closed": 39,
+   "unknown": 50
+  },
+  "by_category": {
+   "scholarship": 90,
+   "grant": 5,
+   "research_grant": 2,
+   "fellowship": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 98,
+  "sha256": "6b9418506b2e6613242ff76b29b33c30bea88450609fa5c8372ec653c397d44a",
+  "parts": 1
  },
  "canterbury": {
   "name": "The University of Canterbury's scholarship pages",
@@ -482,6 +534,35 @@
   "needs_review": 0,
   "intl_eligible": 36,
   "sha256": "255f9cdc99330953fb5a28f62e479ee66dc9fcfdcd24bc26059351f4c8487c44",
+  "parts": 1
+ },
+ "frenchuniversities": {
+  "name": "French universities' and grandes écoles' own scholarship pages",
+  "url": "https://www.universite-paris-saclay.fr/en/admission/scholarships-and-financial-support",
+  "publisher": "each institution",
+  "source_type": "university",
+  "country": "FR",
+  "terms": "each institution's robots.txt obeyed (Sciences Po: 10 s between requests); its own scholarship pages, English or French",
+  "collected_at": "2026-12-16T19:59:26+00:00",
+  "records": 122,
+  "rejected": 0,
+  "by_status": {
+   "unknown": 96,
+   "closed": 16,
+   "open": 10
+  },
+  "by_category": {
+   "scholarship": 86,
+   "grant": 10,
+   "travel_grant": 8,
+   "fellowship": 7,
+   "tuition_discount": 6,
+   "prize": 4,
+   "bursary": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 43,
+  "sha256": "5ba10bee5bbc18c32e199305254928bc609c3137a21c8a6989e1815480d2e656",
   "parts": 1
  },
  "fulbright": {
@@ -1092,6 +1173,35 @@
   "sha256": "eb44bb216c20e2db90bcaa92fb5732b754cf3264257da7bfbbbb9877f0584322",
   "parts": 1
  },
+ "rug": {
+  "name": "The University of Groningen's scholarship database",
+  "url": "https://www.rug.nl/education/scholarships/",
+  "publisher": "University of Groningen",
+  "source_type": "university",
+  "country": "NL",
+  "terms": "robots.txt has no rule for these pages; every page under /education/scholarships/ in the sitemap",
+  "collected_at": "2026-12-16T19:52:35+00:00",
+  "records": 70,
+  "rejected": 4,
+  "by_status": {
+   "unknown": 67,
+   "open": 1,
+   "closed": 2
+  },
+  "by_category": {
+   "scholarship": 29,
+   "fellowship": 27,
+   "grant": 8,
+   "research_grant": 2,
+   "loan": 2,
+   "travel_grant": 1,
+   "studentship": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 70,
+  "sha256": "266f69c670b75051985e5943a8155b4bd8535e08fd1781204d5d45bcbbe071eb",
+  "parts": 1
+ },
  "scholarshipamerica": {
   "name": "Scholarship America programmes",
   "url": "https://scholarshipamerica.org/students/browse-scholarships/",
@@ -1424,6 +1534,27 @@
   "needs_review": 0,
   "intl_eligible": 23,
   "sha256": "0c140213856c4c27836b3070891b38afe611ccac4d31a4be23451565c3b0ecce",
+  "parts": 1
+ },
+ "sutd": {
+  "name": "SUTD's study and bursary awards and scholarships",
+  "url": "https://www.sutd.edu.sg/admissions/undergraduate/financing-options-and-aid/",
+  "publisher": "Singapore University of Technology and Design",
+  "source_type": "university",
+  "country": "SG",
+  "terms": "robots.txt has no rule for these pages; every bursary and scholarship page in the sitemap",
+  "collected_at": "2026-12-16T20:07:19+00:00",
+  "records": 62,
+  "rejected": 0,
+  "by_status": {
+   "unknown": 62
+  },
+  "by_category": {
+   "bursary": 62
+  },
+  "needs_review": 0,
+  "intl_eligible": 25,
+  "sha256": "6073678a0c7362b4d5d0a29a598d412ea47526f7f2ba8a2679268fd5fb2cf729",
   "parts": 1
  },
  "swinburne": {
@@ -1764,6 +1895,31 @@
   "needs_review": 0,
   "intl_eligible": 73,
   "sha256": "e3c1912762cea3f8140a0c30ee380d8d52a5dec37eba67993c0ae63f04874f0a",
+  "parts": 1
+ },
+ "uwe": {
+  "name": "UWE Bristol's scholarships and bursaries",
+  "url": "https://www.uwe.ac.uk/courses/funding/scholarships-and-bursaries/",
+  "publisher": "UWE Bristol",
+  "source_type": "university",
+  "country": "GB",
+  "terms": "robots.txt has no rule for these pages; every award page in the sitemap",
+  "collected_at": "2026-12-16T19:52:34+00:00",
+  "records": 28,
+  "rejected": 3,
+  "by_status": {
+   "unknown": 16,
+   "closed": 7,
+   "open": 5
+  },
+  "by_category": {
+   "scholarship": 16,
+   "tuition_discount": 7,
+   "bursary": 5
+  },
+  "needs_review": 0,
+  "intl_eligible": 12,
+  "sha256": "9912ec3b56f48c8b4c8d773e32a84ba6d63b2744b3612d81d315eb1abeb4456f",
   "parts": 1
  },
  "vliruos": {

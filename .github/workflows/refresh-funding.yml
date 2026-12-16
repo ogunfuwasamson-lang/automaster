@@ -134,6 +134,12 @@ jobs:
           - src_royalholloway.py
           - src_langara.py
           - src_centennial.py
+          - src_campusfrancecountries.py
+          - src_frenchuniversities.py
+          - src_rug.py
+          - src_aalto.py
+          - src_uwe.py
+          - src_sutd.py
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
