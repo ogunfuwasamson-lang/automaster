@@ -281,11 +281,20 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
      SKEMA serves a bot challenge; Grenoble EM's and TBS's sitemaps refuse (403); Lille, Toulouse, Université de Lyon and Côte d'Azur have
      no sitemap.xml; the other universities probed (Strasbourg, Montpellier, Lyon 1, Nantes, Tours, Rennes, Aix-Marseille, Bordeaux,
      Lorraine, Paris 8) list news, not award pages. Apprenticeships: La bonne alternance's sitemap lists about 1,800 offers; its full
-     offer search is an API that needs a (free) key from api.apprentissage.beta.gouv.fr.
+     offer search (`/api/job/v1/search`) answers 401 without an API key, which an account in its developer space
+     (api.apprentissage.beta.gouv.fr, « Se connecter / S'inscrire ») issues. Not collected: no key yet (16 Dec).
+   - England's apprenticeship vacancies: Find an apprenticeship has no robots.txt and no sitemap, so its vacancies are read only
+     through the Display Advert API v2 (api.apprenticeships.education.gov.uk/vacancies/..., headers `Ocp-Apim-Subscription-Key`
+     and `X-Version: 2`); a key comes from an account on developer.apprenticeships.education.gov.uk ("If you're working on your
+     own"). Not collected: no key yet (16 Dec). Germany's Lehrstellen-Radar blocks AI crawlers by name in its robots.txt and is
+     left alone.
    - Netherlands, Nordics, Asia: collected Groningen (`rug`), Aalto (`aalto`) and SUTD (`sutd`). Utrecht's paged sitemaps are
      disallowed by robots.txt; Leiden, Amsterdam, Delft, Copenhagen, Oslo and NTNU list no award pages; Maastricht's paged sitemaps
      fail; KU Leuven didn't connect. City University of Hong Kong's award pages are honorary awards; HKUST and PolyU list news; CUHK,
      HKBU, Tokyo, Kyoto, Keio and Seoul National have no sitemap.xml; Waseda and Monash Malaysia refuse robots.txt (403).
+   - National and state databases checked 16 Dec: Fundación Carolina's sitemap "catálogo" is its publications (its scholarships are on its
+     application platform, not in the sitemap); Oregon's OSAC has no sitemap and theWashBoard.org redirects; Pakistan's HEC didn't connect;
+     India's National Scholarship Portal has no robots.txt or sitemap.
    - South Africa, Middle East: Stellenbosch refuses robots.txt (403); Pretoria's and Johannesburg's sitemaps refuse; Wits and UKZN have
      no sitemap.xml; Cape Town, Rhodes, AUB, HBKU and Sharjah list no award pages.
    - New Zealand: collected Auckland (`auckland`), Massey (`massey`), Waikato (`waikato`, at its 10-second delay) and Canterbury (`canterbury`),
