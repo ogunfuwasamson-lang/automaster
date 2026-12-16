@@ -132,6 +132,8 @@ jobs:
           - src_rmit.py
           - src_bradford.py
           - src_royalholloway.py
+          - src_langara.py
+          - src_centennial.py
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

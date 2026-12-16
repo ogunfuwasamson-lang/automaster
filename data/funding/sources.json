@@ -217,6 +217,28 @@
   "sha256": "e15cae6bb38d5955c7b865bc326bcbc1685642c00c935669565c1e36dbbc699e",
   "parts": 1
  },
+ "centennial": {
+  "name": "Centennial College's scholarships and awards",
+  "url": "https://www.centennialcollege.ca/financial-aid/scholarships/",
+  "publisher": "Centennial College",
+  "source_type": "university",
+  "country": "CA",
+  "terms": "robots.txt has no rule for these pages; every scholarship list page in the sitemap",
+  "collected_at": "2026-12-16T19:47:36+00:00",
+  "records": 290,
+  "rejected": 0,
+  "by_status": {
+   "unknown": 290
+  },
+  "by_category": {
+   "scholarship": 274,
+   "bursary": 16
+  },
+  "needs_review": 0,
+  "intl_eligible": 16,
+  "sha256": "1eb312fa52a074f0c0aa1067c2e4b26cec38cdc89e7361e75b739b0875e1edd7",
+  "parts": 1
+ },
  "cgs": {
   "name": "Chinese Government Scholarship, from Chinese embassies' notices",
   "url": "https://www.campuschina.org/",
@@ -712,6 +734,31 @@
    "apprenticeship": 1816
   },
   "needs_review": 0
+ },
+ "langara": {
+  "name": "Langara College's bursaries, scholarships and awards",
+  "url": "https://langara.ca/financial-aid/all-bursaries-scholarships-awards",
+  "publisher": "Langara College",
+  "source_type": "university",
+  "country": "CA",
+  "terms": "robots.txt has no rule for these pages; every award list page in the sitemap",
+  "collected_at": "2026-12-16T19:43:20+00:00",
+  "records": 440,
+  "rejected": 0,
+  "by_status": {
+   "unknown": 440
+  },
+  "by_category": {
+   "scholarship": 288,
+   "bursary": 144,
+   "prize": 6,
+   "grant": 1,
+   "travel_grant": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 9,
+  "sha256": "8a10506ff54ed54f66156a9a5ed7d923f9df530a02be94c4a8ec4f5bacc65af9",
+  "parts": 1
  },
  "lincoln": {
   "name": "The University of Lincoln's scholarships and bursaries",
