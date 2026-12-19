@@ -1,6 +1,5 @@
 import "server-only";
 import { admin } from "@/lib/supabase/admin";
-import { UNIVERSITIES } from "@/content/universities";
 
 // the public school directory: every degree-granting institution in the official registries Ivyward loads
 // (IPEDS for the US; the OfS register, SFC, Medr and DfENI for the UK; IRCC's designated learning institutions for
@@ -223,16 +222,6 @@ export function controlLabel(c: string | null) {
   return { public: "Public", private_nonprofit: "Private, not-for-profit", private_forprofit: "Private, for-profit", private_for_profit: "Private, for-profit" }[c] ?? c.replace(/_/g, " ");
 }
 
-// US schools whose highest award is a bachelor's (or a postbaccalaureate certificate) have no graduate programmes, so
-// their pages are the same template with different links and searchers abroad rarely look for them. they stay in the
-// directory and keep their links, but search engines are asked not to list them, unless we've written a full guide
-// for the school (the hand-picked list in content/universities)
-const US_UNDERGRAD_ONLY = new Set(["Bachelor's degree", "Postbaccalaureate certificate"]);
-const CURATED = new Set(UNIVERSITIES.map((u) => u.name.toLowerCase()));
-export const thinUsSchool = (s: Pick<DirSchool, "country" | "highest" | "name">) =>
-  s.country === "US" && US_UNDERGRAD_ONLY.has(s.highest ?? "") && !CURATED.has(s.name.toLowerCase());
-
-// a page we can stand behind in search: the school has official admissions links and offers graduate study (US), is a
-// university (UK), or has its official website (everywhere else: a page with no link to the school helps nobody)
-export const worthIndexing = (s: DirSchool) =>
-  s.country === "US" ? !!(s.admissions || s.apply) && !thinUsSchool(s) : s.country === "GB" ? /universit/i.test(`${s.name} ${s.kind ?? ""}`) : !!s.website;
+// a page we can stand behind in search: the school has official admissions links (US), is a university (UK), or has
+// its official website (everywhere else: a page with no link to the school helps nobody)
+export const worthIndexing = (s: DirSchool) => (s.country === "US" ? !!(s.admissions || s.apply) : s.country === "GB" ? /universit/i.test(`${s.name} ${s.kind ?? ""}`) : !!s.website);
