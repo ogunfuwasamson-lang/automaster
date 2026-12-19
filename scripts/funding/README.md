@@ -61,7 +61,7 @@ Unreachable from this session's network: deutschlandstipendium.de and bmftr.bund
 
 | Path | What |
 |---|---|
-| `common.py` | fetcher, robots, text, countries, money (with income limits kept out of amounts: `without_thresholds`), dates, levels and fields, award types, requirements, who an award is limited to from its own words (`group_limit`, `nationalities_in`), the record and its checks, the writer |
+| `common.py` | fetcher, robots, text, countries, money (with income limits kept out of amounts: `without_thresholds`; French-style "2 000 $" read by `french_amounts`), dates, levels and fields, award types, requirements, who an award is limited to from its own words (`group_limit`, `nationalities_in`), the record and its checks, the writer |
 | `countries.json` | ISO 3166 countries with names, variants and demonyms |
 | `src_<source>.py` | one collector per source (below) |
 | `review.py` | Claude's hand checks: `sample` prints records to check, `add` records a review |
@@ -176,6 +176,8 @@ Each collector rewrites its data file and its manifest line; re-running is safe.
 | `lbs` | London Business School's Search for funding (`/masters-degrees/financial-aid/search-for-funding/<award>`) | 176 | read from the data each page carries (its Next.js page data): provider and whether LBS or an outside body, value, who it is open to, programmes, the nationalities it is limited to (137 for named countries), and how to apply (automatic consideration, LBS form or the provider's site) |
 | `jbs` | Cambridge Judge Business School's scholarships and loans (`/scholarships-loans/<award>/`) | 82 | each page's labelled facts (type of funding, programme, provider, value, number of awards, deadline) and its eligibility; outside awards with their own source here (Chevening, Commonwealth, Marshall, Fulbright, Prodigy Finance) are left to it; a share of the fee ("30% of the tuition fee") carries no amount |
 | `ustboniface` | The Université de Saint-Boniface's bourses (`/bourses/<bourse>`, in French) | 110 | each page's fields (type, automatic or by application, value, college or university level, fields of study) and criteria; medals (no value) are left out |
+| `ets` | École de technologie supérieure's (ÉTS, Montréal) scholarships (`/en/ets/bourses/<award>`) | 42 | graduate awards: each page's legal status (citizen, permanent resident, international: 32 open to international students), study programs, deadline, amount and eligibility; Quebec's fee exemptions for international students counted as tuition discounts |
+| `ccnb` | The Collège communautaire du Nouveau-Brunswick's bourses (`/bourses/<bourse>/`, in French) | 75 | each page's amount ("5 bourses de 700$"), deadline and criteria; the college's own and outside awards it relays |
 | `flagship` | the site's own profiles (`src/content/scholarships.ts`), checked on the live official pages | 19 | every amount, full date and name in a profile is looked for on its official page; 11 confirmed, 8 `needs_review` with the facts not found listed in `details.unconfirmed` (several are on deeper pages: add those pages next) |
 
 ## The quarterly recheck (production)
@@ -229,8 +231,8 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
 
 ## Where the runs stand (19 Dec 2026)
 
-- 351,417 records from 98 sources: 217,687 apprenticeships from the two boards (`ihk`, `labonnealternance`) and 133,730
-  scholarships, grants, fellowships and loans. 19 Dec added `carleton` (1,068), `lbs` (176), `jbs` (82), `ustboniface` (110) and 14,028 awards from 64 more AcademicWorks portals (Indiana, Alberta, Rhode Island,
+- 351,534 records from 100 sources: 217,687 apprenticeships from the two boards (`ihk`, `labonnealternance`) and 133,847
+  scholarships, grants, fellowships and loans. 19 Dec added `carleton` (1,068), `lbs` (176), `jbs` (82), `ustboniface` (110), `ets` (42), `ccnb` (75) and 14,028 awards from 64 more AcademicWorks portals (Indiana, Alberta, Rhode Island,
   Harvard Business School, Los Rios, Texas Exes, MUSC, Queens College, Texas State, Red Deer Polytechnic, Olds College, Fanshawe, Lansing and others), `bocconi` (42), `luiss` (18), `utwente` (8), `cccu` (26), `londonmet` (14), `solent` (17), `uel` (13), `bathspa` (27), `torrens` (18), `tru` (52), `bcit` (7). 16 Dec added `campusfrancecountries` (98), `frenchuniversities` (122), `rug` (70), `aalto` (57), `uwe` (28), `sutd` (62), `langara` (440), `centennial` (290), `cranfield` (99), `flinders` (303), `goldsmiths` (52), `hull` (25), `hw` (49), `napier` (38), `plymouth` (36), `scu` (64), `shu` (27), `stir` (61), `swinburne` (72), `uea` (51), `unisq` (80), `uow` (27), `uts` (175), `westernsydney` (154), `westminster` (13), `vu` (57), `lincoln` (25), `rmit` (360), `bradford` (25), `royalholloway` (37). 13 Dec added `imperial` (225), `qmul` (75), `sherbrooke` (73), `brunel` (65). 12 Dec added `canterbury` (348), `memorial` (1,158), `unb` (1,904), `sydney` (1,059), `standrews` (154), `auckland` (722), `massey` (384), `waikato` (118), `surrey` (72). 8 Dec added `scholarshipamerica` (430) and `mastercard` (30); 9 Dec added
   `vliruos` (20), `worldbank` (43), `studyinnl` (44), `turkiye` (6), `ares` (10), `edinburgh` (30), `manchester` (15),
   `mcgill` (2,099), `southampton` (44), `sussex` (62), `york` (42), `western` (2,169), `queens` (1,769), `guelph` (1,747), `uvic` (2,040), and Sheffield's (15) and Bristol's (2) awards in `ukuniversities`.
@@ -260,7 +262,7 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
    - Canada: collected McGill's calendar (`mcgill`), Western's award search (`western`), Queen's award lists (`queens`),
      Guelph's (`guelph`) and UVic's (`uvic`) award searches, UNB's two calendars (`unb`), Memorial's pages (`memorial`), Sherbrooke's répertoire des bourses (`sherbrooke`,
      in French), two colleges' award lists: Langara (`langara`) and Centennial (`centennial`), Thompson Rivers (`tru`), BCIT (`bcit`) and Carleton's
-     Awards Database (`carleton`, every undergraduate award on one page). Also collected (19 Dec): the Université de Saint-Boniface's bourses (`ustboniface`). UPEI's
+     Awards Database (`carleton`, every undergraduate award on one page). Also collected (19 Dec): the Université de Saint-Boniface's bourses (`ustboniface`), ÉTS's scholarships (`ets`) and CCNB's bourses (`ccnb`). UPEI's
      pages are award-cycle notices and a search page (not collected); York's sitemap lists no award pages. Also probed (16 Dec): Humber, George
      Brown and Red River refuse even robots.txt (403); KPU's paged sitemaps are disallowed; Sheridan, NAIT, Seneca, Fanshawe, St. Clair
      and Mohawk list mostly news and stories; BCIT lists 11 pages (not yet read). SFU, Manitoba and

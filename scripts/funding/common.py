@@ -346,6 +346,13 @@ def parse_money(text, default_currency=None, dollar="USD"):
     return min(vals), max(vals), (cur or default_currency)
 
 
+def french_amounts(text):
+    """French-style amounts in the form money_line reads: "2 000 $" -> "$2000", "1 000 - 2 500$" -> "1000 - $2500"
+    (spaces, including no-break spaces, between digit groups dropped; the dollar sign moved in front)."""
+    t = re.sub(r"(?<=\d)[ \u00a0\u202f](?=\d{3}\b)", "", text or "")
+    return re.sub(r"(\d[\d,.]*)\s*\$", r"$\1", t)
+
+
 def money_line(text, default_currency=None, dollar="USD"):
     """the first line of a text that states an amount, with the amount: (line, min, max, currency). a long line naming
     several amounts is ambiguous (a salary next to a fund's total, a range of other things) and gives no amount."""

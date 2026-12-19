@@ -397,6 +397,31 @@
   "sha256": "8978d3cf428bea8ca74c602821ab1e26f3cd49d661e2a9260d8dfba3ab7c1f8e",
   "parts": 1
  },
+ "ccnb": {
+  "name": "CCNB's bourses",
+  "url": "https://ccnb.ca/bourses/",
+  "publisher": "Collège communautaire du Nouveau-Brunswick (CCNB)",
+  "source_type": "university",
+  "country": "CA",
+  "terms": "robots.txt has no rule for these pages; every bourse page in the sitemap",
+  "collected_at": "2026-12-19T17:58:14+00:00",
+  "records": 75,
+  "rejected": 0,
+  "by_status": {
+   "open": 71,
+   "closed": 3,
+   "unknown": 1
+  },
+  "by_category": {
+   "scholarship": 68,
+   "prize": 4,
+   "bursary": 3
+  },
+  "needs_review": 0,
+  "intl_eligible": 2,
+  "sha256": "236361d353d7fd7752a630d1cfbb330e87c660647c4ed6b06a7a40f70c6a3a9c",
+  "parts": 1
+ },
  "centennial": {
   "name": "Centennial College's scholarships and awards",
   "url": "https://www.centennialcollege.ca/financial-aid/scholarships/",
@@ -614,6 +639,32 @@
    "scholarship": 195
   },
   "needs_review": 0
+ },
+ "ets": {
+  "name": "ÉTS's scholarships",
+  "url": "https://www.etsmtl.ca/en/ets/bourses",
+  "publisher": "École de technologie supérieure (ÉTS)",
+  "source_type": "university",
+  "country": "CA",
+  "terms": "robots.txt has no rule for these pages; every scholarship page in the sitemap (English)",
+  "collected_at": "2026-12-19T17:53:48+00:00",
+  "records": 42,
+  "rejected": 0,
+  "by_status": {
+   "closed": 13,
+   "unknown": 20,
+   "open": 9
+  },
+  "by_category": {
+   "scholarship": 36,
+   "bursary": 3,
+   "tuition_discount": 2,
+   "fellowship": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 32,
+  "sha256": "8abb8562bc6c5e9c5ef71dc622184ae1e7318ef26525e3c281535756fb386e56",
+  "parts": 1
  },
  "flagship": {
   "name": "Flagship scholarships (official pages, checked)",
@@ -2170,7 +2221,7 @@
   "source_type": "university",
   "country": "CA",
   "terms": "robots.txt has no rule for these pages; every award page in the sitemap",
-  "collected_at": "2026-12-19T17:47:44+00:00",
+  "collected_at": "2026-12-19T17:58:15+00:00",
   "records": 110,
   "rejected": 3,
   "by_status": {
@@ -2184,7 +2235,7 @@
   },
   "needs_review": 0,
   "intl_eligible": 1,
-  "sha256": "f7e2b243fa42f844cf6d1b49040465dbfc7ac4ec060c26dac043cda77d66efd0",
+  "sha256": "fdc7dd261f5f1688ae4135ff37ccd266da4ab438edd562103872a7f19c0a20e8",
   "parts": 1
  },
  "uts": {

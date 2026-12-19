@@ -155,6 +155,8 @@ jobs:
           - src_lbs.py
           - src_jbs.py
           - src_ustboniface.py
+          - src_ets.py
+          - src_ccnb.py
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

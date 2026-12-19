@@ -11,7 +11,7 @@ import sys
 from bs4 import BeautifulSoup
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import Blocked, Fetcher, HTTPError, category_of, check, clean, group_limit, money_line, record, write
+from common import Blocked, Fetcher, HTTPError, category_of, check, clean, french_amounts, group_limit, money_line, record, write
 
 SOURCE = "ustboniface"
 BASE = "https://ustboniface.ca"
@@ -83,14 +83,14 @@ def convert(url, html):
     text = clean(body_el.get_text("\n", strip=True)) if body_el else ""
     text = text or ""
     page_text = "\n".join([name, " ".join(kinds), action, value, " ".join(edu), domains, text])
-    line, lo, hi, cur = money_line(value, "CAD", dollar="CAD") if re.search(r"\d", value) else (None, None, None, None)
+    line, lo, hi, cur = money_line(french_amounts(value), "CAD", dollar="CAD") if re.search(r"\d", value) else (None, None, None, None)
     kind = " ".join(kinds)
     if re.search(r"\bprêts?\b", f"{kind} {name}", re.I):
         category = "loan"
     elif re.search(r"besoin financier|aide financière", kind, re.I):
         category = "bursary"
     else:
-        category = category_of(name)
+        category = category_of(re.sub(r"apprentissage", "", name, flags=re.I))  # "apprentissage" here is learning
     levels = [k for k, rx in LEVELS if re.search(rx, " ".join(edu) + " " + text, re.I)] or ["bachelor"]
     home, abroad = bool(HOME.search(f"{name} {text}")), bool(ABROAD.search(f"{name} {text}"))
     dom, intl = (True, False) if home and not abroad else ((False, True) if abroad and not home else (None, None))
