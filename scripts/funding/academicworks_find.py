@@ -21,14 +21,23 @@ from common import CACHE, UA, NOW  # noqa: E402
 
 OUT = os.path.join(HERE, "academicworks_portals.json")
 STATE = os.path.join(CACHE, "academicworks_probe.json")  # every address asked, so an interrupted run resumes
-DEGREES = {"Doctor's degree", "Master's degree", "Bachelor's degree", "Associate's degree", "Post-master's certificate", "Postbaccalaureate certificate"}
+# "At least 2, but less than 4 academic years" is how IPEDS records most community colleges, which do run portals
+DEGREES = {"Doctor's degree", "Master's degree", "Bachelor's degree", "Associate's degree", "Post-master's certificate", "Postbaccalaureate certificate",
+           "At least 2, but less than 4 academic years"}
 PAUSE = 0.8  # seconds between probes (one small request each)
 
 
+GENERIC = {"www", "www1", "www2", "www3", "ww2", "web", "home", "my", "main", "portal", "site", "go"}
+
+
 def stem(domain):
-    d = re.sub(r"^(https?://)?(www\d?\.)?", "", (domain or "").lower()).split("/")[0]
-    first = d.split(".")[0] if d else ""
-    return first if re.fullmatch(r"[a-z0-9][a-z0-9-]{1,40}", first) else None
+    """the institution's own label: "web.uri.edu" -> uri (a generic web subdomain is skipped), "aamu.edu" -> aamu."""
+    d = re.sub(r"^(https?://)?", "", (domain or "").lower()).split("/")[0]
+    labels = d.split(".") if d else []
+    while len(labels) > 2 and labels[0] in GENERIC:
+        labels = labels[1:]
+    first = labels[0] if labels else ""
+    return first if re.fullmatch(r"[a-z0-9][a-z0-9-]{1,40}", first) and first not in GENERIC else None
 
 
 def candidates(ipeds_path, dli_path, hipo_path):

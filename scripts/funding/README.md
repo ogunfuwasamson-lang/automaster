@@ -65,7 +65,7 @@ Unreachable from this session's network: deutschlandstipendium.de and bmftr.bund
 | `countries.json` | ISO 3166 countries with names, variants and demonyms |
 | `src_<source>.py` | one collector per source (below) |
 | `review.py` | Claude's hand checks: `sample` prints records to check, `add` records a review |
-| `academicworks_find.py` | finds universities' AcademicWorks portals from the official registries; writes `academicworks_portals.json` |
+| `academicworks_find.py` | finds universities' AcademicWorks portals from the official registries (each institution's own label of its web address: `web.uri.edu` gives `uri`; community colleges, which IPEDS records as "at least 2, but less than 4 academic years", are included); writes `academicworks_portals.json`. Portals whose address differs from the institution's (foundations, alumni associations, system campuses) are added from a web search with `registry: web_search` |
 | `to_sql.py` | builds idempotent SQL from the data files (upsert on source and source_ref, so ids survive reloads) |
 | `../../data/funding/<source>.jsonl.gz` | the collected records, one JSON line each, sorted and reproducible |
 | `../../data/funding/sources.json` | the manifest: per source, when it was collected, counts by status, checksum |
@@ -225,12 +225,13 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
 
 ## Where the runs stand (19 Dec 2026)
 
-- 335,953 records from 94 sources: 217,687 apprenticeships from the two boards (`ihk`, `labonnealternance`) and 118,266
-  scholarships, grants, fellowships and loans. 19 Dec added `bocconi` (42), `luiss` (18), `utwente` (8), `cccu` (26), `londonmet` (14), `solent` (17), `uel` (13), `bathspa` (27), `torrens` (18), `tru` (52), `bcit` (7). 16 Dec added `campusfrancecountries` (98), `frenchuniversities` (122), `rug` (70), `aalto` (57), `uwe` (28), `sutd` (62), `langara` (440), `centennial` (290), `cranfield` (99), `flinders` (303), `goldsmiths` (52), `hull` (25), `hw` (49), `napier` (38), `plymouth` (36), `scu` (64), `shu` (27), `stir` (61), `swinburne` (72), `uea` (51), `unisq` (80), `uow` (27), `uts` (175), `westernsydney` (154), `westminster` (13), `vu` (57), `lincoln` (25), `rmit` (360), `bradford` (25), `royalholloway` (37). 13 Dec added `imperial` (225), `qmul` (75), `sherbrooke` (73), `brunel` (65). 12 Dec added `canterbury` (348), `memorial` (1,158), `unb` (1,904), `sydney` (1,059), `standrews` (154), `auckland` (722), `massey` (384), `waikato` (118), `surrey` (72). 8 Dec added `scholarshipamerica` (430) and `mastercard` (30); 9 Dec added
+- 347,445 records from 94 sources: 217,687 apprenticeships from the two boards (`ihk`, `labonnealternance`) and 129,758
+  scholarships, grants, fellowships and loans. 19 Dec added 11,492 awards from 54 more AcademicWorks portals (Indiana, Alberta, Rhode Island,
+  Harvard Business School, Los Rios, Texas Exes, MUSC, Queens College, Texas State and others), `bocconi` (42), `luiss` (18), `utwente` (8), `cccu` (26), `londonmet` (14), `solent` (17), `uel` (13), `bathspa` (27), `torrens` (18), `tru` (52), `bcit` (7). 16 Dec added `campusfrancecountries` (98), `frenchuniversities` (122), `rug` (70), `aalto` (57), `uwe` (28), `sutd` (62), `langara` (440), `centennial` (290), `cranfield` (99), `flinders` (303), `goldsmiths` (52), `hull` (25), `hw` (49), `napier` (38), `plymouth` (36), `scu` (64), `shu` (27), `stir` (61), `swinburne` (72), `uea` (51), `unisq` (80), `uow` (27), `uts` (175), `westernsydney` (154), `westminster` (13), `vu` (57), `lincoln` (25), `rmit` (360), `bradford` (25), `royalholloway` (37). 13 Dec added `imperial` (225), `qmul` (75), `sherbrooke` (73), `brunel` (65). 12 Dec added `canterbury` (348), `memorial` (1,158), `unb` (1,904), `sydney` (1,059), `standrews` (154), `auckland` (722), `massey` (384), `waikato` (118), `surrey` (72). 8 Dec added `scholarshipamerica` (430) and `mastercard` (30); 9 Dec added
   `vliruos` (20), `worldbank` (43), `studyinnl` (44), `turkiye` (6), `ares` (10), `edinburgh` (30), `manchester` (15),
   `mcgill` (2,099), `southampton` (44), `sussex` (62), `york` (42), `western` (2,169), `queens` (1,769), `guelph` (1,747), `uvic` (2,040), and Sheffield's (15) and Bristol's (2) awards in `ukuniversities`.
 
-- `academicworks`: done. 291 portals with public awards (17 more are demonstration or retired sites), 93,641 awards,
+- `academicworks`: 326 portals with public awards (19 Dec: 54 more found, by web search and by the fixed finder), 105,133 awards,
   87,110 of them read from their own page in full. Later runs read only what's new or changed. `--combine` rebuilds
   the data file and relabels every award with the current rules, without fetching anything.
 - `ihk`: about 10,874 list pages at 1.5 s each (4 to 5 hours); re-running reads cached pages instantly in the same
@@ -311,6 +312,9 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
      disallowed by robots.txt; Leiden, Amsterdam, Delft, Copenhagen, Oslo and NTNU list no award pages; Maastricht's paged sitemaps
      fail; KU Leuven didn't connect. City University of Hong Kong's award pages are honorary awards; HKUST and PolyU list news; CUHK,
      HKBU, Tokyo, Kyoto, Keio and Seoul National have no sitemap.xml; Waseda and Monash Malaysia refuse robots.txt (403).
+   - Scholarship platforms: AwardSpring (`<school>.awardspring.com`, used by many US and Canadian colleges) disallows every crawler in
+     its robots.txt (`User-agent: *` / `Disallow: /`) and is left alone; SmarterSelect does the same; Kaleidoscope is a JavaScript app with
+     no sitemap. AcademicWorks is the platform that can be read (see `academicworks`).
    - National and state databases checked 16 Dec: Fundación Carolina's sitemap "catálogo" is its publications (its scholarships are on its
      application platform, not in the sitemap); Oregon's OSAC has no sitemap and theWashBoard.org redirects; Pakistan's HEC didn't connect;
      India's National Scholarship Portal has no robots.txt or sitemap.

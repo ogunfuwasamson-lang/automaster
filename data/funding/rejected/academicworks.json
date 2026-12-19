@@ -1,5 +1,117 @@
 [
  {
+  "source_ref": "bpsf.academicworks.com:ext:1553",
+  "name": "External Scholarship List",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "norquest.academicworks.ca:ext:5882",
+  "name": "Disability Awards Search Tool",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "norquest.academicworks.ca:ext:4559",
+  "name": "Indigenous Bursaries Search Tool",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "norquest.academicworks.ca:ext:4548",
+  "name": "Scholarships Canada Search Tool",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "norquest.academicworks.ca:ext:5891",
+  "name": "StudentAwards.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "norquest.academicworks.ca:ext:4549",
+  "name": "Yconic Search Tool",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "northwoodtech.academicworks.com:ext:14492",
+  "name": "Cappex.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "northwoodtech.academicworks.com:ext:14500",
+  "name": "Chegg.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "northwoodtech.academicworks.com:ext:14494",
+  "name": "Fastweb.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "northwoodtech.academicworks.com:ext:14490",
+  "name": "StudentScholarships.org",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "northwoodtech.academicworks.com:ext:14496",
+  "name": "SuperCollege.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "northwoodtech.academicworks.com:ext:18617",
+  "name": "Tech Guide Scholarship Search",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "ridgewater.academicworks.com:ext:2453",
+  "name": "All Students - ScholarshipExperts.com",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "ridgewater.academicworks.com:ext:2471",
+  "name": "All Students - StudentScholarships.org",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "ridgewater.academicworks.com:ext:2285",
+  "name": "Business - Learn.org",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "ridgewater.academicworks.com:ext:2375",
+  "name": "Education - Teacher.org",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
   "source_ref": "calvin.academicworks.com:30765",
   "name": "Find Us Faithful - The Lester and Gladys DeVries Family Scholarship",
   "problems": [

@@ -8,7 +8,7 @@
   "name": "Adelphi University",
   "host": "adelphi.academicworks.com",
   "title": "All Opportunities - Adelphi University",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "adrian",
@@ -19,7 +19,7 @@
   "name": "Adrian College",
   "host": "adrian.academicworks.com",
   "title": "All Opportunities - Adrian College",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "alamo",
@@ -41,7 +41,18 @@
   "name": "Alaska Pacific University",
   "host": "alaskapacific.academicworks.com",
   "title": "All Opportunities - Alaska Pacific University Scholarship Opportunities",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "alberta",
+  "tld": "ca",
+  "country": "CA",
+  "registry": "web_search",
+  "registry_id": null,
+  "name": "University of Alberta",
+  "host": "alberta.academicworks.ca",
+  "title": "All Opportunities - University of Alberta",
+  "found_at": "2026-12-19T15:26:21+00:00"
  },
  {
   "stem": "allegany",
@@ -52,7 +63,7 @@
   "name": "Allegany College of Maryland",
   "host": "allegany.academicworks.com",
   "title": "All Opportunities - Allegany College of Maryland Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "alvincollege",
@@ -74,7 +85,7 @@
   "name": "Art Center College of Design",
   "host": "artcenter.academicworks.com",
   "title": "All Opportunities - ArtCenter Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "asburyseminary",
@@ -85,7 +96,7 @@
   "name": "Asbury Theological Seminary",
   "host": "asburyseminary.academicworks.com",
   "title": "All Opportunities - Asbury Theological Seminary",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "astate",
@@ -96,7 +107,7 @@
   "name": "Arkansas State University",
   "host": "astate.academicworks.com",
   "title": "All Opportunities - Arkansas State University",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "austincc",
@@ -129,7 +140,7 @@
   "name": "Boston College",
   "host": "bc.academicworks.com",
   "title": "All Opportunities - Boston College Endowed Scholars Program",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "bccc",
@@ -140,7 +151,7 @@
   "name": "Baltimore City Community College",
   "host": "bccc.academicworks.com",
   "title": "All Opportunities - Baltimore City Community College Foundation",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "bemidjistate",
@@ -151,7 +162,7 @@
   "name": "Bemidji State University",
   "host": "bemidjistate.academicworks.com",
   "title": "All Opportunities - Bemidji State University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "bergen",
@@ -162,7 +173,7 @@
   "name": "Bergen Community College",
   "host": "bergen.academicworks.com",
   "title": "All Opportunities - Bergen Community College Foundation",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "berkshirecc",
@@ -173,7 +184,7 @@
   "name": "Berkshire Community College",
   "host": "berkshirecc.academicworks.com",
   "title": "All Opportunities - BCC Foundation Scholarship Opportunities",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "bgsu",
@@ -184,7 +195,7 @@
   "name": "Bowling Green State University-Main Campus",
   "host": "bgsu.academicworks.com",
   "title": "All Opportunities - Bowling Green State University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "biola",
@@ -195,7 +206,7 @@
   "name": "Biola University",
   "host": "biola.academicworks.com",
   "title": "All Opportunities - Biola University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "boisestate",
@@ -206,7 +217,18 @@
   "name": "Boise State University",
   "host": "boisestate.academicworks.com",
   "title": "Our Opportunities - Boise State Scholarship Application",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "bpsf",
+  "tld": "com",
+  "country": "US",
+  "registry": "web_search",
+  "registry_id": null,
+  "name": "Brainerd Public Schools Foundation",
+  "host": "bpsf.academicworks.com",
+  "title": "Our Opportunities - Brainerd Public Schools Foundation",
+  "found_at": "2026-12-19T15:26:21+00:00"
  },
  {
   "stem": "bradley",
@@ -217,7 +239,7 @@
   "name": "Bradley University",
   "host": "bradley.academicworks.com",
   "title": "All Opportunities - Bradley University",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "brandonu",
@@ -239,7 +261,7 @@
   "name": "SUNY Brockport",
   "host": "brockport.academicworks.com",
   "title": "Our Opportunities - Brockport Foundation",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "bsu",
@@ -250,7 +272,7 @@
   "name": "Ball State University",
   "host": "bsu.academicworks.com",
   "title": "All Opportunities - Ball State University",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "buffalo",
@@ -261,7 +283,7 @@
   "name": "University at Buffalo",
   "host": "buffalo.academicworks.com",
   "title": "Our Opportunities - University at Buffalo Scholarship Portal",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "butler",
@@ -272,7 +294,29 @@
   "name": "Butler University",
   "host": "butler.academicworks.com",
   "title": "All Opportunities - Butler University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "butlercc",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "154800",
+  "name": "Butler Community College",
+  "host": "butlercc.academicworks.com",
+  "title": "All Opportunities - Butler Community College Scholarships",
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "butte",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "110246",
+  "name": "Butte College",
+  "host": "butte.academicworks.com",
+  "title": "All Opportunities - Butte - Glenn Community College District",
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "callutheran",
@@ -283,7 +327,7 @@
   "name": "California Lutheran University",
   "host": "callutheran.academicworks.com",
   "title": "All Opportunities - Scholarships - California Lutheran University",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "calstatela",
@@ -294,7 +338,7 @@
   "name": "California State University-Los Angeles",
   "host": "calstatela.academicworks.com",
   "title": "All Opportunities - Cal State L.A. - Financial Aid",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "calvin",
@@ -305,7 +349,7 @@
   "name": "Calvin University",
   "host": "calvin.academicworks.com",
   "title": "Our Opportunities - Calvin University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "canton",
@@ -316,7 +360,7 @@
   "name": "SUNY College of Technology at Canton",
   "host": "canton.academicworks.com",
   "title": "All Opportunities - SUNY Canton Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "carroll",
@@ -327,7 +371,7 @@
   "name": "Carroll College",
   "host": "carroll.academicworks.com",
   "title": "All Opportunities - Carroll College",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "cau",
@@ -338,7 +382,7 @@
   "name": "Clark Atlanta University",
   "host": "cau.academicworks.com",
   "title": "Our Opportunities - Clark Atlanta University Scholarships Portal",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "cbshouston",
@@ -360,7 +404,7 @@
   "name": "Christian Brothers University",
   "host": "cbu.academicworks.com",
   "title": "All Opportunities - Christian Brothers University",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "ccc",
@@ -371,7 +415,7 @@
   "name": "City Colleges of Chicago-Kennedy-King College",
   "host": "ccc.academicworks.com",
   "title": "Our Opportunities - City Colleges of Chicago Foundation",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "ccd",
@@ -382,7 +426,7 @@
   "name": "Community College of Denver",
   "host": "ccd.academicworks.com",
   "title": "Our Opportunities - Scholarships - Community College of Denver",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "ccga",
@@ -393,7 +437,7 @@
   "name": "College of Coastal Georgia",
   "host": "ccga.academicworks.com",
   "title": "All Opportunities - College of Coastal Georgia",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "ccny",
@@ -404,7 +448,7 @@
   "name": "CUNY City College",
   "host": "ccny.academicworks.com",
   "title": "All Opportunities - City College Of New York Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "ccp",
@@ -415,7 +459,7 @@
   "name": "Community College of Philadelphia",
   "host": "ccp.academicworks.com",
   "title": "Our Opportunities - Community College of Philadelphia",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "ccsu",
@@ -426,7 +470,7 @@
   "name": "Central Connecticut State University",
   "host": "ccsu.academicworks.com",
   "title": "All Opportunities - CCSU Foundation Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "cdrewu",
@@ -437,7 +481,7 @@
   "name": "Charles R Drew University of Medicine and Science",
   "host": "cdrewu.academicworks.com",
   "title": "All Opportunities - Charles R. Drew University of Medicine and Science",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "cecil",
@@ -448,7 +492,7 @@
   "name": "Cecil College",
   "host": "cecil.academicworks.com",
   "title": "Our Opportunities - Cecil College Foundation Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "centennialcollege",
@@ -473,6 +517,17 @@
   "found_at": "2026-12-04T17:40:17+00:00"
  },
  {
+  "stem": "centre",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "156408",
+  "name": "Centre College",
+  "host": "centre.academicworks.com",
+  "title": "All Opportunities - Big State University",
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
   "stem": "cfcc",
   "tld": "com",
   "country": "US",
@@ -481,7 +536,7 @@
   "name": "Cape Fear Community College",
   "host": "cfcc.academicworks.com",
   "title": "Our Opportunities - Cape Fear Community College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "cfk",
@@ -492,7 +547,18 @@
   "name": "The College of the Florida Keys",
   "host": "cfk.academicworks.com",
   "title": "Our Opportunities - The College of the Florida Keys Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "cfmco",
+  "tld": "com",
+  "country": "US",
+  "registry": "web_search",
+  "registry_id": null,
+  "name": "Community Foundation for Monterey County Scholarships",
+  "host": "cfmco.academicworks.com",
+  "title": "Our Opportunities - Community Foundation for Monterey County Scholarships",
+  "found_at": "2026-12-19T15:24:02+00:00"
  },
  {
   "stem": "chemeketa",
@@ -503,7 +569,7 @@
   "name": "Chemeketa Community College",
   "host": "chemeketa.academicworks.com",
   "title": "Our Opportunities - Chemeketa Foundation Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "chipola",
@@ -514,7 +580,7 @@
   "name": "Chipola College",
   "host": "chipola.academicworks.com",
   "title": "All Opportunities - Chipola College Scholarship Opportunities",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "ciachef",
@@ -525,7 +591,7 @@
   "name": "Culinary Institute of America",
   "host": "ciachef.academicworks.com",
   "title": "Our Opportunities - Culinary Institute of America Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "cincinnatistate",
@@ -536,7 +602,7 @@
   "name": "Cincinnati State Technical and Community College",
   "host": "cincinnatistate.academicworks.com",
   "title": "All Opportunities - Cincinnati State Technical and Community College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "citadel",
@@ -547,7 +613,18 @@
   "name": "Citadel Military College of South Carolina",
   "host": "citadel.academicworks.com",
   "title": "All Opportunities - The Citadel",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "citruscollege",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "112172",
+  "name": "Citrus College",
+  "host": "citruscollege.academicworks.com",
+  "title": "All Opportunities - Citrus College",
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "clcillinois",
@@ -558,7 +635,7 @@
   "name": "College of Lake County",
   "host": "clcillinois.academicworks.com",
   "title": "Our Opportunities - College of Lake County Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "clevelandcc",
@@ -569,7 +646,7 @@
   "name": "Cleveland Community College",
   "host": "clevelandcc.academicworks.com",
   "title": "All Opportunities - Cleveland Community College",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "cmc",
@@ -580,7 +657,18 @@
   "name": "Claremont McKenna College",
   "host": "cmc.academicworks.com",
   "title": "All Opportunities - Claremont McKenna College Stewardship",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "cnm",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "187532",
+  "name": "Central New Mexico Community College",
+  "host": "cnm.academicworks.com",
+  "title": "All Opportunities - Central New Mexico Community College Scholarships",
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "coastline",
@@ -591,7 +679,7 @@
   "name": "Coastline Community College",
   "host": "coastline.academicworks.com",
   "title": "All Opportunities - Coastline College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "cod",
@@ -602,7 +690,18 @@
   "name": "College of DuPage",
   "host": "cod.academicworks.com",
   "title": "Our Opportunities - College of DuPage Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "cofc",
+  "tld": "com",
+  "country": "US",
+  "registry": "web_search",
+  "registry_id": null,
+  "name": "Cougar Scholarship Award System",
+  "host": "cofc.academicworks.com",
+  "title": "All Opportunities - Cougar Scholarship Award System",
+  "found_at": "2026-12-19T15:27:13+00:00"
  },
  {
   "stem": "colby-sawyer",
@@ -613,7 +712,7 @@
   "name": "Colby-Sawyer College",
   "host": "colby-sawyer.academicworks.com",
   "title": "All Opportunities - Colby-Sawyer University",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "colby",
@@ -624,7 +723,7 @@
   "name": "Colby College",
   "host": "colby.academicworks.com",
   "title": "All Opportunities - Colby Funding",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "collin",
@@ -646,7 +745,7 @@
   "name": "University of Colorado Boulder",
   "host": "colorado.academicworks.com",
   "title": "All Opportunities - University of Colorado Boulder - Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "coloradomesa",
@@ -657,7 +756,7 @@
   "name": "Colorado Mesa University",
   "host": "coloradomesa.academicworks.com",
   "title": "All Opportunities - Colorado Mesa University",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "coloradomtn",
@@ -668,7 +767,7 @@
   "name": "Colorado Mountain College",
   "host": "coloradomtn.academicworks.com",
   "title": "Our Opportunities - Scholarships - Colorado Mountain College",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "colostate",
@@ -679,7 +778,7 @@
   "name": "Colorado State University-Fort Collins",
   "host": "colostate.academicworks.com",
   "title": "Our Opportunities - Colorado State University  Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "concordia",
@@ -693,6 +792,17 @@
   "found_at": "2026-12-04T17:40:17+00:00"
  },
  {
+  "stem": "confederationcollege",
+  "tld": "ca",
+  "country": "CA",
+  "registry": "web_search",
+  "registry_id": null,
+  "name": "Confederation College Scholarship Opportunities",
+  "host": "confederationcollege.academicworks.ca",
+  "title": "Our Opportunities - Confederation College Scholarship Opportunities",
+  "found_at": "2026-12-19T15:24:02+00:00"
+ },
+ {
   "stem": "contracosta",
   "tld": "com",
   "country": "US",
@@ -701,7 +811,7 @@
   "name": "Contra Costa College",
   "host": "contracosta.academicworks.com",
   "title": "All Opportunities - Contra Costa College Foundation Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "coppin",
@@ -712,7 +822,7 @@
   "name": "Coppin State University",
   "host": "coppin.academicworks.com",
   "title": "Our Opportunities - Coppin State University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "cortland",
@@ -723,7 +833,7 @@
   "name": "State University of New York at Cortland",
   "host": "cortland.academicworks.com",
   "title": "Our Opportunities - SUNY Cortland - Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "cpcc",
@@ -734,7 +844,7 @@
   "name": "Central Piedmont Community College",
   "host": "cpcc.academicworks.com",
   "title": "Our Opportunities - Central Piedmont Community College Foundation Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "cscc",
@@ -745,7 +855,7 @@
   "name": "Columbus State Community College",
   "host": "cscc.academicworks.com",
   "title": "Our Opportunities - Columbus State Community College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "csi",
@@ -756,7 +866,7 @@
   "name": "College of Southern Idaho",
   "host": "csi.academicworks.com",
   "title": "All Opportunities - College of Southern Idaho",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "csmd",
@@ -767,7 +877,7 @@
   "name": "College of Southern Maryland",
   "host": "csmd.academicworks.com",
   "title": "All Opportunities - College of Southern Maryland Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "csulb",
@@ -778,7 +888,7 @@
   "name": "California State University-Long Beach",
   "host": "csulb.academicworks.com",
   "title": "All Opportunities - BeachScholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "csumb",
@@ -800,7 +910,7 @@
   "name": "California State University-Northridge",
   "host": "csun.academicworks.com",
   "title": "Our Opportunities - California State University-Northridge",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "csus",
@@ -811,7 +921,7 @@
   "name": "California State University-Sacramento",
   "host": "csus.academicworks.com",
   "title": "Our Opportunities - Sacramento State",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "csustan",
@@ -822,7 +932,18 @@
   "name": "California State University-Stanislaus",
   "host": "csustan.academicworks.com",
   "title": "Our Opportunities - California State University-Stanislaus Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "cuesta",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "113193",
+  "name": "Cuesta College",
+  "host": "cuesta.academicworks.com",
+  "title": "All Opportunities - Cuesta College",
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "dacc",
@@ -833,7 +954,7 @@
   "name": "Danville Area Community College",
   "host": "dacc.academicworks.com",
   "title": "All Opportunities - DACC Foundation",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "dallascollege",
@@ -855,7 +976,18 @@
   "name": "Dartmouth College",
   "host": "dartmouth.academicworks.com",
   "title": "All Opportunities - Dartmouth College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "delta",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "169521",
+  "name": "Delta College",
+  "host": "delta.academicworks.com",
+  "title": "Our Opportunities - Delta College",
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "deltastate",
@@ -866,7 +998,7 @@
   "name": "Delta State University",
   "host": "deltastate.academicworks.com",
   "title": "All Opportunities - Delta State University",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "depaul",
@@ -877,7 +1009,7 @@
   "name": "DePaul University",
   "host": "depaul.academicworks.com",
   "title": "Our Opportunities - DePaul University Scholarship Application",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "dickinson",
@@ -888,7 +1020,7 @@
   "name": "Dickinson College",
   "host": "dickinson.academicworks.com",
   "title": "All Opportunities - Dickinson College Scholarship Opportunities",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "dmacc",
@@ -899,7 +1031,18 @@
   "name": "Des Moines Area Community College",
   "host": "dmacc.academicworks.com",
   "title": "All Opportunities - Des Moines Area Community College Foundation Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "doughertyfoundation",
+  "tld": "com",
+  "country": "US",
+  "registry": "web_search",
+  "registry_id": null,
+  "name": "Dougherty Foundation",
+  "host": "doughertyfoundation.academicworks.com",
+  "title": "All Opportunities - Dougherty Foundation",
+  "found_at": "2026-12-19T15:27:13+00:00"
  },
  {
   "stem": "drexel",
@@ -910,7 +1053,7 @@
   "name": "Drexel University",
   "host": "drexel.academicworks.com",
   "title": "All Opportunities - Drexel University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "durhamtech",
@@ -921,7 +1064,18 @@
   "name": "Durham Technical Community College",
   "host": "durhamtech.academicworks.com",
   "title": "All Opportunities - Durham Technical Community College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "dvc",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "113634",
+  "name": "Diablo Valley College",
+  "host": "dvc.academicworks.com",
+  "title": "Our Opportunities - Diablo Valley College Scholarships",
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "easternflorida",
@@ -932,7 +1086,7 @@
   "name": "Eastern Florida State College",
   "host": "easternflorida.academicworks.com",
   "title": "All Opportunities - Eastern Florida State College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "ecc",
@@ -943,7 +1097,7 @@
   "name": "Ellsworth Community College",
   "host": "ecc.academicworks.com",
   "title": "All Opportunities - SUNY Erie Community College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "ecok",
@@ -954,7 +1108,7 @@
   "name": "East Central University",
   "host": "ecok.academicworks.com",
   "title": "All Opportunities - East Central University",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "ecsu",
@@ -965,7 +1119,7 @@
   "name": "Elizabeth City State University",
   "host": "ecsu.academicworks.com",
   "title": "All Opportunities - Elizabeth City State University Scholarship Opportunities",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "ecu",
@@ -976,7 +1130,7 @@
   "name": "East Carolina University",
   "host": "ecu.academicworks.com",
   "title": "Our Opportunities - ECUAWard Scholarship Portal",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "eiu",
@@ -987,7 +1141,7 @@
   "name": "Eastern Illinois University",
   "host": "eiu.academicworks.com",
   "title": "All Opportunities - Eastern Illinois University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "emory",
@@ -998,7 +1152,18 @@
   "name": "Emory University",
   "host": "emory.academicworks.com",
   "title": "All Opportunities - Emory University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "esc",
+  "tld": "com",
+  "country": "US",
+  "registry": "web_search",
+  "registry_id": null,
+  "name": "Empire State University Scholarships",
+  "host": "esc.academicworks.com",
+  "title": "All Opportunities - Empire State University Scholarships",
+  "found_at": "2026-12-19T15:24:02+00:00"
  },
  {
   "stem": "evms",
@@ -1020,7 +1185,7 @@
   "name": "Florida Agricultural and Mechanical University",
   "host": "famu.academicworks.com",
   "title": "Our Opportunities - Florida A&amp;M University Foundation Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "faytechcc",
@@ -1031,7 +1196,7 @@
   "name": "Fayetteville Technical Community College",
   "host": "faytechcc.academicworks.com",
   "title": "Our Opportunities -  Fayetteville Technical Community College",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "fdtc",
@@ -1042,7 +1207,7 @@
   "name": "Florence-Darlington Technical College",
   "host": "fdtc.academicworks.com",
   "title": "Our Opportunities - Florence Darlington Technical College Scholarship Opportunities",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "fhda",
@@ -1053,7 +1218,7 @@
   "name": "Foothill-De Anza Community College District",
   "host": "fhda.academicworks.com",
   "title": "Our Opportunities - Foothill-DeAnza Community College District Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "fhu",
@@ -1064,7 +1229,7 @@
   "name": "Freed-Hardeman University",
   "host": "fhu.academicworks.com",
   "title": "All Opportunities - Freed-Hardeman University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "fitchburgstate",
@@ -1075,7 +1240,7 @@
   "name": "Fitchburg State University",
   "host": "fitchburgstate.academicworks.com",
   "title": "Our Opportunities - Fitchburg State Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "fiu",
@@ -1086,7 +1251,7 @@
   "name": "Florida International University",
   "host": "fiu.academicworks.com",
   "title": "Our Opportunities - FIU Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "fortlewis",
@@ -1097,7 +1262,18 @@
   "name": "Fort Lewis College",
   "host": "fortlewis.academicworks.com",
   "title": "All Opportunities - Fort Lewis College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "foundation-lit",
+  "tld": "com",
+  "country": "US",
+  "registry": "web_search",
+  "registry_id": null,
+  "name": "Lamar Institute of Technology Scholarships",
+  "host": "foundation-lit.academicworks.com",
+  "title": "All Opportunities - Lamar Institute of Technology Scholarships",
+  "found_at": "2026-12-19T15:28:12+00:00"
  },
  {
   "stem": "frederick",
@@ -1108,7 +1284,7 @@
   "name": "Frederick Community College",
   "host": "frederick.academicworks.com",
   "title": "All Opportunities - Frederick Community College",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "fresnostate",
@@ -1119,7 +1295,7 @@
   "name": "California State University-Fresno",
   "host": "fresnostate.academicworks.com",
   "title": "All Opportunities - Fresno State Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "frostburg",
@@ -1130,7 +1306,7 @@
   "name": "Frostburg State University",
   "host": "frostburg.academicworks.com",
   "title": "Our Opportunities - Frostburg State University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "fsu",
@@ -1141,7 +1317,7 @@
   "name": "Florida State University",
   "host": "fsu.academicworks.com",
   "title": "All Opportunities - FS4U",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "fvcc",
@@ -1152,7 +1328,7 @@
   "name": "Flathead Valley Community College",
   "host": "fvcc.academicworks.com",
   "title": "All Opportunities - Flathead Valley Community College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "gaston",
@@ -1163,7 +1339,40 @@
   "name": "Gaston College",
   "host": "gaston.academicworks.com",
   "title": "Our Opportunities - Gaston College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "gatewayct",
+  "tld": "com",
+  "country": "US",
+  "registry": "web_search",
+  "registry_id": null,
+  "name": "Gateway CC Foundation Scholarships",
+  "host": "gatewayct.academicworks.com",
+  "title": "Our Opportunities - Gateway CC Foundation Scholarships",
+  "found_at": "2026-12-19T15:24:02+00:00"
+ },
+ {
+  "stem": "gavilan",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "114938",
+  "name": "Gavilan College",
+  "host": "gavilan.academicworks.com",
+  "title": "Our Opportunities - Gavilan College (District) Scholarships",
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "gcccd",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "115287",
+  "name": "Grossmont-Cuyamaca Community College District",
+  "host": "gcccd.academicworks.com",
+  "title": "Our Opportunities - Grossmont-Cuyamaca Community College District Scholarships",
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "geneseo",
@@ -1174,7 +1383,7 @@
   "name": "SUNY College at Geneseo",
   "host": "geneseo.academicworks.com",
   "title": "All Opportunities - SUNY Geneseo Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "georgiancollege",
@@ -1186,6 +1395,28 @@
   "host": "georgiancollege.academicworks.ca",
   "title": "All Opportunities - Georgian College Financial Aid and Awards",
   "found_at": "2026-12-04T17:40:17+00:00"
+ },
+ {
+  "stem": "gkccf",
+  "tld": "com",
+  "country": "US",
+  "registry": "web_search",
+  "registry_id": null,
+  "name": "Greater Kansas City Community Foundation Scholarships",
+  "host": "gkccf.academicworks.com",
+  "title": "Our Opportunities - Greater Kansas City Community Foundation Scholarships",
+  "found_at": "2026-12-19T15:24:02+00:00"
+ },
+ {
+  "stem": "glendale",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "115001",
+  "name": "Glendale Community College",
+  "host": "glendale.academicworks.com",
+  "title": "All Opportunities - Glendale Community College Scholarships",
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "glenville",
@@ -1207,7 +1438,7 @@
   "name": "Golden West College",
   "host": "goldenwestcollege.academicworks.com",
   "title": "All Opportunities - Golden West College",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "gratz",
@@ -1218,7 +1449,7 @@
   "name": "Gratz College",
   "host": "gratz.academicworks.com",
   "title": "All Opportunities - Gratz College",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "grcc",
@@ -1229,7 +1460,7 @@
   "name": "Grand Rapids Community College",
   "host": "grcc.academicworks.com",
   "title": "Our Opportunities - Grand Rapids Community College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "gsu",
@@ -1240,7 +1471,7 @@
   "name": "Georgia State University",
   "host": "gsu.academicworks.com",
   "title": "All Opportunities - Georgia State University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "gulfcoast",
@@ -1251,7 +1482,7 @@
   "name": "Gulf Coast State College",
   "host": "gulfcoast.academicworks.com",
   "title": "All Opportunities - Gulf Coast State College Foundation",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "gvltec",
@@ -1262,7 +1493,7 @@
   "name": "Greenville Technical College",
   "host": "gvltec.academicworks.com",
   "title": "All Opportunities - Greenville Tech Foundation Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "gwu",
@@ -1273,7 +1504,7 @@
   "name": "George Washington University",
   "host": "gwu.academicworks.com",
   "title": "All Opportunities - George Washington University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "hacc",
@@ -1284,7 +1515,7 @@
   "name": "Harrisburg Area Community College",
   "host": "hacc.academicworks.com",
   "title": "All Opportunities - HACC Foundation Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "hagerstowncc",
@@ -1295,7 +1526,18 @@
   "name": "Hagerstown Community College",
   "host": "hagerstowncc.academicworks.com",
   "title": "Our Opportunities - Hagerstown Community College FoundationScholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "hancockcollege",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "108807",
+  "name": "Allan Hancock College",
+  "host": "hancockcollege.academicworks.com",
+  "title": "All Opportunities - Allan Hancock College Foundation",
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "harpercollege",
@@ -1306,7 +1548,18 @@
   "name": "William Rainey Harper College",
   "host": "harpercollege.academicworks.com",
   "title": "Our Opportunities - Harper College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "hbs",
+  "tld": "com",
+  "country": "US",
+  "registry": "web_search",
+  "registry_id": null,
+  "name": "Harvard Business School Scholarships",
+  "host": "hbs.academicworks.com",
+  "title": "All Opportunities - Harvard Business School Scholarships",
+  "found_at": "2026-12-19T15:28:12+00:00"
  },
  {
   "stem": "heartland",
@@ -1328,7 +1581,7 @@
   "name": "High Point University",
   "host": "highpoint.academicworks.com",
   "title": "All Opportunities - High Point University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "hollandcollege",
@@ -1350,7 +1603,7 @@
   "name": "CUNY Hostos Community College",
   "host": "hostos.academicworks.com",
   "title": "Our Opportunities - Hostos Community College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "hssu",
@@ -1361,7 +1614,7 @@
   "name": "Harris-Stowe State University",
   "host": "hssu.academicworks.com",
   "title": "All Opportunities - Harris-Stowe State University",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "hsu",
@@ -1372,7 +1625,7 @@
   "name": "Henderson State University",
   "host": "hsu.academicworks.com",
   "title": "Our Opportunities - Henderson State University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "humber",
@@ -1394,7 +1647,7 @@
   "name": "CUNY Hunter College",
   "host": "hunter.academicworks.com",
   "title": "All Opportunities - Hunter College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "hvcc",
@@ -1405,7 +1658,7 @@
   "name": "Hudson Valley Community College",
   "host": "hvcc.academicworks.com",
   "title": "Our Opportunities - Hudson Valley Community College Foundation Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "isu",
@@ -1416,7 +1669,18 @@
   "name": "Idaho State University",
   "host": "isu.academicworks.com",
   "title": "Our Opportunities - Idaho State University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "iu",
+  "tld": "com",
+  "country": "US",
+  "registry": "web_search",
+  "registry_id": null,
+  "name": "Indiana University Scholarships",
+  "host": "iu.academicworks.com",
+  "title": "All Opportunities - Indiana University Scholarships",
+  "found_at": "2026-12-19T15:24:02+00:00"
  },
  {
   "stem": "ivc",
@@ -1427,7 +1691,7 @@
   "name": "Irvine Valley College",
   "host": "ivc.academicworks.com",
   "title": "All Opportunities - Irvine Valley College",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "jmu",
@@ -1449,7 +1713,18 @@
   "name": "Jackson State University",
   "host": "jsums.academicworks.com",
   "title": "Our Opportunities - Jackson State University",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "kctcs",
+  "tld": "com",
+  "country": "US",
+  "registry": "web_search",
+  "registry_id": null,
+  "name": "Kentucky Community and Technical College System Scholarships",
+  "host": "kctcs.academicworks.com",
+  "title": "All Opportunities - Kentucky Community and Technical College System Scholarships",
+  "found_at": "2026-12-19T15:29:01+00:00"
  },
  {
   "stem": "keene",
@@ -1460,7 +1735,7 @@
   "name": "Keene State College",
   "host": "keene.academicworks.com",
   "title": "All Opportunities - Keene State College",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "ku",
@@ -1471,7 +1746,7 @@
   "name": "University of Kansas",
   "host": "ku.academicworks.com",
   "title": "All Opportunities - University of Kansas Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "kvcc",
@@ -1482,7 +1757,7 @@
   "name": "Kennebec Valley Community College",
   "host": "kvcc.academicworks.com",
   "title": "All Opportunities - Kalamazoo Valley Community College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "lakeheadu",
@@ -1496,6 +1771,17 @@
   "found_at": "2026-12-04T17:40:17+00:00"
  },
  {
+  "stem": "lakelandcollege",
+  "tld": "ca",
+  "country": "CA",
+  "registry": "web_search",
+  "registry_id": null,
+  "name": "Lakeland College Scholarship Funds",
+  "host": "lakelandcollege.academicworks.ca",
+  "title": "All Opportunities - Lakeland College Scholarship Funds",
+  "found_at": "2026-12-19T15:27:13+00:00"
+ },
+ {
   "stem": "lander",
   "tld": "com",
   "country": "US",
@@ -1504,7 +1790,7 @@
   "name": "Lander University",
   "host": "lander.academicworks.com",
   "title": "All Opportunities - Lander Foundation Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "lanecc",
@@ -1515,7 +1801,7 @@
   "name": "Lane Community College",
   "host": "lanecc.academicworks.com",
   "title": "All Opportunities - Lane Community College Foundation Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "langara",
@@ -1537,7 +1823,18 @@
   "name": "Louisiana Tech University",
   "host": "latech.academicworks.com",
   "title": "Our Opportunities - Louisiana Tech University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "lcf",
+  "tld": "com",
+  "country": "US",
+  "registry": "web_search",
+  "registry_id": null,
+  "name": "Lincoln Community Foundation",
+  "host": "lcf.academicworks.com",
+  "title": "Our Opportunities - Lincoln Community Foundation",
+  "found_at": "2026-12-19T15:24:02+00:00"
  },
  {
   "stem": "lee",
@@ -1559,7 +1856,18 @@
   "name": "Lewis University",
   "host": "lewisu.academicworks.com",
   "title": "Our Opportunities - Lewis University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "lexschools",
+  "tld": "com",
+  "country": "US",
+  "registry": "web_search",
+  "registry_id": null,
+  "name": "Lexington Scholarship Program",
+  "host": "lexschools.academicworks.com",
+  "title": "Our Opportunities - Lexington Scholarship Program",
+  "found_at": "2026-12-19T15:24:02+00:00"
  },
  {
   "stem": "lmu",
@@ -1570,7 +1878,7 @@
   "name": "Loyola Marymount University",
   "host": "lmu.academicworks.com",
   "title": "All Opportunities - Loyola Marymount University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "losmedanos",
@@ -1581,7 +1889,18 @@
   "name": "Los Medanos College",
   "host": "losmedanos.academicworks.com",
   "title": "Our Opportunities - Los Medanos College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "losrios",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "117900",
+  "name": "Los Rios Community College District Office",
+  "host": "losrios.academicworks.com",
+  "title": "Our Opportunities - Los Rios Community College District Scholarships",
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "lowercolumbia",
@@ -1603,7 +1922,7 @@
   "name": "Lutheran School of Theology at Chicago",
   "host": "lstc.academicworks.com",
   "title": "All Opportunities - Lutheran School of Theology at Chicago",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "lsu",
@@ -1614,7 +1933,18 @@
   "name": "Louisiana State University and Agricultural & Mechanical College",
   "host": "lsu.academicworks.com",
   "title": "All Opportunities - LSU Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "lsuhealthfoundation",
+  "tld": "com",
+  "country": "US",
+  "registry": "web_search",
+  "registry_id": null,
+  "name": "LSU Health Sciences Center Foundation Scholarships",
+  "host": "lsuhealthfoundation.academicworks.com",
+  "title": "All Opportunities - LSU Health Sciences Center Foundation Scholarships",
+  "found_at": "2026-12-19T15:24:02+00:00"
  },
  {
   "stem": "lsuhs",
@@ -1636,7 +1966,7 @@
   "name": "Loyola University Chicago",
   "host": "luc.academicworks.com",
   "title": "All Opportunities - Loyola University Chicago Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "luthersem",
@@ -1647,7 +1977,7 @@
   "name": "Luther Seminary",
   "host": "luthersem.academicworks.com",
   "title": "All Opportunities - Luther Seminary",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "lynchburg",
@@ -1669,7 +1999,7 @@
   "name": "Macomb Community College",
   "host": "macomb.academicworks.com",
   "title": "All Opportunities - Macomb Community College - Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "maritime",
@@ -1680,7 +2010,7 @@
   "name": "Massachusetts Maritime Academy",
   "host": "maritime.academicworks.com",
   "title": "All Opportunities - Massachusetts Maritime Academy",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "marywood",
@@ -1691,7 +2021,7 @@
   "name": "Marywood University",
   "host": "marywood.academicworks.com",
   "title": "All Opportunities - Marywood University",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "mc3",
@@ -1701,8 +2031,8 @@
   "registry_id": "214111",
   "name": "Montgomery County Community College",
   "host": "mc3.academicworks.com",
-  "title": "All Opportunities - Big State University",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "title": "All Opportunities - Montgomery County Community College",
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "mcc",
@@ -1713,7 +2043,7 @@
   "name": "Marshalltown Community College",
   "host": "mcc.academicworks.com",
   "title": "All Opportunities - Mott Community College",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "memphis",
@@ -1735,7 +2065,7 @@
   "name": "Mt Hood Community College",
   "host": "mhcc.academicworks.com",
   "title": "All Opportunities - Mt. Hood Community College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "minotstateu",
@@ -1746,7 +2076,7 @@
   "name": "Minot State University",
   "host": "minotstateu.academicworks.com",
   "title": "Our Opportunities - Minot State University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "mmc",
@@ -1768,7 +2098,18 @@
   "name": "Minnesota State University-Mankato",
   "host": "mnsu.academicworks.com",
   "title": "Our Opportunities - Scholarship Finder",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "mnwest",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "173638",
+  "name": "Minnesota West Community and Technical College",
+  "host": "mnwest.academicworks.com",
+  "title": "All Opportunities - Minnesota West Foundation Scholarships",
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "monroeccc",
@@ -1779,7 +2120,7 @@
   "name": "Monroe County Community College",
   "host": "monroeccc.academicworks.com",
   "title": "All Opportunities - Monroe County Community College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "montana",
@@ -1790,7 +2131,7 @@
   "name": "Montana State University",
   "host": "montana.academicworks.com",
   "title": "All Opportunities - Montana State University-Cat Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "montevallo",
@@ -1801,7 +2142,7 @@
   "name": "University of Montevallo",
   "host": "montevallo.academicworks.com",
   "title": "All Opportunities - University of Montevallo",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "montgomerycollege",
@@ -1812,7 +2153,7 @@
   "name": "Montgomery College",
   "host": "montgomerycollege.academicworks.com",
   "title": "Our Opportunities - Montgomery College AcademicWorks Portal",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "morainevalley",
@@ -1823,7 +2164,7 @@
   "name": "Moraine Valley Community College",
   "host": "morainevalley.academicworks.com",
   "title": "All Opportunities - Moraine Valley Community College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "moreheadstate",
@@ -1834,7 +2175,7 @@
   "name": "Morehead State University",
   "host": "moreheadstate.academicworks.com",
   "title": "All Opportunities - Morehead State University Foundation Scholarship Opportunities",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "morgan",
@@ -1845,7 +2186,7 @@
   "name": "Morgan State University",
   "host": "morgan.academicworks.com",
   "title": "All Opportunities - Morgan State University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "msstate",
@@ -1856,7 +2197,7 @@
   "name": "Mississippi State University",
   "host": "msstate.academicworks.com",
   "title": "All Opportunities - Mississippi State University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "mssu",
@@ -1867,7 +2208,18 @@
   "name": "Missouri Southern State University",
   "host": "mssu.academicworks.com",
   "title": "Our Opportunities - Missouri Southern State University Financial Aid",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "mstc",
+  "tld": "com",
+  "country": "US",
+  "registry": "web_search",
+  "registry_id": null,
+  "name": "Mid-State Technical College Scholarships",
+  "host": "mstc.academicworks.com",
+  "title": "Our Opportunities - Mid-State Technical College Scholarships",
+  "found_at": "2026-12-19T15:26:21+00:00"
  },
  {
   "stem": "msu",
@@ -1878,7 +2230,7 @@
   "name": "Michigan State University",
   "host": "msu.academicworks.com",
   "title": "All Opportunities - MSU Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "msubillings",
@@ -1889,7 +2241,7 @@
   "name": "Montana State University Billings",
   "host": "msubillings.academicworks.com",
   "title": "Our Opportunities -  MSUB Scholarship Application | Montana State University Billings",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "msudenver",
@@ -1900,7 +2252,7 @@
   "name": "Metropolitan State University of Denver",
   "host": "msudenver.academicworks.com",
   "title": "Our Opportunities - Metropolitan State University of Denver Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "mtech",
@@ -1911,7 +2263,7 @@
   "name": "Highlands College of Montana Tech",
   "host": "mtech.academicworks.com",
   "title": "All Opportunities - Montana Technological University",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "mtroyal",
@@ -1933,7 +2285,18 @@
   "name": "Mt San Antonio College",
   "host": "mtsac.academicworks.com",
   "title": "All Opportunities - Mt. San Antonio College",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "musc",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "218335",
+  "name": "Medical University of South Carolina",
+  "host": "musc.academicworks.com",
+  "title": "Our Opportunities - MUSC Scholarships (SOARS)",
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "nait",
@@ -1955,7 +2318,7 @@
   "name": "Nazarene Bible College",
   "host": "nbc.academicworks.com",
   "title": "All Opportunities - Nazarene Bible College",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "ncc",
@@ -1966,7 +2329,7 @@
   "name": "Nassau Community College",
   "host": "ncc.academicworks.com",
   "title": "Our Opportunities - Nassau Community College",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "nccu",
@@ -1977,7 +2340,7 @@
   "name": "North Carolina Central University",
   "host": "nccu.academicworks.com",
   "title": "Our Opportunities - North Carolina Central University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "ncmich",
@@ -1988,7 +2351,7 @@
   "name": "North Central Michigan College",
   "host": "ncmich.academicworks.com",
   "title": "Our Opportunities - North Central Michigan College",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "ncsu",
@@ -1999,7 +2362,7 @@
   "name": "North Carolina State University at Raleigh",
   "host": "ncsu.academicworks.com",
   "title": "All Opportunities - NC State Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "nctc",
@@ -2021,7 +2384,7 @@
   "name": "University of Notre Dame",
   "host": "nd.academicworks.com",
   "title": "All Opportunities - University of Notre Dame Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "ndsu",
@@ -2032,7 +2395,7 @@
   "name": "North Dakota State University-Main Campus",
   "host": "ndsu.academicworks.com",
   "title": "Our Opportunities - NDSU Scholarship Application",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "necc",
@@ -2043,7 +2406,7 @@
   "name": "Northern Essex Community College",
   "host": "necc.academicworks.com",
   "title": "All Opportunities - Northern Essex Community College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "neiu",
@@ -2054,7 +2417,7 @@
   "name": "Northeastern Illinois University",
   "host": "neiu.academicworks.com",
   "title": "All Opportunities - Northeastern Illinois University",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "newpaltz",
@@ -2065,7 +2428,7 @@
   "name": "State University of New York at New Paltz",
   "host": "newpaltz.academicworks.com",
   "title": "Our Opportunities - State University of New York at New Paltz - Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "nicoletcollege",
@@ -2098,7 +2461,18 @@
   "name": "Northern Illinois University",
   "host": "niu.academicworks.com",
   "title": "All Opportunities - Northern Illinois University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "norquest",
+  "tld": "ca",
+  "country": "CA",
+  "registry": "web_search",
+  "registry_id": null,
+  "name": "Awards",
+  "host": "norquest.academicworks.ca",
+  "title": "Our Opportunities - Awards",
+  "found_at": "2026-12-19T15:24:02+00:00"
  },
  {
   "stem": "northampton",
@@ -2109,7 +2483,7 @@
   "name": "Northampton County Area Community College",
   "host": "northampton.academicworks.com",
   "title": "All Opportunities - Northampton Community College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "northwestern",
@@ -2120,7 +2494,29 @@
   "name": "Northwestern University",
   "host": "northwestern.academicworks.com",
   "title": "All Opportunities - Northwestern University-Student Enrichment Services Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "northwoodtech",
+  "tld": "com",
+  "country": "US",
+  "registry": "web_search",
+  "registry_id": null,
+  "name": "Northwood Technical College Foundation Scholarships",
+  "host": "northwoodtech.academicworks.com",
+  "title": "Our Opportunities - Northwood Technical College Foundation Scholarships",
+  "found_at": "2026-12-19T15:26:21+00:00"
+ },
+ {
+  "stem": "nscc",
+  "tld": "ca",
+  "country": "CA",
+  "registry": "web_search",
+  "registry_id": null,
+  "name": "NSCC Student Awards",
+  "host": "nscc.academicworks.ca",
+  "title": "All Opportunities - NSCC Student Awards",
+  "found_at": "2026-12-19T15:24:02+00:00"
  },
  {
   "stem": "nsula",
@@ -2131,7 +2527,7 @@
   "name": "Northwestern State University of Louisiana",
   "host": "nsula.academicworks.com",
   "title": "All Opportunities - Northwestern State University",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "ntc",
@@ -2153,7 +2549,7 @@
   "name": "Oakton College",
   "host": "oakton.academicworks.com",
   "title": "All Opportunities - Oakton College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "ocean",
@@ -2164,7 +2560,7 @@
   "name": "Ocean County College",
   "host": "ocean.academicworks.com",
   "title": "All Opportunities - Ocean County College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "okcu",
@@ -2175,7 +2571,7 @@
   "name": "Oklahoma City University",
   "host": "okcu.academicworks.com",
   "title": "All Opportunities - Oklahoma City University",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "olivet",
@@ -2186,7 +2582,7 @@
   "name": "Olivet Nazarene University",
   "host": "olivet.academicworks.com",
   "title": "All Opportunities - Olivet Nazarene University",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "oswego",
@@ -2197,7 +2593,7 @@
   "name": "State University of New York at Oswego",
   "host": "oswego.academicworks.com",
   "title": "All Opportunities - State University of New York at Oswego - Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "otc",
@@ -2208,7 +2604,7 @@
   "name": "Ozarks Technical Community College",
   "host": "otc.academicworks.com",
   "title": "All Opportunities - Ozarks Tech Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "owens",
@@ -2219,7 +2615,7 @@
   "name": "Owens Community College",
   "host": "owens.academicworks.com",
   "title": "Our Opportunities - Owens Community College Foundation Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "pace",
@@ -2230,7 +2626,7 @@
   "name": "Pace University",
   "host": "pace.academicworks.com",
   "title": "All Opportunities - Pace University",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "pacific",
@@ -2241,7 +2637,7 @@
   "name": "University of the Pacific",
   "host": "pacific.academicworks.com",
   "title": "All Opportunities - University of the Pacific",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "palomar",
@@ -2252,7 +2648,7 @@
   "name": "Palomar College",
   "host": "palomar.academicworks.com",
   "title": "Our Opportunities - Palomar College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "parisjc",
@@ -2266,6 +2662,17 @@
   "found_at": "2026-12-04T17:40:17+00:00"
  },
  {
+  "stem": "pasadena",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "121044",
+  "name": "Pasadena City College",
+  "host": "pasadena.academicworks.com",
+  "title": "Our Opportunities - Pasadena City College",
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
   "stem": "pepperdine",
   "tld": "com",
   "country": "US",
@@ -2274,7 +2681,29 @@
   "name": "Pepperdine University",
   "host": "pepperdine.academicworks.com",
   "title": "All Opportunities - Pepperdine University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "pgcc",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "163657",
+  "name": "Prince George's Community College",
+  "host": "pgcc.academicworks.com",
+  "title": "Our Opportunities - Prince George&#39;s Community College Foundation Scholarships",
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "piedmontcc",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "199324",
+  "name": "Piedmont Community College",
+  "host": "piedmontcc.academicworks.com",
+  "title": "All Opportunities - Piedmont Community College Scholarships",
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "pittcc",
@@ -2285,7 +2714,7 @@
   "name": "Pitt Community College",
   "host": "pittcc.academicworks.com",
   "title": "All Opportunities - Pitt Community College",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "plymouth",
@@ -2296,7 +2725,7 @@
   "name": "Plymouth State University",
   "host": "plymouth.academicworks.com",
   "title": "All Opportunities - Plymouth State University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "polk",
@@ -2307,7 +2736,7 @@
   "name": "Polk State College",
   "host": "polk.academicworks.com",
   "title": "Our Opportunities - Polk State College Foundation",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "potsdam",
@@ -2317,8 +2746,8 @@
   "registry_id": "196200",
   "name": "SUNY College at Potsdam",
   "host": "potsdam.academicworks.com",
-  "title": "Our Opportunities - SUNY Potsdam Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "title": "All Opportunities - SUNY Potsdam Scholarships",
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "prairiestate",
@@ -2329,7 +2758,7 @@
   "name": "Prairie State College",
   "host": "prairiestate.academicworks.com",
   "title": "All Opportunities - Prairie State College",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "pstcc",
@@ -2354,6 +2783,17 @@
   "found_at": "2026-12-04T17:40:17+00:00"
  },
  {
+  "stem": "qc-cuny",
+  "tld": "com",
+  "country": "US",
+  "registry": "web_search",
+  "registry_id": null,
+  "name": "CUNY Queens College Scholarships",
+  "host": "qc-cuny.academicworks.com",
+  "title": "Our Opportunities - CUNY Queens College Scholarships",
+  "found_at": "2026-12-19T15:29:01+00:00"
+ },
+ {
   "stem": "radford",
   "tld": "com",
   "country": "US",
@@ -2373,7 +2813,7 @@
   "name": "Ramapo College of New Jersey",
   "host": "ramapo.academicworks.com",
   "title": "Our Opportunities - Ramapo College of New Jersey",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "rbc",
@@ -2391,11 +2831,11 @@
   "tld": "com",
   "country": "US",
   "registry": "ipeds",
-  "registry_id": "167631",
-  "name": "Roxbury Community College",
+  "registry_id": "121901",
+  "name": "Riverside City College",
   "host": "rcc.academicworks.com",
   "title": "Our Opportunities - Riverside Community College District",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "rccc",
@@ -2406,7 +2846,7 @@
   "name": "Rowan-Cabarrus Community College",
   "host": "rccc.academicworks.com",
   "title": "All Opportunities - Rowan-Cabarrus Community College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "rhodes",
@@ -2428,7 +2868,29 @@
   "name": "Richland Community College",
   "host": "richland.academicworks.com",
   "title": "Our Opportunities - Richland Community College Foundation Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "ridgewater",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "175236",
+  "name": "Ridgewater College",
+  "host": "ridgewater.academicworks.com",
+  "title": "Our Opportunities - Ridgewater College Foundation Scholarships",
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "riverland",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "173063",
+  "name": "Riverland Community College",
+  "host": "riverland.academicworks.com",
+  "title": "All Opportunities - Riverland Community College Foundation Scholarships",
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "roanestate",
@@ -2450,7 +2912,7 @@
   "name": "Rock Valley College",
   "host": "rockvalleycollege.academicworks.com",
   "title": "All Opportunities - RVC Foundation Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "royalroads",
@@ -2472,7 +2934,7 @@
   "name": "Red Rocks Community College",
   "host": "rrcc.academicworks.com",
   "title": "All Opportunities - Red Rocks Community College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "rsu",
@@ -2483,7 +2945,29 @@
   "name": "Rogers State University",
   "host": "rsu.academicworks.com",
   "title": "All Opportunities - Rogers State University Foundation",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "sacregcf",
+  "tld": "com",
+  "country": "US",
+  "registry": "web_search",
+  "registry_id": null,
+  "name": "Sacramento Region Community Foundation - Scholarships",
+  "host": "sacregcf.academicworks.com",
+  "title": "Our Opportunities - Sacramento Region Community Foundation - Scholarships",
+  "found_at": "2026-12-19T15:24:02+00:00"
+ },
+ {
+  "stem": "saddleback",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "122205",
+  "name": "Saddleback College",
+  "host": "saddleback.academicworks.com",
+  "title": "All Opportunities - Saddleback College Foundation",
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "sagrado",
@@ -2505,7 +2989,18 @@
   "name": "Saint Leo University",
   "host": "saintleo.academicworks.com",
   "title": "All Opportunities - Saint Leo University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "saintpaul",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "175041",
+  "name": "Saint Paul College",
+  "host": "saintpaul.academicworks.com",
+  "title": "Our Opportunities - Saint Paul College Scholarship Opportunities",
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "salemstate",
@@ -2516,7 +3011,7 @@
   "name": "Salem State University",
   "host": "salemstate.academicworks.com",
   "title": "Our Opportunities - Salem State University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "salisbury",
@@ -2527,7 +3022,7 @@
   "name": "Salisbury University",
   "host": "salisbury.academicworks.com",
   "title": "Our Opportunities - Salisbury University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "samuelmerritt",
@@ -2538,7 +3033,7 @@
   "name": "Samuel Merritt University",
   "host": "samuelmerritt.academicworks.com",
   "title": "All Opportunities - Samuel Merritt University",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "saskpolytech",
@@ -2560,7 +3055,7 @@
   "name": "University of South Carolina-Columbia",
   "host": "sc.academicworks.com",
   "title": "All Opportunities - University of South Carolina-Columbia Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "sc4",
@@ -2571,7 +3066,7 @@
   "name": "St Clair County Community College",
   "host": "sc4.academicworks.com",
   "title": "Our Opportunities - St. Clair County Community College",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "sco",
@@ -2593,7 +3088,7 @@
   "name": "South Carolina State University",
   "host": "scsu.academicworks.com",
   "title": "Our Opportunities - South Carolina State University",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "sdmesa",
@@ -2603,8 +3098,19 @@
   "registry_id": "122375",
   "name": "San Diego Mesa College",
   "host": "sdmesa.academicworks.com",
-  "title": "All Opportunities - San Diego Mesa College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "title": "Our Opportunities - San Diego Mesa College Scholarships",
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "sdmiramar",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "122384",
+  "name": "San Diego Miramar College",
+  "host": "sdmiramar.academicworks.com",
+  "title": "All Opportunities - San Diego Miramar College",
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "sdsu",
@@ -2615,7 +3121,7 @@
   "name": "San Diego State University",
   "host": "sdsu.academicworks.com",
   "title": "All Opportunities - San Diego State University Aztec Scholarships Portal",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "se",
@@ -2626,7 +3132,7 @@
   "name": "Southeastern Oklahoma State University",
   "host": "se.academicworks.com",
   "title": "All Opportunities - Southeastern Oklahoma State University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "selkirk",
@@ -2648,7 +3154,7 @@
   "name": "Southeast New Mexico College",
   "host": "senmc.academicworks.com",
   "title": "All Opportunities - Southeast New Mexico College",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "sfccmo",
@@ -2659,7 +3165,7 @@
   "name": "State Fair Community College",
   "host": "sfccmo.academicworks.com",
   "title": "Our Opportunities - State Fair Community College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "sfcm",
@@ -2670,7 +3176,7 @@
   "name": "San Francisco Conservatory of Music",
   "host": "sfcm.academicworks.com",
   "title": "All Opportunities - San Francisco Conservatory of Music",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "sfsu",
@@ -2681,7 +3187,7 @@
   "name": "San Francisco State University",
   "host": "sfsu.academicworks.com",
   "title": "Our Opportunities - San Francisco State University Scholarship Opportunities",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "sfu",
@@ -2703,7 +3209,7 @@
   "name": "Shasta College",
   "host": "shastacollege.academicworks.com",
   "title": "Our Opportunities - Shasta College - Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "shawneecc",
@@ -2714,7 +3220,7 @@
   "name": "Shawnee Community College",
   "host": "shawneecc.academicworks.com",
   "title": "All Opportunities - Shawnee Community College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "sheridancollege",
@@ -2747,7 +3253,7 @@
   "name": "Seton Hall University",
   "host": "shu.academicworks.com",
   "title": "All Opportunities - Seton Hall University",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "siu",
@@ -2758,7 +3264,7 @@
   "name": "Southern Illinois University-Carbondale",
   "host": "siu.academicworks.com",
   "title": "Our Opportunities - Southern Illinois University Carbondale",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "siue",
@@ -2769,7 +3275,18 @@
   "name": "Southern Illinois University Edwardsville",
   "host": "siue.academicworks.com",
   "title": "All Opportunities - Southern Illinois University Edwardsville Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "sjcd",
+  "tld": "com",
+  "country": "US",
+  "registry": "web_search",
+  "registry_id": null,
+  "name": "San Jacinto College",
+  "host": "sjcd.academicworks.com",
+  "title": "All Opportunities - San Jacinto College",
+  "found_at": "2026-12-19T15:27:13+00:00"
  },
  {
   "stem": "sjeccd",
@@ -2780,7 +3297,7 @@
   "name": "San Jose-Evergreen Community College District",
   "host": "sjeccd.academicworks.com",
   "title": "All Opportunities - San Jose Evergreen Community College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "slu",
@@ -2791,7 +3308,7 @@
   "name": "Saint Louis University",
   "host": "slu.academicworks.com",
   "title": "Our Opportunities - Saint Louis University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "smc",
@@ -2802,7 +3319,7 @@
   "name": "Santa Monica College",
   "host": "smc.academicworks.com",
   "title": "All Opportunities - Santa Monica College",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "smccd",
@@ -2813,7 +3330,7 @@
   "name": "San Mateo County Community College District Office",
   "host": "smccd.academicworks.com",
   "title": "Our Opportunities - Scholarships - San Mateo County CCD",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "southplainscollege",
@@ -2857,7 +3374,7 @@
   "name": "St. John's University-New York",
   "host": "stjohns.academicworks.com",
   "title": "All Opportunities - St. John&#39;s University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "stlcc",
@@ -2868,7 +3385,7 @@
   "name": "Saint Louis Community College",
   "host": "stlcc.academicworks.com",
   "title": "Our Opportunities - St. Louis Community College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "stmarytx",
@@ -2890,7 +3407,7 @@
   "name": "Stockton University",
   "host": "stockton.academicworks.com",
   "title": "Our Opportunities - Stockton University",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "stthom",
@@ -2912,7 +3429,7 @@
   "name": "St. Thomas University",
   "host": "stu.academicworks.com",
   "title": "All Opportunities - Saint Thomas University",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "sunymaritime",
@@ -2923,7 +3440,18 @@
   "name": "SUNY Maritime College",
   "host": "sunymaritime.academicworks.com",
   "title": "All Opportunities - SUNY Maritime College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "sunyniagara",
+  "tld": "com",
+  "country": "US",
+  "registry": "web_search",
+  "registry_id": null,
+  "name": "NCCC Foundation Scholarship Opportunities",
+  "host": "sunyniagara.academicworks.com",
+  "title": "All Opportunities - NCCC Foundation Scholarship Opportunities",
+  "found_at": "2026-12-19T15:27:13+00:00"
  },
  {
   "stem": "sunyorange",
@@ -2934,7 +3462,7 @@
   "name": "Orange County Community College",
   "host": "sunyorange.academicworks.com",
   "title": "All Opportunities - SUNY Orange County Community College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "sunysuffolk",
@@ -2956,7 +3484,7 @@
   "name": "Ulster County Community College",
   "host": "sunyulster.academicworks.com",
   "title": "Our Opportunities - SUNY Ulster Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "svsu",
@@ -2967,7 +3495,7 @@
   "name": "Saginaw Valley State University",
   "host": "svsu.academicworks.com",
   "title": "Our Opportunities - Saginaw Valley State University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "swccd",
@@ -2978,7 +3506,7 @@
   "name": "Southwestern College",
   "host": "swccd.academicworks.com",
   "title": "All Opportunities - Southwestern College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "syracuse",
@@ -2989,7 +3517,7 @@
   "name": "Syracuse University",
   "host": "syracuse.academicworks.com",
   "title": "All Opportunities - Syracuse University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "tccd",
@@ -3014,6 +3542,28 @@
   "found_at": "2026-12-04T17:40:17+00:00"
  },
  {
+  "stem": "texasexes",
+  "tld": "com",
+  "country": "US",
+  "registry": "web_search",
+  "registry_id": null,
+  "name": "Texas Exes Scholarships",
+  "host": "texasexes.academicworks.com",
+  "title": "All Opportunities - Texas Exes Scholarships",
+  "found_at": "2026-12-19T15:24:02+00:00"
+ },
+ {
+  "stem": "texastechalumni",
+  "tld": "com",
+  "country": "US",
+  "registry": "web_search",
+  "registry_id": null,
+  "name": "Texas Tech Alumni Scholarships",
+  "host": "texastechalumni.academicworks.com",
+  "title": "All Opportunities - Texas Tech Alumni Scholarships",
+  "found_at": "2026-12-19T15:24:02+00:00"
+ },
+ {
   "stem": "thiel",
   "tld": "com",
   "country": "US",
@@ -3022,7 +3572,7 @@
   "name": "Thiel College",
   "host": "thiel.academicworks.com",
   "title": "All Opportunities - Thiel College",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "tjc",
@@ -3034,6 +3584,17 @@
   "host": "tjc.academicworks.com",
   "title": "All Opportunities - Tyler Junior College Scholarships",
   "found_at": "2026-12-04T17:40:17+00:00"
+ },
+ {
+  "stem": "tncc",
+  "tld": "com",
+  "country": "US",
+  "registry": "web_search",
+  "registry_id": null,
+  "name": "Virginia Peninsula Community College Scholarships",
+  "host": "tncc.academicworks.com",
+  "title": "All Opportunities - Virginia Peninsula Community College Scholarships",
+  "found_at": "2026-12-19T15:24:02+00:00"
  },
  {
   "stem": "tnstate",
@@ -3055,7 +3616,7 @@
   "name": "Tompkins Cortland Community College",
   "host": "tompkinscortland.academicworks.com",
   "title": "All Opportunities - Tompkins Cortland Scholarship Opportunities",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "towson",
@@ -3066,7 +3627,7 @@
   "name": "Towson University",
   "host": "towson.academicworks.com",
   "title": "All Opportunities - Towson University",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "trentu",
@@ -3088,7 +3649,7 @@
   "name": "Cuyahoga Community College District",
   "host": "tri-c.academicworks.com",
   "title": "All Opportunities - Cuyahoga Community College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "trinidadstate",
@@ -3099,7 +3660,7 @@
   "name": "Trinidad State College",
   "host": "trinidadstate.academicworks.com",
   "title": "Our Opportunities - Trinidad State College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "trinitydc",
@@ -3110,7 +3671,7 @@
   "name": "Trinity Washington University",
   "host": "trinitydc.academicworks.com",
   "title": "All Opportunities - Trinity Washington University",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "tsu",
@@ -3132,7 +3693,7 @@
   "name": "Tulsa Community College",
   "host": "tulsacc.academicworks.com",
   "title": "All Opportunities - Tulsa Community College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "tuskegee",
@@ -3143,7 +3704,7 @@
   "name": "Tuskegee University",
   "host": "tuskegee.academicworks.com",
   "title": "All Opportunities - Tuskegee University",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "twu",
@@ -3157,6 +3718,17 @@
   "found_at": "2026-12-04T17:40:17+00:00"
  },
  {
+  "stem": "txstate",
+  "tld": "com",
+  "country": "US",
+  "registry": "web_search",
+  "registry_id": null,
+  "name": "BOSS TXST Scholarships",
+  "host": "txstate.academicworks.com",
+  "title": "All Opportunities - BOSS TXST Scholarships",
+  "found_at": "2026-12-19T15:24:02+00:00"
+ },
+ {
   "stem": "ua",
   "tld": "com",
   "country": "US",
@@ -3165,7 +3737,7 @@
   "name": "The University of Alabama",
   "host": "ua.academicworks.com",
   "title": "All Opportunities - The University of Alabama | Alabama Scholarship Award Manager",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "uakron",
@@ -3176,7 +3748,7 @@
   "name": "University of Akron Main Campus",
   "host": "uakron.academicworks.com",
   "title": "All Opportunities - The University of Akron",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "uark",
@@ -3187,7 +3759,7 @@
   "name": "University of Arkansas",
   "host": "uark.academicworks.com",
   "title": "Our Opportunities - University of Arkansas Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "ubalt",
@@ -3198,7 +3770,7 @@
   "name": "University of Baltimore",
   "host": "ubalt.academicworks.com",
   "title": "All Opportunities - University of Baltimore Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "uca",
@@ -3209,7 +3781,7 @@
   "name": "University of Central Arkansas",
   "host": "uca.academicworks.com",
   "title": "All Opportunities - University of Central Arkansas Foundation",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "uccs",
@@ -3220,7 +3792,7 @@
   "name": "University of Colorado Colorado Springs",
   "host": "uccs.academicworks.com",
   "title": "Our Opportunities - UCCS Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "ucf",
@@ -3231,7 +3803,7 @@
   "name": "University of Central Florida",
   "host": "ucf.academicworks.com",
   "title": "Our Opportunities - University of Central Florida Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "ucla",
@@ -3242,7 +3814,7 @@
   "name": "University of California-Los Angeles",
   "host": "ucla.academicworks.com",
   "title": "Our Opportunities - University of California-Los Angeles Scholarship Application",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "ucmo",
@@ -3253,7 +3825,7 @@
   "name": "University of Central Missouri",
   "host": "ucmo.academicworks.com",
   "title": "Our Opportunities - UCM Scholarship Finder",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "uco",
@@ -3264,7 +3836,7 @@
   "name": "University of Central Oklahoma",
   "host": "uco.academicworks.com",
   "title": "All Opportunities - University of Central Oklahoma",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "ucsd",
@@ -3275,7 +3847,7 @@
   "name": "University of California-San Diego",
   "host": "ucsd.academicworks.com",
   "title": "Our Opportunities - UC San Diego Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "udmercy",
@@ -3286,7 +3858,18 @@
   "name": "University of Detroit Mercy",
   "host": "udmercy.academicworks.com",
   "title": "All Opportunities - University of Detroit Mercy Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "uhf",
+  "tld": "com",
+  "country": "US",
+  "registry": "web_search",
+  "registry_id": null,
+  "name": "University of Houston Foundation",
+  "host": "uhf.academicworks.com",
+  "title": "All Opportunities - University of Houston Foundation",
+  "found_at": "2026-12-19T15:24:02+00:00"
  },
  {
   "stem": "uhv",
@@ -3308,7 +3891,7 @@
   "name": "University of Indianapolis",
   "host": "uindy.academicworks.com",
   "title": "All Opportunities - University of Indianapolis",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "uiowa",
@@ -3319,7 +3902,7 @@
   "name": "University of Iowa",
   "host": "uiowa.academicworks.com",
   "title": "Our Opportunities - University of Iowa Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "uleth",
@@ -3341,7 +3924,7 @@
   "name": "University of Louisiana at Monroe",
   "host": "ulm.academicworks.com",
   "title": "All Opportunities - ULM Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "umanitoba",
@@ -3363,7 +3946,7 @@
   "name": "University of Massachusetts-Amherst",
   "host": "umass.academicworks.com",
   "title": "All Opportunities - University of Massachusetts Amherst Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "umb",
@@ -3374,7 +3957,7 @@
   "name": "University of Massachusetts-Boston",
   "host": "umb.academicworks.com",
   "title": "All Opportunities - University of Massachusetts - Boston",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "umbc",
@@ -3385,7 +3968,7 @@
   "name": "University of Maryland-Baltimore County",
   "host": "umbc.academicworks.com",
   "title": "Our Opportunities - University of Maryland Baltimore County Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "umkc",
@@ -3396,7 +3979,7 @@
   "name": "University of Missouri-Kansas City",
   "host": "umkc.academicworks.com",
   "title": "Our Opportunities - University of Missouri – Kansas City Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "unco",
@@ -3407,7 +3990,7 @@
   "name": "University of Northern Colorado",
   "host": "unco.academicworks.com",
   "title": "Our Opportunities - UNC Scholarship Application",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "uncp",
@@ -3418,7 +4001,7 @@
   "name": "University of North Carolina at Pembroke",
   "host": "uncp.academicworks.com",
   "title": "Our Opportunities - University of North Carolina at Pembroke Brave ASSIST",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "und",
@@ -3429,7 +4012,7 @@
   "name": "University of North Dakota",
   "host": "und.academicworks.com",
   "title": "Our Opportunities - University of North Dakota Scholarship Central",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "unomaha",
@@ -3440,7 +4023,7 @@
   "name": "University of Nebraska at Omaha",
   "host": "unomaha.academicworks.com",
   "title": "Our Opportunities - University of Nebraska at Omaha Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "unthsc",
@@ -3452,6 +4035,17 @@
   "host": "unthsc.academicworks.com",
   "title": "Our Opportunities - UNT Health Science Center at Fort Worth",
   "found_at": "2026-12-04T17:40:17+00:00"
+ },
+ {
+  "stem": "uri",
+  "tld": "com",
+  "country": "US",
+  "registry": "ipeds",
+  "registry_id": "217484",
+  "name": "University of Rhode Island",
+  "host": "uri.academicworks.com",
+  "title": "All Opportunities - University of Rhode Island Scholarships",
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "usask",
@@ -3473,7 +4067,7 @@
   "name": "University of Southern Maine",
   "host": "usm.academicworks.com",
   "title": "All Opportunities - The University of Southern Mississippi Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "utah",
@@ -3608,6 +4202,17 @@
   "found_at": "2026-12-04T17:40:17+00:00"
  },
  {
+  "stem": "vccf",
+  "tld": "com",
+  "country": "US",
+  "registry": "web_search",
+  "registry_id": null,
+  "name": "Ventura County Community Foundation Scholarships",
+  "host": "vccf.academicworks.com",
+  "title": "All Opportunities - Ventura County Community Foundation Scholarships",
+  "found_at": "2026-12-19T15:24:02+00:00"
+ },
+ {
   "stem": "vcsu",
   "tld": "com",
   "country": "US",
@@ -3616,7 +4221,7 @@
   "name": "Valley City State University",
   "host": "vcsu.academicworks.com",
   "title": "All Opportunities - Valley City State University",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "vernoncollege",
@@ -3638,7 +4243,7 @@
   "name": "Vance-Granville Community College",
   "host": "vgcc.academicworks.com",
   "title": "Our Opportunities - Vance-Granville Community College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "villanova",
@@ -3649,7 +4254,7 @@
   "name": "Villanova University",
   "host": "villanova.academicworks.com",
   "title": "All Opportunities - Villanova Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "vt",
@@ -3682,7 +4287,7 @@
   "name": "George C Wallace State Community College-Hanceville",
   "host": "wallacestate.academicworks.com",
   "title": "All Opportunities - WSCC Future Foundation Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "waubonsee",
@@ -3693,7 +4298,7 @@
   "name": "Waubonsee Community College",
   "host": "waubonsee.academicworks.com",
   "title": "Our Opportunities - Waubonsee Community College",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "wbu",
@@ -3726,7 +4331,18 @@
   "name": "Western Connecticut State University",
   "host": "wcsu.academicworks.com",
   "title": "Our Opportunities - Western Connecticut State University",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "wctc",
+  "tld": "com",
+  "country": "US",
+  "registry": "web_search",
+  "registry_id": null,
+  "name": "Waukesha County Technical College",
+  "host": "wctc.academicworks.com",
+  "title": "Our Opportunities - Waukesha County Technical College",
+  "found_at": "2026-12-19T15:26:21+00:00"
  },
  {
   "stem": "western",
@@ -3737,7 +4353,7 @@
   "name": "Western Colorado University",
   "host": "western.academicworks.com",
   "title": "Our Opportunities - Western Colorado University Scholarship System",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "westerntc",
@@ -3759,7 +4375,7 @@
   "name": "Western University of Health Sciences",
   "host": "westernu.academicworks.com",
   "title": "Our Opportunities - Western University of Health Sciences Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "westfield",
@@ -3770,7 +4386,7 @@
   "name": "Westfield State University",
   "host": "westfield.academicworks.com",
   "title": "All Opportunities - Westfield State University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "westmoreland",
@@ -3781,7 +4397,7 @@
   "name": "Westmoreland County Community College",
   "host": "westmoreland.academicworks.com",
   "title": "All Opportunities - Westmoreland County Community College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "wilkescc",
@@ -3792,7 +4408,7 @@
   "name": "Wilkes Community College",
   "host": "wilkescc.academicworks.com",
   "title": "All Opportunities - Wilkes Community College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "winona",
@@ -3803,7 +4419,7 @@
   "name": "Winona State University",
   "host": "winona.academicworks.com",
   "title": "All Opportunities - Winona State University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "wisc",
@@ -3825,7 +4441,7 @@
   "name": "Western Kentucky University",
   "host": "wku.academicworks.com",
   "title": "Our Opportunities - Western Kentucky University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "wnmu",
@@ -3836,7 +4452,7 @@
   "name": "Western New Mexico University",
   "host": "wnmu.academicworks.com",
   "title": "All Opportunities - Western New Mexico University Foundation Scholarship Opportunities",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "wooster",
@@ -3847,7 +4463,7 @@
   "name": "The College of Wooster",
   "host": "wooster.academicworks.com",
   "title": "All Opportunities - The College of Wooster Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "worcester",
@@ -3858,7 +4474,7 @@
   "name": "Worcester State University",
   "host": "worcester.academicworks.com",
   "title": "All Opportunities - Worcester State University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "wpunj",
@@ -3869,7 +4485,7 @@
   "name": "William Paterson University of New Jersey",
   "host": "wpunj.academicworks.com",
   "title": "All Opportunities - William Paterson University of New Jersey Donor Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "wsc",
@@ -3880,7 +4496,7 @@
   "name": "Wayne State College",
   "host": "wsc.academicworks.com",
   "title": "All Opportunities - Wayne State College Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  },
  {
   "stem": "wvu",
@@ -3902,424 +4518,6 @@
   "name": "Xavier University",
   "host": "xavier.academicworks.com",
   "title": "All Opportunities - Xavier University Scholarships",
-  "found_at": "2026-12-04T17:40:17+00:00"
- },
- {
-  "stem": "cfmco",
-  "tld": "com",
-  "country": "US",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "Community Foundation for Monterey County Scholarships",
-  "host": "cfmco.academicworks.com",
-  "title": "Our Opportunities - Community Foundation for Monterey County Scholarships",
-  "found_at": "2026-12-19T15:24:02+00:00"
- },
- {
-  "stem": "confederationcollege",
-  "tld": "ca",
-  "country": "CA",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "Confederation College Scholarship Opportunities",
-  "host": "confederationcollege.academicworks.ca",
-  "title": "Our Opportunities - Confederation College Scholarship Opportunities",
-  "found_at": "2026-12-19T15:24:02+00:00"
- },
- {
-  "stem": "esc",
-  "tld": "com",
-  "country": "US",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "Empire State University Scholarships",
-  "host": "esc.academicworks.com",
-  "title": "All Opportunities - Empire State University Scholarships",
-  "found_at": "2026-12-19T15:24:02+00:00"
- },
- {
-  "stem": "gatewayct",
-  "tld": "com",
-  "country": "US",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "Gateway CC Foundation Scholarships",
-  "host": "gatewayct.academicworks.com",
-  "title": "Our Opportunities - Gateway CC Foundation Scholarships",
-  "found_at": "2026-12-19T15:24:02+00:00"
- },
- {
-  "stem": "gkccf",
-  "tld": "com",
-  "country": "US",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "Greater Kansas City Community Foundation Scholarships",
-  "host": "gkccf.academicworks.com",
-  "title": "Our Opportunities - Greater Kansas City Community Foundation Scholarships",
-  "found_at": "2026-12-19T15:24:02+00:00"
- },
- {
-  "stem": "iu",
-  "tld": "com",
-  "country": "US",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "Indiana University Scholarships",
-  "host": "iu.academicworks.com",
-  "title": "All Opportunities - Indiana University Scholarships",
-  "found_at": "2026-12-19T15:24:02+00:00"
- },
- {
-  "stem": "lcf",
-  "tld": "com",
-  "country": "US",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "Lincoln Community Foundation",
-  "host": "lcf.academicworks.com",
-  "title": "Our Opportunities - Lincoln Community Foundation",
-  "found_at": "2026-12-19T15:24:02+00:00"
- },
- {
-  "stem": "lexschools",
-  "tld": "com",
-  "country": "US",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "Lexington Scholarship Program",
-  "host": "lexschools.academicworks.com",
-  "title": "Our Opportunities - Lexington Scholarship Program",
-  "found_at": "2026-12-19T15:24:02+00:00"
- },
- {
-  "stem": "lsuhealthfoundation",
-  "tld": "com",
-  "country": "US",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "LSU Health Sciences Center Foundation Scholarships",
-  "host": "lsuhealthfoundation.academicworks.com",
-  "title": "All Opportunities - LSU Health Sciences Center Foundation Scholarships",
-  "found_at": "2026-12-19T15:24:02+00:00"
- },
- {
-  "stem": "norquest",
-  "tld": "ca",
-  "country": "CA",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "Awards",
-  "host": "norquest.academicworks.ca",
-  "title": "Our Opportunities - Awards",
-  "found_at": "2026-12-19T15:24:02+00:00"
- },
- {
-  "stem": "nscc",
-  "tld": "ca",
-  "country": "CA",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "NSCC Student Awards",
-  "host": "nscc.academicworks.ca",
-  "title": "All Opportunities - NSCC Student Awards",
-  "found_at": "2026-12-19T15:24:02+00:00"
- },
- {
-  "stem": "pgcc",
-  "tld": "com",
-  "country": "US",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "Prince George's Community College Foundation Scholarships",
-  "host": "pgcc.academicworks.com",
-  "title": "Our Opportunities - Prince George's Community College Foundation Scholarships",
-  "found_at": "2026-12-19T15:24:02+00:00"
- },
- {
-  "stem": "sacregcf",
-  "tld": "com",
-  "country": "US",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "Sacramento Region Community Foundation - Scholarships",
-  "host": "sacregcf.academicworks.com",
-  "title": "Our Opportunities - Sacramento Region Community Foundation - Scholarships",
-  "found_at": "2026-12-19T15:24:02+00:00"
- },
- {
-  "stem": "texasexes",
-  "tld": "com",
-  "country": "US",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "Texas Exes Scholarships",
-  "host": "texasexes.academicworks.com",
-  "title": "All Opportunities - Texas Exes Scholarships",
-  "found_at": "2026-12-19T15:24:02+00:00"
- },
- {
-  "stem": "texastechalumni",
-  "tld": "com",
-  "country": "US",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "Texas Tech Alumni Scholarships",
-  "host": "texastechalumni.academicworks.com",
-  "title": "All Opportunities - Texas Tech Alumni Scholarships",
-  "found_at": "2026-12-19T15:24:02+00:00"
- },
- {
-  "stem": "tncc",
-  "tld": "com",
-  "country": "US",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "Virginia Peninsula Community College Scholarships",
-  "host": "tncc.academicworks.com",
-  "title": "All Opportunities - Virginia Peninsula Community College Scholarships",
-  "found_at": "2026-12-19T15:24:02+00:00"
- },
- {
-  "stem": "txstate",
-  "tld": "com",
-  "country": "US",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "BOSS TXST Scholarships",
-  "host": "txstate.academicworks.com",
-  "title": "All Opportunities - BOSS TXST Scholarships",
-  "found_at": "2026-12-19T15:24:02+00:00"
- },
- {
-  "stem": "uhf",
-  "tld": "com",
-  "country": "US",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "University of Houston Foundation",
-  "host": "uhf.academicworks.com",
-  "title": "All Opportunities - University of Houston Foundation",
-  "found_at": "2026-12-19T15:24:02+00:00"
- },
- {
-  "stem": "vccf",
-  "tld": "com",
-  "country": "US",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "Ventura County Community Foundation Scholarships",
-  "host": "vccf.academicworks.com",
-  "title": "All Opportunities - Ventura County Community Foundation Scholarships",
-  "found_at": "2026-12-19T15:24:02+00:00"
- },
- {
-  "stem": "alberta",
-  "tld": "ca",
-  "country": "CA",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "University of Alberta",
-  "host": "alberta.academicworks.ca",
-  "title": "All Opportunities - University of Alberta",
-  "found_at": "2026-12-19T15:26:21+00:00"
- },
- {
-  "stem": "bpsf",
-  "tld": "com",
-  "country": "US",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "Brainerd Public Schools Foundation",
-  "host": "bpsf.academicworks.com",
-  "title": "Our Opportunities - Brainerd Public Schools Foundation",
-  "found_at": "2026-12-19T15:26:21+00:00"
- },
- {
-  "stem": "mstc",
-  "tld": "com",
-  "country": "US",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "Mid-State Technical College Scholarships",
-  "host": "mstc.academicworks.com",
-  "title": "Our Opportunities - Mid-State Technical College Scholarships",
-  "found_at": "2026-12-19T15:26:21+00:00"
- },
- {
-  "stem": "northwoodtech",
-  "tld": "com",
-  "country": "US",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "Northwood Technical College Foundation Scholarships",
-  "host": "northwoodtech.academicworks.com",
-  "title": "Our Opportunities - Northwood Technical College Foundation Scholarships",
-  "found_at": "2026-12-19T15:26:21+00:00"
- },
- {
-  "stem": "wctc",
-  "tld": "com",
-  "country": "US",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "Waukesha County Technical College",
-  "host": "wctc.academicworks.com",
-  "title": "Our Opportunities - Waukesha County Technical College",
-  "found_at": "2026-12-19T15:26:21+00:00"
- },
- {
-  "stem": "cofc",
-  "tld": "com",
-  "country": "US",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "Cougar Scholarship Award System",
-  "host": "cofc.academicworks.com",
-  "title": "All Opportunities - Cougar Scholarship Award System",
-  "found_at": "2026-12-19T15:27:13+00:00"
- },
- {
-  "stem": "delta",
-  "tld": "com",
-  "country": "US",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "Delta College",
-  "host": "delta.academicworks.com",
-  "title": "Our Opportunities - Delta College",
-  "found_at": "2026-12-19T15:27:13+00:00"
- },
- {
-  "stem": "doughertyfoundation",
-  "tld": "com",
-  "country": "US",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "Dougherty Foundation",
-  "host": "doughertyfoundation.academicworks.com",
-  "title": "All Opportunities - Dougherty Foundation",
-  "found_at": "2026-12-19T15:27:13+00:00"
- },
- {
-  "stem": "glendale",
-  "tld": "com",
-  "country": "US",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "Glendale Community College Scholarships",
-  "host": "glendale.academicworks.com",
-  "title": "All Opportunities - Glendale Community College Scholarships",
-  "found_at": "2026-12-19T15:27:13+00:00"
- },
- {
-  "stem": "lakelandcollege",
-  "tld": "ca",
-  "country": "CA",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "Lakeland College Scholarship Funds",
-  "host": "lakelandcollege.academicworks.ca",
-  "title": "All Opportunities - Lakeland College Scholarship Funds",
-  "found_at": "2026-12-19T15:27:13+00:00"
- },
- {
-  "stem": "sjcd",
-  "tld": "com",
-  "country": "US",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "San Jacinto College",
-  "host": "sjcd.academicworks.com",
-  "title": "All Opportunities - San Jacinto College",
-  "found_at": "2026-12-19T15:27:13+00:00"
- },
- {
-  "stem": "sunyniagara",
-  "tld": "com",
-  "country": "US",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "NCCC Foundation Scholarship Opportunities",
-  "host": "sunyniagara.academicworks.com",
-  "title": "All Opportunities - NCCC Foundation Scholarship Opportunities",
-  "found_at": "2026-12-19T15:27:13+00:00"
- },
- {
-  "stem": "uri",
-  "tld": "com",
-  "country": "US",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "University of Rhode Island Scholarships",
-  "host": "uri.academicworks.com",
-  "title": "All Opportunities - University of Rhode Island Scholarships",
-  "found_at": "2026-12-19T15:27:13+00:00"
- },
- {
-  "stem": "foundation-lit",
-  "tld": "com",
-  "country": "US",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "Lamar Institute of Technology Scholarships",
-  "host": "foundation-lit.academicworks.com",
-  "title": "All Opportunities - Lamar Institute of Technology Scholarships",
-  "found_at": "2026-12-19T15:28:12+00:00"
- },
- {
-  "stem": "hbs",
-  "tld": "com",
-  "country": "US",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "Harvard Business School Scholarships",
-  "host": "hbs.academicworks.com",
-  "title": "All Opportunities - Harvard Business School Scholarships",
-  "found_at": "2026-12-19T15:28:12+00:00"
- },
- {
-  "stem": "musc",
-  "tld": "com",
-  "country": "US",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "MUSC Scholarships (SOARS)",
-  "host": "musc.academicworks.com",
-  "title": "Our Opportunities - MUSC Scholarships (SOARS)",
-  "found_at": "2026-12-19T15:28:12+00:00"
- },
- {
-  "stem": "ridgewater",
-  "tld": "com",
-  "country": "US",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "Ridgewater College Foundation Scholarships",
-  "host": "ridgewater.academicworks.com",
-  "title": "Our Opportunities - Ridgewater College Foundation Scholarships",
-  "found_at": "2026-12-19T15:28:12+00:00"
- },
- {
-  "stem": "kctcs",
-  "tld": "com",
-  "country": "US",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "Kentucky Community and Technical College System Scholarships",
-  "host": "kctcs.academicworks.com",
-  "title": "All Opportunities - Kentucky Community and Technical College System Scholarships",
-  "found_at": "2026-12-19T15:29:01+00:00"
- },
- {
-  "stem": "qc-cuny",
-  "tld": "com",
-  "country": "US",
-  "registry": "web_search",
-  "registry_id": null,
-  "name": "CUNY Queens College Scholarships",
-  "host": "qc-cuny.academicworks.com",
-  "title": "Our Opportunities - CUNY Queens College Scholarships",
-  "found_at": "2026-12-19T15:29:01+00:00"
+  "found_at": "2026-12-19T15:46:55+00:00"
  }
 ]
