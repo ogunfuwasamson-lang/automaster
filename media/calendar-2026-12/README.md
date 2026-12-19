@@ -1,4 +1,16 @@
-# Generated images for the X and LinkedIn calendar, 14 Dec 2026 - 13 Jan 2027
+# Images for the X and LinkedIn calendar, 14 Dec 2026 - 13 Jan 2027
+
+**Retired 19 Dec 2026:** the generated images (a01-a10, b01-b10) are no longer used by the calendar. They read as
+stock filler rather than branded social posts. The calendar now uses real-photo carousels instead, in `carousels/`:
+
+- `carousels/<post-id>/<post-id>.pdf` for LinkedIn: one PDF per deck, posted as a swipeable document.
+- `carousels/<post-id>/<post-id>-<n>.jpg` for X: up to four 1080x1350 slides, posted in order.
+- Public URL: https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/carousels/<post-id>/<file>
+- Made with `tools/carousel/` on this branch. Photos are from Unsplash (Unsplash Licence); no AI images. Every fact on
+  a slide is copied from that post's text, which came from official pages.
+
+The history of the retired generated images follows.
+
 
 Made with Kling Image 4.0 on Monid (`kling /promo/v1/image/kling-image-4.0`), free for a limited time, at most 20
 images a day per Monid workspace (shared with every other run that uses it). Series mode, 10 related images per run,

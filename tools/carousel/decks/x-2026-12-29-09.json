@@ -1,0 +1,52 @@
+{
+ "id": "x-2026-12-29-09",
+ "pdf": false,
+ "slides": [
+  {
+   "kind": "cover",
+   "photo": "../photos/luggage.jpg",
+   "kicker": "After the unconditional offer",
+   "h": "Your CAS *starts* the visa clock",
+   "swipe": "Swipe for what to have ready",
+   "pos": "center 45%",
+   "size": 104
+  },
+  {
+   "kind": "list",
+   "icon": "cal",
+   "note": "From official pages",
+   "items": [
+    {
+     "n": 1,
+     "name": "The money",
+     "when": "Sitting in your account for 28 days",
+     "photo": "../photos/banking.jpg",
+     "icon": "money"
+    },
+    {
+     "n": 2,
+     "name": "A TB test",
+     "when": "Done, if you need one",
+     "photo": "../photos/clinic.jpg",
+     "icon": "check"
+    },
+    {
+     "n": 3,
+     "name": "Your passport",
+     "when": "Check it's valid",
+     "photo": "../photos/passport.jpg",
+     "icon": "doc"
+    }
+   ],
+   "ph": 200
+  },
+  {
+   "kind": "closing",
+   "photo": "../photos/grad2.jpg",
+   "h": "Applying for 2027?",
+   "p": "Ivyward's agents prepare and submit university applications for international students. You check and sign everything before it's sent.",
+   "save": "Save this post for later",
+   "pos": "center 25%"
+  }
+ ]
+}

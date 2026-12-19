@@ -1,0 +1,71 @@
+{
+ "id": "li-2026-12-21-1",
+ "pdf": true,
+ "slides": [
+  {
+   "kind": "cover",
+   "photo": "../photos/library_student.jpg",
+   "kicker": "Before you book IELTS",
+   "h": "Taught in English? You may *not need* IELTS",
+   "swipe": "Swipe to see how",
+   "pos": "center 35%",
+   "size": 96
+  },
+  {
+   "kind": "list",
+   "icon": "doc",
+   "note": "From official pages",
+   "items": [
+    {
+     "n": 1,
+     "name": "An MOI letter",
+     "when": "An official letter from your university confirming your degree was taught and assessed in English",
+     "photo": "../photos/stamp.jpg"
+    },
+    {
+     "n": 2,
+     "name": "Used instead of IELTS or TOEFL",
+     "when": "Many universities in the US, Canada, the UK, Europe and Asia accept it, some outright and some case by case",
+     "photo": "../photos/lecture.jpg"
+    }
+   ],
+   "ph": 210,
+   "title": "What it is"
+  },
+  {
+   "kind": "list",
+   "icon": "check",
+   "note": "From official pages",
+   "items": [
+    {
+     "n": 3,
+     "name": "Ask your registry",
+     "when": "On letterhead, signed and stamped",
+     "photo": "../photos/handwriting.jpg"
+    },
+    {
+     "n": 4,
+     "name": "Check what it names",
+     "when": "Your degree, your years of study, and that instruction and assessment were in English",
+     "photo": "../photos/students_group.jpg"
+    },
+    {
+     "n": 5,
+     "name": "Request it this week",
+     "when": "Registries close for the holidays and it can take weeks",
+     "photo": "../photos/pen.jpg",
+     "icon": "clock"
+    }
+   ],
+   "title": "How to get it"
+  },
+  {
+   "kind": "closing",
+   "photo": "../photos/grad.jpg",
+   "h": "Want help applying?",
+   "p": "Ivyward's agents prepare and submit university applications for international students. You check and sign everything before it's sent.",
+   "save": "Save this post for later",
+   "pos": "center 30%"
+  }
+ ]
+}

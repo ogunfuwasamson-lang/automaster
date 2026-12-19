@@ -1,0 +1,79 @@
+{
+ "id": "li-2027-01-05-2",
+ "pdf": true,
+ "slides": [
+  {
+   "kind": "cover",
+   "photo": "../photos/writer.jpg",
+   "kicker": "University applications",
+   "h": "Can you use AI on your application?",
+   "swipe": "Swipe for the rules",
+   "pos": "center 40%",
+   "size": 96
+  },
+  {
+   "kind": "list",
+   "icon": "cal",
+   "note": "From official policies",
+   "items": [
+    {
+     "n": 1,
+     "name": "Allowed",
+     "when": "Using AI to organise, research and check your work",
+     "photo": "../photos/typing.jpg",
+     "mark": "yes",
+     "icon": "check"
+    },
+    {
+     "n": 2,
+     "name": "Not allowed",
+     "when": "Submitting AI-generated content as your own original writing: it's treated as misrepresentation",
+     "photo": "../photos/handwriting.jpg",
+     "mark": "no",
+     "icon": "cross"
+    }
+   ],
+   "ph": 230
+  },
+  {
+   "kind": "list",
+   "icon": "cal",
+   "note": "From official policies",
+   "items": [
+    {
+     "n": 1,
+     "name": "Common App",
+     "when": "Its fraud policy covers substantive AI output presented as your own work",
+     "photo": "../photos/study_night.jpg",
+     "icon": "doc"
+    },
+    {
+     "n": 2,
+     "name": "Brown University",
+     "when": "Prohibits AI on application content except spelling and grammar checks",
+     "photo": "../photos/brown.jpg",
+     "icon": "doc"
+    }
+   ],
+   "ph": 210,
+   "title": "Two examples"
+  },
+  {
+   "kind": "note",
+   "photo": "../photos/library_student.jpg",
+   "h": "Check each school's policy",
+   "p": "Keep every fact true, and make the final words your own.",
+   "pos": "center 35%",
+   "ph": 520,
+   "size": 76
+  },
+  {
+   "kind": "closing",
+   "photo": "../photos/standout.jpg",
+   "h": "Want help applying?",
+   "p": "Ivyward's agents prepare and submit university applications for international students. You check and sign everything before it's sent.",
+   "save": "Save this post for later",
+   "pos": "center 30%"
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+{
+ "id": "x-2027-01-01-02",
+ "pdf": false,
+ "slides": [
+  {
+   "kind": "cover",
+   "photo": "../photos/grad.jpg",
+   "kicker": "New year, new plan",
+   "h": "Your January *application* plan",
+   "swipe": "Swipe to see the dates",
+   "pos": "center 30%",
+   "size": 104
+  },
+  {
+   "kind": "list",
+   "icon": "cal",
+   "note": "Dates from official pages",
+   "items": [
+    {
+     "n": 1,
+     "name": "KAUST",
+     "when": "3 January",
+     "photo": "../photos/kaust.jpg"
+    },
+    {
+     "n": 2,
+     "name": "Gates Cambridge courses, Eiffel",
+     "when": "6 January",
+     "photo": "../photos/cambridge.jpg"
+    },
+    {
+     "n": 3,
+     "name": "Türkiye Bursları opens",
+     "when": "10 January",
+     "photo": "../photos/turkey.jpg"
+    }
+   ]
+  },
+  {
+   "kind": "list",
+   "icon": "cal",
+   "note": "Dates from official pages",
+   "items": [
+    {
+     "n": 4,
+     "name": "UCAS",
+     "when": "13 January",
+     "photo": "../photos/london.jpg"
+    },
+    {
+     "n": 5,
+     "name": "Swedish applications",
+     "when": "15 January",
+     "photo": "../photos/sweden.jpg"
+    }
+   ],
+   "ph": 200
+  },
+  {
+   "kind": "closing",
+   "photo": "../photos/cta.jpg",
+   "h": "Which ones are yours?",
+   "p": "Ivyward's agents find the scholarships that fit you and prepare the applications. You check and sign everything before it's sent.",
+   "save": "Save this post so you don’t miss a deadline",
+   "pos": "center 25%"
+  }
+ ]
+}

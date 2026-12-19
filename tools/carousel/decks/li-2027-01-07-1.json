@@ -1,0 +1,67 @@
+{
+ "id": "li-2027-01-07-1",
+ "pdf": true,
+ "slides": [
+  {
+   "kind": "cover",
+   "photo": "../photos/phd.jpg",
+   "kicker": "Funding a US PhD",
+   "h": "Graduate assistantships, *explained*",
+   "swipe": "Swipe to see how they work",
+   "pos": "center 30%",
+   "size": 104
+  },
+  {
+   "kind": "list",
+   "icon": "cal",
+   "note": "From official pages",
+   "items": [
+    {
+     "n": 1,
+     "name": "A part-time university job",
+     "when": "Usually 10 to 20 hours a week of teaching, research or administrative work",
+     "photo": "../photos/lab.jpg",
+     "icon": "clock"
+    },
+    {
+     "n": 2,
+     "name": "Tuition waiver + stipend",
+     "when": "Your tuition is waived and you're paid monthly",
+     "photo": "../photos/banking.jpg",
+     "icon": "money"
+    },
+    {
+     "n": 3,
+     "name": "How most US PhDs are funded",
+     "when": "Some master's students win them too",
+     "photo": "../photos/lecture.jpg",
+     "icon": "check"
+    },
+    {
+     "n": 4,
+     "name": "Open to international students",
+     "when": "On-campus work is allowed on an F-1 visa within the hour limits",
+     "photo": "../photos/mit.jpg",
+     "icon": "check"
+    }
+   ]
+  },
+  {
+   "kind": "note",
+   "photo": "../photos/mentor.jpg",
+   "h": "Ask directly",
+   "p": "Write to departments and individual professors. Many positions are never advertised widely.",
+   "pos": "center 30%",
+   "ph": 520,
+   "size": 76
+  },
+  {
+   "kind": "closing",
+   "photo": "../photos/grad.jpg",
+   "h": "Want help applying?",
+   "p": "Ivyward's agents prepare and submit university applications for international students. You check and sign everything before it's sent.",
+   "save": "Save this post for later",
+   "pos": "center 30%"
+  }
+ ]
+}

@@ -1,0 +1,58 @@
+{
+ "id": "li-2026-12-28-2",
+ "pdf": true,
+ "slides": [
+  {
+   "kind": "cover",
+   "photo": "../photos/lecture.jpg",
+   "kicker": "Fully funded, Germany",
+   "h": "DAAD EPOS: the *underrated* route",
+   "swipe": "Swipe for the details",
+   "pos": "center 40%",
+   "size": 104
+  },
+  {
+   "kind": "list",
+   "icon": "cal",
+   "note": "From official pages",
+   "items": [
+    {
+     "n": 1,
+     "name": "Who it's for",
+     "when": "Professionals from developing countries, on development-related master's and some PhD courses",
+     "photo": "../photos/students_group.jpg",
+     "icon": "check"
+    },
+    {
+     "n": 2,
+     "name": "€992 or €1,400 a month",
+     "when": "Master's or doctoral, plus insurance and a travel allowance, for 12 to 42 months",
+     "photo": "../photos/heidelberg.jpg",
+     "icon": "money"
+    },
+    {
+     "n": 3,
+     "name": "Apply to the courses",
+     "when": "Directly to up to three courses, not to DAAD, by each course's deadline for 2027-28",
+     "photo": "../photos/handwriting.jpg",
+     "icon": "cal"
+    },
+    {
+     "n": 4,
+     "name": "Two years' experience",
+     "when": "After your first degree, and a degree normally no more than six years old",
+     "photo": "../photos/stamp.jpg",
+     "icon": "doc"
+    }
+   ]
+  },
+  {
+   "kind": "closing",
+   "photo": "../photos/study_night.jpg",
+   "h": "Want help applying?",
+   "p": "Ivyward's agents find the scholarships that fit you and prepare the applications. You check and sign everything before it's sent.",
+   "save": "Save this post for later",
+   "pos": "center 30%"
+  }
+ ]
+}

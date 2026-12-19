@@ -1,0 +1,102 @@
+{
+ "id": "li-2027-01-06-1",
+ "pdf": true,
+ "slides": [
+  {
+   "kind": "cover",
+   "photo": "../photos/cover_b.jpg",
+   "kicker": "After the Gates Cambridge deadline",
+   "h": "Scholarships *still open* for 2027",
+   "swipe": "Swipe to see them",
+   "pos": "center 30%",
+   "size": 104
+  },
+  {
+   "kind": "list",
+   "icon": "cal",
+   "note": "Dates from official pages",
+   "items": [
+    {
+     "n": 1,
+     "name": "Clarendon (Oxford)",
+     "when": "Considered automatically with Oxford's January course deadlines",
+     "photo": "../photos/oxford.jpg",
+     "pos": "center 35%"
+    },
+    {
+     "n": 2,
+     "name": "Erasmus Mundus",
+     "when": "Programmes closing in January",
+     "photo": "../photos/erasmus.jpg"
+    },
+    {
+     "n": 3,
+     "name": "DAAD EPOS (Germany)",
+     "when": "Each course's own deadline",
+     "photo": "../photos/heidelberg.jpg"
+    }
+   ]
+  },
+  {
+   "kind": "list",
+   "icon": "cal",
+   "note": "Dates from official pages",
+   "items": [
+    {
+     "n": 4,
+     "name": "Mastercard Foundation Scholars",
+     "when": "Partner universities, many closing by March",
+     "photo": "../photos/capetown.jpg"
+    },
+    {
+     "n": 5,
+     "name": "Chinese Government Scholarship",
+     "when": "Embassy deadlines, usually early in the year",
+     "photo": "../photos/china.jpg"
+    }
+   ],
+   "ph": 200
+  },
+  {
+   "kind": "list",
+   "icon": "cal",
+   "note": "Dates from official pages",
+   "items": [
+    {
+     "n": 6,
+     "name": "Türkiye Bursları",
+     "when": "10 January",
+     "photo": "../photos/turkey.jpg"
+    },
+    {
+     "n": 7,
+     "name": "Joint Japan/World Bank",
+     "when": "18 January",
+     "photo": "../photos/japan.jpg",
+     "pos": "center 40%"
+    },
+    {
+     "n": 8,
+     "name": "Swedish Institute",
+     "when": "9 February",
+     "photo": "../photos/sweden.jpg"
+    },
+    {
+     "n": 9,
+     "name": "Global Korea",
+     "when": "Usually February",
+     "photo": "../photos/seoul.jpg"
+    }
+   ],
+   "title": "Opening soon"
+  },
+  {
+   "kind": "closing",
+   "photo": "../photos/grad2.jpg",
+   "h": "Want help applying?",
+   "p": "Ivyward's agents find the scholarships that fit you and prepare the applications. You check and sign everything before it's sent.",
+   "save": "Save this post so you don’t miss a deadline",
+   "pos": "center 25%"
+  }
+ ]
+}

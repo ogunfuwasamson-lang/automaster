@@ -1,0 +1,76 @@
+{
+ "id": "li-2026-12-27-1",
+ "slides": [
+  {
+   "kind": "cover",
+   "photo": "../photos/cover_b.jpg",
+   "pos": "center 30%",
+   "kicker": "January to March 2027",
+   "h": "7 scholarships you can *still* apply for",
+   "swipe": "Swipe to see them"
+  },
+  {
+   "kind": "list",
+   "items": [
+    {
+     "n": 1,
+     "name": "Gates Cambridge",
+     "when": "Courses with a 6 January deadline",
+     "photo": "../photos/cambridge.jpg"
+    },
+    {
+     "n": 2,
+     "name": "Clarendon (Oxford)",
+     "when": "Automatic with your Oxford course deadline",
+     "photo": "../photos/oxford.jpg",
+     "pos": "center 35%"
+    },
+    {
+     "n": 3,
+     "name": "Erasmus Mundus",
+     "when": "Programmes closing in January",
+     "photo": "../photos/erasmus.jpg"
+    },
+    {
+     "n": 4,
+     "name": "Swedish Institute",
+     "when": "University by 15 Jan, then SI 9–25 Feb",
+     "photo": "../photos/sweden.jpg"
+    }
+   ]
+  },
+  {
+   "kind": "list",
+   "items": [
+    {
+     "n": 5,
+     "name": "Türkiye Bursları",
+     "when": "10 January to 20 February",
+     "photo": "../photos/turkey.jpg"
+    },
+    {
+     "n": 6,
+     "name": "Joint Japan/World Bank",
+     "when": "Window 1: 18 January to 26 February",
+     "photo": "../photos/japan.jpg",
+     "pos": "center 40%"
+    },
+    {
+     "n": 7,
+     "name": "Chinese Government Scholarship",
+     "when": "Embassy deadlines, usually early in the year",
+     "photo": "../photos/china.jpg"
+    }
+   ]
+  },
+  {
+   "kind": "closing",
+   "photo": "../photos/cta.jpg",
+   "pos": "center 25%",
+   "h": "Want help applying?",
+   "p": "Ivyward's agents find the scholarships that fit you and prepare the applications. You check and sign everything before it's sent.",
+   "cta": "Start free at tryivyward.com"
+  }
+ ],
+ "pdf": true
+}

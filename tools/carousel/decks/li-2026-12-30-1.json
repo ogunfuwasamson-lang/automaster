@@ -1,0 +1,62 @@
+{
+ "id": "li-2026-12-30-1",
+ "pdf": true,
+ "slides": [
+  {
+   "kind": "cover",
+   "photo": "../photos/cover.jpg",
+   "kicker": "A master's abroad on a budget",
+   "h": "The most *affordable* countries to study",
+   "swipe": "Swipe to see them",
+   "pos": "center 30%",
+   "size": 104
+  },
+  {
+   "kind": "list",
+   "icon": "cal",
+   "note": "From official pages",
+   "items": [
+    {
+     "n": 1,
+     "name": "Germany",
+     "when": "No tuition at most public universities (except in Baden-Württemberg and at some, like TUM, for non-EU students). The visa needs a €11,904 blocked account",
+     "photo": "../photos/berlin.jpg",
+     "icon": "pin"
+    },
+    {
+     "n": 2,
+     "name": "France, Italy, Hungary, Poland, Taiwan",
+     "when": "Relatively low public tuition",
+     "photo": "../photos/paris.jpg",
+     "icon": "pin"
+    },
+    {
+     "n": 3,
+     "name": "Hungary, Türkiye, China, Korea, Japan",
+     "when": "Government scholarships that can make study close to free",
+     "photo": "../photos/seoul.jpg",
+     "icon": "pin"
+    }
+   ],
+   "nsize": 42,
+   "ph": 170
+  },
+  {
+   "kind": "note",
+   "photo": "../photos/banking.jpg",
+   "h": "Cheap tuition isn't cheap living",
+   "p": "Budget for both.",
+   "pos": "center",
+   "ph": 520,
+   "size": 76
+  },
+  {
+   "kind": "closing",
+   "photo": "../photos/library_student.jpg",
+   "h": "Want help applying?",
+   "p": "Ivyward's agents prepare and submit university applications for international students. You check and sign everything before it's sent.",
+   "save": "Save this post for later",
+   "pos": "center 35%"
+  }
+ ]
+}

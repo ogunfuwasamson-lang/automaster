@@ -1,0 +1,55 @@
+{
+ "id": "x-2026-12-26-05",
+ "pdf": false,
+ "slides": [
+  {
+   "kind": "cover",
+   "photo": "../photos/study_night.jpg",
+   "kicker": "1 to 7 January 2027",
+   "h": "First week of January *deadlines*",
+   "swipe": "Swipe to see them",
+   "pos": "center 30%",
+   "size": 104
+  },
+  {
+   "kind": "list",
+   "icon": "cal",
+   "note": "Dates from official pages",
+   "items": [
+    {
+     "n": 1,
+     "name": "KAUST",
+     "when": "3 January",
+     "photo": "../photos/kaust.jpg"
+    },
+    {
+     "n": 2,
+     "name": "Cambridge Judge MBA",
+     "when": "4 January",
+     "photo": "../photos/cambridge.jpg"
+    },
+    {
+     "n": 3,
+     "name": "MIT Sloan MBAn and MFin, Aalto",
+     "when": "5 January",
+     "photo": "../photos/mit.jpg"
+    },
+    {
+     "n": 4,
+     "name": "Gates Cambridge, Eiffel, Oxford Saïd",
+     "when": "6 January (Gates: courses with that deadline)",
+     "photo": "../photos/oxford.jpg",
+     "pos": "center 35%"
+    }
+   ]
+  },
+  {
+   "kind": "closing",
+   "photo": "../photos/cta.jpg",
+   "h": "Want help applying?",
+   "p": "Ivyward's agents prepare and submit university applications for international students. You check and sign everything before it's sent.",
+   "save": "Save this post so you don’t miss a deadline",
+   "pos": "center 25%"
+  }
+ ]
+}

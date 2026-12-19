@@ -1,0 +1,75 @@
+{
+ "id": "li-2027-01-04-1",
+ "pdf": true,
+ "slides": [
+  {
+   "kind": "cover",
+   "photo": "../photos/bogota.jpg",
+   "kicker": "Colombian students",
+   "h": "Colfuturo *opens today*",
+   "swipe": "Swipe for the details",
+   "pos": "center 60%",
+   "size": 104
+  },
+  {
+   "kind": "list",
+   "icon": "cal",
+   "note": "From official pages",
+   "items": [
+    {
+     "n": 1,
+     "name": "4 January to 4 March 2027",
+     "when": "The application window",
+     "photo": "../photos/handwriting.jpg",
+     "icon": "cal"
+    },
+    {
+     "n": 2,
+     "name": "Up to USD 50,000",
+     "when": "Lent for study abroad",
+     "photo": "../photos/banking.jpg",
+     "icon": "money"
+    },
+    {
+     "n": 3,
+     "name": "Up to 65% becomes a grant",
+     "when": "If you graduate and return to Colombia",
+     "photo": "../photos/grad.jpg",
+     "icon": "check",
+     "pos": "center 30%"
+    }
+   ]
+  },
+  {
+   "kind": "list",
+   "icon": "cal",
+   "note": "From official pages",
+   "items": [
+    {
+     "n": 4,
+     "name": "Mexico: SECIHTI",
+     "when": "Says its next call for study abroad will be published soon",
+     "photo": "../photos/mexico.jpg",
+     "icon": "pin"
+    },
+    {
+     "n": 5,
+     "name": "Erasmus Mundus, Eiffel, Stipendium Hungaricum",
+     "when": "Open to Latin American students in their own rounds",
+     "photo": "../photos/erasmus.jpg",
+     "icon": "pin"
+    }
+   ],
+   "ph": 200,
+   "title": "Elsewhere in Latin America"
+  },
+  {
+   "kind": "closing",
+   "photo": "../photos/cta.jpg",
+   "h": "Want help applying?",
+   "p": "Ivyward's agents find the scholarships that fit you and prepare the applications. You check and sign everything before it's sent.",
+   "save": "Save this post for later",
+   "pos": "center 25%"
+  }
+ ]
+}

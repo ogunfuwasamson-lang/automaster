@@ -1,0 +1,67 @@
+{
+ "id": "li-2026-12-29-1",
+ "pdf": true,
+ "slides": [
+  {
+   "kind": "cover",
+   "photo": "../photos/walk.jpg",
+   "kicker": "2026-27, applying from Nigeria",
+   "h": "UK Student visa: *what you need*",
+   "swipe": "Swipe for the checklist",
+   "pos": "center 30%",
+   "size": 104
+  },
+  {
+   "kind": "list",
+   "icon": "cal",
+   "note": "From official pages",
+   "items": [
+    {
+     "n": 1,
+     "name": "A CAS",
+     "when": "From a licensed university",
+     "photo": "../photos/london.jpg",
+     "icon": "doc"
+    },
+    {
+     "n": 2,
+     "name": "A TB test certificate",
+     "when": "From a UK-approved clinic",
+     "photo": "../photos/clinic.jpg",
+     "icon": "check"
+    },
+    {
+     "n": 3,
+     "name": "Funds held 28 days in a row",
+     "when": "First year's unpaid tuition plus living costs: £1,570 a month in London, £1,203 elsewhere, for up to nine months",
+     "photo": "../photos/banking.jpg",
+     "icon": "money"
+    },
+    {
+     "n": 4,
+     "name": "£558 + £776 a year",
+     "when": "The visa fee, and the health surcharge for each year",
+     "photo": "../photos/passport.jpg",
+     "icon": "money"
+    }
+   ]
+  },
+  {
+   "kind": "note",
+   "photo": "../photos/airport_student.jpg",
+   "h": "When to apply",
+   "p": "Up to six months before your course starts. A decision usually takes about three weeks.",
+   "pos": "center 35%",
+   "ph": 520,
+   "size": 76
+  },
+  {
+   "kind": "closing",
+   "photo": "../photos/cta.jpg",
+   "h": "Applying for 2027?",
+   "p": "Ivyward's agents prepare and submit university applications for international students. You check and sign everything before it's sent.",
+   "save": "Save this post for later",
+   "pos": "center 25%"
+  }
+ ]
+}

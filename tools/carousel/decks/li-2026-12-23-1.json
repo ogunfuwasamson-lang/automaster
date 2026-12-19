@@ -1,0 +1,59 @@
+{
+ "id": "li-2026-12-23-1",
+ "pdf": true,
+ "slides": [
+  {
+   "kind": "cover",
+   "photo": "../photos/luggage.jpg",
+   "kicker": "After your admission",
+   "h": "Canada study permit: *the checklist*",
+   "swipe": "Swipe for the details",
+   "pos": "center 45%",
+   "size": 104
+  },
+  {
+   "kind": "list",
+   "icon": "cal",
+   "note": "From official pages",
+   "items": [
+    {
+     "n": 1,
+     "name": "Apply online",
+     "when": "With your letter of acceptance, proof of funds, passport and photos",
+     "photo": "../photos/study_night.jpg",
+     "icon": "doc"
+    },
+    {
+     "n": 2,
+     "name": "CA$23,448 a year",
+     "when": "Living costs for a single applicant outside Quebec, plus first-year tuition and travel (applications from 1 September 2026)",
+     "photo": "../photos/banking.jpg",
+     "icon": "money"
+    },
+    {
+     "n": 3,
+     "name": "Attestation letter",
+     "when": "Most students need one. Master's and doctoral students at public institutions are exempt from 1 January 2026. Quebec uses a CAQ",
+     "photo": "../photos/montreal.jpg",
+     "icon": "check"
+    },
+    {
+     "n": 4,
+     "name": "CA$150 + CA$85",
+     "when": "The permit fee and biometrics",
+     "photo": "../photos/toronto.jpg",
+     "icon": "money"
+    }
+   ],
+   "nsize": 42
+  },
+  {
+   "kind": "closing",
+   "photo": "../photos/grad2.jpg",
+   "h": "Applying for 2027?",
+   "p": "Ivyward's agents prepare and submit university applications for international students. You check and sign everything before it's sent.",
+   "save": "Save this post for later",
+   "pos": "center 25%"
+  }
+ ]
+}

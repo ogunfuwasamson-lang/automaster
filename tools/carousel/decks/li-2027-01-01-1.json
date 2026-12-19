@@ -1,0 +1,74 @@
+{
+ "id": "li-2027-01-01-1",
+ "pdf": true,
+ "slides": [
+  {
+   "kind": "cover",
+   "photo": "../photos/grad2.jpg",
+   "kicker": "Happy New Year from Ivyward",
+   "h": "January's *application* dates",
+   "swipe": "Swipe to see them",
+   "pos": "center 25%",
+   "size": 104
+  },
+  {
+   "kind": "list",
+   "icon": "cal",
+   "note": "Dates from official pages",
+   "items": [
+    {
+     "n": 1,
+     "name": "KAUST",
+     "when": "3 January",
+     "photo": "../photos/kaust.jpg"
+    },
+    {
+     "n": 2,
+     "name": "Gates Cambridge, Eiffel, Oxford Saïd",
+     "when": "6 January (Gates: courses with that deadline; Eiffel: the nomination)",
+     "photo": "../photos/cambridge.jpg"
+    },
+    {
+     "n": 3,
+     "name": "Türkiye Bursları opens",
+     "when": "10 January, to 20 February",
+     "photo": "../photos/turkey.jpg"
+    }
+   ]
+  },
+  {
+   "kind": "list",
+   "icon": "cal",
+   "note": "Dates from official pages",
+   "items": [
+    {
+     "n": 4,
+     "name": "UCAS",
+     "when": "13 January, for most UK undergraduate courses",
+     "photo": "../photos/london.jpg"
+    },
+    {
+     "n": 5,
+     "name": "Sweden",
+     "when": "15 January: university applications and step one of the Swedish Institute scholarship",
+     "photo": "../photos/sweden.jpg"
+    },
+    {
+     "n": 6,
+     "name": "Joint Japan/World Bank opens",
+     "when": "18 January",
+     "photo": "../photos/japan.jpg",
+     "pos": "center 40%"
+    }
+   ]
+  },
+  {
+   "kind": "closing",
+   "photo": "../photos/cta.jpg",
+   "h": "Want help applying?",
+   "p": "Ivyward's agents find the scholarships that fit you and prepare the applications. You check and sign everything before it's sent.",
+   "save": "Save this post so you don’t miss a deadline",
+   "pos": "center 25%"
+  }
+ ]
+}

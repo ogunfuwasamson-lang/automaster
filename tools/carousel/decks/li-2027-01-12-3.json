@@ -1,0 +1,58 @@
+{
+ "id": "li-2027-01-12-3",
+ "pdf": true,
+ "slides": [
+  {
+   "kind": "cover",
+   "photo": "../photos/nl_bikes.jpg",
+   "kicker": "A master's in the Netherlands",
+   "h": "Studying in the Netherlands: *the basics*",
+   "swipe": "Swipe for the details",
+   "pos": "center 40%",
+   "size": 96
+  },
+  {
+   "kind": "list",
+   "icon": "cal",
+   "note": "From official pages",
+   "items": [
+    {
+     "n": 1,
+     "name": "Apply through Studielink",
+     "when": "And the university's own system, usually 1 February to 1 May for non-EU applicants (earlier for scholarships)",
+     "photo": "../photos/utrecht.jpg",
+     "icon": "cal"
+    },
+    {
+     "n": 2,
+     "name": "Taught in English",
+     "when": "Most master's degrees are",
+     "photo": "../photos/lecture.jpg",
+     "icon": "check"
+    },
+    {
+     "n": 3,
+     "name": "Residence permit",
+     "when": "The university applies for it",
+     "photo": "../photos/passport.jpg",
+     "icon": "doc"
+    },
+    {
+     "n": 4,
+     "name": "€1,167.64 a month",
+     "when": "Living costs to show in 2027 at university level, on top of tuition (much higher for non-EU students)",
+     "photo": "../photos/amsterdam.jpg",
+     "icon": "money"
+    }
+   ]
+  },
+  {
+   "kind": "closing",
+   "photo": "../photos/airport_student.jpg",
+   "h": "Applying for 2027?",
+   "p": "Ivyward's agents prepare and submit university applications for international students. You check and sign everything before it's sent.",
+   "save": "Save this post for later",
+   "pos": "center 30%"
+  }
+ ]
+}

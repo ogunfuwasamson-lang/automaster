@@ -1,0 +1,58 @@
+{
+ "id": "x-2026-12-30-09",
+ "pdf": false,
+ "slides": [
+  {
+   "kind": "cover",
+   "photo": "../photos/cover.jpg",
+   "kicker": "A money question for the new year",
+   "h": "What will your first year *actually* cost?",
+   "swipe": "Swipe and write the numbers down",
+   "pos": "center 30%",
+   "size": 96
+  },
+  {
+   "kind": "list",
+   "icon": "cal",
+   "note": "Write the numbers down",
+   "items": [
+    {
+     "n": 1,
+     "name": "Tuition",
+     "when": "How much, and who pays it",
+     "photo": "../photos/lecture.jpg",
+     "icon": "money"
+    },
+    {
+     "n": 2,
+     "name": "Living costs the visa asks for",
+     "when": "How much, and who pays it",
+     "photo": "../photos/banking.jpg",
+     "icon": "money"
+    },
+    {
+     "n": 3,
+     "name": "The flight",
+     "when": "How much, and who pays it",
+     "photo": "../photos/plane.jpg",
+     "icon": "money"
+    },
+    {
+     "n": 4,
+     "name": "The deposit",
+     "when": "How much, and who pays it",
+     "photo": "../photos/stamp.jpg",
+     "icon": "money"
+    }
+   ]
+  },
+  {
+   "kind": "closing",
+   "photo": "../photos/students_group.jpg",
+   "h": "Want help applying?",
+   "p": "Ivyward's agents prepare and submit university applications for international students. You check and sign everything before it's sent.",
+   "save": "Save this post for later",
+   "pos": "center 45%"
+  }
+ ]
+}

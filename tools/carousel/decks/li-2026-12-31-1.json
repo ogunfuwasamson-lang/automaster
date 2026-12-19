@@ -1,0 +1,67 @@
+{
+ "id": "li-2026-12-31-1",
+ "pdf": true,
+ "slides": [
+  {
+   "kind": "cover",
+   "photo": "../photos/students_group.jpg",
+   "kicker": "From official sources",
+   "h": "What *changed* in 2026 for international students",
+   "swipe": "Swipe for the recap",
+   "pos": "center 45%",
+   "size": 92
+  },
+  {
+   "kind": "list",
+   "icon": "cal",
+   "note": "From official pages",
+   "items": [
+    {
+     "n": 1,
+     "name": "UK",
+     "when": "Higher Student visa living costs from 30 November 2026 (£1,570 a month in London, £1,203 elsewhere). The Graduate visa drops to 18 months from 1 January 2027",
+     "photo": "../photos/london.jpg",
+     "icon": "pin"
+    },
+    {
+     "n": 2,
+     "name": "Canada",
+     "when": "CA$23,448 for a single applicant outside Quebec from 1 September 2026. Master's and PhD students at public institutions exempt from the attestation letter from 1 January 2026",
+     "photo": "../photos/toronto.jpg",
+     "icon": "pin"
+    }
+   ],
+   "ph": 230
+  },
+  {
+   "kind": "list",
+   "icon": "cal",
+   "note": "From official pages",
+   "items": [
+    {
+     "n": 3,
+     "name": "US",
+     "when": "New student visas suspended for nationals of a list of countries since 1 January 2026",
+     "photo": "../photos/capitol.jpg",
+     "icon": "pin"
+    },
+    {
+     "n": 4,
+     "name": "Australia",
+     "when": "Most applicants must apply from outside Australia since 2 October 2026",
+     "photo": "../photos/sydney.jpg",
+     "icon": "pin"
+    }
+   ],
+   "ph": 230
+  },
+  {
+   "kind": "closing",
+   "photo": "../photos/grad.jpg",
+   "h": "Happy New Year from Ivyward",
+   "p": "Staying on top of these rules is half the work. Ivyward's agents prepare and submit university applications, and you sign everything before it's sent.",
+   "save": "Save this post for later",
+   "pos": "center 30%"
+  }
+ ]
+}
