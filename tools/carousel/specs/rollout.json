@@ -1,0 +1,2371 @@
+[
+ {
+  "photo": "../photos/sweden.jpg",
+  "stamp_photo": "../photos/walk.jpg",
+  "stamp_pos": "center 25%",
+  "kicker": "Applying for autumn 2027",
+  "small": "Studying in",
+  "title": "Sweden",
+  "stamp": "2027",
+  "msg": [
+   "Hej! One application, up to four programmes.",
+   "P.S. Swedish Institute scholarship: apply to an eligible master's by 15 Jan, then to SI 9–25 Feb. It pays tuition, SEK 12,000 a month and a SEK 15,000 travel grant."
+  ],
+  "lines": [
+   "Apply at universityadmissions.se",
+   "Non-EU/EEA fee: SEK 900",
+   "The fee has its own deadline",
+   "Main round closes 15 Jan 2027"
+  ],
+  "pm_ring": "MAIN ROUND · AUTUMN 2027 · SWEDEN · ",
+  "pm_big": "15 JAN",
+  "pm_small": "2027",
+  "id": "li-2026-12-20-1",
+  "style": "postcard"
+ },
+ {
+  "kicker": "Scholarships",
+  "h": "Admission first or scholarship first?",
+  "sub": "It depends on the award.",
+  "nsize": 58,
+  "ctop": 400,
+  "phh": 330,
+  "left": {
+   "name": "University first",
+   "photo": "../photos/library_group.jpg",
+   "pos": "center 40%",
+   "sub": "DAAD EPOS, Erasmus Mundus, Gates Cambridge, Mastercard Foundation",
+   "rows": [
+    [
+     "How it works",
+     "You apply through the university or programme"
+    ],
+    [
+     "Decisions",
+     "Admission and funding are decided together, or one straight after the other"
+    ]
+   ]
+  },
+  "right": {
+   "name": "Scholarship first",
+   "photo": "../photos/hijab_grad.jpg",
+   "pos": "center 30%",
+   "sub": "Chevening",
+   "rows": [
+    [
+     "How it works",
+     "You apply for the scholarship first"
+    ],
+    [
+     "The catch",
+     "You must hold an unconditional UK offer by Chevening's deadline"
+    ]
+   ]
+  },
+  "both_h": "Swedish Institute:",
+  "both": "apply to the university by 15 January, then to SI in February, before admission results are out.",
+  "id": "li-2026-12-20-2",
+  "style": "versus"
+ },
+ {
+  "kicker": "Choosing a country",
+  "h": "There's no single best country to study in",
+  "hsize": 70,
+  "tsize": 40,
+  "ssize": 22,
+  "ask": "Start from what you need (funding, low cost, work rights), then compare programmes in your field.",
+  "plain": true,
+  "cities": [
+   [
+    "US",
+    "../photos/capitol.jpg",
+    "center",
+    "The most funding for research degrees, strong STEM work options"
+   ],
+   [
+    "UK",
+    "../photos/london.jpg",
+    "center 30%",
+    "One-year master's and the Graduate route"
+   ],
+   [
+    "Canada",
+    "../photos/toronto.jpg",
+    "center",
+    "A work permit of up to 3 years after a long enough master's"
+   ],
+   [
+    "Germany",
+    "../photos/berlin.jpg",
+    "center 30%",
+    "Little or no tuition at public universities"
+   ],
+   [
+    "Australia",
+    "../photos/sydney.jpg",
+    "center",
+    "Strong scholarships and work rights"
+   ]
+  ],
+  "id": "li-2026-12-20-3",
+  "style": "cities"
+ },
+ {
+  "photo": "../photos/standout.jpg",
+  "pos": "center 30%",
+  "kicker": "STUDYING IN CANADA",
+  "h": "Canada without IELTS?",
+  "myth": "You need IELTS to study in Canada.",
+  "fact": "Many Canadian universities waive the English test for master's applicants whose previous degree was taught in English. Many also accept TOEFL, Duolingo, PTE or CAEL instead of IELTS.",
+  "s3_h": "ALSO",
+  "s3": "The study permit itself doesn't require IELTS for most university students",
+  "note": "Rules differ between universities and even between departments, so check each programme's English page.",
+  "id": "li-2026-12-21-2",
+  "style": "passport"
+ },
+ {
+  "photo": "../photos/luggage.jpg",
+  "pos": "center 40%",
+  "kicker": "Applying for 2027",
+  "h": "The US F-1 student visa, after admission",
+  "band": "STUDENT VISA · F-1",
+  "from": "Admission",
+  "to": "F-1 visa",
+  "steps": [
+   [
+    "Form I-20",
+    "The school issues it once you show proof of funds"
+   ],
+   [
+    "SEVIS I-901 fee",
+    "$350"
+   ],
+   [
+    "DS-160 + visa fee",
+    "Fill in the DS-160 and pay the $185 visa fee"
+   ],
+   [
+    "Interview",
+    "At a US embassy or consulate. Some posts also collect a $250 visa integrity fee"
+   ]
+  ],
+  "stub_h": "Check your nationality first",
+  "stub": "Since 1 January 2026, new F, M and J student visas have been suspended for nationals of a list of countries: partially for some (including Nigeria), fully for others. Ghana, Kenya, India, Pakistan and Ethiopia are not on the lists.",
+  "id": "li-2026-12-21-3",
+  "style": "pass"
+ },
+ {
+  "photo": "../photos/walk.jpg",
+  "pos": "center 25%",
+  "kicker": "Master's in the UK",
+  "h": "How a UK master's application works",
+  "band": "UK MASTER'S",
+  "from": "Application",
+  "to": "Student visa",
+  "vsize": 46,
+  "steps": [
+   [
+    "Apply directly",
+    "To each university, not through UCAS"
+   ],
+   [
+    "Your documents",
+    "Usually a degree transcript, a personal statement, two references and proof of English"
+   ],
+   [
+    "Apply early",
+    "Many admit on a rolling basis. October to January gives you the best chance of a place and of scholarships"
+   ],
+   [
+    "After an unconditional offer",
+    "You get a CAS and apply for the Student visa"
+   ]
+  ],
+  "stub_h": "One year, usually",
+  "stub": "Most UK master's degrees last one year, and popular courses fill, which is why timing matters.",
+  "id": "li-2026-12-22-1",
+  "style": "pass"
+ },
+ {
+  "h": "Manchester and Warwick for a 2027 master's",
+  "icon": "doc",
+  "note": "From official pages",
+  "nsize": 40,
+  "ph": 190,
+  "wsize": 24,
+  "hsize": 56,
+  "wtop": 290,
+  "items": [
+   [
+    "Manchester",
+    "Opened 10 October 2026. No fee on most courses; eight Alliance MBS MSc courses charge £60 each and fill in stages, the next closing 1 March 2027",
+    "../photos/manchester.jpg"
+   ],
+   [
+    "Warwick",
+    "A £75 assessment fee per course, as many courses as you like. Taught courses close 2 August 2027, though popular ones fill earlier",
+    "../photos/handwriting.jpg"
+   ],
+   [
+    "Both ask for a 2:1",
+    "Or its overseas equivalent. Warwick lists a Nigerian 2:1 as a CGPA of 3.5 to 4.49 out of 5",
+    "../photos/grad2.jpg",
+    {
+     "icon": "check",
+     "pos": "center 25%"
+    }
+   ]
+  ],
+  "id": "li-2026-12-22-2",
+  "style": "listcard"
+ },
+ {
+  "photo": "../photos/window.jpg",
+  "pos": "center 30%",
+  "label": "Scholarship offers",
+  "qsize": 54,
+  "q1": "You can ask a university to reconsider a scholarship offer.",
+  "q2": "Never invent a competing offer.",
+  "bullets": [
+   "Ask politely, with a reason: a better offer from a comparable school, new achievements, or a change in your finances",
+   "Email the admissions or financial aid office soon after the offer, attach evidence, and say what amount would let you enrol"
+  ],
+  "cw": 900,
+  "id": "li-2026-12-22-3",
+  "style": "quote"
+ },
+ {
+  "kicker": "Engineering in Canada",
+  "h": "MASc or MEng in Canada?",
+  "sub": "Same university, very different budgets.",
+  "left": {
+   "name": "MASc",
+   "photo": "../photos/phd.jpg",
+   "pos": "center 30%",
+   "sub": "A research master's (or thesis MSc)",
+   "rows": [
+    [
+     "How it works",
+     "You work with a supervisor on a thesis"
+    ],
+    [
+     "Who pays",
+     "Universities fund you. At U of T Engineering, at least CA$20,000 a year after tuition, for two years"
+    ]
+   ]
+  },
+  "right": {
+   "name": "MEng",
+   "photo": "../photos/lecture.jpg",
+   "pos": "center 40%",
+   "sub": "A course-based professional master's",
+   "rows": [
+    [
+     "How it works",
+     "Courses, with no supervisor"
+    ],
+    [
+     "Who pays",
+     "You pay for it yourself"
+    ]
+   ]
+  },
+  "both_h": "Both:",
+  "both": "neither usually needs the GRE, and a master's of at least 8 months can lead to a post-graduation work permit of up to 3 years.",
+  "id": "li-2026-12-23-2",
+  "style": "versus"
+ },
+ {
+  "photo": "../photos/sydney.jpg",
+  "stamp_photo": "../photos/sa_woman.jpg",
+  "stamp_pos": "center 30%",
+  "kicker": "Master's in Australia, 2027",
+  "small": "Studying in",
+  "title": "Australia",
+  "stamp": "500",
+  "msg": [
+   "Starts are mainly in February and July, and you apply directly to universities.",
+   "Since 2 October 2026 most applicants must apply from outside Australia, and can't bring a partner or children unless an exemption applies (such as PhD study or a foreign government scholarship)."
+  ],
+  "lines": [
+   "Student visa: subclass 500",
+   "Apply with your CoE",
+   "Show AUD 29,710 a year for living",
+   "Work up to 48 hours a fortnight"
+  ],
+  "pm_ring": "STUDENT VISA · SUBCLASS 500 · ",
+  "pm_big": "AUD",
+  "pm_small": "29,710",
+  "id": "li-2026-12-23-3",
+  "style": "postcard"
+ },
+ {
+  "photo": "../photos/man_laptop.jpg",
+  "pos": "center 30%",
+  "kicker": "STUDYING FOR FREE",
+  "h": "Can you study abroad for free?",
+  "myth": "Studying abroad for free is impossible.",
+  "fact": "It's possible when someone else pays: a fully funded scholarship, a tuition-free public university (mainly in Germany) plus a scholarship or savings, full need-based aid at a few US colleges, or a funded PhD or assistantship.",
+  "s3_h": "BUT",
+  "s3": "Expect some costs up front, such as application and test fees, unless you get waivers",
+  "s3w": 320,
+  "s3top": 480,
+  "note": "Fully funded scholarships include Chevening, Commonwealth, Erasmus Mundus, DAAD, MEXT, Global Korea and Türkiye Bursları.",
+  "id": "li-2026-12-24-1",
+  "style": "passport"
+ },
+ {
+  "photo": "../photos/cover_b.jpg",
+  "pos": "center 30%",
+  "kicker": "US UNDERGRADUATES",
+  "h": "Full financial aid for international undergraduates",
+  "hsize": 58,
+  "ssize": 34,
+  "stamps": [
+   "Harvard",
+   "Yale",
+   "Princeton",
+   "MIT",
+   "Dartmouth",
+   "Amherst",
+   "Notre Dame",
+   [
+    "Brown",
+    "need-blind if you apply for aid"
+   ],
+   [
+    "Bowdoin",
+    "need-blind if you apply for aid"
+   ]
+  ],
+  "note": "As of 2026, the first seven admit international undergraduates <b>without looking at whether they can pay</b>, and meet their full demonstrated need. Outside the US: MEXT, GKS, Türkiye Bursları, Stipendium Hungaricum, the Chinese Government Scholarship and Mastercard Foundation fund full bachelor's degrees.",
+  "notesize": 23,
+  "id": "li-2026-12-24-2",
+  "style": "stamps"
+ },
+ {
+  "h": "US Regular Decision for Fall 2027 is now",
+  "hsize": 58,
+  "wsize": 25,
+  "items": [
+   [
+    "Harvard",
+    "1 January 2027",
+    "../photos/library_student.jpg"
+   ],
+   [
+    "MIT",
+    "4 January 2027",
+    "../photos/mit.jpg"
+   ],
+   [
+    "Reply to offers",
+    "Most colleges ask for your reply by 1 May 2027",
+    "../photos/handwriting.jpg",
+    {
+     "icon": "clock"
+    }
+   ],
+   [
+    "Graduate school",
+    "About 1 December (many PhDs) to February (many master's); funded offers usually give you until 15 April to reply",
+    "../photos/library_group.jpg",
+    {
+     "icon": "clock"
+    }
+   ]
+  ],
+  "id": "li-2026-12-24-3",
+  "style": "listcard"
+ },
+ {
+  "photo": "../photos/hijab_grad.jpg",
+  "pos": "center 30%",
+  "kicker": "For after the holidays",
+  "h": "A 12-month plan for a fully funded scholarship",
+  "band": "FULLY FUNDED",
+  "from": "Shortlist",
+  "to": "Scholarship",
+  "vsize": 48,
+  "steps": [
+   [
+    "Shortlist",
+    "The awards your citizenship, level and field qualify you for"
+   ],
+   [
+    "Apply to universities too",
+    "Most awards need an admission, and several decide funding with the course application"
+   ],
+   [
+    "One strong statement",
+    "Around a specific plan with evidence, adapted to each award's purpose"
+   ],
+   [
+    "Ask referees early",
+    "And confirm a week before each deadline"
+   ]
+  ],
+  "stub_h": "What fully funded means",
+  "stub": "Tuition plus a living allowance, usually with travel. Read what each award covers before you count it.",
+  "id": "li-2026-12-25-2",
+  "style": "pass"
+ },
+ {
+  "photo": "../photos/reader.jpg",
+  "pos": "center 25%",
+  "kicker": "A HOLIDAY REMINDER",
+  "h": "Guaranteed admission for a fee?",
+  "myth": "Pay this fee and your place or scholarship is guaranteed.",
+  "fact": "Nobody can guarantee your admission, and no real scholarship charges a fee to apply or to receive the money. A \"special holiday offer\" that promises either for a payment isn't from a university.",
+  "s3_h": "CHECK",
+  "s3": "Every offer against the official university or government website",
+  "note": "Contact the institution using the details on its official website, not the ones in the offer.",
+  "id": "li-2026-12-25-3",
+  "style": "passport"
+ },
+ {
+  "h": "European MBA deadlines cluster in January",
+  "hsize": 56,
+  "nsize": 36,
+  "ph": 96,
+  "pw": 190,
+  "wsize": 24,
+  "wtop": 270,
+  "items": [
+   [
+    "Cambridge Judge",
+    "4 January 2027",
+    "../photos/cambridge.jpg"
+   ],
+   [
+    "Oxford Saïd",
+    "6 January",
+    "../photos/oxford.jpg",
+    {
+     "pos": "center 35%"
+    }
+   ],
+   [
+    "IESE",
+    "7 January",
+    "../photos/man_laptop2.jpg"
+   ],
+   [
+    "HEC Paris",
+    "11 January",
+    "../photos/paris.jpg"
+   ],
+   [
+    "ESADE",
+    "13 January",
+    "../photos/typing.jpg"
+   ],
+   [
+    "INSEAD",
+    "19 January, for its August 2027 class",
+    "../photos/airport_student.jpg"
+   ]
+  ],
+  "id": "li-2026-12-26-1",
+  "style": "listcard"
+ },
+ {
+  "photo": "../photos/man_laptop2.jpg",
+  "pos": "center 35%",
+  "label": "MBA applicants",
+  "qsize": 56,
+  "q1": "MBA funding is mostly decided at admission.",
+  "q2": "A strong early application is the best funding strategy.",
+  "bullets": [
+   "Most MBAs admit in two or three rounds (roughly September to October, January, and spring); earlier rounds have more places and more scholarship money",
+   "You'll usually need a GMAT or GRE (or a waiver), essays, a CV, manager recommendations and an interview"
+  ],
+  "cw": 920,
+  "id": "li-2026-12-26-2",
+  "style": "quote"
+ },
+ {
+  "photo": "../photos/india_student.jpg",
+  "pos": "center 35%",
+  "kicker": "GRADUATE ADMISSIONS",
+  "h": "Skip the GRE, GMAT or IELTS?",
+  "myth": "You always need the GRE, GMAT or IELTS.",
+  "fact": "Many master's programmes have made the GRE optional or dropped it, and many MBAs grant GMAT or GRE waivers for strong work experience or a quantitative record.",
+  "s3_h": "ENGLISH",
+  "s3": "Often waived with a medium of instruction letter, or at many UK universities a WAEC or NECO English credit",
+  "s3w": 330,
+  "s3size": 20,
+  "s3top": 470,
+  "note": "Each programme sets its own rules, so check its admissions page and ask in writing if your case is borderline.",
+  "id": "li-2026-12-26-3",
+  "style": "passport"
+ },
+ {
+  "kicker": "Government scholarships",
+  "h": "Hungary or Türkiye?",
+  "sub": "Two scholarships that fund thousands of international students a year.",
+  "nsize": 54,
+  "left": {
+   "name": "Stipendium Hungaricum",
+   "photo": "../photos/budapest.jpg",
+   "pos": "center",
+   "sub": "Bachelor's, master's and PhD",
+   "rows": [
+    [
+     "Covers",
+     "Tuition, a monthly stipend, housing and insurance"
+    ],
+    [
+     "Who",
+     "Citizens of partner countries, nominated by their home sending authority"
+    ],
+    [
+     "When",
+     "The 2027/28 call is due to open soon; the last round closed on 15 January 2026"
+    ]
+   ]
+  },
+  "right": {
+   "name": "Türkiye Bursları",
+   "photo": "../photos/turkey.jpg",
+   "pos": "center",
+   "sub": "Bachelor's, master's and PhD",
+   "rows": [
+    [
+     "Covers",
+     "Tuition, a monthly stipend, housing and insurance"
+    ],
+    [
+     "Who",
+     "All nationalities, within age limits"
+    ],
+    [
+     "When",
+     "General application period: 10 January to 20 February"
+    ]
+   ]
+  },
+  "both_h": "Tip:",
+  "both": "your country's sending authority may set an earlier date for Stipendium Hungaricum than Hungary does.",
+  "id": "li-2026-12-27-2",
+  "style": "versus"
+ },
+ {
+  "kicker": "Scholarships",
+  "h": "Do scholarships have age limits?",
+  "sub": "Most big master's awards don't.",
+  "nsize": 70,
+  "ctop": 400,
+  "phh": 320,
+  "left": {
+   "name": "No limit",
+   "photo": "../photos/mentor.jpg",
+   "pos": "center 30%",
+   "sub": "No age limit",
+   "rows": [
+    [
+     "Awards",
+     "Chevening, Commonwealth Master's, Erasmus Mundus, Gates Cambridge and Clarendon"
+    ]
+   ]
+  },
+  "right": {
+   "name": "Limits",
+   "photo": "../photos/standout.jpg",
+   "pos": "center 30%",
+   "sub": "Age limits apply",
+   "rows": [
+    [
+     "MEXT",
+     "Research students under 35"
+    ],
+    [
+     "Global Korea",
+     "Graduate applicants under 40"
+    ],
+    [
+     "Türkiye Bursları",
+     "Under 30 for master's, under 35 for PhD"
+    ],
+    [
+     "Rhodes",
+     "Usually 18 to 24, by constituency"
+    ]
+   ]
+  },
+  "both_h": "Also:",
+  "both": "some awards have indirect limits instead, such as a degree completed within the last few years.",
+  "id": "li-2026-12-27-3",
+  "style": "versus"
+ },
+ {
+  "photo": "../photos/lagos.jpg",
+  "pos": "center",
+  "kicker": "NIGERIA · 2027 INTAKE",
+  "h": "Fully funded master's for Nigerians",
+  "ssize": 40,
+  "stamps": [
+   [
+    "Erasmus Mundus",
+    "still open"
+   ],
+   [
+    "DAAD EPOS",
+    "still open"
+   ],
+   [
+    "Chevening",
+    "closed for 2027-28"
+   ],
+   [
+    "Commonwealth",
+    "closed for 2027-28"
+   ],
+   [
+    "Fulbright",
+    "harder right now"
+   ]
+  ],
+  "note": "Erasmus Mundus: most programmes close between October and January. DAAD EPOS: deadlines set by each course. New US student and exchange visas for Nigerian nationals have been <b>partly suspended since 1 January 2026</b>, so UK, European, Canadian and Asian options deserve more weight.",
+  "id": "li-2026-12-28-1",
+  "style": "stamps"
+ },
+ {
+  "photo": "../photos/cover_b.jpg",
+  "pos": "center 30%",
+  "kicker": "For young Africans",
+  "h": "Mastercard Foundation: no single application form",
+  "band": "SCHOLARS PROGRAM",
+  "from": "Partner university",
+  "to": "Scholar",
+  "vsize": 44,
+  "steps": [
+   [
+    "Pick a partner university",
+    "In Africa, Europe or North America"
+   ],
+   [
+    "Apply through its own process",
+    "The Scholars Program application, usually alongside its normal admission"
+   ],
+   [
+    "Watch the dates",
+    "Many partners close between November and March for a start the following autumn"
+   ],
+   [
+    "Check each partner's page",
+    "Now, while rounds are open"
+   ]
+  ],
+  "stub_h": "What it pays",
+  "stub": "Tuition, housing, a living stipend, travel and leadership support, for young Africans with financial need.",
+  "id": "li-2026-12-28-3",
+  "style": "pass"
+ },
+ {
+  "photo": "../photos/india_student.jpg",
+  "pos": "center 35%",
+  "kicker": "STUDYING IN THE UK",
+  "h": "The UK without IELTS?",
+  "myth": "You need IELTS for a UK Student visa.",
+  "fact": "For degree-level study, a licensed sponsor university can assess your English itself. Many accept a previous degree taught in English, a medium of instruction letter from some countries, or other tests.",
+  "s3_h": "EXEMPT",
+  "s3": "Nationals of majority English-speaking countries",
+  "note": "What each university accepts differs, so read its country-specific English page before you apply.",
+  "id": "li-2026-12-29-2",
+  "style": "passport"
+ },
+ {
+  "photo": "../photos/sa_woman.jpg",
+  "pos": "center 35%",
+  "kicker": "UCL, 2027 entry",
+  "h": "Applying to UCL for a master's",
+  "band": "UCL MASTER'S",
+  "from": "Application",
+  "to": "Offer",
+  "steps": [
+   [
+    "Apply online",
+    "A £90 fee on most courses; at most two taught courses in a cycle"
+   ],
+   [
+    "Mind the deadline",
+    "The cycle opened 19 October 2026. Each course sets its own, usually earlier for visa applicants"
+   ],
+   [
+    "Apply early",
+    "UCL reviews on a rolling basis, so courses can close early"
+   ],
+   [
+    "Accepting an offer",
+    "Overseas students pay a deposit of 10% of the first year's fee"
+   ]
+  ],
+  "stub_h": "UCL Global Master's Scholarship",
+  "stub": "£15,000 for lower-income overseas students. Deadline: 6 May 2027.",
+  "id": "li-2026-12-29-3",
+  "style": "pass"
+ },
+ {
+  "photo": "../photos/paris.jpg",
+  "stamp_photo": "../photos/library_student.jpg",
+  "stamp_pos": "center 30%",
+  "kicker": "Studying in France",
+  "small": "Studying in",
+  "title": "France",
+  "stamp": "2027",
+  "msg": [
+   "Many students apply through Campus France's Études en France platform, which also starts the visa.",
+   "Eiffel scholarship: a monthly allowance for strong master's and PhD students, nominated by French institutions by 6 January 2027."
+  ],
+  "lines": [
+   "Non-EU fees, public universities:",
+   "recently ~€2,900 a year (bachelor's)",
+   "and ~€3,950 a year (master's)",
+   "A rise announced for 2026/27"
+  ],
+  "pm_ring": "EIFFEL NOMINATIONS · FRANCE · ",
+  "pm_big": "6 JAN",
+  "pm_small": "2027",
+  "id": "li-2026-12-30-2",
+  "style": "postcard"
+ },
+ {
+  "photo": "../photos/library_group.jpg",
+  "pos": "center 40%",
+  "num": "6–10",
+  "nsize": 250,
+  "ntop": 170,
+  "unit": "programmes",
+  "usize": 64,
+  "utop": 430,
+  "ltop": 520,
+  "lead": "is about right for most international applicants",
+  "ftop": 760,
+  "facts": [
+   "A few reaches, most targets, and two or three safer options",
+   "Apply to more if you need full funding; fewer if fees are a constraint and you can't get waivers",
+   "Quality beats quantity: each needs a statement tailored to that programme"
+  ],
+  "ask": "How many are on yours?",
+  "id": "li-2026-12-30-3",
+  "style": "countdown"
+ },
+ {
+  "photo": "../photos/study_night.jpg",
+  "pos": "center 30%",
+  "kicker": "The 2027-28 cycle",
+  "h": "The 12-month timeline for grad school",
+  "band": "2027-28 CYCLE",
+  "from": "Summer",
+  "to": "Spring",
+  "steps": [
+   [
+    "Summer",
+    "Choose programmes and scholarships"
+   ],
+   [
+    "Late summer",
+    "Tests, if needed, and line up referees"
+   ],
+   [
+    "September to January",
+    "Write your statement and apply"
+   ],
+   [
+    "Alongside",
+    "Chase funding and fee waivers"
+   ],
+   [
+    "Spring",
+    "Compare offers and apply for your visa"
+   ]
+  ],
+  "stub_h": "Deadlines",
+  "stub": "Most US deadlines fall between December and February, UK and European ones run from autumn to spring, and scholarship deadlines often come earliest.",
+  "id": "li-2026-12-31-2",
+  "style": "pass"
+ },
+ {
+  "photo": "../photos/london.jpg",
+  "pos": "center 40%",
+  "num": "18",
+  "unit": "months",
+  "lead": "for new UK Graduate visa applications from 1 January 2027",
+  "ftop": 780,
+  "facts": [
+   "Today, 31 December 2026, is the last day to apply at the 2-year length",
+   "After a PhD it stays at 3 years",
+   "Finishing a UK degree in 2027? Plan your job search with 18 months in mind"
+  ],
+  "ask": "Last day of 2026",
+  "id": "li-2026-12-31-3",
+  "style": "countdown"
+ },
+ {
+  "h": "Where fully funded master's places come from",
+  "icon": "check",
+  "note": "From official pages",
+  "hsize": 56,
+  "ph": 170,
+  "nsize": 40,
+  "wsize": 25,
+  "items": [
+   [
+    "Government scholarships",
+    "Chevening and Commonwealth (UK), DAAD, Erasmus Mundus, MEXT, GKS, Türkiye Bursları, the Chinese Government Scholarship",
+    "../photos/london.jpg"
+   ],
+   [
+    "University-wide awards",
+    "A few, such as Gates Cambridge, Clarendon and Knight-Hennessy",
+    "../photos/cambridge.jpg"
+   ],
+   [
+    "Foundations",
+    "Such as Mastercard Foundation",
+    "../photos/cover_b.jpg",
+    {
+     "pos": "center 30%"
+    }
+   ],
+   [
+    "When to apply",
+    "Most close 9 to 12 months before the course; for September 2027, roughly until February. US master's are rarely fully funded; PhDs are",
+    "../photos/handwriting.jpg",
+    {
+     "icon": "clock"
+    }
+   ]
+  ],
+  "id": "li-2027-01-01-2",
+  "style": "listcard"
+ },
+ {
+  "kicker": "From 1 January 2027",
+  "h": "Post-study work, compared",
+  "hsize": 74,
+  "gtop": 260,
+  "gh": 880,
+  "tsize": 40,
+  "ssize": 22,
+  "fade": 40,
+  "ask": "Australia: 2 years after a coursework master's, 3 after a research master's or PhD (for applicants aged 35 or under, with exceptions).",
+  "plain": true,
+  "cities": [
+   [
+    "UK",
+    "../photos/london.jpg",
+    "center 30%",
+    "18 months for new applications (3 years after a PhD)"
+   ],
+   [
+    "Canada",
+    "../photos/toronto.jpg",
+    "center",
+    "Up to 3 years for master's graduates"
+   ],
+   [
+    "US",
+    "../photos/capitol.jpg",
+    "center",
+    "12 months of OPT, plus 24 more after a STEM degree"
+   ],
+   [
+    "Germany",
+    "../photos/berlin.jpg",
+    "center 30%",
+    "Up to 18 months to find a job"
+   ],
+   [
+    "Ireland",
+    "../photos/dublin.jpg",
+    "center",
+    "Up to 2 years after a master's"
+   ],
+   [
+    "Netherlands, France",
+    "../photos/amsterdam.jpg",
+    "center",
+    "1 year"
+   ]
+  ],
+  "id": "li-2027-01-01-3",
+  "style": "cities"
+ },
+ {
+  "photo": "../photos/accra.jpg",
+  "pos": "center",
+  "kicker": "GHANA",
+  "h": "Ghanaian students are eligible for most big awards",
+  "hsize": 56,
+  "ssize": 27,
+  "stamps": [
+   "Chevening",
+   "Commonwealth",
+   "Erasmus Mundus",
+   "DAAD",
+   "Gates Cambridge",
+   "MEXT",
+   "GKS",
+   "Türkiye Bursları",
+   "Chinese Government",
+   "Mastercard Foundation",
+   "Stipendium Hungaricum",
+   "Fulbright"
+  ],
+  "note": "Ghana is <b>not on the US visa restriction lists</b> that took effect on 1 January 2026, so Ghanaian students can apply for F-1 visas as usual.",
+  "id": "li-2027-01-02-1",
+  "style": "stamps"
+ },
+ {
+  "photo": "../photos/china.jpg",
+  "stamp_photo": "../photos/indo_student.jpg",
+  "stamp_pos": "center 30%",
+  "kicker": "Open now",
+  "small": "Chinese Government Scholarship",
+  "title": "China",
+  "stamp": "2027",
+  "msg": [
+   "The 2027-28 round is open now. It's a full scholarship, but it doesn't pay international travel.",
+   "Age limits: under 25 for bachelor's, 35 for master's, 40 for PhD. Bachelor's applicants now need a CSCA test score."
+  ],
+  "lines": [
+   "Apply on campuschina.org",
+   "Via an embassy or designated university",
+   "Each sets its own deadline",
+   "Results: July and August 2027"
+  ],
+  "pm_ring": "CAMPUS CHINA · 2027-28 · ",
+  "pm_big": "OPEN",
+  "pm_small": "NOW",
+  "id": "li-2027-01-02-2",
+  "style": "postcard"
+ },
+ {
+  "photo": "../photos/typing.jpg",
+  "pos": "center",
+  "num": "2",
+  "unit": "weeks",
+  "lead": "before your deadline: the latest to ask for a fee waiver",
+  "ftop": 780,
+  "facts": [
+   "Send a polite, specific request to the programme",
+   "Mention your reason: financial hardship, attending its information session, or a partner organisation",
+   "Wait for the decision before you pay. Fees are rarely refunded"
+  ],
+  "ask": "February deadline? Ask now.",
+  "id": "li-2027-01-02-3",
+  "style": "countdown"
+ },
+ {
+  "h": "AI and machine learning master's in Europe, 2027",
+  "hsize": 54,
+  "nsize": 38,
+  "ph": 120,
+  "pw": 210,
+  "wsize": 24,
+  "wtop": 270,
+  "items": [
+   [
+    "Aalto, machine learning",
+    "Applications 7 December 2026 to 5 January 2027; €17,000 a year",
+    "../photos/helsinki.jpg"
+   ],
+   [
+    "KTH, MSc Machine Learning",
+    "15 January 2027; SEK 385,000 for the programme",
+    "../photos/sweden.jpg"
+   ],
+   [
+    "Amsterdam, MSc AI",
+    "Non-EU deadline 31 January",
+    "../photos/amsterdam.jpg"
+   ],
+   [
+    "Edinburgh, MSc AI",
+    "31 March 2027",
+    "../photos/edinburgh.jpg"
+   ],
+   [
+    "Scholarships",
+    "KTH and Aalto: full tuition. Amsterdam: a €26,125 merit scholarship",
+    "../photos/grad.jpg",
+    {
+     "icon": "money",
+     "pos": "center 30%"
+    }
+   ]
+  ],
+  "id": "li-2027-01-03-2",
+  "style": "listcard"
+ },
+ {
+  "photo": "../photos/typing.jpg",
+  "pos": "center",
+  "kicker": "US applications",
+  "h": "How Slate applications work",
+  "band": "SLATE",
+  "from": "Account",
+  "to": "Submitted",
+  "steps": [
+   [
+    "Create an account",
+    "With your email, per school; each school's Slate is separate"
+   ],
+   [
+    "Fill in and upload",
+    "The sections and your documents"
+   ],
+   [
+    "Register recommenders",
+    "They get an email link to upload their letters"
+   ],
+   [
+    "Pay and submit",
+    "Or apply a fee waiver"
+   ],
+   [
+    "Track it",
+    "The same login shows your status page and checklist"
+   ]
+  ],
+  "stub_h": "Tip",
+  "stub": "Register your recommenders early in the week of your deadline, not on the day.",
+  "id": "li-2027-01-03-3",
+  "style": "pass"
+ },
+ {
+  "photo": "../photos/mit.jpg",
+  "pos": "center",
+  "num": "1",
+  "unit": "day",
+  "lead": "until MIT Sloan's MBAn and MFin close: 5 January 2027, 3pm ET (9pm in Lagos)",
+  "ftop": 780,
+  "facts": [
+   "A $150 application fee for each",
+   "Neither requires the GRE or GMAT",
+   "Both STEM-designated: eligible F-1 graduates can add a 24-month STEM OPT extension to their 12 months"
+  ],
+  "ask": "Closing tomorrow",
+  "id": "li-2027-01-04-2",
+  "style": "countdown"
+ },
+ {
+  "h": "Engineering master's in Europe: next deadlines",
+  "hsize": 54,
+  "nsize": 38,
+  "ph": 130,
+  "pw": 210,
+  "wsize": 24,
+  "wtop": 270,
+  "items": [
+   [
+    "Aalto",
+    "5 January 2027 (€17,000 a year)",
+    "../photos/helsinki.jpg"
+   ],
+   [
+    "TU Delft",
+    "15 January 2027, for its most popular programmes",
+    "../photos/delft.jpg"
+   ],
+   [
+    "EPFL",
+    "Second round: 31 March 2027",
+    "../photos/lausanne.jpg"
+   ],
+   [
+    "On cost",
+    "ETH Zurich: CHF 2,190 a semester. TUM: €4,600 or €6,800 a semester for non-EU. Chalmers: SEK 380,000 for a two-year master's",
+    "../photos/munich.jpg",
+    {
+     "icon": "money"
+    }
+   ]
+  ],
+  "id": "li-2027-01-04-3",
+  "style": "listcard"
+ },
+ {
+  "photo": "../photos/cambridge.jpg",
+  "pos": "center",
+  "num": "1",
+  "unit": "day",
+  "lead": "until the Gates Cambridge deadline: 6 January 2027, for courses that use it",
+  "ftop": 780,
+  "facts": [
+   "Pays the full cost of a Cambridge postgraduate degree for non-UK citizens",
+   "No separate form: apply to the course and complete its funding sections. Results by 8 March 2027",
+   "Also tomorrow: the Eiffel nomination deadline and Oxford Saïd's MBA round"
+  ],
+  "ask": "Deadline tomorrow",
+  "id": "li-2027-01-05-1",
+  "style": "countdown"
+ },
+ {
+  "photo": "../photos/reader.jpg",
+  "pos": "center 25%",
+  "kicker": "SCHOLARSHIP SCAMS",
+  "h": "“You've been shortlisted”?",
+  "myth": "Pay a processing fee to release your award.",
+  "fact": "Nobody legitimate asks for a fee to shortlist you, process an award or release the money. Real results come from the funder's own system and website.",
+  "s3_h": "CHEVENING",
+  "s3": "Tells shortlisted applicants in mid-February 2027",
+  "note": "If in doubt, check the official website and contact the institution using the details on that site, not the ones in the message.",
+  "id": "li-2027-01-05-3",
+  "style": "passport"
+ },
+ {
+  "photo": "../photos/sweden.jpg",
+  "pos": "center",
+  "num": "9",
+  "unit": "days",
+  "lead": "to Sweden's main application round: 15 January 2027",
+  "ftop": 780,
+  "facts": [
+   "One application on universityadmissions.se, up to four programmes",
+   "A SEK 900 fee for non-EU/EEA applicants, with its own deadline",
+   "Swedish Institute scholarship: this is step one; the SI application runs 9 to 25 February 2027"
+  ],
+  "ask": "Nine days to go",
+  "id": "li-2027-01-06-2",
+  "style": "countdown"
+ },
+ {
+  "kicker": "PhD funding",
+  "h": "How PhD funding works",
+  "sub": "It depends on where you apply.",
+  "nsize": 60,
+  "left": {
+   "name": "US & Canada",
+   "photo": "../photos/mit.jpg",
+   "pos": "center",
+   "sub": "Most admissions come with full funding",
+   "rows": [
+    [
+     "How",
+     "A tuition waiver plus a stipend, through teaching or research assistantships and fellowships"
+    ],
+    [
+     "How long",
+     "Typically five years in the US"
+    ]
+   ]
+  },
+  "right": {
+   "name": "UK & Europe",
+   "photo": "../photos/heidelberg.jpg",
+   "pos": "center 60%",
+   "sub": "Funding is tied to a project or supervisor",
+   "rows": [
+    [
+     "How",
+     "A studentship or a salaried doctoral position"
+    ],
+    [
+     "So",
+     "You apply for the funded position itself"
+    ]
+   ]
+  },
+  "both_h": "Either way:",
+  "both": "find faculty whose research fits yours and who have funding, and contact them before you apply.",
+  "id": "li-2027-01-06-3",
+  "style": "versus"
+ },
+ {
+  "h": "A fully funded bachelor's in Asia, 2027 entry",
+  "hsize": 56,
+  "nsize": 38,
+  "ph": 140,
+  "pw": 220,
+  "wsize": 24,
+  "wtop": 270,
+  "items": [
+   [
+    "Türkiye Bursları",
+    "Under 21; applications usually 10 January to 20 February",
+    "../photos/turkey.jpg"
+   ],
+   [
+    "CUHK, Hong Kong",
+    "Regular round closes 7 January 2027, with automatic admission scholarships",
+    "../photos/hongkong.jpg"
+   ],
+   [
+    "MEXT and Global Korea",
+    "Closed for 2027 entry. MEXT: born on or after 2 April 2002; ¥117,000 a month",
+    "../photos/japan.jpg",
+    {
+     "pos": "center 40%"
+    }
+   ],
+   [
+    "NUS ASEAN Undergraduate",
+    "Only for citizens of ASEAN countries",
+    "../photos/singapore.jpg"
+   ]
+  ],
+  "id": "li-2027-01-07-2",
+  "style": "listcard"
+ },
+ {
+  "photo": "../photos/japan.jpg",
+  "pos": "center 40%",
+  "stamp_photo": "../photos/library_student.jpg",
+  "stamp_pos": "center 30%",
+  "kicker": "Planning for MEXT",
+  "small": "Studying in",
+  "title": "Japan",
+  "stamp": "2028",
+  "msg": [
+   "The 2027 embassy round has closed. Results come around mid-February 2027.",
+   "The 2028 round is usually advertised by Japanese embassies around April 2027. Set a reminder for March."
+  ],
+  "lines": [
+   "Tuition and entrance fees waived",
+   "An economy flight",
+   "¥143,000 a month (research)",
+   "¥144,000 master's, ¥145,000 PhD"
+  ],
+  "pm_ring": "MEXT · 2028 ROUND · JAPAN · ",
+  "pm_big": "APR",
+  "pm_small": "2027",
+  "id": "li-2027-01-07-3",
+  "style": "postcard"
+ },
+ {
+  "photo": "../photos/turkey.jpg",
+  "pos": "center",
+  "num": "2",
+  "unit": "days",
+  "lead": "until Türkiye Bursları opens: Sunday 10 January, to 20 February",
+  "ftop": 780,
+  "facts": [
+   "Funds bachelor's, master's and PhD: tuition, a monthly stipend, housing and insurance",
+   "All nationalities, within age limits: under 30 for master's, under 35 for PhD",
+   "Master's applicants need 75%. Prepare your transcript, CV, statement and references"
+  ],
+  "ask": "Prepare this weekend",
+  "id": "li-2027-01-08-1",
+  "style": "countdown"
+ },
+ {
+  "photo": "../photos/man_laptop.jpg",
+  "pos": "center 35%",
+  "label": "Internships",
+  "qsize": 54,
+  "q1": "World Bank internships for 2027:",
+  "q2": "the spring and summer cycle opens in January to February.",
+  "bullets": [
+   "WBG Pioneers: final-year undergraduates, and master's or PhD students",
+   "Citizens of a World Bank Group member country, fluent in English, with up to six years of work experience",
+   "Paid hourly. Selection is in April, and you can apply to at most three positions"
+  ],
+  "cw": 940,
+  "id": "li-2027-01-08-2",
+  "style": "quote"
+ },
+ {
+  "photo": "../photos/library_student.jpg",
+  "pos": "center 30%",
+  "kicker": "FULLY FUNDED",
+  "h": "Low GPA, a gap, or a new field?",
+  "myth": "A low GPA, a gap or a change of field rules out a fully funded scholarship.",
+  "fact": "Often it doesn't. Chevening sets no minimum degree class (a degree that qualifies you for a UK master's, plus two years' work experience). The Swedish Institute sets no grade minimum and asks for work and leadership experience.",
+  "s3_h": "STRICTER",
+  "s3": "DAAD EPOS: a 4-year degree, top third, no more than six years old",
+  "note": "Türkiye Bursları asks for 75% for master's applicants and an age under 30.",
+  "id": "li-2027-01-08-3",
+  "style": "passport"
+ },
+ {
+  "photo": "../photos/london.jpg",
+  "pos": "center 40%",
+  "num": "4",
+  "unit": "days",
+  "lead": "until UCAS closes: Wednesday 13 January 2027, 18:00 UK time, for most courses",
+  "ftop": 780,
+  "facts": [
+   "Your reference has to be in before you can send, so check its status this weekend",
+   "Oxford, Cambridge and most medicine courses closed on 15 October 2026",
+   "Most US colleges use the Common App, with deadlines from November to January"
+  ],
+  "ask": "UK undergraduates",
+  "id": "li-2027-01-09-1",
+  "style": "countdown"
+ },
+ {
+  "photo": "../photos/berlin.jpg",
+  "pos": "center 30%",
+  "stamp_photo": "../photos/man_laptop2.jpg",
+  "stamp_pos": "center 30%",
+  "kicker": "Master's in Germany",
+  "small": "Studying in",
+  "title": "Germany",
+  "stamp": "2027",
+  "msg": [
+   "Most public universities charge no tuition, only a semester contribution of a few hundred euros.",
+   "Baden-Württemberg and some programmes charge non-EU students. DAAD scholarships can cover living costs."
+  ],
+  "lines": [
+   "Apply directly or via uni-assist",
+   "uni-assist can take weeks",
+   "Many master's taught in English",
+   "Blocked account: €11,904 a year"
+  ],
+  "pm_ring": "BLOCKED ACCOUNT · GERMANY · ",
+  "pm_big": "€992",
+  "pm_small": "A MONTH",
+  "id": "li-2027-01-09-2",
+  "style": "postcard"
+ },
+ {
+  "photo": "../photos/window.jpg",
+  "pos": "center 30%",
+  "label": "Gap years",
+  "qsize": 58,
+  "q1": "A gap rarely stops an application.",
+  "q2": "Explain it honestly and briefly.",
+  "bullets": [
+   "Say what you did, show what you learned or achieved, and connect it to why you're applying now",
+   "Put dates on your CV so there are no blanks; mention the gap once in your statement",
+   "Keep evidence, such as employment letters, ready for the visa interview"
+  ],
+  "cw": 920,
+  "id": "li-2027-01-09-3",
+  "style": "quote"
+ },
+ {
+  "photo": "../photos/turkey.jpg",
+  "stamp_photo": "../photos/hijab_grad.jpg",
+  "stamp_pos": "center 30%",
+  "kicker": "Opens today",
+  "small": "Türkiye Bursları",
+  "title": "Türkiye",
+  "stamp": "2027",
+  "msg": [
+   "Applications open today, 10 January, and run to 20 February 2027.",
+   "Also watch Stipendium Hungaricum: its 2027/28 call is due to open soon, and your sending authority may set an earlier date."
+  ],
+  "lines": [
+   "All nationalities, within age limits",
+   "Under 21, 30 or 35 (BA, MA, PhD)",
+   "Tuition and a monthly stipend",
+   "Housing and insurance"
+  ],
+  "pm_ring": "TÜRKİYE BURSLARI · 2027 · ",
+  "pm_big": "10 JAN",
+  "pm_small": "TO 20 FEB",
+  "id": "li-2027-01-10-1",
+  "style": "postcard"
+ },
+ {
+  "photo": "../photos/addis.jpg",
+  "pos": "center",
+  "kicker": "ETHIOPIA",
+  "h": "Ethiopian citizens can apply for most big awards",
+  "hsize": 56,
+  "ssize": 30,
+  "stamps": [
+   "Chevening",
+   "Gates Cambridge",
+   "Erasmus Mundus",
+   "DAAD EPOS",
+   "Swedish Institute",
+   "Stipendium Hungaricum",
+   "Türkiye Bursları",
+   "MEXT",
+   "Global Korea",
+   "Chinese Government",
+   "Mastercard Foundation"
+  ],
+  "note": "Ethiopia isn't a Commonwealth member, so <b>Commonwealth scholarships don't apply</b>. It isn't on the US visa restriction lists in force since 1 January 2026, and Cambridge waives its postgraduate application fee for Ethiopian nationals who have lived in Ethiopia since birth.",
+  "notesize": 23,
+  "id": "li-2027-01-10-2",
+  "style": "stamps"
+ },
+ {
+  "photo": "../photos/man_home.jpg",
+  "pos": "center 35%",
+  "kicker": "From Ethiopia",
+  "h": "A fully funded master's from Ethiopia, step by step",
+  "band": "STEP BY STEP",
+  "from": "Ethiopia",
+  "to": "Funded master's",
+  "vsize": 44,
+  "steps": [
+   [
+    "Choose 2 or 3 scholarships",
+    "Whose deadlines you can meet"
+   ],
+   [
+    "Authenticate documents",
+    "Your degree and transcripts, online, with the Education and Training Authority"
+   ],
+   [
+    "Prepare",
+    "A CV, a statement and two or three references"
+   ],
+   [
+    "Apply in the right order",
+    "University first for DAAD EPOS, Mastercard Foundation, Gates Cambridge; scholarship first for Chevening"
+   ]
+  ],
+  "stub_h": "No agent needed",
+  "stub": "Apply on each scholarship's own website. No agent or payment is needed for any of them.",
+  "id": "li-2027-01-10-3",
+  "style": "pass"
+ },
+ {
+  "h": "Indonesian students: the next rounds open in February",
+  "hsize": 54,
+  "nsize": 38,
+  "ph": 140,
+  "pw": 220,
+  "wsize": 24,
+  "wtop": 280,
+  "note": "Commonwealth isn't open to Indonesians",
+  "items": [
+   [
+    "LPDP",
+    "Master's and doctoral study abroad; you return to contribute in Indonesia for twice your study period",
+    "../photos/indo_student.jpg"
+   ],
+   [
+    "Australia Awards Indonesia",
+    "1 February to 28 April 2027, for the 2028 intake",
+    "../photos/sydney.jpg"
+   ],
+   [
+    "Fulbright, through AMINEF",
+    "15 February",
+    "../photos/capitol.jpg"
+   ],
+   [
+    "Chinese Government Scholarship",
+    "Through the embassy, before 14 February 2027",
+    "../photos/china.jpg"
+   ]
+  ],
+  "id": "li-2027-01-11-1",
+  "style": "listcard"
+ },
+ {
+  "wbot": 320,
+  "photo": "../photos/kathmandu.jpg",
+  "pos": "center",
+  "kicker": "NEPAL",
+  "h": "Scholarships Nepali students can apply for",
+  "hsize": 58,
+  "ssize": 30,
+  "stamps": [
+   "Chevening",
+   [
+    "Fulbright",
+    "via USEF Nepal"
+   ],
+   "Australia Awards Nepal",
+   "MEXT",
+   "Manaaki New Zealand",
+   "Erasmus Mundus",
+   [
+    "Joint Japan/World Bank",
+    "18 Jan – 26 Feb 2027"
+   ]
+  ],
+  "note": "Next to open: the Joint Japan/World Bank scholarship, from 18 January to 26 February 2027. India offers around 1,500 scholarships and seats a year to Nepalese nationals. Nepal isn't a Commonwealth country, so <b>Commonwealth Master's Scholarships aren't open</b> to Nepalis.",
+  "notesize": 23,
+  "id": "li-2027-01-11-2",
+  "style": "stamps"
+ },
+ {
+  "h": "Bangladeshi students: three windows open soon",
+  "hsize": 56,
+  "nsize": 38,
+  "ph": 140,
+  "pw": 220,
+  "wsize": 24,
+  "wtop": 280,
+  "items": [
+   [
+    "Joint Japan/World Bank",
+    "18 January to 26 February 2027",
+    "../photos/japan.jpg",
+    {
+     "pos": "center 40%"
+    }
+   ],
+   [
+    "Türkiye Bursları",
+    "Open now, to 20 February",
+    "../photos/turkey.jpg"
+   ],
+   [
+    "Australia Awards Bangladesh",
+    "Says it reopens in early 2027",
+    "../photos/dhaka.jpg"
+   ],
+   [
+    "In their own rounds",
+    "Commonwealth, Chevening, MEXT, Stipendium Hungaricum. Commonwealth and Chevening closed in October 2026 for 2027 entry",
+    "../photos/london.jpg",
+    {
+     "icon": "check"
+    }
+   ]
+  ],
+  "id": "li-2027-01-11-3",
+  "style": "listcard"
+ },
+ {
+  "photo": "../photos/library_group.jpg",
+  "pos": "center 40%",
+  "num": "1",
+  "unit": "day",
+  "lead": "until UCAS closes: 13 January 2027, 18:00 UK time (19:00 in Lagos), for most courses",
+  "ftop": 780,
+  "facts": [
+   "Postgraduates, September 2027: UK master's are often rolling into spring",
+   "Erasmus Mundus runs to about February; US and Canadian master's December to February",
+   "Chinese Government Scholarship embassy deadlines: January to March"
+  ],
+  "ask": "Closing tomorrow",
+  "id": "li-2027-01-12-1",
+  "style": "countdown"
+ },
+ {
+  "photo": "../photos/india_student.jpg",
+  "pos": "center 35%",
+  "kicker": "INDIA",
+  "h": "Students from India are eligible for most big awards",
+  "hsize": 54,
+  "ssize": 28,
+  "gap": "16px 14px",
+  "stamps": [
+   "Chevening",
+   "Commonwealth",
+   "Erasmus Mundus",
+   "DAAD",
+   "Gates Cambridge",
+   "MEXT",
+   "GKS",
+   "Türkiye Bursları",
+   "Chinese Government",
+   "Fulbright-Nehru",
+   "Inlaks Shivdasani",
+   "Rhodes",
+   "Knight-Hennessy"
+  ],
+  "note": "India is <b>not on the US visa restriction lists</b> that took effect on 1 January 2026, so Indian students can apply for F-1 visas as usual, though interview wait times vary by consulate.",
+  "notesize": 23,
+  "id": "li-2027-01-12-2",
+  "style": "stamps"
+ },
+ {
+  "h": "UCAS closes today. What comes next",
+  "hsize": 56,
+  "nsize": 34,
+  "ph": 82,
+  "pw": 170,
+  "wsize": 23,
+  "wtop": 250,
+  "items": [
+   [
+    "15 January",
+    "Swedish university applications (SI step one), KTH, TU Delft",
+    "../photos/sweden.jpg"
+   ],
+   [
+    "18 January",
+    "Joint Japan/World Bank scholarship opens (to 26 February)",
+    "../photos/japan.jpg",
+    {
+     "pos": "center 40%"
+    }
+   ],
+   [
+    "19 January",
+    "INSEAD's MBA round",
+    "../photos/man_laptop2.jpg"
+   ],
+   [
+    "1 February",
+    "HBKU in Qatar",
+    "../photos/doha.jpg"
+   ],
+   [
+    "9 to 25 February",
+    "Swedish Institute scholarship applications",
+    "../photos/library_student.jpg"
+   ],
+   [
+    "20 February",
+    "Türkiye Bursları closes",
+    "../photos/turkey.jpg"
+   ],
+   [
+    "Mid-February",
+    "Chevening shortlists",
+    "../photos/london.jpg"
+   ]
+  ],
+  "id": "li-2027-01-13-1",
+  "style": "listcard"
+ },
+ {
+  "photo": "../photos/kingston.jpg",
+  "pos": "center",
+  "kicker": "THE CARIBBEAN",
+  "h": "Scholarships for Caribbean students",
+  "hsize": 60,
+  "ssize": 38,
+  "stamps": [
+   "Chevening",
+   [
+    "Fulbright",
+    "through the US embassy"
+   ],
+   [
+    "OAS Academic",
+    "up to US$10,000 a year"
+   ],
+   "Gates Cambridge",
+   "Clarendon",
+   "Erasmus Mundus"
+  ],
+  "note": "<b>Commonwealth Master's Scholarships</b> are open to Belize, Dominica, Grenada, Guyana, Jamaica, Saint Lucia and Saint Vincent and the Grenadines, but not to Barbados, Antigua or Trinidad and Tobago.",
+  "id": "li-2027-01-13-2",
+  "style": "stamps"
+ },
+ {
+  "kicker": "AI and admissions",
+  "h": "Can AI apply to universities for you?",
+  "sub": "In part, yes.",
+  "nsize": 76,
+  "ctop": 400,
+  "phh": 330,
+  "left": {
+   "name": "The agent",
+   "photo": "../photos/typing.jpg",
+   "pos": "center",
+   "sub": "AI agents such as Ivyward can",
+   "rows": [
+    [
+     "Prepare",
+     "Build a shortlist from official programme pages, draft essays from your own facts for you to edit, request fee waivers"
+    ],
+    [
+     "Apply",
+     "Create application accounts, fill in and upload your application on the school's own website"
+    ]
+   ]
+  },
+  "right": {
+   "name": "You",
+   "photo": "../photos/standout.jpg",
+   "pos": "center 30%",
+   "sub": "You still",
+   "rows": [
+    [
+     "Decide",
+     "Read and sign what goes in"
+    ],
+    [
+     "Finish",
+     "Pay the fee, and tick any bot check"
+    ]
+   ]
+  },
+  "both_h": "Chatbots",
+  "both": "can help you write, but they don't log in to application forms or submit for you.",
+  "id": "li-2027-01-13-3",
+  "style": "versus"
+ },
+ {
+  "photo": "../photos/man_laptop2.jpg",
+  "pos": "center 35%",
+  "label": "Nigerian graduates",
+  "q1": "Request your official transcript early.",
+  "q2": "It can take several weeks.",
+  "q3": "Usually from the registry, often online, with a processing and courier fee.",
+  "id": "x-2026-12-21-04",
+  "style": "quote"
+ },
+ {
+  "photo": "../photos/airport_student.jpg",
+  "pos": "center 35%",
+  "kicker": "Study in Canada",
+  "h": "Canada study permit, after admission",
+  "band": "STUDY PERMIT",
+  "from": "Admission",
+  "to": "Study permit",
+  "vsize": 48,
+  "steps": [
+   [
+    "Apply online",
+    "With your letter of acceptance, proof of funds, passport and photos"
+   ],
+   [
+    "Attestation letter",
+    "Not needed for master's and PhD students at public institutions from 1 January 2026; Quebec uses a CAQ"
+   ],
+   [
+    "Permit fee",
+    "CA$150"
+   ],
+   [
+    "Biometrics",
+    "CA$85"
+   ]
+  ],
+  "stub_h": "Proof of funds",
+  "stub": "From 1 September 2026, a single applicant outside Quebec shows CA$23,448 a year for living costs, plus first-year tuition and travel.",
+  "id": "x-2026-12-23-04",
+  "style": "pass"
+ },
+ {
+  "photo": "../photos/dublin.jpg",
+  "stamp_photo": "../photos/walk.jpg",
+  "stamp_pos": "center 25%",
+  "kicker": "Master's in Ireland",
+  "small": "Studying in",
+  "title": "Ireland",
+  "stamp": "1G",
+  "msg": [
+   "Irish master's are mostly one-year taught degrees.",
+   "Universities usually admit on a rolling basis, so apply early for the courses you want most."
+  ],
+  "lines": [
+   "After: Stamp 1G, 12 months to work",
+   "Renewable for another 12",
+   "Visa: show €10,000 for living",
+   "And at least €6,000 tuition paid"
+  ],
+  "pm_ring": "STAMP 1G · IRELAND · ",
+  "pm_big": "12+12",
+  "pm_small": "MONTHS",
+  "id": "x-2026-12-23-14",
+  "style": "postcard"
+ },
+ {
+  "photo": "../photos/cover_b.jpg",
+  "pos": "center 30%",
+  "kicker": "NIGERIA AND AFRICA",
+  "h": "Fully funded options for Nigerians and many Africans",
+  "hsize": 54,
+  "ssize": 32,
+  "stamps": [
+   "Chevening",
+   "Commonwealth",
+   "Mastercard Foundation",
+   "Erasmus Mundus",
+   "DAAD",
+   "Stipendium Hungaricum",
+   "Türkiye Bursları",
+   "MEXT",
+   "GKS",
+   "Chinese Government"
+  ],
+  "note": "Chevening and both Commonwealth master's schemes have <b>closed for 2027-28</b>. Check each award's next round on its official page.",
+  "id": "x-2026-12-28-04",
+  "style": "stamps"
+ },
+ {
+  "photo": "../photos/man_laptop.jpg",
+  "pos": "center 35%",
+  "label": "DAAD EPOS",
+  "qsize": 56,
+  "q1": "About two years of work experience after your first degree.",
+  "q2": "A degree normally no more than six years old.",
+  "q3": "If that's you, look at the course list this week.",
+  "id": "x-2026-12-28-09",
+  "style": "quote"
+ },
+ {
+  "photo": "../photos/walk.jpg",
+  "pos": "center 25%",
+  "kicker": "UK Student visa",
+  "h": "UK Student visa, after your offer",
+  "band": "STUDENT VISA · UK",
+  "from": "Offer",
+  "to": "Visa",
+  "steps": [
+   [
+    "CAS",
+    "The university issues it once your offer is unconditional"
+   ],
+   [
+    "When to apply",
+    "Up to 6 months before your course starts"
+   ],
+   [
+    "Visa fee",
+    "£558"
+   ],
+   [
+    "Health surcharge",
+    "£776 for each year"
+   ]
+  ],
+  "stub_h": "Funds held for 28 days",
+  "stub": "First year's unpaid tuition plus living costs: £1,570 a month in London or £1,203 elsewhere, for up to nine months.",
+  "id": "x-2026-12-29-04",
+  "style": "pass"
+ },
+ {
+  "photo": "../photos/sa_woman.jpg",
+  "pos": "center 35%",
+  "label": "Building a shortlist",
+  "qsize": 58,
+  "q1": "Choose universities by fit, cost and rules,",
+  "q2": "not by overall ranking alone.",
+  "bullets": [
+   "Programme fit",
+   "Total cost after funding",
+   "Visa and post-study work rules for your nationality",
+   "Your realistic chances"
+  ],
+  "id": "x-2026-12-30-04",
+  "style": "quote"
+ },
+ {
+  "photo": "../photos/hijab_grad.jpg",
+  "pos": "center 30%",
+  "label": "Fully funded",
+  "qsize": 56,
+  "q1": "Tuition plus a living allowance, usually with travel.",
+  "q2": "That's what fully funded means.",
+  "bullets": [
+   "Government scholarships",
+   "University awards that come with admission",
+   "Funded PhDs and assistantships",
+   "Foundations"
+  ],
+  "id": "x-2027-01-01-09",
+  "style": "quote"
+ },
+ {
+  "photo": "../photos/writer.jpg",
+  "pos": "center 40%",
+  "label": "Deadline week tip",
+  "q1": "Finish the statement before the form.",
+  "q2": "The form takes an hour.",
+  "q3": "A statement written at midnight takes a year off your chances.",
+  "id": "x-2027-01-04-09",
+  "style": "quote"
+ },
+ {
+  "photo": "../photos/man_home.jpg",
+  "pos": "center 35%",
+  "label": "Deadline day",
+  "qsize": 58,
+  "q1": "Haven't heard back about your fee waiver?",
+  "q2": "Call or email the programme before you pay.",
+  "q3": "Some reply the same day. Fees are rarely refunded once paid.",
+  "id": "x-2027-01-05-04",
+  "style": "quote"
+ },
+ {
+  "photo": "../photos/mentor.jpg",
+  "pos": "center 30%",
+  "label": "6 January deadlines",
+  "qsize": 58,
+  "q1": "A polite reminder to your referees today is fine.",
+  "q2": "Include the link and the deadline,",
+  "q3": "in your time zone and theirs.",
+  "id": "x-2027-01-05-14",
+  "style": "quote"
+ },
+ {
+  "h": "Coming up after today",
+  "hsize": 60,
+  "ph": 150,
+  "wtop": 270,
+  "items": [
+   [
+    "Türkiye Bursları opens",
+    "10 January",
+    "../photos/turkey.jpg"
+   ],
+   [
+    "UCAS closes",
+    "13 January",
+    "../photos/london.jpg"
+   ],
+   [
+    "Swedish applications close",
+    "15 January",
+    "../photos/sweden.jpg"
+   ],
+   [
+    "Joint Japan/World Bank opens",
+    "18 January",
+    "../photos/japan.jpg",
+    {
+     "pos": "center 40%"
+    }
+   ]
+  ],
+  "id": "x-2027-01-06-04",
+  "style": "listcard"
+ },
+ {
+  "photo": "../photos/indo_student.jpg",
+  "pos": "center 30%",
+  "kicker": "US GRADUATE SCHOOL",
+  "h": "The US without IELTS?",
+  "myth": "Every US graduate school needs TOEFL or IELTS.",
+  "fact": "Many US graduate schools waive TOEFL and IELTS for applicants whose degree was taught in English, and many accept the Duolingo English Test.",
+  "s3_h": "VISA",
+  "s3": "Be ready to speak comfortably about your plans in the interview",
+  "note": "Check each programme's English requirements page before you book a test.",
+  "id": "x-2027-01-09-04",
+  "style": "passport"
+ },
+ {
+  "photo": "../photos/library_student.jpg",
+  "pos": "center 30%",
+  "num": "5",
+  "unit": "days",
+  "lead": "until Sweden's main round for autumn 2027 closes: 15 January",
+  "ftop": 800,
+  "facts": [
+   "One application on universityadmissions.se, for up to four programmes",
+   "Remember the separate application fee deadline"
+  ],
+  "ask": "Applying to Sweden?",
+  "id": "x-2027-01-10-04",
+  "style": "countdown"
+ },
+ {
+  "photo": "../photos/pakistan.jpg",
+  "pos": "center 30%",
+  "kicker": "PAKISTAN",
+  "h": "Pakistani students are eligible for",
+  "hsize": 60,
+  "ssize": 32,
+  "stamps": [
+   "Chevening",
+   "Commonwealth",
+   "Erasmus Mundus",
+   "DAAD",
+   "Gates Cambridge",
+   "MEXT",
+   "GKS",
+   "Türkiye Bursları",
+   "Chinese Government",
+   [
+    "Fulbright",
+    "through USEFP"
+   ],
+   "HEC overseas"
+  ],
+  "note": "Check each award's eligibility and next round on its official page.",
+  "id": "x-2027-01-12-04",
+  "style": "stamps"
+ },
+ {
+  "photo": "../photos/walk.jpg",
+  "pos": "center 25%",
+  "num": "14",
+  "unit": "days",
+  "lead": "until the first big January deadlines",
+  "dates": [
+   [
+    "3",
+    "JANUARY",
+    "KAUST"
+   ],
+   [
+    "6",
+    "JANUARY",
+    "Gates Cambridge courses and the Eiffel nomination"
+   ]
+  ],
+  "ask": "What's on your list?",
+  "id": "x-2026-12-20-01",
+  "style": "countdown"
+ },
+ {
+  "photo": "../photos/reader.jpg",
+  "pos": "center 20%",
+  "label": "Sunday thought",
+  "q1": "You don't need to feel ready to apply.",
+  "q2": "You need your documents ready.",
+  "q3": "Feelings catch up later.",
+  "id": "x-2026-12-20-14",
+  "style": "quote"
+ },
+ {
+  "photo": "../photos/india_student.jpg",
+  "pos": "center 35%",
+  "label": "Honestly",
+  "qsize": 58,
+  "q1": "Many students skip IELTS legitimately.",
+  "q2": "Read each programme's English page.",
+  "q3": "Universities in the UK, Canada and the US often accept a degree taught in English or a medium of instruction letter. Each programme sets its own rule.",
+  "id": "x-2026-12-21-07",
+  "style": "quote"
+ },
+ {
+  "photo": "../photos/grad2.jpg",
+  "pos": "center 25%",
+  "label": "Can we normalise",
+  "qsize": 56,
+  "q1": "Not accepting the first offer that arrives?",
+  "q2": "Ask the first school when it needs your reply.",
+  "q3": "Most graduate offers give you until mid-April.",
+  "id": "x-2026-12-22-12",
+  "style": "quote"
+ },
+ {
+  "kicker": "This time next year",
+  "h": "Where will you be studying this time next year?",
+  "ask": "Drop your top choice below. We'll cheer you on.",
+  "cities": [
+   [
+    "Toronto",
+    "../photos/toronto.jpg",
+    "center"
+   ],
+   [
+    "Berlin",
+    "../photos/berlin.jpg",
+    "center 30%"
+   ],
+   [
+    "Seoul",
+    "../photos/seoul.jpg",
+    "center"
+   ],
+   [
+    "Leeds",
+    "../photos/leeds.jpg",
+    "center"
+   ],
+   [
+    "Doha",
+    "../photos/doha.jpg",
+    "center"
+   ]
+  ],
+  "id": "x-2026-12-23-09",
+  "style": "cities"
+ },
+ {
+  "photo": "../photos/window.jpg",
+  "pos": "center 30%",
+  "label": "Honestly",
+  "q1": "It's okay to take Christmas Day off.",
+  "q2": "A 6 January deadline doesn't need you on 25 December,",
+  "q3": "if you've planned the week around it.",
+  "id": "x-2026-12-24-06",
+  "style": "quote"
+ },
+ {
+  "photo": "../photos/students_group.jpg",
+  "pos": "center 45%",
+  "label": "Christmas roll call",
+  "q1": "Drop your country",
+  "q2": "and the country you hope to study in.",
+  "q3": "Let's see how far this community reaches.",
+  "id": "x-2026-12-25-10",
+  "style": "quote"
+ },
+ {
+  "kicker": "Saturday question",
+  "h": "What's the hardest part of your application so far?",
+  "hsize": 70,
+  "gtop": 330,
+  "gh": 820,
+  "tsize": 52,
+  "ask": "Tell us below.",
+  "cities": [
+   [
+    "The essay",
+    "../photos/handwriting.jpg",
+    "center"
+   ],
+   [
+    "The money",
+    "../photos/banking.jpg",
+    "center"
+   ],
+   [
+    "The documents",
+    "../photos/stamp.jpg",
+    "center"
+   ],
+   [
+    "The waiting",
+    "../photos/window.jpg",
+    "center 30%"
+   ]
+  ],
+  "id": "x-2026-12-26-13",
+  "style": "cities"
+ },
+ {
+  "fsize": 36,
+  "phh": 900,
+  "ftop": 960,
+  "photo": "../photos/library_group.jpg",
+  "pos": "center 40%",
+  "num": "2–3",
+  "nsize": 330,
+  "ntop": 150,
+  "unit": "scholarships",
+  "usize": 70,
+  "utop": 450,
+  "ltop": 545,
+  "lead": "that fit you, done well, beat ten rushed applications",
+  "facts": [
+   "Can we normalise not applying to everything?"
+  ],
+  "ask": "Fewer, better.",
+  "id": "x-2026-12-27-11",
+  "style": "countdown"
+ },
+ {
+  "fsize": 36,
+  "phh": 900,
+  "ftop": 960,
+  "photo": "../photos/study_night.jpg",
+  "pos": "center 30%",
+  "num": "2",
+  "unit": "hours",
+  "lead": "this week, with no phone",
+  "facts": [
+   "Use them for the one application that matters most"
+  ],
+  "ask": "Monday tip",
+  "id": "x-2026-12-28-13",
+  "style": "countdown"
+ },
+ {
+  "photo": "../photos/luggage.jpg",
+  "pos": "center 40%",
+  "label": "Honestly",
+  "qsize": 58,
+  "q1": "Start your visa folder now,",
+  "q2": "even before an offer.",
+  "bullets": [
+   "Passport",
+   "Bank statements",
+   "Transcripts and degree certificate",
+   "English evidence"
+  ],
+  "id": "x-2026-12-29-06",
+  "style": "quote"
+ },
+ {
+  "photo": "../photos/pen.jpg",
+  "pos": "center",
+  "label": "Year-end task",
+  "q1": "Write down your 2027 deadlines in one place,",
+  "q2": "earliest first.",
+  "q3": "That's your January plan done.",
+  "id": "x-2026-12-30-06",
+  "style": "quote"
+ },
+ {
+  "photo": "../photos/cover.jpg",
+  "pos": "center 30%",
+  "label": "2026 roll call",
+  "q1": "Reply with one win from this year.",
+  "q2": "Big or small.",
+  "q3": "Offers, interviews, a finished essay, a passport renewed. Let's celebrate each other.",
+  "id": "x-2026-12-31-09",
+  "style": "quote"
+ },
+ {
+  "fsize": 36,
+  "phh": 900,
+  "ftop": 960,
+  "photo": "../photos/grad.jpg",
+  "pos": "center 30%",
+  "num": "2027",
+  "nsize": 250,
+  "ntop": 170,
+  "unit": "goals",
+  "usize": 80,
+  "utop": 420,
+  "ltop": 525,
+  "lead": "Your goal in one line: country, level, field",
+  "facts": [
+   "Let's see what this community is aiming for"
+  ],
+  "ask": "Happy New Year",
+  "id": "x-2027-01-01-11",
+  "style": "countdown"
+ },
+ {
+  "photo": "../photos/writer.jpg",
+  "pos": "center 40%",
+  "label": "Weekend task",
+  "q1": "Reread every essay you've drafted.",
+  "q2": "Delete one sentence that doesn't say anything.",
+  "q3": "Then another.",
+  "id": "x-2027-01-02-12",
+  "style": "quote"
+ },
+ {
+  "fsize": 36,
+  "phh": 900,
+  "ftop": 960,
+  "photo": "../photos/planner.jpg",
+  "pos": "center",
+  "num": "5",
+  "unit": "January",
+  "usize": 84,
+  "lead": "is the real deadline if yours is 6 January",
+  "facts": [
+   "Submit a day early this week. Give yourself room for surprises"
+  ],
+  "ask": "Can we normalise this?",
+  "id": "x-2027-01-03-11",
+  "style": "countdown"
+ },
+ {
+  "photo": "../photos/man_home.jpg",
+  "pos": "center 35%",
+  "label": "Universities reopen today",
+  "q1": "Heard nothing over the holidays?",
+  "q2": "A short, polite follow-up this week is completely fine.",
+  "id": "x-2027-01-04-06",
+  "style": "quote"
+ },
+ {
+  "photo": "../photos/typing.jpg",
+  "pos": "center",
+  "label": "After you submit",
+  "q1": "Take five minutes to save it all in one folder.",
+  "q2": "You will need them again.",
+  "bullets": [
+   "The PDF of your application",
+   "The confirmation email",
+   "The application ID"
+  ],
+  "id": "x-2027-01-05-06",
+  "style": "quote"
+ },
+ {
+  "photo": "../photos/sa_woman.jpg",
+  "pos": "center 35%",
+  "label": "Honestly",
+  "q1": "The week after a big deadline is the best time to start the next one.",
+  "q2": "The documents are fresh, and so is the story.",
+  "qsize": 56,
+  "id": "x-2027-01-06-06",
+  "style": "quote"
+ },
+ {
+  "kicker": "Thursday question",
+  "h": "Research master's or taught master's?",
+  "sub": "Which are you going for, and why?",
+  "nsize": 72,
+  "ctop": 330,
+  "phh": 520,
+  "left": {
+   "name": "Research",
+   "photo": "../photos/phd.jpg",
+   "pos": "center 30%",
+   "sub": "A thesis with a supervisor",
+   "rows": [
+    [
+     "In Canada",
+     "An MASc is usually funded"
+    ]
+   ]
+  },
+  "right": {
+   "name": "Taught",
+   "photo": "../photos/lecture.jpg",
+   "pos": "center 40%",
+   "sub": "Course-based",
+   "rows": [
+    [
+     "In Canada",
+     "An MEng is usually self-funded"
+    ]
+   ]
+  },
+  "both_h": "Tell us below:",
+  "both": "which one, and why?",
+  "id": "x-2027-01-07-13",
+  "style": "versus"
+ },
+ {
+  "photo": "../photos/man_laptop.jpg",
+  "pos": "center 35%",
+  "num": "10",
+  "unit": "minutes",
+  "lead": "each, on a Friday afternoon",
+  "ftop": 780,
+  "facts": [
+   "Ask a referee",
+   "Request a transcript",
+   "Book an English test"
+  ],
+  "ask": "Small admin, done",
+  "id": "x-2027-01-08-06",
+  "style": "countdown"
+ },
+ {
+  "photo": "../photos/writer.jpg",
+  "pos": "center 40%",
+  "label": "A test for your statement",
+  "q1": "Could another applicant send it with their name on it?",
+  "q2": "If yes, it isn't specific enough yet.",
+  "qsize": 58,
+  "id": "x-2027-01-09-06",
+  "style": "quote"
+ },
+ {
+  "photo": "../photos/hijab_grad.jpg",
+  "pos": "center 30%",
+  "label": "Sunday question",
+  "q1": "Who's applying for Türkiye Bursları this year?",
+  "q2": "Raise your hand below.",
+  "q3": "Applications run from 10 January to 20 February 2027.",
+  "id": "x-2027-01-10-13",
+  "style": "quote"
+ },
+ {
+  "photo": "../photos/students_group.jpg",
+  "pos": "center 45%",
+  "label": "Monday question",
+  "q1": "Which country are you applying from?",
+  "q2": "Let's see who's here.",
+  "id": "x-2027-01-11-13",
+  "style": "quote"
+ },
+ {
+  "fsize": 36,
+  "phh": 900,
+  "ftop": 960,
+  "photo": "../photos/sweden.jpg",
+  "pos": "center",
+  "num": "3",
+  "unit": "days",
+  "lead": "to Sweden's 15 January deadline. One application, up to four programmes",
+  "facts": [
+   "Where would you go: Stockholm, Lund, Uppsala or Gothenburg?"
+  ],
+  "ask": "Tell us below",
+  "id": "x-2027-01-12-09",
+  "style": "countdown"
+ },
+ {
+  "photo": "../photos/walk.jpg",
+  "pos": "center 25%",
+  "label": "Whatever you're applying for",
+  "q1": "Keep it simple.",
+  "q2": "Keep it honest. Keep going.",
+  "q3": "We're rooting for you.",
+  "id": "x-2027-01-13-14",
+  "style": "quote"
+ }
+]

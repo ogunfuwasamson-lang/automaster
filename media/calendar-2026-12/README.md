@@ -9,6 +9,10 @@ stock filler rather than branded social posts. The calendar now uses real-photo 
 - Made with `tools/carousel/` on this branch. Photos are from Unsplash (Unsplash Licence); no AI images. Every fact on
   a slide is copied from that post's text, which came from official pages.
 
+Single images (19 Dec 2026): `singles/<post-id>.jpg`, 1080x1350, replace the plain guide preview on 60 LinkedIn and 30 X
+posts and add one designed X post a day; see `tools/carousel/README.md` for the styles. Some X posts reuse the LinkedIn
+image on the same guide (listed in `tools/carousel/specs/reuse.json`).
+
 The history of the retired generated images follows.
 
 
