@@ -21,10 +21,12 @@ blank or blurred), no logos or brand marks, no real landmarks or recognisable un
 graduation cap; 6) suitcase by an airport window at sunrise; 7) empty library reading room; 8) snowy stone campus
 courtyard at dawn; 9) three envelopes, one with a burgundy wax seal; 10) desk globe with a paper aeroplane."
 
-## b01-b10 (to make after the daily limit resets)
+## b01-b10 (made 19 Dec 2026, run 01MA72481TX09CN0JZR0Y4RM8H)
 
 Prompt (series, series_amount 10, 2k, 16:9, watermark false):
 
 A series of 10 warm editorial photographs about an international student's year of applying to universities abroad, shot like a calm lifestyle magazine: soft natural light, shallow depth of field, muted warm palette of cream, oak wood and ink black with small deep burgundy accents, fine film grain, photorealistic. Strict rules for every image: no people and no human faces at all, no readable words, letters or numbers anywhere (any paper, screen, sign, card or board is completely blank or blurred), no logos or brand marks, no real landmarks, skylines or recognisable universities. Scenes, one per image: 1) A cosy desk at night with warm string lights, an open laptop with a blank blurred screen, a mug and a small evergreen sprig, festive but quiet. 2) Colourful fireworks over a generic city skyline at night, seen through a window, with a closed notebook on the windowsill. 3) A few coins, a plain blank bank card with no markings and a blank sheet of paper beside a simple calculator with a blank display on a wooden desk. 4) A microscope and glass laboratory flasks on a clean white laboratory bench in soft daylight. 5) An open laptop with a blank screen on a train table by the window, green countryside blurred outside. 6) An antique hourglass with sand running, beside a neat stack of blank papers and a fountain pen on a wooden desk. 7) An empty lecture hall in morning light, curved rows of wooden seats facing a blank board. 8) A corkboard with several blank cream documents and a small empty photo frame held by burgundy pins, above a tidy desk. 9) An open blank notebook, a pen and a cup of coffee on a windowsill at sunrise. 10) Empty rows of seats at an airport departure gate at sunrise, an aircraft visible through tall glass windows.
 
 Image n of the series is b0n (b10 for the tenth). First use: LinkedIn on 21 Dec 2026, X on 24 Dec 2026.
+
+Kling's free promo had ended by 19 Dec, so this run used the regular endpoint (`kling /v1/image/kling-image-4.0`) at $0.063 per 2K image ($0.63 for the ten, approved by the founder). b03 has a soft blur over the calculator keys (the keys showed garbled digits); everything else is as generated.
