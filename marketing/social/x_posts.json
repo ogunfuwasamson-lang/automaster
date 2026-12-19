@@ -1493,10 +1493,20 @@
  {
   "id": "x-2026-12-26-05",
   "dueAt": "2026-12-26T10:26:00+01:00",
-  "kind": "text",
+  "kind": "images",
   "slug": null,
   "text": "Deadlines in the first week of January: KAUST 3 Jan, Cambridge Judge MBA 4 Jan, MIT Sloan MBAn and MFin and Aalto 5 Jan, Gates Cambridge courses, Eiffel and Oxford Saïd 6 Jan. The sand is running.",
-  "image": null
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/carousels/x-2026-12-26-05/x-2026-12-26-05-1.jpg",
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/carousels/x-2026-12-26-05/x-2026-12-26-05-2.jpg",
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/carousels/x-2026-12-26-05/x-2026-12-26-05-3.jpg"
+  ],
+  "alts": [
+   "Ivyward: First week of January deadlines. 1 to 7 January 2027.",
+   "KAUST: 3 January; Cambridge Judge MBA: 4 January; MIT Sloan MBAn and MFin, Aalto: 5 January; Gates Cambridge, Eiffel, Oxford Saïd: 6 January (Gates: courses with that deadline).",
+   "Want help applying? Ivyward's agents prepare and submit university applications for international students. You check and sign everything before it's sent. Start free at tryivyward.com."
+  ]
  },
  {
   "id": "x-2026-12-26-06",
@@ -1890,10 +1900,20 @@
  {
   "id": "x-2026-12-29-09",
   "dueAt": "2026-12-29T13:56:00+01:00",
-  "kind": "text",
+  "kind": "images",
   "slug": null,
   "text": "Once the offer is unconditional and the CAS arrives, the visa clock starts. Have the money sitting for 28 days, the TB test done if you need one, and your passport valid.",
-  "image": null
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/carousels/x-2026-12-29-09/x-2026-12-29-09-1.jpg",
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/carousels/x-2026-12-29-09/x-2026-12-29-09-2.jpg",
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/carousels/x-2026-12-29-09/x-2026-12-29-09-3.jpg"
+  ],
+  "alts": [
+   "Ivyward: Your CAS starts the visa clock. After the unconditional offer.",
+   "The money: Sitting in your account for 28 days; A TB test: Done, if you need one; Your passport: Check it's valid.",
+   "Applying for 2027? Ivyward's agents prepare and submit university applications for international students. You check and sign everything before it's sent. Start free at tryivyward.com."
+  ]
  },
  {
   "id": "x-2026-12-29-10",
@@ -2011,10 +2031,20 @@
  {
   "id": "x-2026-12-30-09",
   "dueAt": "2026-12-30T13:56:00+01:00",
-  "kind": "text",
+  "kind": "images",
   "slug": null,
   "text": "Money question for the new year: what will your first year abroad actually cost, and who covers each part? Tuition, living costs the visa asks for, the flight, the deposit. Write the numbers down.",
-  "image": null
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/carousels/x-2026-12-30-09/x-2026-12-30-09-1.jpg",
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/carousels/x-2026-12-30-09/x-2026-12-30-09-2.jpg",
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/carousels/x-2026-12-30-09/x-2026-12-30-09-3.jpg"
+  ],
+  "alts": [
+   "Ivyward: What will your first year actually cost?. A money question for the new year.",
+   "Tuition: How much, and who pays it; Living costs the visa asks for: How much, and who pays it; The flight: How much, and who pays it; The deposit: How much, and who pays it.",
+   "Want help applying? Ivyward's agents prepare and submit university applications for international students. You check and sign everything before it's sent. Start free at tryivyward.com."
+  ]
  },
  {
   "id": "x-2026-12-30-10",
@@ -2196,10 +2226,22 @@
  {
   "id": "x-2027-01-01-02",
   "dueAt": "2027-01-01T08:14:00+01:00",
-  "kind": "text",
+  "kind": "images",
   "slug": null,
   "text": "New year, new plan. This month: KAUST (3 Jan), Gates Cambridge courses and Eiffel (6 Jan), Türkiye Bursları opens (10 Jan), UCAS (13 Jan), Swedish applications (15 Jan). Which ones are yours?",
-  "image": null
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/carousels/x-2027-01-01-02/x-2027-01-01-02-1.jpg",
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/carousels/x-2027-01-01-02/x-2027-01-01-02-2.jpg",
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/carousels/x-2027-01-01-02/x-2027-01-01-02-3.jpg",
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/carousels/x-2027-01-01-02/x-2027-01-01-02-4.jpg"
+  ],
+  "alts": [
+   "Ivyward: Your January application plan. New year, new plan.",
+   "KAUST: 3 January; Gates Cambridge courses, Eiffel: 6 January; Türkiye Bursları opens: 10 January.",
+   "UCAS: 13 January; Swedish applications: 15 January.",
+   "Which ones are yours? Ivyward's agents find the scholarships that fit you and prepare the applications. You check and sign everything before it's sent. Start free at tryivyward.com."
+  ]
  },
  {
   "id": "x-2027-01-01-03",
@@ -2981,10 +3023,20 @@
  {
   "id": "x-2027-01-07-09",
   "dueAt": "2027-01-07T13:56:00+01:00",
-  "kind": "text",
+  "kind": "images",
   "slug": null,
   "text": "Funded PhDs are real. In the US and Canada most PhD admissions come with a tuition waiver and a stipend. In Europe you often apply for a salaried position. Either way, the supervisor is the key.",
-  "image": null
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/carousels/x-2027-01-07-09/x-2027-01-07-09-1.jpg",
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/carousels/x-2027-01-07-09/x-2027-01-07-09-2.jpg",
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/carousels/x-2027-01-07-09/x-2027-01-07-09-3.jpg"
+  ],
+  "alts": [
+   "Ivyward: Funded PhDs are real. PhD funding.",
+   "US and Canada: Most PhD admissions come with a tuition waiver and a stipend; Europe: You often apply for a salaried position; Either way: The supervisor is the key.",
+   "Want help applying? Ivyward's agents prepare and submit university applications for international students. You check and sign everything before it's sent. Start free at tryivyward.com."
+  ]
  },
  {
   "id": "x-2027-01-07-10",
