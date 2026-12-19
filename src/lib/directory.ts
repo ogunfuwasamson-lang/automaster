@@ -24,6 +24,7 @@ export interface DirSchool {
   highest: string | null;
   recognition: string | null;
   registry: string;
+  registryId: string; // the school's id in its register (the IPEDS unitid for the US)
   website: string | null;
   admissions: string | null;
   apply: string | null;
@@ -169,6 +170,7 @@ async function load(): Promise<DirSchool[]> {
       highest: r.highest_award,
       recognition: r.recognition,
       registry: r.registry,
+      registryId: r.registry_id,
       website: r.website,
       admissions: r.admissions_url,
       apply: r.application_url,

@@ -8,6 +8,7 @@ import { ShareRow } from "@/components/growth/share-row";
 import { Crumbs, Cta, Faq, LibraryShell, Related, ShortAnswer, longDate } from "@/components/library/library";
 import { COUNTRY_NAME, COUNTRY_SLUG, SLUG_COUNTRY, controlLabel, findSchool, inRegion, regionLabel, registryName, schoolPath, worthIndexing, type DirSchool } from "@/lib/directory";
 import { schoolCopy } from "@/lib/directory-copy";
+import { FACTS_SOURCE, factsFaq, factsSentence, majorCount, pct, range, schoolFacts, usd, type Requirement, type SchoolFacts } from "@/lib/school-facts";
 import { SITE } from "@/lib/site";
 import { metaDescription, pageTitle } from "@/lib/meta-text";
 
@@ -38,7 +39,13 @@ function place(s: DirSchool) {
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const s = await get(params);
   if (!s) return {};
-  const description = metaDescription(`How to apply to ${s.name}${s.nameLocal && s.nameLocal !== s.name ? ` (${s.nameLocal})` : ""} in ${place(s)} from abroad: the official links, what to prepare, and the ${VISA_NAME[s.country]} visa steps.`);
+  const f = schoolFacts(s);
+  const covers = f ? [f.admissions?.open ? "open admission" : f.admissions?.rate != null ? "acceptance rate" : "", f.admissions?.toefl ? "TOEFL" : "", f.cost?.tuition ? "cost per year" : "", majorCount(f) ? "majors" : ""].filter(Boolean) : [];
+  const description = metaDescription(
+    covers.length
+      ? `How to apply to ${s.name} in ${place(s)} from abroad: ${covers.join(", ")}, official links and the F-1 visa steps.`
+      : `How to apply to ${s.name}${s.nameLocal && s.nameLocal !== s.name ? ` (${s.nameLocal})` : ""} in ${place(s)} from abroad: the official links, what to prepare, and the ${VISA_NAME[s.country]} visa steps.`,
+  );
   return {
     title:
       s.nameLocal && s.nameLocal !== s.name
@@ -68,6 +75,107 @@ function Out({ href }: { href: string }) {
   );
 }
 
+const REQ_LABEL: Record<Requirement, string> = { required: "Required", considered: "Considered, not required" };
+
+// the figures IPEDS holds for a US school, section by section; a section with nothing in it is left off
+function FactSections({ name, f }: { name: string; f: SchoolFacts }) {
+  const a = f.admissions;
+  const c = f.cost;
+  const st = f.students;
+  const o = f.outcomes;
+  const admissions = a && (a.open || a.rate != null || a.satRW || a.satMath || a.act || a.toefl || a.essay || a.recommendations || a.tests);
+  const cost = c && (c.tuition || c.roomBoard || c.total);
+  const students = (st && (st.undergrads || st.international != null || st.perTeacher)) || f.campus?.housing;
+  const outcomes = o && (o.graduation != null || o.retention != null);
+  const n = majorCount(f);
+  if (!admissions && !cost && !students && !outcomes && !n) return null;
+  return (
+    <>
+      {admissions && (
+        <section aria-labelledby="admissions-h" className="mt-10">
+          <h2 id="admissions-h" className="font-serif text-[26px]">
+            Admissions
+          </h2>
+          <dl className="mt-3 rounded-2xl border border-line bg-surface px-5">
+            {a.open ? <Fact label="Admission">Open admission: students who meet the basic entry requirements are admitted</Fact> : a.rate != null && <Fact label="Acceptance rate">{`${pct(a.rate)} of ${a.applied ? a.applied.toLocaleString("en-US") + " " : ""}first-year applicants (fall 2023)`}</Fact>}
+            {a.satRW && <Fact label="SAT reading and writing">{`${range(a.satRW)} (middle half of admitted students)`}</Fact>}
+            {a.satMath && <Fact label="SAT math">{`${range(a.satMath)} (middle half)`}</Fact>}
+            {a.act && <Fact label="ACT composite">{`${range(a.act)} (middle half)`}</Fact>}
+            {a.satSubmitting != null && <Fact label="Students sending SAT scores">{`${a.satSubmitting}%`}</Fact>}
+            {a.tests && <Fact label="SAT or ACT scores">{REQ_LABEL[a.tests]}</Fact>}
+            {a.toefl && <Fact label="TOEFL">{REQ_LABEL[a.toefl]}</Fact>}
+            {a.essay && <Fact label="Personal statement">{REQ_LABEL[a.essay]}</Fact>}
+            {a.recommendations && <Fact label="Recommendations">{REQ_LABEL[a.recommendations]}</Fact>}
+          </dl>
+        </section>
+      )}
+      {cost && (
+        <section aria-labelledby="cost-h" className="mt-10">
+          <h2 id="cost-h" className="font-serif text-[26px]">
+            Cost per year
+          </h2>
+          <dl className="mt-3 rounded-2xl border border-line bg-surface px-5">
+            {c.tuition && <Fact label="Tuition and fees">{`${usd(c.tuition)} (the out-of-state rate)`}</Fact>}
+            {c.roomBoard && <Fact label="Room and board">{`${usd(c.roomBoard)} on campus`}</Fact>}
+            {c.books && <Fact label="Books and supplies">{usd(c.books)}</Fact>}
+            {c.total && <Fact label="Total, living on campus">{`About ${usd(c.total)}, including other living costs`}</Fact>}
+          </dl>
+          <p className="mt-3 text-[13.5px] text-muted">
+            {FACTS_SOURCE.year} figures, before any scholarship or aid. For the I-20, {name} will ask you to show funds that cover its own estimate of a year&apos;s costs.
+          </p>
+        </section>
+      )}
+      {students && (
+        <section aria-labelledby="students-h" className="mt-10">
+          <h2 id="students-h" className="font-serif text-[26px]">
+            Students and campus
+          </h2>
+          <dl className="mt-3 rounded-2xl border border-line bg-surface px-5">
+            {st?.undergrads && <Fact label="Undergraduates">{`${st.undergrads.toLocaleString("en-US")} (fall 2023)`}</Fact>}
+            {st?.international != null && <Fact label="From outside the US">{`${pct(st.international)} of undergraduates`}</Fact>}
+            {st?.perTeacher && <Fact label="Students per teacher">{`${st.perTeacher} to 1`}</Fact>}
+            {f.campus?.housing && <Fact label="Housing">{f.campus.housingRequired ? "On campus; first-year students are required to live on campus" : "On-campus housing available"}</Fact>}
+          </dl>
+        </section>
+      )}
+      {outcomes && (
+        <section aria-labelledby="outcomes-h" className="mt-10">
+          <h2 id="outcomes-h" className="font-serif text-[26px]">
+            Graduation
+          </h2>
+          <dl className="mt-3 rounded-2xl border border-line bg-surface px-5">
+            {o.graduation != null && <Fact label="Graduation rate">{`${pct(o.graduation)} finish within ${o.graduationYears ?? 6} years`}</Fact>}
+            {o.retention != null && <Fact label="Return for a second year">{`${pct(o.retention)} of full-time first-year students`}</Fact>}
+          </dl>
+        </section>
+      )}
+      {n > 0 && (
+        <section aria-labelledby="majors-h" className="mt-10">
+          <h2 id="majors-h" className="font-serif text-[26px]">
+            Majors
+          </h2>
+          <p className="mt-3 text-[15px]">{`${name} awarded degrees in ${n} ${n === 1 ? "field" : "fields"} in ${FACTS_SOURCE.year}.`}</p>
+          {(["bachelor", "associate"] as const).map((lvl) =>
+            f.majors?.[lvl]?.length ? (
+              <div key={lvl} className="mt-4">
+                <h3 className="text-[15px] font-medium">{lvl === "bachelor" ? "Bachelor's degrees" : "Associate degrees"}</h3>
+                <ul className="mt-2 columns-1 gap-6 text-[14.5px] leading-relaxed sm:columns-2">
+                  {f.majors[lvl]!.map((m) => (
+                    <li key={m}>{m}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null,
+          )}
+        </section>
+      )}
+      <p className="mt-4 text-[13.5px] text-muted">
+        Figures from {FACTS_SOURCE.name}: {FACTS_SOURCE.year} survey, admissions requirements and test scores from {FACTS_SOURCE.requirementsYear}. They change each year: confirm on {name}&apos;s own pages.
+      </p>
+    </>
+  );
+}
+
 export default async function SchoolPage({ params }: P) {
   const s = await get(params);
   if (!s) notFound();
@@ -77,13 +185,15 @@ export default async function SchoolPage({ params }: P) {
   const guide = UNIVERSITIES.find((u) => u.name.toLowerCase() === s.name.toLowerCase());
   const regionPath = `/schools/${COUNTRY_SLUG[s.country]}/${s.regionSlug}`;
   const copy = schoolCopy(s, where);
-  const answer = copy.answer;
+  const facts = schoolFacts(s);
+  const answer = [copy.answer, facts ? factsSentence(s.name, facts) : null].filter(Boolean).join(" ");
   const control = controlLabel(s.control);
   // a value the register doesn't hold (a website, an english name) says where it came from
   const borrowed = s.issues.filter((i) => /from (wikidata|the hipo)/i.test(i));
 
   const faq: [string, string][] = [
     [`How do I apply to ${s.name}?`, copy.how],
+    ...(facts ? factsFaq(s.name, facts) : []),
     [`Is ${s.name} officially recognised?`, `${s.name} is listed by the ${registryName(s.registry)}${s.recognition ? `: ${s.recognition}` : ""}.`],
     copy.visaQ,
     ...(s.country === "CN" ? [CHINA_CSC] : []),
@@ -136,6 +246,8 @@ export default async function SchoolPage({ params }: P) {
             )}
           </dl>
         </section>
+
+        {facts && <FactSections name={s.name} f={facts} />}
 
         <section aria-labelledby="links-h" className="mt-10">
           <h2 id="links-h" className="font-serif text-[26px]">
