@@ -355,7 +355,7 @@
   "source_type": "university",
   "country": "CA",
   "terms": "robots.txt (carleton.ca) disallows nothing; the database's own page lists every award",
-  "collected_at": "2026-12-19T17:34:08+00:00",
+  "collected_at": "2026-12-19T17:47:42+00:00",
   "records": 1068,
   "rejected": 0,
   "by_status": {
@@ -369,7 +369,7 @@
   },
   "needs_review": 0,
   "intl_eligible": 14,
-  "sha256": "b69b7ebfa2306bd81f3fff34d0380a536c79c1d3de18d09b6122dd95c8288686",
+  "sha256": "2dc240d6b8b4da2307705359369d1df2c4ad45855072b2afa3311ca66f92ff55",
   "parts": 1
  },
  "cccu": {
@@ -923,6 +923,31 @@
   },
   "needs_review": 0
  },
+ "jbs": {
+  "name": "Cambridge Judge Business School's scholarships and loans",
+  "url": "https://www.jbs.cam.ac.uk/scholarships-loans/",
+  "publisher": "Cambridge Judge Business School, University of Cambridge",
+  "source_type": "university",
+  "country": "GB",
+  "terms": "robots.txt has no rule for these pages; every award page in the sitemap",
+  "collected_at": "2026-12-19T17:47:35+00:00",
+  "records": 82,
+  "rejected": 0,
+  "by_status": {
+   "closed": 5,
+   "open": 13,
+   "unknown": 64
+  },
+  "by_category": {
+   "scholarship": 61,
+   "loan": 15,
+   "studentship": 6
+  },
+  "needs_review": 0,
+  "intl_eligible": 11,
+  "sha256": "df74a986086a0ac1058c8b1bfbe2f888335c4c90bab1bdaf62876c529b055ad2",
+  "parts": 1
+ },
  "labonnealternance": {
   "name": "La bonne alternance (apprenticeships in France)",
   "url": "https://labonnealternance.apprentissage.beta.gouv.fr",
@@ -967,6 +992,28 @@
   "needs_review": 0,
   "intl_eligible": 9,
   "sha256": "8a10506ff54ed54f66156a9a5ed7d923f9df530a02be94c4a8ec4f5bacc65af9",
+  "parts": 1
+ },
+ "lbs": {
+  "name": "London Business School's Search for funding",
+  "url": "https://www.london.edu/masters-degrees/financial-aid/search-for-funding",
+  "publisher": "London Business School",
+  "source_type": "university",
+  "country": "GB",
+  "terms": "robots.txt allows these pages (crawl-delay 1); every funding page in the sitemap",
+  "collected_at": "2026-12-19T17:47:48+00:00",
+  "records": 176,
+  "rejected": 1,
+  "by_status": {
+   "unknown": 176
+  },
+  "by_category": {
+   "scholarship": 151,
+   "loan": 25
+  },
+  "needs_review": 0,
+  "intl_eligible": 137,
+  "sha256": "e1b092561580e5b44f2ca041580e65064f52b9378e86be394ff6954d990ae280",
   "parts": 1
  },
  "lincoln": {
@@ -2114,6 +2161,30 @@
   "needs_review": 0,
   "intl_eligible": 144,
   "sha256": "0280ff34fc347c9244d09b3a7477a43ddb223429b473f633d9f3fda5b2ec8d20",
+  "parts": 1
+ },
+ "ustboniface": {
+  "name": "Université de Saint-Boniface's bourses",
+  "url": "https://ustboniface.ca/bourses",
+  "publisher": "Université de Saint-Boniface",
+  "source_type": "university",
+  "country": "CA",
+  "terms": "robots.txt has no rule for these pages; every award page in the sitemap",
+  "collected_at": "2026-12-19T17:47:44+00:00",
+  "records": 110,
+  "rejected": 3,
+  "by_status": {
+   "unknown": 110
+  },
+  "by_category": {
+   "scholarship": 78,
+   "bursary": 16,
+   "prize": 14,
+   "research_grant": 2
+  },
+  "needs_review": 0,
+  "intl_eligible": 1,
+  "sha256": "f7e2b243fa42f844cf6d1b49040465dbfc7ac4ec060c26dac043cda77d66efd0",
   "parts": 1
  },
  "uts": {

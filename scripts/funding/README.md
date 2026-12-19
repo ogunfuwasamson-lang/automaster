@@ -173,6 +173,9 @@ Each collector rewrites its data file and its manifest line; re-running is safe.
 | `bcit` | BCIT's awards, scholarships and bursaries pages | 7 | the institute's own award pages; past-recipient lists and other organisations' awards are left out |
 | `canterbury` | The University of Canterbury's scholarship pages (`/study/getting-started/scholarships/...` in the sitemap) | 348 | list pages (undergraduate, postgraduate, incoming first-year and doctoral scholarships by subject; equity lists) give each award as a card with its purpose, value and closing date (a yearly date such as "31 March" becomes the next one); prestigious and external awards (Rhodes, Sims Empire, Fulbright) have a page each. An award on several lists is kept once, with the lists noted; an equity list doesn't make an award restricted (it also lists awards its group can apply for among others): only the award's own words do. UC's full database is a search form on CommunityForce and isn't read |
 | `carleton` | Carleton University's Awards Database (`/awards/awards/scholarships/awards-db/`: every undergraduate award on one page) | 1,068 | bursaries, scholarships, departmental, athletic, entrance, Indigenous and disability awards; each row's terms, type, programs and whether it needs an application (the page shows these when a row is opened); values where the terms state one (166); departmental awards are by nomination |
+| `lbs` | London Business School's Search for funding (`/masters-degrees/financial-aid/search-for-funding/<award>`) | 176 | read from the data each page carries (its Next.js page data): provider and whether LBS or an outside body, value, who it is open to, programmes, the nationalities it is limited to (137 for named countries), and how to apply (automatic consideration, LBS form or the provider's site) |
+| `jbs` | Cambridge Judge Business School's scholarships and loans (`/scholarships-loans/<award>/`) | 82 | each page's labelled facts (type of funding, programme, provider, value, number of awards, deadline) and its eligibility; outside awards with their own source here (Chevening, Commonwealth, Marshall, Fulbright, Prodigy Finance) are left to it; a share of the fee ("30% of the tuition fee") carries no amount |
+| `ustboniface` | The Université de Saint-Boniface's bourses (`/bourses/<bourse>`, in French) | 110 | each page's fields (type, automatic or by application, value, college or university level, fields of study) and criteria; medals (no value) are left out |
 | `flagship` | the site's own profiles (`src/content/scholarships.ts`), checked on the live official pages | 19 | every amount, full date and name in a profile is looked for on its official page; 11 confirmed, 8 `needs_review` with the facts not found listed in `details.unconfirmed` (several are on deeper pages: add those pages next) |
 
 ## The quarterly recheck (production)
@@ -226,8 +229,8 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
 
 ## Where the runs stand (19 Dec 2026)
 
-- 351,049 records from 95 sources: 217,687 apprenticeships from the two boards (`ihk`, `labonnealternance`) and 133,362
-  scholarships, grants, fellowships and loans. 19 Dec added `carleton` (1,068) and 14,028 awards from 64 more AcademicWorks portals (Indiana, Alberta, Rhode Island,
+- 351,417 records from 98 sources: 217,687 apprenticeships from the two boards (`ihk`, `labonnealternance`) and 133,730
+  scholarships, grants, fellowships and loans. 19 Dec added `carleton` (1,068), `lbs` (176), `jbs` (82), `ustboniface` (110) and 14,028 awards from 64 more AcademicWorks portals (Indiana, Alberta, Rhode Island,
   Harvard Business School, Los Rios, Texas Exes, MUSC, Queens College, Texas State, Red Deer Polytechnic, Olds College, Fanshawe, Lansing and others), `bocconi` (42), `luiss` (18), `utwente` (8), `cccu` (26), `londonmet` (14), `solent` (17), `uel` (13), `bathspa` (27), `torrens` (18), `tru` (52), `bcit` (7). 16 Dec added `campusfrancecountries` (98), `frenchuniversities` (122), `rug` (70), `aalto` (57), `uwe` (28), `sutd` (62), `langara` (440), `centennial` (290), `cranfield` (99), `flinders` (303), `goldsmiths` (52), `hull` (25), `hw` (49), `napier` (38), `plymouth` (36), `scu` (64), `shu` (27), `stir` (61), `swinburne` (72), `uea` (51), `unisq` (80), `uow` (27), `uts` (175), `westernsydney` (154), `westminster` (13), `vu` (57), `lincoln` (25), `rmit` (360), `bradford` (25), `royalholloway` (37). 13 Dec added `imperial` (225), `qmul` (75), `sherbrooke` (73), `brunel` (65). 12 Dec added `canterbury` (348), `memorial` (1,158), `unb` (1,904), `sydney` (1,059), `standrews` (154), `auckland` (722), `massey` (384), `waikato` (118), `surrey` (72). 8 Dec added `scholarshipamerica` (430) and `mastercard` (30); 9 Dec added
   `vliruos` (20), `worldbank` (43), `studyinnl` (44), `turkiye` (6), `ares` (10), `edinburgh` (30), `manchester` (15),
   `mcgill` (2,099), `southampton` (44), `sussex` (62), `york` (42), `western` (2,169), `queens` (1,769), `guelph` (1,747), `uvic` (2,040), and Sheffield's (15) and Bristol's (2) awards in `ukuniversities`.
@@ -257,7 +260,7 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
    - Canada: collected McGill's calendar (`mcgill`), Western's award search (`western`), Queen's award lists (`queens`),
      Guelph's (`guelph`) and UVic's (`uvic`) award searches, UNB's two calendars (`unb`), Memorial's pages (`memorial`), Sherbrooke's répertoire des bourses (`sherbrooke`,
      in French), two colleges' award lists: Langara (`langara`) and Centennial (`centennial`), Thompson Rivers (`tru`), BCIT (`bcit`) and Carleton's
-     Awards Database (`carleton`, every undergraduate award on one page). UPEI's
+     Awards Database (`carleton`, every undergraduate award on one page). Also collected (19 Dec): the Université de Saint-Boniface's bourses (`ustboniface`). UPEI's
      pages are award-cycle notices and a search page (not collected); York's sitemap lists no award pages. Also probed (16 Dec): Humber, George
      Brown and Red River refuse even robots.txt (403); KPU's paged sitemaps are disallowed; Sheridan, NAIT, Seneca, Fanshawe, St. Clair
      and Mohawk list mostly news and stories; BCIT lists 11 pages (not yet read). SFU, Manitoba and
@@ -270,7 +273,7 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
      are spread across departments and news. Toronto Metropolitan has no sitemap.xml. Memorial (`memorial`) is read from its
      scholarships site map page.
    - UK: collected Leeds, Sheffield, Bristol (`ukuniversities`), Edinburgh, Manchester, Southampton, Sussex, York, St
-     Andrews' catalogue (`standrews`, at its 10-second delay), Surrey (`surrey`), Imperial's scholarships search (`imperial`), Queen Mary's
+     Andrews' catalogue (`standrews`, at its 10-second delay), Surrey (`surrey`), Imperial's scholarships search (`imperial`), London Business School's funding search (`lbs`), Cambridge Judge's scholarships and loans (`jbs`), Queen Mary's
      award pages (`qmul`), Brunel's scholarships and current PhD studentships (`brunel`), and Cranfield, UEA, Bradford, Goldsmiths,
      Edinburgh Napier, Stirling, Heriot-Watt, Hull, Plymouth, Royal Holloway, Sheffield Hallam, Westminster and Lincoln (one source each);
      19 Dec: Canterbury Christ Church, London Met, Solent, UEL and Bath Spa. Worcester's fund pages are stories about named recipients, not
@@ -306,7 +309,7 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
      and `X-Version: 2`); a key comes from an account on developer.apprenticeships.education.gov.uk ("If you're working on your
      own"). Not collected: no key yet (16 Dec). Germany's Lehrstellen-Radar blocks AI crawlers by name in its robots.txt and is
      left alone.
-   - Netherlands, Nordics, Asia: collected Groningen (`rug`), Aalto (`aalto`), SUTD (`sutd`) and Twente (`utwente`). Italy: Bocconi
+   - Netherlands, Nordics, Asia: collected Groningen (`rug`), Aalto (`aalto`), SUTD (`sutd`) and Twente (`utwente`). The Singapore Institute of Technology serves a bot challenge (Imperva) instead of its ~450 award pages (left alone); Tsukuba lists ~1,580 yearly scholarship notices in Japanese (local governments and private foundations, mostly for residents; not yet read). Italy: Bocconi
      (`bocconi`) and LUISS (`luiss`); Politecnico di Milano, Padova, Bologna, Sapienza and Milan list few or no award pages. Erasmus
      Rotterdam, Tilburg, Radboud, VU Amsterdam, Eindhoven and Wageningen; Uppsala, Stockholm, Lund, KTH, Chalmers and Linköping; ETH, EPFL
      (research funding for staff), Zurich and Geneva; TUM, LMU, Heidelberg (its talent scholarship pages are scholars' profiles) and the

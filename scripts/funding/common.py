@@ -616,7 +616,7 @@ _NOT_A_LIMIT = re.compile(r"\b(prefer\w*|priority|encouraged|especially|particul
                           r"please contact|if you have a disability|disability (service|advisory|support|team)|support (for|available)|"
                           r"part[- ]time|exceptional circumstances|special consideration|hold (their|the) scholarship|excluding|encourag\w*|"
                           r"carer responsibilit\w*|career (breaks?|interruptions?)|admissions? schemes?|includes?|"
-                          r"disability (field|sector|studies|services)|may (also )?be considered)\b", re.I)
+                          r"disability (field|sector|studies|services)|may (also )?be considered|(?:men|boys) and (?:women|girls)|(?:women|girls) and (?:men|boys))\b", re.I)
 
 
 _THRESHOLD = re.compile(r"\b(?:household |family |annual |residual |parental )?incomes?\b[^.;£$€]{0,40}?[£$€]\s?\d[\d,.]*\s*k?\b"
@@ -658,8 +658,8 @@ def group_limit(name, text, words=GROUP_WORDS):
 _PLACE = r"(?:the\s+)?[A-Z][\w'’.-]+(?:\s+[A-Z][\w'’.-]+){0,3}"
 _FROM_PLACES = re.compile(rf"\b(?:students?|applicants?|candidates?|nationals?|citizens?|scholars?|graduates?)\s+(?:from|of|domiciled in|(?:who are )?resident in)\s+"
                           rf"({_PLACE}(?:\s*,\s*{_PLACE})*(?:\s*,?\s+(?:and|or)\s+{_PLACE})?)")
-_DEMONYM = re.compile(r"\b(?:(?:to|for)\s+([A-Z][a-z]+)\s+(?:students?|nationals?|citizens?|applicants?|graduates?|candidates?)|"
-                      r"([A-Z][a-z]+)\s+(?:nationals?|citizens?))\b")
+_DEMONYM = re.compile(r"\b(?:(?:to|for)\s+([A-Z][a-z]+)\s+(?i:students?|nationals?|citizens?|applicants?|graduates?|candidates?)|"
+                      r"([A-Z][a-z]+)\s+(?i:nationals?|citizens?))\b")  # "Scholarship for Bulgarian Nationals" as well
 
 
 def _country(place):

@@ -152,6 +152,9 @@ jobs:
           - src_tru.py
           - src_bcit.py
           - src_carleton.py
+          - src_lbs.py
+          - src_jbs.py
+          - src_ustboniface.py
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
