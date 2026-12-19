@@ -16,18 +16,21 @@ slots open. It never writes new posts.
 
 | File | Channel | Per day | Times (Lagos) |
 |---|---|---|---|
-| `x_posts.json` | X, @use_ivyward | 15: text, guide links, guide share cards and generated images (465 in all, 61 with an image) | 07:32 … 20:46 |
-| `linkedin_posts.json` | LinkedIn, Ivyward company page | 3, each with a guide's share card or a generated image (93 in all) | 08:36, 12:42, 17:18 |
+| `x_posts.json` | X, @use_ivyward | 15: text, guide links, designed images and carousels (465 in all; from 20 Dec, 61 with designed media) | 07:32 … 20:46 |
+| `linkedin_posts.json` | LinkedIn, Ivyward company page | 3, each with a designed image or a PDF carousel (93 in all) | 08:36, 12:42, 17:18 |
 
 Both files are built by `python3 x_2026-12-14.py` from `x_days_2026_12_14_{a,b}.py` and
 `linkedin_days_2026_12_14_{a,b}.py`. The build checks every post before it writes anything: X's 280-character limit
 (a link counts as 23), each guide link against `src/content/guides`, the rules below, and that each generated image is
-used once on X and once on LinkedIn. Edit the `*_days_*` files and build again; never edit the JSON by hand.
+in `carousels.json` belongs to a calendar post. Edit the `*_days_*` files (or `carousels.json`) and build again; never edit the post JSON by hand.
 
-Each entry has `id`, `dueAt` (ISO, +01:00) and `text`, and may have `image` (+ `alt`), `images` (+ `alts`, X
-carousels) or `document` (`{url, title}`, LinkedIn PDF carousels). Since 19 Dec 2026 the generated photos below are
-retired: list posts get carousels with real Unsplash photos (listed in `carousels.json`, built on the `social-media`
-branch under `media/calendar-2026-12/carousels/`), and the X mood posts that used a photo go out as plain text.
+Each entry has `id`, `dueAt` (ISO, +01:00) and `text`, and may have `image` (+ `alt`), `images` (+ `alts`: one
+designed image or an X carousel of up to 4) or `document` (`{url, title}`, LinkedIn PDF carousels). Since 19 Dec 2026
+the generated photos below are retired, and `carousels.json` decides the media (built on the `social-media` branch):
+- list posts get real-photo carousels, under `media/calendar-2026-12/carousels/`;
+- the posts that used the plain guide share card (60 on LinkedIn, 30 on X) get a designed single image, and one X
+  text post a day gets one too, under `media/calendar-2026-12/singles/` (styles in `tools/carousel/README.md`);
+- the X mood posts that used a generated photo go out as plain text.
 Images used before 19 Dec:
 - the site's own share cards: `https://tryivyward.com/guides/<slug>/opengraph-image`;
 - 20 generated images (Kling Image 4.0, free on Monid for a limited time, 20 images a day per workspace): scenes and
@@ -68,7 +71,7 @@ Ivyward is built; say "application form", not "portal". The X voice follows the 
    - **not in Buffer**: `create_post` with `schedulingType: "automatic"`, `mode: "customScheduled"`, `dueAt`, `text`,
      and the media, uploading each file first with `upload_asset` (from its URL) and attaching it by id:
      - `image` (+ `alt`): one `{image: {id, metadata: {altText: alt}}}`;
-     - `images` (+ `alts`), X carousels: each image in order, up to 4, `{image: {id, metadata: {altText: alts[i]}}}`;
+     - `images` (+ `alts`), on X or LinkedIn: each image in order, up to 4, `{image: {id, metadata: {altText: alts[i]}}}`;
      - `document` (`{url, title}`), LinkedIn carousels: one `{document: {id, title}}` (a swipeable PDF);
      - none of these: a text-only post.
      TikTok `{video: {url}}` plus `metadata.tiktok: {title, isAiGenerated: true}` (the voiceover is AI-generated).

@@ -18,7 +18,8 @@ G = "https://tryivyward.com/guides/"
 BUCKET = "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/"
 # 19 Dec 2026: the generated photos are retired. List posts get carousels (real Unsplash photos, built by
 # media/calendar-2026-12/carousels on the social-media branch); the X "ai" mood posts go out as plain text.
-# carousels.json: post id -> {"images": [up to 4 urls], "alt": [...]} for X, or {"document": {"url", "title"}} for LinkedIn.
+# carousels.json: post id -> {"images": [up to 4 urls], "alt": [...]} (X or LinkedIn), or {"document": {"url", "title"}} (LinkedIn).
+# Images also replace the plain guide preview, and add a designed image to chosen X text posts (19 Dec 2026).
 _CAR_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "carousels.json")
 CAROUSELS = json.load(open(_CAR_PATH)) if os.path.exists(_CAR_PATH) else {}
 L_END = "Ivyward's agents prepare and submit university applications for international students, and you sign everything before it's sent. Start free at tryivyward.com"
@@ -116,6 +117,11 @@ def build():
                     e["kind"] = "text"
             elif kind != "text":
                 problems.append(f"{pid}: unknown kind {kind}")
+            car = CAROUSELS.get(pid, {})
+            if car.get("images") and kind in ("text", "image"):
+                e["kind"], e["image"] = "images", None
+                e.pop("alt", None)
+                e["images"], e["alts"] = car["images"][:4], car.get("alt", [])[:4]
             if kind in ("link", "image") and ref not in slugs:
                 problems.append(f"{pid}: no guide '{ref}'")
             if kind == "ai" and ref not in IMAGES:
@@ -142,6 +148,11 @@ def build():
                     e["document"] = car["document"]
             else:
                 e["image"], e["alt"] = f"{G}{slug}/opengraph-image", f"Ivyward guide: {slug.replace('-', ' ')}"
+            car = CAROUSELS.get(pid, {})
+            if car.get("images") and not e.get("document"):
+                e["image"] = None
+                e.pop("alt", None)
+                e["images"], e["alts"] = car["images"][:4], car.get("alt", [])[:4]
             if slug not in slugs:
                 problems.append(f"{pid}: no guide '{slug}'")
             for u in re.findall(r"tryivyward\.com/guides/([a-z0-9-]+)", text):
@@ -173,4 +184,4 @@ if __name__ == "__main__":
         sys.exit(1)
     json.dump(x, open(os.path.join(here, "x_posts.json"), "w"), ensure_ascii=False, indent=1)
     json.dump(li, open(os.path.join(here, "linkedin_posts.json"), "w"), ensure_ascii=False, indent=1)
-    print(f"X: {len(x)} posts ({sum(1 for e in x if e.get('image') or e.get('images'))} with images), LinkedIn: {len(li)} posts ({sum(1 for e in li if e.get('document'))} carousels); {x[0]['dueAt']} to {x[-1]['dueAt']}")
+    print(f"X: {len(x)} posts ({sum(1 for e in x if e.get('image') or e.get('images'))} with images), LinkedIn: {len(li)} posts ({sum(1 for e in li if e.get('document'))} carousels, {sum(1 for e in li if e.get('images'))} designed images); {x[0]['dueAt']} to {x[-1]['dueAt']}")

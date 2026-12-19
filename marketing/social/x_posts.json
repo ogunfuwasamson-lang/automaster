@@ -733,10 +733,16 @@
  {
   "id": "x-2026-12-20-01",
   "dueAt": "2026-12-20T07:32:00+01:00",
-  "kind": "text",
+  "kind": "images",
   "slug": null,
   "text": "Sunday planning: two weeks until the first big January deadlines. KAUST on 3 January, Gates Cambridge courses and the Eiffel nomination on 6 January. What's on your list?",
-  "image": null
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2026-12-20-01.jpg"
+  ],
+  "alts": [
+   "14 days until the first big January deadlines. 3 January: KAUST; 6 January: Gates Cambridge courses and the Eiffel nomination."
+  ]
  },
  {
   "id": "x-2026-12-20-02",
@@ -757,11 +763,16 @@
  {
   "id": "x-2026-12-20-04",
   "dueAt": "2026-12-20T09:41:00+01:00",
-  "kind": "image",
+  "kind": "images",
   "slug": "study-in-sweden",
   "text": "Swedish Institute Scholarships for Global Professionals: apply to an eligible master's by 15 January 2027, then to SI from 9 to 25 February. It pays tuition, SEK 12,000 a month and a SEK 15,000 travel grant.",
-  "image": "https://tryivyward.com/guides/study-in-sweden/opengraph-image",
-  "alt": "Ivyward guide: study in sweden"
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/li-2026-12-20-1.jpg"
+  ],
+  "alts": [
+   "Studying in Sweden. Hej! One application, up to four programmes. P.S. Swedish Institute scholarship: apply to an eligible master's by 15 Jan, then to SI 9–25 Feb. It pays tuition, SEK 12,000 a month and a SEK 15,000 travel grant. Apply at universityadmissions.se; Non-EU/EEA fee: SEK 900; The fee has its own deadline; Main round closes 15 Jan 2027."
+  ]
  },
  {
   "id": "x-2026-12-20-05",
@@ -838,10 +849,16 @@
  {
   "id": "x-2026-12-20-14",
   "dueAt": "2026-12-20T19:24:00+01:00",
-  "kind": "text",
+  "kind": "images",
   "slug": null,
   "text": "Sunday thought: you don't need to feel ready to apply. You need your documents ready. Feelings catch up later.",
-  "image": null
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2026-12-20-14.jpg"
+  ],
+  "alts": [
+   "Sunday thought: You don't need to feel ready to apply. You need your documents ready. Feelings catch up later."
+  ]
  },
  {
   "id": "x-2026-12-20-15",
@@ -878,11 +895,16 @@
  {
   "id": "x-2026-12-21-04",
   "dueAt": "2026-12-21T09:41:00+01:00",
-  "kind": "image",
+  "kind": "images",
   "slug": "how-to-get-transcripts-from-nigerian-universities",
   "text": "Nigerian graduates: request your official transcript from the registry early, often online, with a processing and courier fee. Official transcripts from Nigerian universities can take several weeks.",
-  "image": "https://tryivyward.com/guides/how-to-get-transcripts-from-nigerian-universities/opengraph-image",
-  "alt": "Ivyward guide: how to get transcripts from nigerian universities"
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2026-12-21-04.jpg"
+  ],
+  "alts": [
+   "Nigerian graduates: Request your official transcript early. It can take several weeks. Usually from the registry, often online, with a processing and courier fee."
+  ]
  },
  {
   "id": "x-2026-12-21-05",
@@ -903,10 +925,16 @@
  {
   "id": "x-2026-12-21-07",
   "dueAt": "2026-12-21T12:09:00+01:00",
-  "kind": "text",
+  "kind": "images",
   "slug": null,
   "text": "Honestly, many students skip IELTS legitimately. Universities in the UK, Canada and the US often accept a degree taught in English or a medium of instruction letter. Each programme sets its own rule, so read its English page.",
-  "image": null
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2026-12-21-07.jpg"
+  ],
+  "alts": [
+   "Honestly: Many students skip IELTS legitimately. Read each programme's English page. Universities in the UK, Canada and the US often accept a degree taught in English or a medium of instruction letter. Each programme sets its own rule."
+  ]
  },
  {
   "id": "x-2026-12-21-08",
@@ -959,11 +987,16 @@
  {
   "id": "x-2026-12-21-14",
   "dueAt": "2026-12-21T19:24:00+01:00",
-  "kind": "image",
+  "kind": "images",
   "slug": "us-f1-student-visa-after-admission",
   "text": "US F-1 visa after admission: the school issues an I-20, you pay the SEVIS fee ($350), fill in the DS-160, pay the $185 visa fee and attend an interview. Some posts also collect a $250 visa integrity fee.",
-  "image": "https://tryivyward.com/guides/us-f1-student-visa-after-admission/opengraph-image",
-  "alt": "Ivyward guide: us f1 student visa after admission"
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/li-2026-12-21-3.jpg"
+  ],
+  "alts": [
+   "The US F-1 student visa, after admission. Form I-20: The school issues it once you show proof of funds; SEVIS I-901 fee: $350; DS-160 + visa fee: Fill in the DS-160 and pay the $185 visa fee; Interview: At a US embassy or consulate. Some posts also collect a $250 visa integrity fee. Check your nationality first: Since 1 January 2026, new F, M and J student visas have been suspended for nationals of a list of countries: partially for some (including Nigeria), fully for others. Ghana, Kenya, India, Pakistan and Ethiopia are not on the lists."
+  ]
  },
  {
   "id": "x-2026-12-21-15",
@@ -1000,11 +1033,16 @@
  {
   "id": "x-2026-12-22-04",
   "dueAt": "2026-12-22T09:41:00+01:00",
-  "kind": "image",
+  "kind": "images",
   "slug": "apply-for-masters-in-the-uk",
   "text": "UK master's: apply directly to each university, not through UCAS. You'll usually need a transcript, a personal statement, two references and proof of English. Most last one year.",
-  "image": "https://tryivyward.com/guides/apply-for-masters-in-the-uk/opengraph-image",
-  "alt": "Ivyward guide: apply for masters in the uk"
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/li-2026-12-22-1.jpg"
+  ],
+  "alts": [
+   "How a UK master's application works. Apply directly: To each university, not through UCAS; Your documents: Usually a degree transcript, a personal statement, two references and proof of English; Apply early: Many admit on a rolling basis. October to January gives you the best chance of a place and of scholarships; After an unconditional offer: You get a CAS and apply for the Student visa. One year, usually: Most UK master's degrees last one year, and popular courses fill, which is why timing matters."
+  ]
  },
  {
   "id": "x-2026-12-22-05",
@@ -1065,10 +1103,16 @@
  {
   "id": "x-2026-12-22-12",
   "dueAt": "2026-12-22T16:37:00+01:00",
-  "kind": "text",
+  "kind": "images",
   "slug": null,
   "text": "Can we normalise not accepting the first offer that arrives? If you're waiting on other schools, ask the first one when it needs your reply. Most graduate offers give you until mid-April.",
-  "image": null
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2026-12-22-12.jpg"
+  ],
+  "alts": [
+   "Can we normalise: Not accepting the first offer that arrives? Ask the first school when it needs your reply. Most graduate offers give you until mid-April."
+  ]
  },
  {
   "id": "x-2026-12-22-13",
@@ -1081,11 +1125,16 @@
  {
   "id": "x-2026-12-22-14",
   "dueAt": "2026-12-22T19:24:00+01:00",
-  "kind": "image",
+  "kind": "images",
   "slug": "how-to-ask-for-more-financial-aid",
   "text": "Many universities will reconsider a scholarship offer if you ask politely with a reason: a better offer from a comparable school, new achievements, or a change in your finances. Never invent a competing offer.",
-  "image": "https://tryivyward.com/guides/how-to-ask-for-more-financial-aid/opengraph-image",
-  "alt": "Ivyward guide: how to ask for more financial aid"
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/li-2026-12-22-3.jpg"
+  ],
+  "alts": [
+   "Scholarship offers: You can ask a university to reconsider a scholarship offer. Never invent a competing offer. Ask politely, with a reason: a better offer from a comparable school, new achievements, or a change in your finances; Email the admissions or financial aid office soon after the offer, attach evidence, and say what amount would let you enrol."
+  ]
  },
  {
   "id": "x-2026-12-22-15",
@@ -1122,11 +1171,16 @@
  {
   "id": "x-2026-12-23-04",
   "dueAt": "2026-12-23T09:41:00+01:00",
-  "kind": "image",
+  "kind": "images",
   "slug": "canada-study-permit-after-admission",
   "text": "Canada study permit after admission: apply online with your letter of acceptance, proof of funds, passport and photos. Fees: CA$150 for the permit and CA$85 for biometrics.",
-  "image": "https://tryivyward.com/guides/canada-study-permit-after-admission/opengraph-image",
-  "alt": "Ivyward guide: canada study permit after admission"
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2026-12-23-04.jpg"
+  ],
+  "alts": [
+   "Canada study permit, after admission. Apply online: With your letter of acceptance, proof of funds, passport and photos; Attestation letter: Not needed for master's and PhD students at public institutions from 1 January 2026; Quebec uses a CAQ; Permit fee: CA$150; Biometrics: CA$85. Proof of funds: From 1 September 2026, a single applicant outside Quebec shows CA$23,448 a year for living costs, plus first-year tuition and travel."
+  ]
  },
  {
   "id": "x-2026-12-23-05",
@@ -1163,10 +1217,16 @@
  {
   "id": "x-2026-12-23-09",
   "dueAt": "2026-12-23T13:56:00+01:00",
-  "kind": "text",
+  "kind": "images",
   "slug": null,
   "text": "Where will you be studying this time next year? Toronto, Berlin, Seoul, Leeds, Doha? Drop your top choice below. We'll cheer you on.",
-  "image": null
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2026-12-23-09.jpg"
+  ],
+  "alts": [
+   "Where will you be studying this time next year? Toronto; Berlin; Seoul; Leeds; Doha. Drop your top choice below. We'll cheer you on."
+  ]
  },
  {
   "id": "x-2026-12-23-10",
@@ -1203,11 +1263,16 @@
  {
   "id": "x-2026-12-23-14",
   "dueAt": "2026-12-23T19:24:00+01:00",
-  "kind": "image",
+  "kind": "images",
   "slug": "study-in-ireland",
   "text": "Irish master's are mostly one-year taught degrees, and universities usually admit on a rolling basis. Apply early for the courses you want most.",
-  "image": "https://tryivyward.com/guides/study-in-ireland/opengraph-image",
-  "alt": "Ivyward guide: study in ireland"
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2026-12-23-14.jpg"
+  ],
+  "alts": [
+   "Studying in Ireland. Irish master's are mostly one-year taught degrees. Universities usually admit on a rolling basis, so apply early for the courses you want most. After: Stamp 1G, 12 months to work; Renewable for another 12; Visa: show €10,000 for living; And at least €6,000 tuition paid."
+  ]
  },
  {
   "id": "x-2026-12-23-15",
@@ -1260,19 +1325,30 @@
  {
   "id": "x-2026-12-24-06",
   "dueAt": "2026-12-24T11:18:00+01:00",
-  "kind": "text",
+  "kind": "images",
   "slug": null,
   "text": "Honestly, it's okay to take Christmas Day off. A deadline on 6 January doesn't need you on 25 December if you've planned the week around it.",
-  "image": null
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2026-12-24-06.jpg"
+  ],
+  "alts": [
+   "Honestly: It's okay to take Christmas Day off. A 6 January deadline doesn't need you on 25 December, if you've planned the week around it."
+  ]
  },
  {
   "id": "x-2026-12-24-07",
   "dueAt": "2026-12-24T12:09:00+01:00",
-  "kind": "image",
+  "kind": "images",
   "slug": "how-to-get-a-fully-funded-scholarship",
   "text": "Getting a fully funded scholarship starts about 12 months before you want to begin: shortlist awards you're eligible for, apply to the universities at the same time, and build the statement around a specific plan with evidence.",
-  "image": "https://tryivyward.com/guides/how-to-get-a-fully-funded-scholarship/opengraph-image",
-  "alt": "Ivyward guide: how to get a fully funded scholarship"
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/li-2026-12-25-2.jpg"
+  ],
+  "alts": [
+   "A 12-month plan for a fully funded scholarship. Shortlist: The awards your citizenship, level and field qualify you for; Apply to universities too: Most awards need an admission, and several decide funding with the course application; One strong statement: Around a specific plan with evidence, adapted to each award's purpose; Ask referees early: And confirm a week before each deadline. What fully funded means: Tuition plus a living allowance, usually with travel. Read what each award covers before you count it."
+  ]
  },
  {
   "id": "x-2026-12-24-08",
@@ -1413,10 +1489,16 @@
  {
   "id": "x-2026-12-25-10",
   "dueAt": "2026-12-25T14:48:00+01:00",
-  "kind": "text",
+  "kind": "images",
   "slug": null,
   "text": "Can we have a Christmas roll call? Drop your country and the country you hope to study in. Let's see how far this community reaches. 🌍",
-  "image": null
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2026-12-25-10.jpg"
+  ],
+  "alts": [
+   "Christmas roll call: Drop your country and the country you hope to study in. Let's see how far this community reaches."
+  ]
  },
  {
   "id": "x-2026-12-25-11",
@@ -1519,11 +1601,16 @@
  {
   "id": "x-2026-12-26-07",
   "dueAt": "2026-12-26T12:09:00+01:00",
-  "kind": "image",
+  "kind": "images",
   "slug": "mba-and-finance-masters-in-europe",
   "text": "European MBA rounds in January: Cambridge Judge 4 January, Oxford Saïd 6 January, IESE 7 January, HEC Paris 11 January, ESADE 13 January and INSEAD 19 January 2027. IESE, INSEAD and HEC run scholarships for African candidates.",
-  "image": "https://tryivyward.com/guides/mba-and-finance-masters-in-europe/opengraph-image",
-  "alt": "Ivyward guide: mba and finance masters in europe"
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/li-2026-12-26-1.jpg"
+  ],
+  "alts": [
+   "European MBA deadlines cluster in January. Cambridge Judge: 4 January 2027; Oxford Saïd: 6 January; IESE: 7 January; HEC Paris: 11 January; ESADE: 13 January; INSEAD: 19 January, for its August 2027 class."
+  ]
  },
  {
   "id": "x-2026-12-26-08",
@@ -1568,10 +1655,16 @@
  {
   "id": "x-2026-12-26-13",
   "dueAt": "2026-12-26T17:51:00+01:00",
-  "kind": "text",
+  "kind": "images",
   "slug": null,
   "text": "Saturday question: what's the hardest part of your application so far? The essay, the money, the documents or the waiting?",
-  "image": null
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2026-12-26-13.jpg"
+  ],
+  "alts": [
+   "What's the hardest part of your application so far? The essay; The money; The documents; The waiting. Tell us below."
+  ]
  },
  {
   "id": "x-2026-12-26-14",
@@ -1616,11 +1709,16 @@
  {
   "id": "x-2026-12-27-04",
   "dueAt": "2026-12-27T09:41:00+01:00",
-  "kind": "image",
+  "kind": "images",
   "slug": "study-in-hungary-and-turkiye-on-scholarship",
   "text": "Stipendium Hungaricum and Türkiye Bursları both fund bachelor's, master's and PhD study: tuition, a monthly stipend, housing and insurance. Hungary's 2027/28 call is due to open soon; the last round closed on 15 January 2026.",
-  "image": "https://tryivyward.com/guides/study-in-hungary-and-turkiye-on-scholarship/opengraph-image",
-  "alt": "Ivyward guide: study in hungary and turkiye on scholarship"
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/li-2026-12-27-2.jpg"
+  ],
+  "alts": [
+   "Hungary or Türkiye? Two scholarships that fund thousands of international students a year. Stipendium Hungaricum: Bachelor's, master's and PhD; Covers: Tuition, a monthly stipend, housing and insurance; Who: Citizens of partner countries, nominated by their home sending authority; When: The 2027/28 call is due to open soon; the last round closed on 15 January 2026. Türkiye Bursları: Bachelor's, master's and PhD; Covers: Tuition, a monthly stipend, housing and insurance; Who: All nationalities, within age limits; When: General application period: 10 January to 20 February. Tip: your country's sending authority may set an earlier date for Stipendium Hungaricum than Hungary does."
+  ]
  },
  {
   "id": "x-2026-12-27-05",
@@ -1673,10 +1771,16 @@
  {
   "id": "x-2026-12-27-11",
   "dueAt": "2026-12-27T15:42:00+01:00",
-  "kind": "text",
+  "kind": "images",
   "slug": null,
   "text": "Can we normalise not applying to everything? Two or three scholarships that fit you, done well, beat ten rushed applications.",
-  "image": null
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2026-12-27-11.jpg"
+  ],
+  "alts": [
+   "2–3 scholarships that fit you, done well, beat ten rushed applications. Can we normalise not applying to everything?."
+  ]
  },
  {
   "id": "x-2026-12-27-12",
@@ -1737,11 +1841,16 @@
  {
   "id": "x-2026-12-28-04",
   "dueAt": "2026-12-28T09:41:00+01:00",
-  "kind": "image",
+  "kind": "images",
   "slug": "scholarships-for-nigerian-and-african-students",
   "text": "Strong fully funded options for Nigerians and many Africans: Chevening, Commonwealth, Mastercard Foundation, Erasmus Mundus, DAAD, Stipendium Hungaricum, Türkiye Bursları, MEXT, GKS and the Chinese Government Scholarship.",
-  "image": "https://tryivyward.com/guides/scholarships-for-nigerian-and-african-students/opengraph-image",
-  "alt": "Ivyward guide: scholarships for nigerian and african students"
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2026-12-28-04.jpg"
+  ],
+  "alts": [
+   "Fully funded options for Nigerians and many Africans: Chevening, Commonwealth, Mastercard Foundation, Erasmus Mundus, DAAD, Stipendium Hungaricum, Türkiye Bursları, MEXT, GKS, Chinese Government. Chevening and both Commonwealth master's schemes have closed for 2027-28. Check each award's next round on its official page."
+  ]
  },
  {
   "id": "x-2026-12-28-05",
@@ -1778,11 +1887,16 @@
  {
   "id": "x-2026-12-28-09",
   "dueAt": "2026-12-28T13:56:00+01:00",
-  "kind": "image",
+  "kind": "images",
   "slug": "daad-scholarships-2027",
   "text": "DAAD EPOS needs about two years of work experience after your first degree, and a degree normally no more than six years old. If that's you, look at the course list this week.",
-  "image": "https://tryivyward.com/guides/daad-scholarships-2027/opengraph-image",
-  "alt": "Ivyward guide: daad scholarships 2027"
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2026-12-28-09.jpg"
+  ],
+  "alts": [
+   "DAAD EPOS: About two years of work experience after your first degree. A degree normally no more than six years old. If that's you, look at the course list this week."
+  ]
  },
  {
   "id": "x-2026-12-28-10",
@@ -1811,10 +1925,16 @@
  {
   "id": "x-2026-12-28-13",
   "dueAt": "2026-12-28T17:51:00+01:00",
-  "kind": "text",
+  "kind": "images",
   "slug": null,
   "text": "Monday tip: block two hours this week with no phone. Use them for the one application that matters most.",
-  "image": null
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2026-12-28-13.jpg"
+  ],
+  "alts": [
+   "2 hours this week, with no phone. Use them for the one application that matters most."
+  ]
  },
  {
   "id": "x-2026-12-28-14",
@@ -1859,11 +1979,16 @@
  {
   "id": "x-2026-12-29-04",
   "dueAt": "2026-12-29T09:41:00+01:00",
-  "kind": "image",
+  "kind": "images",
   "slug": "uk-student-visa-after-admission",
   "text": "UK Student visa after your offer: once it's unconditional the university issues a CAS. You can apply up to 6 months before your course starts. Fee £558, health surcharge £776 for each year.",
-  "image": "https://tryivyward.com/guides/uk-student-visa-after-admission/opengraph-image",
-  "alt": "Ivyward guide: uk student visa after admission"
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2026-12-29-04.jpg"
+  ],
+  "alts": [
+   "UK Student visa, after your offer. CAS: The university issues it once your offer is unconditional; When to apply: Up to 6 months before your course starts; Visa fee: £558; Health surcharge: £776 for each year. Funds held for 28 days: First year's unpaid tuition plus living costs: £1,570 a month in London or £1,203 elsewhere, for up to nine months."
+  ]
  },
  {
   "id": "x-2026-12-29-05",
@@ -1876,10 +2001,16 @@
  {
   "id": "x-2026-12-29-06",
   "dueAt": "2026-12-29T11:18:00+01:00",
-  "kind": "text",
+  "kind": "images",
   "slug": null,
   "text": "Honestly, start your visa folder now, even before an offer: passport, bank statements, transcripts, degree certificate, English evidence. Future you will be grateful.",
-  "image": null
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2026-12-29-06.jpg"
+  ],
+  "alts": [
+   "Honestly: Start your visa folder now, even before an offer. Passport; Bank statements; Transcripts and degree certificate; English evidence."
+  ]
  },
  {
   "id": "x-2026-12-29-07",
@@ -1990,11 +2121,16 @@
  {
   "id": "x-2026-12-30-04",
   "dueAt": "2026-12-30T09:41:00+01:00",
-  "kind": "image",
+  "kind": "images",
   "slug": "how-to-build-a-university-shortlist",
   "text": "Choose universities by programme fit, total cost after funding, visa and post-study work rules for your nationality, and your realistic chances. Not by overall ranking alone.",
-  "image": "https://tryivyward.com/guides/how-to-build-a-university-shortlist/opengraph-image",
-  "alt": "Ivyward guide: how to build a university shortlist"
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2026-12-30-04.jpg"
+  ],
+  "alts": [
+   "Building a shortlist: Choose universities by fit, cost and rules, not by overall ranking alone. Programme fit; Total cost after funding; Visa and post-study work rules for your nationality; Your realistic chances."
+  ]
  },
  {
   "id": "x-2026-12-30-05",
@@ -2007,10 +2143,16 @@
  {
   "id": "x-2026-12-30-06",
   "dueAt": "2026-12-30T11:18:00+01:00",
-  "kind": "text",
+  "kind": "images",
   "slug": null,
   "text": "Honestly, the most useful year-end task: write down your 2027 deadlines in one place, earliest first. That's your January plan done.",
-  "image": null
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2026-12-30-06.jpg"
+  ],
+  "alts": [
+   "Year-end task: Write down your 2027 deadlines in one place, earliest first. That's your January plan done."
+  ]
  },
  {
   "id": "x-2026-12-30-07",
@@ -2129,11 +2271,16 @@
  {
   "id": "x-2026-12-31-05",
   "dueAt": "2026-12-31T10:26:00+01:00",
-  "kind": "image",
+  "kind": "images",
   "slug": "fall-2027-application-timeline",
   "text": "Fall 2027 in the US: Regular Decision deadlines for colleges fall mostly between early December and mid-January (Harvard 1 January, MIT 4 January). Graduate deadlines run from December to February.",
-  "image": "https://tryivyward.com/guides/fall-2027-application-timeline/opengraph-image",
-  "alt": "Ivyward guide: fall 2027 application timeline"
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/li-2026-12-24-3.jpg"
+  ],
+  "alts": [
+   "US Regular Decision for Fall 2027 is now. Harvard: 1 January 2027; MIT: 4 January 2027; Reply to offers: Most colleges ask for your reply by 1 May 2027; Graduate school: About 1 December (many PhDs) to February (many master's); funded offers usually give you until 15 April to reply."
+  ]
  },
  {
   "id": "x-2026-12-31-06",
@@ -2162,10 +2309,16 @@
  {
   "id": "x-2026-12-31-09",
   "dueAt": "2026-12-31T13:56:00+01:00",
-  "kind": "text",
+  "kind": "images",
   "slug": null,
   "text": "Can we have a 2026 roll call? Reply with one win from this year, big or small. Offers, interviews, a finished essay, a passport renewed. Let's celebrate each other. 🎉",
-  "image": null
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2026-12-31-09.jpg"
+  ],
+  "alts": [
+   "2026 roll call: Reply with one win from this year. Big or small. Offers, interviews, a finished essay, a passport renewed. Let's celebrate each other."
+  ]
  },
  {
   "id": "x-2026-12-31-10",
@@ -2294,11 +2447,16 @@
  {
   "id": "x-2027-01-01-09",
   "dueAt": "2027-01-01T13:56:00+01:00",
-  "kind": "image",
+  "kind": "images",
   "slug": "how-to-get-a-fully-funded-scholarship",
   "text": "Fully funded means tuition plus a living allowance, usually with travel. Routes that work: government scholarships, university awards that come with admission, funded PhDs and assistantships, and foundations.",
-  "image": "https://tryivyward.com/guides/how-to-get-a-fully-funded-scholarship/opengraph-image",
-  "alt": "Ivyward guide: how to get a fully funded scholarship"
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2027-01-01-09.jpg"
+  ],
+  "alts": [
+   "Fully funded: Tuition plus a living allowance, usually with travel. That's what fully funded means. Government scholarships; University awards that come with admission; Funded PhDs and assistantships; Foundations."
+  ]
  },
  {
   "id": "x-2027-01-01-10",
@@ -2311,10 +2469,16 @@
  {
   "id": "x-2027-01-01-11",
   "dueAt": "2027-01-01T15:42:00+01:00",
-  "kind": "text",
+  "kind": "images",
   "slug": null,
   "text": "Can we hear your 2027 goal in one line? Country, level, field. Let's see what this community is aiming for. 🌍",
-  "image": null
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2027-01-01-11.jpg"
+  ],
+  "alts": [
+   "2027 goals Your goal in one line: country, level, field. Let's see what this community is aiming for."
+  ]
  },
  {
   "id": "x-2027-01-01-12",
@@ -2383,11 +2547,16 @@
  {
   "id": "x-2027-01-02-05",
   "dueAt": "2027-01-02T10:26:00+01:00",
-  "kind": "image",
+  "kind": "images",
   "slug": "scholarships-for-ghanaian-students",
   "text": "Students from Ghana are eligible for most big fully funded awards: Chevening, Commonwealth, Erasmus Mundus, DAAD, Gates Cambridge, MEXT, GKS, Türkiye Bursları, Stipendium Hungaricum, Mastercard Foundation and Fulbright.",
-  "image": "https://tryivyward.com/guides/scholarships-for-ghanaian-students/opengraph-image",
-  "alt": "Ivyward guide: scholarships for ghanaian students"
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/li-2027-01-02-1.jpg"
+  ],
+  "alts": [
+   "Ghanaian students are eligible for most big awards: Chevening, Commonwealth, Erasmus Mundus, DAAD, Gates Cambridge, MEXT, GKS, Türkiye Bursları, Chinese Government, Mastercard Foundation, Stipendium Hungaricum, Fulbright. Ghana is not on the US visa restriction lists that took effect on 1 January 2026, so Ghanaian students can apply for F-1 visas as usual."
+  ]
  },
  {
   "id": "x-2027-01-02-06",
@@ -2440,10 +2609,16 @@
  {
   "id": "x-2027-01-02-12",
   "dueAt": "2027-01-02T16:37:00+01:00",
-  "kind": "text",
+  "kind": "images",
   "slug": null,
   "text": "Weekend task: reread every essay you've drafted and delete one sentence that doesn't say anything. Then another.",
-  "image": null
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2027-01-02-12.jpg"
+  ],
+  "alts": [
+   "Weekend task: Reread every essay you've drafted. Delete one sentence that doesn't say anything. Then another."
+  ]
  },
  {
   "id": "x-2027-01-02-13",
@@ -2496,11 +2671,16 @@
  {
   "id": "x-2027-01-03-04",
   "dueAt": "2027-01-03T09:41:00+01:00",
-  "kind": "image",
+  "kind": "images",
   "slug": "masters-in-artificial-intelligence-in-europe",
   "text": "AI and machine learning master's in Europe: Aalto (applications to 5 January 2027), KTH Machine Learning (15 January), Amsterdam's MSc AI (31 January for non-EU) and Edinburgh's MSc AI (31 March 2027).",
-  "image": "https://tryivyward.com/guides/masters-in-artificial-intelligence-in-europe/opengraph-image",
-  "alt": "Ivyward guide: masters in artificial intelligence in europe"
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/li-2027-01-03-2.jpg"
+  ],
+  "alts": [
+   "AI and machine learning master's in Europe, 2027. Aalto, machine learning: Applications 7 December 2026 to 5 January 2027; €17,000 a year; KTH, MSc Machine Learning: 15 January 2027; SEK 385,000 for the programme; Amsterdam, MSc AI: Non-EU deadline 31 January; Edinburgh, MSc AI: 31 March 2027; Scholarships: KTH and Aalto: full tuition. Amsterdam: a €26,125 merit scholarship."
+  ]
  },
  {
   "id": "x-2027-01-03-05",
@@ -2553,10 +2733,16 @@
  {
   "id": "x-2027-01-03-11",
   "dueAt": "2027-01-03T15:42:00+01:00",
-  "kind": "text",
+  "kind": "images",
   "slug": null,
   "text": "Can we normalise submitting a day early this week? If your deadline is 6 January, 5 January is the real deadline. Give yourself room for surprises.",
-  "image": null
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2027-01-03-11.jpg"
+  ],
+  "alts": [
+   "5 January is the real deadline if yours is 6 January. Submit a day early this week. Give yourself room for surprises."
+  ]
  },
  {
   "id": "x-2027-01-03-12",
@@ -2617,11 +2803,16 @@
  {
   "id": "x-2027-01-04-04",
   "dueAt": "2027-01-04T09:41:00+01:00",
-  "kind": "image",
+  "kind": "images",
   "slug": "business-analytics-and-finance-masters-in-the-usa",
   "text": "MIT Sloan's Master of Business Analytics and Master of Finance close at 3pm ET on 5 January 2027, which is 9pm in Lagos. Each has a $150 fee, and neither requires the GRE or GMAT.",
-  "image": "https://tryivyward.com/guides/business-analytics-and-finance-masters-in-the-usa/opengraph-image",
-  "alt": "Ivyward guide: business analytics and finance masters in the usa"
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/li-2027-01-04-2.jpg"
+  ],
+  "alts": [
+   "1 day until MIT Sloan's MBAn and MFin close: 5 January 2027, 3pm ET (9pm in Lagos). A $150 application fee for each; Neither requires the GRE or GMAT; Both STEM-designated: eligible F-1 graduates can add a 24-month STEM OPT extension to their 12 months."
+  ]
  },
  {
   "id": "x-2027-01-04-05",
@@ -2634,10 +2825,16 @@
  {
   "id": "x-2027-01-04-06",
   "dueAt": "2027-01-04T11:18:00+01:00",
-  "kind": "text",
+  "kind": "images",
   "slug": null,
   "text": "Honestly, universities reopen today. If you emailed over the holidays and heard nothing, a short, polite follow-up this week is completely fine.",
-  "image": null
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2027-01-04-06.jpg"
+  ],
+  "alts": [
+   "Universities reopen today: Heard nothing over the holidays? A short, polite follow-up this week is completely fine."
+  ]
  },
  {
   "id": "x-2027-01-04-07",
@@ -2658,11 +2855,16 @@
  {
   "id": "x-2027-01-04-09",
   "dueAt": "2027-01-04T13:56:00+01:00",
-  "kind": "image",
+  "kind": "images",
   "slug": "statement-of-purpose-guide",
   "text": "Deadline week tip: finish the statement before the form. The form takes an hour; a statement written at midnight takes a year off your chances.",
-  "image": "https://tryivyward.com/guides/statement-of-purpose-guide/opengraph-image",
-  "alt": "Ivyward guide: statement of purpose guide"
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2027-01-04-09.jpg"
+  ],
+  "alts": [
+   "Deadline week tip: Finish the statement before the form. The form takes an hour. A statement written at midnight takes a year off your chances."
+  ]
  },
  {
   "id": "x-2027-01-04-10",
@@ -2739,11 +2941,16 @@
  {
   "id": "x-2027-01-05-04",
   "dueAt": "2027-01-05T09:41:00+01:00",
-  "kind": "image",
+  "kind": "images",
   "slug": "how-to-get-application-fee-waivers",
   "text": "If you asked for a fee waiver and haven't heard back by deadline day, call or email the programme before you pay. Some reply the same day. Fees are rarely refunded once paid.",
-  "image": "https://tryivyward.com/guides/how-to-get-application-fee-waivers/opengraph-image",
-  "alt": "Ivyward guide: how to get application fee waivers"
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2027-01-05-04.jpg"
+  ],
+  "alts": [
+   "Deadline day: Haven't heard back about your fee waiver? Call or email the programme before you pay. Some reply the same day. Fees are rarely refunded once paid."
+  ]
  },
  {
   "id": "x-2027-01-05-05",
@@ -2756,10 +2963,16 @@
  {
   "id": "x-2027-01-05-06",
   "dueAt": "2027-01-05T11:18:00+01:00",
-  "kind": "text",
+  "kind": "images",
   "slug": null,
   "text": "Honestly, after you submit, take five minutes to save the PDF, the confirmation email and the application ID in one folder. You will need them again.",
-  "image": null
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2027-01-05-06.jpg"
+  ],
+  "alts": [
+   "After you submit: Take five minutes to save it all in one folder. You will need them again. The PDF of your application; The confirmation email; The application ID."
+  ]
  },
  {
   "id": "x-2027-01-05-07",
@@ -2820,11 +3033,16 @@
  {
   "id": "x-2027-01-05-14",
   "dueAt": "2027-01-05T19:24:00+01:00",
-  "kind": "image",
+  "kind": "images",
   "slug": "letters-of-recommendation",
   "text": "Referees for the 6 January deadlines: a polite reminder today is fine. Include the link and the deadline in your time zone and theirs.",
-  "image": "https://tryivyward.com/guides/letters-of-recommendation/opengraph-image",
-  "alt": "Ivyward guide: letters of recommendation"
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2027-01-05-14.jpg"
+  ],
+  "alts": [
+   "6 January deadlines: A polite reminder to your referees today is fine. Include the link and the deadline, in your time zone and theirs."
+  ]
  },
  {
   "id": "x-2027-01-05-15",
@@ -2861,11 +3079,16 @@
  {
   "id": "x-2027-01-06-04",
   "dueAt": "2027-01-06T09:41:00+01:00",
-  "kind": "image",
+  "kind": "images",
   "slug": "scholarships-closing-january-to-march-2027",
   "text": "Coming up after today: Türkiye Bursları opens 10 January, UCAS closes 13 January, Swedish applications close 15 January, and the Joint Japan/World Bank scholarship opens 18 January.",
-  "image": "https://tryivyward.com/guides/scholarships-closing-january-to-march-2027/opengraph-image",
-  "alt": "Ivyward guide: scholarships closing january to march 2027"
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2027-01-06-04.jpg"
+  ],
+  "alts": [
+   "Coming up after today. Türkiye Bursları opens: 10 January; UCAS closes: 13 January; Swedish applications close: 15 January; Joint Japan/World Bank opens: 18 January."
+  ]
  },
  {
   "id": "x-2027-01-06-05",
@@ -2878,10 +3101,16 @@
  {
   "id": "x-2027-01-06-06",
   "dueAt": "2027-01-06T11:18:00+01:00",
-  "kind": "text",
+  "kind": "images",
   "slug": null,
   "text": "Honestly, the week after a big deadline is the best time to start the next application. The documents are fresh and so is the story.",
-  "image": null
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2027-01-06-06.jpg"
+  ],
+  "alts": [
+   "Honestly: The week after a big deadline is the best time to start the next one. The documents are fresh, and so is the story."
+  ]
  },
  {
   "id": "x-2027-01-06-07",
@@ -2982,11 +3211,16 @@
  {
   "id": "x-2027-01-07-04",
   "dueAt": "2027-01-07T09:41:00+01:00",
-  "kind": "image",
+  "kind": "images",
   "slug": "bachelors-in-asia-on-scholarship",
   "text": "Funded bachelor's in Asia: Türkiye Bursları (under 21, applications usually 10 January to 20 February) and CUHK's regular round (closes 7 January 2027). MEXT and Global Korea have closed for 2027 entry.",
-  "image": "https://tryivyward.com/guides/bachelors-in-asia-on-scholarship/opengraph-image",
-  "alt": "Ivyward guide: bachelors in asia on scholarship"
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/li-2027-01-07-2.jpg"
+  ],
+  "alts": [
+   "A fully funded bachelor's in Asia, 2027 entry. Türkiye Bursları: Under 21; applications usually 10 January to 20 February; CUHK, Hong Kong: Regular round closes 7 January 2027, with automatic admission scholarships; MEXT and Global Korea: Closed for 2027 entry. MEXT: born on or after 2 April 2002; ¥117,000 a month; NUS ASEAN Undergraduate: Only for citizens of ASEAN countries."
+  ]
  },
  {
   "id": "x-2027-01-07-05",
@@ -3065,10 +3299,16 @@
  {
   "id": "x-2027-01-07-13",
   "dueAt": "2027-01-07T17:51:00+01:00",
-  "kind": "text",
+  "kind": "images",
   "slug": null,
   "text": "Thursday question: research master's or taught master's? Which are you going for, and why?",
-  "image": null
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2027-01-07-13.jpg"
+  ],
+  "alts": [
+   "Research master's or taught master's? Which are you going for, and why? Research: A thesis with a supervisor; In Canada: An MASc is usually funded. Taught: Course-based; In Canada: An MEng is usually self-funded. Tell us below: which one, and why?"
+  ]
  },
  {
   "id": "x-2027-01-07-14",
@@ -3113,11 +3353,16 @@
  {
   "id": "x-2027-01-08-04",
   "dueAt": "2027-01-08T09:41:00+01:00",
-  "kind": "image",
+  "kind": "images",
   "slug": "scholarship-eligibility-low-gpa-gap-field-change",
   "text": "Can you get a fully funded scholarship with a low GPA, a gap or a field change? Often yes. Chevening sets no minimum degree class; the Swedish Institute asks for work and leadership experience instead of grades.",
-  "image": "https://tryivyward.com/guides/scholarship-eligibility-low-gpa-gap-field-change/opengraph-image",
-  "alt": "Ivyward guide: scholarship eligibility low gpa gap field change"
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/li-2027-01-08-3.jpg"
+  ],
+  "alts": [
+   "Low GPA, a gap, or a new field? Myth: A low GPA, a gap or a change of field rules out a fully funded scholarship. Fact: Often it doesn't. Chevening sets no minimum degree class (a degree that qualifies you for a UK master's, plus two years' work experience). The Swedish Institute sets no grade minimum and asks for work and leadership experience. Stricter: DAAD EPOS: a 4-year degree, top third, no more than six years old. Türkiye Bursları asks for 75% for master's applicants and an age under 30."
+  ]
  },
  {
   "id": "x-2027-01-08-05",
@@ -3130,10 +3375,16 @@
  {
   "id": "x-2027-01-08-06",
   "dueAt": "2027-01-08T11:18:00+01:00",
-  "kind": "text",
+  "kind": "images",
   "slug": null,
   "text": "Honestly, Friday afternoon is perfect for small admin: asking a referee, requesting a transcript, booking an English test. Ten minutes each.",
-  "image": null
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2027-01-08-06.jpg"
+  ],
+  "alts": [
+   "10 minutes each, on a Friday afternoon. Ask a referee; Request a transcript; Book an English test."
+  ]
  },
  {
   "id": "x-2027-01-08-07",
@@ -3234,11 +3485,16 @@
  {
   "id": "x-2027-01-09-04",
   "dueAt": "2027-01-09T09:41:00+01:00",
-  "kind": "image",
+  "kind": "images",
   "slug": "study-in-the-usa-without-ielts",
   "text": "Many US graduate schools waive TOEFL and IELTS for applicants whose degree was taught in English, and many accept the Duolingo English Test. Be ready to speak comfortably about your plans in the visa interview.",
-  "image": "https://tryivyward.com/guides/study-in-the-usa-without-ielts/opengraph-image",
-  "alt": "Ivyward guide: study in the usa without ielts"
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2027-01-09-04.jpg"
+  ],
+  "alts": [
+   "The US without IELTS? Myth: Every US graduate school needs TOEFL or IELTS. Fact: Many US graduate schools waive TOEFL and IELTS for applicants whose degree was taught in English, and many accept the Duolingo English Test. Visa: Be ready to speak comfortably about your plans in the interview. Check each programme's English requirements page before you book a test."
+  ]
  },
  {
   "id": "x-2027-01-09-05",
@@ -3251,10 +3507,16 @@
  {
   "id": "x-2027-01-09-06",
   "dueAt": "2027-01-09T11:18:00+01:00",
-  "kind": "text",
+  "kind": "images",
   "slug": null,
   "text": "Honestly, a good test of a statement: could another applicant send it with their name on it? If yes, it isn't specific enough yet.",
-  "image": null
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2027-01-09-06.jpg"
+  ],
+  "alts": [
+   "A test for your statement: Could another applicant send it with their name on it? If yes, it isn't specific enough yet."
+  ]
  },
  {
   "id": "x-2027-01-09-07",
@@ -3355,11 +3617,16 @@
  {
   "id": "x-2027-01-10-04",
   "dueAt": "2027-01-10T09:41:00+01:00",
-  "kind": "image",
+  "kind": "images",
   "slug": "study-in-sweden",
   "text": "Sweden closes its main round for autumn 2027 on 15 January: one application on universityadmissions.se for up to four programmes. Remember the separate application fee deadline.",
-  "image": "https://tryivyward.com/guides/study-in-sweden/opengraph-image",
-  "alt": "Ivyward guide: study in sweden"
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2027-01-10-04.jpg"
+  ],
+  "alts": [
+   "5 days until Sweden's main round for autumn 2027 closes: 15 January. One application on universityadmissions.se, for up to four programmes; Remember the separate application fee deadline."
+  ]
  },
  {
   "id": "x-2027-01-10-05",
@@ -3428,10 +3695,16 @@
  {
   "id": "x-2027-01-10-13",
   "dueAt": "2027-01-10T17:51:00+01:00",
-  "kind": "text",
+  "kind": "images",
   "slug": null,
   "text": "Sunday question: who's applying for Türkiye Bursları this year? 🙋🏾",
-  "image": null
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2027-01-10-13.jpg"
+  ],
+  "alts": [
+   "Sunday question: Who's applying for Türkiye Bursları this year? Raise your hand below. Applications run from 10 January to 20 February 2027."
+  ]
  },
  {
   "id": "x-2027-01-10-14",
@@ -3476,11 +3749,16 @@
  {
   "id": "x-2027-01-11-04",
   "dueAt": "2027-01-11T09:41:00+01:00",
-  "kind": "image",
+  "kind": "images",
   "slug": "scholarships-for-bangladeshi-students",
   "text": "Bangladeshi students: the next windows are the World Bank's Joint Japan scholarship (18 January to 26 February 2027), Türkiye Bursları (now open to 20 February) and Australia Awards Bangladesh, which says it reopens in early 2027.",
-  "image": "https://tryivyward.com/guides/scholarships-for-bangladeshi-students/opengraph-image",
-  "alt": "Ivyward guide: scholarships for bangladeshi students"
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/li-2027-01-11-3.jpg"
+  ],
+  "alts": [
+   "Bangladeshi students: three windows open soon. Joint Japan/World Bank: 18 January to 26 February 2027; Türkiye Bursları: Open now, to 20 February; Australia Awards Bangladesh: Says it reopens in early 2027; In their own rounds: Commonwealth, Chevening, MEXT, Stipendium Hungaricum. Commonwealth and Chevening closed in October 2026 for 2027 entry."
+  ]
  },
  {
   "id": "x-2027-01-11-05",
@@ -3549,10 +3827,16 @@
  {
   "id": "x-2027-01-11-13",
   "dueAt": "2027-01-11T17:51:00+01:00",
-  "kind": "text",
+  "kind": "images",
   "slug": null,
   "text": "Monday question: which country are you applying from? Let's see who's here. 🌍",
-  "image": null
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2027-01-11-13.jpg"
+  ],
+  "alts": [
+   "Monday question: Which country are you applying from? Let's see who's here."
+  ]
  },
  {
   "id": "x-2027-01-11-14",
@@ -3597,11 +3881,16 @@
  {
   "id": "x-2027-01-12-04",
   "dueAt": "2027-01-12T09:41:00+01:00",
-  "kind": "image",
+  "kind": "images",
   "slug": "scholarships-for-pakistani-students",
   "text": "Pakistani students are eligible for Chevening, Commonwealth, Erasmus Mundus, DAAD, Gates Cambridge, MEXT, GKS, Türkiye Bursları and the Chinese Government Scholarship, plus Fulbright through USEFP and HEC overseas scholarships.",
-  "image": "https://tryivyward.com/guides/scholarships-for-pakistani-students/opengraph-image",
-  "alt": "Ivyward guide: scholarships for pakistani students"
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2027-01-12-04.jpg"
+  ],
+  "alts": [
+   "Pakistani students are eligible for: Chevening, Commonwealth, Erasmus Mundus, DAAD, Gates Cambridge, MEXT, GKS, Türkiye Bursları, Chinese Government, Fulbright (through USEFP), HEC overseas. Check each award's eligibility and next round on its official page."
+  ]
  },
  {
   "id": "x-2027-01-12-05",
@@ -3638,10 +3927,16 @@
  {
   "id": "x-2027-01-12-09",
   "dueAt": "2027-01-12T13:56:00+01:00",
-  "kind": "text",
+  "kind": "images",
   "slug": null,
   "text": "Three days to Sweden's 15 January deadline. One application, up to four programmes. Where would you go: Stockholm, Lund, Uppsala, Gothenburg?",
-  "image": null
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2027-01-12-09.jpg"
+  ],
+  "alts": [
+   "3 days to Sweden's 15 January deadline. One application, up to four programmes. Where would you go: Stockholm, Lund, Uppsala or Gothenburg?."
+  ]
  },
  {
   "id": "x-2027-01-12-10",
@@ -3718,11 +4013,16 @@
  {
   "id": "x-2027-01-13-04",
   "dueAt": "2027-01-13T09:41:00+01:00",
-  "kind": "image",
+  "kind": "images",
   "slug": "post-study-work-visas-by-country",
   "text": "Thinking about work after your degree? The UK Graduate visa is now 18 months (3 years after a PhD), Canada up to 3 years after a master's, Germany up to 18 months, Ireland up to 2 years, the Netherlands and France 1 year.",
-  "image": "https://tryivyward.com/guides/post-study-work-visas-by-country/opengraph-image",
-  "alt": "Ivyward guide: post study work visas by country"
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/li-2027-01-01-3.jpg"
+  ],
+  "alts": [
+   "Post-study work, compared UK: 18 months for new applications (3 years after a PhD); Canada: Up to 3 years for master's graduates; US: 12 months of OPT, plus 24 more after a STEM degree; Germany: Up to 18 months to find a job; Ireland: Up to 2 years after a master's; Netherlands, France: 1 year. Australia: 2 years after a coursework master's, 3 after a research master's or PhD (for applicants aged 35 or under, with exceptions)."
+  ]
  },
  {
   "id": "x-2027-01-13-05",
@@ -3799,10 +4099,16 @@
  {
   "id": "x-2027-01-13-14",
   "dueAt": "2027-01-13T19:24:00+01:00",
-  "kind": "text",
+  "kind": "images",
   "slug": null,
   "text": "Whatever you're applying for: keep it simple, keep it honest, keep going. We're rooting for you. 🌍",
-  "image": null
+  "image": null,
+  "images": [
+   "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/singles/x-2027-01-13-14.jpg"
+  ],
+  "alts": [
+   "Whatever you're applying for: Keep it simple. Keep it honest. Keep going. We're rooting for you."
+  ]
  },
  {
   "id": "x-2027-01-13-15",
