@@ -31,21 +31,21 @@
   "publisher": "each university (hosted by Blackbaud AcademicWorks)",
   "source_type": "university",
   "terms": "robots.txt on each portal: User-agent * Disallow (nothing); public award listings",
-  "notes": "338 university portals with public awards",
-  "collected_at": "2026-12-19T16:37:11+00:00",
-  "records": 105133,
+  "notes": "342 university portals with public awards",
+  "collected_at": "2026-12-19T17:08:45+00:00",
+  "records": 106120,
   "rejected": 151,
   "by_status": {
-   "closed": 30805,
-   "unknown": 16079,
-   "open": 58249
+   "closed": 31564,
+   "unknown": 16087,
+   "open": 58469
   },
   "by_category": {
-   "scholarship": 98238,
+   "scholarship": 99220,
    "bursary": 2910,
    "fellowship": 1798,
-   "prize": 1401,
-   "grant": 389,
+   "prize": 1402,
+   "grant": 393,
    "travel_grant": 195,
    "apprenticeship": 64,
    "loan": 49,
@@ -58,7 +58,7 @@
   },
   "needs_review": 0,
   "intl_eligible": 824,
-  "sha256": "ccf53b9bf60aede135f387d71c4cf1b69139fe5cb370e824f866a1cea27acb33",
+  "sha256": "00dd51c1a24d2cd3dad804d3e3b2d1b19e34786f5dbdde5630d14dc69aa983a2",
   "parts": 6
  },
  "ares": {

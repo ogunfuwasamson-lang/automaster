@@ -225,13 +225,13 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
 
 ## Where the runs stand (19 Dec 2026)
 
-- 347,445 records from 94 sources: 217,687 apprenticeships from the two boards (`ihk`, `labonnealternance`) and 129,758
-  scholarships, grants, fellowships and loans. 19 Dec added 11,492 awards from 54 more AcademicWorks portals (Indiana, Alberta, Rhode Island,
+- 348,432 records from 94 sources: 217,687 apprenticeships from the two boards (`ihk`, `labonnealternance`) and 130,745
+  scholarships, grants, fellowships and loans. 19 Dec added 12,479 awards from 60 more AcademicWorks portals (Indiana, Alberta, Rhode Island,
   Harvard Business School, Los Rios, Texas Exes, MUSC, Queens College, Texas State and others), `bocconi` (42), `luiss` (18), `utwente` (8), `cccu` (26), `londonmet` (14), `solent` (17), `uel` (13), `bathspa` (27), `torrens` (18), `tru` (52), `bcit` (7). 16 Dec added `campusfrancecountries` (98), `frenchuniversities` (122), `rug` (70), `aalto` (57), `uwe` (28), `sutd` (62), `langara` (440), `centennial` (290), `cranfield` (99), `flinders` (303), `goldsmiths` (52), `hull` (25), `hw` (49), `napier` (38), `plymouth` (36), `scu` (64), `shu` (27), `stir` (61), `swinburne` (72), `uea` (51), `unisq` (80), `uow` (27), `uts` (175), `westernsydney` (154), `westminster` (13), `vu` (57), `lincoln` (25), `rmit` (360), `bradford` (25), `royalholloway` (37). 13 Dec added `imperial` (225), `qmul` (75), `sherbrooke` (73), `brunel` (65). 12 Dec added `canterbury` (348), `memorial` (1,158), `unb` (1,904), `sydney` (1,059), `standrews` (154), `auckland` (722), `massey` (384), `waikato` (118), `surrey` (72). 8 Dec added `scholarshipamerica` (430) and `mastercard` (30); 9 Dec added
   `vliruos` (20), `worldbank` (43), `studyinnl` (44), `turkiye` (6), `ares` (10), `edinburgh` (30), `manchester` (15),
   `mcgill` (2,099), `southampton` (44), `sussex` (62), `york` (42), `western` (2,169), `queens` (1,769), `guelph` (1,747), `uvic` (2,040), and Sheffield's (15) and Bristol's (2) awards in `ukuniversities`.
 
-- `academicworks`: 326 portals with public awards (19 Dec: 54 more found, by web search and by the fixed finder), 105,133 awards,
+- `academicworks`: 330 portals with public awards (19 Dec: 60 more found, by web search and by the fixed finder), 106,120 awards,
   87,110 of them read from their own page in full. Later runs read only what's new or changed. `--combine` rebuilds
   the data file and relabels every award with the current rules, without fetching anything.
 - `ihk`: about 10,874 list pages at 1.5 s each (4 to 5 hours); re-running reads cached pages instantly in the same
