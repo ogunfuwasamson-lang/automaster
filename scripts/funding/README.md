@@ -172,6 +172,7 @@ Each collector rewrites its data file and its manifest line; re-running is safe.
 | `tru` | Thompson Rivers University's awards (`/awards/...` and the TRU World scholarships pages) | 52 | awards listed on its pages, one record each; policy, FAQ, committee and loan-guide pages are left out |
 | `bcit` | BCIT's awards, scholarships and bursaries pages | 7 | the institute's own award pages; past-recipient lists and other organisations' awards are left out |
 | `canterbury` | The University of Canterbury's scholarship pages (`/study/getting-started/scholarships/...` in the sitemap) | 348 | list pages (undergraduate, postgraduate, incoming first-year and doctoral scholarships by subject; equity lists) give each award as a card with its purpose, value and closing date (a yearly date such as "31 March" becomes the next one); prestigious and external awards (Rhodes, Sims Empire, Fulbright) have a page each. An award on several lists is kept once, with the lists noted; an equity list doesn't make an award restricted (it also lists awards its group can apply for among others): only the award's own words do. UC's full database is a search form on CommunityForce and isn't read |
+| `carleton` | Carleton University's Awards Database (`/awards/awards/scholarships/awards-db/`: every undergraduate award on one page) | 1,068 | bursaries, scholarships, departmental, athletic, entrance, Indigenous and disability awards; each row's terms, type, programs and whether it needs an application (the page shows these when a row is opened); values where the terms state one (166); departmental awards are by nomination |
 | `flagship` | the site's own profiles (`src/content/scholarships.ts`), checked on the live official pages | 19 | every amount, full date and name in a profile is looked for on its official page; 11 confirmed, 8 `needs_review` with the facts not found listed in `details.unconfirmed` (several are on deeper pages: add those pages next) |
 
 ## The quarterly recheck (production)
@@ -225,14 +226,14 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
 
 ## Where the runs stand (19 Dec 2026)
 
-- 348,432 records from 94 sources: 217,687 apprenticeships from the two boards (`ihk`, `labonnealternance`) and 130,745
-  scholarships, grants, fellowships and loans. 19 Dec added 12,479 awards from 60 more AcademicWorks portals (Indiana, Alberta, Rhode Island,
-  Harvard Business School, Los Rios, Texas Exes, MUSC, Queens College, Texas State and others), `bocconi` (42), `luiss` (18), `utwente` (8), `cccu` (26), `londonmet` (14), `solent` (17), `uel` (13), `bathspa` (27), `torrens` (18), `tru` (52), `bcit` (7). 16 Dec added `campusfrancecountries` (98), `frenchuniversities` (122), `rug` (70), `aalto` (57), `uwe` (28), `sutd` (62), `langara` (440), `centennial` (290), `cranfield` (99), `flinders` (303), `goldsmiths` (52), `hull` (25), `hw` (49), `napier` (38), `plymouth` (36), `scu` (64), `shu` (27), `stir` (61), `swinburne` (72), `uea` (51), `unisq` (80), `uow` (27), `uts` (175), `westernsydney` (154), `westminster` (13), `vu` (57), `lincoln` (25), `rmit` (360), `bradford` (25), `royalholloway` (37). 13 Dec added `imperial` (225), `qmul` (75), `sherbrooke` (73), `brunel` (65). 12 Dec added `canterbury` (348), `memorial` (1,158), `unb` (1,904), `sydney` (1,059), `standrews` (154), `auckland` (722), `massey` (384), `waikato` (118), `surrey` (72). 8 Dec added `scholarshipamerica` (430) and `mastercard` (30); 9 Dec added
+- 351,049 records from 95 sources: 217,687 apprenticeships from the two boards (`ihk`, `labonnealternance`) and 133,362
+  scholarships, grants, fellowships and loans. 19 Dec added `carleton` (1,068) and 14,028 awards from 64 more AcademicWorks portals (Indiana, Alberta, Rhode Island,
+  Harvard Business School, Los Rios, Texas Exes, MUSC, Queens College, Texas State, Red Deer Polytechnic, Olds College, Fanshawe, Lansing and others), `bocconi` (42), `luiss` (18), `utwente` (8), `cccu` (26), `londonmet` (14), `solent` (17), `uel` (13), `bathspa` (27), `torrens` (18), `tru` (52), `bcit` (7). 16 Dec added `campusfrancecountries` (98), `frenchuniversities` (122), `rug` (70), `aalto` (57), `uwe` (28), `sutd` (62), `langara` (440), `centennial` (290), `cranfield` (99), `flinders` (303), `goldsmiths` (52), `hull` (25), `hw` (49), `napier` (38), `plymouth` (36), `scu` (64), `shu` (27), `stir` (61), `swinburne` (72), `uea` (51), `unisq` (80), `uow` (27), `uts` (175), `westernsydney` (154), `westminster` (13), `vu` (57), `lincoln` (25), `rmit` (360), `bradford` (25), `royalholloway` (37). 13 Dec added `imperial` (225), `qmul` (75), `sherbrooke` (73), `brunel` (65). 12 Dec added `canterbury` (348), `memorial` (1,158), `unb` (1,904), `sydney` (1,059), `standrews` (154), `auckland` (722), `massey` (384), `waikato` (118), `surrey` (72). 8 Dec added `scholarshipamerica` (430) and `mastercard` (30); 9 Dec added
   `vliruos` (20), `worldbank` (43), `studyinnl` (44), `turkiye` (6), `ares` (10), `edinburgh` (30), `manchester` (15),
   `mcgill` (2,099), `southampton` (44), `sussex` (62), `york` (42), `western` (2,169), `queens` (1,769), `guelph` (1,747), `uvic` (2,040), and Sheffield's (15) and Bristol's (2) awards in `ukuniversities`.
 
-- `academicworks`: 330 portals with public awards (19 Dec: 60 more found, by web search and by the fixed finder), 106,120 awards,
-  87,110 of them read from their own page in full. Later runs read only what's new or changed. `--combine` rebuilds
+- `academicworks`: 346 portals with public awards (19 Dec: 64 more found, by web search, the fixed finder and Canadian college names), 107,669 awards,
+  about 88,600 of them read from their own page in full. Later runs read only what's new or changed. `--combine` rebuilds
   the data file and relabels every award with the current rules, without fetching anything.
 - `ihk`: about 10,874 list pages at 1.5 s each (4 to 5 hours); re-running reads cached pages instantly in the same
   session, and saves every 500 pages.
@@ -255,14 +256,15 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
    the award pages its sitemaps list, fetching only what robots.txt allows).
    - Canada: collected McGill's calendar (`mcgill`), Western's award search (`western`), Queen's award lists (`queens`),
      Guelph's (`guelph`) and UVic's (`uvic`) award searches, UNB's two calendars (`unb`), Memorial's pages (`memorial`), Sherbrooke's répertoire des bourses (`sherbrooke`,
-     in French), two colleges' award lists: Langara (`langara`) and Centennial (`centennial`), Thompson Rivers (`tru`) and BCIT (`bcit`). UPEI's
+     in French), two colleges' award lists: Langara (`langara`) and Centennial (`centennial`), Thompson Rivers (`tru`), BCIT (`bcit`) and Carleton's
+     Awards Database (`carleton`, every undergraduate award on one page). UPEI's
      pages are award-cycle notices and a search page (not collected); York's sitemap lists no award pages. Also probed (16 Dec): Humber, George
      Brown and Red River refuse even robots.txt (403); KPU's paged sitemaps are disallowed; Sheridan, NAIT, Seneca, Fanshawe, St. Clair
      and Mohawk list mostly news and stories; BCIT lists 11 pages (not yet read). SFU, Manitoba and
      Saskatchewan are in AcademicWorks. Not collectable: Toronto refused; UBC's search refuses robots; Waterloo's
      Awards Directory lives inside its PeopleSoft student system; Alberta and Brock refuse even robots.txt (403);
      McMaster's calendar asks for 120 seconds between requests; Dalhousie lists none of its entrance awards; uOttawa's
-     sitemap has no award pages; Carleton's award site is mostly a glossary; Calgary's and Windsor's award searches
+     sitemap has no award pages; Calgary's and Windsor's award searches
      return awards only for a submitted form; Laurier's sitemaps list no award directory (awards sit on programme
      pages); Acadia describes its awards in general terms (one emailed application each fall); Concordia's award pages
      are spread across departments and news. Toronto Metropolitan has no sitemap.xml. Memorial (`memorial`) is read from its

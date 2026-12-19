@@ -151,6 +151,7 @@ jobs:
           - src_torrens.py
           - src_tru.py
           - src_bcit.py
+          - src_carleton.py
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

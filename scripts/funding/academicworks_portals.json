@@ -4552,5 +4552,49 @@
   "host": "xavier.academicworks.com",
   "title": "All Opportunities - Xavier University Scholarships",
   "found_at": "2026-12-19T15:46:55+00:00"
+ },
+ {
+  "stem": "rdpolytech",
+  "tld": "ca",
+  "country": "CA",
+  "registry": "web_label",
+  "registry_id": null,
+  "name": "Red Deer Polytechnic Scholarships",
+  "host": "rdpolytech.academicworks.ca",
+  "title": "Our Opportunities - Red Deer Polytechnic Scholarships",
+  "found_at": "2026-12-19T17:10:33+00:00"
+ },
+ {
+  "stem": "oldscollege",
+  "tld": "ca",
+  "country": "CA",
+  "registry": "web_label",
+  "registry_id": null,
+  "name": "Olds College of Agriculture & Technology Scholarships",
+  "host": "oldscollege.academicworks.ca",
+  "title": "Our Opportunities - Olds College of Agriculture & Technology Scholarships",
+  "found_at": "2026-12-19T17:10:33+00:00"
+ },
+ {
+  "stem": "fanshawe",
+  "tld": "ca",
+  "country": "CA",
+  "registry": "web_label",
+  "registry_id": null,
+  "name": "Fanshawe College Donor-Funded Student Awards Portal",
+  "host": "fanshawe.academicworks.ca",
+  "title": "All Opportunities - Fanshawe College Donor-Funded Student Awards Portal",
+  "found_at": "2026-12-19T17:10:33+00:00"
+ },
+ {
+  "stem": "lansing",
+  "tld": "com",
+  "country": "US",
+  "registry": "web_search",
+  "registry_id": null,
+  "name": "Lansing Community College - Scholarships",
+  "host": "lansing.academicworks.com",
+  "title": "All Opportunities - Lansing Community College - Scholarships",
+  "found_at": "2026-12-19T17:29:58+00:00"
  }
 ]

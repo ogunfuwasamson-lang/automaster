@@ -31,24 +31,24 @@
   "publisher": "each university (hosted by Blackbaud AcademicWorks)",
   "source_type": "university",
   "terms": "robots.txt on each portal: User-agent * Disallow (nothing); public award listings",
-  "notes": "342 university portals with public awards",
-  "collected_at": "2026-12-19T17:08:45+00:00",
-  "records": 106120,
-  "rejected": 151,
+  "notes": "346 university portals with public awards",
+  "collected_at": "2026-12-19T17:37:46+00:00",
+  "records": 107669,
+  "rejected": 152,
   "by_status": {
-   "closed": 31564,
-   "unknown": 16087,
-   "open": 58469
+   "closed": 32456,
+   "unknown": 16552,
+   "open": 58661
   },
   "by_category": {
-   "scholarship": 99220,
-   "bursary": 2910,
+   "scholarship": 100532,
+   "bursary": 3098,
    "fellowship": 1798,
-   "prize": 1402,
-   "grant": 393,
+   "prize": 1410,
+   "grant": 398,
    "travel_grant": 195,
-   "apprenticeship": 64,
-   "loan": 49,
+   "apprenticeship": 99,
+   "loan": 50,
    "assistantship": 37,
    "research_grant": 19,
    "fee_waiver": 16,
@@ -57,8 +57,8 @@
    "work_study": 2
   },
   "needs_review": 0,
-  "intl_eligible": 824,
-  "sha256": "00dd51c1a24d2cd3dad804d3e3b2d1b19e34786f5dbdde5630d14dc69aa983a2",
+  "intl_eligible": 836,
+  "sha256": "793555da8319edc063d56e18d3841c494a33830f8e8f5e7122d19ebfc6281ffb",
   "parts": 6
  },
  "ares": {
@@ -346,6 +346,30 @@
   "needs_review": 0,
   "intl_eligible": 17,
   "sha256": "e15cae6bb38d5955c7b865bc326bcbc1685642c00c935669565c1e36dbbc699e",
+  "parts": 1
+ },
+ "carleton": {
+  "name": "Carleton University's Awards Database",
+  "url": "https://carleton.ca/awards/awards/scholarships/awards-db/",
+  "publisher": "Carleton University",
+  "source_type": "university",
+  "country": "CA",
+  "terms": "robots.txt (carleton.ca) disallows nothing; the database's own page lists every award",
+  "collected_at": "2026-12-19T17:34:08+00:00",
+  "records": 1068,
+  "rejected": 0,
+  "by_status": {
+   "unknown": 1068
+  },
+  "by_category": {
+   "scholarship": 621,
+   "bursary": 421,
+   "prize": 25,
+   "travel_grant": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 14,
+  "sha256": "b69b7ebfa2306bd81f3fff34d0380a536c79c1d3de18d09b6122dd95c8288686",
   "parts": 1
  },
  "cccu": {
