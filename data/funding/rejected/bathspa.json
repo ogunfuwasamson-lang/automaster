@@ -1,0 +1,37 @@
+[
+ {
+  "source_ref": "bath-spa-university-pandemic-summer-support-fund",
+  "name": "Pandemic Summer Support Fund",
+  "problems": [
+   "an old fund (the pandemic emergency funds)"
+  ]
+ },
+ {
+  "source_ref": "bath-spa-university-pandemic-support-fund",
+  "name": "Pandemic support fund",
+  "problems": [
+   "an old fund (the pandemic emergency funds)"
+  ]
+ },
+ {
+  "source_ref": "bath-spa-university-pgce-bursary",
+  "name": null,
+  "problems": [
+   "301 https://www.bathspa.ac.uk/students/student-finance/scholarships-and-bursaries/bath-spa-university-pgce-bursary/ -> https://www.bathspa.ac.uk/students/student-finance/funding/pgce-funding/"
+  ]
+ },
+ {
+  "source_ref": "explore-it-launch-it-grow-it",
+  "name": "Explore It, Launch It and Grow It",
+  "problems": [
+   "not a single award (a listing or search page)"
+  ]
+ },
+ {
+  "source_ref": "how-to-apply-for-an-international-scholarship",
+  "name": null,
+  "problems": [
+   "not an award page (the index or too little text)"
+  ]
+ }
+]

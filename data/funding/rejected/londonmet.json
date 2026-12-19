@@ -1,0 +1,44 @@
+[
+ {
+  "source_ref": "scholarships",
+  "name": null,
+  "problems": [
+   "the index page of all scholarships, not an award"
+  ]
+ },
+ {
+  "source_ref": "chevening-scholarships",
+  "name": null,
+  "problems": [
+   "a partner scheme collected from its own source"
+  ]
+ },
+ {
+  "source_ref": "international-excellence-scholarship",
+  "name": null,
+  "problems": [
+   "no award details on the page"
+  ]
+ },
+ {
+  "source_ref": "the-vice-chancellors-postgraduate-pgr-scholarships",
+  "name": null,
+  "problems": [
+   "past cohorts only, no open call (archive)"
+  ]
+ },
+ {
+  "source_ref": "the-vice-chancellors-postgraduate-pgr-scholarships/archive---202122-applications",
+  "name": null,
+  "problems": [
+   "an archive of past applications"
+  ]
+ },
+ {
+  "source_ref": "the-vice-chancellors-postgraduate-pgr-scholarships/archive---202324-applications",
+  "name": null,
+  "problems": [
+   "an archive of past applications"
+  ]
+ }
+]

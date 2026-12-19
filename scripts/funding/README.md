@@ -160,6 +160,17 @@ Each collector rewrites its data file and its manifest line; re-running is safe.
 | `aalto` | Aalto University's grants and awards (`/en/grants-and-awards/<item>`) | 57 | scholarships, research grants and travel grants for Aalto students and researchers, including foundation calls the pages pass on; English pages only (46 calls published only in Finnish or Swedish are left out); a fund's total allocation isn't read as the award; many calls are past |
 | `uwe` | UWE Bristol's scholarships and bursaries (`/courses/funding/scholarships-and-bursaries/<award>`) | 28 | international, postgraduate, alumni and widening-participation awards; percentage fee discounts carry no amount; Chevening, Commonwealth and GREAT pages are left to their own sources |
 | `sutd` | The Singapore University of Technology and Design's study and bursary awards (`/financial-aid/study-bursary-awards/<award>/`) | 62 | each award's academic years, eligibility (nationality: "All nationalities" is open to international students, a first criterion of Singapore citizenship or permanent residence is domestic), benefits and terms; all are need-based bursaries or study grants for SUTD undergraduates |
+| `bocconi` | Università Bocconi's funding programmes (`/en/current-students/funding/...` in the sitemap) | 42 | full and partial tuition waivers, the ISU Bocconi scholarship, merit, excellence, women's, AI and sport awards, mobility grants, the 200-hours work-study programme and loans, for bachelor's and master's separately; of the section's 229 pages, the parts of a programme (rules, documents, deadlines, results) are left out and each programme's latest academic year is kept |
+| `luiss` | LUISS Guido Carli's calls (`/en/university/bandi/...`) | 18 | calls for students' scholarships, waivers, prizes and mobility funding; staff hiring, teaching and research calls (102) are left out, and so are calls more than a year past their deadline |
+| `utwente` | The University of Twente's University Foundation scholarships and awards | 8 | scholarships and funds students apply for; past-winner, jury and criteria sub-pages are left out |
+| `cccu` | Canterbury Christ Church University's scholarships and bursaries | 26 | the university's own awards; government schemes it only describes are left out |
+| `londonmet` | London Metropolitan University's scholarships (`/applying/funding-your-studies/scholarships/`) | 14 | regional and alumni scholarships and discounts; an archive of past applications and partner schemes are left out |
+| `solent` | Solent University's scholarships and bursaries | 17 | bursaries for care leavers, estranged students and parents, and welcome scholarships, with value and dates |
+| `uel` | The University of East London's scholarships and bursaries | 13 | the university's postgraduate, alumni and dean's scholarships and bursaries; index pages and partner schemes are left out |
+| `bathspa` | Bath Spa University's scholarships and bursaries | 27 | bursaries, support funds, prizes and international scholarships; an opening that names home students makes an award domestic; the "additional funding sources" pages (US and Canadian loans, veterans' benefits) and the closed pandemic funds are left out |
+| `torrens` | Torrens University Australia's scholarships | 18 | each page's fact cards (value, study level, faculty, applications close, duration) and eligibility; the domestic list's awards are domestic, First Nations awards labelled `restricted_to` |
+| `tru` | Thompson Rivers University's awards (`/awards/...` and the TRU World scholarships pages) | 52 | awards listed on its pages, one record each; policy, FAQ, committee and loan-guide pages are left out |
+| `bcit` | BCIT's awards, scholarships and bursaries pages | 7 | the institute's own award pages; past-recipient lists and other organisations' awards are left out |
 | `canterbury` | The University of Canterbury's scholarship pages (`/study/getting-started/scholarships/...` in the sitemap) | 348 | list pages (undergraduate, postgraduate, incoming first-year and doctoral scholarships by subject; equity lists) give each award as a card with its purpose, value and closing date (a yearly date such as "31 March" becomes the next one); prestigious and external awards (Rhodes, Sims Empire, Fulbright) have a page each. An award on several lists is kept once, with the lists noted; an equity list doesn't make an award restricted (it also lists awards its group can apply for among others): only the award's own words do. UC's full database is a search form on CommunityForce and isn't read |
 | `flagship` | the site's own profiles (`src/content/scholarships.ts`), checked on the live official pages | 19 | every amount, full date and name in a profile is looked for on its official page; 11 confirmed, 8 `needs_review` with the facts not found listed in `details.unconfirmed` (several are on deeper pages: add those pages next) |
 
@@ -212,10 +223,10 @@ a changed site than ended awards (`force` in either workflow, or `psql -v force=
 from the console's review queue (Funding catalog > Review queue: looks right, fix, reject; saved as `funding_reviews`
 with reviewer `staff:<id>`) are put back after every load, so a reload never undoes them.
 
-## Where the runs stand (16 Dec 2026)
+## Where the runs stand (19 Dec 2026)
 
-- 335,711 records from 83 sources: 217,687 apprenticeships from the two boards (`ihk`, `labonnealternance`) and 118,024
-  scholarships, grants, fellowships and loans. 16 Dec added `campusfrancecountries` (98), `frenchuniversities` (122), `rug` (70), `aalto` (57), `uwe` (28), `sutd` (62), `langara` (440), `centennial` (290), `cranfield` (99), `flinders` (303), `goldsmiths` (52), `hull` (25), `hw` (49), `napier` (38), `plymouth` (36), `scu` (64), `shu` (27), `stir` (61), `swinburne` (72), `uea` (51), `unisq` (80), `uow` (27), `uts` (175), `westernsydney` (154), `westminster` (13), `vu` (57), `lincoln` (25), `rmit` (360), `bradford` (25), `royalholloway` (37). 13 Dec added `imperial` (225), `qmul` (75), `sherbrooke` (73), `brunel` (65). 12 Dec added `canterbury` (348), `memorial` (1,158), `unb` (1,904), `sydney` (1,059), `standrews` (154), `auckland` (722), `massey` (384), `waikato` (118), `surrey` (72). 8 Dec added `scholarshipamerica` (430) and `mastercard` (30); 9 Dec added
+- 335,953 records from 94 sources: 217,687 apprenticeships from the two boards (`ihk`, `labonnealternance`) and 118,266
+  scholarships, grants, fellowships and loans. 19 Dec added `bocconi` (42), `luiss` (18), `utwente` (8), `cccu` (26), `londonmet` (14), `solent` (17), `uel` (13), `bathspa` (27), `torrens` (18), `tru` (52), `bcit` (7). 16 Dec added `campusfrancecountries` (98), `frenchuniversities` (122), `rug` (70), `aalto` (57), `uwe` (28), `sutd` (62), `langara` (440), `centennial` (290), `cranfield` (99), `flinders` (303), `goldsmiths` (52), `hull` (25), `hw` (49), `napier` (38), `plymouth` (36), `scu` (64), `shu` (27), `stir` (61), `swinburne` (72), `uea` (51), `unisq` (80), `uow` (27), `uts` (175), `westernsydney` (154), `westminster` (13), `vu` (57), `lincoln` (25), `rmit` (360), `bradford` (25), `royalholloway` (37). 13 Dec added `imperial` (225), `qmul` (75), `sherbrooke` (73), `brunel` (65). 12 Dec added `canterbury` (348), `memorial` (1,158), `unb` (1,904), `sydney` (1,059), `standrews` (154), `auckland` (722), `massey` (384), `waikato` (118), `surrey` (72). 8 Dec added `scholarshipamerica` (430) and `mastercard` (30); 9 Dec added
   `vliruos` (20), `worldbank` (43), `studyinnl` (44), `turkiye` (6), `ares` (10), `edinburgh` (30), `manchester` (15),
   `mcgill` (2,099), `southampton` (44), `sussex` (62), `york` (42), `western` (2,169), `queens` (1,769), `guelph` (1,747), `uvic` (2,040), and Sheffield's (15) and Bristol's (2) awards in `ukuniversities`.
 
@@ -243,7 +254,8 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
    the award pages its sitemaps list, fetching only what robots.txt allows).
    - Canada: collected McGill's calendar (`mcgill`), Western's award search (`western`), Queen's award lists (`queens`),
      Guelph's (`guelph`) and UVic's (`uvic`) award searches, UNB's two calendars (`unb`), Memorial's pages (`memorial`), Sherbrooke's répertoire des bourses (`sherbrooke`,
-     in French), and two colleges' award lists: Langara (`langara`) and Centennial (`centennial`). Also probed (16 Dec): Humber, George
+     in French), two colleges' award lists: Langara (`langara`) and Centennial (`centennial`), Thompson Rivers (`tru`) and BCIT (`bcit`). UPEI's
+     pages are award-cycle notices and a search page (not collected); York's sitemap lists no award pages. Also probed (16 Dec): Humber, George
      Brown and Red River refuse even robots.txt (403); KPU's paged sitemaps are disallowed; Sheridan, NAIT, Seneca, Fanshawe, St. Clair
      and Mohawk list mostly news and stories; BCIT lists 11 pages (not yet read). SFU, Manitoba and
      Saskatchewan are in AcademicWorks. Not collectable: Toronto refused; UBC's search refuses robots; Waterloo's
@@ -257,7 +269,9 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
    - UK: collected Leeds, Sheffield, Bristol (`ukuniversities`), Edinburgh, Manchester, Southampton, Sussex, York, St
      Andrews' catalogue (`standrews`, at its 10-second delay), Surrey (`surrey`), Imperial's scholarships search (`imperial`), Queen Mary's
      award pages (`qmul`), Brunel's scholarships and current PhD studentships (`brunel`), and Cranfield, UEA, Bradford, Goldsmiths,
-     Edinburgh Napier, Stirling, Heriot-Watt, Hull, Plymouth, Royal Holloway, Sheffield Hallam, Westminster and Lincoln (one source each).
+     Edinburgh Napier, Stirling, Heriot-Watt, Hull, Plymouth, Royal Holloway, Sheffield Hallam, Westminster and Lincoln (one source each);
+     19 Dec: Canterbury Christ Church, London Met, Solent, UEL and Bath Spa. Worcester's fund pages are stories about named recipients, not
+     award descriptions (not collected); Northampton, Brighton, St Mary's, Chichester, Sunderland, UWL and Edge Hill list news.
      UWE's 31 award pages are downloaded but not yet read. Also not collectable (16 Dec probe): City, Dundee, Ulster, Nottingham
      Trent, Leeds Beckett, Hertfordshire and Glasgow Caledonian refuse even robots.txt (403); Essex's certificate fails; Portsmouth's,
      Kingston's, Bournemouth's, Bedfordshire's and Aston's sitemaps refuse (403); LJMU's and Birkbeck's are disallowed by robots.txt;
@@ -270,7 +284,8 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
      Durham, Cardiff and Queen's Belfast refuse even robots.txt (403); Aberdeen, Strathclyde, Liverpool and Newcastle list
      no award pages in a sitemap. Next: UEA (mostly PDFs), Kent (17 studentships), Lancaster (help-portal pages).
    - Australia: collected Sydney (`sydney`), UQ (`uq`), RMIT (`rmit`), UTS (`uts`), Western Sydney (`westernsydney`), Flinders
-     (`flinders`), Southern Cross (`scu`), UniSQ (`unisq`), Swinburne (`swinburne`), Wollongong (`uow`) and Victoria University (`vu`).
+     (`flinders`), Southern Cross (`scu`), UniSQ (`unisq`), Swinburne (`swinburne`), Wollongong (`uow`), Victoria University (`vu`)
+     and Torrens (`torrens`). Sunshine Coast, Canberra, Notre Dame and Curtin list few award pages.
      Also refusing even robots.txt (403): Tasmania, New England, Newcastle, La Trobe, James Cook, Griffith, Edith Cowan, Charles
      Sturt and Federation; ACU's and CQU's sitemaps refuse (403); Adelaide's sitemaps list no scholarship pages; Study Australia (`studyaustralia`) covers international
      listings. Not collectable: ANU's robots.txt disallows every address with a query string (`/*?*`), which covers its
@@ -288,7 +303,11 @@ with reviewer `staff:<id>`) are put back after every load, so a reload never und
      and `X-Version: 2`); a key comes from an account on developer.apprenticeships.education.gov.uk ("If you're working on your
      own"). Not collected: no key yet (16 Dec). Germany's Lehrstellen-Radar blocks AI crawlers by name in its robots.txt and is
      left alone.
-   - Netherlands, Nordics, Asia: collected Groningen (`rug`), Aalto (`aalto`) and SUTD (`sutd`). Utrecht's paged sitemaps are
+   - Netherlands, Nordics, Asia: collected Groningen (`rug`), Aalto (`aalto`), SUTD (`sutd`) and Twente (`utwente`). Italy: Bocconi
+     (`bocconi`) and LUISS (`luiss`); Politecnico di Milano, Padova, Bologna, Sapienza and Milan list few or no award pages. Erasmus
+     Rotterdam, Tilburg, Radboud, VU Amsterdam, Eindhoven and Wageningen; Uppsala, Stockholm, Lund, KTH, Chalmers and Linköping; ETH, EPFL
+     (research funding for staff), Zurich and Geneva; TUM, LMU, Heidelberg (its talent scholarship pages are scholars' profiles) and the
+     Berlin universities; IE, ESADE, Navarra, Carlos III and Barcelona: news or a handful of pages, not collected. Utrecht's paged sitemaps are
      disallowed by robots.txt; Leiden, Amsterdam, Delft, Copenhagen, Oslo and NTNU list no award pages; Maastricht's paged sitemaps
      fail; KU Leuven didn't connect. City University of Hong Kong's award pages are honorary awards; HKUST and PolyU list news; CUHK,
      HKBU, Tokyo, Kyoto, Keio and Seoul National have no sitemap.xml; Waseda and Monash Malaysia refuse robots.txt (403).

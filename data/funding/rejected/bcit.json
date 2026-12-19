@@ -1,0 +1,30 @@
+[
+ {
+  "source_ref": "index",
+  "name": null,
+  "problems": [
+   "index of the awards (not one award)"
+  ]
+ },
+ {
+  "source_ref": "award-recipients",
+  "name": null,
+  "problems": [
+   "past recipients (not an award)"
+  ]
+ },
+ {
+  "source_ref": "award-recipients/past-awards-recipients",
+  "name": null,
+  "problems": [
+   "past recipients (not an award)"
+  ]
+ },
+ {
+  "source_ref": "external-awards",
+  "name": null,
+  "problems": [
+   "other organisations' awards (a list, not BCIT's own)"
+  ]
+ }
+]

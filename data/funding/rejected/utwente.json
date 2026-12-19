@@ -1,0 +1,408 @@
+[
+ {
+  "source_ref": "index",
+  "name": null,
+  "problems": [
+   "index page (the list of awards)"
+  ]
+ },
+ {
+  "source_ref": "awards/awarding-advisory-committee-van-den-kroonenberg-award",
+  "name": null,
+  "problems": [
+   "a sub-page of an award (jury, board, background), not an award"
+  ]
+ },
+ {
+  "source_ref": "awards/criteria-and-registration-de-winter-award",
+  "name": null,
+  "problems": [
+   "criteria or sign-up sub-page of an award (not linked from an award page; read with its award when linked)"
+  ]
+ },
+ {
+  "source_ref": "awards/criteria-and-registration-kroonenberg-prize",
+  "name": null,
+  "problems": [
+   "criteria or sign-up sub-page of an award (not linked from an award page; read with its award when linked)"
+  ]
+ },
+ {
+  "source_ref": "awards/interview-alex-pelsmaeker",
+  "name": null,
+  "problems": [
+   "lists past winners or recipients (or interviews with them)"
+  ]
+ },
+ {
+  "source_ref": "awards/interview-dick-theisens",
+  "name": null,
+  "problems": [
+   "lists past winners or recipients (or interviews with them)"
+  ]
+ },
+ {
+  "source_ref": "awards/interview-gert-meppelink",
+  "name": null,
+  "problems": [
+   "lists past winners or recipients (or interviews with them)"
+  ]
+ },
+ {
+  "source_ref": "awards/interview-john-schuilenburg",
+  "name": null,
+  "problems": [
+   "lists past winners or recipients (or interviews with them)"
+  ]
+ },
+ {
+  "source_ref": "awards/interview-per-slycke",
+  "name": null,
+  "problems": [
+   "lists past winners or recipients (or interviews with them)"
+  ]
+ },
+ {
+  "source_ref": "awards/interviews-vdkroonenbergaward",
+  "name": null,
+  "problems": [
+   "lists past winners or recipients (or interviews with them)"
+  ]
+ },
+ {
+  "source_ref": "awards/jury-hoytema-award",
+  "name": null,
+  "problems": [
+   "a sub-page of an award (jury, board, background), not an award"
+  ]
+ },
+ {
+  "source_ref": "awards/list-of-winners-de-winter-award",
+  "name": null,
+  "problems": [
+   "lists past winners or recipients (or interviews with them)"
+  ]
+ },
+ {
+  "source_ref": "awards/list-of-winners-van-den-kroonenberg-award",
+  "name": null,
+  "problems": [
+   "lists past winners or recipients (or interviews with them)"
+  ]
+ },
+ {
+  "source_ref": "awards/panel-de-winter-award",
+  "name": null,
+  "problems": [
+   "a sub-page of an award (jury, board, background), not an award"
+  ]
+ },
+ {
+  "source_ref": "awards/who-is-dr-hoytema",
+  "name": null,
+  "problems": [
+   "a sub-page of an award (jury, board, background), not an award"
+  ]
+ },
+ {
+  "source_ref": "awards/who-is-professor-de-winter",
+  "name": null,
+  "problems": [
+   "a sub-page of an award (jury, board, background), not an award"
+  ]
+ },
+ {
+  "source_ref": "awards/who-is-van-den-kroonenberg",
+  "name": null,
+  "problems": [
+   "a sub-page of an award (jury, board, background), not an award"
+  ]
+ },
+ {
+  "source_ref": "awards/winnaar-hoytema-award",
+  "name": null,
+  "problems": [
+   "lists past winners or recipients (or interviews with them)"
+  ]
+ },
+ {
+  "source_ref": "awards/winner-de-winter-award-2025",
+  "name": null,
+  "problems": [
+   "lists past winners or recipients (or interviews with them)"
+  ]
+ },
+ {
+  "source_ref": "awards/winner-kroonenberg-award-2021",
+  "name": null,
+  "problems": [
+   "lists past winners or recipients (or interviews with them)"
+  ]
+ },
+ {
+  "source_ref": "awards/winner-kroonenberg-award",
+  "name": null,
+  "problems": [
+   "lists past winners or recipients (or interviews with them)"
+  ]
+ },
+ {
+  "source_ref": "hoytema-award",
+  "name": null,
+  "problems": [
+   "not for students (a prize or voucher for staff, professionals or entrepreneurs)"
+  ]
+ },
+ {
+  "source_ref": "passion-for-aviation-scholarship",
+  "name": null,
+  "problems": [
+   "not an award page (no award details: a biography or a list of links)"
+  ]
+ },
+ {
+  "source_ref": "professor-de-winter-award",
+  "name": null,
+  "problems": [
+   "not for students (a prize or voucher for staff, professionals or entrepreneurs)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/board-kipaji-scholarship",
+  "name": null,
+  "problems": [
+   "a sub-page of an award (jury, board, background), not an award"
+  ]
+ },
+ {
+  "source_ref": "scholarships/criteria-and-application-visser-stokhuijzen-scholarship",
+  "name": null,
+  "problems": [
+   "criteria or sign-up sub-page of an award (not linked from an award page; read with its award when linked)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/criteria-and-registration-riezebos-scholarship",
+  "name": null,
+  "problems": [
+   "criteria or sign-up sub-page of an award (not linked from an award page; read with its award when linked)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/criteria-and-registration-van-damme",
+  "name": null,
+  "problems": [
+   "criteria or sign-up sub-page of an award (not linked from an award page; read with its award when linked)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/criteria-de-breed-kreiken-innovation-scholarship",
+  "name": null,
+  "problems": [
+   "criteria or sign-up sub-page of an award (not linked from an award page; read with its award when linked)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/jury-visser-stokhuijzen-scholarship",
+  "name": null,
+  "problems": [
+   "a sub-page of an award (jury, board, background), not an award"
+  ]
+ },
+ {
+  "source_ref": "scholarships/kipajischolarship-recipient",
+  "name": null,
+  "problems": [
+   "lists past winners or recipients (or interviews with them)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/list-of-recipients-de-winter-scholarship",
+  "name": null,
+  "problems": [
+   "lists past winners or recipients (or interviews with them)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/list-of-recipients-ehealth-voucher",
+  "name": null,
+  "problems": [
+   "lists past winners or recipients (or interviews with them)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/list-of-recipients-kipaji-scholarship",
+  "name": null,
+  "problems": [
+   "lists past winners or recipients (or interviews with them)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/list-of-recipients-van-damme",
+  "name": null,
+  "problems": [
+   "lists past winners or recipients (or interviews with them)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/marina-van-damme-english",
+  "name": "Marina van Damme Scholarship 2016",
+  "problems": [
+   "an old call"
+  ]
+ },
+ {
+  "source_ref": "scholarships/niersfund-ehealth-voucher-apply",
+  "name": null,
+  "problems": [
+   "criteria or sign-up sub-page of an award (not linked from an award page; read with its award when linked)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/niersfund-ehealth-voucher-jury",
+  "name": null,
+  "problems": [
+   "a sub-page of an award (jury, board, background), not an award"
+  ]
+ },
+ {
+  "source_ref": "scholarships/niersfund-ehealth-voucher-winner",
+  "name": null,
+  "problems": [
+   "lists past winners or recipients (or interviews with them)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/panel-marina-van-damme",
+  "name": null,
+  "problems": [
+   "a sub-page of an award (jury, board, background), not an award"
+  ]
+ },
+ {
+  "source_ref": "scholarships/panel-riezebos",
+  "name": null,
+  "problems": [
+   "a sub-page of an award (jury, board, background), not an award"
+  ]
+ },
+ {
+  "source_ref": "scholarships/procedure-de-breed-kreiken-innovation-scholarship",
+  "name": null,
+  "problems": [
+   "criteria or sign-up sub-page of an award (not linked from an award page; read with its award when linked)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/recipients-riezebos",
+  "name": null,
+  "problems": [
+   "lists past winners or recipients (or interviews with them)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/recipients-visser-stokhuijzen-scholarship",
+  "name": null,
+  "problems": [
+   "lists past winners or recipients (or interviews with them)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/requirements-kipaji",
+  "name": null,
+  "problems": [
+   "criteria or sign-up sub-page of an award (not linked from an award page; read with its award when linked)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/van-damme-previous-winners",
+  "name": null,
+  "problems": [
+   "lists past winners or recipients (or interviews with them)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/vandamme-newsletter",
+  "name": null,
+  "problems": [
+   "a sub-page of an award (jury, board, background), not an award"
+  ]
+ },
+ {
+  "source_ref": "scholarships/visser-stokhuijzen-voucher",
+  "name": null,
+  "problems": [
+   "not for students (a prize or voucher for staff, professionals or entrepreneurs)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/who-are-visser-stokhuijzen",
+  "name": null,
+  "problems": [
+   "a sub-page of an award (jury, board, background), not an award"
+  ]
+ },
+ {
+  "source_ref": "scholarships/who-is-jlm-niers",
+  "name": null,
+  "problems": [
+   "a sub-page of an award (jury, board, background), not an award"
+  ]
+ },
+ {
+  "source_ref": "scholarships/who-is-marina-van-damme",
+  "name": null,
+  "problems": [
+   "a sub-page of an award (jury, board, background), not an award"
+  ]
+ },
+ {
+  "source_ref": "scholarships/who-is-peter-riezebos",
+  "name": null,
+  "problems": [
+   "a sub-page of an award (jury, board, background), not an award"
+  ]
+ },
+ {
+  "source_ref": "scholarships/who-was-de-breed-kreiken",
+  "name": null,
+  "problems": [
+   "a sub-page of an award (jury, board, background), not an award"
+  ]
+ },
+ {
+  "source_ref": "scholarships/winner-debreedkreiken",
+  "name": null,
+  "problems": [
+   "lists past winners or recipients (or interviews with them)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/winner-narina-van-damme-scholarship-2026",
+  "name": null,
+  "problems": [
+   "lists past winners or recipients (or interviews with them)"
+  ]
+ },
+ {
+  "source_ref": "scholarships/winner-van-damme",
+  "name": null,
+  "problems": [
+   "lists past winners or recipients (or interviews with them)"
+  ]
+ },
+ {
+  "source_ref": "van-den-kroonenberg-award",
+  "name": null,
+  "problems": [
+   "not for students (a prize or voucher for staff, professionals or entrepreneurs)"
+  ]
+ },
+ {
+  "source_ref": "visser-stokhuijzen-voucher",
+  "name": null,
+  "problems": [
+   "not for students (a prize or voucher for staff, professionals or entrepreneurs)"
+  ]
+ }
+]

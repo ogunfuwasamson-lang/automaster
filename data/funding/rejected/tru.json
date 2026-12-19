@@ -1,0 +1,282 @@
+[
+ {
+  "source_ref": "awards",
+  "name": null,
+  "problems": [
+   "index of awards or award-search sites (not one award)"
+  ]
+ },
+ {
+  "source_ref": "awards/award-policies",
+  "name": null,
+  "problems": [
+   "policy, FAQ or contact page (not an award)"
+  ]
+ },
+ {
+  "source_ref": "awards/awards",
+  "name": null,
+  "problems": [
+   "index of awards or award-search sites (not one award)"
+  ]
+ },
+ {
+  "source_ref": "awards/awards/awards-definitions",
+  "name": null,
+  "problems": [
+   "policy, FAQ or contact page (not an award)"
+  ]
+ },
+ {
+  "source_ref": "awards/awards/faq",
+  "name": null,
+  "problems": [
+   "policy, FAQ or contact page (not an award)"
+  ]
+ },
+ {
+  "source_ref": "awards/awards/in-course-awards",
+  "name": null,
+  "problems": [
+   "table of application windows for in-course awards (awards are named in the Awards Guide, not here)"
+  ]
+ },
+ {
+  "source_ref": "awards/awards/international",
+  "name": null,
+  "problems": [
+   "no award found on the page (a guide, an index or general information)"
+  ]
+ },
+ {
+  "source_ref": "awards/awards/thank-your-donor",
+  "name": null,
+  "problems": [
+   "policy, FAQ or contact page (not an award)"
+  ]
+ },
+ {
+  "source_ref": "awards/awards/thank-your-donor/samples",
+  "name": null,
+  "problems": [
+   "policy, FAQ or contact page (not an award)"
+  ]
+ },
+ {
+  "source_ref": "awards/contact",
+  "name": null,
+  "problems": [
+   "policy, FAQ or contact page (not an award)"
+  ]
+ },
+ {
+  "source_ref": "awards/external-funding",
+  "name": null,
+  "problems": [
+   "index of awards or award-search sites (not one award)"
+  ]
+ },
+ {
+  "source_ref": "awards/financial-advising",
+  "name": null,
+  "problems": [
+   "budgeting and money-management guide (not an award)"
+  ]
+ },
+ {
+  "source_ref": "awards/financial-advising/budgeting",
+  "name": null,
+  "problems": [
+   "budgeting and money-management guide (not an award)"
+  ]
+ },
+ {
+  "source_ref": "awards/financial-advising/finance-parents",
+  "name": null,
+  "problems": [
+   "budgeting and money-management guide (not an award)"
+  ]
+ },
+ {
+  "source_ref": "awards/financial-advising/financial-resources",
+  "name": null,
+  "problems": [
+   "budgeting and money-management guide (not an award)"
+  ]
+ },
+ {
+  "source_ref": "awards/financial-advising/financial-tools",
+  "name": null,
+  "problems": [
+   "budgeting and money-management guide (not an award)"
+  ]
+ },
+ {
+  "source_ref": "awards/government-programs",
+  "name": null,
+  "problems": [
+   "student loan and student-aid guide (not an award)"
+  ]
+ },
+ {
+  "source_ref": "awards/government-programs/faq",
+  "name": null,
+  "problems": [
+   "policy, FAQ or contact page (not an award)"
+  ]
+ },
+ {
+  "source_ref": "awards/government-programs/outside-bc",
+  "name": null,
+  "problems": [
+   "student loan and student-aid guide (not an award)"
+  ]
+ },
+ {
+  "source_ref": "awards/government-programs/part-time",
+  "name": null,
+  "problems": [
+   "student loan and student-aid guide (not an award)"
+  ]
+ },
+ {
+  "source_ref": "awards/government-programs/strongerbc-future-skills-grant/strongerbc-future-skills-grant-form",
+  "name": null,
+  "problems": [
+   "application form (not an award)"
+  ]
+ },
+ {
+  "source_ref": "awards/government-programs/student-aid",
+  "name": null,
+  "problems": [
+   "student loan and student-aid guide (not an award)"
+  ]
+ },
+ {
+  "source_ref": "awards/government-programs/student-loan",
+  "name": null,
+  "problems": [
+   "student loan and student-aid guide (not an award)"
+  ]
+ },
+ {
+  "source_ref": "awards/government-programs/us-student-aid",
+  "name": null,
+  "problems": [
+   "student loan and student-aid guide (not an award)"
+  ]
+ },
+ {
+  "source_ref": "awards/open-learning",
+  "name": null,
+  "problems": [
+   "information page (not an award)"
+  ]
+ },
+ {
+  "source_ref": "awards/open-learning/full-time",
+  "name": null,
+  "problems": [
+   "information page (not an award)"
+  ]
+ },
+ {
+  "source_ref": "awards/open-learning/help",
+  "name": null,
+  "problems": [
+   "information page (not an award)"
+  ]
+ },
+ {
+  "source_ref": "awards/paymentrequests",
+  "name": null,
+  "problems": [
+   "policy, FAQ or contact page (not an award)"
+  ]
+ },
+ {
+  "source_ref": "awards/status",
+  "name": null,
+  "problems": [
+   "policy, FAQ or contact page (not an award)"
+  ]
+ },
+ {
+  "source_ref": "awards/student-awards-key-dates",
+  "name": null,
+  "problems": [
+   "information page (not an award)"
+  ]
+ },
+ {
+  "source_ref": "awards/work-study/workstudy-job-roster",
+  "name": null,
+  "problems": [
+   "job roster (not an award)"
+  ]
+ },
+ {
+  "source_ref": "law/students/awards/application-form",
+  "name": null,
+  "problems": [
+   "application form (not an award)"
+  ]
+ },
+ {
+  "source_ref": "law/students/awards/faculty-of-law-valedictorians-and-medal-winners",
+  "name": null,
+  "problems": [
+   "past recipients (not an award)"
+  ]
+ },
+ {
+  "source_ref": "senate/committees/awards/contact",
+  "name": null,
+  "problems": [
+   "senate committee page (not an award)"
+  ]
+ },
+ {
+  "source_ref": "senate/committees/awards/forms",
+  "name": null,
+  "problems": [
+   "senate committee page (not an award)"
+  ]
+ },
+ {
+  "source_ref": "senate/committees/awards/meeting-schedule",
+  "name": null,
+  "problems": [
+   "senate committee page (not an award)"
+  ]
+ },
+ {
+  "source_ref": "senate/committees/awards/minutes",
+  "name": null,
+  "problems": [
+   "senate committee page (not an award)"
+  ]
+ },
+ {
+  "source_ref": "senate/committees/awards/report-senate",
+  "name": null,
+  "problems": [
+   "senate committee page (not an award)"
+  ]
+ },
+ {
+  "source_ref": "senate/committees/awards/roster",
+  "name": null,
+  "problems": [
+   "senate committee page (not an award)"
+  ]
+ },
+ {
+  "source_ref": "senate/committees/awards/terms",
+  "name": null,
+  "problems": [
+   "senate committee page (not an award)"
+  ]
+ }
+]

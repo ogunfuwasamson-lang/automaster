@@ -140,6 +140,17 @@ jobs:
           - src_aalto.py
           - src_uwe.py
           - src_sutd.py
+          - src_bocconi.py
+          - src_luiss.py
+          - src_utwente.py
+          - src_cccu.py
+          - src_londonmet.py
+          - src_solent.py
+          - src_uel.py
+          - src_bathspa.py
+          - src_torrens.py
+          - src_tru.py
+          - src_bcit.py
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

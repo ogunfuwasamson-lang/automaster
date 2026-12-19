@@ -133,6 +133,85 @@
   },
   "needs_review": 0
  },
+ "bathspa": {
+  "name": "Bath Spa University's scholarships and bursaries",
+  "url": "https://www.bathspa.ac.uk/students/student-finance/scholarships-and-bursaries/",
+  "publisher": "Bath Spa University",
+  "source_type": "university",
+  "country": "GB",
+  "terms": "robots.txt asks for 0.5 s between requests and has no rule for these pages; every award page in the sitemap",
+  "collected_at": "2026-12-19T14:59:04+00:00",
+  "records": 27,
+  "rejected": 5,
+  "by_status": {
+   "unknown": 20,
+   "closed": 3,
+   "open": 4
+  },
+  "by_category": {
+   "bursary": 14,
+   "scholarship": 9,
+   "prize": 2,
+   "fellowship": 1,
+   "loan": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 6,
+  "sha256": "838d08f4845c0f7781f2d65beaf9b26bfa7a03e68fefa728afea76b400bdb23a",
+  "parts": 1
+ },
+ "bcit": {
+  "name": "BCIT's awards, scholarships and bursaries",
+  "url": "https://www.bcit.ca/financial-aid/awards-scholarships-bursaries/",
+  "publisher": "British Columbia Institute of Technology",
+  "source_type": "university",
+  "country": "CA",
+  "terms": "robots.txt has no rule for these pages; every page under the awards path in the sitemap",
+  "collected_at": "2026-12-19T14:55:29+00:00",
+  "records": 7,
+  "rejected": 4,
+  "by_status": {
+   "unknown": 3,
+   "closed": 2,
+   "upcoming": 1,
+   "open": 1
+  },
+  "by_category": {
+   "scholarship": 3,
+   "bursary": 3,
+   "grant": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 2,
+  "sha256": "cf7f8d89d955e01541b38240735e572d98d3b560fdaca3248cce8def2f590bf9",
+  "parts": 1
+ },
+ "bocconi": {
+  "name": "Università Bocconi's funding programmes",
+  "url": "https://www.unibocconi.it/en/current-students/funding",
+  "publisher": "Università Bocconi",
+  "source_type": "university",
+  "country": "IT",
+  "terms": "robots.txt has no rule for these pages; the programme pages in the sitemap, the latest academic year of each",
+  "collected_at": "2026-12-19T14:57:43+00:00",
+  "records": 42,
+  "rejected": 187,
+  "by_status": {
+   "unknown": 39,
+   "closed": 3
+  },
+  "by_category": {
+   "tuition_discount": 18,
+   "scholarship": 16,
+   "loan": 5,
+   "travel_grant": 2,
+   "work_study": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 0,
+  "sha256": "d6f1d324c1e5d421e35d6a46b22fa16b6b84267d5ea153535b049f0b0a7ea616",
+  "parts": 1
+ },
  "bradford": {
   "name": "The University of Bradford's scholarships",
   "url": "https://www.bradford.ac.uk/scholarships/",
@@ -267,6 +346,31 @@
   "needs_review": 0,
   "intl_eligible": 17,
   "sha256": "e15cae6bb38d5955c7b865bc326bcbc1685642c00c935669565c1e36dbbc699e",
+  "parts": 1
+ },
+ "cccu": {
+  "name": "Canterbury Christ Church University's scholarships and bursaries",
+  "url": "https://www.canterbury.ac.uk/study-here/fees-and-funding/scholarships-and-bursaries",
+  "publisher": "Canterbury Christ Church University",
+  "source_type": "university",
+  "country": "GB",
+  "terms": "robots.txt has no rule for these pages; every award page in the sitemap, read from the page's own data (government schemes only described by the university are left out)",
+  "collected_at": "2026-12-19T14:55:29+00:00",
+  "records": 26,
+  "rejected": 4,
+  "by_status": {
+   "unknown": 17,
+   "closed": 9
+  },
+  "by_category": {
+   "scholarship": 23,
+   "bursary": 1,
+   "tuition_discount": 1,
+   "grant": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 6,
+  "sha256": "8978d3cf428bea8ca74c602821ab1e26f3cd49d661e2a9260d8dfba3ab7c1f8e",
   "parts": 1
  },
  "centennial": {
@@ -863,6 +967,54 @@
   "sha256": "c2316d9a5d93deec225932b760e26fbbc17b4e55e8b4aec74047f6dc4627d6e2",
   "parts": 1
  },
+ "londonmet": {
+  "name": "London Metropolitan University's scholarships",
+  "url": "https://www.londonmet.ac.uk/applying/funding-your-studies/scholarships/",
+  "publisher": "London Metropolitan University",
+  "source_type": "university",
+  "country": "GB",
+  "terms": "robots.txt has no rule for these pages; every page of the scholarships section in the sitemap (the index, archives and partner schemes are left out)",
+  "collected_at": "2026-12-19T14:55:29+00:00",
+  "records": 14,
+  "rejected": 6,
+  "by_status": {
+   "unknown": 13,
+   "closed": 1
+  },
+  "by_category": {
+   "scholarship": 13,
+   "tuition_discount": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 11,
+  "sha256": "07375dde8d9dca6a8cb8cb08921739f2417d07acc25ed6455967abc5ec3a0f82",
+  "parts": 1
+ },
+ "luiss": {
+  "name": "LUISS Guido Carli's calls for students (bandi)",
+  "url": "https://www.luiss.it/en/university/bandi/",
+  "publisher": "LUISS Guido Carli",
+  "source_type": "university",
+  "country": "IT",
+  "terms": "robots.txt has no rule for these pages; every page under /en/university/bandi/ in the sitemap, the student calls kept and the staff, research, tender and procurement calls rejected",
+  "collected_at": "2026-12-19T14:55:29+00:00",
+  "records": 18,
+  "rejected": 109,
+  "by_status": {
+   "closed": 9,
+   "open": 9
+  },
+  "by_category": {
+   "scholarship": 10,
+   "prize": 5,
+   "work_study": 2,
+   "fee_waiver": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 3,
+  "sha256": "8ec2adaf30991848ff3a706f1eeaab08cbbcd8bcbeee1989505fa62f889b2145",
+  "parts": 1
+ },
  "manchester": {
   "name": "The University of Manchester's scholarships for international students",
   "url": "https://www.manchester.ac.uk/study/international/finance-and-scholarships/funding/",
@@ -1304,6 +1456,31 @@
   "sha256": "e65a99f5131a108db6da0ef0978372d01523332ea9ffced1741fa9f2c43a7716",
   "parts": 1
  },
+ "solent": {
+  "name": "Solent University's scholarships and bursaries",
+  "url": "https://www.solent.ac.uk/finance/scholarships-and-bursaries",
+  "publisher": "Solent University",
+  "source_type": "university",
+  "country": "GB",
+  "terms": "robots.txt has no rule for these pages; every award page in the sitemap",
+  "collected_at": "2026-12-19T14:55:29+00:00",
+  "records": 17,
+  "rejected": 0,
+  "by_status": {
+   "closed": 12,
+   "open": 1,
+   "unknown": 4
+  },
+  "by_category": {
+   "bursary": 11,
+   "scholarship": 5,
+   "tuition_discount": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 5,
+  "sha256": "2d9fff5e80c59d9b4c3bc0ae40f4ffdfb27839f111ab3361b66371bb802c8191",
+  "parts": 1
+ },
  "southampton": {
   "name": "The University of Southampton's scholarships",
   "url": "https://www.southampton.ac.uk/study/fees-funding/scholarships",
@@ -1639,6 +1816,55 @@
   "sha256": "495b4781fccd6a6e6c9311d1fa902e24febd44412f36b43983e9e5978403a540",
   "parts": 1
  },
+ "torrens": {
+  "name": "Torrens University Australia's scholarships",
+  "url": "https://www.torrens.edu.au/how-to-apply/fees-scholarships/scholarships",
+  "publisher": "Torrens University Australia",
+  "source_type": "university",
+  "country": "AU",
+  "terms": "robots.txt has no rule for these pages; every scholarship page in the sitemap",
+  "collected_at": "2026-12-19T14:58:46+00:00",
+  "records": 18,
+  "rejected": 3,
+  "by_status": {
+   "unknown": 17,
+   "rolling": 1
+  },
+  "by_category": {
+   "scholarship": 18
+  },
+  "needs_review": 0,
+  "intl_eligible": 9,
+  "sha256": "661250a461cd0df190049cb559d2d78288a52953a01dceba604eecc181fd9afb",
+  "parts": 1
+ },
+ "tru": {
+  "name": "Thompson Rivers University's scholarships, awards and bursaries",
+  "url": "https://www.tru.ca/awards/",
+  "publisher": "Thompson Rivers University",
+  "source_type": "university",
+  "country": "CA",
+  "terms": "robots.txt has no rule for these pages; the award pages of the student awards, TRU World scholarships, study abroad and law sections in the sitemap",
+  "collected_at": "2026-12-19T14:55:29+00:00",
+  "records": 52,
+  "rejected": 40,
+  "by_status": {
+   "rolling": 1,
+   "unknown": 51
+  },
+  "by_category": {
+   "scholarship": 38,
+   "bursary": 7,
+   "grant": 4,
+   "loan": 1,
+   "fee_waiver": 1,
+   "work_study": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 7,
+  "sha256": "00ad91b484c0d650f8e22d7b6753c90b5b748f06c126f49a882ea7898f70aaeb",
+  "parts": 1
+ },
  "turkiye": {
   "name": "Türkiye Scholarships (Türkiye Bursları)",
   "url": "https://www.turkiyeburslari.gov.tr/fulltimeprograms",
@@ -1686,6 +1912,29 @@
   "needs_review": 0,
   "intl_eligible": 29,
   "sha256": "bfe5bca36e1e78ae2878c727b4ec01b447bd7425759fda86433ce4da9eb0f0c8",
+  "parts": 1
+ },
+ "uel": {
+  "name": "The University of East London's scholarships and bursaries",
+  "url": "https://www.uel.ac.uk/study/fees-funding/scholarships-bursaries",
+  "publisher": "University of East London",
+  "source_type": "university",
+  "country": "GB",
+  "terms": "robots.txt has no rule for these pages; every page of the scholarships and bursaries section in the sitemap (index pages, the application guide and partner schemes are left out)",
+  "collected_at": "2026-12-19T14:55:29+00:00",
+  "records": 13,
+  "rejected": 5,
+  "by_status": {
+   "unknown": 13
+  },
+  "by_category": {
+   "scholarship": 9,
+   "bursary": 3,
+   "tuition_discount": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 1,
+  "sha256": "b19d1ece8c4fcc8e2ce5a84d97c6a47f545998f1289084b8435385f18fc03eb2",
   "parts": 1
  },
  "ukuniversities": {
@@ -1867,6 +2116,30 @@
   "needs_review": 0,
   "intl_eligible": 18,
   "sha256": "c199b23e5209ba1b7fe3b98283c91e45167ec6a4c027cab32973a5de05888558",
+  "parts": 1
+ },
+ "utwente": {
+  "name": "The University of Twente's University Foundation awards and scholarships",
+  "url": "https://www.utwente.nl/en/universityfoundation/awards-and-scholarships/",
+  "publisher": "Twente University Fund (Universiteitsfonds Twente)",
+  "source_type": "university",
+  "country": "NL",
+  "terms": "robots.txt has no rule for these pages; every page under /en/universityfoundation/awards-and-scholarships/ in the sitemap",
+  "collected_at": "2026-12-19T14:55:29+00:00",
+  "records": 8,
+  "rejected": 58,
+  "by_status": {
+   "unknown": 7,
+   "open": 1
+  },
+  "by_category": {
+   "scholarship": 6,
+   "grant": 1,
+   "prize": 1
+  },
+  "needs_review": 0,
+  "intl_eligible": 2,
+  "sha256": "ead6566f6377f9fd5cbd91efd0a8d991546f144bbaed13a6cfad11f2eebcd023",
   "parts": 1
  },
  "uvic": {
