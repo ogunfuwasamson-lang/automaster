@@ -24,7 +24,11 @@ Both files are built by `python3 x_2026-12-14.py` from `x_days_2026_12_14_{a,b}.
 (a link counts as 23), each guide link against `src/content/guides`, the rules below, and that each generated image is
 used once on X and once on LinkedIn. Edit the `*_days_*` files and build again; never edit the JSON by hand.
 
-Each entry has `id`, `dueAt` (ISO, +01:00), `text`, and `image` (+ `alt`). Two kinds of image:
+Each entry has `id`, `dueAt` (ISO, +01:00) and `text`, and may have `image` (+ `alt`), `images` (+ `alts`, X
+carousels) or `document` (`{url, title}`, LinkedIn PDF carousels). Since 19 Dec 2026 the generated photos below are
+retired: list posts get carousels with real Unsplash photos (listed in `carousels.json`, built on the `social-media`
+branch under `media/calendar-2026-12/carousels/`), and the X mood posts that used a photo go out as plain text.
+Images used before 19 Dec:
 - the site's own share cards: `https://tryivyward.com/guides/<slug>/opengraph-image`;
 - 20 generated images (Kling Image 4.0, free on Monid for a limited time, 20 images a day per workspace): scenes and
   objects only, with no faces, no readable text, no logos and no real landmarks. They're in `media/calendar-2026-12/` on
@@ -62,8 +66,12 @@ Ivyward is built; say "application form", not "portal". The X voice follows the 
    - a **draft** with that `dueAt`: `edit_post` with `postId`, `mode: "customScheduled"`, the same `dueAt` and
      `saveToDraft: false` (if Buffer refuses, `create_post` with `draftId` = the draft's id and the same fields);
    - **not in Buffer**: `create_post` with `schedulingType: "automatic"`, `mode: "customScheduled"`, `dueAt`, `text`,
-     and the asset: X/LinkedIn `{image: {url, metadata: {altText: alt}}}` when the entry has an image; TikTok
-     `{video: {url}}` plus `metadata.tiktok: {title, isAiGenerated: true}` (the voiceover is AI-generated).
+     and the media, uploading each file first with `upload_asset` (from its URL) and attaching it by id:
+     - `image` (+ `alt`): one `{image: {id, metadata: {altText: alt}}}`;
+     - `images` (+ `alts`), X carousels: each image in order, up to 4, `{image: {id, metadata: {altText: alts[i]}}}`;
+     - `document` (`{url, title}`), LinkedIn carousels: one `{document: {id, title}}` (a swipeable PDF);
+     - none of these: a text-only post.
+     TikTok `{video: {url}}` plus `metadata.tiktok: {title, isAiGenerated: true}` (the voiceover is AI-generated).
 4. An entry whose `dueAt` passed less than 2 hours ago and that never reached Buffer: schedule it 10 minutes from
    now (then 15, 20 … for the next ones), so nothing is lost after a missed run. Older ones: skip and list them.
 5. If a TikTok video URL isn't there yet (Buffer says it can't fetch it), leave that entry for the next run.

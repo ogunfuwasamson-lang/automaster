@@ -246,7 +246,7 @@ DAYS_B = [
 ("text", None, "Ivyward's agents can apply for scholarships as well as programmes: the strategist plans the angle, the writer drafts from your facts, and you sign before anything is sent."),
 ("text", None, "Three days to Sweden's 15 January deadline. One application, up to four programmes. Where would you go: Stockholm, Lund, Uppsala, Gothenburg?"),
 ("text", None, "A little reminder: TU Delft closes on 15 January 2027 for its most popular programmes. Popular programmes fill first everywhere. Don't wait for the last day."),
-("link", "study-in-the-netherlands", "Dutch residence permits: in 2026 you must show €1,130.77 a month for living costs at university level, on top of tuition. The university applies for the permit for you."),
+("link", "study-in-the-netherlands", "Dutch residence permits: in 2027 you must show €1,167.64 a month for living costs at university level, on top of tuition. The university applies for the permit for you."),
 ("text", None, "Can we talk about ESADE? Its MBA round closes tomorrow, 13 January. INSEAD's August 2027 class follows on 19 January."),
 ("text", None, "Tuesday question: what's left on your list before 15 January?"),
 ("text", None, "One more day to UCAS. Go and finish it. 💪🏾"),

@@ -473,7 +473,7 @@ Guide: {G}scholarships-for-indian-students
 - Apply through Studielink and the university's own system, usually by 1 February to 1 May for non-EU applicants (earlier for scholarships)
 - Most master's degrees are taught in English
 - The university applies for your residence permit
-- In 2026 you must show €1,130.77 a month for living costs at university level, on top of tuition, which for non-EU students is much higher than for EU students
+- In 2027 you must show €1,167.64 a month for living costs at university level, on top of tuition, which for non-EU students is much higher than for EU students
 
 Guide: {G}study-in-the-netherlands
 

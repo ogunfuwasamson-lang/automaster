@@ -16,6 +16,11 @@ X_TIMES = ["07:32", "08:14", "08:57", "09:41", "10:26", "11:18", "12:09", "13:03
 L_TIMES = ["08:36", "12:42", "17:18"]
 G = "https://tryivyward.com/guides/"
 BUCKET = "https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/calendar-2026-12/"
+# 19 Dec 2026: the generated photos are retired. List posts get carousels (real Unsplash photos, built by
+# media/calendar-2026-12/carousels on the social-media branch); the X "ai" mood posts go out as plain text.
+# carousels.json: post id -> {"images": [up to 4 urls], "alt": [...]} for X, or {"document": {"url", "title"}} for LinkedIn.
+_CAR_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "carousels.json")
+CAROUSELS = json.load(open(_CAR_PATH)) if os.path.exists(_CAR_PATH) else {}
 L_END = "Ivyward's agents prepare and submit university applications for international students, and you sign everything before it's sent. Start free at tryivyward.com"
 
 # generated images: key -> alt text (no faces, no readable text, no logos or real landmarks)
@@ -103,9 +108,12 @@ def build():
                 e["image"] = f"{G}{ref}/opengraph-image"
                 e["alt"] = f"Ivyward guide: {ref.replace('-', ' ')}"
             elif kind == "ai":
-                e["kind"] = "image"
-                e["image"] = f"{BUCKET}{ref}.jpg"
-                e["alt"] = IMAGES[ref]
+                car = CAROUSELS.get(pid, {})
+                if car.get("images"):
+                    e["kind"] = "images"
+                    e["images"], e["alts"] = car["images"][:4], car.get("alt", [])[:4]
+                else:
+                    e["kind"] = "text"
             elif kind != "text":
                 problems.append(f"{pid}: unknown kind {kind}")
             if kind in ("link", "image") and ref not in slugs:
@@ -128,7 +136,10 @@ def build():
             if img:
                 if img not in IMAGES:
                     problems.append(f"{pid}: no image '{img}'")
-                e["image"], e["alt"] = f"{BUCKET}{img}.jpg", IMAGES.get(img, "")
+                car = CAROUSELS.get(pid, {})
+                e["image"] = None
+                if car.get("document"):
+                    e["document"] = car["document"]
             else:
                 e["image"], e["alt"] = f"{G}{slug}/opengraph-image", f"Ivyward guide: {slug.replace('-', ' ')}"
             if slug not in slugs:
@@ -140,12 +151,13 @@ def build():
                 problems.append(f"{pid}: {len(body)} characters (LinkedIn allows 3,000)")
             problems += check_text(text, pid)
             li.append(e)
-    # each generated image once on X and once on LinkedIn
-    for k in IMAGES:
-        nx = sum(1 for e in x if e["image"] == f"{BUCKET}{k}.jpg")
-        nl = sum(1 for e in li if e["image"] == f"{BUCKET}{k}.jpg")
-        if (nx, nl) != (1, 1):
-            problems.append(f"image {k}: used {nx} times on X and {nl} on LinkedIn (want 1 and 1)")
+    # carousels: X at most 4 images; every carousel id must match a calendar post
+    ids = {e["id"] for e in x + li}
+    for pid, car in CAROUSELS.items():
+        if pid not in ids:
+            problems.append(f"carousels.json: no post '{pid}'")
+        if len(car.get("images", [])) > 4:
+            problems.append(f"{pid}: {len(car['images'])} images (X allows 4)")
     texts = [e["text"] for e in x]
     for t in set(texts):
         if texts.count(t) > 1:
@@ -161,4 +173,4 @@ if __name__ == "__main__":
         sys.exit(1)
     json.dump(x, open(os.path.join(here, "x_posts.json"), "w"), ensure_ascii=False, indent=1)
     json.dump(li, open(os.path.join(here, "linkedin_posts.json"), "w"), ensure_ascii=False, indent=1)
-    print(f"X: {len(x)} posts ({sum(1 for e in x if e['image'])} with images), LinkedIn: {len(li)} posts; {x[0]['dueAt']} to {x[-1]['dueAt']}")
+    print(f"X: {len(x)} posts ({sum(1 for e in x if e.get('image') or e.get('images'))} with images), LinkedIn: {len(li)} posts ({sum(1 for e in li if e.get('document'))} carousels); {x[0]['dueAt']} to {x[-1]['dueAt']}")
