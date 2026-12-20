@@ -1,0 +1,89 @@
+{
+  "id": "2026-12-20-b",
+  "format": "grid",
+  "modelled_on": "ReelFarm library: \"How to study smart...\" (807.9K views), 2x2 photo grid hook, then clean cards with arrow bullets",
+  "title": "Mechanical engineering masters closing in January",
+  "caption": "mechanical engineering masters with deadlines between 3 and 31 january ⚙️ dates from each programme's official page, checked by ivyward between 10 and 28 november 2026. dates can move, so check the page before you apply\n\n#mechanicalengineering #engineering #mastersabroad #studyineurope #studyincanada #internationalstudents #studytok",
+  "facts": "Ivyward find_programmes (mechanical engineering, master's): KAUST M.S. Mechanical Engineering 3 Jan 2027, full funding likely, GRE required (checked 14 Nov); Aalto University Master's Programme in Mechanical Engineering 5 Jan 2027, full funding possible (28 Nov); Imperial College London MSc Advanced Mechanical Engineering 6 Jan 2027, GRE not required, full funding rare (28 Nov); TU Delft MSc Mechanical Engineering 15 Jan 2027 (10 Nov); York University MASc Mechanical Engineering (thesis) 15 Jan 2027 (28 Nov); UBC MASc and MEng Mechanical Engineering 31 Jan 2027 (28 Nov). features.ts finding-programs (free shortlist). 20 Dec 2026",
+  "photos": "Unsplash (Unsplash License): ThisisEngineering, ObjectType RAW, Raymond Sime, Pavel Neznanov",
+  "alt": [
+    "Four photos: an engineer working at a machine, the inside of a jet engine's turbine, metal machine parts on a table, and a pile of gears, with the text: mechanical engineering masters closing in january",
+    "Saudi Arabia, KAUST: M.S. in Mechanical Engineering, closes 3 January 2027. Full funding is likely. The GRE is required.",
+    "Finland, Aalto University: Master's Programme in Mechanical Engineering, closes 5 January 2027. Full funding is possible.",
+    "United Kingdom, Imperial College London: MSc Advanced Mechanical Engineering, closes 6 January 2027. The GRE isn't required. Full funding is rare.",
+    "Netherlands and Canada: TU Delft MSc Mechanical Engineering and York University's thesis-based MASc close 15 January 2027. UBC's MASc and MEng in Mechanical Engineering close 31 January 2027.",
+    "Do this now: open each official page, check the deadline for your start date, check the GRE and English rules, and ask about funding before you pay a fee."
+  ],
+  "slides": [
+    {
+      "type": "hook",
+      "text": "mechanical engineering masters closing in *january*",
+      "images": [
+        "https://images.unsplash.com/photo-1581092163144-b7ae3c00adbc?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600",
+        "https://images.unsplash.com/photo-1779680058095-9e61f4a83342?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600",
+        "https://images.unsplash.com/photo-1780034766267-cf76b8484212?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600",
+        "https://images.unsplash.com/photo-1606337321936-02d1b1a4d5ef?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+      ]
+    },
+    {
+      "type": "card",
+      "title": "saudi arabia: KAUST",
+      "kicker": "M.S. in mechanical engineering",
+      "items": [
+        "closes *3 january 2027*",
+        "full funding is *likely*",
+        "the GRE is required"
+      ],
+      "note": "the soonest one on this list",
+      "bodySize": 46
+    },
+    {
+      "type": "card",
+      "title": "finland: aalto",
+      "kicker": "master's programme in mechanical engineering",
+      "items": [
+        "closes *5 january 2027*",
+        "full funding is *possible*"
+      ],
+      "note": "aalto university, MSc (tech)",
+      "bodySize": 46
+    },
+    {
+      "type": "card",
+      "title": "uk: imperial",
+      "kicker": "MSc advanced mechanical engineering",
+      "items": [
+        "closes *6 january 2027*",
+        "the GRE *isn't required*",
+        "full funding is rare"
+      ],
+      "note": "imperial college london",
+      "bodySize": 46
+    },
+    {
+      "type": "card",
+      "title": "netherlands and canada",
+      "kicker": "later in january",
+      "items": [
+        "TU delft, MSc mechanical engineering: *15 january*",
+        "york university, MASc (thesis): *15 january*",
+        "UBC, MASc and MEng in mechanical engineering: *31 january*"
+      ],
+      "note": "all 2027 deadlines",
+      "bodySize": 44
+    },
+    {
+      "type": "card",
+      "title": "do this now",
+      "kicker": "before you apply anywhere",
+      "items": [
+        "open each programme's official page",
+        "check the deadline for *your* start date",
+        "check the GRE and english rules",
+        "ask about funding before you pay a fee"
+      ],
+      "note": "a free shortlist of programmes on tryivyward.com",
+      "bodySize": 44
+    }
+  ]
+}

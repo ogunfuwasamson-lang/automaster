@@ -1,0 +1,83 @@
+{
+  "id": "2026-12-20-a",
+  "format": "tips",
+  "modelled_on": "ReelFarm library: \"8 BRUTALLY honest premed tips that no advisor will tell you\" (10.9M views, 790K saves)",
+  "accent": "#7ee0ff",
+  "title": "7 honest tips for a business analytics masters without the GRE",
+  "caption": "business analytics masters where you can skip the GRE, most closing in january 📊 deadlines and GRE rules from each programme's official page, checked by ivyward between 13 november and 19 december 2026. rules and dates can change, so check the page before you apply\n\n#businessanalytics #nogre #mastersabroad #gradschool #studyabroad #internationalstudents #studytok",
+  "facts": "Ivyward find_programmes (business analytics, without GRE): MIT Sloan MBAn 5 Jan 2027, GRE optional (checked 13 Nov); Imperial MSc Business Analytics & AI 6 Jan 2027, GRE optional, full funding rare (28 Nov); Duke MQM Business Analytics 6 Jan 2027, GRE waivable (1 Dec); Copenhagen Business School MSc General Management and Analytics 15 Jan 2027, GRE not required, full funding rare (19 Dec); UC Irvine MSBA 15 Jan 2027, not required, rare (30 Nov); USC MSBA 15 Jan 2027, not required, rare (13 Nov); LUT University Business Analytics 21 Jan 2027, not required (2 Dec); Northeastern MS Business Analytics 1 Feb 2027, not required (13 Nov). features.ts finding-programs (agents check official pages; shortlist with deadline, fee, funding; programs you can't realistically get into left out; free shortlist). 20 Dec 2026",
+  "photos": "Unsplash (Unsplash License): Slidebean, Jakub Żerdzicki, Chirayu Trivedi, Yen Vu, Barney Goodman, Kevin Yudhistira Alloni, Rafay Ansari",
+  "alt": [
+    "A laptop showing a rising chart on a wooden desk, with the text: 7 honest tips for a business analytics masters without the GRE",
+    "Tip 1: optional isn't the same as not required. At MIT Sloan's Master of Business Analytics and Imperial's MSc Business Analytics and AI, the GRE is optional: you can still send a score.",
+    "Tip 2: waivable means you ask. Duke's MQM Business Analytics has a GRE you can ask to have waived. It closes 6 January 2027.",
+    "Tip 3: these don't ask for it at all: Copenhagen Business School, UC Irvine and USC close 15 January, LUT University in Finland 21 January, Northeastern 1 February.",
+    "Tip 4: January is the month. MIT closes 5 January, Imperial and Duke 6 January.",
+    "Tip 5: full funding is rare. Imperial, Copenhagen Business School, UC Irvine and USC are listed as rare for full funding, so plan the money separately.",
+    "Tip 6: let Ivyward check the rules, with Ivyward's finding programs page on a phone.",
+    "Tip 7: read the official page before you apply. These were checked between 13 November and 19 December 2026, and rules and dates can change."
+  ],
+  "slides": [
+    {
+      "type": "hook",
+      "text": "7 *honest* tips for a business analytics masters without the GRE",
+      "sub": "most of these close in january.",
+      "image": "https://images.unsplash.com/photo-1590098563176-07884b06d7f7?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "1. optional isn't \"not required\"",
+      "body": "at MIT sloan's master of business analytics and imperial's MSc business analytics & AI, the GRE is optional.\nyou can still send a score. read what each page says about it.",
+      "image": "https://images.unsplash.com/photo-1712640183722-ec59693f7c82?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "2. waivable means you ask",
+      "body": "duke's MQM business analytics lists the GRE as waivable.\nthat means a request, not a skip.\nit closes 6 january 2027.",
+      "image": "https://images.unsplash.com/photo-1758773263238-1989d0cc788c?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "3. these don't ask for it",
+      "body": "copenhagen business school, UC irvine and USC: 15 january.\nLUT university, finland: 21 january.\nnortheastern: 1 february.",
+      "image": "https://images.unsplash.com/photo-1764096534662-a194a348c4a0?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "4. january is the month",
+      "body": "MIT sloan closes 5 january.\nimperial and duke close 6 january.\nthat's about two weeks from now.",
+      "image": "https://images.unsplash.com/photo-1781690643160-73d0743dfbde?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "5. full funding is rare",
+      "body": "imperial, copenhagen business school, UC irvine and USC are all listed as rare for full funding.\nplan the money separately: scholarships and fee waivers.",
+      "image": "https://images.unsplash.com/photo-1639300505533-9921527d6a50?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "app",
+      "heading": "6. let ivyward check the rules",
+      "labels": [
+        "agents read each programme's official pages",
+        "a shortlist with each deadline, fee and funding",
+        "programmes you can't realistically get into are left out"
+      ],
+      "image": {
+        "shot": {
+          "url": "https://tryivyward.com/features/finding-programs",
+          "width": 390,
+          "height": 693,
+          "scale": 3,
+          "scrollY": 0,
+          "wait": 1500
+        }
+      }
+    },
+    {
+      "type": "tip",
+      "heading": "7. read the official page first",
+      "body": "these were checked between 13 november and 19 december 2026.\nGRE rules and dates can change, so check before you apply.",
+      "image": "https://images.unsplash.com/photo-1641203251058-3eb0ad540780?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    }
+  ]
+}

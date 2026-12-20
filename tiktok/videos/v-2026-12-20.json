@@ -1,0 +1,36 @@
+{
+  "id": "v-2026-12-20",
+  "kind": "presenter",
+  "title": "gates cambridge: some courses still close on 6 january",
+  "caption": "gates cambridge for 2027 entry: the 8 december date has passed, but some cambridge courses still close on 6 january. it's for anyone who isn't a UK citizen, for a full-time master's or PhD at cambridge. find your course's date in the cambridge course directory 🎓 details from the official page, checked on ivyward\n\n#gatescambridge #cambridge #fullyfundedscholarship #scholarships #mastersabroad #phd #studyinuk #internationalstudents #studytok",
+  "ai_people": true,
+  "facts": "Ivyward find_scholarships (UK, Master's) and scholarship_deadlines, 20 Dec 2026: Gates Cambridge Scholarship, fully funded, master's and PhD, anyone who isn't a UK citizen applying for a full-time postgraduate degree at Cambridge; for 2027 entry US citizens resident in the US by 14 Oct 2026 (closed), everyone else by 8 Dec 2026 (passed) or 6 Jan 2027 depending on the course, as listed in the Cambridge Course Directory; official page gatescambridge.org. Page /scholarships/gates-cambridge on tryivyward.com.",
+  "script": "If you want the Gates Cambridge scholarship for twenty twenty-seven, check your course's deadline today. It's open to anyone who isn't a UK citizen, for a full-time master's or PhD at Cambridge. The eighth of December has passed, but some courses still close on the sixth of January. Your course's date is in the Cambridge Course Directory. So look it up now, not on the fifth.",
+  "sources": "presenter portrait: MiniMax image-01 (Monid), an AI person who gives a tip and claims nothing about herself; voice: HeyGen Voice 1, public voice Annie (Monid); talking video: HeyGen Avatar 6 Turbo 1080p, 20.6 s (Monid)",
+  "segments": [
+    {
+      "type": "clip",
+      "seconds": 20.5,
+      "audio": true,
+      "url": "https://resource2.heygen.ai/video/talking_photo/bf3e9707694fc0bbfa418cf7726389ae3989a2499d4ea0021770969ffdcbf2b8.mp4?Expires=1798329600&Signature=FOGhiEqmNT-VaUlQ~HcF-EtuW0uodKmEqkriaflf6y93J~2rGWEyi1Z0JRbJofFYVk6ybvupkyb8r7aqQo4ovgFQCBvWr14qTPsR3KNle86-X7S1bipGr8DU7Yy41LgEzjPx004NleVyrywgq7xr3l5-4tlLwAbSBkIC5Kbov6hHKqubnPHfimGZEA4cQsVdKLmSLuSnyoD5wC31iECzIEDquPg47xBiZCRnXn-fVeOYBEFYiSfTARdjpuIxn3cQLk-Uhy62VOqJt02v43DD4VklLnKSVkqSme4wnA5xcv3sefokQhMsy0OEcsrNteYB~HKg8gGmIBZtTw1dOzfV2Q__&Key-Pair-Id=K3H8X2ML80PLF9",
+      "text": "gates cambridge 2027:\nsome courses still close 6 january",
+      "textPos": "bottom",
+      "textSize": 50
+    },
+    {
+      "type": "scroll",
+      "seconds": 6,
+      "url": "https://tryivyward.com/scholarships/gates-cambridge",
+      "text": "who can apply, what it covers and the dates",
+      "textPos": "bottom",
+      "from": 0,
+      "speed": 200
+    },
+    {
+      "type": "card",
+      "seconds": 2.5,
+      "text": "Ivyward",
+      "sub": "every scholarship deadline, free, on tryivyward.com"
+    }
+  ]
+}
