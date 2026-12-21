@@ -43,4 +43,10 @@ describe("the home page's goal box", () => {
     expect(parseGoal("public health").fields).toEqual(["Public Health"]);
     expect(parseGoal("data science and AI in the UK")).toEqual({ level: null, fields: ["Data Science", "AI"], regions: ["uk"] });
   });
+  it("never asks for a signature after the deadline, and moves to the next one still open", () => {
+    const closed = { id: "a", school: "ETH Zurich", status: "ready_for_review", deadline: "2026-12-01" };
+    const open = { id: "b", school: "KTH", status: "ready_for_review", deadline: "2026-12-22" };
+    expect(todaysTask({ ...base, apps: [closed, open] }, "2026-12-22")?.id).toBe("sign:b");
+    expect(todaysTask({ ...base, apps: [closed] }, "2026-12-22")?.id).toBe("cv");
+  });
 });

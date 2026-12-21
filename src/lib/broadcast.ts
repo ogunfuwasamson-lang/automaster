@@ -63,7 +63,7 @@ const firstOf = (p: Who) => {
   return n ? n[0].toUpperCase() + n.slice(1) : null;
 };
 
-async function lastSignIns(): Promise<{ last: Map<string, string>; banned: Set<string> }> {
+export async function lastSignIns(): Promise<{ last: Map<string, string>; banned: Set<string> }> {
   const last = new Map<string, string>();
   const banned = new Set<string>();
   for (let page = 1; page < 50; page++) {

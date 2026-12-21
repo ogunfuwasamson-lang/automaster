@@ -121,13 +121,15 @@ export function isoWeek(d: Date): string {
   return `${t.getUTCFullYear()}-W${String(Math.ceil(((t.getTime() - yearStart) / 86_400_000 + 1) / 7)).padStart(2, "0")}`;
 }
 
-// applications that have sat ready for the applicant for two days or more, as one line for a weekly reminder.
-// null when there is nothing old enough to mention
+// applications that have sat ready for the applicant for two days or more, as one line for a weekly reminder. not the
+// ones whose deadline has passed: 20 of 40 on 22 dec 2026, still asked for every week with "the agents submit as soon
+// as you sign". null when there is nothing to mention
 export function waitingSummary(apps: { school: string; readySince: string; deadline: string | null }[], now = new Date()): { title: string; body: string; count: number } | null {
-  const old = apps.filter((a) => now.getTime() - Date.parse(a.readySince) >= 2 * 86_400_000);
+  const today = now.toISOString().slice(0, 10);
+  const old = apps.filter((a) => now.getTime() - Date.parse(a.readySince) >= 2 * 86_400_000 && !(a.deadline && a.deadline < today));
   if (!old.length) return null;
   const names = [...new Set(old.map((a) => a.school))];
-  const soonest = old.map((a) => a.deadline).filter((d): d is string => !!d && d >= now.toISOString().slice(0, 10)).sort()[0];
+  const soonest = old.map((a) => a.deadline).filter((d): d is string => !!d).sort()[0];
   const list = names.length <= 3 ? names.join(", ") : `${names.slice(0, 3).join(", ")} and ${names.length - 3} more`;
   return {
     count: old.length,

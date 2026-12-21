@@ -33,8 +33,11 @@ come here to find the code. Keep this file up to date when you add, move or reti
 2. Work that takes time is queued as a job (`lib/queue.ts` → `jobs` table).
 3. `deploy/agent37/cron.mjs` calls `/api/worker` every minute; `lib/jobs.ts` claims due jobs (5 a minute) and runs the
    handler from `src/agents/index.ts`. When more are due, the worker starts up to `WORKER_FANOUT` extra drains
-   (`/api/worker/drain`). Morning digests and Monday emails are `mail` jobs with their own drain
-   (`/api/worker/drain?only=mail`, `lib/mail-batch.ts`): 100 a call, 3 sent at a time. Gmail is read every 5
+   (`/api/worker/drain`). Morning digests and reminders are `mail` jobs with their own drain
+   (`/api/worker/drain?only=mail`, `lib/mail-batch.ts`): 100 a call, 3 sent at a time. No AI writes them, so they keep
+   going while AI is paused; everything else waits. The Monday reports are `report` jobs (`?only=report`): a model
+   writes them, for people with an application in progress or here in the last 14 days (`lib/weekly-recipients.ts`).
+   Gmail is read every 5
    minutes for applicants a school or sponsor may write to soon, hourly for the rest (`lib/inbox-cadence.ts`), or
    as mail arrives once Gmail push is set up (`lib/gmail-push.ts`, `docs/GMAIL_PUSH.md`).
 4. Agents call the model through `lib/llm.ts` (metered into `agent_runs`, budget-checked by `lib/budget.ts`) and record

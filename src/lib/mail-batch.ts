@@ -3,7 +3,12 @@
 // come due together, and 5,000 at 7 am waited behind each other at about 1,500 jobs an hour, the last more than three
 // hours late. Now a mail drain (api/worker/drain?only=mail) takes 100 a call and sends 3 at a time: about 100 a
 // minute, a pace email providers accept (Resend's default is 2 a second). pure, so it's tested
+//
+// "mail" is only for messages no model writes (the digest, reminders), because it keeps going while AI is paused. The
+// Monday report is written by a model, so it has a queue of its own and waits with the rest of the AI work. Until
+// 22 dec 2026 both shared "mail", and the worker stopped before it on every pause: nobody got a digest for days
 export const MAIL_AGENT = "mail";
+export const REPORT_AGENT = "report";
 export const MAIL_BATCH = 100;
 export const MAIL_PARALLEL = 3;
 
@@ -23,3 +28,7 @@ export async function pooled<T, R>(items: readonly T[], size: number, fn: (t: T)
   await Promise.all(Array.from({ length: Math.max(1, Math.min(size, items.length)) }, lane));
   return out;
 }
+
+// a digest is for its own morning: one that waited out a long stop is dropped, the next morning's covers it
+export const DIGEST_STALE_MS = 12 * 3600_000;
+export const staleDigest = (createdAt: string | null | undefined, now = Date.now()) => !!createdAt && now - Date.parse(createdAt) > DIGEST_STALE_MS;

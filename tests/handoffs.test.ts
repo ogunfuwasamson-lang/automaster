@@ -128,10 +128,17 @@ describe("weekly reminder for finished applications nobody came back to", () => 
     expect(s.body).toContain("2026-12-01");
     expect(s.body).not.toContain("TU Delft");
   });
-  it("names the school when there is one, and skips deadlines that have passed", () => {
-    const s = waitingSummary([{ school: "HEC Paris", readySince: "2026-11-01T00:00:00Z", deadline: "2026-11-05" }], now)!;
+  it("names the school when there is one, and says nothing about a deadline it doesn't know", () => {
+    const s = waitingSummary([{ school: "HEC Paris", readySince: "2026-11-01T00:00:00Z", deadline: null }], now)!;
     expect(s.title).toBe("HEC Paris is still waiting for your sign-off");
     expect(s.body).not.toContain("nearest deadline");
+  });
+  it("leaves out applications whose deadline has passed", () => {
+    const closed = { school: "HEC Paris", readySince: "2026-11-01T00:00:00Z", deadline: "2026-11-12" };
+    expect(waitingSummary([closed], now)).toBeNull();
+    const s = waitingSummary([closed, { school: "EPFL", readySince: "2026-11-01T00:00:00Z", deadline: "2026-11-13" }], now)!;
+    expect(s.title).toBe("EPFL is still waiting for your sign-off");
+    expect(s.body).not.toContain("HEC Paris");
   });
   it("is keyed by the week, so it goes out at most once a week", () => {
     expect(isoWeek(new Date("2026-11-13T10:00:00Z"))).toBe("2026-W46");

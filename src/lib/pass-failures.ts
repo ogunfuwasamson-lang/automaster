@@ -23,6 +23,8 @@ export function groupPassFailures(rows: readonly PassRow[]): PassFailure[] {
 const NAMES: Record<string, string> = {
   schedule: "Reading the schedule",
   digests: "Morning digests",
+  mailDrain: "Sending the morning emails and reminders",
+  reportDrain: "Sending the Monday reports",
   digestEmail: "Sending a morning digest",
   inbox: "Inbox checks",
   weekly: "Monday emails",

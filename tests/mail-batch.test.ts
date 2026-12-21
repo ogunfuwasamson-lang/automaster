@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { MAIL_AGENT, MAIL_BATCH, MAIL_PARALLEL, mailDrainNeeded, pooled } from "@/lib/mail-batch";
+import { MAIL_AGENT, MAIL_BATCH, MAIL_PARALLEL, REPORT_AGENT, mailDrainNeeded, pooled, staleDigest } from "@/lib/mail-batch";
+import { getsWeekly } from "@/lib/weekly-recipients";
 
 // review, Capacity: the morning digests and Monday emails go out a hundred a minute, not behind every other job
 describe("mail drain", () => {
@@ -23,12 +24,41 @@ describe("mail drain", () => {
     expect(mailDrainNeeded(5000, 0)).toBe(true);
     expect(mailDrainNeeded(5000, MAIL_BATCH)).toBe(false);
   });
-  it("is how digests and Monday emails are queued, each person once, with a handler", () => {
+  it("is how digests and Monday reports are queued, each person once, with a handler", () => {
     const digest = readFileSync("src/lib/digest.ts", "utf8");
     const weekly = readFileSync("src/lib/weekly.ts", "utf8");
     expect(digest).toMatch(/agent: MAIL_AGENT, task: "digest", idempotencyKey: `digest:\$\{p\.id\}:/);
-    expect(weekly).toMatch(/agent: MAIL_AGENT, task: "weekly", idempotencyKey: `weekly:\$\{p\.id\}:/);
+    expect(weekly).toMatch(/agent: REPORT_AGENT, task: "weekly", idempotencyKey: `weekly:\$\{id\}:/);
     const handlers = readFileSync("src/agents/system.ts", "utf8");
-    for (const t of ["digest", "weekly"]) expect(handlers).toContain(`"${MAIL_AGENT}.${t}": async`);
+    for (const k of [`${MAIL_AGENT}.digest`, `${MAIL_AGENT}.remind`, `${REPORT_AGENT}.weekly`]) expect(handlers).toContain(`"${k}":`);
+  });
+  // 12 to 21 dec 2026: AI credit was out, and the worker returned before it started the mail drain
+  it("goes out while AI is paused, and only what no AI writes", () => {
+    const worker = readFileSync("src/app/api/worker/route.ts", "utf8");
+    const pause = worker.indexOf("if (pausedUntil > Date.now())");
+    expect(pause).toBeGreaterThan(0);
+    expect(worker.indexOf("kickDrain(MAIL_AGENT)")).toBeLessThan(pause);
+    expect(worker.indexOf("kickDrain(REPORT_AGENT)")).toBeGreaterThan(pause);
+    const drain = readFileSync("src/app/api/worker/drain/route.ts", "utf8");
+    expect(drain).toContain("only !== MAIL_AGENT && (await aiPausedUntil()");
+    for (const f of ["src/lib/digest.ts", "src/lib/today-data.ts", "src/lib/activity.ts"]) expect(readFileSync(f, "utf8")).not.toMatch(/runStructured|@\/lib\/llm|@\/lib\/research/);
+  });
+  it("drops a digest that waited past its morning", () => {
+    const now = Date.parse("2026-12-22T18:00:00Z");
+    expect(staleDigest("2026-12-22T06:05:00Z", now)).toBe(false);
+    expect(staleDigest("2026-12-22T05:55:00Z", now)).toBe(true);
+    expect(staleDigest(undefined, now)).toBe(false);
+  });
+});
+
+describe("who gets the Monday report", () => {
+  const now = Date.parse("2026-12-28T07:00:00Z");
+  it("goes to people with an application in progress, however long they've been away", () => {
+    expect(getsWeekly({ inProgress: true, lastSeen: null }, now)).toBe(true);
+  });
+  it("goes to people here in the last two weeks, and nobody else", () => {
+    expect(getsWeekly({ inProgress: false, lastSeen: "2026-12-14T08:00:00Z" }, now)).toBe(true);
+    expect(getsWeekly({ inProgress: false, lastSeen: "2026-12-13T07:00:00Z" }, now)).toBe(false);
+    expect(getsWeekly({ inProgress: false, lastSeen: null }, now)).toBe(false);
   });
 });

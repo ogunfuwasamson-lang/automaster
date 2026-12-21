@@ -4,6 +4,7 @@ import * as z from "zod/v4";
 import { admin } from "@/lib/supabase/admin";
 import { runStructured } from "@/lib/llm";
 import { enqueue } from "@/lib/queue";
+import { MAIL_AGENT } from "@/lib/mail-batch";
 import { logEvent } from "@/lib/events";
 import { notify } from "@/lib/notify";
 import { sendInvite } from "@/lib/calendar";
@@ -169,12 +170,12 @@ export async function createFollowup(userId: string, f: NewFollowup): Promise<bo
     if (calendar) await db.from("followups").update({ calendar_sent_at: new Date().toISOString() }).eq("id", id);
     for (const [when, ms] of [["day", 24 * 3600_000], ["hour", 3600_000]] as const) {
       const at = f.start.getTime() - ms;
-      if (at > Date.now() + 5 * 60_000) await enqueue({ userId, agent: "system", task: "remind", payload: { followupId: id, when }, runAt: new Date(at), idempotencyKey: `remind:${id}:${when}` });
+      if (at > Date.now() + 5 * 60_000) await enqueue({ userId, agent: MAIL_AGENT, task: "remind", payload: { followupId: id, when }, runAt: new Date(at), idempotencyKey: `remind:${id}:${when}` });
     }
   }
   if (f.deadline && !f.start) {
     const at = Date.parse(`${f.deadline}T09:00:00Z`) - 2 * 86_400_000;
-    if (at > Date.now()) await enqueue({ userId, agent: "system", task: "remind", payload: { followupId: id, when: "deadline" }, runAt: new Date(at), idempotencyKey: `remind:${id}:deadline` });
+    if (at > Date.now()) await enqueue({ userId, agent: MAIL_AGENT, task: "remind", payload: { followupId: id, when: "deadline" }, runAt: new Date(at), idempotencyKey: `remind:${id}:deadline` });
   }
 
   // the doing: a browser job opens the link and completes the form

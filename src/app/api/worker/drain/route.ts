@@ -4,7 +4,7 @@ import { admin } from "@/lib/supabase/admin";
 import { aiPausedUntil } from "@/lib/ai-health";
 import { cronAuthorized } from "@/lib/cron-auth";
 import { caught } from "@/lib/caught";
-import { MAIL_AGENT, MAIL_BATCH, MAIL_PARALLEL, mailDrainNeeded } from "@/lib/mail-batch";
+import { MAIL_AGENT, MAIL_BATCH, MAIL_PARALLEL, REPORT_AGENT, mailDrainNeeded } from "@/lib/mail-batch";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -14,14 +14,16 @@ export const maxDuration = 300;
 // WORKER_MAX_RUNNING jobs are already running, so slow jobs can't pile up drains
 async function handle(req: NextRequest) {
   if (!cronAuthorized(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  // a pause on AI work (operator, or the provider refusing calls) holds these as it holds the worker's own drain
-  if ((await aiPausedUntil().catch(caught("aiCheck", 0))) > Date.now()) return NextResponse.json({ ran: 0, aiPaused: true });
-  // ?only=mail: the morning digests and Monday emails, a hundred a call, three at a time (lib/mail-batch)
-  if (req.nextUrl.searchParams.get("only") === MAIL_AGENT) {
-    const { count: sending } = await admin().from("jobs").select("id", { count: "exact", head: true }).eq("agent", MAIL_AGENT).eq("status", "running").gt("locked_at", new Date(Date.now() - 10 * 60_000).toISOString());
+  const only = req.nextUrl.searchParams.get("only");
+  // a pause on AI work (operator, or the provider refusing calls) holds these as it holds the worker's own drain. not
+  // the mail queue: no AI writes it (lib/mail-batch)
+  if (only !== MAIL_AGENT && (await aiPausedUntil().catch(caught("aiCheck", 0))) > Date.now()) return NextResponse.json({ ran: 0, aiPaused: true });
+  // ?only=mail: the morning digests and reminders; ?only=report: the Monday reports. a hundred a call, three at a time
+  if (only === MAIL_AGENT || only === REPORT_AGENT) {
+    const { count: sending } = await admin().from("jobs").select("id", { count: "exact", head: true }).eq("agent", only).eq("status", "running").gt("locked_at", new Date(Date.now() - 10 * 60_000).toISOString());
     if (!mailDrainNeeded(1, sending ?? 0)) return NextResponse.json({ ran: 0, busy: sending });
-    const sent = await drain(`mail-${process.env.VERCEL_REGION ?? "local"}`, MAIL_BATCH, MAIL_AGENT, MAIL_PARALLEL);
-    return NextResponse.json({ ran: sent.length, mail: true });
+    const sent = await drain(`${only}-${process.env.VERCEL_REGION ?? "local"}`, MAIL_BATCH, only, MAIL_PARALLEL);
+    return NextResponse.json({ ran: sent.length, queue: only });
   }
   const max = Number(process.env.WORKER_MAX_RUNNING ?? 25) || 25;
   const { count } = await admin()
