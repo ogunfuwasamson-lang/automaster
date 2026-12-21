@@ -1,0 +1,36 @@
+{
+  "id": "v-2026-12-21",
+  "kind": "presenter",
+  "title": "the swedish institute scholarship is two applications, not one",
+  "caption": "the swedish institute scholarship for global professionals is two applications: first your master's in sweden by mid-january 2027, then the swedish institute itself in february. you need at least 3,000 hours of work experience, shown leadership and citizenship of a country on that year's list 🎓 details from the official page, checked on ivyward\n\n#swedishinstitute #sisgp #studyinsweden #fullyfundedscholarship #scholarships #mastersabroad #internationalstudents #studytok",
+  "ai_people": true,
+  "facts": "Ivyward find_scholarships (Sweden) and scholarship_deadlines, 21 Dec 2026: Swedish Institute Scholarships for Global Professionals, fully funded, master's, professionals from a list of eligible countries with work and leadership experience; university application in mid-January 2027 (universityadmissions.se), then the SI application in February; official page si.se. Site page /scholarships/swedish-institute-global-professionals: at least 3,000 hours of work experience, country list changes each year.",
+  "script": "Want the Swedish Institute scholarship? It's not one application, it's two. First, apply for your master's in Sweden by mid-January. Then, in February, apply to the Swedish Institute itself. Miss January, and there's no February. You need at least three thousand hours of work experience, and your country has to be on this year's list. So check the list first.",
+  "sources": "presenter portrait: MiniMax image-01 (Monid), an AI person who gives a tip and claims nothing about himself; voice: HeyGen Voice 1, public voice Brodie (Monid); talking video: HeyGen Avatar 6 Turbo 1080p, 21.2 s (Monid)",
+  "segments": [
+    {
+      "type": "clip",
+      "seconds": 21.2,
+      "audio": true,
+      "url": "https://resource2.heygen.ai/video/talking_photo/839fbb985dc9ebd65880f7c87bbb5fdbd625d21142a0e2e3292932f7e6cf40a9.mp4?Expires=1798416000&Signature=OO3OafEYSBeU0ngbhoPs1Ne0YEixrL3~PIANrS1hu4JMn4JH8QAjLkv3dMd1x2Cpg2xa9AbJa~khubuMFDyA-Uwk7GrEjIaCViUBljxkgSRvKWl7gBIKH5MPRKcaGovCyVWyI68Yy~a-xyI78LL478GMrJbfKJX6VkW8W67g1xcDGBC57fll~vFmNjYAav55oQwO1P-KGKPi6aS18tW~eRFUHcdnX~o30SUCExTswmxdP-tl5UuYJMZP46TIh0rxtBpP3aNAh5lbFmueQn9PB7KTtq0ZeWNjeq6nno2OM27OaQ7elVj3Dyat0QyOWppo7JFCi20CohAvipjJkXMkBg__&Key-Pair-Id=K3H8X2ML80PLF9",
+      "text": "swedish institute scholarship:\nit's two applications,\nnot one",
+      "textPos": "bottom",
+      "textSize": 50
+    },
+    {
+      "type": "scroll",
+      "seconds": 6,
+      "url": "https://tryivyward.com/scholarships/swedish-institute-global-professionals",
+      "text": "who can apply, what it covers and the dates",
+      "textPos": "bottom",
+      "from": 0,
+      "speed": 200
+    },
+    {
+      "type": "card",
+      "seconds": 2.5,
+      "text": "Ivyward",
+      "sub": "every scholarship deadline, free, on tryivyward.com"
+    }
+  ]
+}
