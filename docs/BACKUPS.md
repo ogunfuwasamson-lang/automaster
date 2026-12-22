@@ -49,6 +49,7 @@ size. It is not known to be on: look under Database > Backups > Point in Time in
 - Once an hour the app compares the `documents` table with the list of copies, sends what's missing (each checked by its
   SHA-256 on arrival) and drops the copies of files an applicant deleted. The result of the last sweep is in
   `billing_settings`, key `file-copies`; a failure shows on Agents and system and emails the operator.
+- First filled on 22 December 2026, 19:40 UTC: 1,126 of 1,126 files in under eight minutes, none failed.
 - The Cloudflare worker keeps them (`deploy/cloudflare/worker.js`, address `/_copies`). It writes a copy once, never over
   another, and **hands none out**: the app's own secret can't read a document back.
 - A dropped copy moves under `deleted/` and the bucket's rule removes it after 30 days.
