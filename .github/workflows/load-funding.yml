@@ -40,6 +40,8 @@ jobs:
           set -euo pipefail
           if [ -n "$DB" ]; then echo "SUPABASE_DB_URL is set: the next step loads with psql"; exit 0; fi
           if [ -z "$AGENT37_ENV" ]; then echo "Neither SUPABASE_DB_URL nor AGENT37_ENV is set: SQL built, nothing loaded"; exit 0; fi
+          # the key without what was pasted along with it, as the deploy does
+          if [ -n "$SUPABASE_SERVICE_ROLE_KEY" ]; then SUPABASE_SERVICE_ROLE_KEY=$(VAL="$SUPABASE_SERVICE_ROLE_KEY" bash deploy/agent37/clean-key.sh); fi
           # shellcheck disable=SC2086
           python3 -I scripts/funding/load_api.py $SOURCES
       - name: Load into Supabase
