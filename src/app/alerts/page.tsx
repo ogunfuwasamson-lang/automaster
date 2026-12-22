@@ -6,7 +6,7 @@ import { closingSoon } from "@/lib/deadline-alerts";
 
 export const metadata: Metadata = {
   title: "Scholarship deadline alerts by email",
-  description: "A monthly email listing the major fully funded scholarships (Chevening, Commonwealth, Erasmus Mundus, DAAD, MEXT, GKS and more) that usually close in the next few weeks.",
+  description: "A free monthly email of the big fully funded scholarships that close in the next few weeks: Chevening, Commonwealth, Erasmus Mundus, DAAD, MEXT and more.",
   alternates: { canonical: "/alerts" },
 };
 

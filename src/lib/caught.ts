@@ -15,13 +15,22 @@ export function caught<T>(task: string, fallback: T): (e: unknown) => Promise<T>
   };
 }
 
-export async function noteFailure(task: string, e: unknown): Promise<void> {
+// the same for a step inside someone's work (reading a school's notes, a message sent beside the main one): counted and
+// logged, no email. each used to vanish in a `.catch(() => null)`, so a table that stopped accepting rows looked fine
+export function counted<T>(task: string, fallback: T): (e: unknown) => Promise<T> {
+  return async (e) => {
+    await noteFailure(task, e, false);
+    return fallback;
+  };
+}
+
+export async function noteFailure(task: string, e: unknown, tell = true): Promise<void> {
   console.error(`[${task}] failed`, e);
   try {
     const message = redact(errorText(e)).slice(0, 500);
     const { data: today, error } = await admin().rpc("note_task_failure", { p_task: task.slice(0, 80), p_message: message });
     if (error) return;
-    if (Number(today) === 1) await alert(`task-failed:${task}`, `A scheduled pass failed: ${task}`, { pass: task, error: message, where: "Agents and system › All failures" });
+    if (tell && Number(today) === 1) await alert(`task-failed:${task}`, `A scheduled pass failed: ${task}`, { pass: task, error: message, where: "Agents and system › All failures" });
   } catch {
     // counting must never break the pass it counts
   }

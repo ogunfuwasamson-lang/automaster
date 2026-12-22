@@ -14,7 +14,7 @@ const TITLE = "Funding deadlines for international students";
 
 export const metadata: Metadata = {
   title: TITLE,
-  description: "Every upcoming deadline for scholarships, fellowships, grants and loans that international students can apply for, soonest first, each checked against its official page.",
+  description: "Upcoming deadlines for scholarships, fellowships, grants and loans open to international students, soonest first, each with a link to its official page.",
   alternates: { canonical: "/funding/deadlines" },
 };
 

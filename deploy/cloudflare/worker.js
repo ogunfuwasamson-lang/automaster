@@ -3,23 +3,101 @@
 // visitor's country, signed with FRONT_PROXY_SECRET so nobody else can set them.
 // deployed as Worker "ivyward" with route *tryivyward.com/*; secret FRONT_PROXY_SECRET (Settings > Variables and
 // Secrets) = the same value as on the instance. ORIGIN is the instance's public port URL.
+// It isn't deployed by CI: after a change here, paste the file into the Worker and press Deploy.
 const ORIGIN = "https://ivyward-lniotgh85f.agent37.app";
+
+// public pages are kept at Cloudflare for five minutes, so a visitor in Lagos or Dhaka doesn't wait for the server, and
+// the page still opens while the server restarts for a deploy. Build files (/_next/static) never change, so they are
+// kept for a year, which also keeps them there for a page from just before a deploy.
+const PAGE_SECONDS = 300;
+const BOT = /bot|crawl|spider|slurp|facebookexternalhit|whatsapp|telegram|preview/i;
+
+// what may be answered from Cloudflare's copy: "asset", "page" or null (always ask the server)
+export function cacheKind(request) {
+  if (request.method !== "GET") return null;
+  const url = new URL(request.url);
+  if (url.pathname.startsWith("/_next/static/")) return "asset";
+  if (/^\/(api|auth|_next|embed|mcp|s|p)(\/|$)/.test(url.pathname)) return null;
+  const h = request.headers;
+  // a page's data request, or an assistant asking for the markdown version, gets something else at the same address
+  if (h.get("rsc") || h.get("next-router-prefetch") || h.get("next-router-state-tree") || h.get("range")) return null;
+  const accept = h.get("accept") || "";
+  if (accept.includes("text/markdown")) return null;
+  const cookie = h.get("cookie") || "";
+  if (/(^|;\s*)sb-/.test(cookie)) return null; // signed in, or signing in
+  // links that say who sent the visitor must reach the server, which remembers it
+  for (const k of url.searchParams.keys()) if (k === "ref" || k.startsWith("utm_")) return null;
+  // a person's first visit reaches the server too: it notes where they came from. after that, and for crawlers, the copy
+  const known = /(^|;\s*)iv_vid=/.test(cookie) && /(^|;\s*)iv_src=/.test(cookie);
+  if (known) return "page";
+  return BOT.test(h.get("user-agent") || "") ? "page" : null;
+}
+
+// may this answer be kept? the app marks its ready-made public pages with s-maxage; anything made for one person says
+// private or no-store and never gets here
+export function storable(kind, res) {
+  if (res.status !== 200) return false;
+  const cc = res.headers.get("cache-control") || "";
+  if (/private|no-store/i.test(cc)) return false;
+  if (kind === "asset") return true;
+  return /s-maxage=\d/.test(cc) && (res.headers.get("content-type") || "").startsWith("text/html");
+}
+
+// the rules the host in front of the app writes over: no other site may show Ivyward's pages in a frame, except the
+// embeddable scholarship finder. x-ivw-csp carries the app's script policy when it's switched on (src/lib/csp.ts)
+export function guard(res, pathname) {
+  const h = res.headers;
+  const policy = h.get("x-ivw-csp");
+  h.delete("x-ivw-csp");
+  if (/^\/embed(\/|$)/.test(pathname)) {
+    h.delete("x-frame-options");
+    h.delete("content-security-policy");
+    return res;
+  }
+  h.set("x-frame-options", "SAMEORIGIN");
+  h.set("content-security-policy", `${policy ? `${policy}; ` : ""}frame-ancestors 'self'`);
+  return res;
+}
+
+async function ask(request, env, url) {
+  const target = new URL(url.pathname + url.search, ORIGIN);
+  const headers = new Headers(request.headers);
+  headers.set("x-original-host", url.hostname);
+  headers.set("x-ivw-proxy", env.FRONT_PROXY_SECRET || "");
+  headers.set("x-vercel-ip-country", request.cf?.country || "");
+  const res = await fetch(target, { method: request.method, headers, body: ["GET", "HEAD"].includes(request.method) ? undefined : request.body, redirect: "manual" });
+  // a websocket or an empty answer has no headers to change
+  if (res.status === 101) return res;
+  const out = new Response(res.body, res);
+  // keep redirects on our own domain
+  const loc = res.headers.get("location");
+  if (loc && loc.startsWith(ORIGIN)) out.headers.set("location", loc.replace(ORIGIN, `https://${url.hostname}`));
+  return guard(out, url.pathname);
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.hostname === "www.tryivyward.com") return Response.redirect(`https://tryivyward.com${url.pathname}${url.search}`, 308);
-    const target = new URL(url.pathname + url.search, ORIGIN);
-    const headers = new Headers(request.headers);
-    headers.set("x-original-host", url.hostname);
-    headers.set("x-ivw-proxy", env.FRONT_PROXY_SECRET || "");
-    headers.set("x-vercel-ip-country", request.cf?.country || "");
-    const res = await fetch(target, { method: request.method, headers, body: ["GET", "HEAD"].includes(request.method) ? undefined : request.body, redirect: "manual" });
-    // keep redirects on our own domain
-    const loc = res.headers.get("location");
-    if (loc && loc.startsWith(ORIGIN)) {
-      const out = new Response(res.body, res);
-      out.headers.set("location", loc.replace(ORIGIN, `https://${url.hostname}`));
-      return out;
+    const kind = cacheKind(request);
+    if (!kind) return ask(request, env, url);
+    const cache = caches.default;
+    const key = new Request(url.toString(), { method: "GET" });
+    const kept = await cache.match(key).catch(() => undefined);
+    if (kept) {
+      const hit = new Response(kept.body, kept);
+      // the browser itself keeps no copy of a page: the next build's page must be the next one it sees
+      if (kind === "page") hit.headers.set("cache-control", "public, max-age=0, must-revalidate");
+      hit.headers.set("x-ivw-cache", "hit");
+      return hit;
+    }
+    const res = await ask(request, env, url);
+    if (storable(kind, res)) {
+      const copy = new Response(res.clone().body, res);
+      copy.headers.delete("set-cookie"); // a visitor's own cookies never go into the shared copy
+      copy.headers.set("cache-control", kind === "asset" ? "public, max-age=31536000, immutable" : `public, s-maxage=${PAGE_SECONDS}`);
+      copy.headers.delete("vary"); // the requests that differ are already kept apart in cacheKind
+      ctx.waitUntil(cache.put(key, copy).catch(() => {}));
     }
     return res;
   },

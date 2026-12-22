@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { afterSubmitted } from "@/agents/runner";
+import { afterSubmitted } from "@/lib/runner-after";
 import * as z from "zod/v4";
 import { admin } from "@/lib/supabase/admin";
 import { loadApp, runnerUser } from "@/lib/runner";

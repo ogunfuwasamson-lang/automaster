@@ -2,7 +2,9 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { createRequire } from "node:module";
 import type { Browser, Page } from "playwright-core";
-import { runEngine, lockMinutes, safeFileName, LOCKED, CLOSED, DOWN, WRONG_PROGRAM, type EngineDeps, type EngineState } from "@/lib/cloud-engine";
+import { runEngine } from "@/lib/cloud-engine";
+import { lockMinutes, safeFileName, LOCKED, CLOSED, DOWN, WRONG_PROGRAM } from "@/lib/engine-words";
+import { type EngineDeps, type EngineState } from "@/lib/engine-types";
 import type { EngineFile } from "@/lib/engine-page";
 import { fromPlaywright } from "@/lib/engine-page";
 import { mapByRules, resolve, type Fill, type PageField } from "@/lib/runner-map";

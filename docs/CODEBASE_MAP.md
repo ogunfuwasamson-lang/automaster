@@ -21,7 +21,7 @@ fixes, migrations to 0056).
 | `deploy/agent37/` | Production deploy: `deploy.sh`, `Dockerfile`, `cron.mjs` (hits `/api/worker` every 60s), `front.mjs`, `start.sh`, `env.example` (every setting's name) |
 | `deploy/cloudflare/` | `worker.js`: forwards tryivyward.com to the Agent37 instance with the visitor's domain and country |
 | `.github/workflows/` | `ci.yml` (types, lint, tests on every push and pull request), `deploy-agent37.yml` (deploy on push to `main`), `fetch-registries.yml`, `load-funding.yml` (the funding catalog into Supabase), `refresh-funding.yml` (its quarterly re-collection), `apply-seed.yml` (where ~500 schools' applications start), `facebook-video.yml` (posts one video to the Facebook Page) |
-| `scripts/` | Extension build and packing, institution registry loaders (`hed/`), the funding catalog's collectors (`funding/`, runbook in its README), `apply-seed/` |
+| `scripts/` | Extension build and packing, institution registry loaders (`hed/`), the funding catalog's collectors (`funding/`, runbook in its README), `apply-seed/`, `restore-check.sql` (a restored backup against the live database) |
 | `data/funding/` | The collected funding records, one gzipped JSON-lines file per source, with the manifest, rejects and Claude's reviews |
 | `evals/` | The agents' eval baseline (`baseline.json`); how to add a case is in its README |
 | `tests/` | Vitest: unit tests plus browser end-to-end tests of the runner (`engine-e2e.test.ts`) |
@@ -121,8 +121,14 @@ The part most fixes touch. Read in this order:
 
 | File | Role |
 |---|---|
-| `agents/runner.ts` | The job: opens the browser, builds the fill sheet, runs the engine, saves state, hands off to Chrome, records outcomes. Also the email lookups (verification codes, reset links, emailed logins). Saves where each run stopped: `runner_state.debug` (labels, no values) and a screenshot at `documents/<user>/runner-debug/<application>.jpg` |
-| `lib/cloud-engine.ts` | The brain: classifies each page (login, sign-up, verification, form, captcha, payment, confirmation) and acts. Sign-up (with an emailed code first, too), sign-in, password reset and change, navigator and screen-reading fallbacks, dead-end and bot-wall handling, the last check before Submit |
+| `agents/runner.ts` | The job: opens the browser, builds the fill sheet, runs the engine, saves state, hands off to Chrome, records outcomes. Its parts: `lib/runner-state.ts` (what is saved between runs, runs a day, the note to staff), `lib/runner-mail.ts` (codes, verification and reset links, emailed logins), `lib/runner-deps.ts` (what the engine may ask the server for), `lib/runner-after.ts` (marked submitted, or handed to Chrome). Saves where each run stopped: `runner_state.debug` (labels, no values) and a screenshot at `documents/<user>/runner-debug/<application>.jpg` |
+| `lib/cloud-engine.ts` | The brain: `runEngine()` takes a page at a time (login, sign-up, verification, form, captcha, payment, confirmation) and picks the next act; the `engine-*` files below do it. Sign-up (with an emailed code first, too), sign-in, password reset and change, navigator and screen-reading fallbacks, dead-end and bot-wall handling, the last check before Submit |
+| `lib/engine-types.ts` | The engine's shapes: a page as read, what is remembered between pages, how a run can end |
+| `lib/engine-words.ts` | What the words on a page mean: which kind of page, which button, what a refusal says. Pure, so a new rule starts here with a test |
+| `lib/engine-acts.ts` | Reading the page in the browser and the single acts on it: look, find, click, type |
+| `lib/engine-fill.ts` | Putting the answers on the page (text, lists, dates, tick boxes, files) and checking what it then shows |
+| `lib/engine-look.ts` | Steps chosen from a screenshot when the page can't be read as text, and the check before anything is submitted |
+| `lib/engine-nav.ts` | Getting to the application: the way in, an emailed code, a forgotten password, what to do when stuck |
 | `lib/runner-dom.ts` | Injected into every portal page: reads fields and buttons (including inside shadow DOM and Salesforce components), applies fills, picks options; says whether the page is a bot check waiting to be answered, a page to pay on, or a real "submitted" |
 | `lib/engine-page.ts` | The small browser interface the engine uses (Playwright in the cloud, the extension in Chrome) |
 | `lib/fillsheet.ts` | Every answer a portal may ask, built from the applicant's profile; label → key rules |
@@ -181,7 +187,8 @@ The engine hooks the extension uses: `onFilled` (each answer put in), `beforeNex
 | `lib/ai-health.ts` | Circuit breaker when the provider account fails; `ensureAiWorks()` test call before work resumes; `aiStatus()` is what the app tells people while it's down |
 | `lib/credit.ts` | How long a top-up of the AI account lasts, for the "running low" warning |
 | `lib/model-evals.ts` | The model part of the evals (`/admin/evals`): the same questions through each model, with a score |
-| `lib/caught.ts`, `lib/pass-failures.ts` | A scheduled pass in `api/worker` that fails is logged by name, counted per hour in `task_failures` (`0045_task_failures.sql`) and shown on Agents and system; the operator gets one email per pass a day |
+| `lib/worker-schedule.ts` (`workerAlive()`), `app/api/health` | For an outside monitor: 200 when the database answers and the every-minute worker is running, 503 when either isn't |
+| `lib/caught.ts`, `lib/pass-failures.ts` | `counted()` does the same without the email for steps inside someone's work (payments, sending, signing, form filling). A scheduled pass in `api/worker` that fails is logged by name, counted per hour in `task_failures` (`0045_task_failures.sql`) and shown on Agents and system; the operator gets one email per pass a day |
 
 ## Email and calendar
 
@@ -311,7 +318,10 @@ Questions and documents:
 | File | Role |
 |---|---|
 | `lib/public-paths.ts`, `src/middleware.ts` | The addresses anyone can open, matched by whole segments; everyone else goes to sign-in |
-| `lib/csp.ts`, `lib/theme-script.ts`, `app/api/csp-report` | The script policy on signed-in pages (report-only for now) |
+| `lib/staff.ts` | `requireStaff()`: the one check in front of every `api/admin` route |
+| `lib/csp.ts`, `lib/theme-script.ts`, `app/api/csp-report` | The script policy on signed-in pages: reports only until `CSP_ENFORCE=1`; reports are counted on Agents and system as "Scripts the browser rule would block" |
+| `lib/unsubscribe.ts`, `app/api/email/news`, `app/api/alerts/unsubscribe` | The stop links in emails: opening one asks, the button or a mail app's one-click request does it |
+| `deploy/cloudflare/worker.js` | In front of the site: public pages kept at Cloudflare for five minutes, no other site may frame Ivyward |
 | `lib/rate-limit.ts`, `lib/link-limits.ts`, `lib/email-typo.ts` | Limits on public endpoints that write and on sign-in links sent without Turnstile; a mistyped mail domain caught before the link goes nowhere |
 | `lib/retention-rules.ts`, `lib/retention.ts` | How long non-account data is kept (visits 13 months, AI prompts and finished jobs 90 days), applied daily; the privacy page states the same |
 | `lib/delete-account.ts` | Deleting an account: stop the agents, revoke Gmail and Calendar, remove files, then the sign-in |
@@ -329,10 +339,11 @@ Questions and documents:
 | `app/guides`, `app/universities`, `app/scholarships`, `app/glossary`, `app/study-abroad` | The library (`src/content/`, `lib/markdown.ts`, `lib/library-md.ts`) |
 | `app/schools/` | Public school directory, one page per institution (`lib/directory.ts`, `lib/institutions.ts`; what each says about applying from abroad, by country: `lib/directory-copy.ts`) |
 | `app/programmes/` | Public programme lists by destination, field and kind, from the checked library (`lib/programme-pages.ts`, `lib/programme-data.ts`, public fields only), own sitemap |
+| `lib/tuition.ts` | What a stored fee is, a year's or the whole programme's, and how it's said on every screen, list and message |
 | `app/deadlines/[month]` | Every application deadline in one month, soonest first |
 | `app/match/`, `lib/goal-parse.ts` | The public matcher: plain words ("a master's in finance, in Canada or the UK") to level, fields and regions |
 | `app/tools/scholarship-finder`, `app/embed/scholarship-finder`, `lib/scholarship-countries.ts` | An eligibility screen over the scholarship profiles, and the same finder for other sites to embed |
-| `lib/faq.ts`, `content/landing-faq.ts`, `lib/meta-text.ts` | Questions answered first-sentence-first (landing page, FAQPage data, llms.txt); the landing answers behind Google and ChatGPT visits; meta descriptions inside Bing's 25–160 characters |
+| `lib/faq.ts`, `content/landing-faq.ts`, `lib/meta-text.ts`, `lib/country-title.ts`, `lib/local-seo.ts` | Questions answered first-sentence-first (landing page, FAQPage data, llms.txt); the landing answers behind Google and ChatGPT visits; meta descriptions inside Bing's 25–160 characters |
 | `lib/og-card.tsx`, `lib/school-facts.ts` | Share pictures for library pages; US school figures from IPEDS, left out when the survey has none |
 | `lib/chrome-store.ts` | The extension's Chrome Web Store listing (`CHROME_STORE_LIVE=0` brings back the manual download) |
 | `app/funding/` | Public funding pages: every catalog award open to international students (`/funding/<award>`), by destination (`/funding/in/<country>`), deadlines by month, own sitemap (`lib/funding-public.ts` reads, `lib/funding-pages.ts` words) |
@@ -359,13 +370,13 @@ quarterly refresh date and what a staff fix may change; tested in `tests/admin-s
 | Section | Views | Files |
 |---|---|---|
 | Home | What's broken, what waits on the operator, health tiles, the period at a glance, where people stop, AI sign-ups, latest | `home-view.tsx` |
-| People | Everyone, a person's page (journey, applications, funding matched, stopped-on-our-side, message, credits, account), Growth (with setup screen by screen: `lib/setup-funnel.ts`, recorded by `api/onboarding/seen`), Visitors, Creators | `views.tsx`, `visitors-view.tsx`, `creators-view.tsx` |
+| People | Everyone, a person's page (journey, applications, funding matched, stopped-on-our-side, message, credits, account), Growth (with setup screen by screen: `lib/setup-funnel.ts`, recorded by `api/onboarding/seen`), Visitors, Creators | `users-view.tsx`, `money-view.tsx` (Growth), `visitors-view.tsx`, `creators-view.tsx` |
 | Applications | Stopped (a restart for every reason), where people stop, portal runs | `views.tsx`, `lib/stops.ts`, `lib/restart.ts` |
-| Money | Revenue and credits | `views.tsx` |
+| Money | Revenue and credits | `money-view.tsx` |
 | Funding catalog | Overview, review queue (looks right, fix, reject), sources, rechecks, matches | `funding-view.tsx`, `funding-review.tsx`, `api/admin/funding/review` |
-| Agents and system | Health and queue, failures (jobs, AI calls and scheduled passes), AI costs, switches (with the AI pause), learning, email and WhatsApp | `system-view.tsx`, `ai-pause.tsx`, `api/admin/ai-pause`, `views.tsx` |
+| Agents and system | Health and queue, failures (jobs, AI calls and scheduled passes), AI costs, switches (with the AI pause), learning, email and WhatsApp | `system-view.tsx`, `ai-pause.tsx`, `api/admin/ai-pause`, `views.tsx` (learning), `money-view.tsx` (costs) |
 
-`page.tsx` (header, search, section tabs with counts, sub-tabs, the period), `parts.tsx` (health tiles, attention
+`page.tsx` (header, search, section tabs with counts, sub-tabs, the period), `kit.tsx` (panels, tables, bars, number and date wording), `parts.tsx` (health tiles, attention
 list, trend stats, boxes), `search-view.tsx` (people, applications, awards), `range.ts` and `range-bar.tsx` (the
 period), `data.ts` (`loadAdmin()` and `scope()`: every read pages past the 1,000-row limit; per-account milestones,
 activity, sign-ins, documents and credits come from `admin_user_rollup`, `0046_admin_rollup.sql`, one row per
@@ -398,6 +409,10 @@ accounts are listed in `lib/team.ts`. Staff verdicts on catalog records are save
 | `mcp.test.ts`, `public-paths.test.ts`, `middleware-public.test.ts`, `csp.test.ts`, `rate-limit.test.ts`, `redact.test.ts` | The MCP server, public addresses, the script policy, limits, redaction |
 | `deadline.test.ts`, `form-basics.test.ts`, `programme-name.test.ts`, `payments.test.ts`, `outbox-once.test.ts`, `who-next.test.ts` | The deadline rule, signing basics, names, payments in one step, no email sent twice, whose turn |
 | `visa-facts.test.ts` | The visa money is the same in the app and the guides; every country's steps |
+| `tuition.test.ts` | A year's fee or the whole programme's; never a year read as a price |
+| `kick.test.ts` | Which machine background work runs on, and what happens when the second one is down |
+| `cloudflare-worker.test.ts`, `unsubscribe.test.ts`, `staff-and-health.test.ts` | What Cloudflare may keep and who may frame us; stop links that ask first; the staff check in front of every staff route, the health check |
+| `import-loops.test.ts` | No two files need each other to load |
 | `docs.test.ts` | These docs: every module is on this map, every file they name exists, the newest migration is mentioned |
 | `worker-schedule.test.ts`, `caught.test.ts`, `mail-batch.test.ts`, `admin-rollup.test.ts` | The worker's clock, failed passes, mail batches, the console's rollup |
 

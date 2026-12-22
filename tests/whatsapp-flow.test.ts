@@ -106,11 +106,12 @@ describe("after setup", () => {
     }
   });
   it("offers to start a shortlisted programme, not one already being prepared", () => {
-    const a = { id: "x", school: "University of Toronto", program: "MEng", deadline: null, status: "shortlisted", degree: null, fee: 125, waiver: true, tuition: 40000, why: "Your grades clear the bar.", url: null };
+    const a = { id: "x", school: "University of Toronto", program: "MEng", deadline: null, status: "shortlisted", degree: null, fee: 125, waiver: true, tuition: "about $40,000 a year", why: "Your grades clear the bar.", url: null };
     const out = F.appOut(a);
     expect(out.kind).toBe("buttons");
     if (out.kind === "buttons") expect(out.buttons[0]).toEqual({ id: "start:x", title: "Start this one" });
     expect(out.body).toContain("$125 (a waiver is possible)");
+    expect(out.body).toContain("Tuition: about $40,000 a year");
     const busy = F.appOut({ ...a, status: "preparing" });
     if (busy.kind === "buttons") expect(busy.buttons.map((b) => b.id)).toEqual(["shortlist"]);
   });

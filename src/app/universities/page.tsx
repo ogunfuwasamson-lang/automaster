@@ -7,7 +7,7 @@ import { Cta, LibraryShell } from "@/components/library/library";
 export const metadata: Metadata = {
   title: "How to apply to top universities from abroad",
   description:
-    "Application guides for universities international students apply to most: Harvard, MIT, Stanford, Oxford, Cambridge, Imperial, LSE, Toronto, McGill, UBC, TUM, ETH Zurich and more. Deadlines, funding, fee waivers and visa rules.",
+    "How to apply to the universities international students choose most, from Harvard and Oxford to Toronto and TUM: deadlines, funding, fee waivers and visas.",
   alternates: { canonical: "/universities" },
 };
 

@@ -8,7 +8,7 @@ import { WhatsAppChannel } from "@/components/growth/whatsapp-channel";
 export const metadata: Metadata = {
   title: "Fully funded scholarships for international study",
   description:
-    "Profiles of the major fully funded master's and PhD scholarships for international students, including Chevening, Commonwealth, DAAD, Erasmus Mundus, Gates Cambridge, Knight-Hennessy, MEXT and Mastercard Foundation: who can apply, what they cover and when they close.",
+    "The major fully funded scholarships for international students, from Chevening to MEXT: who can apply, what each covers and when it closes.",
   alternates: { canonical: "/scholarships" },
 };
 

@@ -46,7 +46,7 @@ export const TOOLS: Tool[] = [
     name: "find_programmes",
     title: "Find university programmes",
     description:
-      "Find bachelor's, master's and PhD programmes that international students can apply to, from Ivyward's list checked on each university's official pages: next deadline, tuition, whether full funding is realistic, GRE rules and whether an English-medium letter is accepted. Use for questions like 'funded master's in data science in Canada'.",
+      "Find bachelor's, master's and PhD programmes that international students can apply to, from Ivyward's list, checked on official pages (each university's own, or the national course register): next deadline, tuition, whether full funding is realistic, GRE rules and whether an English-medium letter is accepted. Use for questions like 'funded master's in data science in Canada'.",
     inputSchema: {
       type: "object",
       properties: {
@@ -86,7 +86,7 @@ export const TOOLS: Tool[] = [
           degree: p.degree,
           country: p.country,
           next_deadline: nextDeadline(p, today),
-          total_tuition_usd: p.tuition,
+          tuition_usd_a_year: p.tuition,
           full_funding: p.funding ?? "unknown",
           gre: p.testPolicy ?? "unknown",
           english_medium_letter: p.moi ?? "unknown",
@@ -101,9 +101,9 @@ export const TOOLS: Tool[] = [
         );
       // the degree only when it adds something short ("MSc"); some are stored as a sentence
       const deg = (r: (typeof rows)[number]) => (r.degree && r.degree.length <= 24 && !r.programme.toLowerCase().includes(r.degree.toLowerCase()) ? ` (${r.degree})` : "");
-      const lines = rows.map((r) => `- ${r.programme}${deg(r)}, ${r.school}${r.country ? `, ${r.country}` : ""}. Next deadline: ${r.next_deadline ?? "see the school's site"}. Cost: ${r.total_tuition_usd ? `about $${r.total_tuition_usd.toLocaleString("en-US")} total tuition` : "see the school's site"}. Full funding: ${r.full_funding}.${r.official_page ? ` Official page: ${r.official_page}` : ""}`);
+      const lines = rows.map((r) => `- ${r.programme}${deg(r)}, ${r.school}${r.country ? `, ${r.country}` : ""}. Next deadline: ${r.next_deadline ?? "see the school's site"}. Cost: ${r.tuition_usd_a_year ? `about $${r.tuition_usd_a_year.toLocaleString("en-US")} tuition a year` : "see the school's site"}. Full funding: ${r.full_funding}.${r.official_page ? ` Official page: ${r.official_page}` : ""}`);
       return ok(
-        `${rows.length} ${level} programme${rows.length === 1 ? "" : "s"} in ${field}${where ? ` in ${where}` : ""}, checked by Ivyward on each university's official pages (confirm details there before applying):\n${lines.join("\n")}\n\nMore matches for this search on Ivyward: ${start}`,
+        `${rows.length} ${level} programme${rows.length === 1 ? "" : "s"} in ${field}${where ? ` in ${where}` : ""}, checked by Ivyward on official pages (confirm details with the university before applying):\n${lines.join("\n")}\n\nMore matches for this search on Ivyward: ${start}`,
         { programmes: rows, ivyward: start },
       );
     },

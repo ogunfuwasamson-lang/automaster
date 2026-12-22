@@ -115,33 +115,6 @@
     return `${u.hostname.replace(/^www\./, "")}${path}${q ? `?${q}` : ""}#${t}`;
   }
 
-  // src/lib/portal-check.ts
-  var FOR = {
-    undergrad: /\b(bachelor'?s?|undergraduate|b\.?sc|bsc|first[- ]year|freshm[ae]n)\b/i,
-    master: /\b(master'?s?|postgraduate taught|pgt|m\.?sc|msc)\b/i,
-    doctoral: /\b(doctoral|ph\.?d|doctorate|pgr|postgraduate research|research degrees?)\b/i
-  };
-  var ELSEWHERE = /\b(exchange|visiting|study abroad (students|programme)|erasmus incoming|short courses?|summer school|continuing education|executive education|alumni|staff|employees?)\b|dutch[- ]diploma|domestic (students|applicants)|home (students|applicants)|(eu|eea)[- ]students only/i;
-  function wrongAudience(text, level) {
-    let raw = text;
-    try {
-      raw = decodeURIComponent(text);
-    } catch {
-    }
-    const t = raw.replace(/[-_/]+/g, " ");
-    if (ELSEWHERE.test(t)) return true;
-    if (level === "other") return false;
-    const others = Object.keys(FOR).filter((l) => l !== level);
-    return others.some((l) => FOR[l].test(t)) && !FOR[level].test(t);
-  }
-
-  // src/lib/verify-mail.ts
-  function hostRoot(host) {
-    const parts = host.toLowerCase().split(".").filter(Boolean);
-    const cc = parts.length >= 3 && /^(ac|co|edu|gov|org|com)$/.test(parts[parts.length - 2]) && parts[parts.length - 1].length === 2;
-    return parts.slice(cc ? -3 : -2).join(".");
-  }
-
   // src/lib/labels.ts
   function stripMarkers(label) {
     return label.replace(/\(\s*(required|optional)\s*\)/gi, " ").replace(/\s[-–—]\s*(required|optional)\s*$/i, "").replace(/^\s*(required|optional)\s*[:*-]?\s+/i, "").replace(/\s+(required|optional)\s*\**\s*$/i, "").replace(/\s+/g, " ").trim();
@@ -199,6 +172,296 @@
 
   // src/lib/never-fill.ts
   var NEVER_FILL = /passport|national\s*id|\bnin\b|\bssn\b|social\s*security|tax\s*id|\bbvn\b|password|passcode|\bpin\b|security\s*(question|answer)|card\s*(number|holder)|\bcvv\b|\bcvc\b|expir|iban|account\s*number|routing|signature/i;
+
+  // src/lib/portal-check.ts
+  var FOR = {
+    undergrad: /\b(bachelor'?s?|undergraduate|b\.?sc|bsc|first[- ]year|freshm[ae]n)\b/i,
+    master: /\b(master'?s?|postgraduate taught|pgt|m\.?sc|msc)\b/i,
+    doctoral: /\b(doctoral|ph\.?d|doctorate|pgr|postgraduate research|research degrees?)\b/i
+  };
+  var ELSEWHERE = /\b(exchange|visiting|study abroad (students|programme)|erasmus incoming|short courses?|summer school|continuing education|executive education|alumni|staff|employees?)\b|dutch[- ]diploma|domestic (students|applicants)|home (students|applicants)|(eu|eea)[- ]students only/i;
+  function wrongAudience(text, level) {
+    let raw = text;
+    try {
+      raw = decodeURIComponent(text);
+    } catch {
+    }
+    const t = raw.replace(/[-_/]+/g, " ");
+    if (ELSEWHERE.test(t)) return true;
+    if (level === "other") return false;
+    const others = Object.keys(FOR).filter((l) => l !== level);
+    return others.some((l) => FOR[l].test(t)) && !FOR[level].test(t);
+  }
+
+  // src/lib/verify-mail.ts
+  function hostRoot(host) {
+    const parts = host.toLowerCase().split(".").filter(Boolean);
+    const cc = parts.length >= 3 && /^(ac|co|edu|gov|org|com)$/.test(parts[parts.length - 2]) && parts[parts.length - 1].length === 2;
+    return parts.slice(cc ? -3 : -2).join(".");
+  }
+
+  // src/lib/intake.ts
+  var SEASON = { fall: "Fall", autumn: "Fall", automne: "Fall", spring: "Spring", printemps: "Spring", summer: "Summer", "\xE9t\xE9": "Summer", ete: "Summer", winter: "Winter", hiver: "Winter" };
+  var TERM_RE = /\b(fall|autumn|automne|spring|printemps|summer|été|ete|winter|hiver)\b[\s\-/]*(?:[a-zé]+\s*)?(?:term|semester|intake|session|entry)?[\s\-/]*(20\d\d)\b/gi;
+  var termLabel = (t) => `${t.season} ${t.year}`;
+  function parseTerm(text) {
+    return termsIn(text)[0] ?? null;
+  }
+  function termsIn(text) {
+    const out = [];
+    for (const m of `${text ?? ""}`.matchAll(TERM_RE)) {
+      const season = SEASON[m[1].toLowerCase()];
+      if (season) out.push({ season, year: Number(m[2]) });
+    }
+    return out;
+  }
+
+  // src/lib/engine-words.ts
+  var STEP_OF = /\b(?:step|page|section|part|stage|étape)\s+(\d{1,2})\s*(?:of|\/|sur|de)\s*(\d{1,2})\b/i;
+  function stepOf(body) {
+    const m = body.slice(0, 4e3).match(STEP_OF);
+    if (!m) return null;
+    const at = Number(m[1]);
+    const of = Number(m[2]);
+    return of >= 2 && of <= 40 && at >= 1 && at <= of ? { at, of } : null;
+  }
+  function fileWant(state, box) {
+    const accept = box?.accept ?? "";
+    const image = imageOnly(accept);
+    const pdf = !image && (!!state?.pdfOnly || /pdf/i.test(accept) && !/(doc|word|officedocument|\*)/i.test(accept));
+    const limits = [state?.maxBytes ?? null, sizeLimit(box?.text)].filter((x) => !!x);
+    return { pdf, image, maxBytes: limits.length ? Math.min(...limits) : null };
+  }
+  var OFF_SITE = /(^|\.)(duo\.nl|gov\.uk|canada\.ca|studentaid\.gov|fafsa\.gov|travel\.state\.gov|uscis\.gov|homeaffairs\.gov\.au|immigration\.govt\.nz|vfsglobal\.com|ind\.nl|nuffic\.nl|studyinholland\.nl|campusfrance\.org|daad\.de|ielts\.org|ets\.org|mba\.com|toefl\.org)$/i;
+  var offSite = (url, portalUrl) => {
+    try {
+      const h = new URL(url).hostname;
+      const p = portalUrl ? new URL(portalUrl).hostname : "";
+      return OFF_SITE.test(h) && h !== p;
+    } catch {
+      return false;
+    }
+  };
+  function onApplicationSite(url, portalUrl, state) {
+    let host;
+    try {
+      const u = new URL(url);
+      if (u.protocol !== "https:" && u.protocol !== "http:") return true;
+      host = u.hostname.toLowerCase();
+    } catch {
+      return true;
+    }
+    const roots = [portalUrl, state.portal?.ok ? state.portal.url : null].flatMap((x) => {
+      try {
+        return x ? [hostRoot(new URL(x).hostname)] : [];
+      } catch {
+        return [];
+      }
+    });
+    return roots.includes(hostRoot(host)) || platformOf(url) !== null || IDP_HOST.test(host);
+  }
+  var NOT_DONE = /\b(in ?complete|not (yet )?(started|complete[d]?|submitted)|in progress|to do|required|missing|outstanding|0 ?%|action needed|non complété|à compléter)\b/i;
+  var DONE_MARK = /(^|\s)(complete[d]?|done|finished|submitted|✓|✔)(\s|$)/i;
+  var SECTION_SKIP = /\b(pay|payment|submit|sign ?out|log ?out|delete|withdraw|help|faq|contact|recommend(er|ation)s?|referees?|print|download|preview)\b/i;
+  function nextSection(s2, opened = []) {
+    for (const b of s2.buttons) {
+      const label = clean(b.label);
+      const row = (b.row ?? "").replace(/\s+/g, " ").trim();
+      if (!label || label.length > 70 || SECTION_SKIP.test(label) || FINAL.test(label)) continue;
+      const ctx = row && row.length <= 160 ? row : label;
+      if (!NOT_DONE.test(ctx)) continue;
+      if (DONE_MARK.test(ctx.replace(NOT_DONE, " "))) continue;
+      if (opened.filter((x) => x === label).length >= 2) continue;
+      return { id: b.id, label };
+    }
+    return null;
+  }
+  function goingRound(ring) {
+    const last = ring.slice(-12);
+    if (last.length < 9) return null;
+    const count = /* @__PURE__ */ new Map();
+    for (const k of last) count.set(k, (count.get(k) ?? 0) + 1);
+    if (count.size < 2 || count.size > 4 || [...count.values()].some((n2) => n2 < 3)) return null;
+    return [...count.keys()].sort();
+  }
+  var SECURITY_QA = /^\W*(security\s+)?(question|answer)\s*#?\d\W*$|\byour answer\b.{0,40}\bquestion\s*#?\d|\bsecurity (question|answer)|\b(secret|challenge|recovery) (question|answer)/i;
+  var EARLIER_SUBMIT = "Submit was already pressed on an earlier run, but no confirmation was seen: check the portal and your email for the school's receipt first";
+  var pressedBefore = (state, goal) => state.submitEarlier && !goal ? [EARLIER_SUBMIT] : [];
+  var FINAL = /^(submit( (my|the|your))?( application)?|submit (and|&) pay|sign (and|&) submit|submit now|final submit)$/i;
+  var NEXT = /^(save (and|&) (continue|next)|next( page| section| step)?|continue( to .{0,30})?|proceed|save (and|&) proceed|go to next|save and go to next|suivant|continuer)\b/i;
+  var START = /^(start|begin|continue|resume) (my |an |your |a new |new )?application\b.{0,20}$|^apply( now| online| today| here)?( for (this|the) program.{0,30})?$|^start( here| now)?$|^(how to )?apply to (this|the) program$/i;
+  var CREATE = /^((create|register|sign up)( for| an| a| new| my| your)*( account| profile| login| here| e-?id| user ?id| username| applicant account)?|new (user|applicant)s?|first.?time (user|applicant)s?.*|create (a )?login|(get|request) (an? )?(e-?id|account))[?!.]*$/i;
+  var SIGNIN = /^(sign in|log ?in|login|continue|next|submit)$/i;
+  var CREATE_SUBMIT = /^(create( (an |my )?account)?|register|sign up|continue|submit|next|(set|save|create|update|change|choose) (my |your |a )?password|save|activate( (my )?account)?|finish|complete( registration)?|confirm)$/i;
+  var LEAD_PAGE = /request[-_ ]?(more[-_ ])?info(rmation)?|\b(rfi|inquiry|enquiry|enquire|inquire|brochure|newsletter|subscribe|contact[-_ ]us|stay[-_ ]in[-_ ]touch|keep[-_ ]me[-_ ]informed)\b/i;
+  var CREATE_LOOSE = /^(create|register|sign ?up|submit|continue|next|proceed|save|activate|finish|complete|confirm|get started|join|request)\b.{0,40}$|\b(create|register)\b.{0,20}\b(account|e-?id|profile|login|user)\b/i;
+  var VERIFY_BTN = /^(verify|confirm|submit|continue|next|activate|log ?in|login|sign in)$/i;
+  var asksForPassword = (note) => /\b(choose|pick|select|reply with|send( us| me)?|provide|tell (us|me)|decide on|set|enter)\b.{0,80}\bpass(word|code)\b|\bpassword (you|they)('d| would)? (want|like|prefer)\b|\b(pick|choose|select|answer)\b.{0,40}\b(security|recovery) questions?\b/i.test(note);
+  var asksForCode = (note) => /\b(verification|security|confirmation|one[- ]time|access|activation)\s+(code|link|pin)\b/i.test(note) && /\b(e-?mail|inbox|sent|spam)\b/i.test(note);
+  var asksForIdentity = (note) => /\b(passport|identity (card|document|number|check)|id card|national id|identification (number|document))\b/i.test(note);
+  var handoffReason = (note, otherwise = "stuck") => asksForPassword(note) ? "account" : asksForCode(note) ? "verification" : asksForIdentity(note) ? "personal" : otherwise;
+  var CHANGE_PW = /(change (your )?password|must change|password (has )?expired|choose a new password|changer (votre )?mot de passe|nouveau mot de passe)/i;
+  var SIGNUP_WORDS = /(create (an |your )?account|register|sign up|new user|confirm password|re-?enter password)/i;
+  var CHECK_EMAIL = /(check your (e-?mail|inbox)|verify your e-?mail|we('ve| have) sent (you )?(an? )?(e-?mail|code|link)|activation (link|e-?mail)|confirm your e-?mail)/i;
+  var CODE_LABEL = /(verification|security|confirmation|access|one.?time|activation)?\s*(code|pin|otp|passcode)\b/i;
+  var REGISTER_PAGE = /(regist|create.?(an.?)?account|sign.?up|new.?user)/i;
+  var LOGIN_LINK = /^(log ?in|login|sign ?in)( here| now)?$|^returning (users?|applicants?)/i;
+  var FORGOT = /(forgot|forgotten|reset|lost|recover|change)\b.{0,25}(password|login|details|credentials|pin)|(password|login) (reset|recovery|help)|trouble (signing|logging) in|can'?t (sign|log) ?in/i;
+  var RESET_BTN = /^(send|reset|submit|continue|next|request|email me|recover|go|ok|confirm)\b/i;
+  var NO_ACCOUNT = /(no (account|user|record)s? (was |were )?(found|exists?|matches|associated)|(not|isn'?t) (found|registered|recogni[sz]ed)|does(n'?t| not) (exist|match)|unknown (user|email|account))/i;
+  var APPLY_STRONG = /^(apply( now| online| today| here| directly)?( for (this|the) (program(me)?|course|degree))?|start (my |an |your |a new |new |the )?application|begin (my |an |your )?application|online application( form| portal| system)?|application (portal|form|system)|apply (via|through|using) .{2,30}|submit (an|your) application|apply to (this|the) (program(me)?|course)|(go to|access) (the )?(online )?application( portal)?)\b/i;
+  var APPLY_WEAK = /\b(how to apply|apply|applying|application process|admissions? process|ready to apply)\b/i;
+  var NOT_APPLY = /\b(news|events?|blog|podcast|webinars?|open days?|visit|tour|chat|faq|request (info|information|a prospectus)|brochure|prospectus|fees?|funding|accommodation|housing|jobs?|careers?|vacanc|staff|alumni|donate|giving|search|menu|cookies?|privacy)\b/i;
+  var SIGN_WORDS = /\b(log ?-?in|login|log ?on|logon|sign ?-?in)\b|^(returning|existing) (users?|applicants?|accounts?)\b|already (have|registered|created)( an)? account|access (my|your) (application|account|portal)/i;
+  var NOT_MINE = /\b(sign ?-?up|register|create|new (user|applicant)|log ?out|sign ?out|faculty|staff|employees?|recommend(er|ers|ation)|referees?|reviewers?|admin(istrator)?|current students?|alumni|partners?|agents?|counsell?ors?|google|facebook|linkedin|apple|microsoft|github|forgot|reset|help|trouble)\b/i;
+  function isSignIn(label) {
+    const l = label.replace(/\s+/g, " ").trim();
+    return l.length > 0 && l.length <= 48 && SIGN_WORDS.test(l) && !NOT_MINE.test(l);
+  }
+  var BLOCK_TITLE = /^(access denied|forbidden|403\b|request (blocked|rejected)|attention required|just a moment|pardon our interruption|are you a (robot|human)|you have been blocked|blocked)/i;
+  var BLOCK_BODY = /(unusual traffic from your|automated (requests|queries|access)|request (was|has been) (blocked|rejected)|verify (that )?you are (a )?human|checking (if the site connection is secure|your browser before)|enable javascript and cookies to continue|performing security verification|verif(y|ies) (that )?you are not a bot|security service to protect against malicious bots)/i;
+  var isBlockPage = (s2) => BLOCK_TITLE.test(s2.title.trim()) || BLOCK_BODY.test(s2.body.slice(0, 800));
+  function isCodeBox(f) {
+    return /^(text|tel|number|search|)$/.test(f.type) && CODE_LABEL.test(f.label) && !/zip|postal|area|country|permanent|course|program|programme|subject|school|institution|promo|discount|coupon|referral|invite|tax|sort|swift|bank|do you have|have you/i.test(f.label);
+  }
+  function classify(s2) {
+    if (s2.confirmation) return "confirmation";
+    if (s2.captcha || /error generating captcha token|captcha (verification|validation) failed|recaptcha (verification )?failed/i.test(`${s2.body.slice(0, 4e3)} ${(s2.errors ?? []).join(" ")}`)) return "captcha";
+    if (s2.payment) return "payment";
+    const pw = s2.allFields.filter((f) => f.type === "password");
+    const code = s2.allFields.find((f) => isCodeBox(f));
+    if (pw.length >= 2 || pw.length === 1 && SIGNUP_WORDS.test(s2.body.slice(0, 3e3)) && s2.allFields.length >= 4) return "signup";
+    if (pw.length === 1) return "login";
+    if (code && s2.allFields.length <= 3) return "verify_code";
+    if (CHECK_EMAIL.test(s2.body) && s2.fields.length <= 1) return "check_email";
+    return "form";
+  }
+  var couldBeSubmitted = (state) => !!state.submitClicked || insideApplication(state) && !!(state.paymentAt || state.reviewHeld);
+  var IDP_HOST = /(^|\.)(login\.microsoftonline\.com|login\.live\.com|account\.live\.com|account\.microsoft\.com|accounts\.google\.com|myaccount\.google\.com|appleid\.apple\.com|idmsa\.apple\.com|login\.yahoo\.com|facebook\.com|linkedin\.com|okta\.com|auth0\.com)$/i;
+  var DEAD_END = /an error has occurred that has stopped this transaction|(your |the )?session (has )?(timed out|expired)|has timed out due to inactivity|this page has expired|page (is )?no longer (valid|available)/i;
+  var LOGIN_REFUSED = /\b(invalid|incorrect|wrong|not recogni[sz]ed|unrecogni[sz]ed|unknown (user|login|e-?mail|account|username|id)|failed|does not exist|doesn't exist|no account|not match|identifiant (inconnu|invalide)|mot de passe (invalide|incorrect))/i;
+  var EMAIL_EXISTS = /\b(e-?mail|email address|courriel)\b[^.!?]{0,80}\b(is |has )?(already )(been )?(registered|in use|used|taken|assigned|associated|linked|on file|exists?)\b|\b(an )?account (with|for|using) (this|that|the) e-?mail( address)? (already )?exists|\b(e-?mail|courriel)\b[^.!?]{0,60}\bdéjà (utilisé|associé|enregistré)/i;
+  var LOCKED = /\b(temporarily (blocked|locked|disabled|suspended)|too many (failed |unsuccessful |login |sign-?in )?(attempts|tries|requests)|account (has been |is )?(temporarily )?(locked|blocked)|try again (in|after) \d+\s*(min|hour)|rate limit(ed)?)\b/i;
+  function lockMinutes(text) {
+    const m = text.match(/(?:in|after)\s+(\d+)\s*(min|minute|hour|hr)/i);
+    if (!m) return 30;
+    const n2 = Number(m[1]) * (/^h/i.test(m[2]) ? 60 : 1);
+    return Math.min(Math.max(n2 + 2, 5), 24 * 60);
+  }
+  var DOWN = /\b(scheduled maintenance|undergoing maintenance|down for maintenance|temporarily unavailable|service unavailable|503 service|502 bad gateway|504 gateway|site is currently (down|offline|unavailable)|system is (currently )?(unavailable|offline|down))\b/i;
+  var CLOSED = /\b(applications? (are|is) (now )?closed|(application )?deadline (has )?passed|no longer (accepting|taking) applications|not (currently |yet )?(accepting|open for) applications|applications? (will )?(open|opens) (on|in)\b|this (term|intake|program(me)?) is (closed|not available))/i;
+  var ALREADY_SUBMITTED = /\b(you have already submitted|application (has )?already been submitted|already submitted (an|this|your) application)\b/i;
+  function saysAlreadySubmitted(text) {
+    for (const m of text.matchAll(new RegExp(ALREADY_SUBMITTED.source, "gi"))) {
+      const before = text.slice(Math.max(0, m.index - 90), m.index).split(/[.!?:\n]/).pop() ?? "";
+      if (!/\b(if|once|when|after|unless|whether|should|in case|applicants who|those who|students who)\b/i.test(before)) return true;
+    }
+    return false;
+  }
+  var PDF_ONLY = /\b(only pdf|pdf (files? )?only|must be (in )?(a )?pdf|upload (a |your )?pdf|accepted (file )?(format|type)s?:? pdf\b(?!\s*,)|file type (is )?not (allowed|supported|accepted)|invalid file (type|format))/i;
+  function safeFileName(name) {
+    const dot = name.lastIndexOf(".");
+    const ext = dot > 0 ? name.slice(dot).toLowerCase().replace(/[^a-z0-9.]/g, "").slice(0, 6) : "";
+    const base = (dot > 0 ? name.slice(0, dot) : name).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9._-]+/g, "_").replace(/_+/g, "_").replace(/^[_.]+|[_.]+$/g, "");
+    return `${(base || "document").slice(0, 60 - ext.length)}${ext}`;
+  }
+  var ADD_ANOTHER = /^(add|save and add|add (an)?other|add new|\+)\s*(another|more|new|an?)?\s*(education|qualification|school|institution|degree|academic|employment|work|job|experience|position|employer)\b|^add another$/i;
+  var USERNAME_TAKEN = /^(?!.*e-?mail).*((user ?name|e-?id|user ?id|login( ?id| ?name)?|account name)\b.{0,60}\b(already (been )?(taken|exists?|in use|registered|used)|(is )?(not available|unavailable|taken))|already (taken|in use))/i;
+  function withNumber(name, n2) {
+    const dot = name.lastIndexOf(".");
+    if (dot > 0) return `${name.slice(0, dot).replace(/\d+$/, "")}${n2}${name.slice(dot)}`;
+    return `${name.replace(/\d+$/, "")}${n2}`;
+  }
+  var clean = (l) => l.replace(/[\u2190-\u21ff\u2794-\u27bf›»<>←→]+/g, " ").split(/\s+\/\s+|\s+\|\s+/)[0].replace(/\s+/g, " ").trim();
+  var here = (u) => u.replace(/#.*$/, "").replace(/\/$/, "");
+  var goesSomewhere = (s2, b) => !b.href || /^javascript:/i.test(b.href) ? true : here(b.href) !== here(s2.url);
+  function bestApply(s2, visited = []) {
+    let best;
+    for (const b of s2.buttons) {
+      const l = clean(b.label);
+      if (!l || l.length > 70 || !goesSomewhere(s2, b)) continue;
+      if (b.href && visited.includes(here(b.href))) continue;
+      let score = APPLY_STRONG.test(l) ? 10 : START.test(l) ? 9 : APPLY_WEAK.test(l) ? 3 : 0;
+      if (!score) continue;
+      if (NOT_APPLY.test(l)) score -= 8;
+      if (b.href && /(^|[./])(apply|applygrad|gradapply|admissions?|application|portal|slate|ucas|enligne|register)[./-]/i.test(b.href.replace(/^https?:\/\//, ""))) score += 3;
+      if (!best || score > best.score) best = { b, score };
+    }
+    return best && best.score >= 3 ? best.b : void 0;
+  }
+  var ASKED_BUTTON = /\b(?:remember to|please|you must|make sure (?:you|to)|click|press|select|use)\s+(?:the\s+)?["“'‘]([^"”'’]{3,40})["”'’]/gi;
+  function namedButton(s2, state) {
+    const text = s2.body.slice(0, 8e3) + " " + (s2.errors ?? []).join(" ");
+    const asked = [...text.matchAll(ASKED_BUTTON)].map((m) => m[1].trim().toLowerCase());
+    for (const m of text.matchAll(/\b([a-z]+?)\d*\s+(?:is|are)\s+required\b/gi)) {
+      const word = m[1].toLowerCase();
+      if (word.length < 4) continue;
+      const add = s2.buttons.find((b2) => new RegExp(`^(add|enter|update|edit)( an?| your| new)? ${word}`, "i").test(clean(b2.label)));
+      if (add) asked.push(clean(add.label).toLowerCase());
+    }
+    if (!asked.length) return void 0;
+    const key = `${(state.lastFingerprint ?? "").slice(0, 60)}#${state.navClicks ?? 0}`;
+    const done = new Set(state.pressedAsked ?? []);
+    const b = s2.buttons.find((x) => asked.includes(clean(x.label).toLowerCase()) && !done.has(`${key}|${clean(x.label).toLowerCase()}`) && !DANGEROUS.test(x.label) && !FINAL.test(clean(x.label)));
+    if (b) state.pressedAsked = [...done, `${key}|${clean(b.label).toLowerCase()}`].slice(-30);
+    return b;
+  }
+  var SEC_Q = /\b(security|secret|memorable|challenge)?\s*question\b/i;
+  var SEC_A = /\b(security|secret|memorable|challenge)?\s*answer\b/i;
+  var isSecAnswer = (label) => SEC_A.test(label) && (!SEC_Q.test(label) || /\banswer\b[\s\S]*\bquestion\b/i.test(label));
+  function dateAs(iso, context) {
+    const [y, m, d] = iso.split("-");
+    const spelled = context.match(/\b(dd|mm|yyyy)([\/.\- ])(dd|mm)\2(yyyy|yy|dd)\b/i);
+    if (spelled) {
+      const parts = [spelled[1], spelled[3], spelled[4]].map((p) => p.toLowerCase());
+      const val = (p) => p === "dd" ? d : p === "mm" ? m : p === "yy" ? y.slice(2) : y;
+      return parts.map(val).join(spelled[2]);
+    }
+    const ex = context.match(/\b(?:example|e\.g\.|eg|format|for example)[^0-9]{0,20}(\d{1,2})([\/.\-])(\d{1,2})\2(\d{4})\b/i);
+    if (ex) {
+      const first = Number(ex[1]);
+      const second = Number(ex[3]);
+      if (second > 12) return [m, d, y].join(ex[2]);
+      if (first > 12) return [d, m, y].join(ex[2]);
+    }
+    if (/\/ps[cp]\//i.test(context)) return [m, d, y].join("/");
+    return iso;
+  }
+  var WRONG_PROGRAM = /\b(is for|for the|belongs to)\b.{0,80}\b(not|rather than|instead of)\b|\b(wrong|different|another|other) (program|programme|degree|course|application|term|intake|cycle|semester|session)\b|\bnot (the|for) (right|correct|same) (program|programme|degree|course|term|intake|cycle)\b/i;
+  function otherTerm(body, want) {
+    if (!want) return null;
+    const near = termsIn(body.slice(0, 3e4)).filter((t) => Math.abs(t.year - want.year) <= 1);
+    if (!near.length || near.some((t) => t.season === want.season && t.year === want.year)) return null;
+    return near[0];
+  }
+  var DETAIL = {
+    date_of_birth: "date of birth",
+    dob_month: "date of birth",
+    dob_day: "date of birth",
+    dob_year: "date of birth",
+    phone: "phone",
+    address_line1: "address",
+    address_line2: "address",
+    city: "city",
+    state: "state/province",
+    postal_code: "postal code",
+    country: "country",
+    gender: "gender",
+    citizenship: "citizenship"
+  };
+  function missingNote(keys) {
+    const labels = [...new Set(keys.map((k) => DETAIL[k] ?? (k.startsWith("rec") ? "recommenders" : k.startsWith("edu") ? "education history" : k.startsWith("work") ? "work history" : k.replace(/_/g, " "))))];
+    return labels.length ? `add your ${labels.slice(0, 4).join(", ")} in Profile, under Details for application forms, then choose Try again` : "";
+  }
+  var insideApplication = (state) => !!(state.signedIn || state.accountAt || (state.formPages?.length ?? 0) > 0);
+  var realFields = (s2) => s2.allFields.filter((f) => f.type !== "search" && f.type !== "hidden" && f.type !== "checkbox" && !/\b(search|newsletter|subscribe|stay (informed|in touch|updated)|updates|keep me posted)\b/i.test(f.label)).length;
+  var forThisLevel = (buttons, level) => !level || level === "other" ? buttons : buttons.filter((b) => !wrongAudience(b.label.replace(/\s+/g, " ").trim(), level));
+  var isBlank = (s2) => {
+    const text = s2.body.replace(/\s+/g, " ").trim();
+    return !s2.allFields.length && !s2.buttons.length && (text.length < 3 || /^(loading|please wait|one moment|just a moment)\W*$/i.test(text));
+  };
+  var insideForm = (s2) => s2.fields.filter((f) => f.type !== "search" && !/\bsearch\b/i.test(f.label)).length >= 3;
+  var DANGEROUS = /\b(pay|payment|checkout|delete|remove|withdraw|cancel (my |the )?application|deactivate|unsubscribe|sign out|log ?out)\b/i;
 
   // ../automaster/node_modules/zod/v4/core/util.js
   var util_exports = {};
@@ -6449,22 +6712,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   ];
   var PORTAL_DETAIL_FIELDS = DETAIL_GROUPS.flatMap((g) => g.fields);
 
-  // src/lib/intake.ts
-  var SEASON = { fall: "Fall", autumn: "Fall", automne: "Fall", spring: "Spring", printemps: "Spring", summer: "Summer", "\xE9t\xE9": "Summer", ete: "Summer", winter: "Winter", hiver: "Winter" };
-  var TERM_RE = /\b(fall|autumn|automne|spring|printemps|summer|été|ete|winter|hiver)\b[\s\-/]*(?:[a-zé]+\s*)?(?:term|semester|intake|session|entry)?[\s\-/]*(20\d\d)\b/gi;
-  var termLabel = (t) => `${t.season} ${t.year}`;
-  function parseTerm(text) {
-    return termsIn(text)[0] ?? null;
-  }
-  function termsIn(text) {
-    const out = [];
-    for (const m of `${text ?? ""}`.matchAll(TERM_RE)) {
-      const season = SEASON[m[1].toLowerCase()];
-      if (season) out.push({ season, year: Number(m[2]) });
-    }
-    return out;
-  }
-
   // src/lib/fillsheet.ts
   var DIAL = ["1", "7", "20", "27", "30", "31", "32", "33", "34", "36", "39", "40", "41", "43", "44", "45", "46", "47", "48", "49", "51", "52", "53", "54", "55", "56", "57", "58", "60", "61", "62", "63", "64", "65", "66", "81", "82", "84", "86", "90", "91", "92", "93", "94", "95", "98", "211", "212", "213", "216", "218", "220", "221", "222", "223", "224", "225", "226", "227", "228", "229", "230", "231", "232", "233", "234", "235", "236", "237", "238", "239", "240", "241", "242", "243", "244", "245", "246", "248", "249", "250", "251", "252", "253", "254", "255", "256", "257", "258", "260", "261", "262", "263", "264", "265", "266", "267", "268", "269", "290", "291", "297", "298", "299", "350", "351", "352", "353", "354", "355", "356", "357", "358", "359", "370", "371", "372", "373", "374", "375", "376", "377", "378", "380", "381", "382", "383", "385", "386", "387", "389", "420", "421", "423", "852", "853", "855", "856", "880", "886", "960", "961", "962", "963", "964", "965", "966", "967", "968", "970", "971", "972", "973", "974", "975", "976", "977", "992", "993", "994", "995", "996", "998"].sort((a, b) => b.length - a.length);
   var LABEL_RULES = [
@@ -6612,221 +6859,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   var YES_NO_QUESTION = /^\*?\s*(are|is|do|does|did|have|has|had|will|would|was|were|can|could|should)\b.*\?\s*\*?$/i;
   var TEXT_ONLY_KEY = /^(address_line[12]|city|state|postal_code|country|phone|phone_.*|email|first_name|last_name|middle_name|full_name|preferred_name|linkedin|website|username.*|program|edu\d_(institution|major|degree)|work\d_(employer|title))$/;
 
-  // src/lib/cloud-engine.ts
-  var orOutage = (fallback) => (e) => {
-    const msg = String(e?.message ?? e);
-    if (e?.name === "AiUnavailable" || /AI is paused until|credit balance is too low|insufficient.?credit|invalid x-api-key|authentication_error/i.test(msg)) throw e;
-    return fallback;
-  };
-  var STEP_OF = /\b(?:step|page|section|part|stage|étape)\s+(\d{1,2})\s*(?:of|\/|sur|de)\s*(\d{1,2})\b/i;
-  function stepOf(body) {
-    const m = body.slice(0, 4e3).match(STEP_OF);
-    if (!m) return null;
-    const at = Number(m[1]);
-    const of = Number(m[2]);
-    return of >= 2 && of <= 40 && at >= 1 && at <= of ? { at, of } : null;
-  }
-  function noteProgress(state, s2, kind) {
-    const now = Date.now();
-    if ((kind === "login" || kind === "signup") && !state.portal?.ok) state.portal = { ...state.portal ?? {}, url: s2.url, ok: true, at: now };
-    if (kind === "payment" && !state.paymentAt) state.paymentAt = now;
-    const real = s2.allFields.filter((f) => f.type !== "search" && f.type !== "hidden" && f.type !== "password" && !/\bsearch\b/i.test(f.label)).length;
-    if (kind === "form" && real >= 3 && (state.signedIn || state.accountAt || !REGISTER_PAGE.test(`${s2.url} ${s2.title}`))) {
-      const k = pageKey(s2.url, s2.title);
-      if (k && !(state.formPages ?? []).includes(k)) state.formPages = [...state.formPages ?? [], k].slice(-60);
-      if (!state.portal?.ok) state.portal = { ...state.portal ?? {}, url: s2.url, ok: true, at: now };
-    }
-    const step = stepOf(s2.body);
-    if (step) state.stepOf = step;
-  }
-  function fileWant(state, box) {
-    const accept = box?.accept ?? "";
-    const image = imageOnly(accept);
-    const pdf = !image && (!!state?.pdfOnly || /pdf/i.test(accept) && !/(doc|word|officedocument|\*)/i.test(accept));
-    const limits = [state?.maxBytes ?? null, sizeLimit(box?.text)].filter((x) => !!x);
-    return { pdf, image, maxBytes: limits.length ? Math.min(...limits) : null };
-  }
-  var uploaded = (state, key) => {
-    if (state && key && !(state.uploads ?? []).includes(key)) state.uploads = [...state.uploads ?? [], key].slice(-30);
-  };
-  var OFF_SITE = /(^|\.)(duo\.nl|gov\.uk|canada\.ca|studentaid\.gov|fafsa\.gov|travel\.state\.gov|uscis\.gov|homeaffairs\.gov\.au|immigration\.govt\.nz|vfsglobal\.com|ind\.nl|nuffic\.nl|studyinholland\.nl|campusfrance\.org|daad\.de|ielts\.org|ets\.org|mba\.com|toefl\.org)$/i;
-  var offSite = (url, portalUrl) => {
-    try {
-      const h = new URL(url).hostname;
-      const p = portalUrl ? new URL(portalUrl).hostname : "";
-      return OFF_SITE.test(h) && h !== p;
-    } catch {
-      return false;
-    }
-  };
-  function onApplicationSite(url, portalUrl, state) {
-    let host;
-    try {
-      const u = new URL(url);
-      if (u.protocol !== "https:" && u.protocol !== "http:") return true;
-      host = u.hostname.toLowerCase();
-    } catch {
-      return true;
-    }
-    const roots = [portalUrl, state.portal?.ok ? state.portal.url : null].flatMap((x) => {
-      try {
-        return x ? [hostRoot(new URL(x).hostname)] : [];
-      } catch {
-        return [];
-      }
-    });
-    return roots.includes(hostRoot(host)) || platformOf(url) !== null || IDP_HOST.test(host);
-  }
-  var NOT_DONE = /\b(in ?complete|not (yet )?(started|complete[d]?|submitted)|in progress|to do|required|missing|outstanding|0 ?%|action needed|non complété|à compléter)\b/i;
-  var DONE_MARK = /(^|\s)(complete[d]?|done|finished|submitted|✓|✔)(\s|$)/i;
-  var SECTION_SKIP = /\b(pay|payment|submit|sign ?out|log ?out|delete|withdraw|help|faq|contact|recommend(er|ation)s?|referees?|print|download|preview)\b/i;
-  function nextSection(s2, opened = []) {
-    for (const b of s2.buttons) {
-      const label = clean(b.label);
-      const row = (b.row ?? "").replace(/\s+/g, " ").trim();
-      if (!label || label.length > 70 || SECTION_SKIP.test(label) || FINAL.test(label)) continue;
-      const ctx = row && row.length <= 160 ? row : label;
-      if (!NOT_DONE.test(ctx)) continue;
-      if (DONE_MARK.test(ctx.replace(NOT_DONE, " "))) continue;
-      if (opened.filter((x) => x === label).length >= 2) continue;
-      return { id: b.id, label };
-    }
-    return null;
-  }
-  function goingRound(ring) {
-    const last = ring.slice(-12);
-    if (last.length < 9) return null;
-    const count = /* @__PURE__ */ new Map();
-    for (const k of last) count.set(k, (count.get(k) ?? 0) + 1);
-    if (count.size < 2 || count.size > 4 || [...count.values()].some((n2) => n2 < 3)) return null;
-    return [...count.keys()].sort();
-  }
-  function ask(state, f, key) {
-    const label = cleanLabel(f.label, f.options).slice(0, 200);
-    if (!label) return;
-    const list = state.questions ?? [];
-    const i = list.findIndex((q2) => q2.label.toLowerCase() === label.toLowerCase());
-    const q = { label, type: f.type, ...f.options?.length ? { options: f.options.filter((o) => o && !/^(select|choose|please|--)/i.test(o.trim())).slice(0, 40) } : {}, ...key ? { key } : {} };
-    if (i >= 0) list[i] = { ...list[i], ...q, key: key ?? list[i].key };
-    else list.push(q);
-    state.questions = list.slice(-12);
-  }
-  var SECURITY_QA = /^\W*(security\s+)?(question|answer)\s*#?\d\W*$|\byour answer\b.{0,40}\bquestion\s*#?\d|\bsecurity (question|answer)|\b(secret|challenge|recovery) (question|answer)/i;
-  function notAQuestion(state, f) {
-    if (SECURITY_QA.test(f.label)) return true;
-    if (f.type === "file") {
-      state.missingDocs = [.../* @__PURE__ */ new Set([...state.missingDocs ?? [], cleanLabel(f.label, f.options).slice(0, 80) || "a required document"])];
-      return true;
-    }
-    const l = cleanLabel(f.label, f.options).slice(0, 50);
-    return !!l && (state.missingDocs ?? []).some((m) => m.includes(l));
-  }
-  function questionNote(state) {
-    const qs = state.questions ?? [];
-    if (!qs.length) return missingNote(state.missing ?? []);
-    return `the portal asks ${qs.length === 1 ? "something" : `${qs.length} things`} your profile doesn't answer yet: ${qs.slice(0, 3).map((q) => q.label.slice(0, 60)).join("; ")}. Ivyward AI will ask you, and the agents carry on once you answer`;
-  }
-  function clicked(state, s2, label) {
-    const page = pageKey(s2.url, s2.title);
-    if (page && label) state.lastClick = { page, button: label.slice(0, 80) };
-  }
-  function arrived(state, s2) {
-    const lc = state.lastClick;
-    if (!lc) return;
-    const now = pageKey(s2.url, s2.title);
-    if (now && now !== lc.page) state.route = [...(state.route ?? []).filter((x) => x.page !== lc.page), lc].slice(-80);
-    state.lastClick = void 0;
-  }
-  var EARLIER_SUBMIT = "Submit was already pressed on an earlier run, but no confirmation was seen: check the portal and your email for the school's receipt first";
-  var pressedBefore = (state, goal) => state.submitEarlier && !goal ? [EARLIER_SUBMIT] : [];
-  async function reviewBeforeSubmit(page, deps2, state, extra = []) {
-    extra = [...extra, ...pressedBefore(state, deps2.goal)];
-    if ((!deps2.reviewSubmit || state.reviewed) && !extra.length) return null;
-    const s2 = await snap(page).catch(() => null);
-    if (!s2) return null;
-    const problems = [...extra];
-    if (deps2.reviewSubmit && !state.reviewed) {
-      const page0 = { url: s2.url, title: s2.title, body: s2.body.slice(0, 12e3) };
-      const r = await deps2.reviewSubmit(page0).catch(orOutage(null)) ?? await deps2.reviewSubmit(page0).catch(orOutage(null));
-      if (!r) {
-        state.reviewFails = (state.reviewFails ?? 0) + 1;
-        if (state.reviewFails <= 3) return { kind: "wait", seconds: 300, note: "checking the last page against your signed packet: trying again in 5 minutes" };
-        problems.push("the agents couldn't check this page against your signed packet, so read your answers on it first");
-      }
-      if (r?.wrongPage) {
-        state.reachedSubmit = false;
-        return { kind: "needs_you", reason: "stuck", note: `went the wrong way: ${r.wrongPage}. Not the application's own page, so nothing was submitted` };
-      }
-      if (r) {
-        state.reviewed = true;
-        state.reviewFails = 0;
-        if (!r.ok) problems.push(...r.problems);
-      }
-    }
-    if (!problems.length) {
-      if (state.reviewed) state.navHistory = [...state.navHistory ?? [], "read the review page against your signed packet: it matches"].slice(-12);
-      return null;
-    }
-    const sig = problems.map((p) => p.slice(0, 60)).sort().join("|");
-    if (state.reviewHeld === sig) {
-      state.navHistory = [...state.navHistory ?? [], "you chose to submit after the review flagged something: submitting"].slice(-12);
-      return null;
-    }
-    state.reviewed = false;
-    state.reviewHeld = sig;
-    return { kind: "needs_you", reason: "review", note: `held before submitting: ${problems.slice(0, 2).join("; ")}. Fix it on the portal, or choose Try again to submit it as it is`.slice(0, 390) };
-  }
-  var FINAL = /^(submit( (my|the|your))?( application)?|submit (and|&) pay|sign (and|&) submit|submit now|final submit)$/i;
-  var NEXT = /^(save (and|&) (continue|next)|next( page| section| step)?|continue( to .{0,30})?|proceed|save (and|&) proceed|go to next|save and go to next|suivant|continuer)\b/i;
-  var START = /^(start|begin|continue|resume) (my |an |your |a new |new )?application\b.{0,20}$|^apply( now| online| today| here)?( for (this|the) program.{0,30})?$|^start( here| now)?$|^(how to )?apply to (this|the) program$/i;
-  var CREATE = /^((create|register|sign up)( for| an| a| new| my| your)*( account| profile| login| here| e-?id| user ?id| username| applicant account)?|new (user|applicant)s?|first.?time (user|applicant)s?.*|create (a )?login|(get|request) (an? )?(e-?id|account))[?!.]*$/i;
-  var SIGNIN = /^(sign in|log ?in|login|continue|next|submit)$/i;
-  var CREATE_SUBMIT = /^(create( (an |my )?account)?|register|sign up|continue|submit|next|(set|save|create|update|change|choose) (my |your |a )?password|save|activate( (my )?account)?|finish|complete( registration)?|confirm)$/i;
-  var LEAD_PAGE = /request[-_ ]?(more[-_ ])?info(rmation)?|\b(rfi|inquiry|enquiry|enquire|inquire|brochure|newsletter|subscribe|contact[-_ ]us|stay[-_ ]in[-_ ]touch|keep[-_ ]me[-_ ]informed)\b/i;
-  var CREATE_LOOSE = /^(create|register|sign ?up|submit|continue|next|proceed|save|activate|finish|complete|confirm|get started|join|request)\b.{0,40}$|\b(create|register)\b.{0,20}\b(account|e-?id|profile|login|user)\b/i;
-  var VERIFY_BTN = /^(verify|confirm|submit|continue|next|activate|log ?in|login|sign in)$/i;
-  var asksForPassword = (note) => /\b(choose|pick|select|reply with|send( us| me)?|provide|tell (us|me)|decide on|set|enter)\b.{0,80}\bpass(word|code)\b|\bpassword (you|they)('d| would)? (want|like|prefer)\b|\b(pick|choose|select|answer)\b.{0,40}\b(security|recovery) questions?\b/i.test(note);
-  var asksForCode = (note) => /\b(verification|security|confirmation|one[- ]time|access|activation)\s+(code|link|pin)\b/i.test(note) && /\b(e-?mail|inbox|sent|spam)\b/i.test(note);
-  var asksForIdentity = (note) => /\b(passport|identity (card|document|number|check)|id card|national id|identification (number|document))\b/i.test(note);
-  var handoffReason = (note, otherwise = "stuck") => asksForPassword(note) ? "account" : asksForCode(note) ? "verification" : asksForIdentity(note) ? "personal" : otherwise;
-  var CHANGE_PW = /(change (your )?password|must change|password (has )?expired|choose a new password|changer (votre )?mot de passe|nouveau mot de passe)/i;
-  var SIGNUP_WORDS = /(create (an |your )?account|register|sign up|new user|confirm password|re-?enter password)/i;
-  var CHECK_EMAIL = /(check your (e-?mail|inbox)|verify your e-?mail|we('ve| have) sent (you )?(an? )?(e-?mail|code|link)|activation (link|e-?mail)|confirm your e-?mail)/i;
-  var CODE_LABEL = /(verification|security|confirmation|access|one.?time|activation)?\s*(code|pin|otp|passcode)\b/i;
-  var REGISTER_PAGE = /(regist|create.?(an.?)?account|sign.?up|new.?user)/i;
-  var LOGIN_LINK = /^(log ?in|login|sign ?in)( here| now)?$|^returning (users?|applicants?)/i;
-  var FORGOT = /(forgot|forgotten|reset|lost|recover|change)\b.{0,25}(password|login|details|credentials|pin)|(password|login) (reset|recovery|help)|trouble (signing|logging) in|can'?t (sign|log) ?in/i;
-  var RESET_BTN = /^(send|reset|submit|continue|next|request|email me|recover|go|ok|confirm)\b/i;
-  var NO_ACCOUNT = /(no (account|user|record)s? (was |were )?(found|exists?|matches|associated)|(not|isn'?t) (found|registered|recogni[sz]ed)|does(n'?t| not) (exist|match)|unknown (user|email|account))/i;
-  var APPLY_STRONG = /^(apply( now| online| today| here| directly)?( for (this|the) (program(me)?|course|degree))?|start (my |an |your |a new |new |the )?application|begin (my |an |your )?application|online application( form| portal| system)?|application (portal|form|system)|apply (via|through|using) .{2,30}|submit (an|your) application|apply to (this|the) (program(me)?|course)|(go to|access) (the )?(online )?application( portal)?)\b/i;
-  var APPLY_WEAK = /\b(how to apply|apply|applying|application process|admissions? process|ready to apply)\b/i;
-  var NOT_APPLY = /\b(news|events?|blog|podcast|webinars?|open days?|visit|tour|chat|faq|request (info|information|a prospectus)|brochure|prospectus|fees?|funding|accommodation|housing|jobs?|careers?|vacanc|staff|alumni|donate|giving|search|menu|cookies?|privacy)\b/i;
-  var SIGN_WORDS = /\b(log ?-?in|login|log ?on|logon|sign ?-?in)\b|^(returning|existing) (users?|applicants?|accounts?)\b|already (have|registered|created)( an)? account|access (my|your) (application|account|portal)/i;
-  var NOT_MINE = /\b(sign ?-?up|register|create|new (user|applicant)|log ?out|sign ?out|faculty|staff|employees?|recommend(er|ers|ation)|referees?|reviewers?|admin(istrator)?|current students?|alumni|partners?|agents?|counsell?ors?|google|facebook|linkedin|apple|microsoft|github|forgot|reset|help|trouble)\b/i;
-  function isSignIn(label) {
-    const l = label.replace(/\s+/g, " ").trim();
-    return l.length > 0 && l.length <= 48 && SIGN_WORDS.test(l) && !NOT_MINE.test(l);
-  }
-  var findBy = (s2, ok) => s2.buttons.find((b) => ok(clean(b.label)) && goesSomewhere(s2, b));
-  var BLOCK_TITLE = /^(access denied|forbidden|403\b|request (blocked|rejected)|attention required|just a moment|pardon our interruption|are you a (robot|human)|you have been blocked|blocked)/i;
-  var BLOCK_BODY = /(unusual traffic from your|automated (requests|queries|access)|request (was|has been) (blocked|rejected)|verify (that )?you are (a )?human|checking (if the site connection is secure|your browser before)|enable javascript and cookies to continue|performing security verification|verif(y|ies) (that )?you are not a bot|security service to protect against malicious bots)/i;
-  var isBlockPage = (s2) => BLOCK_TITLE.test(s2.title.trim()) || BLOCK_BODY.test(s2.body.slice(0, 800));
-  var TERMS = /(i (have read and )?(agree|accept)|i confirm (that )?i have read|accept to continue|terms (of use|and conditions|of service)|privacy (policy|notice)|data protection (statement|policy|notice))/i;
-  function isCodeBox(f) {
-    return /^(text|tel|number|search|)$/.test(f.type) && CODE_LABEL.test(f.label) && !/zip|postal|area|country|permanent|course|program|programme|subject|school|institution|promo|discount|coupon|referral|invite|tax|sort|swift|bank|do you have|have you/i.test(f.label);
-  }
-  function classify(s2) {
-    if (s2.confirmation) return "confirmation";
-    if (s2.captcha || /error generating captcha token|captcha (verification|validation) failed|recaptcha (verification )?failed/i.test(`${s2.body.slice(0, 4e3)} ${(s2.errors ?? []).join(" ")}`)) return "captcha";
-    if (s2.payment) return "payment";
-    const pw = s2.allFields.filter((f) => f.type === "password");
-    const code = s2.allFields.find((f) => isCodeBox(f));
-    if (pw.length >= 2 || pw.length === 1 && SIGNUP_WORDS.test(s2.body.slice(0, 3e3)) && s2.allFields.length >= 4) return "signup";
-    if (pw.length === 1) return "login";
-    if (code && s2.allFields.length <= 3) return "verify_code";
-    if (CHECK_EMAIL.test(s2.body) && s2.fields.length <= 1) return "check_email";
-    return "form";
-  }
+  // src/lib/engine-acts.ts
   var sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   var active = /* @__PURE__ */ new WeakMap();
   var frameOf = (page) => active.get(page) ?? page.mainFrame();
@@ -6849,7 +6882,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const url = await page.url();
     return { url, title: "", body: "", captcha: false, payment: false, confirmation: false, fingerprint: `blank:${url}`, fields: [], allFields: [], buttons: [] };
   }
-  var couldBeSubmitted = (state) => !!state.submitClicked || insideApplication(state) && !!(state.paymentAt || state.reviewHeld);
   var recentDialogs = /* @__PURE__ */ new WeakMap();
   async function snap(page) {
     const main = await snapMain(page);
@@ -6930,47 +6962,49 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       throw e;
     }
   }
-  var IDP_HOST = /(^|\.)(login\.microsoftonline\.com|login\.live\.com|account\.live\.com|account\.microsoft\.com|accounts\.google\.com|myaccount\.google\.com|appleid\.apple\.com|idmsa\.apple\.com|login\.yahoo\.com|facebook\.com|linkedin\.com|okta\.com|auth0\.com)$/i;
-  var hostOf = (u) => {
-    try {
-      return new URL(u).hostname.toLowerCase();
-    } catch {
-      return "";
+  var Redrawn = class extends Error {
+    constructor() {
+      super("the page redrew the box while it was being filled");
     }
   };
-  var DEAD_END = /an error has occurred that has stopped this transaction|(your |the )?session (has )?(timed out|expired)|has timed out due to inactivity|this page has expired|page (is )?no longer (valid|available)/i;
-  var LOGIN_REFUSED = /\b(invalid|incorrect|wrong|not recogni[sz]ed|unrecogni[sz]ed|unknown (user|login|e-?mail|account|username|id)|failed|does not exist|doesn't exist|no account|not match|identifiant (inconnu|invalide)|mot de passe (invalide|incorrect))/i;
-  var EMAIL_EXISTS = /\b(e-?mail|email address|courriel)\b[^.!?]{0,80}\b(is |has )?(already )(been )?(registered|in use|used|taken|assigned|associated|linked|on file|exists?)\b|\b(an )?account (with|for|using) (this|that|the) e-?mail( address)? (already )?exists|\b(e-?mail|courriel)\b[^.!?]{0,60}\bdéjà (utilisé|associé|enregistré)/i;
-  var LOCKED = /\b(temporarily (blocked|locked|disabled|suspended)|too many (failed |unsuccessful |login |sign-?in )?(attempts|tries|requests)|account (has been |is )?(temporarily )?(locked|blocked)|try again (in|after) \d+\s*(min|hour)|rate limit(ed)?)\b/i;
-  function lockMinutes(text) {
-    const m = text.match(/(?:in|after)\s+(\d+)\s*(min|minute|hour|hr)/i);
-    if (!m) return 30;
-    const n2 = Number(m[1]) * (/^h/i.test(m[2]) ? 60 : 1);
-    return Math.min(Math.max(n2 + 2, 5), 24 * 60);
+  async function settle2(page) {
+    await sleep(300);
+    await frameOf(page).evaluate(
+      (max) => new Promise((done) => {
+        let last = Date.now();
+        const start = last;
+        const mo = new MutationObserver(() => last = Date.now());
+        mo.observe(document.documentElement, { subtree: true, childList: true, attributes: true });
+        const t = setInterval(() => {
+          if (Date.now() - last > 700 || Date.now() - start > max) {
+            clearInterval(t);
+            mo.disconnect();
+            done(true);
+          }
+        }, 100);
+      }),
+      5e3
+    ).catch(() => {
+    });
+    await page.waitForLoadState("domcontentloaded").catch(() => {
+    });
   }
-  var DOWN = /\b(scheduled maintenance|undergoing maintenance|down for maintenance|temporarily unavailable|service unavailable|503 service|502 bad gateway|504 gateway|site is currently (down|offline|unavailable)|system is (currently )?(unavailable|offline|down))\b/i;
-  var CLOSED = /\b(applications? (are|is) (now )?closed|(application )?deadline (has )?passed|no longer (accepting|taking) applications|not (currently |yet )?(accepting|open for) applications|applications? (will )?(open|opens) (on|in)\b|this (term|intake|program(me)?) is (closed|not available))/i;
-  var ALREADY_SUBMITTED = /\b(you have already submitted|application (has )?already been submitted|already submitted (an|this|your) application)\b/i;
-  function saysAlreadySubmitted(text) {
-    for (const m of text.matchAll(new RegExp(ALREADY_SUBMITTED.source, "gi"))) {
-      const before = text.slice(Math.max(0, m.index - 90), m.index).split(/[.!?:\n]/).pop() ?? "";
-      if (!/\b(if|once|when|after|unless|whether|should|in case|applicants who|those who|students who)\b/i.test(before)) return true;
-    }
-    return false;
+
+  // src/lib/engine-fill.ts
+  var uploaded = (state, key) => {
+    if (state && key && !(state.uploads ?? []).includes(key)) state.uploads = [...state.uploads ?? [], key].slice(-30);
+  };
+  function ask(state, f, key) {
+    const label = cleanLabel(f.label, f.options).slice(0, 200);
+    if (!label) return;
+    const list = state.questions ?? [];
+    const i = list.findIndex((q2) => q2.label.toLowerCase() === label.toLowerCase());
+    const q = { label, type: f.type, ...f.options?.length ? { options: f.options.filter((o) => o && !/^(select|choose|please|--)/i.test(o.trim())).slice(0, 40) } : {}, ...key ? { key } : {} };
+    if (i >= 0) list[i] = { ...list[i], ...q, key: key ?? list[i].key };
+    else list.push(q);
+    state.questions = list.slice(-12);
   }
-  var PDF_ONLY = /\b(only pdf|pdf (files? )?only|must be (in )?(a )?pdf|upload (a |your )?pdf|accepted (file )?(format|type)s?:? pdf\b(?!\s*,)|file type (is )?not (allowed|supported|accepted)|invalid file (type|format))/i;
-  function safeFileName(name) {
-    const dot = name.lastIndexOf(".");
-    const ext = dot > 0 ? name.slice(dot).toLowerCase().replace(/[^a-z0-9.]/g, "").slice(0, 6) : "";
-    const base = (dot > 0 ? name.slice(0, dot) : name).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9._-]+/g, "_").replace(/_+/g, "_").replace(/^[_.]+|[_.]+$/g, "");
-    return `${(base || "document").slice(0, 60 - ext.length)}${ext}`;
-  }
-  var ADD_ANOTHER = /^(add|save and add|add (an)?other|add new|\+)\s*(another|more|new|an?)?\s*(education|qualification|school|institution|degree|academic|employment|work|job|experience|position|employer)\b|^add another$/i;
-  var entryKind = (label) => /(education|qualification|school|institution|degree|academic)/i.test(label) ? "edu" : /(employment|work|job|experience|position|employer)/i.test(label) ? "work" : null;
-  var USERNAME_TAKEN = /^(?!.*e-?mail).*((user ?name|e-?id|user ?id|login( ?id| ?name)?|account name)\b.{0,60}\b(already (been )?(taken|exists?|in use|registered|used)|(is )?(not available|unavailable|taken))|already (taken|in use))/i;
-  function usernameBox(s2) {
-    return s2.allFields.find((f) => f.type !== "password" && f.type !== "email" && !/e-?mail/i.test(f.label) && /\b(user ?name|e-?id|user ?id|login ?(id|name))\b/i.test(`${f.label} ${f.name ?? ""}`));
-  }
+  var TERMS = /(i (have read and )?(agree|accept)|i confirm (that )?i have read|accept to continue|terms (of use|and conditions|of service)|privacy (policy|notice)|data protection (statement|policy|notice))/i;
   function checkFills(items, actual) {
     const out = [];
     const an = (x) => x.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -7010,56 +7044,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   async function valueOf(page, id) {
     return frameOf(page).evaluate((i) => String(window.__am?.byId?.(i)?.value ?? ""), id).catch(() => "");
   }
-  function withNumber(name, n2) {
-    const dot = name.lastIndexOf(".");
-    if (dot > 0) return `${name.slice(0, dot).replace(/\d+$/, "")}${n2}${name.slice(dot)}`;
-    return `${name.replace(/\d+$/, "")}${n2}`;
-  }
-  var Redrawn = class extends Error {
-    constructor() {
-      super("the page redrew the box while it was being filled");
-    }
-  };
-  var clean = (l) => l.replace(/[\u2190-\u21ff\u2794-\u27bf›»<>←→]+/g, " ").split(/\s+\/\s+|\s+\|\s+/)[0].replace(/\s+/g, " ").trim();
-  var here = (u) => u.replace(/#.*$/, "").replace(/\/$/, "");
-  var goesSomewhere = (s2, b) => !b.href || /^javascript:/i.test(b.href) ? true : here(b.href) !== here(s2.url);
-  var find = (s2, re, linksOnly = false) => s2.buttons.find((b) => re.test(clean(b.label)) && (!linksOnly || b.link) && goesSomewhere(s2, b));
-  var findCreate = (s2) => s2.buttons.find((b) => CREATE.test(clean(b.label)));
-  var findForgot = (s2) => s2.buttons.find((b) => clean(b.label).length <= 60 && FORGOT.test(clean(b.label)));
-  function bestApply(s2, visited = []) {
-    let best;
-    for (const b of s2.buttons) {
-      const l = clean(b.label);
-      if (!l || l.length > 70 || !goesSomewhere(s2, b)) continue;
-      if (b.href && visited.includes(here(b.href))) continue;
-      let score = APPLY_STRONG.test(l) ? 10 : START.test(l) ? 9 : APPLY_WEAK.test(l) ? 3 : 0;
-      if (!score) continue;
-      if (NOT_APPLY.test(l)) score -= 8;
-      if (b.href && /(^|[./])(apply|applygrad|gradapply|admissions?|application|portal|slate|ucas|enligne|register)[./-]/i.test(b.href.replace(/^https?:\/\//, ""))) score += 3;
-      if (!best || score > best.score) best = { b, score };
-    }
-    return best && best.score >= 3 ? best.b : void 0;
-  }
-  var ASKED_BUTTON = /\b(?:remember to|please|you must|make sure (?:you|to)|click|press|select|use)\s+(?:the\s+)?["“'‘]([^"”'’]{3,40})["”'’]/gi;
-  function namedButton(s2, state) {
-    const text = s2.body.slice(0, 8e3) + " " + (s2.errors ?? []).join(" ");
-    const asked = [...text.matchAll(ASKED_BUTTON)].map((m) => m[1].trim().toLowerCase());
-    for (const m of text.matchAll(/\b([a-z]+?)\d*\s+(?:is|are)\s+required\b/gi)) {
-      const word = m[1].toLowerCase();
-      if (word.length < 4) continue;
-      const add = s2.buttons.find((b2) => new RegExp(`^(add|enter|update|edit)( an?| your| new)? ${word}`, "i").test(clean(b2.label)));
-      if (add) asked.push(clean(add.label).toLowerCase());
-    }
-    if (!asked.length) return void 0;
-    const key = `${(state.lastFingerprint ?? "").slice(0, 60)}#${state.navClicks ?? 0}`;
-    const done = new Set(state.pressedAsked ?? []);
-    const b = s2.buttons.find((x) => asked.includes(clean(x.label).toLowerCase()) && !done.has(`${key}|${clean(x.label).toLowerCase()}`) && !DANGEROUS.test(x.label) && !FINAL.test(clean(x.label)));
-    if (b) state.pressedAsked = [...done, `${key}|${clean(b.label).toLowerCase()}`].slice(-30);
-    return b;
-  }
-  var SEC_Q = /\b(security|secret|memorable|challenge)?\s*question\b/i;
-  var SEC_A = /\b(security|secret|memorable|challenge)?\s*answer\b/i;
-  var isSecAnswer = (label) => SEC_A.test(label) && (!SEC_Q.test(label) || /\banswer\b[\s\S]*\bquestion\b/i.test(label));
   async function securityQuestions(page, fields, login) {
     const qs = fields.filter((f) => f.type === "select" && SEC_Q.test(f.label) && (f.options?.length ?? 0) > 1);
     const as = fields.filter((f) => (f.type === "text" || f.type === "password") && isSecAnswer(f.label));
@@ -7130,35 +7114,223 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return 0;
   }
   var ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-  function dateAs(iso, context) {
-    const [y, m, d] = iso.split("-");
-    const spelled = context.match(/\b(dd|mm|yyyy)([\/.\- ])(dd|mm)\2(yyyy|yy|dd)\b/i);
-    if (spelled) {
-      const parts = [spelled[1], spelled[3], spelled[4]].map((p) => p.toLowerCase());
-      const val = (p) => p === "dd" ? d : p === "mm" ? m : p === "yy" ? y.slice(2) : y;
-      return parts.map(val).join(spelled[2]);
-    }
-    const ex = context.match(/\b(?:example|e\.g\.|eg|format|for example)[^0-9]{0,20}(\d{1,2})([\/.\-])(\d{1,2})\2(\d{4})\b/i);
-    if (ex) {
-      const first = Number(ex[1]);
-      const second = Number(ex[3]);
-      if (second > 12) return [m, d, y].join(ex[2]);
-      if (first > 12) return [d, m, y].join(ex[2]);
-    }
-    if (/\/ps[cp]\//i.test(context)) return [m, d, y].join("/");
-    return iso;
-  }
   var DATE_COMPLAINT = /(does not understand the date|invalid date|not a valid date|enter a valid date|date (is )?(invalid|in the wrong format)|date format)/i;
   function dateRedo(s2, already) {
     if (!DATE_COMPLAINT.test(`${s2.body.slice(0, 4e3)} ${(s2.errors ?? []).join(" ")}`)) return [];
     const have = new Set(already.map((f) => f.id));
     return s2.allFields.filter((f) => f.type === "text" && /\b(date|birth|dob)\b/i.test(f.label) && !have.has(f.id));
   }
-  function markNewApp(state, label) {
-    if ((state.createClicks ?? []).some((c) => NEW_APP.test(c.split("|").pop() ?? ""))) return false;
-    state.createClicks = [...state.createClicks ?? [], `${(state.lastFingerprint ?? "").slice(0, 60)}|${label}`].slice(-30);
-    return true;
+  async function readAriaOptions(page, fields) {
+    for (const f of fields.filter((x) => x.aria && !(x.options ?? []).length).slice(0, 12)) {
+      try {
+        await frameOf(page).click(`[data-am-id="${f.id}"]`, { timeout: 5e3 });
+        await sleep(700);
+        f.options = await frameOf(page).evaluate((i) => window.__am.openOptions(i), f.id).catch(() => []);
+        await page.pressKey?.("Escape").catch(() => {
+        });
+        await sleep(200);
+      } catch {
+      }
+    }
   }
+  async function chooseAria(page, id, option) {
+    await frameOf(page).click(`[data-am-id="${id}"]`, { timeout: 8e3 });
+    await sleep(700);
+    const picked = await frameOf(page).evaluate((v) => window.__am.pickOption(v), option).catch(() => null);
+    if (!picked) await page.pressKey?.("Escape").catch(() => {
+    });
+    return !!picked;
+  }
+  var DATE_BOX = /\b(date|birth|birthdate|dob|d\.o\.b)\b/i;
+  var DATE_VALUE = /^(\d{4}-\d{2}-\d{2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|[A-Za-z]{3,9}\.? \d{1,2},? \d{4}|\d{1,2} [A-Za-z]{3,9}\.? \d{4})$/;
+  async function applyFills(page, deps2, fields, state) {
+    const safe = fields.filter((f) => !NEVER_FILL.test(`${f.label} ${f.name ?? ""}`));
+    if (!safe.length) return 0;
+    await readAriaOptions(page, safe);
+    return applyList(page, deps2, safe, await deps2.map(safe), state);
+  }
+  async function applyList(page, deps2, safe, fills, state) {
+    let n2 = 0;
+    if (fills.some((f) => f.action === "fill" && f.source === "username")) {
+      const hint = await frameOf(page).evaluate((n3) => (document.body?.innerText ?? "").slice(0, n3), 2e4).catch(() => "");
+      if (/\bfirst(name)?\s*\.\s*last(name)?\b|first name\s*\.\s*last name|firstname\.lastname/i.test(hint)) {
+        for (const f of fills) {
+          const field = safe.find((x) => x.id === f.id);
+          if (f.action !== "fill" || f.source !== "username" || !field) continue;
+          const alt = deps2.fillFromKey ? await deps2.fillFromKey(field, "username_first_last") : null;
+          if (alt && alt.action === "fill") f.value = alt.value;
+        }
+      }
+    }
+    if (fills.some((f) => f.action === "fill" && ISO_DATE.test(f.value) && safe.find((x) => x.id === f.id)?.type !== "date")) {
+      const hint = await frameOf(page).evaluate((n3) => (document.body?.innerText ?? "").slice(0, n3), 2e4).catch(() => "");
+      for (const f of fills) {
+        const field = safe.find((x) => x.id === f.id);
+        if (f.action === "fill" && ISO_DATE.test(f.value) && field?.type !== "date") f.value = dateAs(f.value, `${field?.label ?? ""} ${hint} ${await page.url()}`);
+      }
+    }
+    for (const kind of ["edu", "work"]) {
+      const done = state?.entries?.[kind] ?? 0;
+      if (!done || !deps2.fillFromKey) continue;
+      for (const f of fills) {
+        if (f.action === "skip" || !("source" in f) || !new RegExp(`^${kind}1_`).test(f.source)) continue;
+        const field = safe.find((x) => x.id === f.id);
+        const next = field ? await deps2.fillFromKey(field, f.source.replace(`${kind}1_`, `${kind}${done + 1}_`)) : null;
+        if (next) Object.assign(f, next);
+        else Object.assign(f, { action: "skip", reason: `no ${kind} entry ${done + 1}` });
+      }
+    }
+    for (const f of fills) {
+      const field = safe.find((x) => x.id === f.id);
+      if (f.action !== "fill" || !field?.maxLength || f.value.length <= field.maxLength) continue;
+      if (f.source.startsWith("essay:")) {
+        if (state) state.missingDocs = [.../* @__PURE__ */ new Set([...state.missingDocs ?? [], `a shorter "${cleanLabel(field.label, field.options).slice(0, 50)}" (the box takes ${field.maxLength} characters; yours has ${f.value.length})`])];
+        Object.assign(f, { action: "skip", reason: "too long" });
+        continue;
+      }
+      const cut = f.value.slice(0, field.maxLength);
+      f.value = (cut.lastIndexOf(" ") > field.maxLength * 0.6 ? cut.slice(0, cut.lastIndexOf(" ")) : cut).trim();
+    }
+    for (const f of fills) {
+      const n0 = n2;
+      try {
+        if (f.action === "skip") {
+          const field2 = safe.find((x) => x.id === f.id);
+          if (state && field2?.type === "file" && field2.required) {
+            state.missingDocs = [.../* @__PURE__ */ new Set([...state.missingDocs ?? [], cleanLabel(field2.label, field2.options).slice(0, 80) || "a required document"])];
+            continue;
+          }
+          if (state && f.reason.startsWith("missing:") && field2?.required) {
+            state.missing = [.../* @__PURE__ */ new Set([...state.missing ?? [], f.reason.slice(8)])];
+            ask(state, field2, f.reason.slice(8));
+          }
+          continue;
+        }
+        if (f.action === "upload") {
+          const box = await frameOf(page).evaluate((id) => {
+            const el = window.__am?.byId?.(id);
+            const near = el?.closest("fieldset, .form-group, .field, li, tr, div")?.textContent ?? "";
+            return { accept: String(el?.accept ?? ""), near: near.replace(/\s+/g, " ").slice(0, 600) };
+          }, f.id).catch(() => ({ accept: "", near: "" }));
+          const field2 = safe.find((x) => x.id === f.id);
+          const file = await deps2.file(f.file, fileWant(state, { accept: box.accept, text: `${field2?.label ?? ""} ${box.near}` }));
+          await frameOf(page).setInputFiles(`[data-am-id="${f.id}"]`, { ...file, name: safeFileName(file.name) });
+          uploaded(state, f.file);
+          n2++;
+          await sleep(1500);
+          await settle2(page);
+          continue;
+        }
+        const field = safe.find((x) => x.id === f.id);
+        if (field?.aria && (f.action === "choose" || f.action === "fill")) {
+          if (await chooseAria(page, f.id, f.action === "choose" ? f.option : f.value)) {
+            n2++;
+            await settle2(page);
+          }
+          continue;
+        }
+        if (field?.combo && f.action === "fill") {
+          const sel = `[data-am-id="${f.id}"]`;
+          await frameOf(page).fill(sel, f.value, { timeout: 8e3 });
+          await sleep(900);
+          const picked = await frameOf(page).evaluate((v) => window.__am.pickOption(v), f.value).catch(() => null);
+          if (picked) n2++;
+          continue;
+        }
+        const fr = frameOf(page);
+        if (f.action === "fill" && fr.typeKeys && field && (field.type === "text" || field.type === "tel") && DATE_BOX.test(`${field.label} ${field.name ?? ""}`) && DATE_VALUE.test(f.value.trim())) {
+          try {
+            await fr.typeKeys(`[data-am-id="${f.id}"]`, f.value);
+            n2++;
+            await settle2(page);
+            continue;
+          } catch {
+          }
+        }
+        const ok = await fr.evaluate((x) => window.__am.apply(x), f);
+        if (ok) n2++;
+        if (ok && f.action === "fill" && fr.typeKeys && field && ["text", "email", "tel"].includes(field.type) && !field.combo) {
+          const want = f.value.toLowerCase().replace(/[^a-z0-9]/g, "");
+          const got = (await valueOf(page, f.id)).toLowerCase().replace(/[^a-z0-9]/g, "");
+          if (want && got && got !== want && !want.startsWith(got) && /[0-9]/.test(got) !== /[0-9]/.test(want)) {
+            await fr.typeKeys(`[data-am-id="${f.id}"]`, f.value).catch(() => {
+            });
+          }
+        }
+        if (ok && (f.action === "choose" || f.action === "check")) await settle2(page);
+      } catch {
+      } finally {
+        if (n2 > n0 && state && f.action === "fill") {
+          const fd = safe.find((x) => x.id === f.id);
+          if (fd && ["text", "email", "tel", "textarea", "number", "url"].includes(fd.type) && !fd.combo) {
+            const key = `${await page.url()}`;
+            const cur = state.pageFills?.page === key ? state.pageFills.items : [];
+            state.pageFills = { page: key, items: [...cur.filter((x) => x.id !== f.id), { id: f.id, label: cleanLabel(fd.label, fd.options).slice(0, 80), type: fd.type, value: f.value }].slice(-60) };
+          }
+        }
+        if (n2 > n0 && deps2.onFilled && f.action !== "skip") {
+          const label = safe.find((x) => x.id === f.id)?.label ?? "";
+          const value = f.action === "fill" ? f.value : f.action === "choose" ? f.option : f.action === "upload" ? f.file : "ticked";
+          try {
+            deps2.onFilled({ id: f.id, label, action: f.action, value, source: f.source });
+          } catch {
+          }
+        }
+      }
+    }
+    return n2;
+  }
+  async function acceptTerms(page, s2) {
+    for (const f of s2.fields.filter((x) => x.type === "checkbox" && TERMS.test(x.label))) {
+      await frameOf(page).evaluate((id) => window.__am.apply({ id, action: "check" }), f.id).catch(() => {
+      });
+    }
+  }
+
+  // src/lib/engine-look.ts
+  var orOutage = (fallback) => (e) => {
+    const msg = String(e?.message ?? e);
+    if (e?.name === "AiUnavailable" || /AI is paused until|credit balance is too low|insufficient.?credit|invalid x-api-key|authentication_error/i.test(msg)) throw e;
+    return fallback;
+  };
+  async function reviewBeforeSubmit(page, deps2, state, extra = []) {
+    extra = [...extra, ...pressedBefore(state, deps2.goal)];
+    if ((!deps2.reviewSubmit || state.reviewed) && !extra.length) return null;
+    const s2 = await snap(page).catch(() => null);
+    if (!s2) return null;
+    const problems = [...extra];
+    if (deps2.reviewSubmit && !state.reviewed) {
+      const page0 = { url: s2.url, title: s2.title, body: s2.body.slice(0, 12e3) };
+      const r = await deps2.reviewSubmit(page0).catch(orOutage(null)) ?? await deps2.reviewSubmit(page0).catch(orOutage(null));
+      if (!r) {
+        state.reviewFails = (state.reviewFails ?? 0) + 1;
+        if (state.reviewFails <= 3) return { kind: "wait", seconds: 300, note: "checking the last page against your signed packet: trying again in 5 minutes" };
+        problems.push("the agents couldn't check this page against your signed packet, so read your answers on it first");
+      }
+      if (r?.wrongPage) {
+        state.reachedSubmit = false;
+        return { kind: "needs_you", reason: "stuck", note: `went the wrong way: ${r.wrongPage}. Not the application's own page, so nothing was submitted` };
+      }
+      if (r) {
+        state.reviewed = true;
+        state.reviewFails = 0;
+        if (!r.ok) problems.push(...r.problems);
+      }
+    }
+    if (!problems.length) {
+      if (state.reviewed) state.navHistory = [...state.navHistory ?? [], "read the review page against your signed packet: it matches"].slice(-12);
+      return null;
+    }
+    const sig = problems.map((p) => p.slice(0, 60)).sort().join("|");
+    if (state.reviewHeld === sig) {
+      state.navHistory = [...state.navHistory ?? [], "you chose to submit after the review flagged something: submitting"].slice(-12);
+      return null;
+    }
+    state.reviewed = false;
+    state.reviewHeld = sig;
+    return { kind: "needs_you", reason: "review", note: `held before submitting: ${problems.slice(0, 2).join("; ")}. Fix it on the portal, or choose Try again to submit it as it is`.slice(0, 390) };
+  }
+  var find = (s2, re, linksOnly = false) => s2.buttons.find((b) => re.test(clean(b.label)) && (!linksOnly || b.link) && goesSomewhere(s2, b));
   var VISION_BUDGET = 60;
   var VISION_KEYS = /* @__PURE__ */ new Set(["Enter", "Tab", "Shift+Tab", "Escape", "ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight", "Space", "Backspace", "Delete", "PageDown", "PageUp", "Home", "End"]);
   async function visionLoop(page, deps2, state, goal, empty, max = 10) {
@@ -7340,21 +7512,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return { filled, empty };
   }
   var SECTION_SAVE = /^save( (my|this|the))?( [a-z]+){0,3}$|^(update|save changes|save section)$/i;
-  var WRONG_PROGRAM = /\b(is for|for the|belongs to)\b.{0,80}\b(not|rather than|instead of)\b|\b(wrong|different|another|other) (program|programme|degree|course|application|term|intake|cycle|semester|session)\b|\bnot (the|for) (right|correct|same) (program|programme|degree|course|term|intake|cycle)\b/i;
-  var NEW_APP_QUESTION = "The application already started on this portal looks like it's for a different program or term. Should the agents start a new application for the program and term you're applying to?";
-  function askAboutNewApp(r) {
-    const st = r.state;
-    if (r.outcome.kind !== "needs_you" || r.outcome.reason === "question" || !st.newAppBlocked || st.newAppAllowedUsed) return r;
-    if (!WRONG_PROGRAM.test(`${r.outcome.note} ${(st.navHistory ?? []).slice(-4).join(" ")}`)) return r;
-    ask(st, { id: "new-application", label: NEW_APP_QUESTION, type: "radio", options: ["Yes", "No"] }, "start_new_application");
-    return { ...r, outcome: { kind: "needs_you", reason: "question", note: "the application already on this portal seems to be for another program: answer whether the agents should start a new one" } };
-  }
-  function otherTerm(body, want) {
-    if (!want) return null;
-    const near = termsIn(body.slice(0, 3e4)).filter((t) => Math.abs(t.year - want.year) <= 1);
-    if (!near.length || near.some((t) => t.season === want.season && t.year === want.year)) return null;
-    return near[0];
-  }
   async function termCheck(page, deps2, state, body) {
     const f = await deps2.fillFromKey?.({ id: "term", label: "Entry term", type: "text" }, "entry_term");
     const want = f && f.action === "fill" ? parseTerm(f.value) : null;
@@ -7367,6 +7524,285 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       return { restarted: true };
     }
     return { problem: `this application on the portal is for ${termLabel(wrong)}, another term than the programme's ${termLabel(want)} intake (start a new one on the portal for ${termLabel(want)})` };
+  }
+
+  // src/lib/engine-nav.ts
+  function clicked(state, s2, label) {
+    const page = pageKey(s2.url, s2.title);
+    if (page && label) state.lastClick = { page, button: label.slice(0, 80) };
+  }
+  function markNewApp(state, label) {
+    if ((state.createClicks ?? []).some((c) => NEW_APP.test(c.split("|").pop() ?? ""))) return false;
+    state.createClicks = [...state.createClicks ?? [], `${(state.lastFingerprint ?? "").slice(0, 60)}|${label}`].slice(-30);
+    return true;
+  }
+  var NAV_BUDGET = 30;
+  var NEW_APP = /\b(start|create|begin) (a )?new application\b|\bnew application\b/i;
+  async function navStep(page, deps2, s2, state, why, fallback) {
+    if (!deps2.navigate || (state.navCalls ?? 0) >= NAV_BUDGET) return fallback;
+    state.navCalls = (state.navCalls ?? 0) + 1;
+    const history = state.navHistory ?? [];
+    const a = await deps2.navigate({ why, snapshot: { ...s2, buttons: forThisLevel(s2.buttons, deps2.level) }, history: history.slice(-8), signedIn: !!state.signedIn, haveLogin: !!await deps2.existingLogin() }).catch(orOutage(null));
+    if (!a) return fallback;
+    const log = (t) => state.navHistory = [...history, t].slice(-12);
+    const root2 = (u) => {
+      try {
+        return hostRoot(new URL(u).hostname);
+      } catch {
+        return "";
+      }
+    };
+    if (a.action === "handoff") {
+      log(`handoff: ${a.note}`);
+      return { kind: "needs_you", reason: handoffReason(a.note), note: a.note.slice(0, 280) || fallback.note };
+    }
+    if (a.action === "wait_email") {
+      log("wait for email");
+      return { kind: "wait", note: a.note || "waiting for an email from the portal", seconds: 90 };
+    }
+    if (a.action === "done") {
+      log("done?");
+      if (s2.confirmation && couldBeSubmitted(state)) return { kind: "submitted", note: "portal showed a confirmation" };
+      return { kind: "needs_you", reason: "stuck", note: `the agents think this application may be finished; please check the portal. ${a.note}`.slice(0, 280) };
+    }
+    if (a.action === "goto") {
+      const onPage = s2.buttons.some((b2) => b2.href === a.url);
+      const seg = (u) => {
+        try {
+          return new URL(u).pathname.split("/").filter(Boolean)[0]?.toLowerCase() ?? "";
+        } catch {
+          return "";
+        }
+      };
+      const seen = [s2.url, ...s2.buttons.map((b2) => b2.href ?? ""), ...state.visited ?? [], deps2.portalUrl ?? ""].filter(Boolean);
+      const plausible = onPage || seen.some((u) => root2(u) === root2(a.url) && seg(u) === seg(a.url));
+      if (!/^https:\/\//.test(a.url) || !onPage && root2(a.url) !== root2(s2.url) || !plausible) {
+        log(`refused goto ${a.url}`);
+        return null;
+      }
+      log(`goto ${a.url}`);
+      await page.goto(a.url, { timeout: 45e3 });
+      await sleep(1200);
+      return null;
+    }
+    if (a.action === "fill") {
+      const f = s2.fields.find((x) => x.id === a.target_id);
+      const fill = f && deps2.fillFromKey ? await deps2.fillFromKey(f, a.sheet_key) : null;
+      if (!f || !fill || NEVER_FILL.test(`${f.label} ${f.name ?? ""}`)) {
+        log(`couldn't fill ${f?.label ?? a.target_id} from ${a.sheet_key}`);
+        return null;
+      }
+      log(`fill "${f.label.slice(0, 40)}" from ${a.sheet_key}`);
+      if (fill.action === "upload") {
+        const file = await deps2.file(fill.file, fileWant(state, { text: `${f.label} ${s2.body.slice(0, 3e3)}` }));
+        await frameOf(page).setInputFiles(`[data-am-id="${f.id}"]`, file);
+        uploaded(state, fill.file);
+      } else await frameOf(page).evaluate((x) => window.__am.apply(x), fill);
+      return null;
+    }
+    const b = s2.buttons.find((x) => x.id === a.target_id);
+    if (!b) {
+      log(`no such button ${a.target_id}`);
+      return null;
+    }
+    const label = clean(b.label);
+    if (!DANGEROUS.test(label)) clicked(state, s2, label);
+    if (DANGEROUS.test(label)) {
+      log(`refused "${label}"`);
+      return { kind: "needs_you", reason: /pay|checkout/i.test(label) ? "payment" : "stuck", note: /pay|checkout/i.test(label) ? "payment step: pay the application fee yourself; the agents confirm the submission after" : `the next step is "${label}", which the agents never press for you` };
+    }
+    if ((FINAL.test(label) || /^submit\b/i.test(label)) && !deps2.goal && !insideApplication(state)) {
+      log(`passed over "${label}": not inside the application yet`);
+      return null;
+    }
+    if (FINAL.test(label) || /^submit\b/i.test(label)) {
+      state.reachedSubmit = true;
+      const term = await termCheck(page, deps2, state, `${s2.title} ${s2.body}`);
+      if (term.restarted) return null;
+      const d = await deps2.canSubmit();
+      if (!d.allowed) return { kind: "needs_you", reason: "stuck", note: `ready to submit: ${d.reason}` };
+      const held = await reviewBeforeSubmit(page, deps2, state, term.problem ? [term.problem] : []);
+      if (held) return held;
+      state.submitClicked = true;
+    }
+    if (NEW_APP.test(label) && !markNewApp(state, label)) {
+      if (!state.newAppAllowedUsed && await deps2.allowNewApp?.()) state.newAppAllowedUsed = true;
+      else {
+        state.newAppBlocked = label;
+        log(`didn't press "${label}": an application was started already`);
+        return null;
+      }
+    }
+    log(`click "${label}"`);
+    state.navClicks = (state.navClicks ?? 0) + 1;
+    await deps2.progress(a.note ? a.note.slice(0, 80) : `pressing "${label}"`);
+    await click(page, b.id);
+    return null;
+  }
+  async function stuckStep(page, deps2, s2, state, why, fallback) {
+    const look = (x) => `${x.fingerprint}|${x.url}|${x.fields.length}|${x.buttons.map((b) => b.label).join("/")}`;
+    const before = look(s2);
+    const walled = async () => isBlockPage(await snap(page)) ? { kind: "needs_you", reason: "blocked", note: "this portal blocks the browser the agents are using" } : null;
+    const o = await navStep(page, deps2, s2, state, why, fallback);
+    if (!o) return await walled();
+    if (o.kind === "needs_you" && o.reason === "stuck") {
+      const w = await walled();
+      if (w) return w;
+    }
+    if (o.kind !== "needs_you" || o.reason !== "stuck" && o.reason !== "login") return o;
+    const v = await visionLoop(page, deps2, state, why, []);
+    if (v.outcome) return await walled() ?? v.outcome;
+    if (!v.acted) return o;
+    return look(await snap(page)) !== before ? null : o;
+  }
+  async function mailedCode(deps2, since, end) {
+    const until = Math.min(Date.now() + (deps2.mailWaitMs ?? 0), end - 3e4);
+    for (; ; ) {
+      const v = await deps2.verification(since);
+      if (v && (v.code || v.link) || Date.now() + 1e4 > until || deps2.shouldStop?.()) return v;
+      await sleep(1e4);
+    }
+  }
+  var SEND_CODE = /^(send|get|request|email me)( me)?( a| an| the| my)?( new)?( e-?mail)?( verification| security| one[- ]time| access| confirmation)? code$/i;
+  var CHECK_CODE = /^(verify|confirm|check|submit)( (my|the|this))?( e-?mail)?( verification)?( code)?$/i;
+  async function emailCodeStep(page, deps2, s2, state, end) {
+    const box = s2.fields.find((f) => isCodeBox(f));
+    const send = s2.buttons.find((b) => SEND_CODE.test(clean(b.label)));
+    const email2 = s2.allFields.find((f) => f.type === "email" || f.type === "text" && /e-?mail/i.test(f.label) && !/confirm|re-?enter/i.test(f.label));
+    const verify = s2.buttons.find((b) => CHECK_CODE.test(clean(b.label)));
+    const asked = state.codeAskedAt ?? 0;
+    if (box && verify && asked) {
+      await deps2.progress("looking for the code the school emailed you");
+      const v = await mailedCode(deps2, asked - 3e4, end);
+      if (!v?.code) {
+        if (Date.now() - asked > 20 * 6e4 || (state.codeTries ?? 0) >= 4) return { kind: "needs_you", reason: "verification", note: "the code the school emailed hasn't reached the agents. Connect Gmail, or paste the email under Messages \u2192 Paste an email, and they carry on" };
+        return { kind: "wait", seconds: 60, note: "waiting for the code the school emailed" };
+      }
+      await fillText(page, box.id, v.code);
+      state.navHistory = [...state.navHistory ?? [], "typed the code the school emailed"].slice(-12);
+      await click(page, verify.id);
+      return "continue";
+    }
+    if (!send || !email2 || asked && Date.now() - asked < 3 * 6e4) return null;
+    if ((state.codeTries ?? 0) >= 4) return null;
+    const login = await deps2.existingLogin();
+    await fillText(page, email2.id, login?.login_email.includes("@") ? login.login_email : deps2.accountEmail);
+    state.codeTries = (state.codeTries ?? 0) + 1;
+    state.codeAskedAt = Date.now();
+    await deps2.progress("asking the school's site to email you a code");
+    state.navHistory = [...state.navHistory ?? [], `pressed "${clean(send.label)}"`].slice(-12);
+    await click(page, send.id);
+    return "continue";
+  }
+  async function resetStep(page, deps2, s2, state) {
+    const r = state.reset;
+    const login = await deps2.existingLogin();
+    const pw = s2.allFields.filter((f) => f.type === "password");
+    if (r.stage === "requested") {
+      const box = s2.allFields.find((f) => f.type !== "password" && f.type !== "checkbox" && f.type !== "hidden" && /(e-?mail|user|login|account|id)/i.test(`${f.label} ${f.name ?? ""} ${f.autocomplete ?? ""}`)) ?? s2.allFields.find((f) => f.type === "email" || f.type === "text");
+      if (!box || pw.length || !login) {
+        state.reset = void 0;
+        return null;
+      }
+      const isId = /user\s*(id|name)|login\s*(id|name)|identifiant/i.test(`${box.label} ${box.name ?? ""}`) && !/e-?mail/i.test(box.label);
+      await fillText(page, box.id, isId && login.login_email.includes("@") ? login.login_email.split("@")[0] : login.login_email);
+      const go2 = s2.buttons.find((b) => RESET_BTN.test(clean(b.label)) && !FORGOT.test(clean(b.label)));
+      if (go2) await click(page, go2.id);
+      else await frameOf(page).press(`[data-am-id="${box.id}"]`, "Enter").catch(() => {
+      });
+      state.reset = { ...r, stage: "sent", at: Date.now() - 3e4 };
+      await deps2.progress("asked the portal for a password reset email");
+      return "continue";
+    }
+    if (r.stage === "sent") {
+      if (NO_ACCOUNT.test(s2.body.slice(0, 3e3))) {
+        state.reset = void 0;
+        return { kind: "needs_you", reason: "account", note: "the portal says there's no account for your email yet. Create it on the portal (or let the agents try again from Ivyward), then save the login under Portal logins" };
+      }
+      const link = await deps2.resetLink(r.at).catch(() => null);
+      if (!link) {
+        if (Date.now() - r.at > 20 * 6e4) {
+          state.reset = void 0;
+          return { kind: "needs_you", reason: "login", note: "the portal's password reset email hasn't arrived after 20 minutes. Reset it on the portal and save the new password under Portal logins" };
+        }
+        return { kind: "wait", note: "waiting for the portal's password reset email", seconds: 60 };
+      }
+      state.reset = { ...r, stage: "link" };
+      await deps2.progress("opening the password reset link from your email");
+      await page.goto(link, { timeout: 45e3 });
+      return "continue";
+    }
+    if (!pw.length) return null;
+    const fresh = await deps2.rotatePassword();
+    for (const p of pw) await fillText(page, p.id, fresh.password);
+    const email2 = s2.allFields.find((f) => f.type === "email" || f.type === "text" && /e-?mail/i.test(f.label));
+    if (email2) await fillText(page, email2.id, fresh.login_email).catch(() => {
+    });
+    const go = find(s2, CREATE_SUBMIT) ?? s2.buttons.find((b) => RESET_BTN.test(clean(b.label)));
+    if (go) await click(page, go.id);
+    else await page.pressEnter();
+    state.reset = void 0;
+    state.signedIn = false;
+    await deps2.progress("set a new portal password and saved it under Portal logins");
+    return "continue";
+  }
+
+  // src/lib/cloud-engine.ts
+  function noteProgress(state, s2, kind) {
+    const now = Date.now();
+    if ((kind === "login" || kind === "signup") && !state.portal?.ok) state.portal = { ...state.portal ?? {}, url: s2.url, ok: true, at: now };
+    if (kind === "payment" && !state.paymentAt) state.paymentAt = now;
+    const real = s2.allFields.filter((f) => f.type !== "search" && f.type !== "hidden" && f.type !== "password" && !/\bsearch\b/i.test(f.label)).length;
+    if (kind === "form" && real >= 3 && (state.signedIn || state.accountAt || !REGISTER_PAGE.test(`${s2.url} ${s2.title}`))) {
+      const k = pageKey(s2.url, s2.title);
+      if (k && !(state.formPages ?? []).includes(k)) state.formPages = [...state.formPages ?? [], k].slice(-60);
+      if (!state.portal?.ok) state.portal = { ...state.portal ?? {}, url: s2.url, ok: true, at: now };
+    }
+    const step = stepOf(s2.body);
+    if (step) state.stepOf = step;
+  }
+  function notAQuestion(state, f) {
+    if (SECURITY_QA.test(f.label)) return true;
+    if (f.type === "file") {
+      state.missingDocs = [.../* @__PURE__ */ new Set([...state.missingDocs ?? [], cleanLabel(f.label, f.options).slice(0, 80) || "a required document"])];
+      return true;
+    }
+    const l = cleanLabel(f.label, f.options).slice(0, 50);
+    return !!l && (state.missingDocs ?? []).some((m) => m.includes(l));
+  }
+  function questionNote(state) {
+    const qs = state.questions ?? [];
+    if (!qs.length) return missingNote(state.missing ?? []);
+    return `the portal asks ${qs.length === 1 ? "something" : `${qs.length} things`} your profile doesn't answer yet: ${qs.slice(0, 3).map((q) => q.label.slice(0, 60)).join("; ")}. Ivyward AI will ask you, and the agents carry on once you answer`;
+  }
+  function arrived(state, s2) {
+    const lc = state.lastClick;
+    if (!lc) return;
+    const now = pageKey(s2.url, s2.title);
+    if (now && now !== lc.page) state.route = [...(state.route ?? []).filter((x) => x.page !== lc.page), lc].slice(-80);
+    state.lastClick = void 0;
+  }
+  var findBy = (s2, ok) => s2.buttons.find((b) => ok(clean(b.label)) && goesSomewhere(s2, b));
+  var hostOf = (u) => {
+    try {
+      return new URL(u).hostname.toLowerCase();
+    } catch {
+      return "";
+    }
+  };
+  var entryKind = (label) => /(education|qualification|school|institution|degree|academic)/i.test(label) ? "edu" : /(employment|work|job|experience|position|employer)/i.test(label) ? "work" : null;
+  function usernameBox(s2) {
+    return s2.allFields.find((f) => f.type !== "password" && f.type !== "email" && !/e-?mail/i.test(f.label) && /\b(user ?name|e-?id|user ?id|login ?(id|name))\b/i.test(`${f.label} ${f.name ?? ""}`));
+  }
+  var findCreate = (s2) => s2.buttons.find((b) => CREATE.test(clean(b.label)));
+  var findForgot = (s2) => s2.buttons.find((b) => clean(b.label).length <= 60 && FORGOT.test(clean(b.label)));
+  var NEW_APP_QUESTION = "The application already started on this portal looks like it's for a different program or term. Should the agents start a new application for the program and term you're applying to?";
+  function askAboutNewApp(r) {
+    const st = r.state;
+    if (r.outcome.kind !== "needs_you" || r.outcome.reason === "question" || !st.newAppBlocked || st.newAppAllowedUsed) return r;
+    if (!WRONG_PROGRAM.test(`${r.outcome.note} ${(st.navHistory ?? []).slice(-4).join(" ")}`)) return r;
+    ask(st, { id: "new-application", label: NEW_APP_QUESTION, type: "radio", options: ["Yes", "No"] }, "start_new_application");
+    return { ...r, outcome: { kind: "needs_you", reason: "question", note: "the application already on this portal seems to be for another program: answer whether the agents should start a new one" } };
   }
   async function runEngine(page, deps2, state, budgetMs) {
     const end = Date.now() + budgetMs;
@@ -7996,433 +8432,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return { outcome: { kind: "continue", note: "continuing" }, state, filled };
   }
-  var DETAIL = {
-    date_of_birth: "date of birth",
-    dob_month: "date of birth",
-    dob_day: "date of birth",
-    dob_year: "date of birth",
-    phone: "phone",
-    address_line1: "address",
-    address_line2: "address",
-    city: "city",
-    state: "state/province",
-    postal_code: "postal code",
-    country: "country",
-    gender: "gender",
-    citizenship: "citizenship"
-  };
-  function missingNote(keys) {
-    const labels = [...new Set(keys.map((k) => DETAIL[k] ?? (k.startsWith("rec") ? "recommenders" : k.startsWith("edu") ? "education history" : k.startsWith("work") ? "work history" : k.replace(/_/g, " "))))];
-    return labels.length ? `add your ${labels.slice(0, 4).join(", ")} in Profile, under Details for application forms, then choose Try again` : "";
-  }
   var EMAILED_LINK = /(received|sent you|we('ve| have) sent|check your) (an )?e-?mail (containing|with) a link|link to (allow you to )?(complete|continue|return to|resume|finish) (the|your) (form|application)|resume (your|the) application (from|using) the link/i;
-  var insideApplication = (state) => !!(state.signedIn || state.accountAt || (state.formPages?.length ?? 0) > 0);
-  var realFields = (s2) => s2.allFields.filter((f) => f.type !== "search" && f.type !== "hidden" && f.type !== "checkbox" && !/\b(search|newsletter|subscribe|stay (informed|in touch|updated)|updates|keep me posted)\b/i.test(f.label)).length;
-  var forThisLevel = (buttons, level) => !level || level === "other" ? buttons : buttons.filter((b) => !wrongAudience(b.label.replace(/\s+/g, " ").trim(), level));
-  var isBlank = (s2) => {
-    const text = s2.body.replace(/\s+/g, " ").trim();
-    return !s2.allFields.length && !s2.buttons.length && (text.length < 3 || /^(loading|please wait|one moment|just a moment)\W*$/i.test(text));
-  };
-  var insideForm = (s2) => s2.fields.filter((f) => f.type !== "search" && !/\bsearch\b/i.test(f.label)).length >= 3;
-  var NAV_BUDGET = 30;
-  var NEW_APP = /\b(start|create|begin) (a )?new application\b|\bnew application\b/i;
-  var DANGEROUS = /\b(pay|payment|checkout|delete|remove|withdraw|cancel (my |the )?application|deactivate|unsubscribe|sign out|log ?out)\b/i;
-  async function navStep(page, deps2, s2, state, why, fallback) {
-    if (!deps2.navigate || (state.navCalls ?? 0) >= NAV_BUDGET) return fallback;
-    state.navCalls = (state.navCalls ?? 0) + 1;
-    const history = state.navHistory ?? [];
-    const a = await deps2.navigate({ why, snapshot: { ...s2, buttons: forThisLevel(s2.buttons, deps2.level) }, history: history.slice(-8), signedIn: !!state.signedIn, haveLogin: !!await deps2.existingLogin() }).catch(orOutage(null));
-    if (!a) return fallback;
-    const log = (t) => state.navHistory = [...history, t].slice(-12);
-    const root2 = (u) => {
-      try {
-        return hostRoot(new URL(u).hostname);
-      } catch {
-        return "";
-      }
-    };
-    if (a.action === "handoff") {
-      log(`handoff: ${a.note}`);
-      return { kind: "needs_you", reason: handoffReason(a.note), note: a.note.slice(0, 280) || fallback.note };
-    }
-    if (a.action === "wait_email") {
-      log("wait for email");
-      return { kind: "wait", note: a.note || "waiting for an email from the portal", seconds: 90 };
-    }
-    if (a.action === "done") {
-      log("done?");
-      if (s2.confirmation && couldBeSubmitted(state)) return { kind: "submitted", note: "portal showed a confirmation" };
-      return { kind: "needs_you", reason: "stuck", note: `the agents think this application may be finished; please check the portal. ${a.note}`.slice(0, 280) };
-    }
-    if (a.action === "goto") {
-      const onPage = s2.buttons.some((b2) => b2.href === a.url);
-      const seg = (u) => {
-        try {
-          return new URL(u).pathname.split("/").filter(Boolean)[0]?.toLowerCase() ?? "";
-        } catch {
-          return "";
-        }
-      };
-      const seen = [s2.url, ...s2.buttons.map((b2) => b2.href ?? ""), ...state.visited ?? [], deps2.portalUrl ?? ""].filter(Boolean);
-      const plausible = onPage || seen.some((u) => root2(u) === root2(a.url) && seg(u) === seg(a.url));
-      if (!/^https:\/\//.test(a.url) || !onPage && root2(a.url) !== root2(s2.url) || !plausible) {
-        log(`refused goto ${a.url}`);
-        return null;
-      }
-      log(`goto ${a.url}`);
-      await page.goto(a.url, { timeout: 45e3 });
-      await sleep(1200);
-      return null;
-    }
-    if (a.action === "fill") {
-      const f = s2.fields.find((x) => x.id === a.target_id);
-      const fill = f && deps2.fillFromKey ? await deps2.fillFromKey(f, a.sheet_key) : null;
-      if (!f || !fill || NEVER_FILL.test(`${f.label} ${f.name ?? ""}`)) {
-        log(`couldn't fill ${f?.label ?? a.target_id} from ${a.sheet_key}`);
-        return null;
-      }
-      log(`fill "${f.label.slice(0, 40)}" from ${a.sheet_key}`);
-      if (fill.action === "upload") {
-        const file = await deps2.file(fill.file, fileWant(state, { text: `${f.label} ${s2.body.slice(0, 3e3)}` }));
-        await frameOf(page).setInputFiles(`[data-am-id="${f.id}"]`, file);
-        uploaded(state, fill.file);
-      } else await frameOf(page).evaluate((x) => window.__am.apply(x), fill);
-      return null;
-    }
-    const b = s2.buttons.find((x) => x.id === a.target_id);
-    if (!b) {
-      log(`no such button ${a.target_id}`);
-      return null;
-    }
-    const label = clean(b.label);
-    if (!DANGEROUS.test(label)) clicked(state, s2, label);
-    if (DANGEROUS.test(label)) {
-      log(`refused "${label}"`);
-      return { kind: "needs_you", reason: /pay|checkout/i.test(label) ? "payment" : "stuck", note: /pay|checkout/i.test(label) ? "payment step: pay the application fee yourself; the agents confirm the submission after" : `the next step is "${label}", which the agents never press for you` };
-    }
-    if ((FINAL.test(label) || /^submit\b/i.test(label)) && !deps2.goal && !insideApplication(state)) {
-      log(`passed over "${label}": not inside the application yet`);
-      return null;
-    }
-    if (FINAL.test(label) || /^submit\b/i.test(label)) {
-      state.reachedSubmit = true;
-      const term = await termCheck(page, deps2, state, `${s2.title} ${s2.body}`);
-      if (term.restarted) return null;
-      const d = await deps2.canSubmit();
-      if (!d.allowed) return { kind: "needs_you", reason: "stuck", note: `ready to submit: ${d.reason}` };
-      const held = await reviewBeforeSubmit(page, deps2, state, term.problem ? [term.problem] : []);
-      if (held) return held;
-      state.submitClicked = true;
-    }
-    if (NEW_APP.test(label) && !markNewApp(state, label)) {
-      if (!state.newAppAllowedUsed && await deps2.allowNewApp?.()) state.newAppAllowedUsed = true;
-      else {
-        state.newAppBlocked = label;
-        log(`didn't press "${label}": an application was started already`);
-        return null;
-      }
-    }
-    log(`click "${label}"`);
-    state.navClicks = (state.navClicks ?? 0) + 1;
-    await deps2.progress(a.note ? a.note.slice(0, 80) : `pressing "${label}"`);
-    await click(page, b.id);
-    return null;
-  }
-  async function stuckStep(page, deps2, s2, state, why, fallback) {
-    const look = (x) => `${x.fingerprint}|${x.url}|${x.fields.length}|${x.buttons.map((b) => b.label).join("/")}`;
-    const before = look(s2);
-    const walled = async () => isBlockPage(await snap(page)) ? { kind: "needs_you", reason: "blocked", note: "this portal blocks the browser the agents are using" } : null;
-    const o = await navStep(page, deps2, s2, state, why, fallback);
-    if (!o) return await walled();
-    if (o.kind === "needs_you" && o.reason === "stuck") {
-      const w = await walled();
-      if (w) return w;
-    }
-    if (o.kind !== "needs_you" || o.reason !== "stuck" && o.reason !== "login") return o;
-    const v = await visionLoop(page, deps2, state, why, []);
-    if (v.outcome) return await walled() ?? v.outcome;
-    if (!v.acted) return o;
-    return look(await snap(page)) !== before ? null : o;
-  }
-  async function mailedCode(deps2, since, end) {
-    const until = Math.min(Date.now() + (deps2.mailWaitMs ?? 0), end - 3e4);
-    for (; ; ) {
-      const v = await deps2.verification(since);
-      if (v && (v.code || v.link) || Date.now() + 1e4 > until || deps2.shouldStop?.()) return v;
-      await sleep(1e4);
-    }
-  }
-  var SEND_CODE = /^(send|get|request|email me)( me)?( a| an| the| my)?( new)?( e-?mail)?( verification| security| one[- ]time| access| confirmation)? code$/i;
-  var CHECK_CODE = /^(verify|confirm|check|submit)( (my|the|this))?( e-?mail)?( verification)?( code)?$/i;
-  async function emailCodeStep(page, deps2, s2, state, end) {
-    const box = s2.fields.find((f) => isCodeBox(f));
-    const send = s2.buttons.find((b) => SEND_CODE.test(clean(b.label)));
-    const email2 = s2.allFields.find((f) => f.type === "email" || f.type === "text" && /e-?mail/i.test(f.label) && !/confirm|re-?enter/i.test(f.label));
-    const verify = s2.buttons.find((b) => CHECK_CODE.test(clean(b.label)));
-    const asked = state.codeAskedAt ?? 0;
-    if (box && verify && asked) {
-      await deps2.progress("looking for the code the school emailed you");
-      const v = await mailedCode(deps2, asked - 3e4, end);
-      if (!v?.code) {
-        if (Date.now() - asked > 20 * 6e4 || (state.codeTries ?? 0) >= 4) return { kind: "needs_you", reason: "verification", note: "the code the school emailed hasn't reached the agents. Connect Gmail, or paste the email under Messages \u2192 Paste an email, and they carry on" };
-        return { kind: "wait", seconds: 60, note: "waiting for the code the school emailed" };
-      }
-      await fillText(page, box.id, v.code);
-      state.navHistory = [...state.navHistory ?? [], "typed the code the school emailed"].slice(-12);
-      await click(page, verify.id);
-      return "continue";
-    }
-    if (!send || !email2 || asked && Date.now() - asked < 3 * 6e4) return null;
-    if ((state.codeTries ?? 0) >= 4) return null;
-    const login = await deps2.existingLogin();
-    await fillText(page, email2.id, login?.login_email.includes("@") ? login.login_email : deps2.accountEmail);
-    state.codeTries = (state.codeTries ?? 0) + 1;
-    state.codeAskedAt = Date.now();
-    await deps2.progress("asking the school's site to email you a code");
-    state.navHistory = [...state.navHistory ?? [], `pressed "${clean(send.label)}"`].slice(-12);
-    await click(page, send.id);
-    return "continue";
-  }
-  async function resetStep(page, deps2, s2, state) {
-    const r = state.reset;
-    const login = await deps2.existingLogin();
-    const pw = s2.allFields.filter((f) => f.type === "password");
-    if (r.stage === "requested") {
-      const box = s2.allFields.find((f) => f.type !== "password" && f.type !== "checkbox" && f.type !== "hidden" && /(e-?mail|user|login|account|id)/i.test(`${f.label} ${f.name ?? ""} ${f.autocomplete ?? ""}`)) ?? s2.allFields.find((f) => f.type === "email" || f.type === "text");
-      if (!box || pw.length || !login) {
-        state.reset = void 0;
-        return null;
-      }
-      const isId = /user\s*(id|name)|login\s*(id|name)|identifiant/i.test(`${box.label} ${box.name ?? ""}`) && !/e-?mail/i.test(box.label);
-      await fillText(page, box.id, isId && login.login_email.includes("@") ? login.login_email.split("@")[0] : login.login_email);
-      const go2 = s2.buttons.find((b) => RESET_BTN.test(clean(b.label)) && !FORGOT.test(clean(b.label)));
-      if (go2) await click(page, go2.id);
-      else await frameOf(page).press(`[data-am-id="${box.id}"]`, "Enter").catch(() => {
-      });
-      state.reset = { ...r, stage: "sent", at: Date.now() - 3e4 };
-      await deps2.progress("asked the portal for a password reset email");
-      return "continue";
-    }
-    if (r.stage === "sent") {
-      if (NO_ACCOUNT.test(s2.body.slice(0, 3e3))) {
-        state.reset = void 0;
-        return { kind: "needs_you", reason: "account", note: "the portal says there's no account for your email yet. Create it on the portal (or let the agents try again from Ivyward), then save the login under Portal logins" };
-      }
-      const link = await deps2.resetLink(r.at).catch(() => null);
-      if (!link) {
-        if (Date.now() - r.at > 20 * 6e4) {
-          state.reset = void 0;
-          return { kind: "needs_you", reason: "login", note: "the portal's password reset email hasn't arrived after 20 minutes. Reset it on the portal and save the new password under Portal logins" };
-        }
-        return { kind: "wait", note: "waiting for the portal's password reset email", seconds: 60 };
-      }
-      state.reset = { ...r, stage: "link" };
-      await deps2.progress("opening the password reset link from your email");
-      await page.goto(link, { timeout: 45e3 });
-      return "continue";
-    }
-    if (!pw.length) return null;
-    const fresh = await deps2.rotatePassword();
-    for (const p of pw) await fillText(page, p.id, fresh.password);
-    const email2 = s2.allFields.find((f) => f.type === "email" || f.type === "text" && /e-?mail/i.test(f.label));
-    if (email2) await fillText(page, email2.id, fresh.login_email).catch(() => {
-    });
-    const go = find(s2, CREATE_SUBMIT) ?? s2.buttons.find((b) => RESET_BTN.test(clean(b.label)));
-    if (go) await click(page, go.id);
-    else await page.pressEnter();
-    state.reset = void 0;
-    state.signedIn = false;
-    await deps2.progress("set a new portal password and saved it under Portal logins");
-    return "continue";
-  }
-  async function readAriaOptions(page, fields) {
-    for (const f of fields.filter((x) => x.aria && !(x.options ?? []).length).slice(0, 12)) {
-      try {
-        await frameOf(page).click(`[data-am-id="${f.id}"]`, { timeout: 5e3 });
-        await sleep(700);
-        f.options = await frameOf(page).evaluate((i) => window.__am.openOptions(i), f.id).catch(() => []);
-        await page.pressKey?.("Escape").catch(() => {
-        });
-        await sleep(200);
-      } catch {
-      }
-    }
-  }
-  async function chooseAria(page, id, option) {
-    await frameOf(page).click(`[data-am-id="${id}"]`, { timeout: 8e3 });
-    await sleep(700);
-    const picked = await frameOf(page).evaluate((v) => window.__am.pickOption(v), option).catch(() => null);
-    if (!picked) await page.pressKey?.("Escape").catch(() => {
-    });
-    return !!picked;
-  }
-  var DATE_BOX = /\b(date|birth|birthdate|dob|d\.o\.b)\b/i;
-  var DATE_VALUE = /^(\d{4}-\d{2}-\d{2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|[A-Za-z]{3,9}\.? \d{1,2},? \d{4}|\d{1,2} [A-Za-z]{3,9}\.? \d{4})$/;
-  async function applyFills(page, deps2, fields, state) {
-    const safe = fields.filter((f) => !NEVER_FILL.test(`${f.label} ${f.name ?? ""}`));
-    if (!safe.length) return 0;
-    await readAriaOptions(page, safe);
-    return applyList(page, deps2, safe, await deps2.map(safe), state);
-  }
-  async function applyList(page, deps2, safe, fills, state) {
-    let n2 = 0;
-    if (fills.some((f) => f.action === "fill" && f.source === "username")) {
-      const hint = await frameOf(page).evaluate((n3) => (document.body?.innerText ?? "").slice(0, n3), 2e4).catch(() => "");
-      if (/\bfirst(name)?\s*\.\s*last(name)?\b|first name\s*\.\s*last name|firstname\.lastname/i.test(hint)) {
-        for (const f of fills) {
-          const field = safe.find((x) => x.id === f.id);
-          if (f.action !== "fill" || f.source !== "username" || !field) continue;
-          const alt = deps2.fillFromKey ? await deps2.fillFromKey(field, "username_first_last") : null;
-          if (alt && alt.action === "fill") f.value = alt.value;
-        }
-      }
-    }
-    if (fills.some((f) => f.action === "fill" && ISO_DATE.test(f.value) && safe.find((x) => x.id === f.id)?.type !== "date")) {
-      const hint = await frameOf(page).evaluate((n3) => (document.body?.innerText ?? "").slice(0, n3), 2e4).catch(() => "");
-      for (const f of fills) {
-        const field = safe.find((x) => x.id === f.id);
-        if (f.action === "fill" && ISO_DATE.test(f.value) && field?.type !== "date") f.value = dateAs(f.value, `${field?.label ?? ""} ${hint} ${await page.url()}`);
-      }
-    }
-    for (const kind of ["edu", "work"]) {
-      const done = state?.entries?.[kind] ?? 0;
-      if (!done || !deps2.fillFromKey) continue;
-      for (const f of fills) {
-        if (f.action === "skip" || !("source" in f) || !new RegExp(`^${kind}1_`).test(f.source)) continue;
-        const field = safe.find((x) => x.id === f.id);
-        const next = field ? await deps2.fillFromKey(field, f.source.replace(`${kind}1_`, `${kind}${done + 1}_`)) : null;
-        if (next) Object.assign(f, next);
-        else Object.assign(f, { action: "skip", reason: `no ${kind} entry ${done + 1}` });
-      }
-    }
-    for (const f of fills) {
-      const field = safe.find((x) => x.id === f.id);
-      if (f.action !== "fill" || !field?.maxLength || f.value.length <= field.maxLength) continue;
-      if (f.source.startsWith("essay:")) {
-        if (state) state.missingDocs = [.../* @__PURE__ */ new Set([...state.missingDocs ?? [], `a shorter "${cleanLabel(field.label, field.options).slice(0, 50)}" (the box takes ${field.maxLength} characters; yours has ${f.value.length})`])];
-        Object.assign(f, { action: "skip", reason: "too long" });
-        continue;
-      }
-      const cut = f.value.slice(0, field.maxLength);
-      f.value = (cut.lastIndexOf(" ") > field.maxLength * 0.6 ? cut.slice(0, cut.lastIndexOf(" ")) : cut).trim();
-    }
-    for (const f of fills) {
-      const n0 = n2;
-      try {
-        if (f.action === "skip") {
-          const field2 = safe.find((x) => x.id === f.id);
-          if (state && field2?.type === "file" && field2.required) {
-            state.missingDocs = [.../* @__PURE__ */ new Set([...state.missingDocs ?? [], cleanLabel(field2.label, field2.options).slice(0, 80) || "a required document"])];
-            continue;
-          }
-          if (state && f.reason.startsWith("missing:") && field2?.required) {
-            state.missing = [.../* @__PURE__ */ new Set([...state.missing ?? [], f.reason.slice(8)])];
-            ask(state, field2, f.reason.slice(8));
-          }
-          continue;
-        }
-        if (f.action === "upload") {
-          const box = await frameOf(page).evaluate((id) => {
-            const el = window.__am?.byId?.(id);
-            const near = el?.closest("fieldset, .form-group, .field, li, tr, div")?.textContent ?? "";
-            return { accept: String(el?.accept ?? ""), near: near.replace(/\s+/g, " ").slice(0, 600) };
-          }, f.id).catch(() => ({ accept: "", near: "" }));
-          const field2 = safe.find((x) => x.id === f.id);
-          const file = await deps2.file(f.file, fileWant(state, { accept: box.accept, text: `${field2?.label ?? ""} ${box.near}` }));
-          await frameOf(page).setInputFiles(`[data-am-id="${f.id}"]`, { ...file, name: safeFileName(file.name) });
-          uploaded(state, f.file);
-          n2++;
-          await sleep(1500);
-          await settle2(page);
-          continue;
-        }
-        const field = safe.find((x) => x.id === f.id);
-        if (field?.aria && (f.action === "choose" || f.action === "fill")) {
-          if (await chooseAria(page, f.id, f.action === "choose" ? f.option : f.value)) {
-            n2++;
-            await settle2(page);
-          }
-          continue;
-        }
-        if (field?.combo && f.action === "fill") {
-          const sel = `[data-am-id="${f.id}"]`;
-          await frameOf(page).fill(sel, f.value, { timeout: 8e3 });
-          await sleep(900);
-          const picked = await frameOf(page).evaluate((v) => window.__am.pickOption(v), f.value).catch(() => null);
-          if (picked) n2++;
-          continue;
-        }
-        const fr = frameOf(page);
-        if (f.action === "fill" && fr.typeKeys && field && (field.type === "text" || field.type === "tel") && DATE_BOX.test(`${field.label} ${field.name ?? ""}`) && DATE_VALUE.test(f.value.trim())) {
-          try {
-            await fr.typeKeys(`[data-am-id="${f.id}"]`, f.value);
-            n2++;
-            await settle2(page);
-            continue;
-          } catch {
-          }
-        }
-        const ok = await fr.evaluate((x) => window.__am.apply(x), f);
-        if (ok) n2++;
-        if (ok && f.action === "fill" && fr.typeKeys && field && ["text", "email", "tel"].includes(field.type) && !field.combo) {
-          const want = f.value.toLowerCase().replace(/[^a-z0-9]/g, "");
-          const got = (await valueOf(page, f.id)).toLowerCase().replace(/[^a-z0-9]/g, "");
-          if (want && got && got !== want && !want.startsWith(got) && /[0-9]/.test(got) !== /[0-9]/.test(want)) {
-            await fr.typeKeys(`[data-am-id="${f.id}"]`, f.value).catch(() => {
-            });
-          }
-        }
-        if (ok && (f.action === "choose" || f.action === "check")) await settle2(page);
-      } catch {
-      } finally {
-        if (n2 > n0 && state && f.action === "fill") {
-          const fd = safe.find((x) => x.id === f.id);
-          if (fd && ["text", "email", "tel", "textarea", "number", "url"].includes(fd.type) && !fd.combo) {
-            const key = `${await page.url()}`;
-            const cur = state.pageFills?.page === key ? state.pageFills.items : [];
-            state.pageFills = { page: key, items: [...cur.filter((x) => x.id !== f.id), { id: f.id, label: cleanLabel(fd.label, fd.options).slice(0, 80), type: fd.type, value: f.value }].slice(-60) };
-          }
-        }
-        if (n2 > n0 && deps2.onFilled && f.action !== "skip") {
-          const label = safe.find((x) => x.id === f.id)?.label ?? "";
-          const value = f.action === "fill" ? f.value : f.action === "choose" ? f.option : f.action === "upload" ? f.file : "ticked";
-          try {
-            deps2.onFilled({ id: f.id, label, action: f.action, value, source: f.source });
-          } catch {
-          }
-        }
-      }
-    }
-    return n2;
-  }
-  async function settle2(page) {
-    await sleep(300);
-    await frameOf(page).evaluate(
-      (max) => new Promise((done) => {
-        let last = Date.now();
-        const start = last;
-        const mo = new MutationObserver(() => last = Date.now());
-        mo.observe(document.documentElement, { subtree: true, childList: true, attributes: true });
-        const t = setInterval(() => {
-          if (Date.now() - last > 700 || Date.now() - start > max) {
-            clearInterval(t);
-            mo.disconnect();
-            done(true);
-          }
-        }, 100);
-      }),
-      5e3
-    ).catch(() => {
-    });
-    await page.waitForLoadState("domcontentloaded").catch(() => {
-    });
-  }
-  async function acceptTerms(page, s2) {
-    for (const f of s2.fields.filter((x) => x.type === "checkbox" && TERMS.test(x.label))) {
-      await frameOf(page).evaluate((id) => window.__am.apply({ id, action: "check" }), f.id).catch(() => {
-      });
-    }
-  }
 
   // extension/src/chrome-page.ts
   var sleep2 = (ms) => new Promise((r) => setTimeout(r, ms));

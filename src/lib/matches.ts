@@ -21,7 +21,7 @@ async function library(): Promise<LibraryProgram[]> {
   const data = await every((a, b) =>
     admin()
       .from("programs")
-      .select("id, name, degree, url, kind, deadlines, funding_signals, test_policy, tuition_usd, schools!inner(name, country, region, ranking_note)")
+      .select("id, name, degree, url, kind, deadlines, funding_signals, test_policy, tuition_usd, duration_months, schools!inner(name, country, region, ranking_note)")
       .not("schools.region", "is", null)
       // checked programmes only: one added from an applicant's admission letter isn't researched yet (agents/admission)
       .not("verified_at", "is", null)

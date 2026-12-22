@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { applicationTerm, isTermAnswer, parseTerm, programIntakes, termLabel } from "@/lib/intake";
 import { keyForLabel, otherPersonKey } from "@/lib/fillsheet";
 import { resolve } from "@/lib/runner-map";
-import { goingRound } from "@/lib/cloud-engine";
+import { goingRound } from "@/lib/engine-words";
 import type { FillSheet } from "@/lib/fillsheet";
 
 // mcgill's in-person MMA, as research saved it on 8 nov 2026
@@ -102,7 +102,7 @@ describe("the start an application's own date is for", () => {
   });
 });
 
-import { otherTerm, WRONG_PROGRAM } from "@/lib/cloud-engine";
+import { otherTerm, WRONG_PROGRAM } from "@/lib/engine-words";
 
 describe("submitting for the wrong term", () => {
   const summer = parseTerm("Summer 2027");

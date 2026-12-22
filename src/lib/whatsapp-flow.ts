@@ -341,7 +341,7 @@ export function shortlistOut(apps: ShortApp[], total: number): Out {
   return { kind: "list", body: `Your shortlist: ${total} programme${total === 1 ? "" : "s"} your agents checked against your profile. Tap one to see it and start the application.${more}`, button: "See programmes", rows };
 }
 
-export type AppDetail = ShortApp & { degree: string | null; fee: number | null; waiver: boolean; tuition: number | null; why: string | null; url: string | null };
+export type AppDetail = ShortApp & { degree: string | null; fee: number | null; waiver: boolean; tuition: string | null; why: string | null; url: string | null };
 const money = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
 export function appOut(a: AppDetail): Out {
   const lines = [
@@ -349,7 +349,7 @@ export function appOut(a: AppDetail): Out {
     a.program,
     a.deadline ? `Deadline: ${dayOf(a.deadline)}` : "Deadline: not published yet",
     a.fee != null ? `Application fee: ${a.fee ? money(a.fee) : "none"}${a.fee && a.waiver ? " (a waiver is possible)" : ""}` : null,
-    a.tuition ? `Tuition: about ${money(a.tuition)} a year` : null,
+    a.tuition ? `Tuition: ${a.tuition}` : null,
     a.why ? `Why it fits: ${clip(a.why, 400)}` : null,
   ].filter(Boolean);
   const buttons: Button[] =

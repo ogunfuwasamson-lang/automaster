@@ -8,7 +8,7 @@ import { settleBeforeRequest, type PaymentNeed } from "@/lib/billing";
 import { notify } from "@/lib/notify";
 import { learnSent } from "@/lib/school-memory";
 import { alert } from "@/lib/alerts";
-import { noteFailure } from "@/lib/caught";
+import { caught, counted, noteFailure } from "@/lib/caught";
 
 // the outbox. a message goes draft -> scheduled (undo window) -> sent.
 // user-approved sends get a short undo window; agent-initiated ones go through the dial (email.new_contact).
@@ -55,10 +55,10 @@ export async function schedule(userId: string, messageId: string, by: "user" | "
   if (!gmailConfigured()) return { ok: false, reason: "email sending isn't set up on this server yet" };
   const acct = await mailAccount(userId);
   if (!acct || acct.status !== "active") return { ok: false, reason: "connect your gmail to send from here" };
-  const pay = await settleBeforeRequest(userId, messageId).catch(() => null);
+  const pay = await settleBeforeRequest(userId, messageId).catch(caught("payments", null));
   if (pay) {
     if (by === "agent")
-      await notify({ userId, key: `payreq:${messageId}`, kind: "setup", title: pay.kind === "pack" ? `A funding request is ready: buy ${pay.label} to send it` : pay.kind === "request" ? `A funding request is ready: pay ${pay.label} to send it` : "A funding request is ready: subscribe to send it", body: `"${m.subject ?? "Funding request"}" is drafted and checked. It goes out as soon as it's paid for.`, href: `/messages?m=${messageId}`, actionLabel: pay.kind === "pack" ? "Buy a pack" : pay.kind === "request" ? `Pay ${pay.label}` : "Subscribe" }).catch(() => null);
+      await notify({ userId, key: `payreq:${messageId}`, kind: "setup", title: pay.kind === "pack" ? `A funding request is ready: buy ${pay.label} to send it` : pay.kind === "request" ? `A funding request is ready: pay ${pay.label} to send it` : "A funding request is ready: subscribe to send it", body: `"${m.subject ?? "Funding request"}" is drafted and checked. It goes out as soon as it's paid for.`, href: `/messages?m=${messageId}`, actionLabel: pay.kind === "pack" ? "Buy a pack" : pay.kind === "request" ? `Pay ${pay.label}` : "Subscribe" }).catch(counted("sending", null));
     return { ok: false, reason: pay.note, payment: pay };
   }
 
@@ -163,8 +163,8 @@ async function sendOne(userId: string, messageId: string, attempt: number) {
       { onConflict: "user_id,email", ignoreDuplicates: true },
     );
     // a sponsor's email went out: where that request stands (lib/sponsors)
-    if (personal) await import("@/lib/sponsors").then((s) => s.markSent(userId, messageId, m.purpose === "sponsor_followup")).catch(() => {});
-    await learnSent(userId, m.schoolId, m.to_email!, m.purpose as string).catch(() => {});
+    if (personal) await import("@/lib/sponsors").then((s) => s.markSent(userId, messageId, m.purpose === "sponsor_followup")).catch(counted("sending", undefined));
+    await learnSent(userId, m.schoolId, m.to_email!, m.purpose as string).catch(counted("sending", undefined));
     const eventId = await logEvent({ userId, actor: m.approved_by_user_at ? "user" : "agent:closer", action: "email.sent", applicationId: m.applicationId, channel: "email", context: { messageId, to: m.to_email, purpose: m.purpose, via: "gmail" } });
     await recordOutcome({ userId, eventId, applicationId: m.applicationId ?? undefined, kind: "proxy", label: "sent", source: "system" });
   } catch (e) {

@@ -33,7 +33,7 @@ export default async function Programmes() {
         <header className="mt-5 max-w-3xl">
           <h1 className="text-[38px] leading-[1.06] sm:text-[52px]">Programmes for international students</h1>
           <p className="mt-4 text-[17px] leading-relaxed text-muted">
-            {all.length.toLocaleString("en")} programmes at {schools} schools in {countries} countries, each checked on the school&apos;s own pages by Ivyward&apos;s agents: the next deadline, tuition, whether the GRE is needed, whether an English-medium letter is accepted instead of IELTS, and how realistic full funding is.
+            {all.length.toLocaleString("en")} programmes at {schools} schools in {countries} countries, each read by Ivyward&apos;s agents on the school&apos;s own pages or its country&apos;s official course register: the next deadline, tuition, whether the GRE is needed, whether an English-medium letter is accepted instead of IELTS, and how realistic full funding is.
           </p>
         </header>
         <div className="max-w-3xl">

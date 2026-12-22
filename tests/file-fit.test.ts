@@ -4,7 +4,7 @@ import sharp from "sharp";
 import { PDFDocument } from "pdf-lib";
 import { imageOnly, nextLimit, sizeLimit, TOO_LARGE } from "@/lib/upload-limits";
 import { fitFile } from "@/lib/file-fit";
-import { fileWant } from "@/lib/cloud-engine";
+import { fileWant } from "@/lib/engine-words";
 
 const hasGs = (() => {
   try {

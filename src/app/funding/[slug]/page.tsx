@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { ArticleJsonLd } from "@/components/seo/json-ld";
 import { AlertSignup } from "@/components/growth/alert-signup";
 import { ShareRow } from "@/components/growth/share-row";
 import { Crumbs, Cta, LibraryShell, Related, ShortAnswer, longDate } from "@/components/library/library";
 import { metaDescription, pageTitle } from "@/lib/meta-text";
-import { fundingBySlug, publicFunding } from "@/lib/funding-public";
-import { amountText, categoryText, countryName, countrySlug, coverLines, deadlineText, fundingPath, levelText, listText, modeText, requirementLines, summaryLine } from "@/lib/funding-pages";
+import { fundingBySlug, keptSlug, publicFunding } from "@/lib/funding-public";
+import { amountText, categoryText, countryName, countrySlug, coverLines, deadlineText, fundingPath, levelText, listText, modeText, requirementLines, summaryLine, titleFor, whoText } from "@/lib/funding-pages";
 
 // one award from the funding catalog that's open to international students (lib/funding-pages). Read on the first
 // visit and kept for a day
@@ -18,15 +18,14 @@ export function generateStaticParams() {
 
 type P = { params: Promise<{ slug: string }> };
 const today = () => new Date().toISOString().slice(0, 10);
-const title = (name: string) => `${name}: amount, deadline and who can apply`;
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const r = await fundingBySlug((await params).slug);
   if (!r) return {};
   const lead = (r.description ?? "").split(/(?<=\.)\s/)[0] ?? "";
-  const description = metaDescription(`${lead ? `${lead} ` : ""}${summaryLine(r)} Amount, deadline, requirements and the official link.`);
+  const description = metaDescription(`${lead ? `${lead} ` : ""}${summaryLine(r)} Requirements and the official link.`);
   const path = fundingPath(r.slug);
-  return { title: pageTitle(title(r.name), `${r.name}: deadline and eligibility`, `${r.name}: how to apply`, r.name), description, alternates: { canonical: path }, openGraph: { type: "article", title: title(r.name), description, url: path } };
+  return { title: pageTitle(titleFor(r, today()), `${r.name}: how to apply`, r.name), description, alternates: { canonical: path }, openGraph: { type: "article", title: titleFor(r, today()), description, url: path } };
 }
 
 function Paragraphs({ text }: { text: string }) {
@@ -58,21 +57,23 @@ function List({ title, items }: { title: string; items: string[] }) {
 }
 
 export default async function FundingPage({ params }: P) {
-  const r = await fundingBySlug((await params).slug);
+  const { slug } = await params;
+  const kept = await keptSlug(slug);
+  if (kept) permanentRedirect(fundingPath(kept));
+  const r = await fundingBySlug(slug);
   if (!r) notFound();
   const path = fundingPath(r.slug);
   const day = today();
   const hosts = r.host_countries ?? [];
   const official = r.apply_url || r.url || r.source_url;
-  const from = r.nationalities ?? [];
   const facts: [string, string | null][] = [
     ["Type", categoryText(r.category)],
     ["Offered by", r.sponsor || r.institution],
     ["Study in", hosts.length ? listText(hosts.map(countryName)) : null],
     ["Level", levelText(r.levels)],
     ["Amount", amountText(r)],
-    ["Deadline", deadlineText(r, day)],
-    ["Who can apply", from.length && from.length <= 8 ? `Citizens of ${listText(from.map(countryName))}` : "International students"],
+    ["Deadline", deadlineText(r, day) ?? "Not stated: check the official page"],
+    ["Who can apply", whoText(r.nationalities)],
     ["Opens", r.opens_on ? longDate(r.opens_on) : null],
   ];
   const shown = facts.filter((f): f is [string, string] => !!f[1]);
@@ -88,7 +89,7 @@ export default async function FundingPage({ params }: P) {
   const who = r.sponsor || r.institution || "the funder";
   return (
     <LibraryShell crumbs={[...crumbs, [r.name, path]]}>
-      <ArticleJsonLd path={path} title={title(r.name)} description={summaryLine(r)} updated={(r.checked_at ?? day).slice(0, 10)} about={[r.name, `${categoryText(r.category)} for international students`, ...hosts.map((h) => `${countryName(h)} scholarships`)]} />
+      <ArticleJsonLd path={path} title={titleFor(r, day)} description={summaryLine(r)} updated={(r.checked_at ?? day).slice(0, 10)} about={[r.name, `${categoryText(r.category)} for international students`, ...hosts.map((h) => `${countryName(h)} scholarships`)]} />
       <div className="mx-auto max-w-[760px] px-5 pb-20 pt-10 sm:pt-14">
         <Crumbs items={crumbs} />
         <h1 className="mt-5 text-[34px] leading-[1.1] sm:text-[46px]">{r.name}</h1>

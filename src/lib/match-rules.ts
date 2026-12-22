@@ -3,6 +3,7 @@
 // pure, so tests and the server agree.
 import { pickDeadline, type Round } from "@/lib/deadline";
 import { isName, isSchoolName } from "@/lib/programme-name";
+import { tuitionOf } from "@/lib/tuition";
 
 export type StudyLevel = "undergraduate" | "masters" | "phd";
 
@@ -13,9 +14,10 @@ export interface LibraryProgram {
   url: string | null;
   kind: string | null;
   deadlines: Round[] | null;
-  funding_signals: { full_funding_realistic?: string | null; english_moi_waiver?: string | null } | null;
+  funding_signals: { full_funding_realistic?: string | null; english_moi_waiver?: string | null; summary?: string | null; tuition_basis?: string | null } | null;
   test_policy?: string | null; // required | not_required | optional | waivable | unknown
   tuition_usd?: number | null;
+  duration_months?: number | null;
   school: { name: string; country: string | null; region: string | null; ranking_note: string | null };
 }
 
@@ -257,7 +259,7 @@ export function rankMatches(
     const ff = p.funding_signals?.full_funding_realistic ?? null;
     const funding = ff === "likely" ? "fully funded option" : ff === "possible" ? "funding possible" : null;
     const moi = p.funding_signals?.english_moi_waiver ?? null;
-    const tuition = typeof p.tuition_usd === "number" && p.tuition_usd > 0 ? p.tuition_usd : null;
+    const tuition = tuitionOf(p)?.yearUsd ?? null; // a year's, like the budget it's held against
     const score = fs + (deadline ? 20 : 0) + (p.school.ranking_note ? 3 : 0) + prefScore(a, ff, tuition, moi);
     scored.push({
       programId: p.id,

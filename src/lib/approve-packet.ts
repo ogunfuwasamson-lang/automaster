@@ -9,6 +9,7 @@ import { host as hostOf, portalNeedsChrome } from "@/lib/school-memory";
 import { closedNow, type Closed } from "@/lib/deadline-check";
 import { BASICS, basicsMissing } from "@/lib/form-basics";
 import type { PortalDetails } from "@/lib/portal-fields";
+import { counted } from "@/lib/caught";
 
 // signing an application: the applicant's attestation (lib/attest) over every piece as it stands now. the website's
 // "Approve and sign" (api/applications/[id]/status) and WhatsApp's "Sign" button (lib/whatsapp-sign) both land here.
@@ -49,7 +50,7 @@ export async function approvePacket(
   if (pending.length) return { ok: false, error: `approve these first: ${pending.map((p) => p.title).join(", ")}` };
   // is the round it's for still open? half the signed applications that never went in had closed by the day they were
   // signed (audit, 22 dec 2026)
-  const closed = await closedNow(id).catch(() => null);
+  const closed = await closedNow(id).catch(counted("signing", null));
   if (closed) return { ok: false, error: closed.line, closed };
   // what every form asks for on its first page, before the agents are standing on it
   const missing = await missingBasics(uid);
@@ -69,9 +70,9 @@ export async function approvePacket(
   if (error) return { ok: false, error: error.message };
   const runner = grant?.mode === "auto";
   if (runner) await queueRunner(uid, id);
-  await resolve(uid, new RegExp(`^review(-due)?:${id}`)).catch(() => {});
+  await resolve(uid, new RegExp(`^review(-due)?:${id}`)).catch(counted("signing", undefined));
   const { count: waiting } = await db.from("applications").select("id", { count: "exact", head: true }).eq("user_id", uid).eq("status", "ready_for_review").neq("id", id);
-  if (!waiting) await resolve(uid, /^review-waiting:/).catch(() => {});
+  if (!waiting) await resolve(uid, /^review-waiting:/).catch(counted("signing", undefined));
   await logEvent({ userId: uid, actor: "user", action: "packet.approved", applicationId: id, programId: app.program_id as string, channel: opts.via, context: snapshot });
   return { ok: true, runner };
 }
@@ -95,7 +96,7 @@ export async function askForChrome(userId: string, applicationId: string) {
   const { data } = await admin().from("applications").select("portal_url, programs(url, school_id, schools(name))").eq("id", applicationId).maybeSingle();
   const p = data?.programs as unknown as { url: string | null; school_id: string; schools: { name: string } } | null;
   const host = hostOf(data?.portal_url ?? p?.url ?? "");
-  const blocks = host && p ? await portalNeedsChrome(p.school_id, host).catch(() => null) : null;
+  const blocks = host && p ? await portalNeedsChrome(p.school_id, host).catch(counted("signing", null)) : null;
   await notify({
     userId,
     key: "chrome:connect",

@@ -1,7 +1,7 @@
 import { admin } from "@/lib/supabase/admin";
 import { TERMS, dayKey, usd } from "@/lib/creator-terms";
 import { linkUrl, type Creator } from "@/lib/creators";
-import { Empty, Kpis, Panel, Pill, Stat, Table } from "./views";
+import { Empty, Kpis, Panel, Pill, Stat, Table } from "./kit";
 import { CreatorStatus, DeleteCreator, PackRefund, PayoutActions, PostReview, ReferralToggle } from "./creator-actions";
 import type { Range } from "./range";
 

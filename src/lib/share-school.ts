@@ -4,6 +4,7 @@
 // the message is about the programme only: never the sharer's fit, status or profile, never their name, never a
 // promise of admission, never Ivyward's own prices. deadlines move, so it points to the page with the official link.
 import { pickDeadline, usableDates, type Round } from "@/lib/deadline";
+import { tuitionText } from "@/lib/tuition";
 
 export type ShareProgram = {
   id: string;
@@ -12,6 +13,7 @@ export type ShareProgram = {
   url?: string | null;
   duration_months?: number | null;
   tuition_usd?: number | null;
+  funding_signals?: { summary?: string | null; tuition_basis?: string | null } | null;
   app_fee_usd?: number | null;
   test_policy?: string | null;
   ielts_min?: number | string | null;
@@ -78,7 +80,7 @@ export function shareFacts(p: ShareProgram, today: string): ShareFacts {
     length: scholarship ? null : lengthOf(p.duration_months),
     deadline: next ? { date: next.date, when: longDay(next.date), note: next.funding ? "scholarship round" : null } : null,
     later,
-    tuition: !scholarship && p.tuition_usd ? `about ${usd(p.tuition_usd)} a year` : null,
+    tuition: scholarship ? null : tuitionText(p),
     fee: p.app_fee_usd == null ? null : p.app_fee_usd === 0 ? "none" : usd(p.app_fee_usd),
     english: [ielts, toefl].filter(Boolean).join(" or ") || null,
     tests: scholarship || UNDERGRAD.test(p.degree ?? "") ? null : (TESTS[p.test_policy ?? ""] ?? null),

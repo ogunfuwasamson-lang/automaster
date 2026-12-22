@@ -15,7 +15,9 @@
 // - weekly read-only status checks of submitted applications
 // - facts read from a tab the applicant is looking at
 // - a check before working on a site that isn't the school's portal
-import { runEngine, isBlockPage, classify, IDP_HOST, type EngineDeps, type EngineState, type Outcome, type Snapshot } from "@/lib/cloud-engine";
+import { runEngine } from "@/lib/cloud-engine";
+import { isBlockPage, classify, IDP_HOST } from "@/lib/engine-words";
+import { type EngineDeps, type EngineState, type Outcome, type Snapshot } from "@/lib/engine-types";
 import { chromePage, captureSmall } from "./chrome-page";
 import { DEFAULT_API, safeApi, root, backoff } from "./pure";
 import { pageKey } from "@/lib/portal-platforms";

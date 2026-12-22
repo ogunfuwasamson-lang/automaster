@@ -7,7 +7,7 @@ import { shareFacts, shareText, shareUrl, type ShareProgram, type ShareProps } f
 export type { ShareProps };
 
 // the programme columns a share needs (programmes are the shared library: nothing in them is anyone's own)
-export const SHARE_COLUMNS = "id, name, degree, url, duration_months, tuition_usd, app_fee_usd, test_policy, ielts_min, toefl_min, fee_waiver, deadlines, verified_at, schools(name, city, state, country)";
+export const SHARE_COLUMNS = "id, name, degree, url, duration_months, tuition_usd, app_fee_usd, test_policy, ielts_min, toefl_min, fee_waiver, deadlines, funding_signals, verified_at, schools(name, city, state, country)";
 
 type Raw = Omit<ShareProgram, "school"> & { schools: ShareProgram["school"] | null };
 export const toShare = (r: Raw): ShareProgram => ({ ...r, school: r.schools ?? { name: "the school" } });

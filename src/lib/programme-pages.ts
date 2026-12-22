@@ -16,13 +16,14 @@ export interface PublicProgramme {
   level: StudyLevel | null;
   degree: string;
   url: string | null;
-  tuition: number | null;
+  tuition: number | null; // a year's fee in USD (lib/tuition), or nothing
   testPolicy: string | null; // required | not_required | optional | waivable | unknown
   moi: string | null; // english-medium letter: accepted | case_by_case | not_accepted | unknown
   funding: string | null; // full funding realistic: likely | possible | rare | unknown
   deadlines: string[]; // ISO dates someone from abroad could apply by (lib/deadline)
   next?: string | null; // the one the picker chose, as of the last read
   checked: string | null; // ISO date the agents last verified it
+  register?: boolean; // read from a national course register (Australia's CRICOS, Germany's DAAD), not the school's page
 }
 
 export interface Destination {
@@ -215,11 +216,18 @@ export function statsOf(rows: PublicProgramme[], today: string) {
   };
 }
 
+// where a list's facts were read. most Australian and German rows come from the national course register, so "the schools'
+// own pages" isn't true of them
+export function sourceText(rows: Pick<PublicProgramme, "register">[]): string {
+  const n = rows.filter((r) => r.register).length;
+  return !n ? "the schools' own pages" : n === rows.length ? "the national course register" : "the schools' own pages and national course registers";
+}
+
 // the short answer at the top: the sentence an assistant can quote
 export function answerOf(key: PageKey, rows: PublicProgramme[], today: string): string {
   const s = statsOf(rows, today);
   const what = key.kind === "field" ? `master's programmes in ${key.field.name}` : key.kind === "phd" ? "PhD programmes" : key.kind === "bachelors" ? "bachelor's programmes" : key.kind === "masters" ? "master's programmes" : "programmes";
-  const parts = [`Our agents have checked ${s.n} ${what} in ${key.dest.name} on the schools' own pages.`];
+  const parts = [`Our agents have checked ${s.n} ${what} in ${key.dest.name} on ${sourceText(rows)}.`];
   if (s.fees) parts.push(`Tuition for most runs from about ${usd(s.fees.min)} to ${usd(s.fees.max)} a year (median ${usd(s.fees.median)}), before living costs.`);
   if (s.first) parts.push(`The next deadline is ${long(s.first.date)} (${s.first.school}).`);
   if (key.kind === "english-medium-letter") parts.push("Each accepts a letter from your university that your degree was taught in English, instead of IELTS or TOEFL, either outright or case by case.");

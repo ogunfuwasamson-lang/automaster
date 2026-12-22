@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { admin } from "@/lib/supabase/admin";
 import { teamIds } from "@/lib/team";
 import { groupStops, stopItems, STUCK_RUNNING_MS, type StopApp, type StopCord, type StopGroup, type StopItem, type StopJob, type StopPlatform } from "@/lib/stops";
-import { Card, Panel, Pill, Table } from "./views";
+import { Card, Panel, Pill, Table } from "./kit";
 import { href, type Range } from "./range";
 import { AllowMore, RaiseLimit, RestartButton } from "./stopped-actions";
 

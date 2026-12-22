@@ -3,6 +3,7 @@ import { admin } from "@/lib/supabase/admin";
 import { logEvent } from "@/lib/events";
 import { notify } from "@/lib/notify";
 import { CREDITS } from "@/lib/credit-prices";
+import { caught } from "@/lib/caught";
 
 // the credit wallet (lib/credit-prices has the price list; supabase/migrations/0034 the ledger). every charge is
 // tied to one thing (an application, a check's job, a message), so a retry or a second runner can't charge twice.
@@ -63,7 +64,7 @@ export async function grant(userId: string, n: number, source: Source, expiresAt
   if (bal >= 0) {
     await logEvent({ userId, actor: "system", action: "credits.granted", context: { n, source, expires: expiresAt?.toISOString() ?? null, balance: bal } }).catch(() => {});
     const { releaseHeld } = await import("@/lib/credit");
-    await releaseHeld(userId).catch(() => {});
+    await releaseHeld(userId).catch(caught("payments", undefined));
   }
   return bal;
 }

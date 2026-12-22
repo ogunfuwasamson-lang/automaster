@@ -3,6 +3,7 @@ import { admin } from "@/lib/supabase/admin";
 import { pickDeadline, usableDates, type Round } from "@/lib/deadline";
 import { cleanName, cleanSchool, levelOfDegree } from "@/lib/match-rules";
 import { publishable, type PublicProgramme } from "@/lib/programme-pages";
+import { tuitionOf } from "@/lib/tuition";
 
 const rounds = (d: unknown): Round[] => (Array.isArray(d) ? (d as Round[]) : []);
 
@@ -21,7 +22,7 @@ export async function publicProgrammes(): Promise<PublicProgramme[]> {
     for (let from = 0; ; from += 1000) {
       const { data: page, error } = await admin()
         .from("programs")
-        .select("id, name, degree, url, kind, deadlines, funding_signals, test_policy, tuition_usd, verified_at, schools!inner(name, country, region)")
+        .select("id, name, degree, url, kind, deadlines, funding_signals, test_policy, tuition_usd, duration_months, source_urls, verified_at, schools!inner(name, country, region)")
         .not("schools.region", "is", null)
         // checked programmes only: one added from an applicant's admission letter isn't researched yet (agents/admission)
         .not("verified_at", "is", null)
@@ -39,14 +40,17 @@ export async function publicProgrammes(): Promise<PublicProgramme[]> {
     url: string | null;
     kind: string | null;
     deadlines: Round[] | null;
-    funding_signals: { full_funding_realistic?: string | null; english_moi_waiver?: string | null } | null;
+    funding_signals: { full_funding_realistic?: string | null; english_moi_waiver?: string | null; summary?: string | null; tuition_basis?: string | null } | null;
     test_policy: string | null;
     tuition_usd: number | null;
+    duration_months: number | null;
     verified_at: string | null;
+    source_urls?: string[] | null;
     schools: { name: string; country: string | null; region: string };
   }[]) {
     if (r.kind === "scholarship" || /\bonline\b|distance learning/i.test(r.name) || !publishable(r)) continue;
     const next = pickDeadline(rounds(r.deadlines), todayISO(), {}, r.schools);
+    const year = tuitionOf(r)?.yearUsd ?? null; // the page's column and its range are a year's fee (lib/tuition)
     rows.push({
       id: r.id,
       name: cleanName(r.name),
@@ -56,7 +60,7 @@ export async function publicProgrammes(): Promise<PublicProgramme[]> {
       level: levelOfDegree(r.degree, r.name),
       degree: r.degree ?? "",
       url: r.url && /^https?:\/\//.test(r.url) ? r.url : null,
-      tuition: typeof r.tuition_usd === "number" && r.tuition_usd > 500 && r.tuition_usd < 200000 ? r.tuition_usd : null,
+      tuition: year && year > 500 && year < 200000 ? year : null,
       testPolicy: r.test_policy,
       moi: r.funding_signals?.english_moi_waiver ?? null,
       funding: r.funding_signals?.full_funding_realistic ?? null,
@@ -65,6 +69,7 @@ export async function publicProgrammes(): Promise<PublicProgramme[]> {
       deadlines: usableDates(rounds(r.deadlines), todayISO(), {}, r.schools),
       next: next.state === "open" ? next.date : null,
       checked: r.verified_at?.slice(0, 10) ?? null,
+      register: (r.source_urls ?? []).some((u) => /data\.gov\.au|cricos|daad\.de/i.test(u)),
     });
   }
   // the same programme researched twice (for two applicants, or under a slightly different name): keep the

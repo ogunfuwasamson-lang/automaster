@@ -4,6 +4,7 @@
 // their country, their field, a deadline they can still meet). awards a university gives its own students are offered
 // only for the universities on the student's list. the pure parts are exported for tests.
 import { ORIGINS } from "@/content/countries";
+import { wholePot } from "@/lib/funding-pages";
 
 export type Level = "master" | "phd" | "bachelor";
 export type Fit = "strong" | "possible" | "long_shot";
@@ -121,7 +122,7 @@ export function scoreMatch(r: CatalogRow, w: Wants): { score: number; fit: Fit; 
   if (r.full_funding) {
     score += 4;
     why.push("fully funded");
-  } else if (r.amount_usd) {
+  } else if (r.amount_usd && !wholePot(r.amount_usd, "USD")) {
     score += r.amount_usd >= 20_000 ? 3 : r.amount_usd >= 5_000 ? 2 : 1;
     why.push(`about $${Math.round(r.amount_usd / 100) * 100} a year`);
   }

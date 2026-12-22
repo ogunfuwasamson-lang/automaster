@@ -13,6 +13,7 @@ import { guessKind } from "@/lib/doc-kinds";
 import { downloadMedia, sendButtons, sendList, sendText } from "@/lib/whatsapp";
 import { isSignWord, isStop, maskEmail, newCode, sameNumber } from "@/lib/whatsapp-rules";
 import * as F from "@/lib/whatsapp-flow";
+import { tuitionText } from "@/lib/tuition";
 
 // starting on WhatsApp and everything after it (founder, 26 nov 2026: "build all"): sign-up with an email code, the
 // setup questions, the shortlist in the chat, starting an application, files, the quick form questions, and the
@@ -585,7 +586,7 @@ export async function sendShortlist(userId: string, phone: string): Promise<numb
 async function showApp(userId: string, phone: string, id: string): Promise<string> {
   const { data } = await db()
     .from("applications")
-    .select("id, status, target_deadline, fit_reasoning, programs(name, degree, app_fee_usd, fee_waiver, tuition_usd, url, schools(name))")
+    .select("id, status, target_deadline, fit_reasoning, programs(name, degree, app_fee_usd, fee_waiver, tuition_usd, duration_months, funding_signals, url, schools(name))")
     .eq("id", id)
     .eq("user_id", userId)
     .maybeSingle();
@@ -593,7 +594,7 @@ async function showApp(userId: string, phone: string, id: string): Promise<strin
     await sendText(phone, "I can't find that programme any more. Type *shortlist* to see what's on it now.");
     return "gone";
   }
-  const p = (data.programs ?? null) as unknown as { name: string; degree: string | null; app_fee_usd: number | null; fee_waiver: string | null; tuition_usd: number | null; url: string | null; schools: { name: string } | null } | null;
+  const p = (data.programs ?? null) as unknown as { name: string; degree: string | null; app_fee_usd: number | null; fee_waiver: string | null; tuition_usd: number | null; duration_months: number | null; funding_signals: { summary?: string | null; tuition_basis?: string | null } | null; url: string | null; schools: { name: string } | null } | null;
   await send(
     phone,
     F.appOut({
@@ -605,7 +606,7 @@ async function showApp(userId: string, phone: string, id: string): Promise<strin
       degree: p?.degree ?? null,
       fee: p?.app_fee_usd ?? null,
       waiver: !!p?.fee_waiver && !/^(no|none|false)$/i.test(p.fee_waiver),
-      tuition: p?.tuition_usd ?? null,
+      tuition: p ? tuitionText(p) : null,
       why: (data.fit_reasoning as string | null) ?? null,
       url: p?.url ?? null,
     }),

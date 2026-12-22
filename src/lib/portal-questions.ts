@@ -8,7 +8,7 @@ import { confirmFact } from "@/lib/profile";
 import { PORTAL_DETAIL_FIELDS, detailFor } from "@/lib/portal-fields";
 import { logEvent } from "@/lib/events";
 import { notify, resolve } from "@/lib/notify";
-import type { PortalQuestion } from "@/lib/cloud-engine";
+import type { PortalQuestion } from "@/lib/engine-types";
 import { profileBrief } from "@/lib/profile";
 import { detailsBrief, type PortalDetails } from "@/lib/portal-fields";
 import { runStructured } from "@/lib/llm";

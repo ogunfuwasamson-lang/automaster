@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { buildPassword, DEFAULT_POLICY, fitsPolicy, passwordPolicy } from "@/lib/password-policy";
 import { portalVerdict } from "@/lib/portal-check";
-import { forThisLevel, insideApplication, isBlank, realFields } from "@/lib/cloud-engine";
+import { forThisLevel, insideApplication, isBlank, realFields } from "@/lib/engine-words";
 import { portalSentence, runnerWaitWhy, ourSide } from "@/lib/portal-progress";
 import { appWaiting } from "@/lib/waiting";
 

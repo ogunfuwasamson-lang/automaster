@@ -21,6 +21,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      forms_machine:
+        description: "Create the second machine for form filling (a monthly cost at Agent37)"
+        type: boolean
+        default: false
 concurrency: { group: agent37-deploy, cancel-in-progress: false }
 permissions: { contents: read }
 jobs:
@@ -43,6 +48,7 @@ jobs:
           AGENT37_API_KEY: ${{ secrets.AGENT37_API_KEY }}
           AGENT37_INSTANCE_ID: ${{ secrets.AGENT37_INSTANCE_ID }}
           ENV_FILE: ${{ secrets.AGENT37_ENV }}
+          FORMS_MACHINE: "${{ inputs.forms_machine && 'create' || '' }}"
           OVERRIDE_COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
           OVERRIDE_GOOGLE_PICKER_KEY: ${{ secrets.GOOGLE_PICKER_KEY }}
           OVERRIDE_WHATSAPP_TOKEN: ${{ secrets.WHATSAPP_TOKEN }}

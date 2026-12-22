@@ -27,7 +27,8 @@
 
 ## Recover and report
 
-- Restore data from Supabase point-in-time recovery if rows were altered.
+- Restore altered rows from Supabase's daily copy: into a new project, then copy the rows back (`docs/BACKUPS.md`). It can be up to
+  a day old, and students' files aren't in it.
 - Tell affected applicants what happened, what data, and what they should do (reconnect Gmail, change a portal
   password) within 72 hours of knowing; for EU/UK applicants this is also the GDPR deadline for notifying the
   regulator when there's risk to people.

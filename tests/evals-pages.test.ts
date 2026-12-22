@@ -5,7 +5,8 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { createRequire } from "node:module";
 import type { Browser, Page } from "playwright-core";
-import { runEngine, type EngineDeps, type EngineState, type Login } from "@/lib/cloud-engine";
+import { runEngine } from "@/lib/cloud-engine";
+import { type EngineDeps, type EngineState, type Login } from "@/lib/engine-types";
 import { fromPlaywright } from "@/lib/engine-page";
 import { mapByRules, resolve, type Fill, type PageField } from "@/lib/runner-map";
 import { keyForLabel } from "@/lib/fillsheet";

@@ -6,7 +6,7 @@ import { Matcher } from "./matcher";
 
 export const metadata: Metadata = {
   title: "Find programmes that match you, in 30 seconds",
-  description: "Tell us your level, your field and where you want to study. See programmes our agents have already checked, with their next deadline and the funding on file. Free, no account needed.",
+  description: "Say your level, field and where you want to study. See checked programmes with their next deadline and funding. Free, no account needed.",
   alternates: { canonical: "/match" },
 };
 

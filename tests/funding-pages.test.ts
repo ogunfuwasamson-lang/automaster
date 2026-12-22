@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   amountText,
+  twins,
   byMonth,
   countText,
   countryName,
@@ -63,6 +64,21 @@ describe("funding pages: amounts", () => {
     expect(amountText({ ...base, amount_max: null, amount_note: "x".repeat(200) })!.length).toBeLessThanOrEqual(90);
     expect(amountText({ ...base, amount_max: null, currency: null, amount_note: null })).toBeNull();
     expect(amountText({ ...base, currency: "dollars" })).toBeNull(); // not a currency code: no guessed symbol
+  });
+});
+
+describe("funding pages: the whole pot, and one page an award", () => {
+  it("never shows a school's total budget as one student's award", () => {
+    expect(amountText({ ...base, amount_min: 750000, amount_max: 750000, currency: "CAD", amount_period: null, amount_note: "$750,000.00" })).toBeNull();
+    expect(amountText({ ...base, amount_max: 4500000, currency: "JPY", amount_period: null })).toBe("Up to ¥4,500,000");
+    expect(amountText({ ...base, amount_max: 60000, currency: "USD", amount_period: null })).toBe("Up to $60,000");
+  });
+  it("keeps the copy with a date ahead, and leaves different awards alone", () => {
+    const a = { ...base, slug: "a", name: "Pathways", institution: "Fed Uni", url: "https://www.fed.edu.au/x/", deadline: null };
+    const b = { ...a, slug: "b", url: "http://fed.edu.au/x", deadline: "2027-03-01" };
+    const c = { ...a, slug: "c", url: "https://fed.edu.au/opportunities/2" };
+    expect([...twins([a, b, c], "2026-12-22")]).toEqual([["a", "b"]]);
+    expect(twins([{ ...a, url: null }, { ...b, url: null }], "2026-12-22").size).toBe(0);
   });
 });
 

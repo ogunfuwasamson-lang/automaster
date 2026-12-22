@@ -1,7 +1,7 @@
 import { resolve } from "@/lib/notify";
 import { approvePacket, askForChrome } from "@/lib/approve-packet";
 import { NextResponse, after, type NextRequest } from "next/server";
-import { afterSubmitted } from "@/agents/runner";
+import { afterSubmitted } from "@/lib/runner-after";
 import * as z from "zod/v4";
 import { requireUser } from "@/lib/supabase/server";
 import { admin } from "@/lib/supabase/admin";

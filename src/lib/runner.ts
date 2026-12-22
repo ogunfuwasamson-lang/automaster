@@ -17,6 +17,7 @@ import { changedSinceSigning } from "@/lib/signed";
 import { textPdf } from "@/lib/pdf";
 import { fitFile, type Want } from "@/lib/file-fit";
 import { keyExpired } from "@/lib/key-age";
+import { caught } from "@/lib/caught";
 
 // the extension authenticates with a personal key (Authorization: Bearer amr_...). we keep only its hash.
 export async function runnerUser(req: NextRequest): Promise<string | null> {
@@ -266,7 +267,7 @@ export async function submitDecision(userId: string, applicationId: string) {
   const changed = changedSinceSigning(app.packet_snapshot as Parameters<typeof changedSinceSigning>[0], (app.artifacts ?? []) as unknown as { id: string; title: string; current_version: number }[]);
   if (changed.length) return { allowed: false, reason: `${changed.join(", ")} changed after you signed. Reopen the application, check it and sign again` };
   // a pack submission (africa, used up here, once), or the monthly plan after the free applications (elsewhere)
-  const need = await settleBeforeSubmit(userId, applicationId).catch(() => null);
+  const need = await settleBeforeSubmit(userId, applicationId).catch(caught("payments", null));
   if (need) return { allowed: false, reason: need.note.replace(/^ready to submit: /, ""), payment: need };
   const schoolId = (app.programs as unknown as { school_id: string }).school_id;
   const v = await guard(userId, "submit", { agent: "runner", schoolId, packetApproved: true });

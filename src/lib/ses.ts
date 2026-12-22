@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash, createHmac } from "node:crypto";
+import { unsubscribeHeaders } from "@/lib/unsubscribe";
 
 // Amazon SES (API v2, SendEmail), signed with AWS Signature Version 4 by hand so no AWS SDK is needed.
 // Env: AWS_SES_REGION (e.g. eu-west-1), AWS_SES_ACCESS_KEY_ID, AWS_SES_SECRET_ACCESS_KEY (an IAM user allowed
@@ -36,7 +37,7 @@ export async function sesSend(m: { from: string; to: string; subject: string; te
       Simple: {
         Subject: { Data: m.subject, Charset: "UTF-8" },
         Body: { Text: { Data: m.text, Charset: "UTF-8" }, ...(m.html ? { Html: { Data: m.html, Charset: "UTF-8" } } : {}) },
-        ...(m.unsubscribeUrl ? { Headers: [{ Name: "List-Unsubscribe", Value: `<${m.unsubscribeUrl}>` }] } : {}),
+        ...(m.unsubscribeUrl ? { Headers: Object.entries(unsubscribeHeaders(m.unsubscribeUrl)).map(([Name, Value]) => ({ Name, Value })) } : {}),
       },
     },
     ...(m.tag ? { EmailTags: [{ Name: "kind", Value: m.tag.replace(/[^A-Za-z0-9_-]/g, "_") }] } : {}),
