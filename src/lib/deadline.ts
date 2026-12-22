@@ -27,7 +27,8 @@ export interface Place {
 export type Pick =
   // sure: the school's own page says so (false when the note says a third party, "unconfirmed", "assumed")
   // otherStart: the programme doesn't start in the applicant's term; this is for the start it does have
-  | { state: "open"; date: string; round: string; funding: boolean; sure: boolean; start: string | null; otherStart: boolean }
+  // award: it's a scholarship's own date, the only kind on file; not the application's
+  | { state: "open"; date: string; round: string; funding: boolean; award: boolean; sure: boolean; start: string | null; otherStart: boolean }
   // every date that applied to them has passed. later: the same programme's next start, if its date is out
   | { state: "closed"; date: string; round: string; later: { date: string; round: string; start: string | null } | null }
   // the school takes applications until places run out, or hasn't printed a date we could confirm
@@ -50,7 +51,7 @@ const bare = (s: string) => s.replace(/\([^)]*\)/g, " ").replace(/\([^)]*$/, " "
 // ---- what a row is ----
 
 // dates that come after, before or beside the application itself
-const NEVER = /\b(deposit|payment|invoice|notif\w*|results?|reply|commit(ment)?|interviews?|orientation|classes|fafsa|cadaa|css profile|i-20|(guaranteed )?(residence|housing) (application|deadline|offers?)|open event|info(rmation)? session|selection day|supervisor[- ]finding|requirements complete|deferral|fee[- ]waivers?|project start|(programme|program|course|semester) starts?|profile sharing|review begins|decisions (out|released|sent|by)|enrol?ment (acceptance|start|confirmation)|offers? (response|sent|accept\w*)|accept (the )?offer|(award|scholarship|offer|enrol?ment)s? acceptance|acceptance deadline|confirmation statement|application fee)\b|^decisions?$|\bdecisions$/i;
+const NEVER = /\b(deposit|payment|invoice|notif\w*|results?|reply|commit(ment)?|interviews?|orientation|classes|fafsa|cadaa|css profile|i-20|(guaranteed )?(residence|housing) (application|deadline|offers?)|open event|info(rmation)? session|selection day|supervisor[- ]finding|requirements complete|prerequisites?( \w+){0,3} (completed?|done|by)|(interest[- ]in[- ])?enrol?l?ment confirmation|(studentship|scholarship|award|place|offer)s? (awarded|announced|made)|deferral|fee[- ]waivers?|project start|(programme|program|course|semester) starts?|profile sharing|review begins|decisions (out|released|sent|by)|enrol?ment (acceptance|start|confirmation)|offers? (response|sent|accept\w*)|accept (the )?offer|(award|scholarship|offer|enrol?ment)s? acceptance|acceptance deadline|confirmation statement|application fee)\b|^decisions?$|\benrol?l?ment$|\bdecisions$/i;
 const OPENS = /\bopen(s|ing)?\b/i;
 const PAPERS = /\b(transcripts?|documents?|materials?|referees?|references?|recommendations?|letters|english[- ](certificate|proficiency|test)|supplemental (application|materials?|forms?)|supplements?|financial aid forms?|test results?|graduation letter)\b/i;
 const APPLY = /\b(applications?|apply|admission)\b.*\b(deadline|due|clos\w+|window|by)\b|\bdeadline (for|to) appl|\ball (application |the )?materials\b/i;
@@ -82,11 +83,29 @@ function kindOf(r: Round): Kind {
 
 const NO_VISA = /\b(don['’]?t|do not|does not|not) (need|require|requiring) a (student |uk |study )*visa\b/i;
 const INTL = /\b(international|overseas|foreign|f-?1|visa|study permit|non-? ?(eu|eea|efta|us|u\.s\.|uk|eea|canadian|swiss|dutch|irish|nordic|finnish|resident|residents|domestic|jupas)|outside (the )?(eu|eea|uk|us))\b/i;
-const HOME = /(?<!non[- ])\b(domestic|home (students?|applicants?|fees?)|local (students?|applicants?)|(canadian|uk|us|u\.s\.|irish|swiss|dutch|australian|american|german|french|eu|eea|efta|european|nordic|jupas|part-time)( ?\/ ?(eu|eea|efta|swiss|us|irish))*( (citizens?|students?|applicants?|deadline|round|bachelor\S*|university|route|residents?|only))|permanent residents|eu ?\/ ?(eea|efta)\S*|jupas)\b/i;
+const HOME = /(?<!non[- ])\b(domestic|onshore|home (students?|applicants?|fees?)|local (students?|applicants?)|(canadian|uk|us|u\.s\.|irish|swiss|dutch|australian|american|german|french|eu|eea|efta|european|nordic|jupas|part-time)( ?\/ ?(eu|eea|efta|swiss|us|irish))*( (citizens?|students?|applicants?|deadline|round|bachelor\S*|university|route|residents?|only))|permanent residents|eu ?\/ ?(eea|efta)\S*|jupas)\b/i;
 const HOME_NOTE = /(^|[.;:] ?)(this (round|date|window) is )?(only )?(for |open to |applies to )?(domestic|home|eu|eea|irish|swiss|uk|us|canadian|dutch|local)( ?\/ ?\w+)*( (route|round|students?|applicants?|citizens?|bachelor\S*)){0,2}( and permanent residents)?[- ]only\b|\bis for swiss bachelor|\bnot (open|available|applicable) (to|for) (international|overseas|f-?1|non-)/i;
-const NOT_THEM = /\bnot (applicable|relevant|usable|open)( (to|by|for))? (the|this) (international )?applicant\b|\bnot (the|this|for this) applicant['’]?s?\b|\bnot (the )?applicant['’]s\b|(^|[.;:] ?)applies to [^.;]{3,70} only\b|\bdoes not apply to the\b|\bhistorical pattern\b|\bfor reference only\b/i;
+const NOT_THEM = /\bnot (applicable|open|relevant) (to|for) (her|him|them|you)\b|\bnot (applicable|relevant|usable|open)( (to|by|for))? (the|this) (international )?applicant\b|\bnot (the|this|for this) applicant['’]?s?\b|\bnot (the )?applicant['’]s\b|(^|[.;:] ?)applies to [^.;]{3,70} only\b|\bdoes not apply to the\b|\bhistorical pattern\b|\bfor reference only\b/i;
 const ADVICE = /\b(advisory|advised|recommended|recommends?|preferred|suggested|encouraged)\b/i;
 const BOTH = /\b(canadian|domestic|home|local|uk|us|eu|eea|irish) ?(and|&|\/|or|,) ?(non-|international|overseas)|\b(international|overseas|non-\w+) ?(and|&|\/|or|,) ?(canadian|domestic|home|local|uk|us|eu|irish)\b|\ball (applicants|programs including international)/i;
+
+// deakin prints a closing date per region: "Trimester 1 2027 - Thailand and Laos"
+const REGIONS: [RegExp, RegExp][] = [
+  [/\bafrica\b/i, /^(nigeri|ghan|keny|ethiop|egypt|ugand|tanzan|rwand|zambi|zimbab|camero|senegal|ivor|côte|cote|malaw|south afric|morocc|tunis|algeri|sudan|sierra|liberi|gambi|benin|togo|botswan|namibi|mozamb|angol|burund|somal|eritre|mali|niger|burkin|guinea|congo|gabon|madagas|mauri)/i],
+  [/\bmiddle east\b/i, /^(egypt|jordan|leban|syri|iraq|iran|saudi|yemen|oman|qatar|bahrain|kuwait|united arab|emirat|palestin|turk|türk)/i],
+  [/\blatin america\b/i, /^(mexic|brazil|argentin|colombi|peru|chile|venezuel|ecuador|bolivi|paraguay|urugua|guatemal|hondur|nicaragu|costa ric|panam|cuba|dominic|el salvador|salvador)/i],
+];
+const NATIONS = ["sri lanka", "pakistan", "india", "bangladesh", "nepal", "thailand", "laos", "vietnam", "cambodia", "china", "indonesia", "malaysia", "philippines", "nigeria", "ghana", "kenya", "ethiopia", "egypt", "iran", "brazil", "mexico", "colombia"];
+// a round printed for named countries or regions, and theirs isn't one of them. unknown citizenship: not for them to assume
+function forOthers(name: string, who: Applicant): boolean {
+  const tail = /(?: [-–:] |\bfor (?:applicants|students|citizens) (?:from|of) |\bapplicants from )([^()]*)$/i.exec(name)?.[1];
+  if (!tail || /\b(except|excluding|all|other)\b/i.test(tail)) return false;
+  const nations = NATIONS.filter((n) => tail.toLowerCase().includes(n));
+  const regions = REGIONS.filter(([label]) => label.test(tail));
+  if (!nations.length && !regions.length) return false;
+  const mine = [who.citizenship, who.otherCitizenship].map(nation).filter(Boolean);
+  return !mine.some((m) => nations.some((n) => sameCountry(m, n)) || regions.some(([, people]) => people.test(m)));
+}
 
 type Audience = "any" | "intl" | "home" | "not_them";
 function audienceOf(r: Round): Audience {
@@ -128,14 +147,24 @@ const nation = (s: string | null | undefined) => {
   const t = (s ?? "").trim().toLowerCase();
   return t ? (CITIZENS.find(([re]) => re.test(t))?.[1] ?? t) : "";
 };
+// "ethiopian" and "ethiopia" are the same place. austria and australia, or niger and nigeria, aren't (an australian was
+// given an austrian school's date for EU citizens, 22 dec 2026)
+const EXACT = /^(united|south|north|new|austri|austral|nigeri|niger$|nigerien|guinea|congo|domini)/;
+const plain = (c: string) => c.replace(/^(austria)n$/, "$1").replace(/^(nigeria)n$/, "$1").replace(/^nigerien$/, "niger");
+function sameCountry(a: string, b: string): boolean {
+  const [x, y] = [plain(a), plain(b)];
+  if (x === y) return true;
+  if (EXACT.test(x) || EXACT.test(y)) return false;
+  const n = Math.min(5, x.length, y.length);
+  return n >= 4 && x.slice(0, n) === y.slice(0, n);
+}
 // true unless we know they hold the passport of the country (or, in the EU, of another EU country)
 export function fromAbroad(a: Applicant, place: Place): boolean {
   const there = nation(place.country);
   return ![a.citizenship, a.otherCitizenship].some((c) => {
     const n = nation(c);
     if (!n || !there) return false;
-    // "ethiopian" and "ethiopia"; but the united states, kingdom and arab emirates only match themselves
-    return n === there || (!/^(united|south|new)\b/.test(n) && n.slice(0, 5) === there.slice(0, 5)) || (EUROPE.test(n) && EUROPE.test(there));
+    return sameCountry(n, there) || (EUROPE.test(n) && EUROPE.test(there));
   });
 }
 
@@ -214,7 +243,7 @@ function wanted(term: string | null | undefined, today: string): { from: number;
 
 // ---- the choice ----
 
-const UNSURE = /\b(unconfirmed|not (independently |officially )?confirmed|unverified|not verified|third[- ]party|aggregator|secondary source|column label unclear|assumed|estimated|sources? conflict|collegedunia|shiksha|yocket|mastersportal)\b/i;
+const UNSURE = /\b(unconfirmed|not (independently |officially )?confirmed|unverified|not verified|third[- ]party|aggregator|secondary source|(an)?other (source|site)s? (say|give|list)\w*|per (an)?other source|alternate (primary )?(date|deadline)|not officially|not official|listing|educations\.com|poets ?& ?quants|step not labelled|column label unclear|assumed|estimated|sources? conflict|collegedunia|shiksha|yocket|mastersportal)\b/i;
 const EARLY = /\b(priority|early([- ]bird)?|scholarships?|awards?|funding|first|round 1|r1|assistantships?|encouraged|advised)\b/i;
 // an early round that's the only one open to them ("mandatory for applicants with a non-Swiss bachelor's")
 const MUST = /\b(mandatory|compulsory|only (window|round) open to)\b/i;
@@ -231,7 +260,7 @@ function read(rounds: Round[] | null | undefined, today: string, who: Applicant,
   const south = place.region === "australia_nz" || /^(australia|new zealand)/i.test(place.country ?? "");
   const abroad = fromAbroad(who, place);
   const rows = (rounds ?? [])
-    .map((r) => ({ r, date: dayOf(r), name: tidy(r.round).slice(0, 80), kind: kindOf(r), aud: audienceOf(r), start: startOf(r, south, rounds ?? []), sure: !UNSURE.test(`${tidy(r.round)} ${tidy(r.notes)}`) }))
+    .map((r) => ({ r, date: dayOf(r), name: tidy(r.round).slice(0, 80), kind: kindOf(r), aud: forOthers(tidy(r.round), who) ? ("not_them" as const) : audienceOf(r), start: startOf(r, south, rounds ?? []), sure: !UNSURE.test(`${tidy(r.round)} ${tidy(r.notes)}`) }))
     .filter((x) => x.kind !== "no" && x.date);
   const text = (rounds ?? []).map((r) => `${tidy(r.round)} ${tidy(r.notes)}`).join(" ");
   let dates: string[] = [];
@@ -275,11 +304,12 @@ function read(rounds: Round[] | null | undefined, today: string, who: Applicant,
     }
     const open = p.filter((x) => x.date >= min).sort((a, b) => a.date.localeCompare(b.date));
     // a round named "Unconfirmed secondary date" gives way to a confirmed one. otherwise the earlier date wins even when
-    // it's less sure: early is safe, late isn't
-    const solid = open.filter((x) => !UNSURE.test(x.name));
+    // its notes are less sure: early is safe, late isn't. an award's own form somebody else reported isn't a deadline
+    const solid = open.filter((x) => !UNSURE.test(x.name) && (x.kind !== "money" || x.sure));
     const from = solid.length ? solid : open;
-    // applying by the scholarship round covers both, so it comes first while it's open
-    const hit = from.find((x) => x.r.funding_priority === "yes" || x.kind === "money") ?? from[0] ?? null;
+    // among real rounds, the one that's considered for funding comes first. an award with a form of its own never
+    // replaces an application date before it (ontario tech's leadership award, dalhousie's entrance awards)
+    const hit = from.find((x) => x.kind === "apply" && x.r.funding_priority === "yes") ?? from[0] ?? null;
     // only a scholarship or early round is on file and it has passed: the final date isn't known, which isn't "closed"
     const final = p.filter((x) => (x.kind !== "money" && !(EARLY.test(x.name) && !/\b(final|regular)\b/i.test(x.name))) || MUST.test(`${x.name} ${tidy(x.r.notes)}`));
     return { hit, last: [...final].sort((a, b) => b.date.localeCompare(a.date))[0] ?? null, early: p.length > 0 && !final.length, p };
@@ -292,7 +322,7 @@ function read(rounds: Round[] | null | undefined, today: string, who: Applicant,
     const later = others.filter((x) => index(x.start!) > w.to);
     return choose(later).hit ?? choose(others).hit;
   };
-  if (main.hit) return out({ state: "open", date: main.hit.date, round: main.hit.name, funding: main.hit.r.funding_priority === "yes" || main.hit.kind === "money", sure: main.hit.sure, start: label(main.hit.start), otherStart: false });
+  if (main.hit) return out({ state: "open", date: main.hit.date, round: main.hit.name, funding: main.hit.r.funding_priority === "yes" || main.hit.kind === "money", award: main.hit.kind === "money", sure: main.hit.sure, start: label(main.hit.start), otherStart: false });
   // every date on file is for the same season a year or more before the one they want: too early to be theirs
   const before = !theirs.length && w.given && others.every((x) => index(x.start!) < w.from - 6);
   if (before) {
@@ -302,7 +332,9 @@ function read(rounds: Round[] | null | undefined, today: string, who: Applicant,
   const next = others.length ? nextStart() : null;
   if (main.early && !next) return undated();
   if (!main.last) {
-    if (next) return out({ state: "open", date: next.date, round: next.name, funding: next.r.funding_priority === "yes", sure: next.sure, start: label(next.start), otherStart: w.given });
+    if (next) return out({ state: "open", date: next.date, round: next.name, funding: next.r.funding_priority === "yes" || next.kind === "money", award: next.kind === "money", sure: next.sure, start: label(next.start), otherStart: w.given });
+    // politecnico di milano: only the early-bird window is on file, and it has passed. the main calls' dates aren't known
+    if (others.length && choose(others).early) return undated();
     const last = choose(others).last ?? [...mine].sort((a, b) => b.date.localeCompare(a.date))[0];
     return out({ state: "closed", date: last.date, round: last.name, later: null });
   }
@@ -326,6 +358,9 @@ export function redate(current: string | null, pick: Pick, today: string, opts: 
   if (opts.byHand && opts.byHand >= today && current === opts.byHand) return null;
   if (pick.state === "open") {
     if (current === pick.date) return null;
+    // late is worse than early: a date moves later only on a real application round, and while the one they have is
+    // still ahead, only when the school's own page says so
+    if (current && pick.date > current && (pick.award || (current >= today && !pick.sure))) return null;
     return { date: pick.date, why: !current ? "found" : current < today ? "next_round" : "corrected" };
   }
   if (pick.state === "closed") {
