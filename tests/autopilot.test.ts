@@ -206,7 +206,7 @@ describe("digest and activity", () => {
       runnerNeedsYou: [],
     });
     expect(g.headline).toBe("1 deadline within a week");
-    expect(g.done).toEqual(["shortlisted a program ×2"]);
+    expect(g.done).toEqual(["shortlisted a programme ×2"]);
     expect(localHour("Africa/Lagos", new Date("2026-10-24T06:00:00Z"))).toBe(7);
   });
 });
