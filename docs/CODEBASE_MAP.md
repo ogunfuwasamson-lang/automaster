@@ -18,7 +18,7 @@ fixes, migrations to 0056).
 | `supabase/migrations/` | Database schema, numbered (`0001_init.sql` to `0056`: 57 files, as 0013 was never used and 0043 and 0044 have two files each); `cron.sql` schedules the worker from `pg_cron` (a backup to Agent37's scheduler) |
 | `supabase/functions/` | Edge functions that load the institution registries into `hed_institutions` (`import-hed`, `import-ipeds`, `import-ofs`) |
 | `extension/` | The Chrome extension (built from source by `scripts/build-extension.mjs`, `npm run build:extension`) |
-| `deploy/agent37/` | Production deploy: `deploy.sh`, `Dockerfile`, `cron.mjs` (hits `/api/worker` every 60s), `front.mjs`, `start.sh`, `env.example` (every setting's name) |
+| `deploy/agent37/` | Production deploy: `deploy.sh`, `Dockerfile`, `cron.mjs` (hits `/api/worker` every 60s), `front.mjs`, `start.sh`, `healthy.sh` (is a server up, and does it stay up), `try-key.sh` (does a new Supabase key work), `env.example` (every setting's name) |
 | `deploy/cloudflare/` | `worker.js`: forwards tryivyward.com to the Agent37 instance with the visitor's domain and country |
 | `.github/workflows/` | `ci.yml` (types, lint, tests on every push and pull request), `deploy-agent37.yml` (deploy on push to `main`), `fetch-registries.yml`, `load-funding.yml` (the funding catalog into Supabase), `refresh-funding.yml` (its quarterly re-collection), `apply-seed.yml` (where ~500 schools' applications start), `facebook-video.yml` (posts one video to the Facebook Page) |
 | `scripts/` | Extension build and packing, institution registry loaders (`hed/`), the funding catalog's collectors (`funding/`, runbook in its README), `apply-seed/`, `restore-check.sql` (a restored backup against the live database) |
@@ -411,6 +411,7 @@ accounts are listed in `lib/team.ts`. Staff verdicts on catalog records are save
 | `deadline.test.ts`, `form-basics.test.ts`, `programme-name.test.ts`, `payments.test.ts`, `outbox-once.test.ts`, `who-next.test.ts` | The deadline rule, signing basics, names, payments in one step, no email sent twice, whose turn |
 | `visa-facts.test.ts` | The visa money is the same in the app and the guides; every country's steps |
 | `tuition.test.ts` | A year's fee or the whole programme's; never a year read as a price |
+| `agent37-start.test.ts` | Both machines stay up after starting, and the deploy's health check isn't fooled by one that keeps restarting |
 | `try-key.test.ts` | The deploy tries a new Supabase key before using it (`deploy/agent37/try-key.sh`) |
 | `file-copies.test.ts` | What the hourly sweep sends and drops, and when it refuses to drop anything |
 | `kick.test.ts` | Which machine background work runs on, and what happens when the second one is down |

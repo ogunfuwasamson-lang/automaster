@@ -4,6 +4,8 @@
 HOSTNAME=127.0.0.1 PORT=3001 node server.js &
 node front.mjs &
 # the form-filling machine (ROLE=runner) only does what the main one asks: one scheduler for the whole app
-[ "${ROLE:-}" = "runner" ] || node cron.mjs &
+# an if, not `[ ... ] || node cron.mjs &`: that puts the test itself in the background too, it ends at once on the
+# form-filling machine, and `wait -n` below then takes the whole server down
+if [ "${ROLE:-}" != "runner" ]; then node cron.mjs & fi
 wait -n
 exit $?

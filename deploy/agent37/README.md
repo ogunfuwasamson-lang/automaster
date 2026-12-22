@@ -28,6 +28,9 @@ Every push to `main` runs two workflows: **CI** (types, lint, tests) and **Deplo
 secret, and updates the instance named by `AGENT37_INSTANCE_ID`. Deploys queue one at a time; when a newer commit
 lands first, the older deploy can be cancelled and the newer one (which contains it) goes out instead.
 
+After the update the deploy asks `/api/health` until the site has answered three times in a row. If it doesn't within
+about four minutes the run ends red, and GitHub emails whoever pushed.
+
 Database migrations are not applied by the deploy. Apply each new file in `supabase/migrations/` to production
 yourself, in order. Build an index on a large table with `CREATE INDEX CONCURRENTLY`, one statement at a time and
 outside a transaction, so the table isn't locked.
@@ -88,8 +91,8 @@ push to main updates the same instance. Open `https://ivyward-<instance-id>.agen
   itself carries `x-ivw-cache: hit`.
 - **A second machine for form filling** (optional, a monthly cost at Agent37): Actions > **Deploy to Agent37** > Run
   workflow, tick "Create the second machine". It runs the same app without the scheduler (`ROLE=runner`), later pushes
-  update both, and the deploy gives the main machine its address (`RUNNER_URL`). If it doesn't answer, the main machine
-  fills forms itself. To go back, delete the instance "Ivyward forms" in Agent37 and deploy again.
+  update both, and the deploy gives the main machine its address (`RUNNER_URL`) once it has answered three times in a row
+  (`healthy.sh`). If it doesn't answer, then or later, the main machine fills forms itself. To go back, delete the instance "Ivyward forms" in Agent37 and deploy again.
 - **Monitoring**: point an outside monitor (UptimeRobot's free plan is enough) at `https://tryivyward.com/api/health`
   every five minutes, alerting on anything but 200. It answers 503 when the database doesn't or when the worker hasn't
   run for 90 minutes.
