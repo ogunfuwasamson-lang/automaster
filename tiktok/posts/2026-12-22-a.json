@@ -1,0 +1,83 @@
+{
+  "id": "2026-12-22-a",
+  "format": "tips",
+  "modelled_on": "ReelFarm library: \"8 BRUTALLY honest premed tips that no advisor will tell you\" (10.9M views, 790K saves)",
+  "accent": "#ffd166",
+  "title": "7 honest tips for the Stipendium Hungaricum",
+  "caption": "stipendium hungaricum is hungary's fully funded scholarship for bachelor's, master's and phd students from partner countries. the deadline is usually mid-january for a september start, and your sending authority may set an earlier date 🇭🇺 details from the official scholarship pages, checked by ivyward. rules and dates can change, so check stipendiumhungaricum.hu before you apply\n\n#stipendiumhungaricum #studyinhungary #fullyfundedscholarship #scholarships #mastersabroad #internationalstudents #studytok",
+  "facts": "Ivyward scholarship_deadlines and find_scholarships (Hungary), 22 Dec 2026: Stipendium Hungaricum, status soon, fully funded, bachelor's/master's/PhD, citizens of partner countries nominated by their home sending authority, usually mid-January for a September start, sending authority may set an earlier date, official page stipendiumhungaricum.hu. Site guide src/content/scholarships.ts (updated 31 Oct 2026): partner countries include Nigeria, Ghana, Kenya, Ethiopia, Egypt, Pakistan and many others; covers tuition waiver, monthly stipend, dormitory place or housing contribution, medical insurance; apply on the SH application system and choose up to two programmes; apply to your sending authority for nomination in parallel; universities run entrance exams or interviews in spring; tips: check your sending authority's deadline and extra documents early, choose programmes where your degree is a close match. features.ts funding (agents find scholarships that match your profile; fee waivers asked for before you pay; you approve every request).",
+  "photos": "Unsplash (Unsplash License): Ingrid Martinussen, Soundtrap, Yen Vu, Krisztian Tabori, Windows, Florian van Duyn, Michał Bińkiewicz",
+  "alt": [
+    "The Hungarian Parliament building in Budapest against a blue sky, with the text: 7 honest tips for the Stipendium Hungaricum. The deadline is usually mid-January.",
+    "Tip 1: it's two applications, at the same time. You apply on the Stipendium Hungaricum application system and, in parallel, ask your country's sending authority to nominate you.",
+    "Tip 2: your country's date may come first. The scholarship's deadline is usually mid-January for a September start, but your sending authority may set an earlier one and ask for extra documents.",
+    "Tip 3: only partner countries can apply. The list has included Nigeria, Ghana, Kenya, Ethiopia, Egypt and Pakistan, among many others. Check this year's list. Photo of Budapest and the Danube.",
+    "Tip 4: you get two choices. You can choose up to two programmes, so pick ones where your degree is a close match.",
+    "Tip 5: what it covers: a tuition waiver, a monthly stipend, a dormitory place or a housing contribution, and medical insurance. Photo of Matthias Church in Budapest.",
+    "Tip 6: let Ivyward look for funding, with Ivyward's fees and funding page on a phone.",
+    "Tip 7: January isn't the end. Universities run entrance exams or interviews in spring. Check stipendiumhungaricum.hu before you apply. Photo of a bridge in Budapest with blossoming trees."
+  ],
+  "slides": [
+    {
+      "type": "hook",
+      "text": "7 *honest* tips for the stipendium hungaricum",
+      "sub": "the deadline is usually mid-january.",
+      "image": "https://images.unsplash.com/photo-1701895089311-e50da9ff43d9?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "1. it's two applications",
+      "body": "you apply on the stipendium hungaricum application form.\nat the same time, your country's sending authority has to nominate you.\ndo both, not one.",
+      "image": "https://images.unsplash.com/photo-1593698054469-2bb6fdf4b512?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "2. your country's date may come first",
+      "body": "the deadline is usually mid-january for a september start.\nyour sending authority may set an earlier one, and ask for extra documents. check theirs this week.",
+      "image": "https://images.unsplash.com/photo-1769794371055-54436b54577e?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "3. only partner countries",
+      "body": "the list has included nigeria, ghana, kenya, ethiopia, egypt and pakistan, and many others.\nit can change, so check this year's list.",
+      "image": "https://images.unsplash.com/photo-1784556904650-950412dcaf94?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "4. you get two choices",
+      "body": "you can choose up to two programmes.\npick ones where your degree is a close match, not just the famous names.",
+      "image": "https://images.unsplash.com/photo-1598929214025-d6bb6167d43b?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "5. what it covers",
+      "body": "a tuition waiver.\na monthly stipend.\na dormitory place or a housing contribution.\nmedical insurance.",
+      "image": "https://images.unsplash.com/photo-1518471152222-d42e38ce6873?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "app",
+      "heading": "6. let ivyward look for funding",
+      "labels": [
+        "agents find scholarships that match your profile",
+        "fee waivers asked for before you pay",
+        "you approve every request"
+      ],
+      "image": {
+        "shot": {
+          "url": "https://tryivyward.com/features/funding",
+          "width": 390,
+          "height": 693,
+          "scale": 3,
+          "scrollY": 0,
+          "wait": 1500
+        }
+      }
+    },
+    {
+      "type": "tip",
+      "heading": "7. january isn't the end",
+      "body": "universities run entrance exams or interviews in spring, so keep preparing.\nrules and dates can change: check stipendiumhungaricum.hu before you apply.",
+      "image": "https://images.unsplash.com/photo-1775747805798-c4f39da77499?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "id": "2026-12-22-b",
+  "format": "grid",
+  "modelled_on": "ReelFarm library: \"How to study smart...\" (807.9K views), 2x2 photo grid hook, then clean cards with arrow bullets",
+  "title": "Electrical engineering masters closing in January",
+  "caption": "electrical engineering masters with deadlines between 1 and 15 january ⚡ dates from each programme's official page, checked by ivyward between 10 november and 19 december 2026. dates can move, so check the page before you apply\n\n#electricalengineering #engineering #mastersabroad #studyineurope #studyincanada #internationalstudents #studytok",
+  "facts": "Ivyward find_programmes (electrical engineering, master's), 22 Dec 2026: Eindhoven University of Technology MSc Electrical Engineering, Semiconductor Devices Technology track, 1 Jan 2027, full funding rare (checked 11 Nov); KAUST MS Electrical and Computer Engineering 3 Jan 2027, GRE optional, full funding possible (11 Nov; 19 Dec); Aalto University Master's Programme in Automation and Electrical Engineering 5 Jan 2027, full funding possible (28 Nov); UC San Diego ECE M.S. 6 Jan 2027, GRE not required, full funding rare (10 Nov); University of Toronto MASc Electrical and Computer Engineering 7 Jan 2027 (26 Nov); RWTH Aachen Electrical Power Engineering and Micro- and Nanoelectronics (majors of Electrical Engineering and Information Technology) 15 Jan 2027 (28 Nov). features.ts finding-programs (free shortlist).",
+  "photos": "Unsplash (Unsplash License): Anne Nygård, Alex Cioaba, alerkiv, Diego Marín",
+  "alt": [
+    "Four photos: a close-up of a circuit board, an oscilloscope and power supplies on a lab bench, a chip on a green circuit board, and a stack of vintage electronic instruments, with the text: electrical engineering masters closing in january",
+    "Netherlands, Eindhoven University of Technology: MSc Electrical Engineering, Semiconductor Devices Technology track, closes 1 January 2027. Full funding is rare.",
+    "Saudi Arabia, KAUST: MS in Electrical and Computer Engineering, closes 3 January 2027. Full funding is possible. The GRE is optional.",
+    "Finland and the US: Aalto University's Master's Programme in Automation and Electrical Engineering closes 5 January 2027, full funding possible. UC San Diego's M.S. in Electrical and Computer Engineering closes 6 January 2027, GRE not required, full funding rare.",
+    "Canada and Germany: University of Toronto's MASc in Electrical and Computer Engineering closes 7 January 2027. RWTH Aachen's Electrical Power Engineering and Micro- and Nanoelectronics masters close 15 January 2027.",
+    "Do this now: open each official page, check the deadline for your start date, check the GRE and English rules, and ask about funding before you pay a fee."
+  ],
+  "slides": [
+    {
+      "type": "hook",
+      "text": "electrical engineering masters closing in *january*",
+      "images": [
+        "https://images.unsplash.com/photo-1651340527836-263c5072968e?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600",
+        "https://images.unsplash.com/photo-1535612731405-1348d22b842f?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600",
+        "https://images.unsplash.com/photo-1540761352041-7d28666d4e37?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600",
+        "https://images.unsplash.com/photo-1753050823400-4fb872f10d1f?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+      ]
+    },
+    {
+      "type": "card",
+      "title": "netherlands: TU eindhoven",
+      "kicker": "MSc electrical engineering, semiconductor devices technology track",
+      "items": [
+        "closes *1 january 2027*",
+        "full funding is rare"
+      ],
+      "note": "the soonest one on this list",
+      "bodySize": 46
+    },
+    {
+      "type": "card",
+      "title": "saudi arabia: KAUST",
+      "kicker": "MS in electrical and computer engineering",
+      "items": [
+        "closes *3 january 2027*",
+        "full funding is *possible*",
+        "the GRE is optional"
+      ],
+      "note": "king abdullah university of science and technology",
+      "bodySize": 46
+    },
+    {
+      "type": "card",
+      "title": "finland and the US",
+      "kicker": "two in the first week",
+      "items": [
+        "aalto, automation and electrical engineering: *5 january*, full funding possible",
+        "UC san diego, M.S. electrical and computer engineering: *6 january*, no GRE needed"
+      ],
+      "note": "all 2027 deadlines",
+      "bodySize": 44
+    },
+    {
+      "type": "card",
+      "title": "canada and germany",
+      "kicker": "a little later",
+      "items": [
+        "university of toronto, MASc electrical and computer engineering: *7 january*",
+        "RWTH aachen, electrical power engineering and micro- and nanoelectronics: *15 january*"
+      ],
+      "note": "all 2027 deadlines",
+      "bodySize": 44
+    },
+    {
+      "type": "card",
+      "title": "do this now",
+      "kicker": "before you apply anywhere",
+      "items": [
+        "open each programme's official page",
+        "check the deadline for *your* start date",
+        "check the GRE and english rules",
+        "ask about funding before you pay a fee"
+      ],
+      "note": "a free shortlist of programmes on tryivyward.com",
+      "bodySize": 44
+    }
+  ]
+}

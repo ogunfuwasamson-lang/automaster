@@ -1,0 +1,36 @@
+{
+  "id": "v-2026-12-22",
+  "kind": "presenter",
+  "title": "the türkiye scholarships open in january: one form, up to 12 programmes",
+  "caption": "türkiye bursları, the türkiye scholarships, usually open in january and close in february for an autumn start. any nationality except turkish can apply, if you're under 30 for a master's or under 35 for a phd. one application form lets you rank up to 12 programmes, and it covers tuition, a monthly stipend, accommodation, health insurance, a return flight and a year of turkish 🇹🇷 details from the official scholarship pages, checked on ivyward. age limits and dates can change, so check turkiyeburslari.gov.tr before you apply\n\n#turkiyeburslari #turkiyescholarships #studyinturkey #fullyfundedscholarship #scholarships #mastersabroad #internationalstudents #studytok",
+  "ai_people": true,
+  "facts": "Ivyward scholarship_deadlines and find_scholarships (Türkiye), 22 Dec 2026: Türkiye Bursları, status soon, fully funded, bachelor's/master's/PhD, all nationalities except Turkish, within age limits, usually January to February for an autumn start, official page turkiyeburslari.gov.tr. Site guide src/content/scholarships.ts (updated 31 Oct 2026): covers full tuition, a monthly stipend, accommodation, health insurance, one round-trip flight, a one-year Turkish language course; under 30 for master's and under 35 for PhD; one application lets you choose several universities, rank up to 12 programmes; statement of purpose, transcripts, research proposal for PhD, references; shortlisted applicants are interviewed.",
+  "script": "Want a fully funded degree in Türkiye? The Türkiye Scholarships usually open in January and close in February. Any nationality can apply except Turkish, if you're under thirty for a master's, or under thirty-five for a PhD. One application form, up to twelve programmes. So start your statement of purpose now.",
+  "sources": "presenter portrait: MiniMax image-01 (Monid), an AI person who gives a tip and claims nothing about herself; voice: HeyGen Voice 1, public voice Tori (Monid); talking video: HeyGen Avatar 6 Turbo 1080p, 18.2 s (Monid)",
+  "segments": [
+    {
+      "type": "clip",
+      "seconds": 18.2,
+      "audio": true,
+      "url": "https://resource2.heygen.ai/video/talking_photo/eacf25791f8f70b6b6d3ec2a60ef1ff6f2a2d399fce0b731349207afc05ffc05.mp4?Expires=1798502400&Signature=EbxZ8ZhD15xsBfXbeSYtWuaMa0FvcGejGXzSZ8w2avaMXs7CqY-DDEWuPF2sj7SiX3u75Qqc~gyeyN3Hojrg9vgoAghSKJ2WGeImerMdTdFaGVEPwnCi08fmW4IOWINOE3LXNlyLsbcaHW9~GuGnBT~lvff-6kYn9H1d8M1gR8umISmPsTqlKQYH56zoLi394l2PSuxFKbHOEZCnGk1uTa0jkK-u137BAXyzfiiMO767PJijI~p2CP8V9TZCTYyWzlK4wD9IuzMjhtk8ZpDDYsQf5aVJgrdh74MbMMVx-r6mdfaz84kBZztkZrj2~o8~1TsW~6AhjR6WpMRl2gt4mg__&Key-Pair-Id=K3H8X2ML80PLF9",
+      "text": "türkiye scholarships:\none form,\nup to 12 programmes",
+      "textPos": "bottom",
+      "textSize": 50
+    },
+    {
+      "type": "scroll",
+      "seconds": 6,
+      "url": "https://tryivyward.com/scholarships/turkiye-burslari",
+      "text": "who can apply, what it covers and the dates",
+      "textPos": "bottom",
+      "from": 0,
+      "speed": 200
+    },
+    {
+      "type": "card",
+      "seconds": 2.5,
+      "text": "Ivyward",
+      "sub": "every scholarship deadline, free, on tryivyward.com"
+    }
+  ]
+}
