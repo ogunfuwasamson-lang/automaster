@@ -9,9 +9,12 @@ again from nothing.
   - Next.js as a standalone server on `127.0.0.1:3001`, with a full Chromium for the portal runner;
   - `front.mjs` on `:3000`, the public port. It passes the visitor's real host and country on to Next only when the
     request carries `FRONT_PROXY_SECRET` from the Cloudflare worker, so nobody can set them themselves;
-  - `cron.mjs`, which calls `/api/worker` every minute with `CRON_SECRET`.
+  - `cron.mjs`, which calls `/api/worker` every minute with `CRON_SECRET` (made new by every deploy, never set by hand).
+- **Second Agent37 instance, "Ivyward forms"** (since 22 December 2026, 2 vCPU / 4 GB): fills application forms, so the
+  browsers don't slow the site down. The same app with `ROLE=runner` and no scheduler.
 - **Cloudflare (free)**: keeps tryivyward.com's DNS (mail forwarding and the email providers' records) and runs
-  `deploy/cloudflare/worker.js`, which forwards the site to the instance with the visitor's domain and country.
+  `deploy/cloudflare/worker.js`, which forwards the site to the instance with the visitor's domain and country, and
+  keeps the second copy of applicants' files in the R2 bucket `ivyward-file-copies` (`docs/BACKUPS.md`).
 - **Elsewhere**: Supabase (database, auth, storage), the email providers, Bachs, Composio, Meta's WhatsApp Cloud API,
   Monid, the Chrome Web Store listing and Google Search Console.
 
@@ -38,6 +41,7 @@ The repository's Actions secrets:
 | `AGENT37_API_KEY` | Agent37 workspace API key |
 | `AGENT37_ENV` | The whole env file (`KEY=value` lines); every name is listed in `env.example` |
 | `AGENT37_INSTANCE_ID` | The instance to update (printed by the first deploy) |
+| `SUPABASE_SERVICE_ROLE_KEY` | The server's Supabase key (a "secret key" from Supabase > Project Settings > API keys). Wins over the line in `AGENT37_ENV`, if it works: the deploy tries it first and keeps the older one if it doesn't |
 | `COMPOSIO_API_KEY`, `GOOGLE_PICKER_KEY`, `WHATSAPP_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `BREVO_API_KEY`, `AWS_SES_REGION`, `AWS_SES_ACCESS_KEY_ID`, `AWS_SES_SECRET_ACCESS_KEY`, `EMAIL_PROVIDERS`, `UNOSEND_API_KEY`, `MONID_API_KEY`, `GMAIL_PUSH_TOPIC`, `GMAIL_PUSH_TOKEN` | Optional. Each replaces the same line in `AGENT37_ENV`, so one key can change without pasting the whole file again |
 
 A secret's contents can't be read back from GitHub: keep the env file somewhere safe.

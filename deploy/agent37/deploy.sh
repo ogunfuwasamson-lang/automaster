@@ -21,7 +21,7 @@ call() { # METHOD PATH [BODY]
 }
 
 # the app can't start without its settings: stop before building anything
-for k in NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY SUPABASE_SERVICE_ROLE_KEY CRON_SECRET FRONT_PROXY_SECRET; do
+for k in NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY SUPABASE_SERVICE_ROLE_KEY FRONT_PROXY_SECRET; do
   grep -qE "^$k=.+" "$ENVFILE" || { echo "env.production is missing $k (is the AGENT37_ENV secret set?)"; exit 1; }
 done
 
@@ -43,6 +43,9 @@ ENV_JSON=$(node -e '
     const m=line.match(/^([A-Z][A-Z0-9_]*)=(.*)$/); if(!m) continue;
     out[m[1]]=m[2].replace(/^"(.*)"$/,"$1");
   }
+  // the scheduler and the app are the only two that know this one, and both start here: a new one every deploy, never
+  // typed, never written down, and never printed. whatever an older copy held stops working
+  out.CRON_SECRET=require("crypto").randomBytes(32).toString("hex");
   process.stdout.write(JSON.stringify(out));' "$ENVFILE")
 
 # an instance is found by name, so no id needs saving between deploys

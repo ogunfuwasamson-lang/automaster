@@ -35,7 +35,7 @@ jobs:
           python3 -I scripts/funding/to_sql.py out $SOURCES
       # without a database password: through Supabase's API with the deploy's own service key (migration 0043)
       - name: Load through the API (no SUPABASE_DB_URL)
-        env: { DB: "${{ secrets.SUPABASE_DB_URL }}", AGENT37_ENV: "${{ secrets.AGENT37_ENV }}", SOURCES: "${{ github.event.inputs.sources }}" }
+        env: { DB: "${{ secrets.SUPABASE_DB_URL }}", AGENT37_ENV: "${{ secrets.AGENT37_ENV }}", SUPABASE_SERVICE_ROLE_KEY: "${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}", SOURCES: "${{ github.event.inputs.sources }}" }
         run: |
           set -euo pipefail
           if [ -n "$DB" ]; then echo "SUPABASE_DB_URL is set: the next step loads with psql"; exit 0; fi

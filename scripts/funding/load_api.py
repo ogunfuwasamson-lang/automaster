@@ -31,7 +31,8 @@ def settings():
             continue
         k, v = line.split("=", 1)
         env[k.strip()] = v.strip().strip('"').strip("'")
-    url, key = env.get("NEXT_PUBLIC_SUPABASE_URL"), env.get("SUPABASE_SERVICE_ROLE_KEY")
+    # a separately saved key wins over the one inside AGENT37_ENV, as in the deploy
+    url, key = env.get("NEXT_PUBLIC_SUPABASE_URL"), os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or env.get("SUPABASE_SERVICE_ROLE_KEY")
     if not url or not key:
         sys.exit("AGENT37_ENV has no NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY: nothing loaded")
     if os.environ.get("GITHUB_ACTIONS"):

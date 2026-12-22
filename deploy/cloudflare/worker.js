@@ -3,7 +3,8 @@
 // visitor's country, signed with FRONT_PROXY_SECRET so nobody else can set them.
 // deployed as Worker "ivyward" with route *tryivyward.com/*; secret FRONT_PROXY_SECRET (Settings > Variables and
 // Secrets) = the same value as on the instance. ORIGIN is the instance's public port URL.
-// It isn't deployed by CI: after a change here, paste the file into the Worker and press Deploy.
+// R2 bucket binding FILE_COPIES (Settings > Bindings) = the bucket ivyward-file-copies, for the second copy of
+// applicants' files. It isn't deployed by CI: after a change here, paste the file into the Worker and press Deploy.
 const ORIGIN = "https://ivyward-lniotgh85f.agent37.app";
 
 // public pages are kept at Cloudflare for five minutes, so a visitor in Lagos or Dhaka doesn't wait for the server, and
@@ -59,6 +60,75 @@ export function guard(res, pathname) {
   return res;
 }
 
+// the second copy of applicants' files (docs/BACKUPS.md): the app sends each file here once an hour's sweep finds it has no
+// copy (src/lib/file-copies.ts), and says which copies to drop when a file or an account is deleted. Only the app can
+// call it, with the secret the two already share. A copy is never overwritten, and never handed out: whoever got hold of
+// the secret still couldn't read a document. RESTORE_UNTIL (a date, set by hand in Settings > Variables for a real
+// recovery) opens reading until then.
+// A dropped copy waits under deleted/ and the bucket's own rule removes it after 30 days, so a mistake can be undone.
+const COPIES = "/_copies";
+const FILE_KEY = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\/[^/]{1,100}\/[^/]{1,300}$/;
+
+function sameSecret(a, b) {
+  if (!a || !b || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+const hex = (buf) => (buf ? [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("") : null);
+
+export async function copies(request, env, url) {
+  const say = (body, status = 200) => Response.json(body, { status, headers: { "x-ivw-copies": "1", "cache-control": "no-store" } });
+  if (!sameSecret(request.headers.get("x-ivw-proxy"), env.FRONT_PROXY_SECRET)) return new Response("Not found", { status: 404 });
+  const box = env.FILE_COPIES;
+  if (!box) return say({ error: "no bucket is bound to the worker as FILE_COPIES" }, 503);
+
+  if (url.pathname === COPIES) {
+    if (request.method === "GET") {
+      const page = await box.list({ cursor: url.searchParams.get("cursor") || undefined, limit: 1000 });
+      const files = page.objects.filter((o) => FILE_KEY.test(o.key)).map((o) => ({ key: o.key, size: o.size }));
+      return say({ files, cursor: page.truncated ? page.cursor : null });
+    }
+    if (request.method === "DELETE") {
+      const { keys } = await request.json().catch(() => ({}));
+      if (!Array.isArray(keys) || keys.length > 100 || !keys.every((k) => typeof k === "string" && FILE_KEY.test(k))) return say({ error: "bad keys" }, 400);
+      let dropped = 0;
+      for (const key of keys) {
+        const file = await box.get(key);
+        if (!file) continue;
+        await box.put(`deleted/${key}`, file.body, { httpMetadata: file.httpMetadata });
+        await box.delete(key);
+        dropped++;
+      }
+      return say({ dropped });
+    }
+    return say({ error: "method" }, 405);
+  }
+
+  let key = "";
+  try {
+    key = decodeURIComponent(url.pathname.slice(COPIES.length + 1));
+  } catch {
+    // a badly written address: refused below
+  }
+  if (!FILE_KEY.test(key)) return say({ error: "bad key" }, 400);
+  if (request.method === "PUT") {
+    const sha256 = request.headers.get("x-sha256") || "";
+    if (!/^[0-9a-f]{64}$/.test(sha256)) return say({ error: "x-sha256 is missing" }, 400);
+    const have = await box.head(key);
+    if (have) return hex(have.checksums?.sha256) === sha256 ? say({ stored: false }) : say({ error: "a different file is already kept under this name" }, 409);
+    // the bucket works the checksum out itself and refuses a file that arrived damaged
+    await box.put(key, request.body, { sha256, httpMetadata: { contentType: request.headers.get("content-type") || "application/octet-stream" } });
+    return say({ stored: true }, 201);
+  }
+  if (request.method === "GET") {
+    if (!(Date.parse(env.RESTORE_UNTIL || "") > Date.now())) return say({ error: "reading is closed: see docs/BACKUPS.md" }, 403);
+    const file = await box.get(key);
+    return file ? new Response(file.body, { headers: { "x-ivw-copies": "1", "cache-control": "no-store", "content-type": file.httpMetadata?.contentType || "application/octet-stream" } }) : say({ error: "no copy" }, 404);
+  }
+  return say({ error: "method" }, 405);
+}
+
 async function ask(request, env, url) {
   const target = new URL(url.pathname + url.search, ORIGIN);
   const headers = new Headers(request.headers);
@@ -79,6 +149,7 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.hostname === "www.tryivyward.com") return Response.redirect(`https://tryivyward.com${url.pathname}${url.search}`, 308);
+    if (url.pathname === COPIES || url.pathname.startsWith(`${COPIES}/`)) return copies(request, env, url);
     const kind = cacheKind(request);
     if (!kind) return ask(request, env, url);
     const cache = caches.default;

@@ -27,7 +27,7 @@ export default function Privacy() {
       <section>
         <h2>How long we keep it</h2>
         <ul>
-          <li>Your account, profile, documents and applications: until you delete your account, or ask us to.</li>
+          <li>Your account, profile, documents and applications: until you delete your account, or ask us to. The second copy of a file goes within 31 days of the file being deleted.</li>
           <li>Page visits (which pages were opened, from where, on what kind of device): 13 months.</li>
           <li>The full text of each request to our AI models and of its reply: 90 days. After that we keep only which model was used, how much it was used and what it cost.</li>
           <li>Records of the background work the agents did (each step they queued and how it ended): 90 days after it finished.</li>
@@ -68,7 +68,7 @@ export default function Privacy() {
       </section>
       <section>
         <h2>Where it&apos;s stored</h2>
-        <p>Data is stored with our hosting and database providers (Vercel and Supabase) and is encrypted in transit. Our email providers handle only the messages they carry: Resend, Brevo and Amazon SES send Ivyward&apos;s own emails (including sign-in links and calendar invites), and Composio carries the Gmail connection. Bachs processes payments. Cloudflare Turnstile checks that sign-ins come from a person, not a bot. UserJot hosts feedback and support: when you use it, it receives your name and email so your messages reach us with your account. Portal passwords are additionally encrypted with our own keys.</p>
+        <p>Data is stored with our hosting and database providers (Agent37 and Supabase) and is encrypted in transit. Cloudflare keeps a second copy of the files you upload, so they aren&apos;t lost if something goes wrong with the first; nobody can open that copy through the site. Our email providers handle only the messages they carry: Resend, Brevo and Amazon SES send Ivyward&apos;s own emails (including sign-in links and calendar invites), and Composio carries the Gmail connection. Bachs processes payments. Cloudflare Turnstile checks that sign-ins come from a person, not a bot. UserJot hosts feedback and support: when you use it, it receives your name and email so your messages reach us with your account. Portal passwords are additionally encrypted with our own keys.</p>
       </section>
       <section id="ai-assistants">
         <h2>Ivyward in ChatGPT, Claude and other AI assistants</h2>
