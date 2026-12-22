@@ -411,6 +411,7 @@ accounts are listed in `lib/team.ts`. Staff verdicts on catalog records are save
 | `deadline.test.ts`, `form-basics.test.ts`, `programme-name.test.ts`, `payments.test.ts`, `outbox-once.test.ts`, `who-next.test.ts` | The deadline rule, signing basics, names, payments in one step, no email sent twice, whose turn |
 | `visa-facts.test.ts` | The visa money is the same in the app and the guides; every country's steps |
 | `tuition.test.ts` | A year's fee or the whole programme's; never a year read as a price |
+| `try-key.test.ts` | The deploy tries a new Supabase key before using it (`deploy/agent37/try-key.sh`) |
 | `file-copies.test.ts` | What the hourly sweep sends and drops, and when it refuses to drop anything |
 | `kick.test.ts` | Which machine background work runs on, and what happens when the second one is down |
 | `cloudflare-worker.test.ts`, `unsubscribe.test.ts`, `staff-and-health.test.ts` | What Cloudflare may keep and who may frame us; stop links that ask first; the staff check in front of every staff route, the health check |

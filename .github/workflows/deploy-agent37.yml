@@ -76,6 +76,12 @@ jobs:
           for name in SUPABASE_SERVICE_ROLE_KEY NEXT_PUBLIC_SUPABASE_ANON_KEY COMPOSIO_API_KEY GOOGLE_PICKER_KEY WHATSAPP_TOKEN WHATSAPP_APP_SECRET WHATSAPP_VERIFY_TOKEN BREVO_API_KEY AWS_SES_REGION AWS_SES_ACCESS_KEY_ID AWS_SES_SECRET_ACCESS_KEY EMAIL_PROVIDERS MONID_API_KEY UNOSEND_API_KEY GMAIL_PUSH_TOPIC GMAIL_PUSH_TOKEN; do
             val=$(printenv "OVERRIDE_$name" || true)
             [ -z "$val" ] && continue
+            # a wrong Supabase key would take the site down: try it first, and keep the one in AGENT37_ENV if it fails.
+            # only a server key can read a row here; a public one gets an empty list
+            if [ "$name" = SUPABASE_SERVICE_ROLE_KEY ] || [ "$name" = NEXT_PUBLIC_SUPABASE_ANON_KEY ]; then
+              base=$(grep -E '^NEXT_PUBLIC_SUPABASE_URL=' deploy/agent37/env.production | cut -d= -f2- | tr -d '"' | sed 's#/*$##')
+              if ! VAL="$val" bash deploy/agent37/try-key.sh "$name" "$base"; then echo "::warning::the separately saved $name doesn't work, so the older one stays"; continue; fi
+            fi
             grep -v "^$name=" deploy/agent37/env.production > deploy/agent37/env.tmp || true
             printf '%s=%s\n' "$name" "$val" >> deploy/agent37/env.tmp
             mv deploy/agent37/env.tmp deploy/agent37/env.production
