@@ -7374,6 +7374,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     for (let i = 0; i < 8; i++) {
       try {
         const r = await runPass(page, deps2, state, Math.max(0, end - Date.now()));
+        if (r.outcome.kind === "wait") {
+          state.samePageCount = 0;
+          state.lastFingerprint = void 0;
+        }
         return askAboutNewApp(r);
       } catch (e) {
         if (!(e instanceof Redrawn) || Date.now() >= end) throw e;
@@ -7763,6 +7767,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         if (classify(after) !== "login") state.signedIn = true;
         continue;
       }
+      if ((kind === "signup" || kind === "form" || kind === "verify_code" && state.codeAskedAt) && !state.signedIn) {
+        const c = await emailCodeStep(page, deps2, s2, state, end);
+        if (c === "continue") continue;
+        if (c) return { outcome: c, state, filled };
+      }
       const pwBoxes = s2.allFields.filter((f) => f.type === "password");
       const currentBox = pwBoxes.find((f) => /\b(current|old|existing|temporary|present|actuel|ancien)\b/i.test(`${f.label} ${f.name ?? ""}`)) ?? (pwBoxes.length === 3 && CHANGE_PW.test(s2.body.slice(0, 3e3)) ? pwBoxes[0] : void 0);
       if ((kind === "signup" || kind === "form") && pwBoxes.length >= 2 && currentBox && deps2.rotatePassword && (state.passwordChanges ?? 0) < 2) {
@@ -7781,11 +7790,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           else await page.pressEnter();
           continue;
         }
-      }
-      if ((kind === "signup" || kind === "form") && !state.signedIn) {
-        const c = await emailCodeStep(page, deps2, s2, state, end);
-        if (c === "continue") continue;
-        if (c) return { outcome: c, state, filled };
       }
       if (kind === "signup") {
         const addAddr = s2.buttons.find((b) => /^(add|enter|update)( an?| your)?( home| mailing| permanent| contact)? address$/i.test(clean(b.label)));
@@ -7860,7 +7864,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           const box = s2.allFields.find((f) => isCodeBox(f));
           if (!box) return { outcome: { kind: "needs_you", reason: "verification", note: "the portal asked for an emailed code but the agents couldn't find where to type it; open the live view" }, state, filled };
           await fillText(page, box.id, v.code);
-          const go = find(s2, VERIFY_BTN);
+          const go = find(s2, VERIFY_BTN) ?? s2.buttons.find((b) => CHECK_CODE.test(clean(b.label)));
           if (go) await click(page, go.id);
           else await page.pressEnter();
           continue;

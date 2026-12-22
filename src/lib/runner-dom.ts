@@ -347,6 +347,7 @@ export const DOM_HELPER = String.raw`
     return false;
   }
   function snapshot() {
+    elCache = null; rootCache = null; // a fresh look, never the list kept for the scans inside one
     const body = (roots().length > 1 ? deepText() : textOf(document.body)).slice(0, 20000);
     return {
       url: location.href,
