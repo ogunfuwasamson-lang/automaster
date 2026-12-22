@@ -3,7 +3,8 @@ import { yourTurn } from "@/lib/portal-progress";
 import { noteFailure } from "@/lib/caught";
 import { admin } from "@/lib/supabase/admin";
 import { enqueue } from "@/lib/queue";
-import { buildDigest, digestText, localHour, type Digest } from "@/lib/activity";
+import { aiDown } from "@/lib/ai-health";
+import { buildDigest, digestText, localHour, PAUSED_NOTE, type Digest } from "@/lib/activity";
 import { appUrl, mailAccount, sendAs } from "@/lib/gmail";
 import { sendSystem, systemMailReady } from "@/lib/mailer";
 import { emailHtml, type Block } from "@/lib/email-layout";
@@ -27,6 +28,7 @@ export function digestHtml(g: Digest, name: string | null, task: { title: string
     headline: `${name ? `${name.split(" ")[0]}, ` : ""}${g.headline}.`,
     blocks: [
       ...(strip ? [strip] : []),
+      ...(g.paused ? ([{ t: "p", text: PAUSED_NOTE }] as Block[]) : []),
       ...(task
         ? ([
             { t: "note", title: `Today's task, about ${task.minutes} minute${task.minutes > 1 ? "s" : ""}`, text: `${task.title}${task.why ? `. ${task.why}` : ""}` },
@@ -35,7 +37,7 @@ export function digestHtml(g: Digest, name: string | null, task: { title: string
         : []),
       ...sec("Needs you", g.needs_you),
       ...sec("New for you", g.fresh ?? []),
-      ...sec("Done since yesterday", g.done),
+      ...sec("Done since your last email", g.done),
       ...sec("Coming up", g.coming_up),
       { t: "button", label: "Open your dashboard", href: `${appUrl()}/dashboard`, secondary: !!task },
     ],
@@ -84,6 +86,7 @@ export async function makeDigest(userId: string, now = new Date()): Promise<{ di
   const digest = buildDigest({
     name,
     since,
+    paused: await aiDown().catch(() => false),
     today: now.toISOString().slice(0, 10),
     events: ev.data ?? [],
     pendingApprovals: ap.data ?? [],
