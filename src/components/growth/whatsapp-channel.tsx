@@ -7,19 +7,19 @@ export function WhatsAppChannel({ variant = "card", className = "" }: { variant?
   if (variant === "compact")
     return (
       <a href={CHANNELS.whatsapp} target="_blank" rel="noopener" className={`group flex items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 text-[13.5px] leading-snug transition-colors hover:border-[#25D366]/50 ${className}`}>
-        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#25D366]/12 text-[#128C7E]">
+        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#25D366]/12 text-[#0B6B5F] dark:text-[#25D366]">
           <MessageCircle className="size-4" aria-hidden />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block font-semibold">5 scholarships a day on WhatsApp</span>
           <span className="block text-muted">Follow Global Scholarship by Ivyward AI</span>
         </span>
-        <span className="shrink-0 font-medium text-[#128C7E] group-hover:underline">Follow</span>
+        <span className="shrink-0 font-medium text-[#0B6B5F] dark:text-[#25D366] group-hover:underline">Follow</span>
       </a>
     );
   return (
     <section aria-label="Scholarships on WhatsApp" className={`flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 shadow-card sm:flex-row sm:items-center ${className}`}>
-      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#25D366]/12 text-[#128C7E]">
+      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#25D366]/12 text-[#0B6B5F] dark:text-[#25D366]">
         <MessageCircle className="size-5" aria-hidden />
       </span>
       <div className="min-w-0 flex-1">

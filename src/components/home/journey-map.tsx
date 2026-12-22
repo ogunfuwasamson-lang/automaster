@@ -47,7 +47,9 @@ export function JourneyMap({ map, userId }: { map: JM; userId: string }) {
   // folded or not is this viewer's choice, kept in their browser
   useEffect(() => {
     try {
-      setFolded(localStorage.getItem(FOLD_KEY) === "1");
+      const saved = localStorage.getItem(FOLD_KEY);
+      // on a phone it starts as one line: open, it pushed their applications two screens down
+      setFolded(saved ? saved === "1" : window.matchMedia("(max-width: 639px)").matches);
     } catch {}
   }, []);
   const fold = (v: boolean) => {

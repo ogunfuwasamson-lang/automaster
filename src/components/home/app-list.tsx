@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { StatusPill } from "@/components/ui/status";
+import { TurnLine } from "@/components/ui/turn";
+import type { Turn } from "@/lib/who-next";
 import { Bar } from "@/components/motion/count";
 
 export interface AppRow {
@@ -10,7 +11,7 @@ export interface AppRow {
   school: string;
   program: string;
   status: string;
-  runner: string | null;
+  turn: Turn;
   deadline: string | null;
   days: number | null;
   done: number;
@@ -68,12 +69,13 @@ export function AppList({ rows }: { rows: AppRow[] }) {
         <AnimatePresence initial={false} mode="popLayout">
           {shown.map((r) => (
             <motion.li key={r.id} layout initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
-              <Link href={`/applications/${r.id}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl px-2 py-3 transition-colors hover:bg-neutral-50 sm:grid-cols-[minmax(0,1fr)_88px_120px_136px] dark:hover:bg-neutral-900">
+              <Link href={`/applications/${r.id}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl px-2 py-3 transition-colors hover:bg-neutral-50 sm:grid-cols-[minmax(0,1fr)_84px_200px] dark:hover:bg-neutral-900">
                 <span className="flex min-w-0 items-center gap-3">
                   <SchoolTile name={r.school} />
                   <span className="min-w-0">
                     <span className="line-clamp-2 text-[14px] font-bold leading-snug tracking-[-0.01em] sm:line-clamp-1">{r.school}</span>
                     <span className="block truncate text-[12.5px] text-muted">{r.program}</span>
+                    <TurnLine turn={r.turn} className="mt-1 text-[12.5px] sm:hidden" />
                   </span>
                 </span>
                 <span className="hidden sm:block">
@@ -89,19 +91,26 @@ export function AppList({ rows }: { rows: AppRow[] }) {
                   )}
                 </span>
                 <span className="hidden sm:block">
-                  {r.total ? (
-                    <>
-                      <Bar value={r.done / r.total} />
-                      <span className="mt-1 block text-[11.5px] font-semibold text-muted tabular">
-                        {r.done} of {r.total} essays
+                  <TurnLine turn={r.turn} className="text-[13px]" />
+                  {r.total && r.group !== "other" && r.group !== "signed" ? (
+                    <span className="mt-1.5 flex items-center gap-2">
+                      <Bar value={r.done / r.total} label={`${r.done} of ${r.total} essays approved`} className="flex-1" />
+                      <span className="shrink-0 text-[11.5px] text-muted tabular">
+                        {r.done}/{r.total}
+                        <span className="sr-only"> essays approved</span>
                       </span>
+                    </span>
+                  ) : null}
+                </span>
+                <span className="justify-self-end text-right text-[12.5px] tabular sm:hidden">
+                  {r.deadline ? (
+                    <>
+                      <span className="block font-medium">{new Date(r.deadline + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })}</span>
+                      <span className={r.days !== null && r.days >= 0 && r.days <= 7 && r.group !== "signed" ? "font-semibold text-stop" : "text-muted"}>{r.days === null ? "" : r.days < 0 ? "Passed" : r.days === 0 ? "Today" : `${r.days} days`}</span>
                     </>
                   ) : (
-                    <span className="text-[11.5px] font-semibold text-muted">Planning</span>
+                    <span className="text-muted">No date</span>
                   )}
-                </span>
-                <span className="justify-self-end">
-                  <StatusPill status={r.status} runner={r.runner} />
                 </span>
               </Link>
             </motion.li>

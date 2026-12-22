@@ -8,6 +8,8 @@ import { billingState, confirmReturn } from "@/lib/billing";
 import { bachsReady } from "@/lib/bachs";
 import { creditHistory, type HistoryItem } from "@/lib/wallet";
 import { CREDITS } from "@/lib/credit-prices";
+import { aiStatus } from "@/lib/ai-health";
+import { AfterPaying, AiPaused } from "@/components/billing/after-paying";
 import { GROUP_SIZE, inviteUrl, referralCode, referralStats } from "@/lib/referrals";
 
 export const dynamic = "force-dynamic";
@@ -60,17 +62,21 @@ export default async function Credits({ searchParams }: { searchParams: Promise<
   const { paid } = await searchParams;
   // back from a checkout: confirm it now rather than waiting for the webhook
   if (paid) await confirmReturn(uid, paid).catch(() => null);
-  const [bill, history, code, stats] = await Promise.all([
+  const [bill, history, code, stats, ai, { data: apps }] = await Promise.all([
     billingState(uid),
     creditHistory(uid).catch(() => [] as HistoryItem[]),
     referralCode(uid).catch(() => null),
     referralStats(uid).catch(() => ({ bonus: 0, joined: 0, finished: 0, requests: 0 })),
+    aiStatus().catch(() => ({ down: false, since: null })),
+    auth.sb.from("applications").select("id, status, programs(name, schools(name))").in("status", ["shortlisted", "preparing", "ready_for_review", "packet_approved"]).order("target_deadline", { ascending: true, nullsFirst: false }).limit(40),
   ]);
   const rows = group(history);
 
   return (
     <div className="mx-auto max-w-4xl space-y-10">
       <PageHeader title="Credits" description="What you have, what the agents used it on, and how to get more." />
+
+      {paid ? <AfterPaying credits={bill.credits} received={history[0]?.dir === "in" && Date.now() - Date.parse(history[0].at) < 86_400_000 ? { amount: history[0].amount, until: history[0].expires ?? null } : null} ai={ai} apps={(apps ?? []).map((a) => ({ id: a.id as string, status: a.status as string, school: (a.programs as unknown as { schools: { name: string } }).schools.name }))} /> : ai.down ? <AiPaused since={ai.since} /> : null}
 
       <div className="grid gap-5 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <section id="plan" className="scroll-mt-24 rounded-3xl border border-line bg-surface px-5 py-5 shadow-card" aria-label="Your credits">

@@ -1,14 +1,15 @@
 "use client";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import * as Menu from "@radix-ui/react-dropdown-menu";
-import { House, Send, ListChecks, Mail, UserRound, FolderOpen, Settings, LogOut, CirclePause, ChevronDown, KeyRound, MessageSquareText, Sparkles, Plane } from "lucide-react";
+import { House, Send, ListChecks, Mail, UserRound, FolderOpen, Settings, LogOut, CirclePause, ChevronDown, KeyRound, MessageSquareText, MessagesSquare, Sparkles, Plane } from "lucide-react";
 import { ThemeSwitch } from "@/components/theme";
 import { openFeedback } from "@/components/support/userjot";
 
-// "Your move" appears once a school has admitted them (move); on a phone it takes the shortlist's tab (busy: the bar
-// holds five)
+// "Your move" appears once a school has admitted them (move); on a phone it takes the shortlist's tab (busy). the bar
+// holds four and "Ask" in the middle; the profile is in the account menu there
 const ITEMS = [
   { href: "/dashboard", label: "Home", icon: House, mobile: true },
   { href: "/move", label: "Your move", icon: Plane, mobile: true, move: true },
@@ -16,7 +17,7 @@ const ITEMS = [
   { href: "/shortlist", label: "Shortlist", icon: ListChecks, mobile: true, busy: true },
   { href: "/messages", label: "Messages", icon: Mail, mobile: true },
   { href: "/documents", label: "Documents", icon: FolderOpen, mobile: false },
-  { href: "/profile", label: "Profile", icon: UserRound, mobile: true },
+  { href: "/profile", label: "Profile", icon: UserRound, mobile: false },
 ];
 const isOn = (path: string, href: string) => path === href || path.startsWith(href + "/");
 const shown = (hasMove: boolean, mobile: boolean) => ITEMS.filter((i) => (!i.move || hasMove) && (!mobile || (i.mobile && !(hasMove && i.busy))));
@@ -54,7 +55,8 @@ export function TopNav({ needsYou, unread = 0, hasMove = false }: { needsYou: nu
 export function UserMenu({ name, email, paused, needsYou = 0 }: { name: string; email: string; paused: boolean; needsYou?: number }) {
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || email[0]?.toUpperCase() || "A";
   const items: [string, string, string, typeof Settings, string][] = [
-    ["/logins", "Portal logins", "Accounts agents made for you", KeyRound, "border border-line text-muted"],
+    ["/profile", "Profile", "Your record and form details", UserRound, "border border-line text-muted"],
+    ["/logins", "School logins", "Accounts agents made for you", KeyRound, "border border-line text-muted"],
     ["/documents", "Documents", "CV, transcripts, certificates", FolderOpen, "border border-line text-muted"],
     ["/settings", "Settings", "Gmail, autonomy, fees", Settings, "border border-line text-muted"],
   ];
@@ -144,26 +146,50 @@ export function UserMenu({ name, email, paused, needsYou = 0 }: { name: string; 
   );
 }
 
-// mobile: a tab bar docked to the bottom edge
+// mobile: a tab bar docked to the bottom edge, with "Ask Ivyward" in the middle (components/chat/chat-dock opens it)
 export function TabBar({ needsYou, unread = 0, hasMove = false }: { needsYou: number; unread?: number; hasMove?: boolean }) {
   const path = usePathname();
+  const [asks, setAsks] = useState(0);
+  useEffect(() => {
+    const on = (e: Event) => setAsks(Number((e as CustomEvent).detail) || 0);
+    window.addEventListener("ivw:chat-count", on);
+    return () => window.removeEventListener("ivw:chat-count", on);
+  }, []);
+  const tabs = shown(hasMove, true);
+  const dot = (tone: string) => <span className={`absolute right-[calc(50%-16px)] top-1.5 size-2 rounded-full ring-2 ring-surface ${tone}`} aria-hidden />;
+  const tab = ({ href, label, icon: Icon }: (typeof tabs)[number]) => {
+    const on = isOn(path, href);
+    const note = href === "/dashboard" && needsYou > 0 ? `, ${needsYou} need you` : href === "/messages" && unread > 0 ? `, ${unread} unread` : "";
+    return (
+      <li key={href}>
+        <Link href={href} aria-current={on ? "page" : undefined} className={`relative flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium transition-colors ${on ? "text-foreground" : "text-muted"}`}>
+          {on && <motion.span layoutId="tab-line" className="absolute inset-x-6 top-0 h-[2px] bg-ink" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+          <Icon className="relative size-5" aria-hidden />
+          <span className="relative">
+            {label}
+            {note && <span className="sr-only">{note}</span>}
+          </span>
+          {href === "/dashboard" && needsYou > 0 ? dot("bg-signal") : null}
+          {href === "/messages" && unread > 0 ? dot("bg-brand") : null}
+        </Link>
+      </li>
+    );
+  };
   return (
     <nav aria-label="Main" className="glass fixed inset-x-0 bottom-0 z-30 border-t border-line pb-[env(safe-area-inset-bottom)] lg:hidden">
       <ul className="grid grid-cols-5 px-1.5 py-1">
-        {shown(hasMove, true).map(({ href, label, icon: Icon }) => {
-          const on = isOn(path, href);
-          return (
-            <li key={href}>
-              <Link href={href} aria-current={on ? "page" : undefined} className={`relative flex flex-col items-center gap-0.5 py-2 text-[10.5px] font-medium transition-colors ${on ? "text-foreground" : "text-muted"}`}>
-                {on && <motion.span layoutId="tab-line" className="absolute inset-x-6 top-0 h-[2px] bg-ink" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
-                <Icon className="relative size-5" aria-hidden />
-                <span className="relative">{label}</span>
-                {href === "/dashboard" && needsYou > 0 ? <span className="absolute right-[calc(50%-16px)] top-1.5 size-2 rounded-full bg-signal ring-2 ring-surface" aria-hidden /> : null}
-                {href === "/messages" && unread > 0 ? <span className="absolute right-[calc(50%-16px)] top-1.5 size-2 rounded-full bg-brand ring-2 ring-surface" aria-hidden /> : null}
-              </Link>
-            </li>
-          );
-        })}
+        {tabs.slice(0, 2).map(tab)}
+        <li>
+          <button type="button" onClick={() => window.dispatchEvent(new Event("ivw:open-chat"))} className="relative flex w-full flex-col items-center gap-0.5 py-2 text-[11px] font-medium text-muted">
+            <MessagesSquare className="size-5" aria-hidden />
+            <span>
+              Ask
+              <span className="sr-only"> Ivyward{asks ? `, ${asks} questions waiting` : ""}</span>
+            </span>
+            {asks > 0 ? dot("bg-signal") : null}
+          </button>
+        </li>
+        {tabs.slice(2).map(tab)}
       </ul>
     </nav>
   );

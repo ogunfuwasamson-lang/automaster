@@ -2,8 +2,9 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { requireUser } from "@/lib/supabase/server";
 import { PageHeader, Empty } from "@/components/ui/page";
-import { StatusPill, daysUntil } from "@/components/ui/status";
-import { ourSide } from "@/lib/portal-progress";
+import { daysUntil } from "@/components/ui/status";
+import { TurnLine } from "@/components/ui/turn";
+import { turnOf } from "@/lib/who-next";
 import { ButtonLink } from "@/components/ui/button";
 import { BlockedBanner } from "@/components/runner/blocked-banner";
 
@@ -24,12 +25,12 @@ interface Row {
 const GROUPS: [string, string[]][] = [
   ["In progress", ["preparing", "ready_for_review", "packet_approved"]],
   ["Waiting on schools", ["submitted", "under_review", "interview", "waitlisted"]],
-  ["Decided", ["admitted", "rejected", "withdrawn"]],
+  ["Decided", ["admitted", "accepted", "declined", "rejected", "withdrawn"]],
 ];
 const NOT_ESSAYS = ["strategy", "fee_plan", "funding_plan", "video_or_interview"];
 
 function Deadline({ date, urgent }: { date: string | null; urgent: boolean }) {
-  if (!date) return <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-dashed border-line text-xs text-muted">TBD</span>;
+  if (!date) return <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-dashed border-line text-center text-[11px] leading-tight text-muted">No date</span>;
   const d = new Date(date + "T00:00:00Z");
   return (
     <span className={`grid h-12 w-12 shrink-0 place-content-center rounded-2xl text-center leading-none ${urgent ? "bg-stop text-white" : "bg-hero-gradient text-white"}`}>
@@ -77,6 +78,8 @@ export default async function Applications() {
                     const days = daysUntil(r.target_deadline);
                     const writing = ["preparing", "ready_for_review"].includes(r.status);
                     const urgent = writing && days !== null && days >= 0 && days <= 7;
+                    const state = r.runner_state as { paused?: boolean; reason?: string | null } | null;
+                    const turn = turnOf({ status: r.status, runnerStatus: r.runner_status, reason: state?.reason ?? null, note: r.runner_note, paused: r.runner_status === "idle" && !!state?.paused, essaysTotal: essays.length, essaysApproved: approved, essaysReady: ready, closed: days !== null && days < 0 });
                     return (
                       <li key={r.id}>
                         <Link href={`/applications/${r.id}`} className="flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-900">
@@ -87,21 +90,11 @@ export default async function Applications() {
                               {r.programs.degree === "Scholarship" && <span className="label-mono shrink-0 !text-[10px] !text-brand">Scholarship</span>}
                             </span>
                             <span className="block truncate text-sm text-muted">{r.programs.name}</span>
-                            {writing && (
-                              <span className="mt-2 flex items-center gap-2 text-xs text-muted">
-                                <span className="h-1 w-24 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
-                                  <span className="block h-full rounded-full bg-bar-gradient" style={{ width: essays.length ? `${(approved / essays.length) * 100}%` : "0%" }} />
-                                </span>
-                                <span>
-                                  {essays.length ? `${approved} of ${essays.length} approved` : "Planning"}
-                                  {ready ? <span className="font-medium text-foreground">, {ready} ready for you</span> : null}
-                                </span>
-                              </span>
-                            )}
+                            <TurnLine turn={turn} className="mt-1 text-[13.5px]" />
                           </span>
-                          <span className="hidden flex-col items-end gap-1 sm:flex">
-                            <StatusPill status={r.status} runner={r.runner_status === "idle" && (r.runner_state as { paused?: boolean } | null)?.paused ? "paused" : ourSide({ status: r.status, runnerStatus: r.runner_status, reason: (r.runner_state as { reason?: string | null } | null)?.reason ?? null, note: r.runner_note }) ? "ours" : r.runner_status} />
-                            {days !== null && days >= 0 && writing ? <span className={`text-xs tabular ${urgent ? "font-medium text-stop" : "text-muted"}`}>{days === 0 ? "Due today" : `${days} days left`}</span> : null}
+                          <span className="hidden w-28 flex-col items-end gap-1.5 sm:flex">
+                            {days !== null && writing ? <span className={`text-xs tabular ${urgent || days < 0 ? "font-medium text-stop" : "text-muted"}`}>{days < 0 ? "Date passed" : days === 0 ? "Due today" : `${days} day${days === 1 ? "" : "s"} left`}</span> : null}
+                            {writing && essays.length ? <span className="text-xs text-muted tabular">{approved} of {essays.length} approved</span> : null}
                           </span>
                           <ChevronRight className="size-4 shrink-0 text-muted" aria-hidden />
                         </Link>
@@ -116,7 +109,7 @@ export default async function Applications() {
       ) : (
         <Empty
           title="Nothing in preparation yet"
-          body="Pick programs on your shortlist and choose Prepare. The agents plan each one and start drafting."
+          body="Pick programmes on your shortlist and choose Prepare. The agents plan each one and start drafting."
           action={<ButtonLink href="/shortlist">Open shortlist</ButtonLink>}
         />
       )}

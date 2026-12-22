@@ -48,6 +48,13 @@ export async function aiDown(): Promise<boolean> {
   return at(TRIPPED) > at(PROBED);
 }
 
+// what the app tells people while the AI is down: that it is, and since when (the last work the agents finished)
+export async function aiStatus(): Promise<{ down: boolean; since: string | null }> {
+  if (!(await aiDown().catch(() => false))) return { down: false, since: null };
+  const { data } = await admin().from("agent_runs").select("finished_at").eq("status", "done").order("finished_at", { ascending: false }).limit(1).maybeSingle();
+  return { down: true, since: (data?.finished_at as string | null) ?? null };
+}
+
 // synchronous check for loops that can't await: true once a call in this process has tripped the breaker
 export function aiPausedNow() {
   return !!cache && cache.until > Date.now();
