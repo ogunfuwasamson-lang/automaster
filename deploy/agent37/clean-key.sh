@@ -5,4 +5,8 @@
 set -uo pipefail
 export LC_ALL=C
 found=$(printf '%s\n' "$VAL" | grep -oE 'sb_(secret|publishable)_[A-Za-z0-9_-]{20,}|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+' | sort -u)
-if [ -n "$found" ] && [ "$(printf '%s\n' "$found" | wc -l)" -eq 1 ]; then printf '%s' "$found"; else printf '%s' "$VAL"; fi
+if [ -n "$found" ] && [ "$(printf '%s\n' "$found" | wc -l)" -eq 1 ]; then printf '%s' "$found"; exit 0; fi
+# Supabase shows a revealed key in two pieces, and copying it as text puts a line break between them
+joined=$(printf '%s' "$VAL" | tr -d '[:space:]')
+if [ -z "$found" ] && [[ "$joined" =~ ^sb_(secret|publishable)_[A-Za-z0-9_-]{20,40}$ ]]; then printf '%s' "$joined"; exit 0; fi
+printf '%s' "$VAL"

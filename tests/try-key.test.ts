@@ -31,6 +31,9 @@ describe("a key as it was pasted", () => {
   it("drops what came along with it", async () => {
     for (const pasted of [SERVER, `  ${SERVER}\r\n`, `default\n${SERVER}`, `${SERVER}\n${SERVER}`, `SUPABASE_SERVICE_ROLE_KEY=${SERVER}`]) expect(await clean(pasted)).toBe(SERVER);
   });
+  it("joins a key that was copied in two pieces", async () => {
+    expect(await clean(`${SERVER.slice(0, 15)}\n${SERVER.slice(15)}`)).toBe(SERVER);
+  });
   it("never picks between two, and leaves what isn't a key alone", async () => {
     for (const pasted of [`${PUBLIC}\n${SERVER}`, "sb_secret_abcde\u2022\u2022\u2022", "hello"]) expect(await clean(pasted)).toBe(pasted);
   });
