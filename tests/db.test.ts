@@ -2,7 +2,7 @@
 // that protect the user: RLS isolation, the submit floor, append-only events, job claiming.
 // needs TEST_DATABASE_URL (superuser). skipped otherwise.
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { Client } from "pg";
 import { APP_STATUSES, TRANSITIONS } from "@/lib/app-state";
 
@@ -46,6 +46,37 @@ d("database invariants", () => {
 
   afterAll(async () => {
     await db?.end();
+  });
+
+  // a stand-in database accepts any column name; the real one refuses the whole read (file copies never ran, dec 2026)
+  it("every column the code reads exists", async () => {
+    const { rows } = await db.query(`select table_name || '.' || column_name as c from information_schema.columns where table_schema = 'public'`);
+    const have = new Set(rows.map((r) => r.c as string));
+    const tables = new Set([...have].map((c) => c.split(".")[0]));
+    const files = (dir: string): string[] => readdirSync(dir).flatMap((f) => (statSync(`${dir}/${f}`).isDirectory() ? files(`${dir}/${f}`) : /\.(tsx?|mjs)$/.test(f) ? [`${dir}/${f}`] : []));
+    // "a, b:c, other(d, e)" split at the commas outside brackets
+    const parts = (s: string) => { const out = [""]; let deep = 0; for (const c of s) { if (c === "(") deep++; if (c === ")") deep--; if (c === "," && !deep) out.push(""); else out[out.length - 1] += c; } return out.map((x) => x.trim()).filter(Boolean); };
+    let looked = 0;
+    const wrong: string[] = [];
+    const check = (table: string, list: string, where: string) => {
+      for (const c of parts(list)) {
+        const other = c.match(/^(?:\w+:)?(\w+)(?:!\w+)*\(([\s\S]*)\)$/);
+        if (other) { if (tables.has(other[1])) check(other[1], other[2], where); continue; }
+        const name = c.replace(/^\w+:(?!:)/, "").split(/->|::/)[0].trim();
+        if (!/^\w+$/.test(name) || name === "count") continue;
+        looked++;
+        if (!have.has(`${table}.${name}`)) wrong.push(`${where} ${table}.${name}`);
+      }
+    };
+    for (const f of [...files("src"), ...files("scripts")]) {
+      const text = readFileSync(f, "utf8");
+      for (const m of text.matchAll(/\.from\(\s*"(\w+)"\s*\)\s*\.select\(\s*(["`])([^"`$]*)\2/g)) {
+        const where = `${f}:${text.slice(0, m.index).split("\n").length}`;
+        if (tables.has(m[1])) check(m[1], m[3], where); else wrong.push(`${where} no table ${m[1]}`);
+      }
+    }
+    expect(wrong).toEqual([]);
+    expect(looked).toBeGreaterThan(2000); // the reading itself still works
   });
 
   it("new users get a profile and the default dial", async () => {

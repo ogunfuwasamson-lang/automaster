@@ -42,9 +42,9 @@ export async function sweepFileCopies(now = new Date()): Promise<Sweep | null> {
   const started = Date.now();
   // copies first, files second: a file uploaded or deleted in between is at worst looked at again next hour
   const copies = await listCopies();
-  const files = await every<{ storage_path: string; mime: string | null }>((a, b) => db.from("documents").select("storage_path, mime").not("storage_path", "is", null).order("id").range(a, b));
+  const files = await every<{ storage_path: string; mime_type: string | null }>((a, b) => db.from("documents").select("storage_path, mime_type").not("storage_path", "is", null).order("id").range(a, b));
   const plan = planCopies(files.map((f) => f.storage_path), copies);
-  const mime = new Map(files.map((f) => [f.storage_path, f.mime]));
+  const mime = new Map(files.map((f) => [f.storage_path, f.mime_type]));
 
   let copied = 0;
   const failed: string[] = [];
