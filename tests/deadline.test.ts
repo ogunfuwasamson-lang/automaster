@@ -155,3 +155,46 @@ describe("the date on an application, chosen again every night", () => {
     expect([15, 14, 8, 7, 4, 3, 1, 0, -1].map(signedBucket)).toEqual([null, "14", "14", "7", "7", "3", "1", "1", null]);
   });
 });
+
+// the first night's run moved 435 dates (22 dec 2026), and these it got wrong
+describe("what the first nightly run got wrong", () => {
+  it("an award's form after the application isn't the deadline", () => {
+    expect(dateFor([r("Early Application Program deadline (includes BScN Collaborative)", "2027-01-29"), r("Global Leadership Award application deadline", "2027-02-11"), r("Document deadline for Early Application Programs", "2027-02-08")], fall, { country: "Canada" })).toBe("2027-01-29");
+    expect(dateFor([r("Regular", "2027-01-31"), r("Entrance scholarship application deadline (priority round)", "2027-02-15", "", null, "yes"), r("Final", "2027-03-01")], fall, { country: "Canada" })).toBe("2027-01-31");
+  });
+  it("two unconfirmed dates: the earlier one", () => {
+    expect(dateFor([r("Fall 2027 (third-party deadline)", "2027-01-03", "Another source gives January 15."), r("Fall 2027 (alternate primary deadline per another source)", "2027-01-15", "Not officially confirmed.")])).toBe("2027-01-03");
+    expect(dateFor([r("Mastersportal listing", "2027-01-21"), r("educations.com listing", "2027-03-30")])).toBe("2027-01-21");
+  });
+  it("finishing prerequisites and confirming enrolment aren't applications", () => {
+    expect(pick([r("Main application deadline", "2026-12-15"), r("Prerequisites completed by", "2027-07-15")])).toMatchObject({ state: "closed", date: "2026-12-15" });
+    expect(pick([r("1º Semestre 2027 application window", "2026-10-31"), r("1º Semestre 2027 interest-in-enrollment confirmation", "2027-01-23"), r("1º Semestre 2027 enrollment", "2027-02-03")]).state).toBe("closed");
+  });
+  it("an early-bird window that passed, with nothing later on file, isn't closed", () => {
+    expect(pick([r("early-bird", "2026-12-01", "", "2027/28"), r("English certificate deadline", "2027-03-04", "", "2027/28")], { term: "spring-2028", citizenship: "Ethiopia" }).state).toBe("unknown");
+  });
+  it("closing dates printed by country are only for those countries", () => {
+    const deakin = [r("Trimester 1 2027 - Africa", "2026-12-04"), r("Trimester 1 2027 - Middle East and Latin America", "2027-01-08"), r("Trimester 1 2027 - Thailand and Laos", "2027-01-15")];
+    const au = { country: "Australia", region: "australia_nz" };
+    expect(dateFor(deakin, { term: "Spring 2027", citizenship: "Egyptian" }, au)).toBe("2027-01-08");
+    expect(pick(deakin, { term: "Spring 2027", citizenship: "Nigerian" }, au)).toMatchObject({ state: "closed", date: "2026-12-04" });
+  });
+  it("a round marked not for them", () => {
+    expect(pick([r("Window 1 (international Bachelor's)", "2026-11-30"), r("Swiss-bachelor round (not applicable to her)", "2027-04-30")], fall, { country: "Switzerland" })).toMatchObject({ state: "closed", date: "2026-11-30" });
+  });
+  it("austria isn't australia, and niger isn't nigeria", () => {
+    expect(fromAbroad({ citizenship: "Australia" }, { country: "Austria" })).toBe(true);
+    expect(fromAbroad({ citizenship: "Nigerien" }, { country: "Nigeria" })).toBe(true);
+    expect(fromAbroad({ citizenship: "Nigerian" }, { country: "Nigeria" })).toBe(false);
+    expect(fromAbroad({ citizenship: "Austrian" }, { country: "Austria" })).toBe(false);
+    expect(fromAbroad({ citizenship: "Sudanese" }, { country: "Sudan" })).toBe(false);
+  });
+  it("the night never moves a date later on weak evidence", () => {
+    const open = (o: object) => ({ state: "open", date: "2027-03-01", round: "x", funding: false, award: false, sure: true, start: null, otherStart: false, ...o }) as Parameters<typeof redate>[1];
+    expect(redate("2027-02-01", open({ sure: false }), TODAY, { hasDates: true })).toBeNull();
+    expect(redate("2027-02-01", open({ award: true }), TODAY, { hasDates: true })).toBeNull();
+    expect(redate("2026-12-01", open({ award: true }), TODAY, { hasDates: true })).toBeNull();
+    expect(redate("2026-12-01", open({ sure: false }), TODAY, { hasDates: true })).toMatchObject({ date: "2027-03-01", why: "next_round" });
+    expect(redate("2027-04-01", open({ sure: false }), TODAY, { hasDates: true })).toMatchObject({ date: "2027-03-01", why: "corrected" });
+  });
+});
