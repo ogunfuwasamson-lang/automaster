@@ -43,7 +43,7 @@ export default async function UniversityPage({ params }: { params: Promise<{ slu
   const awards = (u.scholarships ?? []).map((s) => scholarship(s)).filter((s) => !!s);
   const answer = `${u.how} ${u.deadlines} ${u.funding[0]}.${u.fees ? ` ${u.fees.summary}` : ""}`;
   const faq: [string, string][] = [
-    [`What is the application deadline for ${u.short}?`, `${u.deadlines} Deadlines differ by program, so check the program page on ${u.short}'s admissions site.`],
+    [`What is the application deadline for ${u.short}?`, `${u.deadlines} Deadlines differ by programme, so check the programme page on ${u.short}'s admissions site.`],
     [`Can international students get funding at ${u.short}?`, `${u.funding.join(". ")}.`],
     [`How do I apply to ${u.short}?`, u.how],
     ...(u.fees
@@ -54,7 +54,7 @@ export default async function UniversityPage({ params }: { params: Promise<{ slu
       : []),
     ...landingFaq(path),
     [`What visa do I need to study at ${u.short}?`, cn.visa],
-    [`Can Ivyward apply to ${u.short} for me?`, `Yes. Ivyward's agents create your account on ${u.short}'s application portal, fill in every page from your profile, upload your documents and submit once you've signed the packet. They also ask for an application fee waiver first where ${u.short} allows one.`],
+    [`Can Ivyward apply to ${u.short} for me?`, `Yes. Ivyward's agents create your account on ${u.short}'s application form, fill in every page from your profile, upload your documents and submit once you've signed the packet. They also ask for an application fee waiver first where ${u.short} allows one.`],
   ];
   const peers = UNIVERSITIES.filter((x) => x.slug !== u.slug && x.country === u.country)
     .slice(0, 4)
@@ -115,7 +115,7 @@ export default async function UniversityPage({ params }: { params: Promise<{ slu
             <li>Transcripts and degree certificate</li>
             <li>A statement of purpose or personal statement (see our <Link href="/guides/statement-of-purpose-guide">statement of purpose guide</Link>)</li>
             <li>Two or three references</li>
-            <li>English test scores or an accepted exemption, and any tests the program requires</li>
+            <li>English test scores or an accepted exemption, and any tests the programme requires</li>
             <li>A CV, and a passport copy</li>
           </ul>
           <h2 id="visa">Visa and money</h2>
@@ -139,7 +139,7 @@ export default async function UniversityPage({ params }: { params: Promise<{ slu
             </>
           ) : (
             <p>
-              Fees vary by program. Look for a fee waiver before you pay: event attendance, financial hardship and partner programs are the usual routes. Our <Link href="/guides/how-to-get-application-fee-waivers">fee waiver guide</Link> has a request template.
+              Fees vary by programme. Look for a fee waiver before you pay: event attendance, financial hardship and partner programmes are the usual routes. Our <Link href="/guides/how-to-get-application-fee-waivers">fee waiver guide</Link> has a request template.
             </p>
           )}
         </div>
@@ -153,11 +153,11 @@ export default async function UniversityPage({ params }: { params: Promise<{ slu
 
         <Cta
           title={`Let Ivyward apply to ${u.short} for you`}
-          body={`The agents find the right ${u.short} program portal, create your account, fill in every page, upload your documents and ask for a fee waiver first. You review and sign before anything is submitted.`}
+          body={`The agents find the right ${u.short} programme's application form, create your account, fill in every page, upload your documents and ask for a fee waiver first. You review and sign before anything is submitted.`}
         />
         <Faq items={faq} />
         <ShareRow path={path} title={title(u.name)} />
-        <p className="mt-10 text-[13.5px] leading-relaxed text-muted">Deadlines, fees and requirements differ by program and change each cycle. Confirm on {u.short}&apos;s official pages. Ivyward is not affiliated with {u.name}.</p>
+        <p className="mt-10 text-[13.5px] leading-relaxed text-muted">Deadlines, fees and requirements differ by programme and change each cycle. Confirm on {u.short}&apos;s official pages. Ivyward is not affiliated with {u.name}.</p>
         <Related items={peers} />
       </div>
     </LibraryShell>

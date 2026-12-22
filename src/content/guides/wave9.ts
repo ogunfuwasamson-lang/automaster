@@ -83,7 +83,7 @@ Ask referees six weeks ahead and ask for application fee waivers before you pay;
 
 ## How Ivyward helps
 
-${AFRICA_PRICE} The agents shortlist programmes and scholarships you're eligible for as a citizen of Ethiopia, draft and fact-check essays from your record, ask for fee waivers and fill in each portal. You review and sign everything.
+${AFRICA_PRICE} The agents shortlist programmes and scholarships you're eligible for as a citizen of Ethiopia, draft and fact-check essays from your record, ask for fee waivers and fill in each application form. You review and sign everything.
 `,
   faq: [
     ["Which scholarships can Ethiopian students still apply for now?", "As of 11 December 2026: Gates Cambridge for courses with a 6 January 2027 deadline, Erasmus Mundus programmes closing in January, the Swedish Institute scholarship (university by 15 January, SI from 9 to 25 February 2027), Türkiye Bursları (10 January to 20 February), the Joint Japan/World Bank scholarship (first window 18 January to 26 February 2027) and Mastercard Foundation partner universities. Stipendium Hungaricum's 2027/28 call opens soon."],
@@ -161,11 +161,11 @@ export const openJanMar2027: Guide = {
 1. **This week:** pick two or three of the scholarships above and note each deadline in your own time zone.
 2. **By mid-December:** ask your referees, giving them at least three weeks.
 3. **Before you pay any application fee:** ask for a fee waiver; see [how to get application fee waivers](/guides/how-to-get-application-fee-waivers).
-4. **Two days before each deadline:** submit, so a portal problem doesn't cost you the round.
+4. **Two days before each deadline:** submit, so an application form problem doesn't cost you the round.
 
 ## How Ivyward helps
 
-Ivyward's checked shortlist is free. The agents find the scholarships and programmes you're eligible for, track each deadline, draft and fact-check essays from your record, ask for fee waivers and fill in each portal. You review and sign everything.
+Ivyward's checked shortlist is free. The agents find the scholarships and programmes you're eligible for, track each deadline, draft and fact-check essays from your record, ask for fee waivers and fill in each application form. You review and sign everything.
 `,
   faq: [
     ["Which fully funded scholarships are still open in December 2026?", "Gates Cambridge (courses with a 6 January 2027 deadline), Clarendon at Oxford (courses with December and January deadlines), Erasmus Mundus programmes closing in January, the Swedish Institute scholarship, Türkiye Bursları from 10 January, the Joint Japan/World Bank scholarship from 18 January, and the Chinese Government Scholarship through embassies."],
@@ -201,7 +201,7 @@ export const applyFromEthiopia: Guide = {
   updated: U,
   keywords: ["how to apply scholarship from Ethiopia", "study abroad from Ethiopia step by step", "Ethiopian students apply masters abroad", "ETA document authentication", "fully funded masters Ethiopia how to apply"],
   answer:
-    "To apply for a fully funded master's from Ethiopia, choose two or three scholarships whose deadlines you can meet, have your degree and transcripts authenticated online by Ethiopia's Education and Training Authority, prepare a CV, a statement and two or three references, then apply on each scholarship's own portal in the order it sets. Some scholarships want you to apply to the university first (DAAD EPOS, Mastercard Foundation, Gates Cambridge), and some want the scholarship application first (Chevening). No agent or payment is needed for any of them.",
+    "To apply for a fully funded master's from Ethiopia, choose two or three scholarships whose deadlines you can meet, have your degree and transcripts authenticated online by Ethiopia's Education and Training Authority, prepare a CV, a statement and two or three references, then apply on each scholarship's own site in the order it sets. Some scholarships want you to apply to the university first (DAAD EPOS, Mastercard Foundation, Gates Cambridge), and some want the scholarship application first (Chevening). No agent or payment is needed for any of them.",
   body: `
 ## Step 1: Pick two or three scholarships you qualify for
 
@@ -247,10 +247,10 @@ Accept in writing by the deadline in your offer, then start the student visa. Et
 
 ## How Ivyward helps
 
-${AFRICA_PRICE} The agents shortlist the scholarships you qualify for, keep each deadline, draft and fact-check your statements and fill in each portal. You review and sign everything.
+${AFRICA_PRICE} The agents shortlist the scholarships you qualify for, keep each deadline, draft and fact-check your statements and fill in each application form. You review and sign everything.
 `,
   faq: [
-    ["Where do I apply for a scholarship from Ethiopia?", "On each scholarship's own website or the university's portal, linked in the table above. None needs an agent."],
+    ["Where do I apply for a scholarship from Ethiopia?", "On each scholarship's own website or the university's application form, linked in the table above. None needs an agent."],
     ["Who authenticates Ethiopian degrees for study abroad?", "The Education and Training Authority authenticates certificates and transcripts from Ethiopian institutions online."],
     ["Do I need admission before applying for a scholarship?", "For DAAD EPOS, Mastercard Foundation and Gates Cambridge you apply through the university. For Chevening you apply for the scholarship first and need an unconditional offer later."],
     ["Can I apply for more than one scholarship?", "Yes. Apply to two or three whose deadlines you can meet, and check each one's rules on holding other awards."],

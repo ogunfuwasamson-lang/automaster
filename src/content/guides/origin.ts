@@ -22,7 +22,7 @@ const COMMON: [string, string][] = [
   ["[MEXT](/scholarships/mext)", "Japan, through the Japanese embassy"],
   ["[GKS](/scholarships/global-korea-scholarship)", "South Korea, embassy or university track"],
   ["[Türkiye Bursları](/scholarships/turkiye-burslari)", "Türkiye, all levels"],
-  ["[Chinese Government Scholarship](/scholarships/chinese-government-scholarship)", "China, many English-taught programs"],
+  ["[Chinese Government Scholarship](/scholarships/chinese-government-scholarship)", "China, many English-taught programmes"],
 ];
 
 function build(o: Origin): Guide {
@@ -68,7 +68,7 @@ See the [proof of funds guide](/guides/student-visa-proof-of-funds) for detail.
 
 ## How Ivyward helps
 
-${o.ivy} The agents shortlist programs and scholarships you're eligible for as a citizen of ${o.country}, draft and fact-check essays from your record, ask for fee waivers and fill in each portal. You review and sign everything.
+${o.ivy} The agents shortlist programmes and scholarships you're eligible for as a citizen of ${o.country}, draft and fact-check essays from your record, ask for fee waivers and fill in each application form. You review and sign everything.
 `,
     faq: o.faq,
     sources: [
@@ -152,15 +152,15 @@ export const pakistan = build({
   country: "Pakistan",
   usLine: "Pakistan is not on the US visa restriction lists that took effect on 1 January 2026, so Pakistani students can apply for F-1 visas as usual.",
   local: [
-    ["Fulbright Pakistan (USEFP)", "US master's and PhD; historically one of the largest Fulbright programs in the world"],
+    ["Fulbright Pakistan (USEFP)", "US master's and PhD; historically one of the largest Fulbright programmes in the world"],
     ["HEC overseas scholarships", "Pakistan's Higher Education Commission funds master's and PhD study abroad in priority fields"],
     ["[Stipendium Hungaricum](/scholarships/stipendium-hungaricum)", "Hungary; Pakistan is a partner country"],
   ],
   extra:
-    "Pakistan is eligible for Chevening and Commonwealth Master's Scholarships; Commonwealth nominations go through the Higher Education Commission. US exchange funding faced cuts in 2025, so check USEFP's current calls before relying on Fulbright. China's government scholarships are widely used by Pakistani students, with many English-taught programs.",
+    "Pakistan is eligible for Chevening and Commonwealth Master's Scholarships; Commonwealth nominations go through the Higher Education Commission. US exchange funding faced cuts in 2025, so check USEFP's current calls before relying on Fulbright. China's government scholarships are widely used by Pakistani students, with many English-taught programmes.",
   ivy: ELSEWHERE_PRICE,
   faq: [
-    ["Is Fulbright still open to Pakistani students?", "The program continued, but US exchange funding was cut in 2025. Check USEFP's website for the current competition."],
+    ["Is Fulbright still open to Pakistani students?", "The programme continued, but US exchange funding was cut in 2025. Check USEFP's website for the current competition."],
     ["Is Pakistan eligible for Commonwealth scholarships?", "Yes. Pakistan is on the 2027/28 eligible list for Commonwealth Master's Scholarships, with nominations through the Higher Education Commission."],
   ],
   sources: [["USEFP: Fulbright Pakistan", "https://www.usefpakistan.org/"]],

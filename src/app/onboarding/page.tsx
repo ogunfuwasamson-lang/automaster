@@ -26,7 +26,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
   // setup no longer has a payment screen: anyone sent back here from one lands on their credits
   if (sp.paid) {
     await confirmReturn(uid, sp.paid).catch(() => null);
-    redirect("/credits");
+    redirect(`/credits?paid=${encodeURIComponent(sp.paid)}`);
   }
   const db = admin();
   const [{ data: prof }, { data: docs }, { plan }, { data: mail }, cal, wa] = await Promise.all([

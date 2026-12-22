@@ -72,7 +72,7 @@ export const gpaConvert: Guide = {
   body: `
 ## Do you need to convert?
 
-- **Most portals** ask for your GPA "on your institution's scale" plus the maximum (for example 3.9 out of 5.0, or 72%). Enter exactly what's on your transcript.
+- **Most application forms** ask for your GPA "on your institution's scale" plus the maximum (for example 3.9 out of 5.0, or 72%). Enter exactly what's on your transcript.
 - **Some forms** ask for a US-equivalent GPA. Use a recognised method and say which one if there's a box for it.
 - **Some schools** require an official evaluation (WES, ECE or similar). Then the evaluator's figure is the one that counts.
 
@@ -100,7 +100,7 @@ These are rough guides only. Evaluators use their own tables, and your universit
 
 ## How Ivyward helps
 
-Ivyward reads your transcript, keeps your grades exactly as your university reports them, and fills in each portal's GPA fields the way that school asks: original scale where it wants that, the converted figure where it wants that. See [WES credential evaluation](/guides/wes-credential-evaluation).
+Ivyward reads your transcript, keeps your grades exactly as your university reports them, and fills in each application form's GPA fields the way that school asks: original scale where it wants that, the converted figure where it wants that. See [WES credential evaluation](/guides/wes-credential-evaluation).
 
 Grades on the low side? See [master's abroad with a low GPA](/guides/masters-abroad-with-low-gpa) and [scholarship eligibility with a low GPA, a gap or a field change](/guides/scholarship-eligibility-low-gpa-gap-field-change).
 `,

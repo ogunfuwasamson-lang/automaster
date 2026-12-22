@@ -34,11 +34,11 @@ export function schoolCopy(s: DirSchool, where: string): Copy {
       answer: `${s.name} is a ${control ? control.toLowerCase() + " " : ""}institution in ${where}${s.highest ? ` whose highest award is a ${s.highest.toLowerCase()}` : ""}. International students apply online through the school's own application${s.apply ? "" : " (linked from its admissions site)"}; after admission the school issues an I-20 for the F-1 student visa, provided it is certified by SEVP to enrol international students.`,
       how: undergradOnly
         ? `Start from ${s.name}'s official admissions site${official ? ` (${pretty(official)})` : ""}. ${s.name} offers undergraduate degrees only; check whether it takes the Common App or its own application form, and whether it has a separate route for international applicants.`
-        : `Start from ${s.name}'s official admissions site${official ? ` (${pretty(official)})` : ""}. Graduate programs use the school's own online application; for undergraduate study, check whether it accepts the Common App or its own form.`,
+        : `Start from ${s.name}'s official admissions site${official ? ` (${pretty(official)})` : ""}. Graduate programmes use the school's own online application; for undergraduate study, check whether it accepts the Common App or its own form.`,
       visaQ: [`Can ${s.name} sponsor an F-1 student visa?`, `Only schools certified by the Student and Exchange Visitor Program (SEVP) can issue an I-20. Check ${s.name} on the SEVP school search (studyinthestates.dhs.gov) or ask its international admissions office before you apply.`],
       apply: undergradOnly
-        ? [`${s.name} offers undergraduate study only: its highest award is a ${s.highest!.toLowerCase()}, so it has no master's or doctoral programs. International first-year applicants apply through the school's own application form or, at many colleges, the Common App; the admissions site says which and gives the deadlines.`]
-        : [`Graduate programs at ${s.name} take applications through the school's own online application, usually run by the graduate school or the department. For undergraduate study, check whether ${s.name} accepts the Common App or uses its own form.`],
+        ? [`${s.name} offers undergraduate study only: its highest award is a ${s.highest!.toLowerCase()}, so it has no master's or doctoral programmes. International first-year applicants apply through the school's own application form or, at many colleges, the Common App; the admissions site says which and gives the deadlines.`]
+        : [`Graduate programmes at ${s.name} take applications through the school's own online application, usually run by the graduate school or the department. For undergraduate study, check whether ${s.name} accepts the Common App or uses its own form.`],
       lead: "Most applications ask for:",
       needs: undergradOnly
         ? [
@@ -51,11 +51,11 @@ export function schoolCopy(s: DirSchool, where: string): Copy {
         : [
             "Transcripts and degree certificates, sometimes with a credential evaluation (WES or ECE)",
             "English test scores (TOEFL, IELTS or Duolingo) unless you qualify for a waiver",
-            "A statement of purpose and a CV for graduate programs",
+            "A statement of purpose and a CV for graduate programmes",
             "Two or three recommendation letters",
             "Proof of funds for the I-20, and a passport copy",
           ],
-      after: "Application fees in the US are usually $50 to $150. Many schools waive them for event attendees, financial hardship or partner programs.",
+      after: "Application fees in the US are usually $50 to $150. Many schools waive them for event attendees, financial hardship or partner programmes.",
       visa: COUNTRY_NOTES["United States"].visa,
       guide: { href: COUNTRY_NOTES["United States"].guide, label: "US application guide" },
     };

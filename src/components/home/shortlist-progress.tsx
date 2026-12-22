@@ -33,7 +33,7 @@ export function ShortlistProgress({ run }: { run: ShortlistRun }) {
         <div className="min-w-0 flex-1">
           <h2 className="font-serif text-[22px] leading-snug">Your agents are building your shortlist</h2>
           <p className="mt-1.5 max-w-2xl text-[14.5px] leading-relaxed text-muted">
-            They&apos;re searching {run.regions > 1 ? `${run.regions} regions` : "your region"} from the top-ranked schools down and checking each program&apos;s official pages against your profile. This takes about{" "}
+            They&apos;re searching {run.regions > 1 ? `${run.regions} regions` : "your region"} from the top-ranked schools down and checking each programme&apos;s official pages against your profile. This takes about{" "}
             <span className="font-medium text-foreground">{mins} minutes</span>. You&apos;ll get a notification and an email when it&apos;s ready, so you don&apos;t need to keep this page open.
           </p>
           <div className="mt-4 flex items-center gap-3">
@@ -41,7 +41,7 @@ export function ShortlistProgress({ run }: { run: ShortlistRun }) {
               <span className="block h-full rounded-full bg-brand transition-[width] duration-700" style={{ width: `${Math.min(96, Math.max(4, pct))}%` }} />
             </span>
             <span className="shrink-0 text-[12.5px] tabular text-muted">
-              {run.programsTotal ? `${run.programsDone} of ${run.programsTotal} programs checked` : run.planning ? "Planning the search" : "Finding programs"}
+              {run.programsTotal ? `${run.programsDone} of ${run.programsTotal} programmes checked` : run.planning ? "Planning the search" : "Finding programmes"}
             </span>
           </div>
         </div>

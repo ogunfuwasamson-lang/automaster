@@ -12,7 +12,7 @@ const ANGLE_LABEL: Record<Angle, [string, string]> = {
   deadline: ["Deadline", "Their nearest real deadline (shown when one is within 45 days; always leads inside 14)"],
   ready: ["Ready to send", "Applications written and waiting to go in"],
   progress: ["Progress so far", "Programmes found and essays drafted"],
-  handsoff: ["Hands off", "The agents fill every portal page for them"],
+  handsoff: ["Hands off", "The agents fill every application form page for them"],
   funding: ["Funding asks", "Fee waivers and funding emails count as submissions"],
   value: ["What's included", "What a pack or Pro covers"],
   freeleft: ["Free ones running out", "Pro countries only, with one or no free application left"],

@@ -9,7 +9,7 @@ import { Reveal, CopyText } from "./reveal";
 import { AddLogin } from "./add";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Portal logins" };
+export const metadata = { title: "School logins" };
 
 const STATUS: Record<string, [string, "go" | "accent" | "stop" | "plain"]> = {
   verified: ["Signed in by agents", "go"],
@@ -40,8 +40,8 @@ export default async function Logins() {
   return (
     <div className="mx-auto max-w-5xl">
       <PageHeader
-        title="Portal logins"
-        description="Saved sign-ins for school portals. The agents use them on their own."
+        title="School logins"
+        description="Saved sign-ins for school application forms. The agents use them on their own."
         actions={<AddLogin apps={appList} />}
       />
       {list.length ? (
@@ -79,7 +79,7 @@ export default async function Logins() {
                 <div className="flex items-center gap-2 lg:flex-col lg:items-end">
                   <Tag tone={tone}>{label}</Tag>
                   <a href={url} target="_blank" rel="noreferrer" className="tap gap-1 text-[12.5px] font-semibold text-brand hover:underline">
-                    Open portal <ExternalLink className="size-3.5" aria-hidden />
+                    Open application form <ExternalLink className="size-3.5" aria-hidden />
                   </a>
                 </div>
               </div>
@@ -87,11 +87,11 @@ export default async function Logins() {
           })}
           <p className="mt-3 flex items-start gap-2 px-1 text-[13px] text-muted">
             <ShieldCheck className="mt-0.5 size-4 shrink-0 text-go" aria-hidden />
-            Passwords are encrypted. Changed one on a portal? Your agents will tell you when a saved password stops working.
+            Passwords are encrypted. Changed one on an application form? Your agents will tell you when a saved password stops working.
           </p>
         </div>
       ) : (
-        <Empty icon={<KeyRound className="size-5" />} title="No portal logins yet" body="When the agents create your account on a school's portal, or a school emails you a login, it appears here." />
+        <Empty icon={<KeyRound className="size-5" />} title="No school logins yet" body="When the agents create your account on a school's application form, or a school emails you a login, it appears here." />
       )}
     </div>
   );

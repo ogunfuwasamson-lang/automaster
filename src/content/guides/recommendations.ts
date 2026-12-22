@@ -10,7 +10,7 @@ export const recommendations: Guide = {
   updated: "2026-10-31",
   keywords: ["letter of recommendation for graduate school", "how to ask for a recommendation letter", "academic reference", "professional reference for masters", "recommendation letter tips"],
   answer:
-    "Ask people who know your work closely, ideally two academics who taught or supervised you and, for professional programs, one manager, at least six weeks before your first deadline. Send each referee a short packet: the programs and deadlines, your CV, your draft statement, and three or four specific things you did with them that they could mention. Confirm a week before each deadline.",
+    "Ask people who know your work closely, ideally two academics who taught or supervised you and, for professional programmes, one manager, at least six weeks before your first deadline. Send each referee a short packet: the programmes and deadlines, your CV, your draft statement, and three or four specific things you did with them that they could mention. Confirm a week before each deadline.",
   body: `
 ## Who to ask
 
@@ -26,31 +26,31 @@ At least six weeks before your first deadline, more around December when profess
 
 ## What to send
 
-- List of programs, deadlines and how each letter is submitted (most portals email the referee a link).
+- List of programmes, deadlines and how each letter is submitted (most application forms email the referee a link).
 - Your CV.
 - Your draft statement of purpose.
 - Three or four specific things you did with them: the project, your role, the result.
-- Anything the program asks referees to address.
+- Anything the programme asks referees to address.
 
 ## Portal logistics
 
-Most applications ask you to enter referee names and emails, and the portal sends each referee a link. Enter referees early, even before you finish the application, so they have time. Check each portal for "recommendation received" and nudge kindly if one is missing a week out.
+Most applications ask you to enter referee names and emails, and the application form sends each referee a link. Enter referees early, even before you finish the application, so they have time. Check each application form for "recommendation received" and nudge kindly if one is missing a week out.
 
 ## If a referee goes quiet
 
-Send a polite reminder with the deadline and the link. Many programs accept letters a few days after the application deadline; check with the admissions office. Have a backup referee in mind.
+Send a polite reminder with the deadline and the link. Many programmes accept letters a few days after the application deadline; check with the admissions office. Have a backup referee in mind.
 
 ## Writing your own letter
 
-Some referees ask you to draft the letter. Many programs ask referees to confirm the letter is their own, and some prohibit applicants from drafting it. Offer detailed notes instead.
+Some referees ask you to draft the letter. Many programmes ask referees to confirm the letter is their own, and some prohibit applicants from drafting it. Offer detailed notes instead.
 
 ## How Ivyward helps
 
-Ivyward enters your referees' details in each portal as it fills in your applications, so the request links go out early, and keeps every deadline in view. Any message sent in your name waits for your approval.
+Ivyward enters your referees' details in each application form as it fills in your applications, so the request links go out early, and keeps every deadline in view. Any message sent in your name waits for your approval.
 `,
   faq: [
-    ["How many recommendation letters do I need for a master's?", "Usually two or three. Check each program."],
-    ["Can a work manager write my recommendation for a master's?", "Yes, especially for professional programs and MBAs. Research degrees usually want at least one or two academic referees."],
+    ["How many recommendation letters do I need for a master's?", "Usually two or three. Check each programme."],
+    ["Can a work manager write my recommendation for a master's?", "Yes, especially for professional programmes and MBAs. Research degrees usually want at least one or two academic referees."],
     ["What if my professor doesn't remember me?", "Send a short summary of the course, your grade and the work you did, plus your CV. If they still can't write in detail, choose someone else."],
   ],
   sources: [["Council of Graduate Schools: preparing for graduate school", "https://cgsnet.org/resources/for-current-prospective-graduate-students"]],

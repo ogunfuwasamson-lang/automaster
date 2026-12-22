@@ -350,7 +350,7 @@ Fulbright lists J-1 visa sponsorship, funding support, a health benefit plan and
     ["Do I need GRE for Fulbright?", "That depends on your country office and the US universities you're placed at. See master's in the USA without GRE."],
   ],
   sources: [
-    ["Foreign Fulbright Program, how to apply", "https://foreign.fulbrightonline.org/apply"],
+    ["Foreign Fulbright Programme, how to apply", "https://foreign.fulbrightonline.org/apply"],
     ["US State Department, J-1 two-year requirement", "https://travel.state.gov/content/travel/en/us-visas/study/exchange/waiver-of-the-exchange-visitor/eligibility.html"],
     ["Federal Register, Proclamation 10998 (16 December 2025)", "https://www.federalregister.gov/documents/2025/12/19/2025-23570/restricting-and-limiting-the-entry-of-foreign-nationals-to-protect-the-security-of-the-united-states"],
   ],

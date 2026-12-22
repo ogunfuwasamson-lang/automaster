@@ -149,7 +149,7 @@ See the current status of each on the [2027 list](/guides/fully-funded-scholarsh
 
 ## Where Ivyward fits
 
-Ivyward's agents shortlist programmes that match your profile and funding need, check each one's deadlines and funding rounds on the school's own pages, draft and fact-check your essays from your own record, ask schools to waive application fees, and fill in each portal. You review and sign everything before it's sent. Ivyward never promises admission or funding: the committees decide.
+Ivyward's agents shortlist programmes that match your profile and funding need, check each one's deadlines and funding rounds on the school's own pages, draft and fact-check your essays from your own record, ask schools to waive application fees, and fill in each application form. You review and sign everything before it's sent. Ivyward never promises admission or funding: the committees decide.
 `,
   faq: [
     ["Which country gives the most fully funded scholarships?", "The UK (Chevening, Commonwealth, Gates, Clarendon, Rhodes) and Germany (DAAD with tuition-free public universities) are the most common routes for master's students. For bachelor's degrees, government awards in Japan, Korea, China, Türkiye and Hungary fund full degrees."],
@@ -472,7 +472,7 @@ export const mastercard2027: Guide = {
   body: `
 ## How it works
 
-The Foundation funds the program through partner universities and organisations. Each partner decides who it admits as a Scholar, at which levels (bachelor's, master's or both), and by when. The Foundation's "where to apply" page lists them.
+The Foundation funds the programme through partner universities and organisations. Each partner decides who it admits as a Scholar, at which levels (bachelor's, master's or both), and by when. The Foundation's "where to apply" page lists them.
 
 ## What it pays
 

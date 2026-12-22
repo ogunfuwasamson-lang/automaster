@@ -128,7 +128,7 @@ const PHRASES: [RegExp, string[]][] = [
   [/\b(human resources?|hr|hrm|people management|personnel|talent management|workforce)\b/, ["human resource", "human resources", "hrm", "people management", "personnel", "industrial relations", "labour relations", "labor relations", "employment relations", "organisational behaviour", "organizational behavior", "organisational psychology", "organizational psychology", "talent management"]],
   [/\b(information technology|information systems|it)\b/, ["information technology", "information systems", "information management", "computing"]],
   [/\bsupply chain|logistics|procurement\b/, ["supply chain", "logistics", "procurement", "operations management"]],
-  [/\bproject management\b/, ["project management", "programme management", "program management"]],
+  [/\bproject management\b/, ["project management", "programme management", "programme management"]],
   [/\bpublic health\b/, ["public health", "global health", "epidemiology", "health policy"]],
   [/\bpublic (policy|administration)\b/, ["public policy", "public administration", "public management", "governance"]],
   [/\b(international relations|diplomacy)\b/, ["international relations", "international affairs", "diplomacy", "global affairs"]],

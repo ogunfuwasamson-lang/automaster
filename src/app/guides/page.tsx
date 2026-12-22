@@ -80,7 +80,7 @@ export default function Guides() {
           })}
         </div>
         <div className="max-w-3xl">
-          <Cta title="Rather not do all this by hand?" body="Tell Ivyward about yourself once. Agents shortlist programs, draft and fact-check essays, ask for fee waivers, find funding and fill in every portal. You review and sign." />
+          <Cta title="Rather not do all this by hand?" body="Tell Ivyward about yourself once. Agents shortlist programmes, draft and fact-check essays, ask for fee waivers, find funding and fill in every application form. You review and sign." />
         </div>
       </div>
     </LibraryShell>

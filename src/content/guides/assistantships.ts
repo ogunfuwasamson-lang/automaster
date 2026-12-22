@@ -89,7 +89,7 @@ Ivyward ticks the funding and assistantship options in every application, finds 
     ["How many hours does a graduate assistant work?", "Typically around 20 hours a week for a full (half-time) assistantship, or about 10 for a quarter-time one."],
     ["Can international students work as graduate assistants?", "Yes. F-1 students can work on campus up to 20 hours a week during term, which covers most assistantships."],
     ["How do graduate assistantships and tuition waivers work?", "The assistantship is a part-time university job. While you hold it, the university waives all or part of your tuition and pays you a monthly stipend. The appointment level (for example 50%, about 20 hours a week) decides how big both are."],
-    ["How do graduate assistantships work in engineering programs?", "Mostly through research assistantships paid from a professor's grant, plus teaching assistantships for labs and large courses. For an RA, contact professors whose funded projects match your skills; for a TA, ask the department."],
+    ["How do graduate assistantships work in engineering programmes?", "Mostly through research assistantships paid from a professor's grant, plus teaching assistantships for labs and large courses. For an RA, contact professors whose funded projects match your skills; for a TA, ask the department."],
     ["How much does a graduate assistant earn?", "It varies by university and appointment. For 2026-27, UW–Madison's minimum for a 50% teaching assistant is $30,614 for the academic year, and George Mason's minimum for a full-time (20 hours a week) graduate assistant is $20,790 for nine months."],
   ],
   sources: [

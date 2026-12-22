@@ -47,7 +47,7 @@ export default async function Schools() {
           Looking for deadlines and funding at a specific top university? We have detailed guides for {UNIVERSITIES.length} of them: <Link href="/universities" className="text-brand underline decoration-current/30 underline-offset-4">how to apply, school by school</Link>.
         </p>
         <div className="max-w-3xl">
-          <Cta title="Let the agents apply for you" body="Ivyward's agents handle every application portal: accounts, forms, uploads, fee waivers and follow-ups. You review and sign each application." />
+          <Cta title="Let the agents apply for you" body="Ivyward's agents handle every application form: accounts, forms, uploads, fee waivers and follow-ups. You review and sign each application." />
         </div>
       </div>
     </LibraryShell>

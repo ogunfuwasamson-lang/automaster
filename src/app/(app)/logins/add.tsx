@@ -42,7 +42,7 @@ export function AddLogin({ apps }: { apps: { id: string; school: string; portal:
       <div className="mb-4 flex items-center justify-between">
         <div>
           <h2 className="font-bold">Add a login you made yourself</h2>
-          <p className="text-[13px] text-muted">For a portal where you created the account, or one that only has a sign-in page.</p>
+          <p className="text-[13px] text-muted">For an application form where you created the account, or one that only has a sign-in page.</p>
         </div>
         <button type="button" onClick={() => setOpen(false)} className="grid size-8 place-items-center rounded-xl text-muted hover:bg-neutral-100 dark:hover:bg-neutral-800" aria-label="Close">
           <X className="size-4" />
@@ -66,7 +66,7 @@ export function AddLogin({ apps }: { apps: { id: string; school: string; portal:
             ))}
           </Select>
         </Field>
-        <Field label="Portal link">
+        <Field label="Application form link">
           <Input required value={portal} onChange={(e) => setPortal(e.target.value)} placeholder="apply.school.edu" />
         </Field>
         <Field label="Email or user ID">

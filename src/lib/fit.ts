@@ -59,7 +59,7 @@ export function screen(p: Profile, f: ProgramFactsLite, today: string): { verdic
     verdict = "dropped";
   };
 
-  if (f.test_policy === "required" && p.goals.gmat_gre_plan === "avoid") drop(`requires an admissions test (${TESTS_FOR[levelOf(p)]}) and you want programs without one`);
+  if (f.test_policy === "required" && p.goals.gmat_gre_plan === "avoid") drop(`requires an admissions test (${TESTS_FOR[levelOf(p)]}) and you want programmes without one`);
   if (f.test_policy === "unknown" && !noTestEntry(levelOf(p), f)) demote("test policy not confirmed");
 
   const hasEnglishTest = p.tests.some((t) => ["TOEFL", "IELTS", "Duolingo"].includes(t.name) && t.status !== "not_planned");

@@ -561,7 +561,7 @@ export function Interview({
           <div className="mt-4 rounded-2xl border border-go/25 bg-go/[0.05] p-4">
             <p className="font-medium">Your agents are on it.</p>
             <p className="mt-1 text-[13.5px] leading-relaxed text-muted">
-              {done.next ? "They're building your shortlist now. One more thing: the contact and address details every portal asks for." : "They're building your shortlist now. You'll get a notification when it's ready."}
+              {done.next ? "They're building your shortlist now. One more thing: the contact and address details every application form asks for." : "They're building your shortlist now. You'll get a notification when it's ready."}
             </p>
             <a href={done.next ?? "/dashboard"} className="mt-3 inline-flex h-9 items-center rounded-lg bg-ink px-4 text-[13.5px] font-medium text-on-ink hover:opacity-90">
               {done.next ? "Fill in your form details" : "Go to home"}

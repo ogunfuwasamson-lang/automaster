@@ -393,7 +393,7 @@ function SchoolPanel({ t, d }: { t: InboxThread; d?: SchoolDetail }) {
         <dl className="space-y-3 text-[13px]">
           <div className="flex justify-between gap-3">
             <dt className="text-muted">Status</dt>
-            <dd className="text-right font-medium">{d.status === "packet_approved" && d.runner === "needs_you" ? "Needs you on the portal" : STATUS_LABEL[d.status] ?? d.status.replace(/_/g, " ")}</dd>
+            <dd className="text-right font-medium">{d.status === "packet_approved" && d.runner === "needs_you" ? "Needs you on the application form" : STATUS_LABEL[d.status] ?? d.status.replace(/_/g, " ")}</dd>
           </div>
           <div className="flex justify-between gap-3">
             <dt className="text-muted">Deadline</dt>
@@ -413,7 +413,7 @@ function SchoolPanel({ t, d }: { t: InboxThread; d?: SchoolDetail }) {
             </div>
           )}
           <div className="flex justify-between gap-3">
-            <dt className="text-muted">Portal login</dt>
+            <dt className="text-muted">School login</dt>
             <dd className="text-right font-medium">{d.hasLogin ? <Link href="/logins" className="text-brand hover:underline">Saved</Link> : "Not yet"}</dd>
           </div>
           {d.runner === "needs_you" && d.runnerNote && <p className="rounded-lg bg-signal/10 px-3 py-2 text-[12.5px] leading-snug text-signal">{d.runnerNote}</p>}

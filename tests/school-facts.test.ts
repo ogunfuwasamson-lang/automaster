@@ -49,9 +49,9 @@ describe("school facts", () => {
 describe("US copy for undergraduate-only schools", () => {
   it("doesn't talk about graduate programs the school doesn't have", () => {
     const c = schoolCopy(school, "Grinnell, Iowa, United States");
-    expect(c.apply.join(" ")).not.toMatch(/Graduate programs at/);
-    expect(c.how).not.toMatch(/Graduate programs/);
+    expect(c.apply.join(" ")).not.toMatch(/Graduate programmes at/);
+    expect(c.how).not.toMatch(/Graduate programmes/);
     expect(c.needs.join(" ")).not.toMatch(/statement of purpose/i);
-    expect(schoolCopy({ ...school, highest: "Doctor's degree" }, "x").apply[0]).toMatch(/Graduate programs at/);
+    expect(schoolCopy({ ...school, highest: "Doctor's degree" }, "x").apply[0]).toMatch(/Graduate programmes at/);
   });
 });

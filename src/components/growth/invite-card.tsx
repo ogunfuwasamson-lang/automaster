@@ -8,7 +8,7 @@ import { CREDITS } from "@/lib/credit-prices";
 export function InviteCard({ url, joined, finished, bonus, requests = 0, groupAt = 4 }: { url: string | null; joined: number; finished: number; bonus: number; requests?: number; locked?: boolean; groupAt?: number }) {
   const [copied, setCopied] = useState(false);
   if (!url) return <p className="text-sm text-muted">Your invite link isn&apos;t ready yet. Refresh in a moment.</p>;
-  const text = `I'm using Ivyward to apply to universities abroad: AI agents check programmes, draft essays, ask for fee waivers and fill in the portals. Join with my link, finish setup, and we both get one application done free: ${url}`;
+  const text = `I'm using Ivyward to apply to universities abroad: AI agents check programmes, draft essays, ask for fee waivers and fill in the application forms. Join with my link, finish setup, and we both get one application done free: ${url}`;
   const share = [
     { label: "WhatsApp", href: `https://wa.me/?text=${encodeURIComponent(text)}` },
     { label: "X", href: `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}` },

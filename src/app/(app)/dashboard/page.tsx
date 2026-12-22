@@ -3,17 +3,12 @@ import { redirect } from "next/navigation";
 import {
   ArrowRight,
   Banknote,
-  ChevronDown,
   Compass,
-  FilePenLine,
-  FileSignature,
   Globe,
   Inbox,
-  Layers,
   Mail,
   PenLine,
   Search,
-  Send,
   ShieldCheck,
   Sparkles,
   UserRound,
@@ -33,7 +28,6 @@ import { Decisions, type Decision } from "@/components/decisions";
 import { daysUntil, sentence } from "@/components/ui/status";
 import { Card, Notice, Empty } from "@/components/ui/page";
 import { ButtonLink } from "@/components/ui/button";
-import { Count } from "@/components/motion/count";
 import { Stagger, Rise } from "@/components/motion/reveal";
 import { DeadlineCard } from "@/components/home/deadline-card";
 import { AskBox } from "@/components/home/ask-box";
@@ -42,10 +36,12 @@ import { AppList, SchoolTile, type AppRow } from "@/components/home/app-list";
 import { StopButton, RetryRunner } from "./controls";
 import { ShortlistProgress, type ShortlistRun } from "@/components/home/shortlist-progress";
 import { openQuestions } from "@/lib/portal-questions";
-import { waitingList, type WaitItem } from "@/lib/waiting";
+import { firstThing, waitingList, type WaitItem } from "@/lib/waiting";
+import { turnOf } from "@/lib/who-next";
+import { aiStatus } from "@/lib/ai-health";
 import { ourSide } from "@/lib/portal-progress";
 import { LocalTime } from "@/components/ui/local-time";
-import { ReportButton, WeeklyReportDialog, type WeeklyReport } from "@/components/home/weekly-report";
+import { ReportButton, ReportCard, WeeklyReportDialog, type WeeklyReport } from "@/components/home/weekly-report";
 import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { dashboardNudge } from "@/lib/nudge";
@@ -113,6 +109,28 @@ async function loadFresh(sb: NonNullable<Awaited<ReturnType<typeof requireUser>>
   return { programs, awards, upcoming: upcoming ?? 0 };
 }
 
+// what's waiting on them, each with one button
+function WaitRows({ items }: { items: WaitItem[] }) {
+  return (
+    <ul className="divide-y divide-dashed divide-line rounded-2xl border border-line">
+      {items.map((w) => (
+        <li key={w.key} className="flex items-center gap-3 p-3.5">
+          {/* the school's tile only where there's room for it */}
+          <span className="hidden shrink-0 sm:block">{w.school ? <SchoolTile name={w.school} size="sm" /> : <span className={`ml-1 block size-2 rounded-full ${w.urgent ? "bg-signal" : "bg-neutral-300 dark:bg-neutral-600"}`} aria-hidden />}</span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-bold leading-snug">{w.title}</span>
+            {w.body && <span className="mt-0.5 line-clamp-2 block text-[13px] leading-snug text-muted">{w.body}</span>}
+          </span>
+          {/* the dark button is the first task's; these are the next ones */}
+          <ButtonLink href={w.href} size="sm" variant="secondary" className="shrink-0">
+            {w.action}
+          </ButtonLink>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function greeting() {
   // the server runs in UTC; most applicants are a few hours either side, so keep it broad
   const h = new Date().getUTCHours() + 1;
@@ -159,7 +177,6 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     { data: events },
     { data: cords },
     { data: waitingJobs },
-    { data: billing },
     { count: working },
   ] = await Promise.all([
     sb.from("profiles").select("profile, portal_details, is_admin").single(),
@@ -176,12 +193,16 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     sb.from("events").select("id, actor, action, created_at, context").not("action", "like", "guard.%").order("created_at", { ascending: false }).limit(8),
     sb.from("ripcords").select("id").eq("active", true).eq("scope_kind", "all").limit(1),
     sb.from("jobs").select("last_error").eq("status", "queued").or('last_error.ilike."budget:%",last_error.ilike."hold:%"').limit(500),
-    sb.from("jobs").select("id").eq("status", "queued").ilike("last_error", "%credit balance%").limit(1),
     // what the agents are doing now: running, or due now (not work parked for a later day)
     sb.from("jobs").select("id", { count: "exact", head: true }).in("status", ["queued", "running"]).lte("run_at", new Date().toISOString()),
   ]);
 
-  const [shortlistRun, fresh, today] = await Promise.all([loadShortlistRun(sb), loadFresh(sb).catch(() => ({ programs: [], awards: [], upcoming: 0 })), loadToday(user.id).catch(() => null)]);
+  const [shortlistRun, fresh, today, ai] = await Promise.all([
+    loadShortlistRun(sb),
+    loadFresh(sb).catch(() => ({ programs: [], awards: [], upcoming: 0 })),
+    loadToday(user.id).catch(() => null),
+    aiStatus().catch(() => ({ down: false, since: null })),
+  ]);
   const move = today?.move ?? null;
   const setupQ = await sb.from("notifications").select("id, title, body, href, action_label, urgent, dedupe_key").eq("kind", "setup").is("resolved_at", null).order("urgent", { ascending: false }).limit(6);
   // the calendar ask isn't something waiting on them: the deadline card offers it, the bell and one email carry it
@@ -238,6 +259,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   }
   const waitingIds = new Set(waiting.map((w) => w.key.split(":")[1]));
   const needsCount = pending.length + waiting.length;
+  // the screen opens with one thing to do; the rest of the list follows it
+  const lead = move?.plan ? { task: null, rest: waiting } : firstThing(waiting, today?.task ?? null);
 
   const rows: AppRow[] = list
     .filter((a) => a.status !== "rejected")
@@ -251,7 +274,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         school: pr.schools.name,
         program: pr.name,
         status: a.status,
-        runner: oursIds.has(a.id) ? "ours" : (a as { resting?: string | null }).resting && a.runner_status === "ready" ? "resting" : a.runner_status,
+        turn: turnOf({ ...view(a), essaysTotal: essays.length, essaysApproved: done, essaysReady: a.status === "preparing" && (drafts ?? []).some((d) => d.application_id === a.id) ? Math.max(0, essays.length - done) : 0, closed: !!a.target_deadline && (daysUntil(a.target_deadline) ?? 0) < 0 }),
         deadline: a.target_deadline,
         days: daysUntil(a.target_deadline),
         done,
@@ -266,15 +289,6 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const dated = list.filter((a) => (daysUntil(a.target_deadline) ?? -1) >= 0 && ["shortlisted", "preparing", "ready_for_review", "packet_approved"].includes(a.status)).length;
   const calendar = gcalReady() && dated ? { on: !!(await calendarAccount(user.id).catch(() => null)), dates: dated } : null;
   const calNotice = sp.calendar === "connected" ? `Google Calendar connected. Ivyward is adding your ${Number(sp.dates) > 0 ? `${Number(sp.dates)} ` : ""}dates now, each with reminders a week, two days and a day before.` : sp.calendar === "declined" ? "You cancelled on Google's screen, so nothing was connected." : sp.calendar === "error" || sp.calendar === "expired" ? "Couldn't connect Google Calendar. Try again." : null;
-  const count = (sts: string[]) => list.filter((a) => sts.includes(a.status)).length;
-  // label, and a one-word form for a phone, where the four sit on one row so "Needs you" stays near the top
-  const stats: [typeof Layers, string, string, number, string][] = [
-    [Layers, "Programs tracked", "Tracked", list.length, "text-muted"],
-    [FilePenLine, "Essays in progress", "Writing", count(["preparing", "ready_for_review"]), "text-neutral-700 bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300"],
-    [FileSignature, "Packets signed", "Signed", count(["packet_approved"]), "text-muted"],
-    [Send, "Submitted", "Sent", count(["submitted", "under_review", "interview", "waitlisted", "admitted"]), "text-neutral-700 bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300"],
-  ];
-
   const snooze = Number((await cookies()).get("iw_nudge_snooze")?.value) || null;
   const payNudge = await dashboardNudge(user.id, snooze).catch(() => null);
   // "Upgrade" on the limit notice opens the payment page itself: a pack where packs are sold, Pro elsewhere
@@ -284,44 +298,33 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     <Stagger className="relative space-y-6">
       {report && (
         <Suspense>
-          <WeeklyReportDialog id={report.id} r={report.content as WeeklyReport} created={report.created_at} />
+          <WeeklyReportDialog id={report.id} r={report.content as WeeklyReport} />
         </Suspense>
       )}
-      <CampusInk className="pointer-events-none absolute -top-10 left-1/2 h-[500px] w-screen max-w-none -translate-x-1/2 opacity-60" />
+      <CampusInk className="pointer-events-none absolute -top-10 left-1/2 hidden h-[420px] w-screen max-w-none -translate-x-1/2 opacity-50 sm:block" />
       <Rise>
-        <header className="relative mx-auto max-w-2xl pb-4 pt-4 text-center sm:pt-8">
-          <div className="flex flex-wrap items-center justify-center gap-2 text-[13px]">
-            {needsCount ? (
-              <a href="#needs-you" className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface/90 px-3 py-1 font-medium text-signal shadow-[0_1px_2px_rgb(9_9_11/0.04)] transition-colors hover:border-signal/40">
-                <span className="size-1.5 rounded-full bg-current" aria-hidden />
-                {needsCount} {needsCount === 1 ? "thing needs" : "things need"} you
-                <ChevronDown className="size-3.5 opacity-70" aria-hidden />
-              </a>
-            ) : null}
-            <ReportButton hasReport={!!report} />
-            <span className={`inline-flex items-center gap-2 rounded-full border bg-surface/90 px-3 py-1 shadow-[0_1px_2px_rgb(9_9_11/0.04)] ${paused ? "border-stop/25 text-stop" : "border-line text-muted"}`}>
-              <span className={`size-1.5 rounded-full ${paused ? "bg-stop" : working ? "animate-pulse bg-go" : "bg-neutral-400"}`} aria-hidden />
-              {paused ? "Agents are paused" : working ? `Agents are on ${working} task${working === 1 ? "" : "s"}` : "Agents are standing by"}
-              <span className="h-3 w-px bg-line" aria-hidden />
-              <StopButton paused={paused} compact />
-            </span>
+        <header className="relative flex flex-wrap items-end justify-between gap-x-6 gap-y-3 sm:pt-2">
+          <div className="min-w-0">
+            <h1 className="text-[30px] leading-[1.08] sm:text-[44px]">
+              {greeting()}
+              {first ? `, ${first}` : ""}.
+            </h1>
+            <p className="mt-1.5 text-[15px] text-muted sm:text-[16px]">
+              {move?.plan?.accepted && move.plan.countdown && move.plan.countdown.days >= 0
+                ? `${move.plan.countdown.label} in ${move.plan.countdown.days} day${move.plan.countdown.days === 1 ? "" : "s"}. ${move.plan.status.text}`
+                : move?.plan && !move.plan.accepted
+                  ? "You have an offer to answer. Your agents compared them for you."
+                  : next && nextDays !== null
+                    ? `${(next.programs as unknown as Prog).schools.name.split(",")[0]} closes ${nextDays === 0 ? "today" : `in ${nextDays} day${nextDays === 1 ? "" : "s"}`}.`
+                    : "No deadlines coming up yet."}
+            </p>
           </div>
-          <h1 className="mt-5 text-[42px] leading-[1.05] sm:text-[60px]">
-            {greeting()}
-            {first ? `, ${first}` : ""}.
-          </h1>
-          <p className="mt-3 text-[16px] text-muted">
-            {move?.plan?.accepted && move.plan.countdown && move.plan.countdown.days >= 0
-              ? `${move.plan.countdown.label} in ${move.plan.countdown.days} day${move.plan.countdown.days === 1 ? "" : "s"}. ${move.plan.status.text}`
-              : move?.plan && !move.plan.accepted
-                ? "You have an offer to answer. Your agents compared them for you."
-                : next && nextDays !== null
-                  ? `${(next.programs as unknown as Prog).schools.name.split(",")[0]} closes ${nextDays === 0 ? "today" : `in ${nextDays} day${nextDays === 1 ? "" : "s"}`}.`
-                  : "No deadlines coming up yet."}
-          </p>
-          <div className="mt-8 text-left">
-            <AskBox />
-          </div>
+          <span className={`inline-flex items-center gap-2 text-[13px] ${paused ? "text-stop" : "text-muted"}`}>
+            <span className={`size-1.5 rounded-full ${paused ? "bg-stop" : ai.down ? "bg-signal" : working ? "animate-pulse bg-go" : "bg-neutral-400"}`} aria-hidden />
+            {paused ? "You paused the agents" : ai.down ? "Agents are paused on our side" : working ? `Agents are on ${working} task${working === 1 ? "" : "s"}` : "Agents are standing by"}
+            <span className="h-3 w-px bg-line" aria-hidden />
+            <StopButton paused={paused} compact />
+          </span>
         </header>
       </Rise>
 
@@ -339,44 +342,41 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       ) : (
         today && (
           <Rise>
-            <TodayCard task={today.task} journey={today.journey} hideJourney />
+            <TodayCard task={lead.task} journey={today.journey} hideJourney />
           </Rise>
         )
       )}
 
-      {/* once an offer is accepted the move card is the one picture of progress: the application map folds into a line */}
-      {move?.plan?.accepted ? (
+      {(lead.rest.length > 0 || pending.length > 0) && (
         <Rise>
-          <AppsLine m={move} />
-        </Rise>
-      ) : (
-        today && (
-          <Rise>
-            <JourneyMap map={today.map} userId={user.id} />
-          </Rise>
-        )
-      )}
-
-
-      {payNudge && (
-        <Rise>
-          <NudgeCard angle={payNudge.angle} headline={payNudge.headline} body={payNudge.body} cta={payNudge.cta} kind={payNudge.kind} href={payNudge.href} />
-        </Rise>
-      )}
-
-      {shortlistRun && (
-        <Rise>
-          <ShortlistProgress run={shortlistRun.planning ? { ...shortlistRun, regions: p.preferences.regions?.length || 1 } : shortlistRun} />
-        </Rise>
-      )}
-
-      {(fresh.programs.length > 0 || fresh.awards.length > 0 || (fresh.upcoming > 0 && !shortlistRun)) && (
-        <Rise>
-          <NewForYou programs={fresh.programs} awards={fresh.awards} upcoming={fresh.upcoming} />
+          <Card className="scroll-mt-24 p-5 sm:p-6" id="needs-you">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2.5 text-lg font-bold tracking-[-0.02em]">
+                {lead.task ? "Then" : "Waiting for you"}
+                <span className="grid h-6 min-w-6 place-items-center rounded-full bg-signal/12 px-2 text-xs font-bold text-signal tabular">{lead.rest.length + pending.length}</span>
+              </h2>
+              {isAdmin && <RetryRunner count={oursIds.size} />}
+            </div>
+            <div className="space-y-3">
+              {lead.rest.length ? <WaitRows items={lead.rest.slice(0, 3)} /> : null}
+              {lead.rest.length > 3 ? (
+                <details className="group">
+                  <summary className="tap cursor-pointer select-none list-none text-[14px] font-semibold text-brand hover:underline">
+                    <span className="group-open:hidden">Show {lead.rest.length - 3} more</span>
+                    <span className="hidden group-open:inline">Show fewer</span>
+                  </summary>
+                  <div className="mt-2">
+                    <WaitRows items={lead.rest.slice(3)} />
+                  </div>
+                </details>
+              ) : null}
+              <Decisions items={pending} />
+            </div>
+          </Card>
         </Rise>
       )}
 
-      {(paused || !!parked || !!lockedWait || !!researchWait || !!ceilingWait || !!heldToday || !!billing?.length) && (
+      {(paused || ai.down || !!parked || !!lockedWait || !!researchWait || !!ceilingWait || !!heldToday) && (
         <Rise className="space-y-2">
           {paused && <Notice tone="stop">Agents are paused. Nothing runs, sends or submits until you resume. Emails you approved yourself still go out.</Notice>}
           {parked ? (
@@ -403,86 +403,32 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           {researchWait ? <Notice tone="plain">This month&apos;s programme research is done. {researchWait} more programme{researchWait > 1 ? "s are" : " is"} checked next month; your applications carry on.</Notice> : null}
           {ceilingWait ? <Notice tone="plain">One of your applications is waiting for a quick check by the Ivyward team. Nothing is lost; it carries on after.</Notice> : null}
           {heldToday ? <Notice tone="plain">The agents are busy today. {heldToday} task{heldToday > 1 ? "s" : ""} pick up again tomorrow; nothing is lost.</Notice> : null}
-          {billing?.length ? <Notice tone="plain">Agents are briefly paused on our side. Your queued work is saved and resumes on its own.</Notice> : null}
+          {ai.down && !paused ? (
+            <Notice tone="plain">
+              The agents are paused on our side{ai.since ? ` since ${new Date(ai.since).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" })}` : ""}, and start again on their own. Your work is saved. You can still read, approve and sign.
+            </Notice>
+          ) : null}
         </Rise>
       )}
 
-      <Rise>
-        <div className="grid gap-4 lg:grid-cols-12">
-          <div className="lg:col-span-6">
-            {next && next.target_deadline ? (
-              <DeadlineCard
-                id={next.id}
-                school={(next.programs as unknown as Prog).schools.name}
-                program={(next.programs as unknown as Prog).name}
-                deadline={next.target_deadline}
-                blocker={waiting.find((w) => w.key.endsWith(`:${next.id}`))?.title ?? null}
-                calendar={calendar}
-              />
-            ) : (
-              <div className="flex h-full flex-col justify-between rounded-2xl border border-line bg-surface p-6 shadow-card">
-                <p className="label-mono">Next deadline</p>
-                <div>
-                  <p className="mt-6 font-serif text-[26px] leading-tight">Build your shortlist to start the clock.</p>
-                  <ButtonLink href="/shortlist" className="mt-5">
-                    Open shortlist <ArrowRight className="size-4" aria-hidden />
-                  </ButtonLink>
-                </div>
-              </div>
-            )}
-          </div>
-          <div className="grid grid-cols-4 gap-2 sm:grid-cols-2 sm:gap-4 lg:col-span-6">
-            {stats.map(([Icon, label, short, n, tone]) => (
-              <Link key={label} href="/applications" aria-label={`${label}: ${n}`} className="group flex flex-col justify-between rounded-xl border border-line bg-surface p-3 shadow-card transition-colors hover:border-neutral-300 sm:rounded-2xl sm:p-5 dark:hover:border-neutral-700">
-                <span className="flex items-center justify-between">
-                  <span className="label-mono hidden sm:inline">{label}</span>
-                  <span className="text-[11.5px] font-medium text-muted sm:hidden">{short}</span>
-                  <Icon className={`hidden size-4 sm:block ${tone}`} aria-hidden />
-                </span>
-                <Count value={n} className="mt-2 block font-serif text-[28px] leading-none tabular sm:mt-8 sm:text-[48px]" />
-              </Link>
-            ))}
-          </div>
-        </div>
-      </Rise>
+      {report && <ReportCard id={report.id} r={report.content as WeeklyReport} created={report.created_at} />}
 
-      {needsCount > 0 && (
+      {payNudge && !ai.down && (
         <Rise>
-          <Card className="scroll-mt-24 p-5 sm:p-6" id="needs-you">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="flex items-center gap-2.5 text-lg font-bold tracking-[-0.02em]">
-                Waiting for you
-                <span className="grid h-6 min-w-6 place-items-center rounded-full bg-signal/12 px-2 text-xs font-bold text-signal tabular">{needsCount}</span>
-              </h2>
-              {isAdmin && <RetryRunner count={oursIds.size} />}
-            </div>
-            <div className="space-y-3">
-              {waiting.length ? (
-                <ul className="divide-y divide-dashed divide-line rounded-2xl border border-line">
-                  {waiting.map((w) => (
-                    <li key={w.key} className="flex items-center gap-3 p-3.5">
-                      {/* the school's tile only where there's room for it */}
-                      <span className="hidden shrink-0 sm:block">{w.school ? <SchoolTile name={w.school} size="sm" /> : <span className={`ml-1 block size-2 rounded-full ${w.urgent ? "bg-signal" : "bg-neutral-300 dark:bg-neutral-600"}`} aria-hidden />}</span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-bold leading-snug">{w.title}</span>
-                        {w.body && <span className="mt-0.5 line-clamp-2 block text-[13px] leading-snug text-muted">{w.body}</span>}
-                      </span>
-                      <ButtonLink href={w.href} size="sm" variant={w.urgent ? "primary" : "secondary"} className="shrink-0">
-                        {w.action}
-                      </ButtonLink>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-              <Decisions items={pending} />
-            </div>
-          </Card>
+          <NudgeCard angle={payNudge.angle} headline={payNudge.headline} body={payNudge.body} cta={payNudge.cta} kind={payNudge.kind} href={payNudge.href} />
+        </Rise>
+      )}
+
+      {shortlistRun && (
+        <Rise>
+          <ShortlistProgress run={shortlistRun.planning ? { ...shortlistRun, regions: p.preferences.regions?.length || 1 } : shortlistRun} />
         </Rise>
       )}
 
       <Rise>
-        <div className="grid gap-4 lg:grid-cols-12">
-          <Card className="p-5 sm:p-6 lg:col-span-8">
+        <div className="grid items-start gap-4 lg:grid-cols-12">
+          <div className="min-w-0 space-y-4 lg:col-span-8">
+          <Card className="p-5 sm:p-6">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-lg font-bold tracking-[-0.02em]">Your applications</h2>
               <Link href="/applications" className="tap text-[13px] font-bold text-brand hover:underline">
@@ -492,12 +438,26 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             {rows.length ? (
               <AppList rows={rows} />
             ) : (
-              <Empty title="No applications yet" body="Build your shortlist, then prepare the programs you like." action={<ButtonLink href="/shortlist">Open shortlist</ButtonLink>} />
+              <Empty title="No applications yet" body="Build your shortlist, then prepare the programmes you like." action={<ButtonLink href="/shortlist">Open shortlist</ButtonLink>} />
             )}
           </Card>
+      {(fresh.programs.length > 0 || fresh.awards.length > 0 || (fresh.upcoming > 0 && !shortlistRun)) && (
+          <NewForYou programs={fresh.programs} awards={fresh.awards} upcoming={fresh.upcoming} />
+      )}
+          </div>
 
-          <div className="space-y-4 lg:col-span-4">
-            <WhatsAppChannel variant="compact" />
+          <div className="min-w-0 space-y-4 lg:col-span-4">
+            {next && next.target_deadline ? (
+              <DeadlineCard
+                id={next.id}
+                school={(next.programs as unknown as Prog).schools.name}
+                program={(next.programs as unknown as Prog).name}
+                deadline={next.target_deadline}
+                blocker={waiting.find((w) => w.key.endsWith(`:${next.id}`))?.title ?? null}
+                said={!!lead.task && lead.task.id.endsWith(`:${next.id}`)}
+                calendar={calendar}
+              />
+            ) : null}
             {upcoming.length > 0 && (
               <Card className="p-5 sm:p-6">
                 <h2 className="mb-1 text-lg font-bold tracking-[-0.02em]">Coming up</h2>
@@ -532,11 +492,11 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               </div>
               {events?.length ? (
                 <ul>
-                  {events.map((e) => {
+                  {events.slice(0, 5).map((e) => {
                     const text = describe(e);
                     if (!text) return null;
                     const who = actorLabel(e.actor);
-                    const [Icon, tone] = ACTOR_ICON[who] ?? [Sparkles, "text-neutral-700 bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300"];
+                    const [Icon, tone] = ACTOR_ICON[e.actor === "user" ? "you" : e.actor.replace(/^agent:/, "")] ?? [Sparkles, "text-neutral-700 bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300"];
                     return (
                       <li key={e.id} className="flex gap-3 border-b border-dashed border-line py-3 last:border-0">
                         <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${tone}`}>
@@ -557,6 +517,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               )}
             </Card>
 
+            {unread || outgoing?.length || draftMails ? (
             <Link href="/messages" className="group block rounded-3xl border border-line bg-surface p-5 shadow-card transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-lift sm:p-6">
               <div className="flex items-center gap-3">
                 <span className="bg-hero-gradient relative grid size-11 shrink-0 place-items-center rounded-2xl text-white">
@@ -565,17 +526,35 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-lg font-bold tracking-[-0.02em]">Messages</span>
-                  <span className="block text-[13px] text-muted">
-                    {unread || outgoing?.length || draftMails
-                      ? [unread && `${unread} new ${unread === 1 ? "reply" : "replies"}`, outgoing?.length && `${outgoing.length} sending soon`, draftMails && `${draftMails} to review`].filter(Boolean).join(", ")
-                      : "Emails to and from your schools"}
-                  </span>
+                  <span className="block text-[13px] text-muted">{[unread && `${unread} new ${unread === 1 ? "reply" : "replies"}`, outgoing?.length && `${outgoing.length} sending soon`, draftMails && `${draftMails} to review`].filter(Boolean).join(", ")}</span>
                 </span>
                 <ArrowRight className="size-4 text-muted transition-transform group-hover:translate-x-0.5" aria-hidden />
               </div>
             </Link>
+            ) : null}
+            <WhatsAppChannel variant="compact" />
+            <div className="flex justify-center">
+              <ReportButton hasReport={!!report} />
+            </div>
           </div>
         </div>
+      </Rise>
+
+      {/* once an offer is accepted the move card is the one picture of progress: the application map folds into a line */}
+      {move?.plan?.accepted ? (
+        <Rise>
+          <AppsLine m={move} />
+        </Rise>
+      ) : (
+        today && (
+          <Rise>
+            <JourneyMap map={today.map} userId={user.id} />
+          </Rise>
+        )
+      )}
+
+      <Rise className="hidden sm:block">
+        <AskBox />
       </Rise>
     </Stagger>
   );

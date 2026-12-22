@@ -238,7 +238,7 @@ export function LiveBrowser({
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={`data:image/jpeg;base64,${frame}`}
-                alt={`The ${school} portal`}
+                alt={`The ${school} application form`}
                 className="absolute inset-0 size-full select-none object-contain"
                 draggable={false}
               />
@@ -262,7 +262,7 @@ export function LiveBrowser({
         <div className="flex flex-col gap-2 border-t border-line px-4 py-3 sm:flex-row sm:items-center sm:px-5">
           <p className="min-w-0 flex-1 text-xs text-muted">
             {yours
-              ? "Click and type in the picture as you would on the portal. What you type goes straight to the portal and isn't kept."
+              ? "Click and type in the picture as you would on the application form. What you type goes straight to the application form and isn't kept."
               : "You can watch, or take control for a step only you can do. The agents never solve bot checks or enter card details."}
             {live?.url ? (
               <span className="mt-0.5 block truncate">{live.url}</span>

@@ -503,7 +503,7 @@ export default async function ApplicationPage({
           )}
           {p.url && (
             <div>
-              <dt className="text-xs text-muted">Program</dt>
+              <dt className="text-xs text-muted">Programme</dt>
               <dd>
                 <a
                   href={p.url}
@@ -511,7 +511,7 @@ export default async function ApplicationPage({
                   rel="noreferrer"
                   className="inline-flex items-center gap-1 font-medium underline-offset-4 hover:underline"
                 >
-                  Program page <ExternalLink className="size-3.5" aria-hidden />
+                  Programme page <ExternalLink className="size-3.5" aria-hidden />
                 </a>
               </dd>
             </div>
@@ -547,7 +547,7 @@ export default async function ApplicationPage({
             />
             <span>
               {strategizing
-                ? "The strategist is reading the program's application pages and planning your angle."
+                ? "The strategist is reading the programme's application pages and planning your angle."
                 : `The writer and reviewer are working on ${new Set(busy.map((j) => j.agent)).size > 1 ? "drafts" : "a draft"}. Each draft goes through up to 3 rounds before it reaches you.`}{" "}
               This page updates on its own.
             </span>

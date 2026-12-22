@@ -62,7 +62,7 @@ export function deadlineLine(status: string): string {
     case "ready_for_review":
       return "Your essays are ready. Read and approve them in Ivyward so the agents can submit in time.";
     case "packet_approved":
-      return "You've signed off. Ivyward is filling in the portal; open the application to see if anything needs you.";
+      return "You've signed off. Ivyward is filling in the application form; open the application to see if anything needs you.";
     default:
       return "Open the application in Ivyward to see where it stands.";
   }

@@ -62,7 +62,7 @@ The **Graduate route** lets you stay and work after your degree. For application
 
 ## How Ivyward helps
 
-Ivyward applies to UK universities directly on their portals: it creates each account, fills every page, uploads your documents and keeps track of conditional and unconditional offers, so scholarship deadlines that depend on an offer don't slip. It also finds the university scholarships you qualify for and asks for application fee waivers.
+Ivyward applies to UK universities directly on their application forms: it creates each account, fills every page, uploads your documents and keeps track of conditional and unconditional offers, so scholarship deadlines that depend on an offer don't slip. It also finds the university scholarships you qualify for and asks for application fee waivers.
 `,
   faq: [
     ["Do I apply for a UK master's through UCAS?", "No. You apply directly to each university. UCAS is for undergraduate study and some teacher training."],

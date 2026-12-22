@@ -32,7 +32,7 @@ export async function RunHistory({ userId, applicationId, checkin }: { userId: s
     <details className="group rounded-3xl border border-line bg-surface shadow-card">
       <summary className="flex cursor-pointer select-none items-center justify-between gap-3 px-5 py-4">
         <span>
-          <span className="block font-bold">Portal history</span>
+          <span className="block font-bold">Form history</span>
           <span className="block text-[13px] text-muted">
             {pages ? `${pages} page${pages === 1 ? "" : "s"} filled in` : "No pages recorded yet"}
             {checkin?.at ? ` · last status check ${when(new Date(checkin.at).toISOString())}` : ""}
@@ -43,9 +43,9 @@ export async function RunHistory({ userId, applicationId, checkin }: { userId: s
       <div className="space-y-4 border-t border-line px-5 py-4 text-sm">
         {checkin?.at ? (
           <div className="rounded-2xl bg-neutral-50 p-4 dark:bg-neutral-900">
-            <p className="font-medium">What the portal says now</p>
+            <p className="font-medium">What the application form says now</p>
             {checkin.signedOut ? (
-              <p className="text-muted">Chrome was signed out of this portal at the last check. Sign in to it once in Chrome and the weekly check can read it.</p>
+              <p className="text-muted">Chrome was signed out of this application form at the last check. Sign in to it once in Chrome and the weekly check can read it.</p>
             ) : (
               <>
                 <p className="text-muted">{checkin.summary}</p>

@@ -37,7 +37,7 @@ Other destinations changed too:
 | [Türkiye Bursları](/scholarships/turkiye-burslari) | Türkiye | All nationalities |
 | [MEXT](/scholarships/mext) | Japan | Through the Japanese embassy in your country |
 | [GKS](/scholarships/global-korea-scholarship) | South Korea | Embassy or university track |
-| [Chinese Government](/scholarships/chinese-government-scholarship) | China | Many English-taught programs |
+| [Chinese Government](/scholarships/chinese-government-scholarship) | China | Many English-taught programmes |
 | [Rhodes](/scholarships/rhodes) | UK (Oxford) | West Africa and other African constituencies |
 | [Gates Cambridge](/scholarships/gates-cambridge) | UK (Cambridge) | All non-UK nationals |
 
@@ -53,12 +53,12 @@ Other destinations changed too:
 
 ## How Ivyward helps
 
-Ivyward is priced for African applicants: in Africa, the checked shortlist is free and ₦10,000 (or the local equivalent) buys 60 credits: an application uses 10. The agents shortlist programs and scholarships you're eligible for, factor in current visa rules, draft and fact-check your essays, ask for fee waivers and fill in each portal. You review and sign everything.
+Ivyward is priced for African applicants: in Africa, the checked shortlist is free and ₦10,000 (or the local equivalent) buys 60 credits: an application uses 10. The agents shortlist programmes and scholarships you're eligible for, factor in current visa rules, draft and fact-check your essays, ask for fee waivers and fill in each application form. You review and sign everything.
 `,
   faq: [
     ["Which scholarships can Nigerians apply for right now?", "As of 12 December 2026: Erasmus Mundus programmes (most close between October and January), DAAD EPOS courses (deadlines by course) and Gates Cambridge courses with a 6 January 2027 deadline. Chevening and Commonwealth have closed for 2027-28."],
     ["Can Nigerians still study in the US in 2027?", "New US student visas for Nigerian nationals have been partially suspended since 1 January 2026, though students already holding valid F-1 or J-1 visas are not affected. Check the US Mission in Nigeria's current guidance before applying."],
-    ["What is the best fully funded scholarship for Nigerians?", "It depends on your profile. Chevening suits professionals with leadership experience, Commonwealth Master's suits applicants focused on development, and Erasmus Mundus suits those who want a multi-country program. Many applicants apply to several."],
+    ["What is the best fully funded scholarship for Nigerians?", "It depends on your profile. Chevening suits professionals with leadership experience, Commonwealth Master's suits applicants focused on development, and Erasmus Mundus suits those who want a multi-country programme. Many applicants apply to several."],
     ["Do I need IELTS to study in the UK from Nigeria?", "Not always. Many UK universities accept an English credit in WAEC or NECO, or a degree taught in English. Check each university and scholarship."],
     ["How much does Ivyward cost in Nigeria?", "Starting is free: a shortlist from programmes Ivyward has already checked, with deadlines, fees and funding. The agents' work is paid in credits: ₦10,000 buys 60 that last 30 days; an application uses 10, checking a programme or scholarship uses 1, and a funding request 1. Invite a friend and you both get 10."],
   ],

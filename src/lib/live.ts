@@ -31,13 +31,13 @@ function liveNote(o: Outcome): string {
     case "captcha":
       return "Complete the check in the browser below, then choose Hand back to agents.";
     case "blocked":
-      return "This portal is blocking the cloud browser. Try getting past it below. If it won't let you in, close this and choose Run in my Chrome.";
+      return "This school's site is blocking the cloud browser. Try getting past it below. If it won't let you in, close this and choose Run in my Chrome.";
     case "payment":
       return "Everything is filled in. Pay the application fee below (or in your own browser), then choose Hand back to agents so they can confirm the submission.";
     case "account":
-      return "This portal won't let the agents create the account. Create it below with the email and password from Your portal login, then choose Hand back to agents.";
+      return "This school's site won't let the agents create the account. Create it below with the email and password from Your school login, then choose Hand back to agents.";
     case "verification":
-      return "The portal wants the code it emailed you. Enter it below, then choose Hand back to agents.";
+      return "The school wants the code it emailed you. Enter it below, then choose Hand back to agents.";
     default:
       return `${o.note.replace(/open the live view and |open the live view/g, "").replace(/^./, (c) => c.toUpperCase())}. You can do it below, then choose Hand back to agents.`.replace(/\.\./g, ".");
   }
@@ -67,11 +67,11 @@ export async function runLiveSession(sessionId: string) {
   const storage = openJson<StorageState>(state.storage_enc);
   const portal = normalizeUrl(state.last_url) ?? normalizeUrl(app.portal_url) ?? normalizeUrl((app.programs as unknown as { url: string | null }).url);
   if (!portal) {
-    await set({ status: "ended", prompt: "There's no portal link yet. Add it on the application page first." });
+    await set({ status: "ended", prompt: "There's no application form link yet. Add it on the application page first." });
     return;
   }
 
-  await set({ status: "starting", prompt: "Opening the portal…", ends_at: new Date(T0 + LIVE_MS).toISOString() });
+  await set({ status: "starting", prompt: "Opening the application form…", ends_at: new Date(T0 + LIVE_MS).toISOString() });
   await setRunner(applicationId, { runner_status: "running", runner_note: "working in the live browser" });
   await logEvent({ userId, actor: "user", action: "runner.live_opened", applicationId, channel: "portal" });
 
@@ -162,7 +162,7 @@ export async function runLiveSession(sessionId: string) {
         continue;
       }
       stopAgent = false;
-      await set({ status: "agent", prompt: "The agents are working on the portal. Choose Take control at any time." });
+      await set({ status: "agent", prompt: "The agents are working on the application form. Choose Take control at any time." });
       const base = serverDeps({ userId, applicationId, jobId: null, sheet, readMail, host });
       const deps = { ...base, shouldStop: () => stopAgent || ended || left() < 25_000 || !!base.shouldStop?.() };
       const r = await runEngine(fromPlaywright(page), deps, state, Math.max(10_000, left() - 25_000));
@@ -173,7 +173,7 @@ export async function runLiveSession(sessionId: string) {
       if (o.kind === "submitted") {
         submitted = true;
         await markSubmitted(userId, applicationId, app.program_id, o.note, page.url(), filled, "live");
-        await set({ status: "you", prompt: "Submitted. The portal showed a confirmation and Ivyward has recorded it." });
+        await set({ status: "you", prompt: "Submitted. The school's site showed a confirmation and Ivyward has recorded it." });
         await sleep(4000);
         break;
       }
@@ -182,7 +182,7 @@ export async function runLiveSession(sessionId: string) {
         break; // out of time
       }
       if (o.kind === "wait") {
-        await set({ status: "agent", prompt: "Waiting for the portal's email…" });
+        await set({ status: "agent", prompt: "Waiting for the school's email…" });
         const until = Date.now() + Math.min(o.seconds, 60) * 1000;
         while (!ended && mode === "agent" && Date.now() < until) await sleep(500);
         continue;

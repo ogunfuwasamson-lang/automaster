@@ -8,6 +8,7 @@ import { BreadcrumbJsonLd, SiteJsonLd } from "@/components/seo/json-ld";
 import { requireUser } from "@/lib/supabase/server";
 import { pricingFor } from "@/lib/geo-pricing";
 import { submissionAmounts } from "@/lib/fx";
+import { CREDITS } from "@/lib/credit-prices";
 
 export const metadata: Metadata = {
   title: "Pricing",
@@ -68,26 +69,28 @@ export default async function Pricing() {
       <main className="relative z-10 mx-auto max-w-6xl px-5 pb-24 pt-16 text-center">
         {p.model === "pack" ? (
           <>
-            <h1 className="text-[44px] leading-[1.04] sm:text-[64px]">Start free. {p.label.replace(/ for \d+ credits$/, "")} for {p.size} credits.</h1>
+            <h1 className="mx-auto max-w-4xl text-balance text-[40px] leading-[1.06] sm:text-[60px]">Up to {Math.floor(p.size / CREDITS.application)} university applications done for {p.label.replace(/ for \d+ credits$/, "")}</h1>
+            <p className="mx-auto mt-5 max-w-xl text-[17px] leading-relaxed text-muted">Agents write them from your own facts, you read and sign, and they fill in the forms. Your first one is free.</p>
             <div className="mx-auto mt-14 grid max-w-4xl items-stretch gap-5 md:grid-cols-2">
               <Card title="Free" price="Free" per="" note="Invite a friend and you both get 10 credits, enough for one application." items={FREE} cta="Start free" />
               <Card
                 featured
-                title={`${p.size} credits`}
+                title="Pack"
                 price={p.label.replace(/ for \d+ credits$/, "")}
                 per="for 30 days"
-                note="An application uses 10, checking a programme or scholarship uses 1. No subscription."
-                items={[...AGENTS, "5 applications and 10 checks"]}
+                note={`${p.size} credits. An application uses ${CREDITS.application}, checking a programme or scholarship uses 1. No subscription.`}
+                items={[...AGENTS, `${Math.floor(p.size / CREDITS.application)} applications, or ${Math.floor(p.size / CREDITS.application) - 1} and ${CREDITS.application} programme checks`]}
                 cta="Start free"
               />
             </div>
           </>
         ) : (
           <>
-            <h1 className="text-[44px] leading-[1.04] sm:text-[64px]">Start free. Pro for 160 credits a month.</h1>
+            <h1 className="mx-auto max-w-4xl text-balance text-[40px] leading-[1.06] sm:text-[60px]">Up to {Math.floor(CREDITS.pro / CREDITS.application)} university applications a month for $20</h1>
+            <p className="mx-auto mt-5 max-w-xl text-[17px] leading-relaxed text-muted">Agents write them from your own facts, you read and sign, and they fill in the forms. Your first one is free.</p>
             <div className="mx-auto mt-14 grid max-w-4xl items-stretch gap-5 md:grid-cols-2">
               <Card title="Free" price="$0" per="" note="Invite a friend and you both get 10 credits, enough for one application." items={FREE} cta="Start free" />
-              <Card featured title="Pro" price="$20" per="a month" note="An application uses 10, checking a programme or scholarship uses 1. Cancel any time." items={[...AGENTS, "160 credits a month"]} cta="Start free, upgrade later" />
+              <Card featured title="Pro" price="$20" per="a month" note={`${CREDITS.pro} credits a month. An application uses ${CREDITS.application}, checking a programme or scholarship uses 1. Cancel any time.`} items={[...AGENTS, `Up to ${Math.floor(CREDITS.pro / CREDITS.application)} applications a month`]} cta="Start free, upgrade later" />
             </div>
           </>
         )}

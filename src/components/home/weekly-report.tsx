@@ -128,17 +128,17 @@ const markSeen = (id: string) => {
   }
 };
 
-// the report as a window over the home page: opens by itself once per new report, or from the home page button
-export function WeeklyReportDialog({ id, r, created }: { id: string; r: WeeklyReport; created: string }) {
+// the report as a window over the home page. it opens when they ask for it (the card below, or the link in the email):
+// it used to open by itself over the first thing they had to do
+export function WeeklyReportDialog({ id, r }: { id: string; r: WeeklyReport }) {
   const router = useRouter();
   const params = useSearchParams();
   const [open, setOpen] = useState(false);
   const [ask, setAsk] = useState("");
   useEffect(() => {
     const asked = params.get("report");
-    const fresh = Date.now() - Date.parse(created) < 7 * 86_400_000;
-    if (asked === id || asked === "latest" || (fresh && seen() !== id)) setOpen(true);
-  }, [id, created, params]);
+    if (asked === id || asked === "latest") setOpen(true);
+  }, [id, params]);
   useEffect(() => {
     const on = () => setOpen(true);
     window.addEventListener("ivw:open-report", on);
@@ -146,6 +146,7 @@ export function WeeklyReportDialog({ id, r, created }: { id: string; r: WeeklyRe
   }, []);
   const close = () => {
     markSeen(id);
+    window.dispatchEvent(new Event("ivw:report-seen"));
     setOpen(false);
     if (params.get("report")) router.replace("/dashboard", { scroll: false });
   };
@@ -200,6 +201,28 @@ export function WeeklyReportDialog({ id, r, created }: { id: string; r: WeeklyRe
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
+  );
+}
+
+// a new report on the home page: its headline, one line, until it's been opened
+export function ReportCard({ id, r, created }: { id: string; r: WeeklyReport; created: string }) {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const check = () => setShow(Date.now() - Date.parse(created) < 7 * 86_400_000 && seen() !== id);
+    check();
+    window.addEventListener("ivw:report-seen", check);
+    return () => window.removeEventListener("ivw:report-seen", check);
+  }, [id, created]);
+  if (!show) return null;
+  return (
+    <button type="button" onClick={() => window.dispatchEvent(new Event("ivw:open-report"))} className="flex w-full items-center gap-4 rounded-2xl border border-line bg-surface px-5 py-4 text-left shadow-card transition-colors hover:border-neutral-300 dark:hover:border-neutral-700">
+      <Mark className="size-5 shrink-0" />
+      <span className="min-w-0 flex-1">
+        <span className="block text-[13px] text-muted">Your weekly report, {nice(r.week_of)}</span>
+        <span className="line-clamp-2 text-[15px] font-medium leading-snug sm:line-clamp-1">{r.headline}</span>
+      </span>
+      <span className="shrink-0 text-[14px] font-semibold text-brand">Read it</span>
+    </button>
   );
 }
 

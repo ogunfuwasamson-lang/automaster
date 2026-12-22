@@ -64,7 +64,7 @@ export function ConnectChrome({ then, store = null }: { then: { id: string; scho
       {/* the runner is a desktop Chrome extension: on a phone the two steps below can't be done */}
       <div className="rounded-2xl border border-signal/30 bg-signal/[0.06] p-4 text-sm md:hidden" role="note">
         <p className="font-semibold">This step needs a computer.</p>
-        <p className="mt-1 leading-relaxed text-muted">The Ivyward runner works in Chrome, Edge or Brave on a laptop or desktop. Open this page there to connect it. Everything else works on your phone.</p>
+        <p className="mt-1 leading-relaxed text-muted">The Ivyward extension works in Chrome, Edge or Brave on a laptop or desktop. Open this page there to connect it. Everything else works on your phone.</p>
         <Button
           size="sm"
           variant="secondary"
@@ -107,7 +107,7 @@ export function ConnectChrome({ then, store = null }: { then: { id: string; scho
           "Add Ivyward to Chrome",
           store ? (
             <>
-              <p className="text-muted">Free on the Chrome Web Store, where it&apos;s listed as Ivyward runner. Works in Chrome, Edge and Brave on a computer. Come back to this tab once it&apos;s added.</p>
+              <p className="text-muted">Free on the Chrome Web Store. Works in Chrome, Edge and Brave on a computer. Come back to this tab once it&apos;s added.</p>
               <div className="flex flex-wrap gap-2">
                 <ButtonLink href={store} external size="sm" variant={ext.installed ? "secondary" : "primary"}>
                   <Download className="size-3.5" aria-hidden /> Add to Chrome

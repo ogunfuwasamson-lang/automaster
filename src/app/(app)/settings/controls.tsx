@@ -216,7 +216,7 @@ export function MailCard({
           )}
           {wanted && (
             <>
-              <dt className="text-muted">Your portal accounts use</dt>
+              <dt className="text-muted">Your application accounts use</dt>
               <dd className="truncate font-medium">{portalEmails.join(", ")}</dd>
             </>
           )}
@@ -224,7 +224,7 @@ export function MailCard({
       )}
       {mismatch && (
         <p className="rounded-lg border border-signal/40 bg-signal/8 px-3.5 py-2.5 text-sm">
-          The connected Gmail ({email}) isn&apos;t the inbox your portal accounts use. Schools send codes and reset links to {wanted}, so connect that one instead: disconnect, then connect again and pick {wanted} on Google&apos;s screen.
+          The connected Gmail ({email}) isn&apos;t the inbox your application accounts use. Schools send codes and reset links to {wanted}, so connect that one instead: disconnect, then connect again and pick {wanted} on Google&apos;s screen.
         </p>
       )}
       {!available ? (
@@ -241,7 +241,7 @@ export function MailCard({
             </span>
           </div>
           <p className="text-sm text-muted">
-            The agents send approved emails as you, read the codes portals send when they create your accounts, and sort replies from your schools. They never delete or change anything in your inbox.
+            The agents send approved emails as you, read the codes schools send when they create your accounts, and sort replies from your schools. They never delete or change anything in your inbox.
           </p>
           <div className="flex gap-2">
             {status !== "active" && <ButtonLink href="/api/mail/connect">Reconnect Gmail</ButtonLink>}
@@ -263,7 +263,7 @@ export function MailCard({
       ) : (
         <>
           <p className="text-sm">
-            Connect Gmail so approved emails go out from your own address, the agents can read the codes portals send when they create your accounts, and replies from your schools land on your home page.
+            Connect Gmail so approved emails go out from your own address, the agents can read the codes schools send when they create your accounts, and replies from your schools land on your home page.
           </p>
           <p className="text-xs text-muted">They never delete or change anything in your inbox.</p>
           {wanted && <p className="text-sm">On Google&apos;s screen, choose <span className="font-medium">{wanted}</span>: that&apos;s where your schools send codes and reset links. Leave every permission ticked.</p>}
@@ -289,11 +289,11 @@ export function RunnerCard({ tokens }: { tokens: { id: string; label: string | n
         <Puzzle className="size-4 shrink-0 text-muted" aria-hidden />
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-medium">Your Chrome</span>
-          <span className="block text-xs text-muted">{tokens.length ? "Connected" : "For portals that block cloud browsers"}</span>
+          <span className="block text-xs text-muted">{tokens.length ? "Connected" : "For application forms that block cloud browsers"}</span>
         </span>
       </summary>
       <div className="space-y-4 border-t border-line px-5 py-4 text-sm">
-        <p>When a portal won&apos;t let the cloud browser in, the agents finish that application in a background tab of your own Chrome. Set it up once.</p>
+        <p>When an application form won&apos;t let the cloud browser in, the agents finish that application in a background tab of your own Chrome. Set it up once.</p>
         <ButtonLink href="/connect-chrome" size="sm" variant="secondary">
           {tokens.length ? "Connect another browser" : "Connect Chrome"}
         </ButtonLink>
@@ -337,7 +337,7 @@ export function DeleteAccount({ email }: { email: string }) {
         lines={[
           "Your profile, documents and every uploaded file",
           "All applications, essays, briefs and fee and funding plans",
-          "Portal logins the agents saved, and your Gmail connection",
+          "School logins the agents saved, and your Gmail connection",
           "Applications already sent to schools stay with those schools",
         ]}
         word="delete my account"

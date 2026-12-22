@@ -3,11 +3,11 @@
 
 export const MILESTONES = [
   { key: "profile", label: "Started their profile", actions: ["interview.turn", "profile.patched", "profile.details_saved"] },
-  { key: "shortlist", label: "First program shortlisted", actions: ["program.shortlisted", "application.shortlisted"] },
+  { key: "shortlist", label: "First programme shortlisted", actions: ["program.shortlisted", "application.shortlisted"] },
   { key: "draft", label: "First essay ready to review", actions: ["artifact.ready_for_user"] },
   { key: "signed", label: "First packet signed", actions: ["packet.approved"] },
-  { key: "started", label: "Agents start on a portal", actions: ["runner.started"] },
-  { key: "account", label: "Portal account made", actions: ["runner.account_created"] },
+  { key: "started", label: "Agents start on an application form", actions: ["runner.started"] },
+  { key: "account", label: "Account created", actions: ["runner.account_created"] },
   { key: "submitted", label: "First submission", actions: ["runner.submitted"] },
   // the number that matters (founder, 26 nov 2026): an admission the school's email or the letter backs
   { key: "admitted", label: "Admission confirmed", actions: ["admission.verified"] },

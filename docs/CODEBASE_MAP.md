@@ -1,8 +1,9 @@
 # Codebase map
 
 Where things live in Ivyward, and which file to open for a given job. Start at the README for what the product does;
-come here to find the code. Keep this file up to date when you add, move or retire a module. Last brought up to date
-12 Dec 2026 (main at the creator pilot, migrations to 0053).
+come here to find the code. Keep this file up to date when you add, move or retire a module: `tests/docs.test.ts` fails
+when a file in `src/lib` or `src/agents` is missing here. Last brought up to date 22 Dec 2026 (the December audit's
+fixes, migrations to 0056).
 
 ## Top level
 
@@ -14,7 +15,7 @@ come here to find the code. Keep this file up to date when you add, move or reti
 | `src/components/` | React components, grouped by area |
 | `src/content/` | Written library content (guides, university notes, glossary) |
 | `src/middleware.ts` | Sign-in gate; lists the public paths |
-| `supabase/migrations/` | Database schema, numbered (`0001_init.sql` to `0053`: 54 files, as 0013 was never used and 0043 and 0044 have two files each); `cron.sql` schedules the worker from `pg_cron` (a backup to Agent37's scheduler) |
+| `supabase/migrations/` | Database schema, numbered (`0001_init.sql` to `0056`: 57 files, as 0013 was never used and 0043 and 0044 have two files each); `cron.sql` schedules the worker from `pg_cron` (a backup to Agent37's scheduler) |
 | `supabase/functions/` | Edge functions that load the institution registries into `hed_institutions` (`import-hed`, `import-ipeds`, `import-ofs`) |
 | `extension/` | The Chrome extension (built from source by `scripts/build-extension.mjs`, `npm run build:extension`) |
 | `deploy/agent37/` | Production deploy: `deploy.sh`, `Dockerfile`, `cron.mjs` (hits `/api/worker` every 60s), `front.mjs`, `start.sh`, `env.example` (every setting's name) |
@@ -23,8 +24,8 @@ come here to find the code. Keep this file up to date when you add, move or reti
 | `scripts/` | Extension build and packing, institution registry loaders (`hed/`), the funding catalog's collectors (`funding/`, runbook in its README), `apply-seed/` |
 | `data/funding/` | The collected funding records, one gzipped JSON-lines file per source, with the manifest, rejects and Claude's reviews |
 | `evals/` | The agents' eval baseline (`baseline.json`); how to add a case is in its README |
-| `tests/` | Vitest: 104 test files, unit tests plus browser end-to-end tests of the runner (`engine-e2e.test.ts`) |
-| `docs/` | This map, `GMAIL_PUSH.md` (setting up Gmail push), `security/` (the November audit and the incident response plan) |
+| `tests/` | Vitest: unit tests plus browser end-to-end tests of the runner (`engine-e2e.test.ts`) |
+| `docs/` | This map, `GMAIL_PUSH.md` (setting up Gmail push), `security/` (the November audit and what has changed since and the incident response plan) |
 | `marketing/` | Social post scripts and copies (`social/`), the Facebook runbook and videos (`facebook/`) |
 
 ## Request flow
@@ -141,6 +142,8 @@ The part most fixes touch. Read in this order:
 | `lib/labels.ts`, `lib/country-codes.ts` | Label clean-up (bundled into the extension); country names to ISO codes for boxes that take one |
 | `lib/portal-progress.ts` | What the applicant sees of a run: milestones and one plain sentence |
 | `lib/stops.ts`, `lib/restart.ts` | Every way agent work stops, sorted by what restarts it; the operator's restart buttons (with a dry run) |
+| `lib/chrome-first.ts`, `lib/extension-paired.ts` | Schools whose site only opens in the applicant's own Chrome: asked for before the cloud tries; whether their extension is connected |
+| `lib/form-basics.ts`, `api/profile/basics` | The few details every form asks for first, collected before signing |
 | `lib/system-deadlines.ts` | Closing dates set by an application system (UCAS) rather than the university |
 | `lib/school-memory.ts`, `lib/lessons.ts` | What the agents learned about each school and in general |
 | `app/api/runner/*` | Endpoints the Chrome extension calls (tasks, engine, map, check; `panel` for questions, run history, corrections, tab facts and status checks) |
@@ -152,8 +155,8 @@ The part most fixes touch. Read in this order:
 | File | Role |
 |---|---|
 | `manifest.json` | MV3 manifest; its `version` is also what the site offers as the latest (`lib/extension.ts`) |
-| `src/background.ts` | The worker: picks up applications sent to Chrome (several at once, each in a background tab in the purple "Ivyward" tab group), runs the engine, and handles everything that waits for the applicant: page approval, the review before submit, bot checks, payment, password-manager sign-in, a step onto a site that isn't the portal. Also take over / hand back (learns corrections), weekly read-only status checks, reading facts from a tab |
-| `src/chrome-page.ts` | The engine's page interface for a Chrome tab; small pictures for the review (`captureSmall`) |
+| `extension/src/background.ts` | The worker: picks up applications sent to Chrome (several at once, each in a background tab in the purple "Ivyward" tab group), runs the engine, and handles everything that waits for the applicant: page approval, the review before submit, bot checks, payment, password-manager sign-in, a step onto a site that isn't the portal. Also take over / hand back (learns corrections), weekly read-only status checks, reading facts from a tab |
+| `extension/src/chrome-page.ts` | The engine's page interface for a Chrome tab; small pictures for the review (`captureSmall`) |
 | `sidepanel.html`, `sidepanel.js` | The side panel: what's waiting for you, runs with Pause / Take over / Hand back / Stop, every answer by page, school questions, the queue, facts from a tab, settings |
 | `popup.html`, `popup.js` | Toolbar popup: connect, queue, open the side panel, update notice |
 | `bridge.js` | Lets tryivyward.com talk to the extension (pair, run now) |
@@ -172,7 +175,9 @@ The engine hooks the extension uses: `onFilled` (each answer put in), `beforeNex
 | `lib/budget.ts` | Monthly AI allowance per user (`budgetFor()` is shared with the admin) |
 | `lib/extension.ts` | The latest extension version and `olderThan()` for update notices |
 | `lib/runs.ts` | Reads every `agent_runs` row (pages past Supabase's 1,000-row limit) |
-| `lib/ai-health.ts` | Circuit breaker when the provider account fails; `ensureAiWorks()` test call before work resumes |
+| `lib/ai-health.ts` | Circuit breaker when the provider account fails; `ensureAiWorks()` test call before work resumes; `aiStatus()` is what the app tells people while it's down |
+| `lib/credit.ts` | How long a top-up of the AI account lasts, for the "running low" warning |
+| `lib/model-evals.ts` | The model part of the evals (`/admin/evals`): the same questions through each model, with a score |
 | `lib/caught.ts`, `lib/pass-failures.ts` | A scheduled pass in `api/worker` that fails is logged by name, counted per hour in `task_failures` (`0045_task_failures.sql`) and shown on Agents and system; the operator gets one email per pass a day |
 
 ## Email and calendar
@@ -235,7 +240,11 @@ Questions and documents:
 |---|---|
 | `lib/app-state.ts`, `lib/app-plan.ts` | The application statuses and allowed moves (the database trigger is the source of truth); one application's remaining steps and who does each |
 | `lib/prepare.ts`, `lib/writing.ts`, `lib/levels.ts` | Starting an application (strategist, then drafts); word limits and rounds; how admissions and funding work at each level |
-| `lib/approve-packet.ts`, `lib/attest.ts` | Signing: the attestation over every piece as it stands (website or WhatsApp) |
+| `lib/approve-packet.ts`, `lib/attest.ts` | Signing: the attestation over every piece as it stands (website or WhatsApp); refuses a closed round or missing basics |
+| `lib/signed.ts` | A signed application's essays don't change under the signature: editing one reopens it, and it's signed again |
+| `lib/deadline.ts` | The only place that decides which of a programme's dates is the applicant's (open, closed, rolling, not out, unknown). Pure, tested |
+| `lib/deadline-check.ts` | The same against the database: is this round closed now, the nightly re-dating (`redate`), reminders for signed applications not in yet (`signedDue`), moving to the next start, the applicant's own date |
+| `lib/programme-name.ts` | Programme and school names tidied, and placeholders ("Not stated") refused before they're saved |
 | `lib/review-ready.ts`, `lib/instructions.ts` | "Ready for you" when the writers finish, with reminders; what the applicant told the agents about one application, kept as events |
 | `lib/decisions.ts`, `lib/admission-rules.ts`, `lib/admission-state.ts` | Recording a school's decision; whether a letter or email backs an admission |
 | `lib/scholarships.ts`, `lib/scholarship-kind.ts` | Applying for a scholarship as an application whose programme is the award |
@@ -249,10 +258,12 @@ Questions and documents:
 | File | Role |
 |---|---|
 | `lib/today.ts`, `lib/today-data.ts` | Today's task: the one small thing that moves the applicant closest to a submission (the dashboard leads with it, the morning email names it) |
-| `lib/waiting.ts` | One list of what's waiting on the applicant, each with one button |
+| `lib/waiting.ts` | One list of what's waiting on the applicant, each with one button; `firstThing()` picks the one the home screen opens with |
+| `lib/who-next.ts`, `components/ui/turn.tsx` | Whose turn it is on an application (you, the agents, the school), in one line |
 | `lib/journey-map.ts`, `lib/journey-steps.ts` | The whole journey from profile to first day in school, as a map; the steps after an admission by destination |
 | `lib/assistant.ts`, `lib/chat-routing.ts` | Ivyward AI's view of the season and the actions it hands to the agents; which model a chat turn goes to |
-| `components/home/`, `components/chat/` | The dashboard's cards (today, deadlines, journey map, weekly report, new for you) and the chat dock |
+| `components/home/`, `components/chat/` | The dashboard's cards (today, deadlines, journey map, weekly report, new for you) and the chat dock (on a phone it opens from the tab bar's "Ask") |
+| `components/billing/after-paying.tsx` | What the credits page says after a payment, and that the agents are paused when they are |
 
 ## WhatsApp
 
@@ -278,7 +289,7 @@ Questions and documents:
 | `app/ambassadors/` | The ambassador application form |
 | `lib/broadcast.ts`, `lib/broadcast-format.ts`, `lib/broadcast-templates.ts`, `app/api/admin/broadcast` | The operator emailing groups of applicants (count, preview, test, send with the group's count as confirmation), with an opt-out list |
 | `lib/deadline-alerts.ts`, `lib/alert-limits.ts`, `app/alerts/` | Monthly scholarship deadline alerts for visitors (double opt-in), with a cap on confirmation emails |
-| `lib/share-school.ts`, `lib/share-data.ts`, `app/s/[id]` | Sharing a programme with the sharer's invite code; the card WhatsApp shows under the link |
+| `lib/share-school.ts`, `lib/share-data.ts`, `lib/share-card.tsx`, `app/s/[id]` | Sharing a programme with the sharer's invite code; the card WhatsApp shows under the link |
 | `lib/auth-landing.ts`, `lib/visits.ts`, `components/visit-beacon.tsx` | Crediting the invite and channel on first sign-in; anonymous page visits (`0040_visits.sql`) |
 | `components/growth/` | Invite card, alert sign-up, share row, the WhatsApp channel card, the embed code |
 
@@ -319,9 +330,10 @@ Questions and documents:
 | `app/match/`, `lib/goal-parse.ts` | The public matcher: plain words ("a master's in finance, in Canada or the UK") to level, fields and regions |
 | `app/tools/scholarship-finder`, `app/embed/scholarship-finder`, `lib/scholarship-countries.ts` | An eligibility screen over the scholarship profiles, and the same finder for other sites to embed |
 | `lib/faq.ts`, `content/landing-faq.ts`, `lib/meta-text.ts` | Questions answered first-sentence-first (landing page, FAQPage data, llms.txt); the landing answers behind Google and ChatGPT visits; meta descriptions inside Bing's 25–160 characters |
+| `lib/og-card.tsx`, `lib/school-facts.ts` | Share pictures for library pages; US school figures from IPEDS, left out when the survey has none |
 | `lib/chrome-store.ts` | The extension's Chrome Web Store listing (`CHROME_STORE_LIVE=0` brings back the manual download) |
 | `app/funding/` | Public funding pages: every catalog award open to international students (`/funding/<award>`), by destination (`/funding/in/<country>`), deadlines by month, own sitemap (`lib/funding-public.ts` reads, `lib/funding-pages.ts` words) |
-| `app/llms.txt`, `app/robots.ts`, `app/sitemap.ts`, `app/md/` | AI and search discovery; `lib/indexnow.ts` pings search engines |
+| `app/llms.txt`, `app/robots.ts`, `lib/sitemap-pages.ts`, `app/md/` | AI and search discovery; `lib/indexnow.ts` pings search engines |
 | `app/es`, `app/fr`, `app/pt`, `app/ar` | Translated pages |
 
 Wording on the public site: say "application form" (or "online application"), not "portal". "Portal" stays only where it is
@@ -380,6 +392,8 @@ accounts are listed in `lib/team.ts`. Staff verdicts on catalog records are save
 | `funding-*.test.ts` | The funding catalog's rules, rechecks, public pages and the student's statuses |
 | `creator-terms.test.ts`, `credit-rules.test.ts`, `bachs.test.ts`, `nudge-rules.test.ts` | Creator pay, credits and backstops, payments, pay nudges |
 | `mcp.test.ts`, `public-paths.test.ts`, `middleware-public.test.ts`, `csp.test.ts`, `rate-limit.test.ts`, `redact.test.ts` | The MCP server, public addresses, the script policy, limits, redaction |
+| `deadline.test.ts`, `form-basics.test.ts`, `programme-name.test.ts`, `payments.test.ts`, `outbox-once.test.ts`, `who-next.test.ts` | The deadline rule, signing basics, names, payments in one step, no email sent twice, whose turn |
+| `docs.test.ts` | These docs: every module is on this map, every file they name exists, the newest migration is mentioned |
 | `worker-schedule.test.ts`, `caught.test.ts`, `mail-batch.test.ts`, `admin-rollup.test.ts` | The worker's clock, failed passes, mail batches, the console's rollup |
 
 Run everything with `npm test` (`vitest run`); browser tests skip when no browser is available, and `db.test.ts`

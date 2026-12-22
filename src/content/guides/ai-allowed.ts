@@ -10,19 +10,19 @@ export const aiAllowed: Guide = {
   updated: "2026-10-31",
   keywords: ["can I use AI for college applications", "AI college essay policy", "Common App AI policy", "is using ChatGPT for personal statement allowed", "AI for graduate school applications", "do universities check for AI"],
   answer:
-    "It depends on the school, but the line is consistent: AI may help you organise, research and check your work, while submitting AI-generated content as your own original writing is treated as misrepresentation. The Common App's fraud policy covers substantive AI output presented as your own work, Brown University prohibits AI on application content except spelling and grammar checks, and many graduate programs advise against AI-written statements. Check each school's policy, keep every fact true, and make the final words your own.",
+    "It depends on the school, but the line is consistent: AI may help you organise, research and check your work, while submitting AI-generated content as your own original writing is treated as misrepresentation. The Common App's fraud policy covers substantive AI output presented as your own work, Brown University prohibits AI on application content except spelling and grammar checks, and many graduate programmes advise against AI-written statements. Check each school's policy, keep every fact true, and make the final words your own.",
   body: `
 ## What the rules say
 
 - **Common App.** Its fraud policy covers intentionally misrepresenting as your own original work "substantive content or output of an artificial intelligence platform, technology, or algorithm." Undergraduate applicants sign this.
 - **Some universities ban AI help on essays.** Brown, for example, says applicants may use AI for spelling and grammar checks but all essays and short answers must be their own work.
 - **Others warn of consequences.** Wesleyan says copying content from an AI tool or another person can lead to an admission being rescinded.
-- **Graduate and professional schools vary.** Some law schools ask applicants to certify they didn't use generative AI. Many graduate programs advise against AI-written statements.
+- **Graduate and professional schools vary.** Some law schools ask applicants to certify they didn't use generative AI. Many graduate programmes advise against AI-written statements.
 - **Many schools say nothing specific.** Their general honesty rules still apply.
 
 ## Uses that are generally fine
 
-- Researching programs, deadlines, requirements and scholarships.
+- Researching programmes, deadlines, requirements and scholarships.
 - Organising your experiences and brainstorming which stories to tell.
 - Checking spelling, grammar and clarity.
 - Filling in factual form fields (names, dates, addresses) from your own records.
@@ -49,7 +49,7 @@ Some admissions offices use detection tools, though these are unreliable. More o
 
 ## How Ivyward approaches this
 
-Ivyward's agents do the administrative work, such as finding programs, filling in portals, tracking deadlines and asking for fee waivers, and they draft essays only from facts you've given. Every claim is checked against your documents and flagged if you couldn't back it up. You edit drafts into your own words and approve each one, and nothing is submitted without your signature. Where a school restricts AI help with essays, follow its rules and write that essay yourself.
+Ivyward's agents do the administrative work, such as finding programmes, filling in application forms, tracking deadlines and asking for fee waivers, and they draft essays only from facts you've given. Every claim is checked against your documents and flagged if you couldn't back it up. You edit drafts into your own words and approve each one, and nothing is submitted without your signature. Where a school restricts AI help with essays, follow its rules and write that essay yourself.
 `,
   faq: [
     ["Does the Common App allow AI?", "Its fraud policy prohibits presenting substantive AI-generated content as your own original work. Using tools for research or spelling and grammar checks is a different matter, but check each college's own policy too."],

@@ -211,8 +211,8 @@ Commonwealth Master's Scholarships are only for citizens of eligible Commonwealt
     ["DFAT: Australia Awards in Nepal", AA_NP],
     ["Australia Awards South Asia and Mongolia: scholarships", AA_SAM],
     ["DFAT: Australia Awards Nepal information for intake", AA_NP_PDF],
-    ["USEF Nepal: program timeline", USEF_TIMELINE],
-    ["USEF Nepal: program information", USEF_INFO],
+    ["USEF Nepal: programme timeline", USEF_TIMELINE],
+    ["USEF Nepal: programme information", USEF_INFO],
     ["Embassy of India Kathmandu: education and scholarships", INDIA_NP],
     ["Embassy of India Kathmandu: Silver Jubilee Scholarship", SJSS],
     ["Embassy of Japan in Nepal: research students", MEXT_NP],
@@ -404,7 +404,7 @@ None of these countries is in the Commonwealth, so Commonwealth Master's Scholar
     ["Chevening: the Bseisu Foundation", BSEISU],
     ["Chevening: application timeline", CHEVENING_TIMELINE],
     ["Fulbright Jordan: Jordanian student scholarship", FULBRIGHT_JO],
-    ["Fulbright Egypt: student program", FULBRIGHT_EG],
+    ["Fulbright Egypt: student programme", FULBRIGHT_EG],
     ["The White House: proclamation restricting entry, December 2025", US_PROCLAMATION],
     ["MBZUAI: graduate master's admissions", MBZUAI_DATES],
     ["MBZUAI: fees, funding and scholarships", MBZUAI_FUND],
@@ -538,7 +538,7 @@ export const franceApply: Guide = {
 - **Études en France:** Campus France lists the countries whose residents must use it. The list includes Algeria, Cameroon, Côte d'Ivoire, Egypt, Ghana, India, Indonesia, Kenya, Morocco, Nepal, Nigeria, Senegal, Tunisia and Vietnam, among others. The visa service's own list differs slightly, so check your country's Campus France site.
 - **Parcoursup:** for EU, EEA, Swiss, Andorran and Monegasque nationals applying to a first year.
 - **Doctoral applicants** don't use Études en France; you apply to the doctoral school directly.
-- **Grandes écoles and business schools** often recruit through their own portals.
+- **Grandes écoles and business schools** often recruit through their own sites.
 
 ## Step 2: know the deadline
 

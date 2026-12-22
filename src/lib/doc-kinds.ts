@@ -32,7 +32,7 @@ export const DOC_KIND_WHY: Partial<Record<DocKind, string>> = {
   degree_certificate: "Proof of your degree",
   test_score: "IELTS, TOEFL, GRE, GMAT, SAT and others",
   english_letter: "Your university's letter that your degree was taught in English: many schools accept it instead of IELTS",
-  passport: "Name, birth date and passport details, exactly as portals want them",
+  passport: "Name, birth date and passport details, exactly as application forms want them",
   reference_letter: "So agents know who your referees are",
   old_essay: "Your voice, so drafts sound like you",
   award: "Prizes, sport, scholarships, leadership: these unlock waivers and funding",

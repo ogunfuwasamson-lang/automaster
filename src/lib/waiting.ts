@@ -1,6 +1,7 @@
 // the dashboard's one list of what's waiting on the applicant: each thing once, each with one button. stops on our
 // side (a portal page the agents can't get past) aren't on it: the operator has those. pure.
 import { yourTurn } from "@/lib/portal-progress";
+import type { Task } from "@/lib/today";
 
 export type WaitItem = { key: string; title: string; body?: string; href: string; action: string; school?: string; urgent?: boolean };
 
@@ -27,7 +28,7 @@ export function appWaiting(a: WaitApp): WaitItem | null {
   if (a.status === "ready_for_review" || (a.status === "preparing" && a.essaysTotal > 0 && a.essaysApproved < a.essaysTotal)) {
     const left = a.essaysTotal - a.essaysApproved;
     if (left > 0 && a.status === "ready_for_review") return { key: `approve:${a.id}`, school: a.school, title: `Read and approve ${ESSAY(left)} for ${a.school}`, href: `${at}#essays`, action: "Review" };
-    if (left <= 0 && !a.attested) return { key: `sign:${a.id}`, school: a.school, title: `Sign ${a.school}'s application packet`, body: "After you sign, the agents find the portal and submit.", href: `${at}#sign`, action: "Sign", urgent: true };
+    if (left <= 0 && !a.attested) return { key: `sign:${a.id}`, school: a.school, title: `Sign ${a.school}'s application packet`, body: "After you sign, the agents find the application form and submit.", href: `${at}#sign`, action: "Sign", urgent: true };
     return null;
   }
   if (a.status !== "packet_approved") return null;
@@ -36,9 +37,9 @@ export function appWaiting(a: WaitApp): WaitItem | null {
   const base = { key: `run:${a.id}`, school: a.school, urgent: true };
   switch (a.reason) {
     case "account":
-      return { ...base, title: `Create your ${a.school} portal account`, body: "The link, email and password to use are on the application.", href: `${at}#portal`, action: "Show me" };
+      return { ...base, title: `Create your ${a.school} account`, body: "The link, email and password to use are on the application.", href: `${at}#portal`, action: "Show me" };
     case "login":
-      return { ...base, title: `Sign in to ${a.school}'s portal once`, href: `${at}#portal`, action: "Open" };
+      return { ...base, title: `Sign in to ${a.school}'s application form once`, href: `${at}#portal`, action: "Open" };
     case "verification":
       return { ...base, title: `Confirm the code ${a.school} emailed you`, href: `${at}#portal`, action: "Open" };
     case "payment":
@@ -72,4 +73,23 @@ export function waitingList(apps: WaitApp[], setup: WaitSetup[] = []): WaitItem[
     items.push({ key: `setup:${n.id}`, title: n.title, body: n.body ?? undefined, href: n.href ?? "/dashboard", action: n.action_label ?? "Open", urgent: !!n.urgent });
   }
   return items.sort((a, b) => Number(!!b.urgent) - Number(!!a.urgent));
+}
+
+// the home screen opens with one thing to do: the most urgent item waiting on them, or today's task (lib/today) when
+// nothing is stopped. the rest of the list follows, without the same application's step a second time. pure.
+const MINUTES: Record<string, number> = { sign: 3, approve: 10, draft: 5, ask: 2, run: 3, setup: 2 };
+
+export function firstThing(waiting: WaitItem[], task: Task | null): { task: Task | null; rest: WaitItem[] } {
+  const top = waiting[0];
+  // reading and signing an application is already today's task: it isn't an interruption
+  const signing = task?.id.startsWith("sign:") ? task.id.slice(5) : null;
+  const stopped = top?.urgent && !(signing && top.key.endsWith(`:${signing}`));
+  if (top && (stopped || !task)) {
+    const kind = top.key.split(":")[0];
+    return {
+      task: { id: top.key, title: top.title, why: top.body ?? (kind === "approve" || kind === "draft" ? "Once you approve it, the agents carry on." : "The agents are waiting for this to carry on."), minutes: MINUTES[kind] ?? 3, href: top.href, cta: top.action },
+      rest: waiting.slice(1),
+    };
+  }
+  return { task, rest: signing ? waiting.filter((w) => !w.key.endsWith(`:${signing}`)) : waiting };
 }

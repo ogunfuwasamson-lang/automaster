@@ -136,7 +136,7 @@ export function PortalDetailsForm({ details, recommenders, setup = false }: { de
 
       <fieldset className="space-y-3">
         <legend className="font-semibold">Recommenders</legend>
-        <p className="-mt-1 text-sm text-muted">Portals email them a link to upload their letter. Tell them it&apos;s coming.</p>
+        <p className="-mt-1 text-sm text-muted">Application forms email them a link to upload their letter. Tell them it&apos;s coming.</p>
         {recs.map((r, i) => (
           <div key={i} className="rounded-2xl border border-line bg-background p-4">
             <div className="mb-3 flex items-center justify-between">

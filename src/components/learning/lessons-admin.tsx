@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 
 type L = { id: string; agent: string; task: string | null; topic: string | null; text: string; status: string; evidence: Record<string, unknown>; created_at: string; retired_reason?: string | null; uses?: number };
 
-const AGENT: Record<string, string> = { runner: "Portal agent", closer: "Outreach", writer: "Essays", recon: "Research & shortlist", strategist: "Essay planning", interviewer: "Ivyward AI" };
+const AGENT: Record<string, string> = { runner: "Application forms", closer: "Outreach", writer: "Essays", recon: "Research & shortlist", strategist: "Essay planning", interviewer: "Ivyward AI" };
 
 async function act(id: string, action: string, text?: string) {
   const r = await fetch("/api/admin/lessons", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, action, ...(text ? { text } : {}) }) });
@@ -82,7 +82,7 @@ export function LessonsAdmin({ proposed, active, retired, personal }: { proposed
   return (
     <div className="space-y-6">
       <p className="text-sm text-muted">
-        Lessons about one applicant ({personal.lessons} across {personal.users} applicants) and notes about one portal are used straight away. Lessons for everyone wait here. Anything that makes results worse is retired automatically.
+        Lessons about one applicant ({personal.lessons} across {personal.users} applicants) and notes about one application form are used straight away. Lessons for everyone wait here. Anything that makes results worse is retired automatically.
       </p>
       <div className="space-y-2">
         <h3 className="font-semibold">Waiting for approval ({proposed.length})</h3>
