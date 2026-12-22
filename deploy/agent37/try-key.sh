@@ -5,8 +5,17 @@
 set -uo pipefail
 export LC_ALL=C
 no() { echo "$1"; exit 1; }
+# each line's length and what it starts like, nothing more
+shape() {
+  while IFS= read -r line; do
+    case "$line" in sb_secret_*) k="a secret key's start" ;; sb_publishable_*) k="a public key's start" ;; eyJ*) k="an older key's start" ;; "") k="empty" ;; *) k="something else" ;; esac
+    printf ' [%s, %s characters]' "$k" "${#line}"
+  done <<< "$VAL"
+}
 case "$VAL" in
-  *[![:graph:]]*) no "it has dots, spaces or line breaks that aren't part of a key: use Supabase's copy button" ;;
+  *$'\xe2\x80\xa2'* | *$'\xe2\x97\x8f'* | *'***'*) no "it's the hidden version, with dots in place of the key: use Supabase's Copy API key button" ;;
+  *$'\n'*) no "it has several lines and no single key in them:$(shape)" ;;
+  *[![:graph:]]*) no "it has a space or another character that isn't part of a key (${#VAL} characters long)" ;;
   sb_secret_* | eyJ*) ;;
   sb_publishable_*) [ "$1" = SUPABASE_SERVICE_ROLE_KEY ] && no "it's the public key, not the secret one" ;;
   *) no "it doesn't start like a Supabase key (${#VAL} characters long)" ;;
