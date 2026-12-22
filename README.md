@@ -7,30 +7,30 @@ live at [tryivyward.com](https://tryivyward.com).
 
 **Finding your way around the code:** see the [codebase map](docs/CODEBASE_MAP.md) for what each folder and module
 does, and which files to open for the portal runner, WhatsApp, AI costs, email, credits, creators and the operator
-console. Production deploys are in [deploy/agent37/README.md](deploy/agent37/README.md); the funding catalog's
+console. The rules for working on it are in [CLAUDE.md](CLAUDE.md). Production deploys are in [deploy/agent37/README.md](deploy/agent37/README.md); the funding catalog's
 runbook is [scripts/funding/README.md](scripts/funding/README.md).
 
 ## strategy: admissions first
 
 1. **get as many good admits as possible.** recon searches each region you pick from its top-ranked
-   universities down, and only holds a program back for things that block admission (a required test
+   universities down, and only holds a programme back for things that block admission (a required test
    you won't take, english proof you can't meet, closed deadlines). funding is shown, never used as a filter.
 2. **then work every admit for money.** the closer agent goes after merit reconsideration, assistantships posted after
    admission, departmental awards, competing offers, and outside scholarships matched to the applicant's own hooks
    (field, employers, awards, ventures, region, citizenship). the funding catalog (below) is matched first.
 
-## what's live (12 dec 2026)
+## what's live (22 dec 2026)
 
 | part | what | state |
 |---|---|---|
 | core | schema, autonomy policy, job queue, agent runtime, event log, tests | live |
 | intake | doc upload, extraction, the profile interview, one-tap "sharpen your matches" cards | live |
-| recon | instant matches from the checked library, then shortlist research and the deadline tracker | live |
+| recon | instant matches from the checked library, then shortlist research; one rule for which deadline is yours, rechecked every night | live |
 | writing | strategist, writer, red team; tailored CVs that can only use the applicant's own facts | live |
 | closer | fee waivers, post-admission funding, outreach; sends through the applicant's Gmail | live |
 | cloud runner | finds the application form, creates the account, fills, uploads and submits signed packets from our servers | live |
 | chrome extension | the same engine in the applicant's own browser; on the Chrome Web Store since 2 nov 2026 | live |
-| dashboard | today's task, what's waiting on you, the journey map, the stop button, outgoing mail, morning email | live |
+| dashboard | one task first, then what else is waiting on you; whose turn it is on every application (you, the agents or the school); the journey map, the stop button, morning email. it says so when the agents are paused on our side | live |
 | WhatsApp | sign up and set up in the chat, updates when something needs you, sign an application from the phone | live |
 | after an admission | decision watch, offer comparison, the move plan, sponsors, visa, travel (monid), the new city | live (migration 0041) |
 | funding catalog | 318,911 awards, loans and apprenticeships from 23 official sources, rechecked each quarter | live |
@@ -44,12 +44,12 @@ runbook is [scripts/funding/README.md](scripts/funding/README.md).
 - **next.js 15** on agent37 (`deploy/agent37/`, deployed by GitHub Actions on every push to `main`), behind a
   cloudflare worker that keeps tryivyward.com's DNS. server routes only; the service-role key never touches the
   browser. module-by-module guide: [docs/CODEBASE_MAP.md](docs/CODEBASE_MAP.md).
-- **supabase**: auth (email link, code or Google), postgres, storage (private `documents` bucket). 54 migrations in
-  `supabase/migrations/`, numbered `0001` to `0053` (0013 was never used; 0043 and 0044 have two files each).
+- **supabase**: auth (email link, code or Google), postgres, storage (private `documents` bucket). 57 migrations in
+  `supabase/migrations/`, numbered `0001` to `0056` (0013 was never used; 0043 and 0044 have two files each).
 - **job queue in postgres** (`jobs` table + `claim_jobs()` with `skip locked`). no extra service.
   `deploy/agent37/cron.mjs` calls `/api/worker` every minute (supabase `pg_cron` can stay on as a backup ping); new
   jobs also get kicked inline with `after()`. recurring passes (retention, learning, prices, the library, funding
-  rechecks, the move, pay nudges, WhatsApp, creator pay) run on their own clock: `src/lib/worker-schedule.ts`.
+  rechecks, the move, pay nudges, WhatsApp, creator pay, deadlines, reminders for signed applications) run on their own clock: `src/lib/worker-schedule.ts`.
 - **claude** via `@anthropic-ai/sdk` structured outputs, four tiers (`src/lib/llm.ts`): haiku 5.5 for research and
   parsing, sonnet 5.5 for writing and chat, opus 5.5 for the few calls where a mistake loses an application (a page
   the other models gave up on, the last look before submit, the essays' fact check). every call is logged to
@@ -76,6 +76,11 @@ hard floors enforced in the database, not just the app:
 - moving back to `preparing` wipes the approval, so edited packets get re-reviewed
 - `sign` can't be set to anything but `approve`
 - events can't be edited or deleted
+- a payment and the credits it buys are saved together or not at all (`0054`)
+- uploads are limited to 10 MB and the file types the agents can read (`0056`)
+
+in the app: a signed application's essays can't change under the signature. editing one reopens the application, and it's
+signed again (`lib/signed.ts`).
 
 ripcords (`ripcords` table) stop everything, one agent, one capability, or one school until released.
 
@@ -94,6 +99,18 @@ Ivyward's own WhatsApp number (Meta's Cloud API; webhook at `/api/whatsapp/webho
 
 env: `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_BUSINESS_ACCOUNT_ID`, `WHATSAPP_VERIFY_TOKEN`,
 `WHATSAPP_APP_SECRET` (optional `WHATSAPP_API_VERSION`).
+
+## deadlines
+
+`lib/deadline.ts` is the only place that decides which of a programme's dates is the applicant's: where they apply from,
+their level, their start, and whether the school's round is binding. it answers open, closed (with the next start if
+the school gave one), rolling, not out yet, or unknown, and never guesses.
+
+- before the agents draft, and before the applicant signs, a closed round stops the work and offers the next start, or
+  "the school told me it's still open" with the date they were given.
+- every night (`redate`, 04:00 UTC) dates that moved are corrected, and the applicant hears if it changes their plan.
+- a signed application that isn't in yet gets a reminder at 14, 7, 3 and 1 days (`signedDue`, 06:00 UTC), saying who is
+  holding it up and how to finish it by hand. the team gets one list a day.
 
 ## after an admission
 
@@ -143,7 +160,7 @@ function with a full chromium) drive the application form from our servers:
 
 ## the browser extension
 
-the Ivyward runner on the Chrome Web Store (`extension/`; `CHROME_STORE_LIVE=0` brings back the manual download from
+on the Chrome Web Store (`extension/`; `CHROME_STORE_LIVE=0` brings back the manual download from
 `public/ivyward-runner.zip`, built by `npm run build:extension` and `npm run pack:extension`). it works in the
 applicant's own browser, where they're already signed in to application sites:
 
@@ -176,7 +193,10 @@ everyone gets the whole product; what differs is how they pay (`lib/geo-pricing.
   checks it.
 - the funding catalog's rechecks have their own allowance (`FUNDING_DAILY_USD`, `FUNDING_MONTHLY_USD`).
 - when the provider account fails or runs out, the AI pauses everywhere (`lib/ai-health.ts`) and the operator gets a
-  warning before the credit runs out; queued work waits and resumes after a test call passes.
+  warning before the credit runs out; queued work waits and resumes after a test call passes. applicants are told on
+  their home, credits and payment pages, pay prompts stop, and the days it's down don't count towards a pack's 30.
+- a payment and its credits are saved in one database step (`record_payment`, `0054`), and every hour checkouts that never
+  reported back are looked up, so nobody who paid is left without credits.
 - system prompts and fact sheets are prompt-cached. program research is shared across users for 30 days.
 
 ## email
@@ -220,7 +240,7 @@ checks (CI runs the same on every push and pull request):
 
 ```sh
 npm run typecheck
-npm test                     # vitest: 104 test files; browser tests skip without chromium
+npm test                     # vitest; browser tests skip without chromium
 TEST_DATABASE_URL=postgres://am:am@localhost/am_test npm test   # adds the database rules (db.test.ts)
 ```
 
