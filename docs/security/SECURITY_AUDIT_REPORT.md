@@ -114,8 +114,11 @@ Existing controls verified to work (by reading the code and, where marked, by te
 - **Email** goes out through whichever of Unosend, Amazon SES, Resend and Brevo have keys set, in turn (`lib/mailer.ts`).
 - **Applicants' files** have a second copy in Cloudflare R2 that the app can write and list but not read
   (`docs/BACKUPS.md`).
-- **Supabase keys.** Pages carry the publishable key instead of the older `anon` key. The server's key comes from the
-  GitHub secret `SUPABASE_SERVICE_ROLE_KEY` when it's set. Once that holds a new secret key and a day has passed (open
-  pages still carry the old public key), disable the legacy keys in Supabase: that's what makes the copied one useless.
+- **Supabase keys.** Since 22 December 2026, 18:38 UTC, pages carry the publishable key instead of the older `anon` key,
+  and the server uses a new secret key from the GitHub secret `SUPABASE_SERVICE_ROLE_KEY`. Last step, from 23 December
+  (open pages still carry the old public key): disable the legacy keys in Supabase, which makes the copied one useless.
+  Checked first: nothing else used them (the four edge functions had no calls that day).
+- **The scheduler's secret** (`CRON_SECRET`) is made new by every deploy and written down nowhere.
+- **Leaked passwords** are refused by Supabase since 22 December 2026.
 - **Still open:** `CSP_ENFORCE=1` after a week of clean reports; the last step of the Supabase keys above; `pg_net` in the public schema; the extension's
   permission for every site (narrowing it means asking per school site and losing screenshots there).
