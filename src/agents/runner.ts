@@ -35,6 +35,7 @@ import { extensionPaired } from "@/lib/extension-paired";
 import { askToPay, paymentNeeded, spendBonusIfUsed } from "@/lib/billing";
 import { aiPausedNow, ensureAiWorks, isOutage, tripAi } from "@/lib/ai-health";
 import { say } from "@/lib/followups";
+import { caught, counted } from "@/lib/caught";
 const sentenceCase = (t: string) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);
 
 // the cloud runner: finds the portal, creates the applicant's account, fills, uploads and submits
@@ -491,7 +492,7 @@ export async function markSubmitted(userId: string, applicationId: string, progr
   const eventId = await logEvent({ userId, actor: "agent:runner", action: "runner.submitted", applicationId, programId, channel: "portal", context: { url, filled, via } });
   await logEvent({ userId, actor: "agent:runner", action: "application.submitted", applicationId, programId, channel: "portal" });
   await recordOutcome({ userId, eventId, applicationId, kind: "proxy", label: "submitted", source: "runner" });
-  await learnFromSubmission(userId, applicationId, programId).catch(() => {});
+  await learnFromSubmission(userId, applicationId, programId).catch(counted("schoolMemory", undefined));
   await afterSubmitted(userId, applicationId);
 }
 
@@ -515,12 +516,12 @@ export async function afterSubmitted(userId: string, applicationId: string, opts
   const db = admin();
   // invite credits only count for submissions the agents made, not ones the applicant marked as sent themselves
   if (opts.byAgents !== false) {
-    await spendBonusIfUsed(userId, applicationId).catch(() => {});
+    await spendBonusIfUsed(userId, applicationId).catch(caught("payments", undefined));
   }
   await db.from("user_funding").update({ status: "applied" }).eq("user_id", userId).eq("application_id", applicationId);
   const { data } = await db.from("applications").select("programs(degree)").eq("id", applicationId).maybeSingle();
   if ((data?.programs as unknown as { degree?: string } | null)?.degree === "Scholarship") return;
-  await enqueue({ userId, agent: "closer", task: "school_scholarships", payload: { applicationId }, idempotencyKey: `school_scholarships:${applicationId}` }).catch(() => null);
+  await enqueue({ userId, agent: "closer", task: "school_scholarships", payload: { applicationId }, idempotencyKey: `school_scholarships:${applicationId}` }).catch(counted("formFilling", null));
 }
 
 // paused or cancelled by the applicant while agents were working: "paused" keeps progress, "cancelled" drops it
@@ -558,7 +559,7 @@ export async function handOffToChrome(userId: string, applicationId: string, sta
   if (!online) {
     const { data } = await admin().from("applications").select("programs(schools(name))").eq("id", applicationId).maybeSingle();
     const school = (data?.programs as unknown as { schools: { name: string } } | null)?.schools.name ?? "a school";
-    await notify({ userId, key: `chrome:${applicationId}`, kind: "info", title: `Open Chrome to finish ${school}`, body: `${school}'s portal blocks cloud browsers, so the agents will finish it in your Chrome. Open Chrome on the computer where you connected Ivyward and they carry on by themselves.`, href: `/applications/${applicationId}`, actionLabel: "See the application", urgent: true, email: true }).catch(() => {});
+    await notify({ userId, key: `chrome:${applicationId}`, kind: "info", title: `Open Chrome to finish ${school}`, body: `${school}'s portal blocks cloud browsers, so the agents will finish it in your Chrome. Open Chrome on the computer where you connected Ivyward and they carry on by themselves.`, href: `/applications/${applicationId}`, actionLabel: "See the application", urgent: true, email: true }).catch(counted("sending", undefined));
   }
 }
 
@@ -664,7 +665,7 @@ export const runner: Record<string, Handler> = {
         if ((f.kind === "claim_fee_waiver" || f.unlocks === "fee_waiver") && f.application_id && f.url) {
           const { data: a } = await db.from("applications").select("programs(school_id)").eq("id", f.application_id).maybeSingle();
           const link = bareLink(f.url);
-          if (link) await learnWaiver(job.user_id, (a?.programs as unknown as { school_id: string } | null)?.school_id, `link:${link}`, f.kind === "claim_fee_waiver" ? `the fee-waiver form linked in the school's emails (${link})` : `${f.title.slice(0, 120)} (${link})`, false, f.why ?? undefined).catch(() => {});
+          if (link) await learnWaiver(job.user_id, (a?.programs as unknown as { school_id: string } | null)?.school_id, `link:${link}`, f.kind === "claim_fee_waiver" ? `the fee-waiver form linked in the school's emails (${link})` : `${f.title.slice(0, 120)} (${link})`, false, f.why ?? undefined).catch(counted("schoolMemory", undefined));
         }
         return { done: true };
       }
@@ -709,9 +710,9 @@ export const runner: Record<string, Handler> = {
         .update({ portal_url: url, runner_state: { ...st, portal: { url, ok: check.ok, at: Date.now(), verdict: check.verdict, platform: check.platform ?? null, how } } })
         .eq("id", applicationId);
       if (check.ok) {
-        await learn(job.user_id, p.school_id, "apply_url", app.program_id, { url, platform: check.platform ?? null, verdict: check.verdict ?? null }).catch(() => {});
+        await learn(job.user_id, p.school_id, "apply_url", app.program_id, { url, platform: check.platform ?? null, verdict: check.verdict ?? null }).catch(counted("schoolMemory", undefined));
         // the systems schools run for every programme: the next applicant to this school at this level starts there
-        if (check.platform && check.platform !== "kira") await learn(job.user_id, p.school_id, "apply_url", `school:${level}`, { url, platform: check.platform }).catch(() => {});
+        if (check.platform && check.platform !== "kira") await learn(job.user_id, p.school_id, "apply_url", `school:${level}`, { url, platform: check.platform }).catch(counted("schoolMemory", undefined));
       }
       await logEvent({ userId: job.user_id, actor: "agent:runner", action: "runner.portal_found", applicationId, context: { url, notes: how, verdict: check.verdict ?? null, platform: check.platform ?? null, checked: check.ok, tried: tried.slice(0, 8) } });
       if (thenRun) await enqueue({ userId: job.user_id, agent: "runner", task: "run", payload: { applicationId, portalChecked: true } });
@@ -726,10 +727,10 @@ export const runner: Record<string, Handler> = {
     };
 
     // 1. another applicant got into this program's application (or this school's system, at this level) from a link
-    for (const known of await knownApplyUrls(p.school_id, app.program_id, level).catch(() => [])) {
+    for (const known of await knownApplyUrls(p.school_id, app.program_id, level).catch(counted("schoolMemory", []))) {
       const hit = await tryUrl(known);
       if (hit) return settle(hit.url, "the link other Ivyward applicants used", hit);
-      if (!avoided(known)) await learn(job.user_id, p.school_id, "apply_url", app.program_id, {}, false).catch(() => {});
+      if (!avoided(known)) await learn(job.user_id, p.school_id, "apply_url", app.program_id, {}, false).catch(counted("schoolMemory", undefined));
     }
     // a saved "portal" on a university system that isn't admissions (accommodation, library...) is a wrong turn
     if (app.portal_url && !looksLikePortal(app.portal_url) && /accommodation|housing|rooms\.|residence|library|alumni|request-?info|enquir|inquir/i.test(app.portal_url)) {
@@ -741,14 +742,14 @@ export const runner: Record<string, Handler> = {
     if (onFile) return settle(onFile.url, "the link on file, checked", onFile);
     // no course page on file: find it first (the "Apply now" button usually lives there), and keep it for everyone
     if (!p.url) {
-      const page = await findProgramPage(job.user_id, job.id ?? undefined, p).catch(() => null);
+      const page = await findProgramPage(job.user_id, job.id ?? undefined, p).catch(counted("formFilling", null));
       if (page) {
         await db.from("programs").update({ url: page }).eq("id", app.program_id);
         p.url = page;
       }
     }
     // 3. the way a person does it: open the program page and follow its apply links, reading each "portal" it finds
-    const walk = await crawlForApply([app.portal_url, p.url].filter((u): u is string => !!u && !avoided(u)), 12, level).catch(() => null);
+    const walk = await crawlForApply([app.portal_url, p.url].filter((u): u is string => !!u && !avoided(u)), 12, level).catch(counted("formFilling", null));
     if (walk?.portal && !avoided(walk.portal)) return settle(walk.portal, `followed "${walk.best?.text ?? "apply"}" from the program page`, { ok: true, verdict: walk.verdict, platform: walk.platform });
     // 4. a web search for the application system, each link it turns up read before it's believed
     const found = await research({
@@ -789,7 +790,7 @@ export const runner: Record<string, Handler> = {
       if (hit) return settle(hit.url, output.notes ? `found by search: ${output.notes.slice(0, 120)}` : "found by search", hit);
     }
     // 5. the school pages the search turned up: walk those for the apply link
-    const more = await crawlForApply(found.sources.filter((u) => /apply|admission|how-to|study|course|program/i.test(u) && !avoided(u)).slice(0, 4), 10, level).catch(() => null);
+    const more = await crawlForApply(found.sources.filter((u) => /apply|admission|how-to|study|course|program/i.test(u) && !avoided(u)).slice(0, 4), 10, level).catch(counted("formFilling", null));
     if (more?.portal && !avoided(more.portal)) return settle(more.portal, `followed "${more.best?.text ?? "apply"}" from the school's pages`, { ok: true, verdict: more.verdict, platform: more.platform });
     // nothing checked out. the best "apply online" page still beats the brochure as a place to start, but it isn't
     // called found: the progress line keeps "Portal found" open and the operator is told
@@ -876,7 +877,7 @@ export const runner: Record<string, Handler> = {
 
     // other applicants found this portal blocks automated sign-ups or cloud browsers: go straight to their chrome
     if (!state.signedIn && !state.totalSteps) {
-      const why = await portalNeedsChrome(schoolId, portalHost).catch(() => null);
+      const why = await portalNeedsChrome(schoolId, portalHost).catch(counted("schoolMemory", null));
       if (why && (await extensionPaired(job.user_id))) {
         await handOffToChrome(job.user_id, applicationId, state, why);
         return { outcome: "moved_to_chrome", why: "school memory" };
@@ -887,15 +888,15 @@ export const runner: Record<string, Handler> = {
         const note = "this school's application site only lets your own browser in. Add Ivyward to Chrome on a computer (free, about two minutes) and the agents finish it there";
         await setRunner(applicationId, { runner_status: "needs_you", runner_note: note, runner_state: { ...state, reason: "blocked" } });
         await logEvent({ userId: job.user_id, actor: "agent:runner", action: "runner.needs_you", applicationId, channel: "portal", context: { reason: "blocked", note, via: "school memory" } });
-        await notify({ userId: job.user_id, key: "chrome:connect", kind: "setup", urgent: true, email: true, title: `Add Ivyward to Chrome to finish ${sheet.school}`, body: `${sheet.school}'s application site doesn't let cloud browsers in, so the agents finish it in your own Chrome. The extension is free on the Chrome Web Store and takes about two minutes on a computer.`, href: `/connect-chrome?then=${applicationId}`, actionLabel: "Add to Chrome" }).catch(() => {});
+        await notify({ userId: job.user_id, key: "chrome:connect", kind: "setup", urgent: true, email: true, title: `Add Ivyward to Chrome to finish ${sheet.school}`, body: `${sheet.school}'s application site doesn't let cloud browsers in, so the agents finish it in your own Chrome. The extension is free on the Chrome Web Store and takes about two minutes on a computer.`, href: `/connect-chrome?then=${applicationId}`, actionLabel: "Add to Chrome" }).catch(counted("sending", undefined));
         return { outcome: "needs_you", reason: "blocked" };
       }
     }
-    const memory: MapMemory = { hints: await fieldHints(schoolId, portalHost).catch(() => new Map()), picks: { ...(state.picks ?? {}) } };
-    const routes = await knownRoute(schoolId).catch(() => ({}));
-    const told = await instructions(applicationId).catch(() => []);
+    const memory: MapMemory = { hints: await fieldHints(schoolId, portalHost).catch(counted("schoolMemory", new Map())), picks: { ...(state.picks ?? {}) } };
+    const routes = await knownRoute(schoolId).catch(counted("schoolMemory", ({})));
+    const told = await instructions(applicationId).catch(counted("formFilling", []));
     const prog = app.programs as unknown as { name: string; degree: string | null };
-    const schoolNotes = await applicationBrief(schoolId, levelOf(prog.degree, prog.name)).catch(() => "");
+    const schoolNotes = await applicationBrief(schoolId, levelOf(prog.degree, prog.name)).catch(counted("schoolMemory", ""));
 
     await setRunner(applicationId, { runner_status: "running", runner_note: "working on the portal" });
     state.leadBacks = 0;
@@ -972,11 +973,11 @@ export const runner: Record<string, Handler> = {
       const newChecks = (next.checks ?? []).filter((c) => !(state.checks ?? []).includes(c));
       if (newChecks.length) await logEvent({ userId: job.user_id, actor: "agent:runner", action: "runner.answers_changed", applicationId, channel: "portal", context: { checks: newChecks } });
       // what this run showed about the portal itself (not about the applicant)
-      if (outcome.kind === "needs_you" && outcome.reason === "account") await learn(job.user_id, schoolId, "portal", `${hostOf(page.url())}:signup_blocked`, {}).catch(() => {});
-      if (outcome.kind === "needs_you" && (outcome.reason === "captcha" || outcome.reason === "blocked")) await learn(job.user_id, schoolId, "portal", `${hostOf(page.url())}:cloud_blocked`, {}).catch(() => {});
-      if (next.signedIn && next.accountAt && !state.signedIn) await learn(job.user_id, schoolId, "portal", `${hostOf(page.url())}:signup_ok`, {}).catch(() => {});
+      if (outcome.kind === "needs_you" && outcome.reason === "account") await learn(job.user_id, schoolId, "portal", `${hostOf(page.url())}:signup_blocked`, {}).catch(counted("schoolMemory", undefined));
+      if (outcome.kind === "needs_you" && (outcome.reason === "captcha" || outcome.reason === "blocked")) await learn(job.user_id, schoolId, "portal", `${hostOf(page.url())}:cloud_blocked`, {}).catch(counted("schoolMemory", undefined));
+      if (next.signedIn && next.accountAt && !state.signedIn) await learn(job.user_id, schoolId, "portal", `${hostOf(page.url())}:signup_ok`, {}).catch(counted("schoolMemory", undefined));
       // the way through the portal this run found, for the next applicant (and this one's next run)
-      await learnRoute(job.user_id, schoolId, (next.route ?? []).filter((x) => !(state.route ?? []).some((y) => y.page === x.page && y.button === x.button))).catch(() => {});
+      await learnRoute(job.user_id, schoolId, (next.route ?? []).filter((x) => !(state.route ?? []).some((y) => y.page === x.page && y.button === x.button))).catch(counted("schoolMemory", undefined));
 
       const halted = await userHalted(applicationId);
       if (halted) {
@@ -1058,7 +1059,7 @@ export const runner: Record<string, Handler> = {
           return all.sort((a, b) => size(b) - size(a))[0] ?? null;
         })(),
       };
-      const login = await getLogin(job.user_id, host(), applicationId).catch(() => null);
+      const login = await getLogin(job.user_id, host(), applicationId).catch(counted("formFilling", null));
       if (login && login.status !== "verified" && (outcome.kind === "submitted" || next.signedIn)) await markLogin(login.id, "verified");
 
       if (outcome.kind === "submitted") {
@@ -1083,7 +1084,7 @@ export const runner: Record<string, Handler> = {
       // every page filled and the submit button in reach, waiting on payment: say so once, and wait for it
       // (the payment restarts the agents straight away)
       if (outcome.kind === "needs_you" && next.reachedSubmit) {
-        const need = await paymentNeeded(job.user_id, applicationId).catch(() => null);
+        const need = await paymentNeeded(job.user_id, applicationId).catch(caught("payments", null));
         if (need) {
           await db.from("applications").update({ runner_state: { ...saved, reason: "unpaid", samePageCount: 0, rechecks: 0 }, runner_session_id: null, runner_status: "needs_you", runner_note: need.note.replace(/^ready to submit: /, "Ready to submit: "), runner_live_url: null, runner_updated_at: new Date().toISOString() }).eq("id", applicationId);
           await askToPay(job.user_id, applicationId, need, sheet.school);
@@ -1092,12 +1093,12 @@ export const runner: Record<string, Handler> = {
           return { outcome: "waiting_for_payment" };
         }
       }
-      if (outcome.kind === "needs_you" && outcome.reason === "question") await recordQuestions(job.user_id, applicationId, next.questions).catch(() => 0);
+      if (outcome.kind === "needs_you" && outcome.reason === "question") await recordQuestions(job.user_id, applicationId, next.questions).catch(counted("formFilling", 0));
       // a portal that blocks cloud browsers and no Chrome connected yet: say how to fix it once
       if (outcome.kind === "needs_you" && BLOCKED_REASONS.has(outcome.reason)) {
         // emailed too: most applicants are on their phone when this happens, and the extension needs a computer
-        if (!(await extensionPaired(job.user_id).catch(() => false)))
-          await notify({ userId: job.user_id, key: "connect-chrome", kind: "setup", urgent: true, email: true, title: `Add Ivyward to Chrome to finish ${sheet.school}`, body: `${sheet.school}'s application site blocks cloud browsers. With the free Ivyward extension in your Chrome, the agents finish sites like this one there, on their own. About two minutes on a computer.`, href: `/connect-chrome?then=${applicationId}`, actionLabel: "Add to Chrome" }).catch(() => {});
+        if (!(await extensionPaired(job.user_id).catch(counted("formFilling", false))))
+          await notify({ userId: job.user_id, key: "connect-chrome", kind: "setup", urgent: true, email: true, title: `Add Ivyward to Chrome to finish ${sheet.school}`, body: `${sheet.school}'s application site blocks cloud browsers. With the free Ivyward extension in your Chrome, the agents finish sites like this one there, on their own. About two minutes on a computer.`, href: `/connect-chrome?then=${applicationId}`, actionLabel: "Add to Chrome" }).catch(counted("sending", undefined));
       }
 
       if (outcome.kind === "needs_you") {
@@ -1117,7 +1118,7 @@ export const runner: Record<string, Handler> = {
         keep = recheck;
         const live = liveView ? await ob.liveUrl() : null;
         if (!liveView) {
-          const login = await getLogin(job.user_id, new URL(page.url()).hostname, applicationId).catch(() => null);
+          const login = await getLogin(job.user_id, new URL(page.url()).hostname, applicationId).catch(counted("formFilling", null));
           const signIn = login ? " sign in with the login shown below," : "";
           if (outcome.reason === "captcha" || outcome.reason === "blocked") outcome.note = "this portal blocks cloud browsers. Open the live browser to get past the check yourself, or let it run in your Chrome";
           if (outcome.reason === "payment") outcome.note = `payment page: open the portal,${signIn} and pay the fee. the agents check back and confirm the submission`;
@@ -1146,7 +1147,7 @@ export const runner: Record<string, Handler> = {
           const lost = !next.signedIn && !next.accountAt && !(next.formPages?.length ?? 0) && !known;
           if (lost && (state.refinds ?? 0) < 1) {
             const schoolId0 = (app.programs as unknown as { school_id: string }).school_id;
-            await learn(job.user_id, schoolId0, "apply_url", app.program_id, {}, false).catch(() => {});
+            await learn(job.user_id, schoolId0, "apply_url", app.program_id, {}, false).catch(counted("schoolMemory", undefined));
             await db.from("applications").update({ runner_status: "running", runner_note: "finding the application portal again", runner_state: { ...saved, reason: null, portal: undefined, refinds: (state.refinds ?? 0) + 1, last_url: undefined, route: [], visited: [] } }).eq("id", applicationId);
             await enqueue({ userId: job.user_id, agent: "runner", task: "find_portal", payload: { applicationId, thenRun: true, avoid: [portal, normalizeUrl(state.portal?.url)].filter(Boolean) } });
             return { outcome: "finding_portal_again", filled };
@@ -1177,13 +1178,13 @@ export const runner: Record<string, Handler> = {
         const stE = (rowE?.runner_state ?? {}) as RunnerState;
         const schoolE = app ? (app.programs as unknown as { schools: { name: string } }).schools.name : "this school";
         await logEvent({ userId: job.user_id, actor: "agent:runner", action: "runner.error", applicationId, channel: "portal", context: { error: String((e as Error)?.message ?? e).slice(0, 600), handled: "blocked" } }).catch(() => {});
-        if (await extensionPaired(job.user_id).catch(() => false)) {
+        if (await extensionPaired(job.user_id).catch(counted("formFilling", false))) {
           await handOffToChrome(job.user_id, applicationId, { ...stE, reason: "blocked" }, why);
           return { outcome: "moved_to_chrome", reason: "blocked" };
         }
         await db.from("applications").update({ runner_state: { ...stE, reason: "blocked" }, runner_session_id: null, runner_status: "needs_you", runner_note: why, runner_updated_at: new Date().toISOString() }).eq("id", applicationId);
         await logEvent({ userId: job.user_id, actor: "agent:runner", action: "runner.needs_you", applicationId, channel: "portal", context: { reason: "blocked", note: why } }).catch(() => {});
-        await notify({ userId: job.user_id, key: "connect-chrome", kind: "setup", urgent: true, email: true, title: `Add Ivyward to Chrome to finish ${schoolE}`, body: `${schoolE}'s application site blocks cloud browsers. With the free Ivyward extension in your Chrome, the agents finish sites like this one there, on their own. About two minutes on a computer.`, href: `/connect-chrome?then=${applicationId}`, actionLabel: "Add to Chrome" }).catch(() => {});
+        await notify({ userId: job.user_id, key: "connect-chrome", kind: "setup", urgent: true, email: true, title: `Add Ivyward to Chrome to finish ${schoolE}`, body: `${schoolE}'s application site blocks cloud browsers. With the free Ivyward extension in your Chrome, the agents finish sites like this one there, on their own. About two minutes on a computer.`, href: `/connect-chrome?then=${applicationId}`, actionLabel: "Add to Chrome" }).catch(counted("sending", undefined));
         return { outcome: "needs_you", reason: "blocked" };
       }
       // there's no site at this address, or it isn't one the browser may open: the link is wrong, not the run. look for the
@@ -1191,7 +1192,7 @@ export const runner: Record<string, Handler> = {
       if (/net::ERR_(NAME_NOT_RESOLVED|BLOCKED_BY_CLIENT|ADDRESS_UNREACHABLE)|Cannot navigate to invalid URL/.test(String((e as Error)?.message ?? e))) {
         const { data: rowW } = await db.from("applications").select("runner_state").eq("id", applicationId).maybeSingle();
         const stW = (rowW?.runner_state ?? {}) as RunnerState;
-        if (app) await learn(job.user_id, (app.programs as unknown as { school_id: string }).school_id, "apply_url", app.program_id, {}, false).catch(() => {});
+        if (app) await learn(job.user_id, (app.programs as unknown as { school_id: string }).school_id, "apply_url", app.program_id, {}, false).catch(counted("schoolMemory", undefined));
         const clean = { ...stW, portal: undefined, last_url: undefined, route: [], visited: [] };
         if ((stW.wrongLinks ?? 0) < 2) {
           await setRunner(applicationId, { runner_status: "running", runner_note: "that link doesn't open: finding the application form again", runner_state: { ...clean, reason: null, wrongLinks: (stW.wrongLinks ?? 0) + 1 } });

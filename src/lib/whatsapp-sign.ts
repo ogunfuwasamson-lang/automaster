@@ -8,6 +8,7 @@ import { ATTESTATION } from "@/lib/attest";
 import { approvePacket, askForChrome, NON_ESSAY } from "@/lib/approve-packet";
 import { sendButtons, sendDocument, sendList, sendText } from "@/lib/whatsapp";
 import { signOfferText } from "@/lib/whatsapp-rules";
+import { counted } from "@/lib/caught";
 
 // reading and signing a written application in WhatsApp (founder, 30 nov 2026: 7 applications sat written and
 // unsigned, because signing meant reading a long page on a phone and being signed in on the website). the whole
@@ -130,7 +131,7 @@ export async function signHere(userId: string, phone: string, tapped: string): P
     return `error: ${res.error}`;
   }
   await sendText(phone, `Signed. The agents are taking your ${r.school} application to the school's application form now. I'll tell you here when it's submitted, or if the form needs you.`);
-  await askForChrome(userId, appId).catch(() => {});
+  await askForChrome(userId, appId).catch(counted("whatsappSend", undefined));
   return "signed";
 }
 
@@ -170,7 +171,7 @@ async function revise(userId: string, phone: string, r: Ready, ids: string[], no
     const { count } = await db().from("jobs").select("id", { count: "exact", head: true }).eq("user_id", userId).in("agent", ["writer", "redteam"]).in("status", ["queued", "running"]).contains("payload", { artifactId });
     if (count) continue;
     await enqueue({ userId, agent: "writer", task: "draft", payload: { artifactId, round: 1, userNotes: notes } });
-    if (notes.trim().length >= 6) await enqueue({ userId, agent: "learning", task: "notes", payload: { artifactId, notes } }).catch(() => {});
+    if (notes.trim().length >= 6) await enqueue({ userId, agent: "learning", task: "notes", payload: { artifactId, notes } }).catch(counted("whatsappSend", undefined));
     n++;
   }
   // back to the writers: when they're done it's ready again, and the new version comes back here (lib/review-ready)

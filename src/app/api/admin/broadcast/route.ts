@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import * as z from "zod/v4";
-import { requireUser } from "@/lib/supabase/server";
+import { requireStaff } from "@/lib/staff";
 import { admin } from "@/lib/supabase/admin";
 import { AUDIENCES, recipients, render, sendBroadcast, sendTest, type Audience } from "@/lib/broadcast";
 import { problems } from "@/lib/broadcast-format";
@@ -21,11 +21,10 @@ const Body = z.object({
 
 // staff: preview, test and send an email to a group of applicants
 export async function POST(req: NextRequest) {
-  const auth = await requireUser();
-  if (!auth) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const auth = await requireStaff();
+  if (auth instanceof NextResponse) return auth;
+  const { me } = auth;
   const db = admin();
-  const { data: me } = await db.from("profiles").select("is_admin, email, full_name").eq("id", auth.user.id).single();
-  if (!me?.is_admin) return NextResponse.json({ error: "not found" }, { status: 404 });
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "bad request" }, { status: 400 });
   const { action, audience, country, msg, bell, confirm } = parsed.data;

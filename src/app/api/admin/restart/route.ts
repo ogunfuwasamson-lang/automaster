@@ -1,7 +1,6 @@
 import { NextResponse, after, type NextRequest } from "next/server";
 import * as z from "zod/v4";
-import { requireUser } from "@/lib/supabase/server";
-import { admin } from "@/lib/supabase/admin";
+import { requireStaff } from "@/lib/staff";
 import { restart } from "@/lib/restart";
 import { kick } from "@/lib/kick";
 
@@ -19,10 +18,8 @@ const Body = z.object({
 export const maxDuration = 60;
 
 export async function POST(req: NextRequest) {
-  const auth = await requireUser();
-  if (!auth) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  const { data: me } = await admin().from("profiles").select("is_admin").eq("id", auth.user.id).maybeSingle();
-  if (!me?.is_admin) return NextResponse.json({ error: "not found" }, { status: 404 });
+  const auth = await requireStaff();
+  if (auth instanceof NextResponse) return auth;
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "bad request" }, { status: 400 });
   // after the answer: a round of the queue, and a browser run if one is due, so restarted work starts now

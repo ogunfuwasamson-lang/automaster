@@ -3,6 +3,7 @@ import { admin } from "@/lib/supabase/admin";
 import { appUrl } from "@/lib/gmail";
 import { sendSystem, systemMailReady } from "@/lib/mailer";
 import { emailHtml, type Block, type Row } from "@/lib/email-layout";
+import { counted } from "@/lib/caught";
 
 // tell the applicant something, once. the key de-duplicates: raising the same notice again does nothing while it's
 // open, and re-opens it if it was resolved. email goes out once per notice, only when asked for.
@@ -32,12 +33,12 @@ export async function notify(n: Notice): Promise<void> {
     // keep it current; a resolved notice raised again is open again and unread
     await db.from("notifications").update({ ...row, ...(cur.resolved_at ? { resolved_at: null, read_at: null, created_at: new Date().toISOString() } : {}) }).eq("id", cur.id);
   }
-  if (n.email && id && !cur?.emailed_at && systemMailReady()) await emailNotice(n, id).catch(() => {});
+  if (n.email && id && !cur?.emailed_at && systemMailReady()) await emailNotice(n, id).catch(counted("sending", undefined));
   // a new notice important enough to email (or the answer on an admission letter they may have sent on WhatsApp)
   // also goes to WhatsApp while they've written there in the last 24 hours (lib/whatsapp-onboard)
   if (!cur && id && (n.email || n.key.startsWith("admission-letter:"))) {
     const link = n.href ? (n.href.startsWith("http") ? n.href : `${appUrl()}${n.href}`) : null;
-    await import("@/lib/whatsapp-onboard").then((m) => m.mirror(n.userId, { key: n.key, text: [`**${n.title}**`, n.body, link].filter(Boolean).join("\n") })).catch(() => false);
+    await import("@/lib/whatsapp-onboard").then((m) => m.mirror(n.userId, { key: n.key, text: [`**${n.title}**`, n.body, link].filter(Boolean).join("\n") })).catch(counted("sending", false));
   }
 }
 

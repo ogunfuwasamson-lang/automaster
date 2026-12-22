@@ -60,5 +60,11 @@ const NAMES: Record<string, string> = {
   creditExpiry: "Pausing credit expiry",
   wallet: "Reading credits",
   sentEmail: "After an email went out",
+  sending: "Messages and emails",
+  signing: "Signing an application",
+  formFilling: "Filling in a form",
+  schoolMemory: "Notes about a school's form",
+  whatsappSend: "WhatsApp: messages and lists",
+  csp: "Scripts the browser rule would block",
 };
 export const passName = (task: string) => NAMES[task] ?? task;

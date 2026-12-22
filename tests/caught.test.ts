@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { readFileSync } from "node:fs";
+import { globSync, readFileSync } from "node:fs";
 import { groupPassFailures, passName } from "@/lib/pass-failures";
 
 // review R6: the worker's scheduled passes no longer swallow their failures
@@ -57,8 +57,8 @@ describe("failed passes on Agents and system", () => {
     ]);
   });
   it("has a readable name for every pass the worker counts", () => {
-    const files = ["src/app/api/worker/route.ts", "src/app/api/worker/drain/route.ts", "src/lib/digest.ts", "src/lib/weekly.ts"];
-    const names = new Set(files.flatMap((f) => [...readFileSync(f, "utf8").matchAll(/(?:caught|noteFailure)\("([A-Za-z]+)"/g)].map((m) => m[1])));
+    const files = globSync("src/**/*.ts");
+    const names = new Set(files.flatMap((f) => [...readFileSync(f, "utf8").matchAll(/(?:caught|counted|noteFailure)\("([A-Za-z]+)"/g)].map((m) => m[1])));
     expect(names.size).toBeGreaterThan(20);
     for (const n of names) expect(passName(n), n).not.toBe(n);
   });

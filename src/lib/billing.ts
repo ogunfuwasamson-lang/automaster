@@ -8,7 +8,7 @@ import { LEGACY_PACK_SIZE, PACK_PRICE, PRO_MONTHLY, pricingFor, type Pricing } f
 import { CREDITS, applicationsFor } from "@/lib/credit-prices";
 import { chargeRequest, lowCreditNotice, settleApplication, walletState } from "@/lib/wallet";
 import { alert } from "@/lib/alerts";
-import { noteFailure } from "@/lib/caught";
+import { caught, noteFailure } from "@/lib/caught";
 import { planOf } from "@/lib/plans";
 import { submissionAmounts } from "@/lib/fx";
 
@@ -108,7 +108,7 @@ export async function settleBeforeSubmit(userId: string, applicationId: string):
   const r = await settleApplication(userId, applicationId);
   if (r === "ok" || r === "already") {
     await db.from("applications").update({ paid_at: new Date().toISOString() }).eq("id", applicationId).is("paid_at", null);
-    await lowCreditNotice(userId).catch(() => {});
+    await lowCreditNotice(userId).catch(caught("payments", undefined));
     return null;
   }
   // the wallet couldn't be read: that's ours to sort out, not a reason to hold a finished application at the submit

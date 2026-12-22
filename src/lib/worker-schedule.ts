@@ -70,3 +70,12 @@ export function dueKey(task: Task, now: Date, last: string | null | undefined): 
   const want = periodKey(SCHEDULE[task], now);
   return want && !(last && last >= want) ? want : null;
 }
+
+// is the worker still being called every minute? from the key of its half-hourly task's last run: that should never be
+// more than about 40 minutes old, so 90 minutes means the caller has stopped (api/health)
+export function workerAlive(last: string | null | undefined, now: Date): boolean {
+  const m = /^(\d{4}-\d{2}-\d{2}T\d{2}):([01])$/.exec(last ?? "");
+  if (!m) return false;
+  const began = Date.parse(`${m[1]}:${m[2] === "1" ? "30" : "00"}:00Z`);
+  return now.getTime() - began < 90 * 60_000;
+}

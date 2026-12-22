@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { isAuthRetryableFetchError } from "@supabase/supabase-js";
-import { CSP_HEADER, newNonce, scriptPolicy, themeHash } from "@/lib/csp";
+import { CSP_CARRIER, cspHeader, newNonce, scriptPolicy, themeHash } from "@/lib/csp";
 import { isPublicPath } from "@/lib/public-paths";
 
 // shown when the sign-in check couldn't reach the database (overloaded or restarting): reloads itself after 20s
@@ -11,8 +11,8 @@ const BUSY_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><m
 export async function middleware(req: NextRequest) {
   const path = req.nextUrl.pathname;
   const isPublic = isPublicPath(path);
-  // the signed-in pages carry the script policy, report-only for now (lib/csp): its nonce goes to Next in the request
-  // headers, and the policy itself on the response
+  // the signed-in pages carry the script policy, report-only until CSP_ENFORCE=1 (lib/csp): its nonce goes to Next in
+  // the request headers, and the policy itself on the response
   const page = req.method === "GET" && !path.startsWith("/api/") && (req.headers.get("accept") ?? "").includes("text/html");
   const policy = !isPublic && page ? scriptPolicy(newNonce(), await themeHash().catch(() => "sha256-unavailable")) : null;
   const pass = () => {
@@ -22,7 +22,10 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next({ request: { headers } });
   };
   const done = (r: NextResponse) => {
-    if (policy) r.headers.set(CSP_HEADER, policy);
+    if (!policy) return r;
+    const name = cspHeader();
+    r.headers.set(name, name === "Content-Security-Policy" ? `${policy}; frame-ancestors 'self'` : policy);
+    if (name === "Content-Security-Policy") r.headers.set(CSP_CARRIER, policy);
     return r;
   };
   let res = pass();

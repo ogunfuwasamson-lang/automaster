@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { every } from "@/lib/paging";
 import * as z from "zod/v4";
-import { requireUser } from "@/lib/supabase/server";
+import { requireStaff } from "@/lib/staff";
 import { admin } from "@/lib/supabase/admin";
 import { PHONE_ID, WABA_ID, registerNumber, status, submitTemplate, subscribeApp, whatsappReady } from "@/lib/whatsapp";
 
@@ -9,15 +9,9 @@ import { PHONE_ID, WABA_ID, registerNumber, status, submitTemplate, subscribeApp
 // the admin page and passed straight to Meta; it isn't stored or logged.
 const Body = z.discriminatedUnion("action", [z.object({ action: z.literal("register"), pin: z.string().regex(/^\d{6}$/) }), z.object({ action: z.literal("subscribe") }), z.object({ action: z.literal("templates") })]);
 
-async function staff() {
-  const auth = await requireUser();
-  if (!auth) return false;
-  const { data } = await admin().from("profiles").select("is_admin").eq("id", auth.user.id).single();
-  return !!data?.is_admin;
-}
-
 export async function GET() {
-  if (!(await staff())) return NextResponse.json({ error: "not found" }, { status: 404 });
+  const staff = await requireStaff();
+  if (staff instanceof NextResponse) return staff;
   const db = admin();
   const [{ count: active }, { count: pending }, { count: sent }] = await Promise.all([
     db.from("whatsapp_contacts").select("user_id", { count: "exact", head: true }).eq("status", "active"),
@@ -84,7 +78,8 @@ async function funnel() {
 }
 
 export async function POST(req: NextRequest) {
-  if (!(await staff())) return NextResponse.json({ error: "not found" }, { status: 404 });
+  const staff = await requireStaff();
+  if (staff instanceof NextResponse) return staff;
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "The PIN is 6 digits." }, { status: 400 });
   try {

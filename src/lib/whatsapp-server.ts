@@ -15,6 +15,7 @@ import { sendSystem, systemMailReady } from "@/lib/mailer";
 import { ensureAiWorks, isOutage } from "@/lib/ai-health";
 import { yourTurn } from "@/lib/portal-progress";
 import { mayUseEmail } from "@/lib/setup-steps";
+import { counted } from "@/lib/caught";
 
 // WhatsApp for applicants: turning it on in Settings and linking their number, every message coming in (new numbers
 // sign up and set up in the chat, lib/whatsapp-onboard), Ivyward AI's replies, STOP, and the one message when
@@ -254,7 +255,7 @@ export async function handleInbound(m: Inbound): Promise<string> {
       await markRead(m.id);
       await sendText(m.from, WELCOME(await firstName(c.user_id as string)));
       // something to look at straight away: the shortlist setup just made, as a list they can open and start from
-      await sendShortlist(c.user_id as string, m.from).catch(() => 0);
+      await sendShortlist(c.user_id as string, m.from).catch(counted("whatsappSend", 0));
       return "linked";
     }
   }
@@ -282,7 +283,7 @@ export async function handleInbound(m: Inbound): Promise<string> {
   const flow = await getFlow(m.from);
   if (flow && flow.user_id === userId && flow.step !== "done") return onboardStep(userId, m, flow);
   // no level or no regions yet (an account made on the website): the setup questions come here first
-  const resumed = await resumeSetup(userId, m, flow && flow.user_id === userId ? flow : null).catch(() => null);
+  const resumed = await resumeSetup(userId, m, flow && flow.user_id === userId ? flow : null).catch(counted("whatsappSend", null));
   if (resumed) return resumed;
   return chat(userId, m, flow && flow.user_id === userId ? flow : null);
 }
@@ -408,12 +409,12 @@ export async function sweepWhatsApp(now = new Date()): Promise<{ checked: number
     if (hour < 9 || hour >= 20) continue;
     const active = await lastActive(c.user_id);
     if (active && now.getTime() - Date.parse(active) < 3 * 3600_000) continue;
-    const today = await loadToday(c.user_id).catch(() => null);
+    const today = await loadToday(c.user_id).catch(counted("whatsappSend", null));
     if (!today) continue;
     const day = now.toISOString().slice(0, 10);
     // after (or near) an admission: the decision watch, offer replies, the move's steps, fares, sponsors
-    const after = await import("@/lib/whatsapp-after").then((x) => x.afterNudgeFor(c.user_id, day)).catch(() => ({}));
-    const pre = await preNudgeFor(c.user_id, today.input.apps, today.task?.title ?? null, tz, now).catch(() => ({}));
+    const after = await import("@/lib/whatsapp-after").then((x) => x.afterNudgeFor(c.user_id, day)).catch(counted("whatsappSend", ({})));
+    const pre = await preNudgeFor(c.user_id, today.input.apps, today.task?.title ?? null, tz, now).catch(counted("whatsappSend", ({})));
     const ranked = rankNudges(today.input, today.map.pendingAdmission, await firstName(c.user_id), day, live, after, pre);
     if (!ranked.length) continue;
     const history = await sentHistory(c.user_id);
@@ -425,7 +426,7 @@ export async function sweepWhatsApp(now = new Date()): Promise<{ checked: number
       let kind = "template";
       if (nudge.appId && inWindow(c.last_inbound_at, now)) {
         const W = await import("@/lib/whatsapp-sign");
-        if (await W.offerSign(c.user_id, c.phone!, nudge.appId).catch(() => false)) kind = "sign_pdf";
+        if (await W.offerSign(c.user_id, c.phone!, nudge.appId).catch(counted("whatsappSend", false))) kind = "sign_pdf";
       }
       if (kind === "template") id = await sendTemplate(c.phone!, nudge.template, nudge.params, nudge.path, nudge.quickReplies);
       await db().from("whatsapp_contacts").update({ last_sent_at: now.toISOString(), last_sent_key: nudge.key, updated_at: now.toISOString() }).eq("user_id", c.user_id);
@@ -454,7 +455,7 @@ export async function sendFollowup(userId: string, o: { dryRun?: boolean; now?: 
   // a dry run still composes the message, and says what would hold it back right now
   const hold = hour < 8 || hour >= 21 ? "night where they are" : active && now.getTime() - Date.parse(active) < 2 * 3600_000 ? "on Ivyward now" : null;
   if (hold && !o.dryRun) return { status: hold };
-  const today = await loadToday(userId).catch(() => null);
+  const today = await loadToday(userId).catch(counted("whatsappSend", null));
   if (!today?.task) return { status: "nothing waiting for them" };
   const msg = followupText(today.task, await firstName(userId), SITE.url);
   if (c.last_sent_key === msg.key) return { status: "already sent this", key: msg.key };

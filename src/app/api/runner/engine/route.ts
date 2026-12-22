@@ -18,6 +18,7 @@ import { levelOf } from "@/lib/portal-check";
 import { aiDown, ensureAiWorks, isOutage } from "@/lib/ai-health";
 import type { PasswordPolicy } from "@/lib/password-policy";
 import { plainNote } from "@/lib/plain-note";
+import { caught, counted } from "@/lib/caught";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -192,7 +193,7 @@ async function handle(req: NextRequest) {
       accountEmail: sheet.fields.email ?? "",
       school: sheet.school,
       // the way through this school's portal from earlier runs (page key -> the button that moved on)
-      routes: await knownRoute((app.programs as unknown as { school_id: string }).school_id).catch(() => ({})),
+      routes: await knownRoute((app.programs as unknown as { school_id: string }).school_id).catch(counted("schoolMemory", ({}))),
     });
   }
 
@@ -206,9 +207,9 @@ async function handle(req: NextRequest) {
       return NextResponse.json({ error: String((e as Error).message ?? e) }, { status: 400 });
     }
   }
-  const told = ["navigate", "decide", "see"].includes(b.op) ? await instructions(b.application).catch(() => []) : [];
+  const told = ["navigate", "decide", "see"].includes(b.op) ? await instructions(b.application).catch(counted("formFilling", [])) : [];
   const prog = app.programs as unknown as { name: string; degree: string | null; school_id: string };
-  const schoolNotes = b.op === "navigate" ? await applicationBrief(prog.school_id, levelOf(prog.degree, prog.name)).catch(() => "") : "";
+  const schoolNotes = b.op === "navigate" ? await applicationBrief(prog.school_id, levelOf(prog.degree, prog.name)).catch(counted("schoolMemory", "")) : "";
   const deps = serverDeps({ userId: uid, applicationId: b.application, jobId: null, sheet, readMail, host: () => host, instructions: told, schoolNotes, lean: leanRun(effortToday((row?.runner_state ?? {}) as RunnerState)) });
 
   if (b.op === "login_get") return NextResponse.json({ login: await deps.existingLogin() });
@@ -234,10 +235,10 @@ async function handle(req: NextRequest) {
   const o = b.outcome;
   const prev = (row?.runner_state ?? {}) as RunnerState;
   const state: RunnerState = { ...prev, ...(b.state as RunnerState), picks: { ...(prev.picks ?? {}), ...((b.state as RunnerState).picks ?? {}) }, last_url: b.url ?? prev.last_url };
-  if (b.op === "finish") await learnRoute(uid, (app.programs as unknown as { school_id: string }).school_id, (state.route ?? []).filter((x) => !(prev.route ?? []).some((y) => y.page === x.page && y.button === x.button))).catch(() => {});
-  if (b.host && state.accountAt && state.signedIn && !prev.signedIn) await learn(uid, (app.programs as unknown as { school_id: string }).school_id, "portal", `${b.host.replace(/^www\./, "")}:signup_ok`, {}).catch(() => {});
+  if (b.op === "finish") await learnRoute(uid, (app.programs as unknown as { school_id: string }).school_id, (state.route ?? []).filter((x) => !(prev.route ?? []).some((y) => y.page === x.page && y.button === x.button))).catch(counted("schoolMemory", undefined));
+  if (b.host && state.accountAt && state.signedIn && !prev.signedIn) await learn(uid, (app.programs as unknown as { school_id: string }).school_id, "portal", `${b.host.replace(/^www\./, "")}:signup_ok`, {}).catch(counted("schoolMemory", undefined));
   if (b.host) {
-    const login = await getLogin(uid, b.host, b.application).catch(() => null);
+    const login = await getLogin(uid, b.host, b.application).catch(counted("formFilling", null));
     if (login && login.status !== "verified" && (o.kind === "submitted" || state.signedIn)) await markLogin(login.id, "verified");
   }
   if (o.kind === "submitted") {
@@ -252,7 +253,7 @@ async function handle(req: NextRequest) {
     return NextResponse.json({ ok: true });
   }
   if (o.kind === "needs_you" && state.reachedSubmit) {
-    const need = await paymentNeeded(uid, b.application).catch(() => null);
+    const need = await paymentNeeded(uid, b.application).catch(caught("payments", null));
     if (need) {
       await db.from("applications").update({ runner_state: { ...state, reason: "unpaid" }, runner_status: "needs_you", runner_note: need.note.replace(/^ready to submit: /, "Ready to submit: "), runner_updated_at: new Date().toISOString() }).eq("id", b.application);
       await askToPay(uid, b.application, need, sheet.school);
@@ -264,7 +265,7 @@ async function handle(req: NextRequest) {
   if ((o.kind === "failed" || (o.kind === "needs_you" && ourSide({ status: app.status, runnerStatus: "needs_you", reason: o.reason ?? null, note: o.note }))) && (/AI is paused/i.test(o.note) || (await aiDown().catch(() => false)))) return paused(b.application, state, b.url);
   if (o.kind === "needs_you") {
     const note = chromeNote(o.reason, o.note).slice(0, 300);
-    if (o.reason === "question") await recordQuestions(uid, b.application, state.questions).catch(() => 0);
+    if (o.reason === "question") await recordQuestions(uid, b.application, state.questions).catch(counted("formFilling", 0));
     await db.from("applications").update({ runner_state: { ...state, ...stuckMark(prev, state, o.reason), reason: o.reason ?? null }, runner_status: "needs_you", runner_note: note, runner_updated_at: new Date().toISOString() }).eq("id", b.application);
     if (row?.runner_status !== "needs_you") await logEvent({ userId: uid, actor: "agent:runner", action: "runner.needs_you", applicationId: b.application, channel: "portal", context: { reason: o.reason ?? null, note, via: "chrome" } });
     if (ourSide({ status: app.status, runnerStatus: "needs_you", reason: o.reason ?? null, note })) await stallAlert(b.application, sheet.school, o.reason, note, b.url ?? null);

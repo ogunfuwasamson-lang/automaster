@@ -1,5 +1,6 @@
 import "server-only";
 import { sesReady, sesSend } from "@/lib/ses";
+import { unsubscribeHeaders } from "@/lib/unsubscribe";
 
 // Ivyward's own email (the daily digest and other notices to the applicant), sent from tryivyward.com. Emails to
 // schools never go this way: those go from the applicant's own Gmail (lib/gmail.ts).
@@ -54,7 +55,7 @@ async function viaResend(m: Mail, key: string): Promise<{ id: string }> {
         ...(m.html ? { html: m.html } : {}),
         ...(m.attachments?.length ? { attachments: m.attachments } : {}),
         ...(REPLY_TO() ? { reply_to: REPLY_TO() } : {}),
-        ...(m.unsubscribeUrl ? { headers: { "List-Unsubscribe": `<${m.unsubscribeUrl}>` } } : {}),
+        ...(m.unsubscribeUrl ? { headers: unsubscribeHeaders(m.unsubscribeUrl) } : {}),
         ...(m.tag ? { tags: [{ name: "kind", value: m.tag }] } : {}),
       }),
       signal: AbortSignal.timeout(15_000),
@@ -86,7 +87,7 @@ async function viaUnosend(m: Mail, key: string): Promise<{ id: string }> {
         ...(m.html ? { html: m.html } : {}),
         ...(m.attachments?.length ? { attachments: m.attachments.map((a) => ({ filename: a.filename, content: a.content, content_type: a.content_type ?? "application/octet-stream" })) } : {}),
         ...(REPLY_TO() ? { reply_to: REPLY_TO() } : {}),
-        ...(m.unsubscribeUrl ? { headers: { "List-Unsubscribe": `<${m.unsubscribeUrl}>` } } : {}),
+        ...(m.unsubscribeUrl ? { headers: unsubscribeHeaders(m.unsubscribeUrl) } : {}),
         ...(m.tag ? { tags: [{ name: "kind", value: m.tag }] } : {}),
         tracking: { open: false, click: false },
       }),
@@ -120,7 +121,7 @@ async function viaBrevo(m: Mail, key: string): Promise<{ id: string }> {
         ...(m.html ? { htmlContent: m.html } : {}),
         ...(m.attachments?.length ? { attachment: m.attachments.map((a) => ({ name: a.filename, content: a.content })) } : {}),
         ...(reply ? { replyTo: parseFrom(reply) } : {}),
-        ...(m.unsubscribeUrl ? { headers: { "List-Unsubscribe": `<${m.unsubscribeUrl}>` } } : {}),
+        ...(m.unsubscribeUrl ? { headers: unsubscribeHeaders(m.unsubscribeUrl) } : {}),
         ...(m.tag ? { tags: [m.tag] } : {}),
       }),
       signal: AbortSignal.timeout(15_000),

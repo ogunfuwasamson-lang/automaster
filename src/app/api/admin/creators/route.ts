@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import * as z from "zod/v4";
-import { requireUser } from "@/lib/supabase/server";
-import { admin } from "@/lib/supabase/admin";
+import { requireStaff } from "@/lib/staff";
 import { deleteCreator, markPackRefunded, payoutDetails, reviewPost, setCreatorStatus, setReferral, settleWithdrawal } from "@/lib/creators";
 
 // the operator's creator actions (admin console, Creators): approve or pause a creator, take back a refunded first pack's award, pay or
@@ -18,10 +17,8 @@ const Body = z.discriminatedUnion("action", [
 ]);
 
 export async function POST(req: NextRequest) {
-  const auth = await requireUser();
-  if (!auth) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  const { data: me } = await admin().from("profiles").select("is_admin").eq("id", auth.user.id).single();
-  if (!me?.is_admin) return NextResponse.json({ error: "not found" }, { status: 404 });
+  const auth = await requireStaff();
+  if (auth instanceof NextResponse) return auth;
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Fill in what's asked." }, { status: 400 });
   const b = parsed.data;

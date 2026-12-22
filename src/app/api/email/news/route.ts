@@ -1,30 +1,34 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { setOptOut, validUnsubscribe } from "@/lib/broadcast";
 import { logEvent } from "@/lib/events";
+import { fromOurPage, unsubscribePage } from "@/lib/unsubscribe";
 
 export const runtime = "nodejs";
 
 // the "stop these emails" link in Ivyward's news emails. no sign-in: the link carries a signature for that account.
-// GET (a click) shows a short page; POST is the one-click unsubscribe mail apps send.
-async function off(req: NextRequest) {
+// opening it asks; the button (or a mail app's one-click unsubscribe, also a POST) turns the emails off.
+function account(req: NextRequest): string | null {
   const u = req.nextUrl.searchParams.get("u") ?? "";
   const t = req.nextUrl.searchParams.get("t") ?? "";
-  if (!/^[0-9a-f-]{36}$/i.test(u) || !validUnsubscribe(u, t)) return false;
-  await setOptOut(u, true);
-  await logEvent({ userId: u, actor: "user", action: "email.news_off" }).catch(() => {});
-  return true;
+  return /^[0-9a-f-]{36}$/i.test(u) && validUnsubscribe(u, t) ? u : null;
 }
 
-const page = (ok: boolean) =>
-  new NextResponse(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ivyward emails</title><meta name="robots" content="noindex"></head><body style="margin:0;background:#fafafa;font:16px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#18181b"><main style="max-width:520px;margin:12vh auto;padding:0 20px"><h1 style="font:400 28px Georgia,serif;margin:0 0 12px">${ok ? "You won't get Ivyward news emails anymore" : "That link didn't work"}</h1><p style="color:#52525b;margin:0 0 20px">${ok ? "Emails about your own applications (a question from a school form, a deadline, a payment) still come, because the agents need you for those. You can change this any time in Settings." : "It may have been cut short by your mail app. Sign in and turn news emails off in Settings."}</p><a href="https://tryivyward.com/settings" style="color:#9b2c4e">Open Settings</a></main></body></html>`,
-    { status: ok ? 200 : 400, headers: { "content-type": "text/html; charset=utf-8" } },
-  );
+const SETTINGS = { href: "https://tryivyward.com/settings", label: "Open Settings" };
+const KEPT = "Emails about your own applications (a question from a school form, a deadline, a payment) still come, because the agents need you for those.";
+const html = (page: string, status = 200) => new NextResponse(page, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+const badLink = () => html(unsubscribePage({ title: "That link didn't work", body: "It may have been cut short by your mail app. Sign in and turn news emails off in Settings.", link: SETTINGS }), 400);
 
 export async function GET(req: NextRequest) {
-  return page(await off(req));
+  if (!account(req)) return badLink();
+  return html(unsubscribePage({ title: "Stop Ivyward news emails?", body: KEPT, button: "Stop news emails", link: SETTINGS }));
 }
 
 export async function POST(req: NextRequest) {
-  return (await off(req)) ? NextResponse.json({ ok: true }) : NextResponse.json({ error: "invalid link" }, { status: 400 });
+  const person = fromOurPage(await req.text().catch(() => ""));
+  const u = account(req);
+  if (!u) return person ? badLink() : NextResponse.json({ error: "invalid link" }, { status: 400 });
+  await setOptOut(u, true);
+  await logEvent({ userId: u, actor: "user", action: "email.news_off" }).catch(() => {});
+  if (!person) return NextResponse.json({ ok: true });
+  return html(unsubscribePage({ title: "You won't get Ivyward news emails anymore", body: `${KEPT} You can change this any time in Settings.`, link: SETTINGS }));
 }
