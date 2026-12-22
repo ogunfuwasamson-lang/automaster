@@ -22,6 +22,26 @@ export interface PublicFunding {
   checked_at: string | null;
 }
 
+// the same award loaded from two lists (name, giver and official page all the same) has one page: the record with a date
+// ahead, then a stated date, then the longer list of levels. Returns each spare record's slug and the slug that stays
+export function twins(rows: readonly (PublicFunding & { url?: string | null })[], today: string): Map<string, string> {
+  const by = new Map<string, (PublicFunding & { url?: string | null })[]>();
+  for (const r of rows) {
+    const page = (r.url ?? "").toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/[#?].*$/, "").replace(/\/+$/, "");
+    if (!page) continue;
+    const key = [r.name, r.institution ?? r.sponsor ?? "", page].map((x) => x.toLowerCase().replace(/\s+/g, " ").trim()).join("|");
+    by.set(key, [...(by.get(key) ?? []), r]);
+  }
+  const worth = (r: PublicFunding) => (r.deadline ? (r.deadline >= today ? 200 : 100) : 0) + (r.full_funding ? 20 : 0) + (r.amount_max != null ? 10 : 0) + (r.levels?.length ?? 0);
+  const spare = new Map<string, string>();
+  for (const group of by.values()) {
+    if (group.length < 2) continue;
+    const [keep, ...rest] = [...group].sort((a, b) => worth(b) - worth(a) || a.slug.localeCompare(b.slug));
+    for (const r of rest) spare.set(r.slug, keep.slug);
+  }
+  return spare;
+}
+
 export const fundingPath = (slug: string) => `/funding/${slug}`;
 
 // a record a public page may show: open to international students, checked (not waiting for a person, not rejected)
@@ -86,11 +106,20 @@ function money(n: number, currency: string): string {
   }
 }
 
+// a figure this large is the whole pot a school shares out, not what one student gets: the University of Manitoba's
+// awards system lists "$750,000.00" for entrance scholarships worth a few thousand each (audit, dec 2026). Shown as the
+// award it would mislead, and we don't know the real share, so the page says to check. In the currencies where a
+// year's study costs tens of thousands; a yen or naira figure this size is ordinary
+const POT = 200_000;
+const POT_CURRENCY = new Set(["USD", "CAD", "GBP", "EUR", "AUD", "NZD", "CHF", "SGD"]);
+export const wholePot = (amount: number | string | null | undefined, currency: string | null | undefined) => POT_CURRENCY.has(currency ?? "") && Number(amount ?? 0) >= POT;
+
 // "Up to €10,000 a year", "$5,000 to $8,000", "Full funding", or the page's own words when it gives no figure
 export function amountText(r: Pick<PublicFunding, "amount_min" | "amount_max" | "currency" | "amount_period" | "amount_note" | "full_funding">): string | null {
   const lo = r.amount_min == null ? null : Number(r.amount_min);
   const hi = r.amount_max == null ? null : Number(r.amount_max);
   const cur = r.currency && /^[A-Z]{3}$/.test(r.currency) ? r.currency : null;
+  if (!r.full_funding && (wholePot(hi, cur) || wholePot(lo, cur))) return null;
   const per = PERIOD[r.amount_period ?? ""] ?? "";
   let figure: string | null = null;
   if (cur && hi != null && Number.isFinite(hi) && hi > 0) {

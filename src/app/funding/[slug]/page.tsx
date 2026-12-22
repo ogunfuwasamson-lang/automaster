@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { ArticleJsonLd } from "@/components/seo/json-ld";
 import { AlertSignup } from "@/components/growth/alert-signup";
 import { ShareRow } from "@/components/growth/share-row";
 import { Crumbs, Cta, LibraryShell, Related, ShortAnswer, longDate } from "@/components/library/library";
 import { metaDescription, pageTitle } from "@/lib/meta-text";
-import { fundingBySlug, publicFunding } from "@/lib/funding-public";
+import { fundingBySlug, keptSlug, publicFunding } from "@/lib/funding-public";
 import { amountText, categoryText, countryName, countrySlug, coverLines, deadlineText, fundingPath, levelText, listText, modeText, requirementLines, summaryLine, titleFor, whoText } from "@/lib/funding-pages";
 
 // one award from the funding catalog that's open to international students (lib/funding-pages). Read on the first
@@ -57,7 +57,10 @@ function List({ title, items }: { title: string; items: string[] }) {
 }
 
 export default async function FundingPage({ params }: P) {
-  const r = await fundingBySlug((await params).slug);
+  const { slug } = await params;
+  const kept = await keptSlug(slug);
+  if (kept) permanentRedirect(fundingPath(kept));
+  const r = await fundingBySlug(slug);
   if (!r) notFound();
   const path = fundingPath(r.slug);
   const day = today();
