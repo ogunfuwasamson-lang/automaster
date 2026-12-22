@@ -38,7 +38,7 @@ describe("trying a new Supabase key", () => {
     expect((await works("NEXT_PUBLIC_SUPABASE_ANON_KEY", "sb_publishable_mistyped")).ok).toBe(false);
   });
   it("says why it refused one, and never repeats the key", async () => {
-    for (const [bad, why] of [["sb_secret_abcde\u2022\u2022\u2022\u2022", "copy button"], [`${SERVER}\nmore`, "copy button"], ["hello-there", "doesn't start like"], ["sb_secret_mistyped", "answered 401"]]) {
+    for (const [bad, why] of [["sb_secret_abcde\u2022\u2022\u2022\u2022", "Copy API key"], [`${SERVER}\nmore`, "2 lines"], ["sb_secret_ab cde", "a space"], ["hello-there", "doesn't start like"], ["sb_secret_mistyped", "answered 401"]]) {
       const r = await works("SUPABASE_SERVICE_ROLE_KEY", bad);
       expect(r.ok).toBe(false);
       expect(r.said).toContain(why);

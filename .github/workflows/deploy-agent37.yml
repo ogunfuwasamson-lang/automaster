@@ -28,6 +28,10 @@ on:
         description: "Create the second machine for form filling (a monthly cost at Agent37)"
         type: boolean
         default: false
+      check_keys:
+        description: "Only check that the saved keys work (nothing is deployed)"
+        type: boolean
+        default: false
 concurrency: { group: agent37-deploy, cancel-in-progress: false }
 permissions: { contents: read }
 jobs:
@@ -51,6 +55,7 @@ jobs:
           AGENT37_INSTANCE_ID: ${{ secrets.AGENT37_INSTANCE_ID }}
           ENV_FILE: ${{ secrets.AGENT37_ENV }}
           FORMS_MACHINE: "${{ inputs.forms_machine && 'create' || '' }}"
+          CHECK_KEYS: "${{ inputs.check_keys && 'only' || '' }}"
           OVERRIDE_COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
           OVERRIDE_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           # Supabase's publishable key: public, every page carries it. it replaces the older "anon" key, so the older
@@ -79,6 +84,7 @@ jobs:
             # a wrong Supabase key would take the site down: try it first, and keep the one in AGENT37_ENV if it fails.
             # only a server key can read a row here; a public one gets an empty list
             if [ "$name" = SUPABASE_SERVICE_ROLE_KEY ] || [ "$name" = NEXT_PUBLIC_SUPABASE_ANON_KEY ]; then
+              val=$(printf '%s' "$val" | sed -E '1s/^[[:space:]]+//; $s/[[:space:]]+$//') # a space or line break caught when copying
               base=$(grep -E '^NEXT_PUBLIC_SUPABASE_URL=' deploy/agent37/env.production | cut -d= -f2- | tr -d '"' | sed 's#/*$##')
               if ! why=$(VAL="$val" bash deploy/agent37/try-key.sh "$name" "$base"); then echo "::warning::the separately saved $name doesn't work, so the older one stays: $why"; continue; fi
             fi
@@ -87,5 +93,6 @@ jobs:
             mv deploy/agent37/env.tmp deploy/agent37/env.production
             echo "using the separately saved $name"
           done
+          if [ "$CHECK_KEYS" = only ]; then rm -f deploy/agent37/env.production; echo "only checked the keys: nothing was deployed"; exit 0; fi
           bash deploy/agent37/deploy.sh
           rm -f deploy/agent37/env.production
