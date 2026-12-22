@@ -8,6 +8,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { UploadButtons } from "@/components/docs/upload-button";
 import { Field, Input, Select } from "@/components/ui/field";
 import { Panel } from "@/components/ui/page";
+import { BasicsStep } from "./basics-step";
 
 type Admission = { verified: boolean; source: string | null; mail: boolean; busy: boolean };
 
@@ -20,6 +21,8 @@ export function Milestones({
   essaysTotal,
   essaysApproved,
   admission,
+  closed = false,
+  basics,
 }: {
   id: string;
   userId: string;
@@ -27,6 +30,8 @@ export function Milestones({
   essaysTotal: number;
   essaysApproved: number;
   admission?: Admission | null;
+  closed?: boolean; // its round has closed: decided on the card above, before signing
+  basics?: { ask: string[]; start: Record<string, string> } | null; // details every form asks for, not on file yet
 }) {
   const [busy, setBusy] = useState(false);
   const [decision, setDecision] = useState("admitted");
@@ -68,14 +73,15 @@ export function Milestones({
           {!essaysTotal
             ? "Pieces appear here once the strategist knows what this application asks for."
             : left
-              ? `Approve ${left} more ${left === 1 ? "piece" : "pieces"} below, then sign. After that the agents find the portal, create your account and submit.`
-              : "Everything is approved. Sign below and the agents find the portal, create your account and submit."}
+              ? `Approve ${left} more ${left === 1 ? "piece" : "pieces"} below, then sign. After that the agents find the school's application form, create your account and fill it in.`
+              : "Everything is approved. Sign below and the agents find the school's application form, create your account and fill it in."}
         </p>
+        {basics && essaysTotal > 0 && left === 0 && <BasicsStep ask={basics.ask} start={basics.start} />}
         <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-background p-4 text-[13px] leading-relaxed">
           <input type="checkbox" checked={attest} onChange={(e) => setAttest(e.target.checked)} className="mt-0.5 size-4 accent-[var(--color-foreground)]" />
           <span>{ATTESTATION}</span>
         </label>
-        <Button disabled={busy || !attest || !essaysTotal || left > 0} onClick={() => act({ action: "approve_packet", attest: true }, "Signed. The agents are submitting it.")}>
+        <Button disabled={busy || !attest || !essaysTotal || left > 0 || closed || !!basics} onClick={() => act({ action: "approve_packet", attest: true }, "Signed. The agents are submitting it.")}>
           {busy ? "Signing…" : "Sign and submit for me"}
         </Button>
       </Panel>

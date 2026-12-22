@@ -3,7 +3,7 @@
 //
 // the message is about the programme only: never the sharer's fit, status or profile, never their name, never a
 // promise of admission, never Ivyward's own prices. deadlines move, so it points to the page with the official link.
-import { targetDeadline, upcomingDeadlines, type DeadlineRow } from "@/lib/fit";
+import { pickDeadline, usableDates, type Round } from "@/lib/deadline";
 
 export type ShareProgram = {
   id: string;
@@ -17,7 +17,7 @@ export type ShareProgram = {
   ielts_min?: number | string | null;
   toefl_min?: number | null;
   fee_waiver?: string | null;
-  deadlines?: Partial<DeadlineRow>[] | null;
+  deadlines?: Round[] | null;
   verified_at?: string | null;
   school: { name: string; city?: string | null; state?: string | null; country?: string | null };
 };
@@ -60,12 +60,14 @@ const NOT_FOUND = /not found|unknown|unclear|no (official )?information|conflict
 
 export function shareFacts(p: ShareProgram, today: string): ShareFacts {
   const scholarship = p.degree === "Scholarship";
-  const rows = (p.deadlines ?? []).filter((d): d is DeadlineRow => typeof d?.date === "string").map((d) => ({ round: d.round ?? "", date: d.date, funding_priority: d.funding_priority ?? "unknown", notes: d.notes ?? "" }) as DeadlineRow);
-  const next = targetDeadline(rows, today, { international: true });
-  const later = upcomingDeadlines(rows, today)
-    .filter((d) => d !== next && d.date !== next?.date)
+  const rows = p.deadlines ?? [];
+  // shared with a friend abroad: the rounds open to them (lib/deadline)
+  const due = pickDeadline(rows, today, {}, p.school);
+  const next = due.state === "open" ? due : null;
+  const later = usableDates(rows, today, {}, p.school)
+    .filter((d) => d > (next?.date ?? today))
     .slice(0, 3)
-    .map((d) => ({ when: longDay(d.date), round: d.round.split("(")[0].trim().slice(0, 70) }));
+    .map((d) => ({ when: longDay(d), round: (rows.find((r) => r.date === d)?.round ?? "").split("(")[0].trim().slice(0, 70) }));
   const ielts = p.ielts_min != null && `${p.ielts_min}` !== "" ? `IELTS ${p.ielts_min}` : null;
   const toefl = p.toefl_min ? `TOEFL ${p.toefl_min}` : null;
   const place = [p.school.city, p.school.country].filter(Boolean).join(", ") || null;
@@ -74,7 +76,7 @@ export function shareFacts(p: ShareProgram, today: string): ShareFacts {
     program: scholarship ? null : p.name,
     place: scholarship ? (p.school.country ?? null) : place,
     length: scholarship ? null : lengthOf(p.duration_months),
-    deadline: next ? { date: next.date, when: longDay(next.date), note: next.funding_priority === "yes" ? "scholarship round" : null } : null,
+    deadline: next ? { date: next.date, when: longDay(next.date), note: next.funding ? "scholarship round" : null } : null,
     later,
     tuition: !scholarship && p.tuition_usd ? `about ${usd(p.tuition_usd)} a year` : null,
     fee: p.app_fee_usd == null ? null : p.app_fee_usd === 0 ? "none" : usd(p.app_fee_usd),

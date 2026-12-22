@@ -20,9 +20,11 @@ import { searchSize } from "@/lib/credit-prices";
 import { BudgetExceeded } from "@/lib/budget";
 import { NO_CREDITS_REASON } from "@/lib/credit-rules";
 import { daySlot, researchAt } from "@/lib/drop";
-import { screen, targetDeadline } from "@/lib/fit";
+import { applicantOf, dateOf, pickDeadline, type Applicant } from "@/lib/deadline";
+import { screen } from "@/lib/fit";
 import { canTransition, type AppStatus } from "@/lib/app-state";
 import { findInstitution, isDefunct, linkSchool, registryBrief } from "@/lib/institutions";
+import { namesFor } from "@/lib/programme-name";
 
 const today = () => new Date().toISOString().slice(0, 10);
 export const slugify = (s: string) =>
@@ -240,15 +242,15 @@ export async function upsertProgram(f: ProgramFacts, sources: string[]) {
   return { schoolId: school.id as string, programId: program.id as string };
 }
 
-async function placeApplication(userId: string, programId: string, f: ProgramFacts, verdict: AppStatus, reasons: string[], who: { term?: string | null; international?: boolean } = {}) {
+async function placeApplication(userId: string, programId: string, f: ProgramFacts, verdict: AppStatus, reasons: string[], who: Applicant = {}) {
   const db = admin();
-  const deadline = targetDeadline(f.deadlines, today(), who);
+  const due = pickDeadline(f.deadlines, today(), who, f);
   const fields = {
     tier: f.tier,
     fit_score: Math.max(0, Math.min(10, parseFloat(f.fit_score) || 0)),
     fit_reasoning: [f.fit_reasoning, ...reasons.map((r) => `⚑ ${r}`), ...f.red_flags.map((r) => `⚑ ${r}`)].join("\n"),
     angle: f.angle,
-    target_deadline: deadline?.date ?? null,
+    target_deadline: dateOf(due),
     portal_url: normalizeUrl(f.program_url), // the program page; the runner looks for the real portal before using it
   };
   const { data: existing } = await db.from("applications").select("id, status").eq("user_id", userId).eq("program_id", programId).maybeSingle();
@@ -496,6 +498,16 @@ find and report: degree type and length; ${programChecklist(levelOf(profile))}; 
     // a closing date set by the application system (UCAS for UK bachelor's courses) when the course pages gave none
     if (levelOf(profile) === "undergraduate")
       facts.deadlines = withSystemDeadlines(facts.deadlines, { school: facts.school_name, program: facts.program_name, country: facts.country, region: facts.region, term: row?.target_term ?? profile.goals.target_term ?? null });
+    // named for what it is, or for what was asked: never saved as "" or "unknown" (lib/programme-name)
+    if (!cached) {
+      const names = namesFor({ school: facts.school_name, program: facts.program_name }, { school: p.school, program: p.program });
+      if (!names) {
+        await logEvent({ userId: job.user_id, actor: "agent:recon", action: "program.skipped", reasoning: "the research found no programme to name", context: { school: p.school, program: p.program } });
+        return { verdict: "skipped", reason: "no programme named" };
+      }
+      facts.school_name = names.school;
+      facts.program_name = names.program;
+    }
     // one school, one record: when the official registry already ties this institution to a school on file, use
     // that school's name ("UNSW Sydney" and "University of New South Wales" were two schools, and one applicant got
     // the same program prepared twice)
@@ -508,11 +520,9 @@ find and report: degree type and length; ${programChecklist(levelOf(profile))}; 
     const { schoolId, programId } = cached ? { schoolId: cached.schoolId, programId: cached.programId } : await upsertProgram(facts, found.sources);
     if (inst) await linkSchool(schoolId, inst).catch(() => {});
     const { verdict, reasons } = screen(profile, facts, today());
-    // the deadline that applies to this applicant: their intake, and the international round when they're from abroad
-    const home = (profile.identity.citizenship ?? "").toLowerCase().replace(/[^a-z]/g, "");
-    const there = (facts.country ?? "").toLowerCase().replace(/[^a-z]/g, "");
-    const international = !!home && !!there && !home.startsWith(there.slice(0, 5)) && !there.startsWith(home.slice(0, 5));
-    const appId = await placeApplication(job.user_id, programId, facts, verdict, reasons, { term: row?.target_term ?? profile.goals.target_term ?? null, international });
+    // the deadline that applies to this applicant: their start, and the rounds open to someone with their passport
+    const who = applicantOf(profile);
+    const appId = await placeApplication(job.user_id, programId, facts, verdict, reasons, { ...who, term: row?.target_term ?? who.term });
 
     await logEvent({
       userId: job.user_id,

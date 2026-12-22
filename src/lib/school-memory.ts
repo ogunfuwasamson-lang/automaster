@@ -120,6 +120,25 @@ export async function portalNeedsChrome(schoolId: string | null | undefined, por
   return null;
 }
 
+// of these schools, the ones whose application site turns cloud browsers away (the shortlist says so before anything is
+// written for them). host: the site we'd apply on, when it's known
+export async function chromeOnly(schools: { id: string; host: string }[]): Promise<Set<string>> {
+  const out = new Set<string>();
+  const hosts = new Map<string, Set<string>>();
+  for (const s of schools) if (s.id && s.host) hosts.set(s.id, (hosts.get(s.id) ?? new Set()).add(s.host));
+  if (!hosts.size) return out;
+  const { data, error } = await admin().from("school_knowledge").select("school_id, kind, key, value, confirmations, failures, contributors, last_seen").eq("kind", "portal").in("school_id", [...hosts.keys()].slice(0, 200)).or("key.like.%:signup_blocked,key.like.%:cloud_blocked,key.like.%:signup_ok").limit(1000);
+  if (error) return out;
+  const facts = (data ?? []) as unknown as (Fact & { school_id: string })[];
+  for (const [id, hs] of hosts)
+    for (const h of hs) {
+      const get = (k: string) => facts.find((f) => f.school_id === id && f.key === `${h}:${k}`);
+      const ok = get("signup_ok")?.confirmations ?? 0;
+      if ([get("signup_blocked"), get("cloud_blocked")].some((f) => f && trusted(f) && f.confirmations > ok)) out.add(id);
+    }
+  return out;
+}
+
 // form labels on this portal and the profile key that filled them in submitted applications
 export async function fieldHints(schoolId: string | null | undefined, portalHost: string): Promise<Map<string, string>> {
   const out = new Map<string, string>();

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { screen, targetDeadline, upcomingDeadlines, daysUntil, type ProgramFactsLite } from "@/lib/fit";
+import { screen, upcomingDeadlines, daysUntil, type ProgramFactsLite } from "@/lib/fit";
 import { emptyProfile, mergeProfile } from "@/lib/profile";
 
 const today = "2026-10-24";
@@ -26,7 +26,7 @@ describe("screen", () => {
     expect(screen(me, { ...good, test_policy: "required" }, today).verdict).toBe("dropped");
   });
   it("drops programs whose deadlines all passed", () => {
-    const old = { ...good, deadlines: [{ round: "R1", date: "2026-10-01", funding_priority: "yes" as const, notes: "" }] };
+    const old = { ...good, deadlines: [{ round: "Final", date: "2026-10-01", funding_priority: "yes" as const, notes: "" }] };
     expect(screen(me, old, today).verdict).toBe("dropped");
   });
   it("funding never blocks the shortlist (admissions first)", () => {
@@ -44,11 +44,6 @@ describe("screen", () => {
 });
 
 describe("deadlines", () => {
-  it("prefers the upcoming funding round", () => {
-    expect(targetDeadline(good.deadlines, today)?.round).toBe("R1");
-    expect(targetDeadline(good.deadlines, "2026-12-02")?.round).toBe("R2");
-    expect(targetDeadline(good.deadlines, "2027-03-01")).toBeNull();
-  });
   it("ignores malformed dates", () => {
     expect(upcomingDeadlines([{ round: "x", date: "Jan 15", funding_priority: "no", notes: "" }], today)).toEqual([]);
   });

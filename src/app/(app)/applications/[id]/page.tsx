@@ -45,6 +45,12 @@ import { DeleteApplication } from "./delete-application";
 import { PayToSubmit } from "@/components/billing/pay";
 import { confirmReturn, paymentNeeded } from "@/lib/billing";
 import { loadSheet } from "@/lib/runner";
+import { applicantOf, pickDeadline } from "@/lib/deadline";
+import { closedNow } from "@/lib/deadline-check";
+import { basicsToAsk } from "@/lib/form-basics";
+import type { PortalDetails } from "@/lib/portal-fields";
+import { CREDITS } from "@/lib/credit-prices";
+import { ClosedCard } from "./closed-card";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Application" };
@@ -140,7 +146,7 @@ export default async function ApplicationPage({
     // "pause everything" from the dashboard: said on every application, not only in the header
     auth.sb.from("ripcords").select("id").eq("active", true).eq("scope_kind", "all").limit(1),
     // operators also see the agents' own notes, the run history and a retry
-    auth.sb.from("profiles").select("is_admin").eq("id", auth.user.id).maybeSingle(),
+    auth.sb.from("profiles").select("is_admin, portal_details").eq("id", auth.user.id).maybeSingle(),
   ]);
   if (!app) notFound();
   const pausedAll = !!cords?.length;
@@ -290,6 +296,7 @@ export default async function ApplicationPage({
   });
 
   const step = JOURNEY_STEP[app.status] ?? 0;
+  const portal = (me0 as { portal_details?: unknown } | null)?.portal_details ?? null;
   const isAdmin = !!(me0 as { is_admin?: boolean } | null)?.is_admin;
   // where the agents stand on the portal: one line of milestones and one sentence (lib/portal-progress)
   const rs = ((app as { runner_state?: RunView & { reason?: string | null; paused?: boolean; last_url?: string; debug?: { errors?: string[]; complaints?: string[] } } }).runner_state ?? {}) as RunView & { reason?: string | null; paused?: boolean; last_url?: string; debug?: { errors?: string[]; complaints?: string[] } };
@@ -306,6 +313,58 @@ export default async function ApplicationPage({
   // the deadline on google calendar: shown while the date is still to come and the application is on the list
   const calendarOn = gcalReady() && days !== null && days >= 0 && ["shortlisted", "preparing", "ready_for_review", "packet_approved"].includes(app.status) ? !!(await calendarAccount(auth.user.id).catch(() => null)) : null;
   const strategizing = busy.some((j) => j.agent === "strategist");
+  // something other than paying is theirs to do on the school's form: it goes first, on its own
+  const otherStep = yourTurn(portalView) && !["credits", "unpaid"].includes(rs.reason ?? "");
+  // which round this is for, and whether it's still open (lib/deadline)
+  const today = new Date().toISOString().slice(0, 10);
+  const due = p.degree === "Scholarship" ? null : pickDeadline(p.deadlines, today, applicantOf(me), p.schools);
+  const closed = ["shortlisted", "preparing", "ready_for_review"].includes(app.status) && !previewMode() ? await closedNow(id).catch(() => null) : null;
+  const details = (portal as PortalDetails | null) ?? {};
+  const ask = ["preparing", "ready_for_review"].includes(app.status) ? basicsToAsk(details) : [];
+  const names = (me?.identity.full_name ?? "").trim().split(/\s+/).filter(Boolean);
+  const basics = ask.length
+    ? { ask, start: { legal_first_name: names[0] ?? "", legal_last_name: names.length > 1 ? names[names.length - 1] : "", country: me?.identity.country_of_residence ?? "" } }
+    : null;
+
+  const toRead = app.status === "ready_for_review" && essayData.length > 0;
+  const docsBlock = docs && (
+        <DocChecklist
+          userId={auth.user.id}
+          school={p.degree === "Scholarship" ? p.name : p.schools.name}
+          deadline={app.target_deadline}
+          rows={docs.rows}
+          done={docs.done}
+          total={docs.total}
+          letter={letter}
+        />
+      );
+  const essaysBlock = (essayData.length > 0 || !busy.length) && (
+        <Section
+          id="essays"
+          title="Essays and answers"
+          description={
+            essayData.length ? (
+              <>
+                Drafts are a starting point: make them your own words, then
+                approve. Approving means &ldquo;this is mine and every fact in
+                it is true.&rdquo;
+              </>
+            ) : undefined
+          }
+        >
+          {essayData.length ? (
+            <EssayTabs essays={essayData} lock={essayLock(app.status)} applicationId={app.id} />
+          ) : (
+            <Empty
+              title="No essays yet"
+              body="Prepare this application and the strategist finds out what it asks for: essays, short answers, documents."
+              action={
+                <PrepareButton id={id} replan={false} busy={strategizing} />
+              }
+            />
+          )}
+        </Section>
+      );
 
   return (
     <div className="mx-auto max-w-4xl space-y-8">
@@ -388,7 +447,11 @@ export default async function ApplicationPage({
                     year: "numeric",
                     timeZone: "UTC",
                   })
-                : "Not found yet"}
+                : due?.state === "not_out"
+                  ? "Not out yet"
+                  : due?.state === "rolling"
+                    ? "No fixed date"
+                    : "Not found yet"}
               {days !== null && days >= 0 ? (
                 <span className="font-normal text-muted">
                   {" "}
@@ -398,6 +461,15 @@ export default async function ApplicationPage({
                     : `${days} day${days === 1 ? "" : "s"} left`}
                   )
                 </span>
+              ) : null}
+              {due?.state === "not_out" && !app.target_deadline ? (
+                <span className="font-normal text-muted"> (this year&apos;s was {shortDay(due.like.date)})</span>
+              ) : due?.state === "rolling" && !app.target_deadline ? (
+                <span className="font-normal text-muted"> (until places run out, so apply early)</span>
+              ) : days !== null && days < 0 && !sent ? (
+                <span className="font-normal text-stop"> (passed)</span>
+              ) : due?.state === "closed" && due.later?.date === app.target_deadline ? (
+                <span className="font-normal text-muted"> for {due.later?.start ?? "the next start"}</span>
               ) : null}
               {calendarOn === true || sp.calendar === "connected" ? (
                 <span className="ml-2 inline-flex items-center gap-1 text-[13px] font-normal text-muted">
@@ -464,14 +536,7 @@ export default async function ApplicationPage({
         </ol>
       </header>
 
-      {share && (app.attested_at || sent) && (
-        <ShareAsk
-          s={share}
-          storageKey={`iv_share_ask_app_${id}`}
-          title={sent ? `Your ${share.school} application is in. Know someone who'd want to apply too?` : `You've signed ${share.school}'s application. Know someone who'd want to study there too?`}
-          body="Send them the deadline, fees and requirements, with a link to apply. If they join through it and finish setup, you both get one application free."
-        />
-      )}
+      {closed && <ClosedCard id={id} line={closed.line} later={closed.later} today={today} />}
 
       {busy.length > 0 && (
         <Notice tone="plain">
@@ -490,52 +555,8 @@ export default async function ApplicationPage({
         </Notice>
       )}
 
-      <WhatsLeft
-        steps={planFor({
-          status: app.status,
-          essaysTotal: essayData.filter((e) => e.kind !== "video_or_interview")
-            .length,
-          essaysApproved: essayData.filter(
-            (e) => e.kind !== "video_or_interview" && e.approved,
-          ).length,
-          essaysWorking: essayData.some((e) => e.working) || busy.length > 0,
-          attested: !!app.attested_at,
-          runnerStatus: ours ? "running" : app.runner_status,
-          runnerNote: portalLine,
-          openQuestions: asked?.length ?? 0,
-          fee: p.app_fee_usd,
-          waiver: app.fee_waiver_status,
-          deadline: app.target_deadline,
-        })}
-      />
-
-      {docs && (
-        <DocChecklist
-          userId={auth.user.id}
-          school={p.degree === "Scholarship" ? p.name : p.schools.name}
-          deadline={app.target_deadline}
-          rows={docs.rows}
-          done={docs.done}
-          total={docs.total}
-          letter={letter}
-        />
-      )}
-
-      <Milestones
-        id={id}
-        userId={auth.user.id}
-        admission={admission}
-        status={app.status}
-        essaysTotal={
-          essayData.filter((e) => e.kind !== "video_or_interview").length
-        }
-        essaysApproved={
-          essayData.filter((e) => e.kind !== "video_or_interview" && e.approved)
-            .length
-        }
-      />
-
-      {pay && pay.kind !== "request" && (
+      {/* signed: the one thing in the way comes first. a payment waits while something else is theirs to do */}
+      {pay && pay.kind !== "request" && !otherStep && (
         <div id="pay" className="scroll-mt-24">
         <PayToSubmit
           applicationId={id}
@@ -610,6 +631,66 @@ export default async function ApplicationPage({
         </div>
       )}
 
+      {pay && otherStep && <p className="px-1 text-[13px] text-muted">When that&apos;s done, submitting uses {CREDITS.application} credits. You can add them any time in <Link href="/credits" className="underline underline-offset-4">Credits</Link>.</p>}
+
+      {(asked ?? []).length > 0 && (
+        <div id="questions" className="scroll-mt-24">
+        <QuestionsCard
+          title={`${p.schools.name} is asking`}
+          questions={(asked ?? []).map((q) =>
+            toAsk({
+              id: q.id as string,
+              question: q.question as string,
+              options: (q.options as string[]) ?? [],
+              field_type: q.field_type as string | null,
+              school: p.schools.name,
+              application_id: id,
+            }),
+          )}
+        />
+        </div>
+      )}
+
+      <WhatsLeft
+        steps={planFor({
+          status: app.status,
+          essaysTotal: essayData.filter((e) => e.kind !== "video_or_interview")
+            .length,
+          essaysApproved: essayData.filter(
+            (e) => e.kind !== "video_or_interview" && e.approved,
+          ).length,
+          essaysWorking: essayData.some((e) => e.working) || busy.length > 0,
+          attested: !!app.attested_at,
+          runnerStatus: ours ? "running" : app.runner_status,
+          runnerNote: portalLine,
+          openQuestions: asked?.length ?? 0,
+          fee: p.app_fee_usd,
+          waiver: app.fee_waiver_status,
+          deadline: app.target_deadline,
+        })}
+      />
+
+      {/* written and waiting to be read: the essays, then the signature, then the papers. otherwise the papers first */}
+      {toRead && essaysBlock}
+
+      <Milestones
+        id={id}
+        userId={auth.user.id}
+        admission={admission}
+        closed={!!closed}
+        basics={basics}
+        status={app.status}
+        essaysTotal={
+          essayData.filter((e) => e.kind !== "video_or_interview").length
+        }
+        essaysApproved={
+          essayData.filter((e) => e.kind !== "video_or_interview" && e.approved)
+            .length
+        }
+      />
+
+      {docsBlock}
+
       {isAdmin && ["packet_approved", "submitted"].includes(app.status) && (
         <RunHistory
           userId={auth.user.id}
@@ -634,24 +715,6 @@ export default async function ApplicationPage({
         />
       )}
 
-      {(asked ?? []).length > 0 && (
-        <div id="questions" className="scroll-mt-24">
-        <QuestionsCard
-          title={`${p.schools.name} is asking`}
-          questions={(asked ?? []).map((q) =>
-            toAsk({
-              id: q.id as string,
-              question: q.question as string,
-              options: (q.options as string[]) ?? [],
-              field_type: q.field_type as string | null,
-              school: p.schools.name,
-              application_id: id,
-            }),
-          )}
-        />
-        </div>
-      )}
-
       {briefText && (
         <AngleCard
           angle={(app as { angle?: string | null }).angle ?? null}
@@ -660,33 +723,7 @@ export default async function ApplicationPage({
         />
       )}
 
-      {(essayData.length > 0 || !busy.length) && (
-        <Section
-          id="essays"
-          title="Essays and answers"
-          description={
-            essayData.length ? (
-              <>
-                Drafts are a starting point: make them your own words, then
-                approve. Approving means &ldquo;this is mine and every fact in
-                it is true.&rdquo;
-              </>
-            ) : undefined
-          }
-        >
-          {essayData.length ? (
-            <EssayTabs essays={essayData} lock={essayLock(app.status)} applicationId={app.id} />
-          ) : (
-            <Empty
-              title="No essays yet"
-              body="Prepare this application and the strategist finds out what it asks for: essays, short answers, documents."
-              action={
-                <PrepareButton id={id} replan={false} busy={strategizing} />
-              }
-            />
-          )}
-        </Section>
-      )}
+      {!toRead && essaysBlock}
 
       {convos.length > 0 && (
         <Link
@@ -772,6 +809,17 @@ export default async function ApplicationPage({
           )}
         </Section>
       )}
+
+      {share && sent && (
+        <ShareAsk
+          s={share}
+          storageKey={`iv_share_ask_app_${id}`}
+          title={`Your ${share.school} application is in. Know someone who'd want to apply too?`}
+          body="Send them the deadline, fees and requirements, with a link to apply. If they join through it and finish setup, you both get one application free."
+        />
+      )}
     </div>
   );
 }
+
+const shortDay = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });

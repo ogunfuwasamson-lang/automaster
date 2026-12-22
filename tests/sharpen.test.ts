@@ -32,7 +32,7 @@ describe("sharpen your matches", () => {
     expect(p.goals).toMatchObject({ gmat_gre_plan: "avoid", applying: "this_cycle" });
     expect(p.confirmed_facts).toContainEqual({ topic: "degree result", value: expect.stringContaining("2:1") });
     expect(sharpenState(p)).toMatchObject({ done: 7, total: 7, open: [] });
-    expect(matchCriteria(p)).toEqual({ need: "partial", budget: 15000, avoidTests: true, waiver: true });
+    expect(matchCriteria(p)).toMatchObject({ need: "partial", budget: 15000, avoidTests: true, waiver: true });
   });
 
   it("doesn't ask the budget of someone who needs full funding, or what's already known", () => {

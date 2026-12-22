@@ -13,6 +13,7 @@ import { settleHold } from "@/lib/wallet";
 import { recordDecision } from "@/lib/decisions";
 import { acceptOffer, declineOffer, undoOffer } from "@/lib/acceptance";
 import { kick } from "@/lib/kick";
+import { moveToNextStart, setOwnDeadline } from "@/lib/deadline-check";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -24,6 +25,9 @@ const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("mark_submitted") }),
   // signed, then wants to change an essay: the agents stop and it's signed again after (lib/signed)
   z.object({ action: z.literal("reopen_packet") }),
+  // its round has closed: aim for the programme's next start, or the school said it still takes applications
+  z.object({ action: z.literal("next_start") }),
+  z.object({ action: z.literal("still_open"), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }),
   z.object({ action: z.literal("check_admission") }),
   z.object({ action: z.literal("undo_admission") }),
   // the offer itself: always the applicant's choice (lib/policy decide.offer)
@@ -64,7 +68,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   try {
     if (b.action === "approve_packet") {
       const r = await approvePacket(uid, id, { via: "web" });
-      if (!r.ok) return NextResponse.json({ error: r.error }, { status: 400 });
+      if (!r.ok) return NextResponse.json({ error: r.error, closed: !!r.closed, missing: r.missing ?? [] }, { status: 400 });
       // signed: the cloud runner takes it from here (finds the portal, creates the account, fills, submits)
       if (r.runner) after(() => kick("/api/runner/work"));
       after(() => askForChrome(uid, id).catch(() => {}));
@@ -78,6 +82,11 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
       await db.from("jobs").update({ status: "cancelled" }).eq("user_id", uid).eq("agent", "runner").eq("status", "queued").eq("payload->>applicationId", id);
       await logEvent({ userId: uid, actor: "user", action: "packet.reopened", applicationId: id, programId: app.program_id });
       return NextResponse.json({ ok: true });
+    }
+
+    if (b.action === "next_start" || b.action === "still_open") {
+      const r = b.action === "next_start" ? await moveToNextStart(uid, id) : await setOwnDeadline(uid, id, b.date);
+      return r.ok ? NextResponse.json({ ok: true }) : NextResponse.json({ error: r.error }, { status: 400 });
     }
 
     // marked "admitted" by mistake: back to submitted, as long as no email or letter backs it yet

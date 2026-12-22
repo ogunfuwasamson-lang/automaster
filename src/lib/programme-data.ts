@@ -1,7 +1,10 @@
 import "server-only";
 import { admin } from "@/lib/supabase/admin";
+import { pickDeadline, usableDates, type Round } from "@/lib/deadline";
 import { cleanName, cleanSchool, levelOfDegree } from "@/lib/match-rules";
 import { publishable, type PublicProgramme } from "@/lib/programme-pages";
+
+const rounds = (d: unknown): Round[] => (Array.isArray(d) ? (d as Round[]) : []);
 
 // the library, public-safe: only structured fields (no research notes, which can mention an applicant).
 // cached per server for an hour; the pages themselves revalidate every few hours.
@@ -35,7 +38,7 @@ export async function publicProgrammes(): Promise<PublicProgramme[]> {
     degree: string | null;
     url: string | null;
     kind: string | null;
-    deadlines: { date?: string | null }[] | null;
+    deadlines: Round[] | null;
     funding_signals: { full_funding_realistic?: string | null; english_moi_waiver?: string | null } | null;
     test_policy: string | null;
     tuition_usd: number | null;
@@ -43,6 +46,7 @@ export async function publicProgrammes(): Promise<PublicProgramme[]> {
     schools: { name: string; country: string | null; region: string };
   }[]) {
     if (r.kind === "scholarship" || /\bonline\b|distance learning/i.test(r.name) || !publishable(r)) continue;
+    const next = pickDeadline(rounds(r.deadlines), todayISO(), {}, r.schools);
     rows.push({
       id: r.id,
       name: cleanName(r.name),
@@ -56,7 +60,10 @@ export async function publicProgrammes(): Promise<PublicProgramme[]> {
       testPolicy: r.test_policy,
       moi: r.funding_signals?.english_moi_waiver ?? null,
       funding: r.funding_signals?.full_funding_realistic ?? null,
-      deadlines: (Array.isArray(r.deadlines) ? r.deadlines : []).map((d) => d?.date ?? "").filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)),
+      // the dates someone from abroad could apply by, from the same picker the app uses (lib/deadline): never a
+      // home-students-only round, a deposit date or the day applications open
+      deadlines: usableDates(rounds(r.deadlines), todayISO(), {}, r.schools),
+      next: next.state === "open" ? next.date : null,
       checked: r.verified_at?.slice(0, 10) ?? null,
     });
   }

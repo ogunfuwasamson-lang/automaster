@@ -5,6 +5,7 @@ import { landingFaq } from "@/content/landing-faq";
 // "master's deadlines in january 2027") with real rows nobody else has in one place. a page only exists with 3+
 // programmes behind it, so nothing thin goes out. pure: the pages, the sitemap and the tests agree.
 import { fieldScore, levelOfDegree, type StudyLevel } from "@/lib/match-rules";
+import { isName } from "@/lib/programme-name";
 
 export interface PublicProgramme {
   id: string;
@@ -19,7 +20,8 @@ export interface PublicProgramme {
   testPolicy: string | null; // required | not_required | optional | waivable | unknown
   moi: string | null; // english-medium letter: accepted | case_by_case | not_accepted | unknown
   funding: string | null; // full funding realistic: likely | possible | rare | unknown
-  deadlines: string[]; // ISO dates
+  deadlines: string[]; // ISO dates someone from abroad could apply by (lib/deadline)
+  next?: string | null; // the one the picker chose, as of the last read
   checked: string | null; // ISO date the agents last verified it
 }
 
@@ -90,9 +92,10 @@ const MOI_OK = new Set(["accepted", "case_by_case"]);
 const FF_OK = new Set(["likely", "possible"]);
 
 // names that still carry a researcher's doubts don't go on a public page
-export const publishable = (p: { name: string }) => !/not confirmed|unclear|unknown|probably|likely under|tbc|\?/i.test(p.name);
+export const publishable = (p: { name: string }) => isName(p.name) && !/not confirmed|unclear|unknown|probably|likely under|tbc|\?/i.test(p.name);
 
-export const nextDeadline = (p: PublicProgramme, today: string) => p.deadlines.filter((d) => d >= today).sort()[0] ?? null;
+// next: what the app's own picker chose (lib/programme-data); the list is the fallback once that date has passed
+export const nextDeadline = (p: PublicProgramme, today: string) => (p.next && p.next >= today ? p.next : (p.deadlines.filter((d) => d >= today).sort()[0] ?? null));
 const open = (p: PublicProgramme, today: string) => !p.deadlines.length || p.deadlines.some((d) => d >= today);
 
 export type PageKey = { dest: Destination; kind: "masters" } | { dest: Destination; kind: "field"; field: FieldPage } | { dest: Destination; kind: ListKind };

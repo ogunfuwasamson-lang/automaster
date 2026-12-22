@@ -3,6 +3,7 @@
 // english route, 3 a test plan. without them fit scores and the scholarship hunt run blind. each answer changes
 // the matches in front of them (lib/match-rules), so answering pays off at once. pure, shared by the setup
 // screen, the dashboard, the public matcher and the server.
+import { applicantOf, type Applicant } from "@/lib/deadline";
 import type { Profile, StudyLevel } from "@/lib/profile";
 
 export type SharpenKey = "citizenship" | "funding" | "budget" | "english" | "tests" | "grades" | "applying";
@@ -144,6 +145,6 @@ export function applySharpen(p: Profile, key: SharpenKey, value: string): Profil
 }
 
 // what the matcher reads (lib/match-rules)
-export function matchCriteria(p: Profile): { need: "full" | "partial" | "self" | null; budget: number | null; avoidTests: boolean; waiver: boolean } {
-  return { need: p.funding.need, budget: p.funding.annual_budget_usd, avoidTests: p.goals.gmat_gre_plan === "avoid", waiver: p.english.route === "waiver" };
+export function matchCriteria(p: Profile): { need: "full" | "partial" | "self" | null; budget: number | null; avoidTests: boolean; waiver: boolean } & Applicant {
+  return { ...applicantOf(p), need: p.funding.need, budget: p.funding.annual_budget_usd, avoidTests: p.goals.gmat_gre_plan === "avoid", waiver: p.english.route === "waiver" };
 }

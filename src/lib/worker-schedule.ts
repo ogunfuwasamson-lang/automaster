@@ -20,6 +20,11 @@ export const SCHEDULE = {
   library: { period: "day", at: 3 },
   // search engines hear about pages that are new or re-checked since yesterday
   indexnow: { period: "day", at: 4 },
+  // every live application's deadline, chosen again from the school's rounds (lib/deadline-check): after the night's
+  // research, before the morning emails quote it
+  redate: { period: "day", at: 4 },
+  // signed applications close to their deadline: the applicant at 14, 7, 3 and 1 days, the team once a day
+  signedDue: { period: "day", at: 6 },
   // funding statuses roll over by date, and the records due their quarterly look are queued
   fundingRecheck: { period: "day", at: 5 },
   // the operator hears once when Ivyward reaches 1,000 users

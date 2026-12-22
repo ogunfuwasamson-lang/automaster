@@ -12,7 +12,7 @@ export function StrategyNotes({ notes, regions }: { notes: { region: string; tex
     <div className="rounded-xl border border-line bg-surface p-5 shadow-card">
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <Lightbulb className="size-3.5 text-muted" aria-hidden />
-        <h2 className="label-mono mr-auto">Recon&apos;s read</h2>
+        <h2 className="label-mono mr-auto">What your agents found</h2>
         {keys.length > 1 &&
           keys.map((k) => (
             <button key={k} onClick={() => setRegion(k)} className={`rounded-full px-2.5 py-0.5 text-[11.5px] ${region === k ? "bg-ink text-on-ink" : "text-muted hover:text-foreground"}`}>

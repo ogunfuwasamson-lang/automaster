@@ -94,7 +94,14 @@ export async function signHere(userId: string, phone: string, appId: string): Pr
   }
   const res = await approvePacket(userId, appId, { via: "whatsapp", approveEssays: true });
   if (!res.ok) {
-    await sendText(phone, `I couldn't sign it here (${res.error}). Reply *link* and sign it on the website instead.`);
+    await sendText(
+      phone,
+      res.closed
+        ? `I haven't signed this one: ${res.closed.line} Reply *link* to open it and choose ${res.closed.later ? "the next start, or tell us the school still takes applications" : "what to do"}.`
+        : res.missing?.length
+          ? `One thing before you sign: ${res.error}. Reply *link*, add ${res.missing.length === 1 ? "it" : "them"} on the application page and sign there. You only do this once.`
+          : `I couldn't sign it here (${res.error}). Reply *link* and sign it on the website instead.`,
+    );
     return `error: ${res.error}`;
   }
   await sendText(phone, `Signed. The agents are taking your ${r.school} application to the school's application form now. I'll tell you here when it's submitted, or if the form needs you.`);

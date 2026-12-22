@@ -51,6 +51,16 @@ export function applicationTerm(deadlines: Deadline[] | null | undefined, prefer
   return later.length === 1 ? { term: later[0], fromProgram: true } : { term: want, fromProgram: false };
 }
 
+// the same, for an application whose date is already chosen (lib/deadline): the round with that date says which start it's
+// for. it's how an application moved to the programme's next start asks for january and not the autumn it missed
+export function termForDate(deadlines: Deadline[] | null | undefined, preferred: string | null | undefined, date: string | null | undefined): { term: Term | null; fromProgram: boolean } {
+  const base = applicationTerm(deadlines, preferred);
+  if (!date) return base;
+  const named = (deadlines ?? []).filter((d) => d.date === date).map((d) => parseTerm(d.intake) ?? parseTerm(d.round)).filter((t): t is Term => !!t);
+  if (!named.length || (base.term && named.some((t) => same(t, base.term!)))) return base;
+  return { term: named[0], fromProgram: true };
+}
+
 // a portal question about the term or intake: its answer belongs to that one application, never the whole profile
 // ("Application Type: Fall / Automne 2027" at mcgill is not an answer for the next school's "Application Type")
 export const TERM_QUESTION = /\b(application\s*(type|sub\s*-?\s*type|cycle|term|period|round)|admit\s*(type|term)|entry\s*(term|point|semester|session|date)|start(ing)?\s*(term|semester|session)|term\s*of\s*(entry|admission)|intake|semester|academic\s*(term|session|year)|^\W*term\W*(term)?\W*$|session\s*d.admission|trimestre)\b/i;

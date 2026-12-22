@@ -1,12 +1,12 @@
 import { requireUser } from "@/lib/supabase/server";
-import { daysUntil, upcomingDeadlines, type DeadlineRow } from "@/lib/fit";
+import { daysUntil, type DeadlineRow } from "@/lib/fit";
 import { ReconButton, MoveButton, AutoRefresh, ScholarshipButton, Preferences, ApplyScholarship, AutoScholarships, FundingStatus } from "./controls";
 import { matchRank, statusLabel, studentStatusOf, tally } from "@/lib/funding-status";
 import { countryName, levelText } from "@/lib/funding-pages";
 import { REGIONS, loadProfile } from "@/lib/profile";
 import { userPlan } from "@/lib/budget";
 import Link from "next/link";
-import { Award, CalendarDays, ChevronDown, ExternalLink, LoaderCircle, TriangleAlert } from "lucide-react";
+import { Award, CalendarDays, ChevronDown, ExternalLink, Laptop, LoaderCircle, TriangleAlert } from "lucide-react";
 import { PageHeader, Notice, Empty } from "@/components/ui/page";
 import { Clamp } from "@/components/ui/clamp";
 import { StrategyNotes } from "./notes";
@@ -16,6 +16,9 @@ import { PrepareButton } from "../applications/[id]/prepare-button";
 import { ShareAsk, ShareButton } from "@/components/growth/share-school";
 import { inviteCode, shareProps } from "@/lib/share-data";
 import type { ShareProps } from "@/lib/share-school";
+import { applicantOf, pickDeadline, usableDates, type Applicant } from "@/lib/deadline";
+import { chromeOnly, host as hostOf } from "@/lib/school-memory";
+import { previewMode } from "@/lib/supabase/preview";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Shortlist" };
@@ -53,7 +56,7 @@ interface Row {
     deadlines: DeadlineRow[];
     funding_signals: { full_funding_realistic?: string; summary?: string; english_moi_waiver?: string; test_notes?: string; english_notes?: string; post_study_work?: string };
     source_urls: string[];
-    schools: { name: string; city: string | null; state: string | null; country: string | null; region: string | null; ranking_note: string | null };
+    schools: { id: string; name: string; city: string | null; state: string | null; country: string | null; region: string | null; ranking_note: string | null };
     funding_opportunities: Funding[];
   };
 }
@@ -81,8 +84,8 @@ const FUND: Record<string, [string, "go" | "plain" | "stop"]> = {
 const TEST: Record<string, string> = { required: "GRE/GMAT required", optional: "Test optional", waivable: "Test waivable", not_required: "No test", unknown: "Test policy unclear" };
 const ENG: Record<string, string> = { accepted: "English waiver accepted", not_accepted: "Needs English test", case_by_case: "English waiver case by case", unknown: "English rules unclear" };
 
-function Due({ date, today }: { date: string | null; today: string }) {
-  if (!date) return <span className="text-[13px] text-muted">No date yet</span>;
+function Due({ date, today, none = "No date yet" }: { date: string | null; today: string; none?: string }) {
+  if (!date) return <span className="text-right text-[13px] text-muted">{none}</span>;
   const d = daysUntil(date, today);
   return (
     <span className={`block text-right tabular ${d < 0 ? "text-muted line-through" : ""}`}>
@@ -116,7 +119,13 @@ function Prose({ label, children }: { label: string; children: React.ReactNode }
 
 const ROW = "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 sm:grid-cols-[minmax(0,1fr)_4.5rem_10rem_6rem_1rem]";
 
-function ProgramRow({ r, today, share }: { r: Row; today: string; share: ShareProps | null }) {
+// why there's no date: next cycle's isn't printed yet, or the school takes applications until it's full
+const noDate = (r: Row, who: Applicant, today: string): string => {
+  const p = pickDeadline(r.programs.deadlines, today, who, r.programs.schools);
+  return p.state === "not_out" ? "Not out yet" : p.state === "rolling" ? "No fixed date" : "No date yet";
+};
+
+function ProgramRow({ r, today, share, who, chrome }: { r: Row; today: string; share: ShareProps | null; who: Applicant; chrome: boolean }) {
   const p = r.programs;
   const fs = p.funding_signals ?? {};
   const flags = (r.fit_reasoning ?? "").split("\n").filter((l) => l.startsWith("⚑")).map((l) => l.slice(2));
@@ -142,6 +151,12 @@ function ProgramRow({ r, today, share }: { r: Row; today: string; share: SharePr
               {fund}
             </span>
           </span>
+          {chrome && !["submitted", "dropped"].includes(r.status) && (
+            <span className="mt-1 flex items-center gap-1.5 text-[12px] text-muted">
+              <Laptop className="size-3" aria-hidden />
+              Its site only opens in your own Chrome
+            </span>
+          )}
           {flags.length > 0 && (
             <span className="mt-1 flex items-center gap-1.5 text-[12px] text-signal">
               <TriangleAlert className="size-3" aria-hidden />
@@ -166,7 +181,7 @@ function ProgramRow({ r, today, share }: { r: Row; today: string; share: SharePr
           <span className={`size-1.5 shrink-0 rounded-full ${FUND_DOT[fundTone]}`} aria-hidden />
           <span className="truncate">{fund}</span>
         </span>
-        <Due date={r.target_deadline} today={today} />
+        <Due date={r.target_deadline} today={today} none={noDate(r, who, today)} />
         <ChevronDown className="hidden size-4 text-muted transition-transform group-open:rotate-180 sm:block" aria-hidden />
       </summary>
 
@@ -263,7 +278,7 @@ function ProgramRow({ r, today, share }: { r: Row; today: string; share: SharePr
   );
 }
 
-function ProgramList({ rows, today, invite }: { rows: Row[]; today: string; invite: string | null }) {
+function ProgramList({ rows, today, invite, who, chrome }: { rows: Row[]; today: string; invite: string | null; who: Applicant; chrome: Set<string> }) {
   return (
     <div className="overflow-hidden rounded-xl border border-line bg-surface shadow-card">
       <div className={`${ROW} hidden border-b border-line px-5 py-2.5 sm:grid`}>
@@ -275,7 +290,7 @@ function ProgramList({ rows, today, invite }: { rows: Row[]; today: string; invi
       </div>
       <div className="divide-y divide-line">
         {rows.map((r) => (
-          <ProgramRow key={r.id} r={r} today={today} share={shareOf(r, invite, today)} />
+          <ProgramRow key={r.id} r={r} today={today} share={shareOf(r, invite, today)} who={who} chrome={chrome.has(r.programs.schools.id)} />
         ))}
       </div>
     </div>
@@ -308,7 +323,7 @@ export default async function Shortlist({ searchParams }: { searchParams: Promis
   const [{ data: apps }, { data: jobs }, { data: strat }, externalQ, { data: profRow }] = await Promise.all([
     auth.sb
       .from("applications")
-      .select("id, status, tier, fit_score, fit_reasoning, angle, target_deadline, portal_url, programs(id, name, degree, url, stem_designated, test_policy, app_fee_usd, fee_waiver, tuition_usd, duration_months, ielts_min, toefl_min, verified_at, deadlines, funding_signals, source_urls, schools(name, city, state, country, region, ranking_note), funding_opportunities(name, kind, amount_note, intl_eligible, url))")
+      .select("id, status, tier, fit_score, fit_reasoning, angle, target_deadline, portal_url, programs(id, name, degree, url, stem_designated, test_policy, app_fee_usd, fee_waiver, tuition_usd, duration_months, ielts_min, toefl_min, verified_at, deadlines, funding_signals, source_urls, schools(id, name, city, state, country, region, ranking_note), funding_opportunities(name, kind, amount_note, intl_eligible, url))")
       .order("target_deadline", { ascending: true, nullsFirst: false }),
     auth.sb.from("jobs").select("task, status, last_error").eq("agent", "recon").order("created_at", { ascending: false }).limit(60),
     auth.sb.from("events").select("context, created_at").eq("action", "recon.discovered").order("created_at", { ascending: false }).limit(6),
@@ -345,6 +360,8 @@ export default async function Shortlist({ searchParams }: { searchParams: Promis
   const dropped = by("dropped");
   const later = rows.filter((r) => !["shortlisted", "researching", "dropped"].includes(r.status));
 
+  const who = applicantOf(prof);
+  const chrome = previewMode() ? new Set<string>() : await chromeOnly([...shortlisted, ...checking, ...later].map((r) => ({ id: r.programs.schools.id, host: hostOf(r.portal_url ?? r.programs.url ?? "") }))).catch(() => new Set<string>());
   const active = (jobs ?? []).filter((j) => j.status === "queued" || j.status === "running");
   // sharing: the applicant's invite code goes in every link; the best fit is the one the one-time ask offers
   const invite = await inviteCode(auth.user.id);
@@ -362,7 +379,8 @@ export default async function Shortlist({ searchParams }: { searchParams: Promis
   }
 
   const timeline = shortlisted
-    .flatMap((r) => upcomingDeadlines(r.programs.deadlines ?? [], today).map((d) => ({ r, d })))
+    // the rounds open to this applicant (lib/deadline), not every date the school prints
+    .flatMap((r) => usableDates(r.programs.deadlines, today, who, r.programs.schools).filter((d) => d >= today).map((d) => ({ r, d: r.programs.deadlines.find((x) => x.date === d) ?? { date: d, round: "", funding_priority: "unknown" } })))
     .sort((a, b) => a.d.date.localeCompare(b.d.date))
     .slice(0, 8);
 
@@ -402,7 +420,7 @@ export default async function Shortlist({ searchParams }: { searchParams: Promis
       {active.length > 0 && (
         <p className="mb-5 flex items-center gap-2 text-[13.5px] text-muted">
           <LoaderCircle className="size-4 shrink-0 animate-spin" aria-hidden />
-          {active.filter((j) => j.task === "discover").length ? "Recon is finding programs." : `Recon is researching ${active.length} program${active.length === 1 ? "" : "s"}.`} This page updates on its own.
+          {active.filter((j) => j.task === "discover").length ? "Your agents are searching for programmes." : `Your agents are checking ${active.length} programme${active.length === 1 ? "" : "s"}.`} This page updates on its own.
         </p>
       )}
       {failed.length > 0 && !active.length && (
@@ -410,17 +428,6 @@ export default async function Shortlist({ searchParams }: { searchParams: Promis
           <Notice tone="stop">
             {failed.length} search{failed.length === 1 ? "" : "es"} didn&apos;t finish. Choose Find more programs to run it again.
           </Notice>
-        </div>
-      )}
-
-      {best && view === "shortlisted" && (
-        <div className="mb-6">
-          <ShareAsk
-            s={shareOf(best, invite, today)}
-            storageKey="iv_share_ask_shortlist"
-            title={`Know someone who'd want to study at ${best.programs.schools.name}?`}
-            body={`Send them the deadline, fees and requirements for ${best.programs.name}, with a link to apply. If they join through it and finish setup, you both get one application free.`}
-          />
         </div>
       )}
 
@@ -568,7 +575,7 @@ export default async function Shortlist({ searchParams }: { searchParams: Promis
                 <Empty icon={<Award className="size-5" />} title="No scholarships matched yet" body="Choose Find scholarships and the agents look for funding that fits your profile." action={<ScholarshipButton running={false} />} />
               )
             ) : list.length ? (
-              <ProgramList rows={list} today={today} invite={invite} />
+              <ProgramList rows={list} today={today} invite={invite} who={who} chrome={chrome} />
             ) : (
               <Empty
                 title={view === "shortlisted" ? "Nothing shortlisted yet" : "Nothing here"}
@@ -602,6 +609,18 @@ export default async function Shortlist({ searchParams }: { searchParams: Promis
           {notes.length > 0 && <StrategyNotes notes={notes} regions={REGIONS} />}
         </aside>
       </div>
+
+      {/* sharing comes after the list, never above it */}
+      {best && view === "shortlisted" && (
+        <div className="mt-8">
+          <ShareAsk
+            s={shareOf(best, invite, today)}
+            storageKey="iv_share_ask_shortlist"
+            title={`Know someone who'd want to study at ${best.programs.schools.name}?`}
+            body={`Send them the deadline, fees and requirements for ${best.programs.name}, with a link to apply. If they join through it and finish setup, you both get one application free.`}
+          />
+        </div>
+      )}
     </div>
   );
 }

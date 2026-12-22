@@ -31,6 +31,7 @@ import { looksLikePortal, normalizeUrl } from "@/lib/portal-url";
 import { checkPortal, crawlForApply } from "@/lib/apply-crawl";
 import { hostRoot as rootOf } from "@/lib/verify-mail";
 import { notify } from "@/lib/notify";
+import { extensionPaired } from "@/lib/extension-paired";
 import { askToPay, paymentNeeded, spendBonusIfUsed } from "@/lib/billing";
 import { aiPausedNow, ensureAiWorks, isOutage, tripAi } from "@/lib/ai-health";
 import { say } from "@/lib/followups";
@@ -532,12 +533,6 @@ export async function userHalted(applicationId: string): Promise<"paused" | "can
 export async function extensionOnline(userId: string): Promise<boolean> {
   const since = new Date(Date.now() - 4 * 60_000).toISOString();
   const { count } = await admin().from("runner_tokens").select("id", { count: "exact", head: true }).eq("user_id", userId).is("revoked_at", null).gte("last_used_at", since);
-  return (count ?? 0) > 0;
-}
-
-// the applicant has connected Chrome at some point (the extension can pick work up whenever Chrome is open)
-export async function extensionPaired(userId: string): Promise<boolean> {
-  const { count } = await admin().from("runner_tokens").select("id", { count: "exact", head: true }).eq("user_id", userId).is("revoked_at", null);
   return (count ?? 0) > 0;
 }
 

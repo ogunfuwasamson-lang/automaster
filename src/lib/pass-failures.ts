@@ -36,6 +36,8 @@ const NAMES: Record<string, string> = {
   indexnow: "IndexNow: new pages",
   nudgeReviews: "Sign-off reminders",
   nudgeWaiting: "Weekly reminders to come back",
+  redate: "Nightly deadline check",
+  signedDue: "Reminders for signed applications",
   whatsapp: "WhatsApp messages",
   payNudges: "Payment reminders",
   creditWarning: "AI credit warning",
