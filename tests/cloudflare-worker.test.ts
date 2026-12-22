@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import worker, { cacheKind, guard, storable } from "../deploy/cloudflare/worker.js";
+import worker, { cacheKind, copies, guard, storable } from "../deploy/cloudflare/worker.js";
 
 // the Cloudflare worker is pasted in by hand, so nothing else would notice a page made for one person being kept for all
 const SITE = "https://tryivyward.com";
@@ -104,5 +105,67 @@ describe("the whole worker", () => {
     const r = await go(req("/dashboard"));
     expect(r.status).toBe(307);
     expect(r.headers.get("location")).toBe(`${SITE}/login?next=%2Fdashboard`);
+  });
+});
+
+describe("the second copy of applicants' files", () => {
+  const U = "11111111-2222-4333-8444-555555555555";
+  const KEY = `${U}/doc-1/My transcript (final).pdf`;
+  const at = (key: string) => `${SITE}/_copies/${key.split("/").map(encodeURIComponent).join("/")}`;
+  const sha = async (s: string) => createHash("sha256").update(s).digest("hex");
+  const bucket = () => {
+    const m = new Map<string, { bytes: Uint8Array; sha256: ArrayBuffer }>();
+    return {
+      m,
+      head: async (k: string) => (m.has(k) ? { checksums: { sha256: m.get(k)!.sha256 } } : null),
+      get: async (k: string) => (m.has(k) ? { body: m.get(k)!.bytes, httpMetadata: { contentType: "application/pdf" } } : null),
+      put: async (k: string, body: BodyInit, o: { sha256?: string }) => {
+        const bytes = new Uint8Array(await new Response(body).arrayBuffer());
+        const sum = createHash("sha256").update(bytes).digest();
+        if (o.sha256 && o.sha256 !== sum.toString("hex")) throw new Error("checksum");
+        m.set(k, { bytes, sha256: new Uint8Array(sum).buffer });
+      },
+      delete: async (k: string) => void m.delete(k),
+      list: async () => ({ objects: [...m].map(([key, v]) => ({ key, size: v.bytes.length })), truncated: false }),
+    };
+  };
+  const send = async (box: ReturnType<typeof bucket> | undefined, path: string, init: RequestInit & { secret?: string } = {}, more = {}) =>
+    copies(new Request(path, { ...init, headers: { ...(init.headers as Record<string, string>), "x-ivw-proxy": init.secret ?? "s" } }), { FRONT_PROXY_SECRET: "s", FILE_COPIES: box, ...more }, new URL(path));
+
+  it("keeps a file once, and never writes over it", async () => {
+    const box = bucket();
+    const put = async (body: string) => (await send(box, at(KEY), { method: "PUT", body, headers: { "x-sha256": await sha(body) } })).status;
+    expect(await put("one")).toBe(201);
+    expect(await put("one")).toBe(200);
+    expect(await put("two")).toBe(409);
+    expect([...box.m.keys()]).toEqual([KEY]);
+  });
+  it("answers nobody without the shared secret, and gives no sign that it's there", async () => {
+    const r = await send(bucket(), `${SITE}/_copies`, { secret: "x" });
+    expect([r.status, r.headers.get("x-ivw-copies")]).toEqual([404, null]);
+    expect((await copies(new Request(`${SITE}/_copies`), { FILE_COPIES: bucket() }, new URL(`${SITE}/_copies`))).status).toBe(404);
+  });
+  it("hands no file out, except until the date set for a recovery", async () => {
+    const box = bucket();
+    await send(box, at(KEY), { method: "PUT", body: "one", headers: { "x-sha256": await sha("one") } });
+    expect((await send(box, at(KEY))).status).toBe(403);
+    expect((await send(box, at(KEY), {}, { RESTORE_UNTIL: "2020-01-01" })).status).toBe(403);
+    expect(await (await send(box, at(KEY), {}, { RESTORE_UNTIL: "2999-01-01" })).text()).toBe("one");
+  });
+  it("sets a dropped copy aside rather than destroying it, and lists only what's live", async () => {
+    const box = bucket();
+    await send(box, at(KEY), { method: "PUT", body: "one", headers: { "x-sha256": await sha("one") } });
+    expect((await (await send(box, `${SITE}/_copies`)).json()).files).toEqual([{ key: KEY, size: 3 }]);
+    expect(await (await send(box, `${SITE}/_copies`, { method: "DELETE", body: JSON.stringify({ keys: [KEY] }) })).json()).toEqual({ dropped: 1 });
+    expect([...box.m.keys()]).toEqual([`deleted/${KEY}`]);
+    expect((await (await send(box, `${SITE}/_copies`)).json()).files).toEqual([]);
+  });
+  it("refuses an address that isn't an applicant's file", async () => {
+    for (const k of ["deleted/x/y", `${U}/a`, `${U}/a/b/c`, "../../etc/passwd"]) expect((await send(bucket(), `${SITE}/_copies/${encodeURIComponent(k)}`, { method: "PUT", body: "x" })).status, k).toBe(400);
+    expect((await send(bucket(), `${SITE}/_copies`, { method: "DELETE", body: JSON.stringify({ keys: [`deleted/${KEY}`] }) })).status).toBe(400);
+  });
+  it("says so when the bucket isn't connected, and never passes the request on to the app", async () => {
+    const r = await worker.fetch(new Request(`${SITE}/_copies`, { headers: { "x-ivw-proxy": "s" } }), { FRONT_PROXY_SECRET: "s" }, { waitUntil: () => {} });
+    expect([r.status, r.headers.get("x-ivw-copies")]).toEqual([503, "1"]);
   });
 });

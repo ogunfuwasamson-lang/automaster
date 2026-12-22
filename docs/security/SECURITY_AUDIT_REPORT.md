@@ -79,7 +79,8 @@ Existing controls verified to work (by reading the code and, where marked, by te
 - **Rate limiting** is per-user (budgets) and per-form (honeypot, Turnstile, daily email cap), not per-IP at the
   edge. Behind Cloudflare, enable its free rate-limiting rule on `/api/*` (e.g. 120 requests/minute per IP).
 - **Secrets rotation.** No secret was found in the repository or history scan. `CRON_SECRET` and the Supabase
-  service-role key were copied between Vercel and Agent37 during the move: rotate both.
+  service-role key were copied between Vercel and Agent37 during the move. `CRON_SECRET` is now made new on every deploy
+  (`deploy/agent37/deploy.sh`); for the Supabase key see section 6.
 - **Postcss in Next's tooling**: clears with the next Next.js minor upgrade.
 
 ## 6. Since this report
@@ -111,7 +112,10 @@ Existing controls verified to work (by reading the code and, where marked, by te
   - **Framing.** Agent37 replaces our `frame-ancestors` rule on the live site; the Cloudflare worker now sets it.
   - **Made-up addresses.** The agents refuse an application address whose host doesn't exist (`lib/net-guard.ts`).
 - **Email** goes out through whichever of Unosend, Amazon SES, Resend and Brevo have keys set, in turn (`lib/mailer.ts`).
-- **Still open:** paste the new Cloudflare worker; `CSP_ENFORCE=1` after a week of clean reports; rotate `CRON_SECRET`
-  and the service-role key; leaked-password protection in Supabase; `pg_net` in the public schema; the extension's
-  permission for every site (narrowing it means asking per school site and losing screenshots there); students' files
-  have no second copy (`docs/BACKUPS.md`).
+- **Applicants' files** have a second copy in Cloudflare R2 that the app can write and list but not read
+  (`docs/BACKUPS.md`).
+- **Supabase keys.** Pages carry the publishable key instead of the older `anon` key. The server's key comes from the
+  GitHub secret `SUPABASE_SERVICE_ROLE_KEY` when it's set. Once that holds a new secret key and a day has passed (open
+  pages still carry the old public key), disable the legacy keys in Supabase: that's what makes the copied one useless.
+- **Still open:** `CSP_ENFORCE=1` after a week of clean reports; the last step of the Supabase keys above; `pg_net` in the public schema; the extension's
+  permission for every site (narrowing it means asking per school site and losing screenshots there).

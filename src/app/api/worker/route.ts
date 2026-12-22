@@ -28,6 +28,7 @@ import { extraDrains } from "@/lib/inbox-cadence";
 import { dueKey, type Task } from "@/lib/worker-schedule";
 import { caught } from "@/lib/caught";
 import { rekey } from "@/lib/rekey";
+import { sweepFileCopies } from "@/lib/file-copies";
 import { MAIL_AGENT, REPORT_AGENT, mailDrainNeeded } from "@/lib/mail-batch";
 
 export const runtime = "nodejs";
@@ -62,6 +63,8 @@ async function handle(req: NextRequest) {
   if (await due("creditWarning")) await warnIfCreditLow().catch(caught("creditWarning", false));
   // creator pilot pay (lib/creators): award first packs, the bonus, and release what has cleared its hold
   if (await due("creatorPilot")) await creatorPilotTick().catch(caught("creatorPilot", null));
+  // uploaded files with no second copy are sent to it; it takes minutes, so it runs after the answer
+  if (await due("fileCopies")) after(() => sweepFileCopies().then(() => undefined, caught("fileCopies", undefined)));
   if (await due("reconcileCheckouts")) await reconcileCheckouts().catch(caught("reconcileCheckouts", 0));
   if (await due("indexnow")) {
     const since = new Date(now.getTime() - 86400000).toISOString().slice(0, 10);

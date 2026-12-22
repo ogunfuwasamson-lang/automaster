@@ -57,6 +57,7 @@ const NAMES: Record<string, string> = {
   aiCheck: "AI provider check",
   payments: "After a payment",
   reconcileCheckouts: "Checking unfinished payments",
+  fileCopies: "Second copies of applicants' files",
   creditExpiry: "Pausing credit expiry",
   wallet: "Reading credits",
   sentEmail: "After an email went out",

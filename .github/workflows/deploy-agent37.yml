@@ -14,6 +14,8 @@
 #   AWS_SES_REGION, AWS_SES_ACCESS_KEY_ID, AWS_SES_SECRET_ACCESS_KEY  Amazon SES, the third email provider (lib/ses.ts)
 #   EMAIL_PROVIDERS      optional order, e.g. "ses,brevo,resend"
 #   UNOSEND_API_KEY      Unosend's API key (app.unosend.co > API Keys): Ivyward's first email provider when set
+#   SUPABASE_SERVICE_ROLE_KEY  the server's Supabase key (Supabase > Project Settings > API keys > Secret keys). after
+#                        changing it: save it here, run this workflow, check /api/health, then disable the old one
 #   MONID_API_KEY        Monid's API key (app.monid.ai, Access > API keys): live flights, stays, cars, events and
 #                        places for admitted applicants' moves. without it they get search links instead
 name: Deploy to Agent37
@@ -50,6 +52,10 @@ jobs:
           ENV_FILE: ${{ secrets.AGENT37_ENV }}
           FORMS_MACHINE: "${{ inputs.forms_machine && 'create' || '' }}"
           OVERRIDE_COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
+          OVERRIDE_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          # Supabase's publishable key: public, every page carries it. it replaces the older "anon" key, so the older
+          # pair can be switched off in Supabase
+          OVERRIDE_NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_z0LbxKsvomnznUlqsJ5Acw_atx9keIC
           OVERRIDE_GOOGLE_PICKER_KEY: ${{ secrets.GOOGLE_PICKER_KEY }}
           OVERRIDE_WHATSAPP_TOKEN: ${{ secrets.WHATSAPP_TOKEN }}
           OVERRIDE_WHATSAPP_APP_SECRET: ${{ secrets.WHATSAPP_APP_SECRET }}
@@ -67,7 +73,7 @@ jobs:
           umask 077
           printf '%s\n' "$ENV_FILE" > deploy/agent37/env.production
           # a separately saved key wins over the one inside AGENT37_ENV
-          for name in COMPOSIO_API_KEY GOOGLE_PICKER_KEY WHATSAPP_TOKEN WHATSAPP_APP_SECRET WHATSAPP_VERIFY_TOKEN BREVO_API_KEY AWS_SES_REGION AWS_SES_ACCESS_KEY_ID AWS_SES_SECRET_ACCESS_KEY EMAIL_PROVIDERS MONID_API_KEY UNOSEND_API_KEY GMAIL_PUSH_TOPIC GMAIL_PUSH_TOKEN; do
+          for name in SUPABASE_SERVICE_ROLE_KEY NEXT_PUBLIC_SUPABASE_ANON_KEY COMPOSIO_API_KEY GOOGLE_PICKER_KEY WHATSAPP_TOKEN WHATSAPP_APP_SECRET WHATSAPP_VERIFY_TOKEN BREVO_API_KEY AWS_SES_REGION AWS_SES_ACCESS_KEY_ID AWS_SES_SECRET_ACCESS_KEY EMAIL_PROVIDERS MONID_API_KEY UNOSEND_API_KEY GMAIL_PUSH_TOPIC GMAIL_PUSH_TOKEN; do
             val=$(printenv "OVERRIDE_$name" || true)
             [ -z "$val" ] && continue
             grep -v "^$name=" deploy/agent37/env.production > deploy/agent37/env.tmp || true
