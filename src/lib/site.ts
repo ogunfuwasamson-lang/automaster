@@ -8,6 +8,8 @@ export const SITE = {
   title: "Study abroad with AI agents, start to finish | Ivyward",
   description:
     "Ivyward takes international students from their first application to their first day in school. AI agents shortlist programmes that fit you, draft and fact-check your essays, fill in and submit each school's online application, ask for fee waivers and find scholarships. After an admission they chase funding, and your dashboard walks you through the visa, school fees and travel, step by step. You review and sign everything. Start free with 25 credits.",
+  // for search results, which cut at about 160 characters
+  meta: "AI agents for studying abroad: they find programmes and scholarships that fit you, fill in the application forms you sign, then plan your visa and move.",
   short: "From your first application to your first day in school: AI agents for studying abroad. You review and sign everything.",
 } as const;
 

@@ -12,7 +12,7 @@ import { CREDITS } from "@/lib/credit-prices";
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: "Start free with 25 credits, enough for your first application, and a shortlist of programmes Ivyward has already checked. The agents' work is paid in credits: an application uses 10, checking a programme uses 1. ₦10,000 buys 60 in Africa; Pro is $20 a month for 160 elsewhere. Invite a friend and you both get 10.",
+  description: "Start free with 25 credits, enough for your first application. An application uses 10. ₦10,000 buys 60 in Africa; Pro is $20 a month for 160 elsewhere.",
   alternates: { canonical: "/pricing" },
 };
 

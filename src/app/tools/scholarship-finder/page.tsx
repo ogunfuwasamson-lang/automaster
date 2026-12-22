@@ -10,7 +10,7 @@ import { EmbedCode } from "@/components/growth/embed-code";
 
 export const metadata: Metadata = {
   title: "Scholarship finder: which can you apply for?",
-  description: "Enter your citizenship, level, work experience and age to see which major fully funded scholarships (Chevening, Commonwealth, Erasmus Mundus, DAAD, MEXT, GKS and more) are worth applying for.",
+  description: "Enter your citizenship, level, work experience and age to see which major fully funded scholarships are worth applying for. Free, no account needed.",
   alternates: { canonical: "/tools/scholarship-finder" },
 };
 

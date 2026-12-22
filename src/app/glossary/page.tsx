@@ -8,7 +8,7 @@ import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Admissions glossary: CAS, I-20, PAL, fee waivers",
-  description: "Plain definitions of the terms you'll meet applying to university abroad: fee waivers, assistantships, CAS, I-20, PAL, blocked accounts, stipends, rolling admissions and more.",
+  description: "Plain definitions of the terms you'll meet applying abroad: fee waivers, assistantships, CAS, I-20, PAL, blocked accounts, rolling admissions and more.",
   alternates: { canonical: "/glossary" },
 };
 

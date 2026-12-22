@@ -7,7 +7,7 @@ import { FEATURES } from "@/lib/features";
 export const metadata: Metadata = {
   title: "Features: what Ivyward's agents do",
   description:
-    "Everything Ivyward's AI agents do for a university application: a checked shortlist, essays from your own facts, application forms filled in, fee waivers and funding asked for, school replies read, deadlines on your calendar, and a Chrome extension.",
+    "What Ivyward's AI agents do: a checked shortlist, essays from your own facts, application forms filled in, fee waivers and funding, and your move after a yes.",
   alternates: { canonical: "/features" },
 };
 

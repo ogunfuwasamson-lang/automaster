@@ -16,7 +16,7 @@ const TITLE = "Scholarships and grants for international students";
 
 export const metadata: Metadata = {
   title: TITLE,
-  description: "Scholarships, fellowships, grants and loans that international students can apply for, by country, each checked against its official page, with amounts, deadlines and requirements.",
+  description: "Scholarships, fellowships, grants and loans open to international students, by country, each with its amount, deadline and a link to the official page.",
   alternates: { canonical: "/funding" },
 };
 

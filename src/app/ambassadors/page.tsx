@@ -4,7 +4,7 @@ import { AmbassadorForm } from "./form";
 
 export const metadata: Metadata = {
   title: "Become an Ivyward ambassador",
-  description: "Help students in your university, school or community apply abroad with Ivyward. When someone joins through your link and finishes setup, you both get one application free.",
+  description: "Help students you know apply abroad with Ivyward. When someone joins through your link and finishes setup, you both get one application free.",
   alternates: { canonical: "/ambassadors" },
 };
 
