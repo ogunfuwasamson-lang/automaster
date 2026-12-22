@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { dot, toneText, type Tone } from "./views";
+import { dot, toneText, type Tone } from "./kit";
 
 // pieces of the redesigned console (7 dec 2026) that more than one view uses: the health tiles, the attention list,
 // small trend bars and a big card title.

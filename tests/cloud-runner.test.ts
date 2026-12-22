@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { classify, type Snapshot, isSignIn, CREATE_RE } from "@/lib/cloud-engine";
+import { classify, isSignIn, CREATE_RE } from "@/lib/engine-words";
+import { type Snapshot } from "@/lib/engine-types";
 import { extractVerification, hostRoot } from "@/lib/verify-mail";
 import { generatePassword } from "@/lib/vault";
 
@@ -41,7 +42,7 @@ describe("generated portal passwords", () => {
 
 import { normalizeUrl, looksLikePortal } from "@/lib/portal-url";
 import { keyForLabel } from "@/lib/fillsheet";
-import { missingNote } from "@/lib/cloud-engine";
+import { missingNote } from "@/lib/engine-words";
 
 describe("portal links", () => {
   it("adds the scheme and rejects junk", () => {
@@ -93,7 +94,7 @@ describe("real-portal regressions", () => {
 
 describe("sign-up link wording", () => {
   it("recognises the common variants", async () => {
-    const { classify } = await import("@/lib/cloud-engine");
+    const { classify } = await import("@/lib/engine-words");
     expect(typeof classify).toBe("function");
     const CREATE = /^((create|register|sign up)( for| an| a| new| my| your)*( account| profile| login| here)?|new (user|applicant)s?|first.?time (user|applicant)s?.*|create (a )?login)$/i;
     for (const l of ["Register for Account", "Create an account", "Create Account", "Register", "Sign up", "Register here", "New users"]) expect(CREATE.test(l)).toBe(true);
@@ -131,7 +132,7 @@ describe("account creation buttons", () => {
 
 describe("site-wide bot walls", () => {
   it("spots cloudflare, imperva and plain access-denied pages", async () => {
-    const { isBlockPage } = await import("@/lib/cloud-engine");
+    const { isBlockPage } = await import("@/lib/engine-words");
     expect(isBlockPage({ title: "Just a moment...", body: "" })).toBe(true);
     expect(isBlockPage({ title: "Pardon Our Interruption", body: "" })).toBe(true);
     expect(isBlockPage({ title: "Access Denied", body: "" })).toBe(true);

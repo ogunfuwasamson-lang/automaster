@@ -7,7 +7,7 @@ import manifestJson from "../../../data/funding/sources.json";
 import { loadAdmin, scope } from "./data";
 import { href, type Range } from "./range";
 import { nextRefresh, reviewReason } from "./sections";
-import { $, Empty, Panel, Pill, Table, UserLink, ago, date, linkCls } from "./views";
+import { $, Empty, Panel, Pill, Table, UserLink, ago, date, linkCls } from "./kit";
 import { Box, PageTitle } from "./parts";
 import { ReviewActions } from "./funding-review";
 

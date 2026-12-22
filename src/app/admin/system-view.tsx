@@ -8,7 +8,7 @@ import { MoveSwitchPanel } from "./move-switches";
 import { AiPause } from "./ai-pause";
 import { every } from "./data";
 import { href, type Range } from "./range";
-import { $, Empty, ErrorList, Panel, Pill, Table, ago, groupErrors, health, k, lessonData, linkCls } from "./views";
+import { $, Empty, ErrorList, Panel, Pill, Table, ago, groupErrors, health, k, lessonData, linkCls } from "./kit";
 import { Box, HealthTiles, PageTitle, type Tile } from "./parts";
 import { groupPassFailures, passName, type PassRow } from "@/lib/pass-failures";
 import { REKEY_STATUS_KEY, rekeySummary, type RekeyStatus } from "@/lib/rekey";

@@ -1,7 +1,8 @@
 import "server-only";
 import { admin } from "@/lib/supabase/admin";
 import type { StorageState } from "@/lib/browser";
-import { runEngine, type Outcome } from "@/lib/cloud-engine";
+import { runEngine } from "@/lib/cloud-engine";
+import { type Outcome } from "@/lib/engine-types";
 import { fromPlaywright } from "@/lib/engine-page";
 import { loadApp, loadSheet } from "@/lib/runner";
 import { canReadMail } from "@/lib/gmail";
@@ -10,7 +11,9 @@ import { enqueue } from "@/lib/queue";
 import { logEvent } from "@/lib/events";
 import { getLogin, markLogin } from "@/lib/vault";
 import { normalizeUrl } from "@/lib/portal-url";
-import { markSubmitted, serverDeps, setRunner, userHalted, type RunnerState } from "@/agents/runner";
+import { markSubmitted } from "@/lib/runner-after";
+import { serverDeps } from "@/lib/runner-deps";
+import { setRunner, userHalted, type RunnerState } from "@/lib/runner-state";
 import { recordQuestions } from "@/lib/portal-questions";
 
 // the live browser: the cloud runner's browser, streamed into Ivyward as screenshots, with the applicant's

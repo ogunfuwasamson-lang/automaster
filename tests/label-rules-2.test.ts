@@ -29,7 +29,7 @@ describe("form questions the profile already answers", () => {
   });
 });
 
-import { asksForPassword } from "@/lib/cloud-engine";
+import { asksForPassword } from "@/lib/engine-words";
 describe("a handoff that asks the applicant for a password", () => {
   it("is recognised (these three reached applicants in production)", () => {
     for (const n of [
@@ -43,7 +43,7 @@ describe("a handoff that asks the applicant for a password", () => {
   });
 });
 
-import { checkFills } from "@/lib/cloud-engine";
+import { checkFills } from "@/lib/engine-fill";
 describe("reading answers back before leaving a page", () => {
   const items = [
     { id: "a", label: "City", type: "text", value: "Lagos" },

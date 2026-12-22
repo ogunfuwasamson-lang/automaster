@@ -69,13 +69,25 @@ push to main updates the same instance. Open `https://ivyward-<instance-id>.agen
 1. In Cloudflare, **Add a site**: tryivyward.com. Cloudflare copies the existing DNS records; check the MX, `send.`
    and TXT (SPF/DKIM) records are all there.
 2. At Namecheap, set the nameservers to the two Cloudflare gives you. Email keeps working throughout.
-3. Workers & Pages > Create Worker > paste `deploy/cloudflare/worker.js`. Under Settings > Variables add
+3. Workers & Pages > Create Worker > paste `deploy/cloudflare/worker.js` and press Deploy. **CI doesn't deploy it: paste
+   it again whenever the file changes.** Under Settings > Variables add
    `ORIGIN = https://ivyward-<instance-id>.agent37.app` and `FRONT_PROXY_SECRET` (same value as on the instance).
 4. Add routes `tryivyward.com/*` and `www.tryivyward.com/*` to the Worker. Give `tryivyward.com` and `www` proxied
    DNS records (orange cloud) pointing anywhere, for example `AAAA 100::`.
 
 ### 4. Afterwards
 
+- **What the worker does besides forwarding**: it keeps public pages at Cloudflare for five minutes (for crawlers and
+  returning visitors who aren't signed in; a first visit and links with `?ref=` or `utm_` always reach the server, which
+  notes where people came from), keeps build files for a year, and sets the rule that no other site may show Ivyward in
+  a frame, because Agent37 writes over ours. `tests/cloudflare-worker.test.ts` covers all of it. A page it answered
+  itself carries `x-ivw-cache: hit`.
+- **Monitoring**: point an outside monitor (UptimeRobot's free plan is enough) at `https://tryivyward.com/api/health`
+  every five minutes, alerting on anything but 200. It answers 503 when the database doesn't or when the worker hasn't
+  run for 90 minutes.
+- **The script policy**: signed-in pages only report what it would block. After a week with no "Scripts the browser rule
+  would block" under Agents and system, set `CSP_ENFORCE=1` in `AGENT37_ENV` and deploy; remove it to go back. The
+  Cloudflare worker must be on its December 2026 version first, or Agent37's own rule replaces ours.
 - The Supabase `pg_cron` ping to `/api/worker` can stay on as a backup (jobs are locked, so a second ping is harmless).
 - Meta's WhatsApp webhook points at `https://tryivyward.com/api/whatsapp/webhook`, with the same verify token as
   `WHATSAPP_VERIFY_TOKEN`.

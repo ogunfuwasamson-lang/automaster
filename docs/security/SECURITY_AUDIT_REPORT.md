@@ -1,8 +1,8 @@
 # Ivyward security audit, November 2026
 
 Scope: the Ivyward repository (Next.js 15 app, Supabase Postgres, job worker, cloud and Chrome-extension form runners,
-billing with Bachs, Gmail/Calendar through Composio, email through Resend) and its deployment (Vercel today; the
-Agent37 kit in `deploy/agent37`). Method: code inspection of every API route, migration and agent; targeted tests
+billing with Bachs, Gmail/Calendar through Composio, email through Resend at the time) and its deployment (Vercel at the
+time; Agent37 behind Cloudflare since, see `deploy/agent37`). Method: code inspection of every API route, migration and agent; targeted tests
 for each suspected issue; fixes with regression tests; full suite, lint and dependency audit afterwards.
 
 This one document covers the architecture, threat model, attack surface, findings, fixes, tests and the risks
@@ -75,12 +75,11 @@ Existing controls verified to work (by reading the code and, where marked, by te
   that spend money or submit need the applicant's signed packet and the dial; sends have an undo window; the
   browser can't reach internal addresses. Recommended: keep tool permissions narrow, and add a review step before
   any action an email asks for that the applicant didn't.
-- **Content Security Policy.** Only `frame-ancestors` is set; a full script CSP needs nonces for the inline JSON-LD
-  and theme scripts. Worth doing as a separate change with report-only first.
+- **Content Security Policy.** Written and reporting; not yet blocking. See section 6 for the switch.
 - **Rate limiting** is per-user (budgets) and per-form (honeypot, Turnstile, daily email cap), not per-IP at the
   edge. Behind Cloudflare, enable its free rate-limiting rule on `/api/*` (e.g. 120 requests/minute per IP).
-- **Secrets rotation.** No secret was found in the repository or history scan; rotate `CRON_SECRET` and the
-  Supabase service-role key once the move off Vercel is done, since they'll have been copied between systems.
+- **Secrets rotation.** No secret was found in the repository or history scan. `CRON_SECRET` and the Supabase
+  service-role key were copied between Vercel and Agent37 during the move: rotate both.
 - **Postcss in Next's tooling**: clears with the next Next.js minor upgrade.
 
 ## 6. Since this report
@@ -97,5 +96,22 @@ Existing controls verified to work (by reading the code and, where marked, by te
   the public API by revoking EXECUTE from `public`, `anon` and `authenticated` (`0053_lock_trigger_functions.sql`).
   Supabase's security advisor still lists, for later: nine functions without a fixed `search_path`, `pg_net` in the
   public schema, and leaked-password protection off.
-- Still open from section 5: the script policy is report-only and not yet enforced; whether `CRON_SECRET` and the
-  service-role key were rotated after the move off Vercel isn't recorded here.
+- **22 Dec 2026, the December audit:**
+  - **WhatsApp accounts.** Any phone that sent a valid five-character link code was joined to that account and could ask
+    for a sign-in link; the codes never changed. Codes are now eight random characters, work once, stop after a few wrong
+    tries, and the account's owner is emailed when a number is linked (`lib/whatsapp-rules.ts`,
+    `lib/whatsapp-server.ts`). No misuse was found.
+  - **Signatures.** Essays lock once signed, and nothing is sent if one changed since; a WhatsApp signature counts only
+    for the exact packet that was offered.
+  - **Database rules.** The browser roles lose the agents' run records and the open funding catalogue; every function has
+    a fixed `search_path` (`0055_access_rules_and_indexes.sql`); uploads are limited to 10 MB of readable file types
+    (`0056_storage_limits.sql`).
+  - **Staff routes** share one check, `lib/staff.ts`, and a test reads every handler to make sure it comes first.
+  - **Emailed stop links** ask before they act, because mail scanners open links.
+  - **Framing.** Agent37 replaces our `frame-ancestors` rule on the live site; the Cloudflare worker now sets it.
+  - **Made-up addresses.** The agents refuse an application address whose host doesn't exist (`lib/net-guard.ts`).
+- **Email** goes out through whichever of Unosend, Amazon SES, Resend and Brevo have keys set, in turn (`lib/mailer.ts`).
+- **Still open:** paste the new Cloudflare worker; `CSP_ENFORCE=1` after a week of clean reports; rotate `CRON_SECRET`
+  and the service-role key; leaked-password protection in Supabase; `pg_net` in the public schema; the extension's
+  permission for every site (narrowing it means asking per school site and losing screenshots there); students' files
+  have no second copy (`docs/BACKUPS.md`).

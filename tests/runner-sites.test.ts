@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { onApplicationSite } from "@/lib/cloud-engine";
+import { onApplicationSite } from "@/lib/engine-words";
 
 // review A1 and A2: which sites a run may fill forms on, and what counts as the same site
 describe("runner: this application's sites", () => {
@@ -30,7 +30,7 @@ describe("runner: this application's sites", () => {
 
 // review A3: a Submit pressed on an earlier run, with no confirmation since, is held for the applicant once
 describe("runner: Submit pressed on an earlier run", async () => {
-  const { EARLIER_SUBMIT, pressedBefore } = await import("@/lib/cloud-engine");
+  const { EARLIER_SUBMIT, pressedBefore } = await import("@/lib/engine-words");
   it("holds an application before pressing Submit again", () => {
     expect(pressedBefore({ submitEarlier: true })).toEqual([EARLIER_SUBMIT]);
     expect(pressedBefore({ submitEarlier: false })).toEqual([]);
@@ -74,8 +74,9 @@ describe("rechecks while the applicant does a step", async () => {
 // review A7: after the agents' own third run today, a smaller look
 describe("a day's spend on one portal", async () => {
   const { LEAN_AFTER, LEAN_VISION, leanRun, stuckBudget } = await import("@/lib/runner-guard");
-  const { VISION_BUDGET } = await import("@/lib/cloud-engine");
-  const { carryOver, effortToday } = await import("@/agents/runner");
+  const { VISION_BUDGET } = await import("@/lib/engine-look");
+  const { carryOver } = await import("@/lib/runner-after");
+  const { effortToday } = await import("@/lib/runner-state");
   it("looks in full for the first three runs, then with fewer screenshots", () => {
     expect([1, 2, 3].map((runs) => leanRun({ runs }))).toEqual([false, false, false]);
     expect(leanRun({ runs: LEAN_AFTER + 1 })).toBe(true);

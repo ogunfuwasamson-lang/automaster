@@ -9,7 +9,7 @@ import { MILESTONES } from "@/lib/first-submission";
 import { SUBMITTED, loadAdmin, scope, type Payment } from "./data";
 import { href, inRange, type Range } from "./range";
 import { headline } from "./sections";
-import { $, ago, eventLabel, health, money, reasonLabel, recentEvents, runsIn, whoText, linkCls } from "./views";
+import { $, ago, eventLabel, health, money, reasonLabel, recentEvents, runsIn, whoText, linkCls } from "./kit";
 import { AttentionList, Box, HealthTiles, TrendStat, type Group, type Item, type Tile } from "./parts";
 
 // the console's home (founder's redesign, 7 dec 2026): what's broken and what waits on the operator first, then the

@@ -1,7 +1,7 @@
 // questions a first-time international applicant answers "No" to (mcgill's identification numbers page)
 import { describe, it, expect } from "vitest";
 import { keyForLabel } from "@/lib/fillsheet";
-import { isCodeBox } from "@/lib/cloud-engine";
+import { isCodeBox } from "@/lib/engine-words";
 
 describe("school id and quebec permanent code questions", () => {
   it("maps them to their own answers", () => {

@@ -1,5 +1,5 @@
 import { admin } from "@/lib/supabase/admin";
-import { Daily, Empty, Kpis, Panel, Stat, Table } from "./views";
+import { Daily, Empty, Kpis, Panel, Stat, Table } from "./kit";
 import type { Range } from "./range";
 
 // every visitor, not only the ones who sign up (lib/visits, counting since 29 Nov 2026): where they came from, which

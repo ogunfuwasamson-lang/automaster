@@ -3,7 +3,7 @@ import { admin } from "@/lib/supabase/admin";
 import { loadAdmin, scope } from "./data";
 import { href, type Range } from "./range";
 import { Box } from "./parts";
-import { Pill, RUNNER_LABEL, STATUS_LABEL, UserLink, ago, date, runnerTone } from "./views";
+import { Pill, RUNNER_LABEL, STATUS_LABEL, UserLink, ago, date, runnerTone } from "./kit";
 
 // the header's search: people (name, email, where they are), their applications (school, programme), and the funding
 // catalog's awards (name, sponsor, university). the period doesn't narrow it: it finds everything

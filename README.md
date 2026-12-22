@@ -159,7 +159,7 @@ function with a full chromium) drive the application form from our servers:
 
 - `runner.find_portal` researches the official application url if we don't have it, and checks it's really where
   this applicant's application starts (`lib/portal-check.ts`).
-- `cloud-engine.ts` classifies each page (login, sign-up, verification, form, captcha, payment, confirmation) and acts,
+- `cloud-engine.ts` (with `engine-words.ts`, `engine-fill.ts`, `engine-nav.ts` and `engine-look.ts`) classifies each page (login, sign-up, verification, form, captcha, payment, confirmation) and acts,
   with a short playbook for the common application systems (`lib/portal-platforms.ts`).
 - sign-up uses the applicant's email and a generated password that fits the site's rules, kept aes-gcm encrypted in
   `portal_accounts`; the applicant can reveal it on the application page (Logins) and change it later.
@@ -249,7 +249,9 @@ everyone gets the whole product; what differs is how they pay (`lib/geo-pricing.
 3. **host**: production runs on agent37 behind cloudflare; follow [deploy/agent37/README.md](deploy/agent37/README.md).
    the app can still run on vercel, but `vercel.json` only calls the worker once a day: give it an every-minute caller
    such as supabase `pg_cron` (`supabase/cron.sql`, edit the placeholders first).
-4. open `/api/health`: it says whether the supabase, anthropic and cron settings are present. then sign in.
+4. open `/api/health`: `configured` says whether the supabase, anthropic and cron settings are present; `database` and
+   `worker` say whether each is answering (the worker shows as down until it has been called for half an hour). then
+   sign in.
 
 ## local dev
 

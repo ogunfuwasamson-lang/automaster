@@ -3,8 +3,10 @@ import { ourSide, portalSentence, portalStages, stoppedFor, yourTurn } from "@/l
 import { appWaiting, waitingList, type WaitApp } from "@/lib/waiting";
 import { ACCEPT, levelOf, portalVerdict, wrongAudience } from "@/lib/portal-check";
 import { accountUrls, platformOf } from "@/lib/portal-platforms";
-import { nextSection, noteProgress, offSite, SECURITY_QA, stepOf, type EngineState } from "@/lib/cloud-engine";
-import { effortToday, RUNS_PER_DAY } from "@/agents/runner";
+import { noteProgress } from "@/lib/cloud-engine";
+import { nextSection, offSite, SECURITY_QA, stepOf } from "@/lib/engine-words";
+import { type EngineState } from "@/lib/engine-types";
+import { effortToday, RUNS_PER_DAY } from "@/lib/runner-state";
 import { keyForLabel } from "@/lib/fillsheet";
 
 const base = { status: "packet_approved", school: "McGill University", fee: 120 };

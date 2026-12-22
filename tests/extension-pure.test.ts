@@ -33,7 +33,7 @@ describe("extension: retrying a run that couldn't start", () => {
   });
 });
 
-import { navLevel } from "@/agents/runner";
+import { navLevel } from "@/lib/runner-deps";
 describe("which model takes a navigation step", () => {
   it("starts small, moves up when it repeats itself, and reaches opus only when the mid model hasn't moved it", () => {
     expect(navLevel(["filled", "clicked Next"])).toBe(0);

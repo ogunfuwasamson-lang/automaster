@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { stuckBudget, stuckMark } from "@/lib/runner-guard";
-import { NAV_BUDGET, VISION_BUDGET, insideForm } from "@/lib/cloud-engine";
+import { NAV_BUDGET } from "@/lib/engine-nav";
+import { VISION_BUDGET } from "@/lib/engine-look";
+import { insideForm } from "@/lib/engine-words";
 import { autoResumeAllowed, countAutoResume, AUTO_RESUMES_PER_DAY } from "@/lib/requeue";
 
 describe("stuck guard", () => {
@@ -59,7 +61,7 @@ describe("security questions", () => {
 
 describe("dates in the page's format", () => {
   it("follows a spelled format or an example date", async () => {
-    const { dateAs } = await import("@/lib/cloud-engine");
+    const { dateAs } = await import("@/lib/engine-words");
     expect(dateAs("1990-05-14", "Example date: 12/31/2000")).toBe("05/14/1990");
     expect(dateAs("1990-05-14", "e.g. 31/12/2000")).toBe("14/05/1990");
     expect(dateAs("1990-05-14", "Date of birth (DD-MM-YYYY)")).toBe("14-05-1990");
@@ -70,12 +72,12 @@ describe("dates in the page's format", () => {
 
 describe("peoplesoft dates", () => {
   it("are month first by default", async () => {
-    const { dateAs } = await import("@/lib/cloud-engine");
+    const { dateAs } = await import("@/lib/engine-words");
     expect(dateAs("1993-06-11", "Date of Birth https://pgapplication.manchester.ac.uk/psc/apply/EMPLOYEE/SA/c/X.GBL")).toBe("06/11/1993");
   });
 });
 
-import { USERNAME_TAKEN, withNumber } from "@/lib/cloud-engine";
+import { USERNAME_TAKEN, withNumber } from "@/lib/engine-words";
 describe("a taken username on a sign-up form", () => {
   it("recognises the portal saying so, but not a registered email", () => {
     expect(USERNAME_TAKEN.test("This eID is already taken. Please choose another.")).toBe(true);
@@ -91,7 +93,7 @@ describe("a taken username on a sign-up form", () => {
   });
 });
 
-import { isBlockPage, DEAD_END } from "@/lib/cloud-engine";
+import { isBlockPage, DEAD_END } from "@/lib/engine-words";
 describe("pages the agents can't work on", () => {
   it("knows cloudflare's security check (leicester)", () => {
     expect(isBlockPage({ title: "Just a moment...", body: "" })).toBe(true);
@@ -105,19 +107,19 @@ describe("pages the agents can't work on", () => {
   });
 });
 
-import { classify } from "@/lib/cloud-engine";
+import { classify } from "@/lib/engine-words";
 it("treats slate's 'Error generating captcha token' as a bot check (bu, brandeis)", () => {
   const snap = { confirmation: false, captcha: false, payment: false, allFields: [{ id: "a", type: "email", label: "Email" }], fields: [], buttons: [], body: "Register. Error generating captcha token.", errors: [] } as unknown as Parameters<typeof classify>[0];
   expect(classify(snap)).toBe("captcha");
 });
 
-import { IDP_HOST } from "@/lib/cloud-engine";
+import { IDP_HOST } from "@/lib/engine-words";
 it("knows other companies' sign-in and recovery hosts (hec montréal → microsoft)", () => {
   for (const h of ["login.microsoftonline.com", "account.live.com", "accounts.google.com", "appleid.apple.com", "dev-123.okta.com"]) expect(IDP_HOST.test(h)).toBe(true);
   for (const h of ["enligne.hec.ca", "future.mcgill.ca", "grad.bu.edu", "utdcomet.my.site.com"]) expect(IDP_HOST.test(h)).toBe(false);
 });
 
-import { isSecAnswer } from "@/lib/cloud-engine";
+import { isSecAnswer } from "@/lib/engine-words";
 import { notForApplicant } from "@/lib/portal-questions";
 describe("security answers (calgary eID)", () => {
   it("are answer boxes even when they name the question", () => {
@@ -133,7 +135,7 @@ describe("security answers (calgary eID)", () => {
   });
 });
 
-import { LOGIN_REFUSED } from "@/lib/cloud-engine";
+import { LOGIN_REFUSED } from "@/lib/engine-words";
 describe("refused sign-in", () => {
   it("knows the ways portals say no", () => {
     for (const t of ["Unknown user ID or password", "Invalid username or password.", "The password does not match", "Identifiant inconnu", "We couldn't sign you in: email not recognised"])

@@ -1,4 +1,5 @@
-import { NAV_BUDGET, VISION_BUDGET } from "@/lib/cloud-engine";
+import { NAV_BUDGET } from "@/lib/engine-nav";
+import { VISION_BUDGET } from "@/lib/engine-look";
 
 // guards against a run that keeps stopping on the same page. before these, one portal was restarted 475 times in
 // nine days, each run spending up to 30 navigator and 60 screenshot model calls on a page it could never pass.
