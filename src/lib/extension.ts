@@ -1,6 +1,6 @@
 import manifest from "../../extension/manifest.json";
 
-// the newest Ivyward runner the site offers (public/ivyward-runner.zip). the extension and the site compare their
+// the newest Ivyward for Chrome the site offers (public/ivyward-runner.zip). the extension and the site compare their
 // version with this and say when an update is waiting.
 export const EXTENSION_VERSION: string = manifest.version;
 export const EXTENSION_ZIP = "/ivyward-runner.zip";

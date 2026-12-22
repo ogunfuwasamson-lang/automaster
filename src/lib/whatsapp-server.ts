@@ -7,9 +7,13 @@ import { loadToday } from "@/lib/today-data";
 import { approvedTemplates, markRead, sendTemplate, sendText, whatsappReady } from "@/lib/whatsapp";
 import { chat, getFlow, onboardStep, resumeSetup, send, sendShortlist, signup, type Msg } from "@/lib/whatsapp-onboard";
 import * as F from "@/lib/whatsapp-flow";
-import { codeIn, DIAL_FOR, followupText, inWindow, isStart, isStop, linkUrl, masked, maskEmail, newCode, phoneFrom, rankNudges, shouldSend, TEMPLATES, weeklySummary, type Contact, type PreNudge } from "@/lib/whatsapp-rules";
+import { codeIn, codeUse, DIAL_FOR, followupText, inWindow, isStart, isStop, linkUrl, masked, maskEmail, newCode, phoneFrom, rankNudges, shouldSend, TEMPLATES, weeklySummary, type Contact, type PreNudge } from "@/lib/whatsapp-rules";
 import { SITE } from "@/lib/site";
 import { every } from "@/lib/paging";
+import { emailHtml } from "@/lib/email-layout";
+import { sendSystem, systemMailReady } from "@/lib/mailer";
+import { ensureAiWorks, isOutage } from "@/lib/ai-health";
+import { yourTurn } from "@/lib/portal-progress";
 import { mayUseEmail } from "@/lib/setup-steps";
 
 // WhatsApp for applicants: turning it on in Settings and linking their number, every message coming in (new numbers
@@ -39,6 +43,12 @@ export type WhatsAppState = {
 export async function whatsappState(userId: string): Promise<WhatsAppState> {
   const { data } = await db().from("whatsapp_contacts").select("status, code, phone, linked_at").eq("user_id", userId).maybeSingle();
   if (!data) return { status: "off" };
+  // a short code on an account that's already linked no longer moves it: Settings shows a new one
+  if (data.phone && (data.code as string).length < 12) {
+    const code = newCode();
+    const { error } = await db().from("whatsapp_contacts").update({ code }).eq("user_id", userId);
+    if (!error) data.code = code;
+  }
   const base: WhatsAppState = { status: data.status as WhatsAppState["status"], code: data.code as string, link: linkUrl(data.code as string), ...(data.phone ? { phone: masked(data.phone as string) } : {}), linked: !!data.linked_at };
   if (data.status !== "pending") return base;
   const [live, sent, choice] = await Promise.all([whatsappReady() ? approvedTemplates().catch(() => new Set<string>()) : Promise.resolve(new Set<string>()), lastConnect(userId), emailChoice(userId)]);
@@ -162,19 +172,85 @@ export type Inbound = Msg;
 const WELCOME = (first: string) =>
   `You're set${first ? `, ${first}` : ""}. I'll message you here when one of your applications needs you: at most once a week, or a bit more often when a deadline is close.\n\nYou can also ask me anything about your applications here, or type *help* to see what else I can do. Reply STOP to turn these messages off.`;
 
+// Meta sends a message again when our answer to the first was slow: the second copy is dropped (one server, so what it
+// has seen in the last quarter of an hour is enough)
+const seen = new Map<string, number>();
+function seenAlready(id: string): boolean {
+  const now = Date.now();
+  if (seen.size > 2000) for (const [k, at] of seen) if (now - at > 15 * 60_000) seen.delete(k);
+  if (id && now - (seen.get(id) ?? 0) < 15 * 60_000) return true;
+  if (id) seen.set(id, now);
+  return false;
+}
+// codes that didn't work, by number: past five in a day, codes from it aren't read
+const wrongCodes = new Map<string, { n: number; since: number }>();
+function wrongCode(phone: string): number {
+  const w = wrongCodes.get(phone);
+  const cur = w && Date.now() - w.since < 86_400_000 ? w : { n: 0, since: Date.now() };
+  cur.n += 1;
+  wrongCodes.set(phone, cur);
+  return cur.n;
+}
+const codesUsedUp = (phone: string) => {
+  const w = wrongCodes.get(phone);
+  return !!w && Date.now() - w.since < 86_400_000 && w.n >= 5;
+};
+
+// a number was put on an account: its owner hears about it by email, whoever did it
+async function tellLinked(userId: string, phone: string, before: string | null): Promise<void> {
+  const { data: u } = await db().auth.admin.getUserById(userId);
+  const email = u.user?.email;
+  if (!email || !systemMailReady()) return;
+  const what = before && before !== phone ? `Ivyward's WhatsApp messages for your account moved from ${masked(before)} to ${masked(phone)}.` : `The WhatsApp number ${masked(phone)} is now connected to your Ivyward account.`;
+  await sendSystem({
+    to: email,
+    subject: before && before !== phone ? "Your Ivyward WhatsApp number changed" : "WhatsApp is connected to your Ivyward account",
+    text: `${what} It can read about your applications and sign them.\n\nWas that you? There's nothing to do. If it wasn't, turn WhatsApp off now: ${SITE.url}/settings`,
+    html: emailHtml({
+      preheader: what,
+      kicker: "Your account",
+      headline: before && before !== phone ? "Your WhatsApp number changed" : "WhatsApp is connected",
+      blocks: [
+        { t: "p", text: `${what} It can read about your applications and sign them.` },
+        { t: "p", text: "Was that you? There's nothing to do. If it wasn't, turn WhatsApp off in Settings now." },
+        { t: "button", label: "Open Settings", href: `${SITE.url}/settings` },
+      ],
+    }),
+    tag: "whatsapp-linked",
+  });
+}
+
 export async function handleInbound(m: Inbound): Promise<string> {
+  if (seenAlready(m.id)) return "duplicate";
   const text = m.text.trim();
   const now = new Date().toISOString();
   // linking from setup or Settings: they send the code the website showed them, or tap Connect on the message
   // Ivyward sent to the number they typed (its payload is the code)
   const code = (text ? codeIn(text) : null) ?? (m.reply ? codeIn(m.reply) : null);
   if (code) {
-    const { data: c } = await db().from("whatsapp_contacts").select("user_id, status").eq("code", code).maybeSingle();
+    const { data: found } = codesUsedUp(m.from) ? { data: null } : await db().from("whatsapp_contacts").select("user_id, status, code, phone").eq("code", code).maybeSingle();
+    const { data: mine } = await db().from("whatsapp_contacts").select("user_id").eq("phone", m.from).eq("status", "active").maybeSingle();
+    const c = found as { user_id: string; status: string; code: string; phone: string | null } | null;
+    const use = codeUse(c, m.from);
+    // Connect tapped twice, or the code sent again: this number is on already
+    if (use === "same" || (use === "refuse" && !c && mine)) {
+      await markRead(m.id);
+      await db().from("whatsapp_contacts").update({ last_inbound_at: now, updated_at: now }).eq("phone", m.from);
+      await sendText(m.from, "This number is already connected to your Ivyward account. Type *help* to see what I can do here.");
+      return "already linked";
+    }
+    if (use === "refuse") {
+      wrongCode(m.from);
+      await markRead(m.id);
+      await sendText(m.from, `That code doesn't work any more. Open Settings on ${SITE.url.replace(/^https?:\/\//, "")} for a new one.`);
+      return "code refused";
+    }
     if (c) {
-      // the number moves to whoever sent the code: one account per number
+      // the number moves to whoever sent the code: one account per number. the code is spent: a new one takes its place
       await db().from("whatsapp_contacts").update({ phone: null, status: "pending", updated_at: now }).eq("phone", m.from).neq("user_id", c.user_id);
-      await db().from("whatsapp_contacts").update({ phone: m.from, status: "active", linked_at: now, last_inbound_at: now, stopped_at: null, updated_at: now }).eq("user_id", c.user_id);
-      await logEvent({ userId: c.user_id as string, actor: "user", action: "whatsapp.linked" }).catch(() => "");
+      await db().from("whatsapp_contacts").update({ phone: m.from, status: "active", code: newCode(), linked_at: now, last_inbound_at: now, stopped_at: null, updated_at: now }).eq("user_id", c.user_id);
+      await logEvent({ userId: c.user_id, actor: "user", action: "whatsapp.linked", channel: "whatsapp", context: { via: m.reply ? "connect" : "code", to: masked(m.from), moved: !!c.phone && c.phone !== m.from } }).catch(() => "");
+      await tellLinked(c.user_id, m.from, c.phone).catch((e) => console.error("whatsapp linked notice failed", e));
       await markRead(m.id);
       await sendText(m.from, WELCOME(await firstName(c.user_id as string)));
       // something to look at straight away: the shortlist setup just made, as a list they can open and start from
@@ -221,6 +297,20 @@ export async function replyWithAi(userId: string, text: string, messageId: strin
   const session = (last?.session_id as string) ?? randomUUID();
   const { interviewTurn } = await import("@/agents/interviewer");
   let out: F.Out;
+  // the AI is paused: say so once a day, keep their message, and answer it when it's back (the job waits). it used to say
+  // "try again in a few minutes" for as long as the pause lasted: 38 messages in three days, dec 2026
+  try {
+    await ensureAiWorks();
+  } catch (e) {
+    if (!isOutage(e)) throw e;
+    const day = new Date(Date.now() - 86_400_000).toISOString();
+    const { count: told } = await db().from("events").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("action", "whatsapp.paused_notice").gte("created_at", day);
+    if (!told) {
+      await sendText(c.phone as string, "The agents are paused on our side right now, so I can't answer questions yet. I've kept your message and I'll reply here when they're back. *status* and *shortlist* still work.", messageId || undefined);
+      await logEvent({ userId, actor: "agent:whatsapp", action: "whatsapp.paused_notice", channel: "whatsapp" }).catch(() => "");
+    }
+    throw e;
+  }
   try {
     const turn = await interviewTurn(userId, session, text, false, "whatsapp");
     out = F.askOut(F.waText(turn.reply as string), turn.ask ?? null, (o) => F.answerId(o));
@@ -267,6 +357,8 @@ async function preNudgeFor(userId: string, apps: { status: string }[], next: str
   for (const a of stuck ?? []) {
     const note = String(a.runner_note ?? "");
     const reason = String((a.runner_state as { reason?: string } | null)?.reason ?? "");
+    // stopped on our side (a page the agents can't get past): there's no step for them to do, and the app says so
+    if (!yourTurn({ status: "packet_approved", runnerStatus: "needs_you", reason, note })) continue;
     if (/paused by you/i.test(note) || reason === "paused") continue; // their own pause: never chased
     if (/credits/i.test(note)) {
       credits = true;

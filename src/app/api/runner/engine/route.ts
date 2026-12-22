@@ -15,6 +15,9 @@ import { recordQuestions } from "@/lib/portal-questions";
 import { askToPay, paymentNeeded } from "@/lib/billing";
 import { applicationBrief, learn, knownRoute, learnRoute } from "@/lib/school-memory";
 import { levelOf } from "@/lib/portal-check";
+import { aiDown, ensureAiWorks, isOutage } from "@/lib/ai-health";
+import type { PasswordPolicy } from "@/lib/password-policy";
+import { plainNote } from "@/lib/plain-note";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -24,10 +27,13 @@ export const maxDuration = 60;
 const Field = z.object({ id: z.string().max(80), label: z.string().max(400), type: z.string().max(20), name: z.string().max(200).optional(), options: z.array(z.string().max(200)).max(300).optional(), required: z.boolean().optional() });
 const Outcome = z.object({ kind: z.enum(["submitted", "needs_you", "wait", "continue", "failed"]), note: z.string().max(400), reason: z.string().max(30).optional(), seconds: z.number().optional() });
 
+// a site's password rules, as its page states them (lib/password-policy)
+const Policy = z.object({ min: z.number().int().min(4).max(128), max: z.number().int().min(4).max(256), symbols: z.enum(["none", "required", "allowed"]) }).passthrough();
+
 const Body = z.discriminatedUnion("op", [
   z.object({ op: z.literal("start"), application: z.string().uuid(), claim: z.boolean().optional() }),
   z.object({ op: z.literal("login_get"), application: z.string().uuid(), host: z.string().max(253) }),
-  z.object({ op: z.literal("login_create"), application: z.string().uuid(), host: z.string().max(253), email: z.string().max(320) }),
+  z.object({ op: z.literal("login_create"), application: z.string().uuid(), host: z.string().max(253), email: z.string().max(320), policy: Policy.nullish() }),
   z.object({ op: z.literal("login_mail"), application: z.string().uuid(), host: z.string().max(253), since: z.number() }),
   z.object({ op: z.literal("verification"), application: z.string().uuid(), host: z.string().max(253), since: z.number() }),
   z.object({ op: z.literal("navigate"), application: z.string().uuid(), host: z.string().max(253), input: z.any() }),
@@ -47,8 +53,10 @@ const Body = z.discriminatedUnion("op", [
     marks: z.array(z.object({ n: z.number(), type: z.string().max(30), label: z.string().max(200), value: z.string().max(200), x: z.number(), y: z.number(), w: z.number(), h: z.number() })).max(120),
     goalJob: z.string().max(400).optional(),
   }),
-  z.object({ op: z.literal("rotate"), application: z.string().uuid(), host: z.string().max(253) }),
+  z.object({ op: z.literal("rotate"), application: z.string().uuid(), host: z.string().max(253), policy: Policy.nullish() }),
   z.object({ op: z.literal("allow_new_app"), application: z.string().uuid() }),
+  z.object({ op: z.literal("keep_this_app"), application: z.string().uuid() }),
+  z.object({ op: z.literal("resume_link"), application: z.string().uuid(), host: z.string().max(253) }),
   z.object({ op: z.literal("instruct"), application: z.string().uuid(), text: z.string().min(3).max(300) }),
   z.object({ op: z.literal("review_submit"), application: z.string().uuid(), page: z.object({ url: z.string().max(2000), title: z.string().max(300), body: z.string().max(12000) }) }),
   z.object({ op: z.literal("save"), application: z.string().uuid(), state: z.record(z.string(), z.any()), url: z.string().max(2000).optional() }),
@@ -66,7 +74,39 @@ function chromeNote(reason: string | undefined, note: string) {
   return note.replace(/open the live view and /g, "open the portal tab in Chrome and ").replace(/open the live view/g, "open the portal tab in Chrome");
 }
 
+// the AI can't be used: the run in Chrome stops here and starts again by itself. It used to reach the extension as "no
+// answer", so a run went on blind and ended "stuck", using up the page's tries
+const PAUSED_NOTE = "paused: the agents' AI service is unavailable. They carry on from here by themselves when it's back";
+async function paused(application: string, st: RunnerState, url?: string) {
+  await admin()
+    .from("applications")
+    .update({ runner_status: "ready", runner_note: PAUSED_NOTE, runner_state: { ...st, reason: null, resume_at: Date.now() + 10 * 60_000, ...(url ? { last_url: url } : {}) }, runner_updated_at: new Date().toISOString() })
+    .eq("id", application);
+  return NextResponse.json({ ok: true, stop: "The agents are paused on our side. They carry on from here by themselves, so leave Chrome open.", paused: true });
+}
+// for the calls in the middle of a run: a reply the engine reads as an outage, never as "nothing to do"
+const outageReply = (e: unknown) => NextResponse.json({ error: /AI is paused until/.test(String((e as Error)?.message ?? e)) ? String((e as Error).message) : "AI is paused until it is back" }, { status: 503 });
+
+// a failed call falls back as before; an outage doesn't
+const or = async <T,>(p: Promise<T>, fallback: T): Promise<T> => {
+  try {
+    return await p;
+  } catch (e) {
+    if (isOutage(e)) throw e;
+    return fallback;
+  }
+};
+
 export async function POST(req: NextRequest) {
+  try {
+    return await handle(req);
+  } catch (e) {
+    if (isOutage(e)) return outageReply(e);
+    throw e;
+  }
+}
+
+async function handle(req: NextRequest) {
   const uid = await runnerUser(req);
   if (!uid) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const parsed = Body.safeParse(await req.json().catch(() => null));
@@ -103,6 +143,12 @@ export async function POST(req: NextRequest) {
     if (row?.runner_mode !== "extension" && !b.claim) return NextResponse.json({ stop: "the cloud runner has this application" });
     if (!["ready", "running", "needs_you", "failed"].includes(row?.runner_status ?? "")) return NextResponse.json({ stop: "this application is no longer queued" });
     const st = (row?.runner_state ?? {}) as RunnerState;
+    try {
+      await ensureAiWorks();
+    } catch (e) {
+      if (isOutage(e)) return paused(b.application, st);
+      throw e;
+    }
     // the same day's effort as the cloud runner: past three runs today, a smaller look (review A7)
     const effort = effortToday(st);
     const lean = leanRun({ runs: effort.runs + 1, since: effort.since });
@@ -136,7 +182,13 @@ export async function POST(req: NextRequest) {
       state: { ...state, steps: 0, samePageCount: 0, navCalls: budget.navCalls ?? 0, visionCalls: budget.visionCalls ?? 0, decided: [] },
       visionBudget: lean ? LEAN_VISION : undefined,
       url: normalizeUrl(st.last_url) ?? portal,
-      canReadMail: await canReadMail(uid).catch(() => false),
+      // gmail, or the emails they paste into Ivyward: the same as our own browser (it waits, then asks)
+      canReadMail: true,
+      // what our own browser knows and this one didn't: the page to come back to after a wrong turn, the level applied for
+      // (so another level's buttons are kept away), and which answers the profile has (so nobody is asked for one it has)
+      portalUrl: portal,
+      level: levelOf((app.programs as unknown as { degree: string | null }).degree, (app.programs as unknown as { name: string }).name),
+      known: Object.entries(sheet.fields).filter(([, v]) => !!v).map(([k]) => k),
       accountEmail: sheet.fields.email ?? "",
       school: sheet.school,
       // the way through this school's portal from earlier runs (page key -> the button that moved on)
@@ -160,21 +212,23 @@ export async function POST(req: NextRequest) {
   const deps = serverDeps({ userId: uid, applicationId: b.application, jobId: null, sheet, readMail, host: () => host, instructions: told, schoolNotes, lean: leanRun(effortToday((row?.runner_state ?? {}) as RunnerState)) });
 
   if (b.op === "login_get") return NextResponse.json({ login: await deps.existingLogin() });
-  if (b.op === "login_create") return NextResponse.json({ login: await deps.createLogin(b.email || deps.accountEmail) });
+  if (b.op === "login_create") return NextResponse.json({ login: await deps.createLogin(b.email || deps.accountEmail, (b.policy as PasswordPolicy | null | undefined) ?? undefined) });
   if (b.op === "login_mail") return NextResponse.json({ login: deps.loginFromMail ? await deps.loginFromMail(b.since) : null });
-  if (b.op === "verification") return NextResponse.json({ found: readMail ? await deps.verification(b.since) : null });
-  if (b.op === "navigate") return NextResponse.json({ action: await deps.navigate!(b.input).catch(() => null) });
+  if (b.op === "verification") return NextResponse.json({ found: await deps.verification(b.since) });
+  if (b.op === "navigate") return NextResponse.json({ action: await or(deps.navigate!(b.input), null) });
   if (b.op === "fill_key") return NextResponse.json({ fill: deps.fillFromKey!(b.field, b.key) });
-  if (b.op === "decide") return NextResponse.json({ fills: await deps.decide!(b.fields, b.page).catch(() => []) });
+  if (b.op === "decide") return NextResponse.json({ fills: await or(deps.decide!(b.fields, b.page), []) });
   if (b.op === "reset_link") return NextResponse.json({ link: deps.resetLink ? await deps.resetLink(b.since).catch(() => null) : null });
   if (b.op === "see") {
     const image = Buffer.from(b.image, "base64");
-    const action = deps.see ? await deps.see({ image: new Uint8Array(image), goal: b.goal, url: b.url, history: b.history, empty: b.empty, marks: b.marks, files: deps.files?.() ?? [] }).catch(() => null) : null;
+    const action = deps.see ? await or(deps.see({ image: new Uint8Array(image), goal: b.goal, url: b.url, history: b.history, empty: b.empty, marks: b.marks, files: deps.files?.() ?? [] }), null) : null;
     return NextResponse.json({ action, value: action?.action === "type" && action.sheet_key ? (deps.sheetValue?.(action.sheet_key) ?? null) : null });
   }
-  if (b.op === "rotate") return NextResponse.json({ login: await deps.rotatePassword!() });
+  if (b.op === "rotate") return NextResponse.json({ login: await deps.rotatePassword!((b.policy as PasswordPolicy | null | undefined) ?? undefined) });
   if (b.op === "allow_new_app") return NextResponse.json({ allow: deps.allowNewApp ? await deps.allowNewApp() : false });
-  if (b.op === "review_submit") return NextResponse.json({ review: deps.reviewSubmit ? await deps.reviewSubmit(b.page).catch(() => null) : null });
+  if (b.op === "keep_this_app") return NextResponse.json({ keep: deps.keepThisApp ? await deps.keepThisApp() : false });
+  if (b.op === "resume_link") return NextResponse.json({ link: deps.resumeLink ? await deps.resumeLink().catch(() => null) : null });
+  if (b.op === "review_submit") return NextResponse.json({ review: deps.reviewSubmit ? await or(deps.reviewSubmit(b.page), null) : null });
 
   // finish: one run of the engine in chrome ended
   const o = b.outcome;
@@ -205,13 +259,16 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true, note: need.note });
     }
   }
+  // a stop while the AI is down is the outage's, not the page's: it waits and carries on (older extensions, which took the
+  // outage for "no answer", land here too)
+  if ((o.kind === "failed" || (o.kind === "needs_you" && ourSide({ status: app.status, runnerStatus: "needs_you", reason: o.reason ?? null, note: o.note }))) && (/AI is paused/i.test(o.note) || (await aiDown().catch(() => false)))) return paused(b.application, state, b.url);
   if (o.kind === "needs_you") {
     const note = chromeNote(o.reason, o.note).slice(0, 300);
     if (o.reason === "question") await recordQuestions(uid, b.application, state.questions).catch(() => 0);
     await db.from("applications").update({ runner_state: { ...state, ...stuckMark(prev, state, o.reason), reason: o.reason ?? null }, runner_status: "needs_you", runner_note: note, runner_updated_at: new Date().toISOString() }).eq("id", b.application);
     if (row?.runner_status !== "needs_you") await logEvent({ userId: uid, actor: "agent:runner", action: "runner.needs_you", applicationId: b.application, channel: "portal", context: { reason: o.reason ?? null, note, via: "chrome" } });
     if (ourSide({ status: app.status, runnerStatus: "needs_you", reason: o.reason ?? null, note })) await stallAlert(b.application, sheet.school, o.reason, note, b.url ?? null);
-    return NextResponse.json({ ok: true, note });
+    return NextResponse.json({ ok: true, note: plainNote(note) });
   }
   await db.from("applications").update({ runner_state: state, runner_status: "failed", runner_note: o.note.slice(0, 300), runner_updated_at: new Date().toISOString() }).eq("id", b.application);
   await stallAlert(b.application, sheet.school, "failed", o.note, b.url ?? null);

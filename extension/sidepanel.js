@@ -1,4 +1,4 @@
-// Ivyward runner: the side panel. shows what the agents are doing in this browser, every answer they put in,
+// Ivyward for Chrome: the side panel. shows what the agents are doing in this browser, every answer they put in,
 // and everything that waits for the applicant (approvals, the review before submit, checks, questions).
 // all text from pages and Ivyward goes in with textContent, never as HTML.
 const $ = (id) => document.getElementById(id);
@@ -55,7 +55,7 @@ function answers(fills) {
 
 function review(run) {
   const pages = [...(run?.pages || []), ...(run?.current && run.current.fills.length ? [run.current] : [])];
-  if (!pages.length) return el("p", { class: "muted", text: "The agents haven't recorded answers in this browser for this application. Check the portal tab before submitting." });
+  if (!pages.length) return el("p", { class: "muted", text: "The agents haven't recorded answers in this browser for this application. Check the school's tab before submitting." });
   return el("div", {}, pages.map((p, i) =>
     el("div", { class: "page" },
       el("b", { text: p.title || `Page ${i + 1}` }),
@@ -239,7 +239,7 @@ async function refresh() {
 for (const r of document.querySelectorAll('input[name="approval"]')) r.addEventListener("change", () => send({ type: "panel:settings", settings: { approval: r.value } }).catch(err));
 $("parallel").addEventListener("change", (e) => send({ type: "panel:settings", settings: { parallel: Number(e.target.value) } }).catch(err));
 for (const k of ["pmSignIn", "checkins", "auto"]) $(k).addEventListener("change", (e) => send({ type: "panel:settings", settings: { [k]: e.target.checked } }).catch(err));
-$("checkNow").addEventListener("click", () => send({ type: "panel:checkins" }).then(() => say("Checking your submitted portals in background tabs. Changes show up in Ivyward."), err));
+$("checkNow").addEventListener("click", () => send({ type: "panel:checkins" }).then(() => say("Looking at your submitted applications in background tabs. Changes show up in Ivyward."), err));
 
 // facts from the tab the applicant is reading
 $("facts").addEventListener("click", async () => {

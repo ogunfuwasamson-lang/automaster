@@ -3,6 +3,7 @@ import * as z from "zod/v4";
 import { loadApp, loadSheet, mapFields, runnerUser, type MapMemory } from "@/lib/runner";
 import { admin } from "@/lib/supabase/admin";
 import { fieldHints } from "@/lib/school-memory";
+import { isOutage } from "@/lib/ai-health";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -37,7 +38,14 @@ export async function POST(req: NextRequest) {
   const schoolId = (app?.programs as unknown as { school_id: string } | null)?.school_id;
   const host = (parsed.data.host ?? "").replace(/^www\./, "");
   const mem: MapMemory = { hints: host ? await fieldHints(schoolId, host).catch(() => new Map()) : new Map(), picks: {} };
-  const fills = await mapFields(uid, sheet, parsed.data.fields, mem);
+  let fills: Awaited<ReturnType<typeof mapFields>>;
+  try {
+    fills = await mapFields(uid, sheet, parsed.data.fields, mem);
+  } catch (e) {
+    // the AI can't be used: the run waits for it (the words are the ones the engine reads as an outage)
+    if (isOutage(e)) return NextResponse.json({ error: "AI is paused until it is back" }, { status: 503 });
+    throw e;
+  }
   if (Object.keys(mem.picks ?? {}).length) {
     const db = admin();
     const { data } = await db.from("applications").select("runner_state").eq("id", parsed.data.application).maybeSingle();

@@ -1,4 +1,4 @@
-// Ivyward runner: built from extension/src by scripts/build-extension.mjs. don't edit by hand.
+// Ivyward for Chrome: built from extension/src by scripts/build-extension.mjs. don't edit by hand.
 "use strict";
 (() => {
   var __defProp = Object.defineProperty;
@@ -200,7 +200,7 @@
   // src/lib/never-fill.ts
   var NEVER_FILL = /passport|national\s*id|\bnin\b|\bssn\b|social\s*security|tax\s*id|\bbvn\b|password|passcode|\bpin\b|security\s*(question|answer)|card\s*(number|holder)|\bcvv\b|\bcvc\b|expir|iban|account\s*number|routing|signature/i;
 
-  // node_modules/zod/v4/core/util.js
+  // ../automaster/node_modules/zod/v4/core/util.js
   var util_exports = {};
   __export(util_exports, {
     BIGINT_FORMAT_RANGES: () => BIGINT_FORMAT_RANGES,
@@ -1056,7 +1056,7 @@
     return fn;
   }
 
-  // node_modules/zod/v4/core/core.js
+  // ../automaster/node_modules/zod/v4/core/core.js
   var _a;
   var _zodDesc = { value: void 0, enumerable: false };
   var _E = "captureStackTrace" in Error ? Error : null;
@@ -1174,7 +1174,7 @@
     return globalConfig;
   }
 
-  // node_modules/zod/v4/core/errors.js
+  // ../automaster/node_modules/zod/v4/core/errors.js
   function _getMessage() {
     const internals = this._zod;
     internals.message ?? (internals.message = JSON.stringify(internals.def, jsonStringifyReplacer, 2));
@@ -1289,7 +1289,7 @@
     return fieldErrors;
   }
 
-  // node_modules/zod/v4/core/parse.js
+  // ../automaster/node_modules/zod/v4/core/parse.js
   function finalizeParams(callee, params) {
     return { callee: params?.callee ?? callee, Err: params?.Err };
   }
@@ -1437,7 +1437,7 @@
     return _safeParseAsync(_Err)(schema, value, _ctx);
   };
 
-  // node_modules/zod/v4/core/regexes.js
+  // ../automaster/node_modules/zod/v4/core/regexes.js
   var cuid = /^[cC][0-9a-z]{6,}$/;
   var cuid2 = /^[0-9a-z]+$/;
   var ulid = /^[0-7][0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{25}$/;
@@ -1494,7 +1494,7 @@
   var lowercase = /^[^A-Z]*$/;
   var uppercase = /^[^a-z]*$/;
 
-  // node_modules/zod/v4/core/checks.js
+  // ../automaster/node_modules/zod/v4/core/checks.js
   var $ZodCheck = /* @__PURE__ */ $constructor("$ZodCheck", (inst, def) => {
     var _a3;
     inst._zod ?? (inst._zod = {});
@@ -1814,7 +1814,7 @@
     };
   });
 
-  // node_modules/zod/v4/core/doc.js
+  // ../automaster/node_modules/zod/v4/core/doc.js
   var Doc = class {
     constructor(args = [], closed = {}) {
       this.content = [];
@@ -1855,14 +1855,14 @@ ${content.join("\n")}
     }
   };
 
-  // node_modules/zod/v4/core/versions.js
+  // ../automaster/node_modules/zod/v4/core/versions.js
   var version = {
     major: 4,
     minor: 6,
     patch: 7
   };
 
-  // node_modules/zod/v4/core/schemas.js
+  // ../automaster/node_modules/zod/v4/core/schemas.js
   var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
     var _a3;
     inst ?? (inst = {});
@@ -3249,7 +3249,7 @@ ${content.join("\n")}
     }
   }
 
-  // node_modules/zod/v4/core/memoizer.js
+  // ../automaster/node_modules/zod/v4/core/memoizer.js
   var $ZodCyclicError = class extends Error {
     constructor() {
       super(`Cannot parse a reference cycle that closes through a transform`);
@@ -3523,7 +3523,7 @@ ${content.join("\n")}
     return backEdges !== void 0 && isRef(value) && backEdges.has(value);
   }
 
-  // node_modules/zod/v4/locales/en.js
+  // ../automaster/node_modules/zod/v4/locales/en.js
   var error = () => {
     const Sizable = {
       string: { unit: "characters", verb: "to have" },
@@ -3648,7 +3648,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/core/registries.js
+  // ../automaster/node_modules/zod/v4/core/registries.js
   var _a2;
   var $ZodRegistry = class {
     constructor() {
@@ -3696,7 +3696,7 @@ ${content.join("\n")}
   (_a2 = globalThis).__zod_globalRegistry ?? (_a2.__zod_globalRegistry = registry());
   var globalRegistry = globalThis.__zod_globalRegistry;
 
-  // node_modules/zod/v4/core/api.js
+  // ../automaster/node_modules/zod/v4/core/api.js
   function snapshotChecks(def) {
     if (def.checks)
       def.checks = [...def.checks];
@@ -4204,7 +4204,7 @@ ${content.join("\n")}
     return ch;
   }
 
-  // node_modules/zod/v4/core/to-json-schema.js
+  // ../automaster/node_modules/zod/v4/core/to-json-schema.js
   function assignProps(target, ...sources) {
     for (const source of sources) {
       for (const key of Reflect.ownKeys(source)) {
@@ -4734,7 +4734,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return finalize(ctx, schema);
   };
 
-  // node_modules/zod/v4/core/json-schema-processors.js
+  // ../automaster/node_modules/zod/v4/core/json-schema-processors.js
   var narrowMin = (agg, key, value) => {
     if (agg[key] === void 0 || value > agg[key])
       agg[key] = value;
@@ -5117,7 +5117,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     seen.ref = def.innerType;
   };
 
-  // node_modules/zod/v4/classic/errors.js
+  // ../automaster/node_modules/zod/v4/classic/errors.js
   var _installedErrorProtos = /* @__PURE__ */ new WeakSet([Object.prototype, Error.prototype]);
   function _lazyMethod(proto, key, make) {
     Object.defineProperty(proto, key, {
@@ -5162,7 +5162,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     Parent: Error
   });
 
-  // node_modules/zod/v4/classic/parse.js
+  // ../automaster/node_modules/zod/v4/classic/parse.js
   var parse = /* @__PURE__ */ _parse(ZodRealError);
   var parseAsync = /* @__PURE__ */ _parseAsync(ZodRealError);
   var safeParse = /* @__PURE__ */ _safeParse(ZodRealError);
@@ -5176,7 +5176,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   var safeEncodeAsync = /* @__PURE__ */ _safeEncodeAsync(ZodRealError);
   var safeDecodeAsync = /* @__PURE__ */ _safeDecodeAsync(ZodRealError);
 
-  // node_modules/zod/v4/classic/schemas.js
+  // ../automaster/node_modules/zod/v4/classic/schemas.js
   function _ensureDefaultLocale() {
     if (!globalConfig.localeError)
       config(en_default());
@@ -6746,10 +6746,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (!s2) return null;
     const problems = [...extra];
     if (deps2.reviewSubmit && !state.reviewed) {
-      const r = await deps2.reviewSubmit({ url: s2.url, title: s2.title, body: s2.body.slice(0, 12e3) }).catch(() => null);
-      if (r?.wrongPage) return { kind: "needs_you", reason: "stuck", note: `went the wrong way: ${r.wrongPage}. Not the application's own page, so nothing was submitted` };
+      const page0 = { url: s2.url, title: s2.title, body: s2.body.slice(0, 12e3) };
+      const r = await deps2.reviewSubmit(page0).catch(orOutage(null)) ?? await deps2.reviewSubmit(page0).catch(orOutage(null));
+      if (!r) {
+        state.reviewFails = (state.reviewFails ?? 0) + 1;
+        if (state.reviewFails <= 3) return { kind: "wait", seconds: 300, note: "checking the last page against your signed packet: trying again in 5 minutes" };
+        problems.push("the agents couldn't check this page against your signed packet, so read your answers on it first");
+      }
+      if (r?.wrongPage) {
+        state.reachedSubmit = false;
+        return { kind: "needs_you", reason: "stuck", note: `went the wrong way: ${r.wrongPage}. Not the application's own page, so nothing was submitted` };
+      }
       if (r) {
         state.reviewed = true;
+        state.reviewFails = 0;
         if (!r.ok) problems.push(...r.problems);
       }
     }
@@ -6776,6 +6786,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   var CREATE_LOOSE = /^(create|register|sign ?up|submit|continue|next|proceed|save|activate|finish|complete|confirm|get started|join|request)\b.{0,40}$|\b(create|register)\b.{0,20}\b(account|e-?id|profile|login|user)\b/i;
   var VERIFY_BTN = /^(verify|confirm|submit|continue|next|activate|log ?in|login|sign in)$/i;
   var asksForPassword = (note) => /\b(choose|pick|select|reply with|send( us| me)?|provide|tell (us|me)|decide on|set|enter)\b.{0,80}\bpass(word|code)\b|\bpassword (you|they)('d| would)? (want|like|prefer)\b|\b(pick|choose|select|answer)\b.{0,40}\b(security|recovery) questions?\b/i.test(note);
+  var asksForCode = (note) => /\b(verification|security|confirmation|one[- ]time|access|activation)\s+(code|link|pin)\b/i.test(note) && /\b(e-?mail|inbox|sent|spam)\b/i.test(note);
+  var asksForIdentity = (note) => /\b(passport|identity (card|document|number|check)|id card|national id|identification (number|document))\b/i.test(note);
+  var handoffReason = (note, otherwise = "stuck") => asksForPassword(note) ? "account" : asksForCode(note) ? "verification" : asksForIdentity(note) ? "personal" : otherwise;
   var CHANGE_PW = /(change (your )?password|must change|password (has )?expired|choose a new password|changer (votre )?mot de passe|nouveau mot de passe)/i;
   var SIGNUP_WORDS = /(create (an |your )?account|register|sign up|new user|confirm password|re-?enter password)/i;
   var CHECK_EMAIL = /(check your (e-?mail|inbox)|verify your e-?mail|we('ve| have) sent (you )?(an? )?(e-?mail|code|link)|activation (link|e-?mail)|confirm your e-?mail)/i;
@@ -6836,6 +6849,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const url = await page.url();
     return { url, title: "", body: "", captcha: false, payment: false, confirmation: false, fingerprint: `blank:${url}`, fields: [], allFields: [], buttons: [] };
   }
+  var couldBeSubmitted = (state) => !!state.submitClicked || insideApplication(state) && !!(state.paymentAt || state.reviewHeld);
   var recentDialogs = /* @__PURE__ */ new WeakMap();
   async function snap(page) {
     const main = await snapMain(page);
@@ -6937,6 +6951,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   var DOWN = /\b(scheduled maintenance|undergoing maintenance|down for maintenance|temporarily unavailable|service unavailable|503 service|502 bad gateway|504 gateway|site is currently (down|offline|unavailable)|system is (currently )?(unavailable|offline|down))\b/i;
   var CLOSED = /\b(applications? (are|is) (now )?closed|(application )?deadline (has )?passed|no longer (accepting|taking) applications|not (currently |yet )?(accepting|open for) applications|applications? (will )?(open|opens) (on|in)\b|this (term|intake|program(me)?) is (closed|not available))/i;
   var ALREADY_SUBMITTED = /\b(you have already submitted|application (has )?already been submitted|already submitted (an|this|your) application)\b/i;
+  function saysAlreadySubmitted(text) {
+    for (const m of text.matchAll(new RegExp(ALREADY_SUBMITTED.source, "gi"))) {
+      const before = text.slice(Math.max(0, m.index - 90), m.index).split(/[.!?:\n]/).pop() ?? "";
+      if (!/\b(if|once|when|after|unless|whether|should|in case|applicants who|those who|students who)\b/i.test(before)) return true;
+    }
+    return false;
+  }
   var PDF_ONLY = /\b(only pdf|pdf (files? )?only|must be (in )?(a )?pdf|upload (a |your )?pdf|accepted (file )?(format|type)s?:? pdf\b(?!\s*,)|file type (is )?not (allowed|supported|accepted)|invalid file (type|format))/i;
   function safeFileName(name) {
     const dot = name.lastIndexOf(".");
@@ -7162,7 +7183,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       if (!a || a.action === "done") break;
       if (a.action === "handoff") {
         log(`handoff: ${a.note}`);
-        const reason = /cloudflare|just a moment|security (check|verification)/i.test(a.note) ? "blocked" : /captcha|robot|human|bot check/i.test(a.note) ? "captcha" : /\b(pay|payment|fee|card)\b/i.test(a.note) ? "payment" : asksForPassword(a.note) ? "account" : "stuck";
+        const reason = /cloudflare|just a moment|security (check|verification)/i.test(a.note) ? "blocked" : /captcha|robot|human|bot check/i.test(a.note) ? "captcha" : /\b(pay|payment|fee|(credit|debit|bank) card)\b/i.test(a.note) ? "payment" : handoffReason(a.note);
         return { acted, outcome: { kind: "needs_you", reason, note: a.note.slice(0, 280) } };
       }
       const m = a.mark ? marks.find((x2) => x2.n === a.mark) : void 0;
@@ -7191,7 +7212,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           const d = await deps2.canSubmit();
           if (!d.allowed) return { acted, outcome: { kind: "needs_you", reason: "stuck", note: `ready to submit: ${d.reason}` } };
           if (!deps2.goal) {
-            const held = await reviewBeforeSubmit(page, deps2, state);
+            const now = await snap(page).catch(() => null);
+            const term = now ? await termCheck(page, deps2, state, `${now.title} ${now.body}`) : {};
+            if (term.restarted) return { acted: true };
+            const held = await reviewBeforeSubmit(page, deps2, state, term.problem ? [term.problem] : []);
             if (held) return { acted, outcome: held };
           }
           state.submitClicked = true;
@@ -7350,6 +7374,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     for (let i = 0; i < 8; i++) {
       try {
         const r = await runPass(page, deps2, state, Math.max(0, end - Date.now()));
+        if (r.outcome.kind === "wait") {
+          state.samePageCount = 0;
+          state.lastFingerprint = void 0;
+        }
         return askAboutNewApp(r);
       } catch (e) {
         if (!(e instanceof Redrawn) || Date.now() >= end) throw e;
@@ -7411,7 +7439,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         const line = (said.match(new RegExp(`[^.!?]{0,120}${CLOSED.source}[^.!?]{0,120}`, "i"))?.[0] ?? "").trim();
         return { outcome: { kind: "needs_you", reason: "closed", note: `the portal says applications aren't open${line ? `: "${line.slice(0, 200)}"` : ""}. Check the intake, or choose another program` }, state, filled };
       }
-      if (ALREADY_SUBMITTED.test(said)) {
+      if (saysAlreadySubmitted(said)) {
         return { outcome: { kind: "needs_you", reason: "stuck", note: "the portal says this application was already submitted. Check the portal, then mark it submitted in Ivyward" }, state, filled };
       }
       if (PDF_ONLY.test(said)) state.pdfOnly = true;
@@ -7610,10 +7638,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           continue;
         }
       }
-      if (deps2.isDone?.(s2) && (state.submitClicked || state.reachedSubmit)) return { outcome: { kind: "submitted", note: "done: the page confirmed it" }, state, filled };
+      if (deps2.isDone?.(s2) && (state.submitClicked || deps2.goal && state.reachedSubmit)) return { outcome: { kind: "submitted", note: "done: the page confirmed it" }, state, filled };
       const kind = classify(s2);
       if (kind === "confirmation") {
-        if (state.submitClicked || state.reachedSubmit) return { outcome: { kind: "submitted", note: "portal showed a confirmation" }, state, filled };
+        if (couldBeSubmitted(state)) return { outcome: { kind: "submitted", note: "portal showed a confirmation" }, state, filled };
       }
       if (kind === "captcha") return { outcome: { kind: "needs_you", reason: "captcha", note: "the portal is showing a bot check. open the live view and complete it; the runner continues on its own" }, state, filled };
       if (kind === "payment") {
@@ -7739,6 +7767,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         if (classify(after) !== "login") state.signedIn = true;
         continue;
       }
+      if ((kind === "signup" || kind === "form" || kind === "verify_code" && state.codeAskedAt) && !state.signedIn) {
+        const c = await emailCodeStep(page, deps2, s2, state, end);
+        if (c === "continue") continue;
+        if (c) return { outcome: c, state, filled };
+      }
       const pwBoxes = s2.allFields.filter((f) => f.type === "password");
       const currentBox = pwBoxes.find((f) => /\b(current|old|existing|temporary|present|actuel|ancien)\b/i.test(`${f.label} ${f.name ?? ""}`)) ?? (pwBoxes.length === 3 && CHANGE_PW.test(s2.body.slice(0, 3e3)) ? pwBoxes[0] : void 0);
       if ((kind === "signup" || kind === "form") && pwBoxes.length >= 2 && currentBox && deps2.rotatePassword && (state.passwordChanges ?? 0) < 2) {
@@ -7821,7 +7854,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         if (!deps2.canReadMail) {
           return { outcome: { kind: "needs_you", reason: "verification", note: `the portal sent a verification ${kind === "verify_code" ? "code" : "link"} to your email. open the live view and enter it (connect gmail so the agents can do this for you)` }, state, filled };
         }
-        const v = await deps2.verification(since);
+        const v = await mailedCode(deps2, since, end);
         if (!v || !v.code && !v.link) {
           if (Date.now() - state.verifyWaitSince > 20 * 6e4) return { outcome: { kind: "needs_you", reason: "verification", note: "the portal's verification email hasn't reached the agents after 20 minutes. Connect Gmail, or paste the email under Messages \u2192 Paste an email, and they carry on" }, state, filled };
           return { outcome: { kind: "wait", note: "waiting for the portal's verification email", seconds: 60 }, state, filled };
@@ -7831,7 +7864,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           const box = s2.allFields.find((f) => isCodeBox(f));
           if (!box) return { outcome: { kind: "needs_you", reason: "verification", note: "the portal asked for an emailed code but the agents couldn't find where to type it; open the live view" }, state, filled };
           await fillText(page, box.id, v.code);
-          const go = find(s2, VERIFY_BTN);
+          const go = find(s2, VERIFY_BTN) ?? s2.buttons.find((b) => CHECK_CODE.test(clean(b.label)));
           if (go) await click(page, go.id);
           else await page.pressEnter();
           continue;
@@ -8010,7 +8043,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     };
     if (a.action === "handoff") {
       log(`handoff: ${a.note}`);
-      return { kind: "needs_you", reason: asksForPassword(a.note) ? "account" : "stuck", note: a.note.slice(0, 280) || fallback.note };
+      return { kind: "needs_you", reason: handoffReason(a.note), note: a.note.slice(0, 280) || fallback.note };
     }
     if (a.action === "wait_email") {
       log("wait for email");
@@ -8018,7 +8051,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     if (a.action === "done") {
       log("done?");
-      if (s2.confirmation && (state.reachedSubmit || state.submitClicked)) return { kind: "submitted", note: "portal showed a confirmation" };
+      if (s2.confirmation && couldBeSubmitted(state)) return { kind: "submitted", note: "portal showed a confirmation" };
       return { kind: "needs_you", reason: "stuck", note: `the agents think this application may be finished; please check the portal. ${a.note}`.slice(0, 280) };
     }
     if (a.action === "goto") {
@@ -8110,6 +8143,45 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (v.outcome) return await walled() ?? v.outcome;
     if (!v.acted) return o;
     return look(await snap(page)) !== before ? null : o;
+  }
+  async function mailedCode(deps2, since, end) {
+    const until = Math.min(Date.now() + (deps2.mailWaitMs ?? 0), end - 3e4);
+    for (; ; ) {
+      const v = await deps2.verification(since);
+      if (v && (v.code || v.link) || Date.now() + 1e4 > until || deps2.shouldStop?.()) return v;
+      await sleep(1e4);
+    }
+  }
+  var SEND_CODE = /^(send|get|request|email me)( me)?( a| an| the| my)?( new)?( e-?mail)?( verification| security| one[- ]time| access| confirmation)? code$/i;
+  var CHECK_CODE = /^(verify|confirm|check|submit)( (my|the|this))?( e-?mail)?( verification)?( code)?$/i;
+  async function emailCodeStep(page, deps2, s2, state, end) {
+    const box = s2.fields.find((f) => isCodeBox(f));
+    const send = s2.buttons.find((b) => SEND_CODE.test(clean(b.label)));
+    const email2 = s2.allFields.find((f) => f.type === "email" || f.type === "text" && /e-?mail/i.test(f.label) && !/confirm|re-?enter/i.test(f.label));
+    const verify = s2.buttons.find((b) => CHECK_CODE.test(clean(b.label)));
+    const asked = state.codeAskedAt ?? 0;
+    if (box && verify && asked) {
+      await deps2.progress("looking for the code the school emailed you");
+      const v = await mailedCode(deps2, asked - 3e4, end);
+      if (!v?.code) {
+        if (Date.now() - asked > 20 * 6e4 || (state.codeTries ?? 0) >= 4) return { kind: "needs_you", reason: "verification", note: "the code the school emailed hasn't reached the agents. Connect Gmail, or paste the email under Messages \u2192 Paste an email, and they carry on" };
+        return { kind: "wait", seconds: 60, note: "waiting for the code the school emailed" };
+      }
+      await fillText(page, box.id, v.code);
+      state.navHistory = [...state.navHistory ?? [], "typed the code the school emailed"].slice(-12);
+      await click(page, verify.id);
+      return "continue";
+    }
+    if (!send || !email2 || asked && Date.now() - asked < 3 * 6e4) return null;
+    if ((state.codeTries ?? 0) >= 4) return null;
+    const login = await deps2.existingLogin();
+    await fillText(page, email2.id, login?.login_email.includes("@") ? login.login_email : deps2.accountEmail);
+    state.codeTries = (state.codeTries ?? 0) + 1;
+    state.codeAskedAt = Date.now();
+    await deps2.progress("asking the school's site to email you a code");
+    state.navHistory = [...state.navHistory ?? [], `pressed "${clean(send.label)}"`].slice(-12);
+    await click(page, send.id);
+    return "continue";
   }
   async function resetStep(page, deps2, s2, state) {
     const r = state.reset;
@@ -8567,7 +8639,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     await run(tabId, 0, barVisible, false).catch(() => {
     });
     try {
-      return await chrome.tabs.captureVisibleTab(windowId, { format: "jpeg", quality });
+      const onScreen = async () => (await chrome.tabs.query({ active: true, windowId }))[0]?.id === tabId;
+      if (!await onScreen()) throw new Error("another tab is on screen");
+      const url = await chrome.tabs.captureVisibleTab(windowId, { format: "jpeg", quality });
+      if (!await onScreen()) throw new Error("another tab is on screen");
+      return url;
     } finally {
       await run(tabId, 0, barVisible, true).catch(() => {
       });
@@ -8753,6 +8829,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return line ? line.slice(0, 240) : null;
   }
 
+  // src/lib/plain-note.ts
+  var SWAPS = [
+    [/\bPortal logins\b/g, "School logins"],
+    [/\bportal logins\b/g, "school logins"],
+    [/\b(Your|your) portal login\b/g, "$1 login"],
+    [/\bportal accounts?\b/gi, "account on the school's site"],
+    [/\b([Tt])he (online )?application portal\b/g, "$1he application form"],
+    [/\bapplication portal\b/g, "application form"],
+    [/\b([Tt])he portal tab\b/g, "$1he school's tab"],
+    [/\bportal tab\b/g, "school's tab"],
+    [/\b([Tt])he portal's\b/g, "$1he school's site's"],
+    [/\b([Tt])he portal\b/g, "$1he school's site"],
+    [/\b([Tt])his portal('s)?\b/g, "$1his school's site"],
+    [/\bthat portal\b/g, "that site"],
+    [/\bportals\b/g, "schools' sites"],
+    [/\bportal\b/g, "school's site"],
+    [/\bcloud browsers?\b/g, "our browser"],
+    [/\bautomated browser\b/g, "browser run by a program"],
+    [/\b([Tt])he runner\b/g, "$1he agents"],
+    [/\bfill sheet\b/g, "profile"],
+    [/\bprogram\b(?! page is)/g, "programme"]
+  ];
+  function plainNote(note) {
+    if (!note) return null;
+    let t = note.replace(/["}\\]+(extra)?["':}\\]*$/g, "").trim();
+    for (const [re, to] of SWAPS) t = t.replace(re, to);
+    return t.replace(/\bthe school's school's\b/g, "the school's").replace(/site's site\b/g, "site");
+  }
+
   // extension/src/background.ts
   var RUN_MS = 15 * 6e4;
   var VERSION = chrome.runtime.getManifest().version;
@@ -8805,7 +8910,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
   chrome.storage.session.set({ pending: [], runs: [] }).catch(() => {
   });
-  async function setPhase(taskId, phase, st) {
+  async function setPhase(taskId, said, st) {
+    const phase = plainNote(said);
     const r = runs.get(taskId);
     if (!r) return;
     if (phase && phase !== r.phase) r.log = [...r.log, { at: Date.now(), text: phase.slice(0, 140) }].slice(-40);
@@ -9027,7 +9133,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return yes ? d : { allowed: false, reason: "waiting for you to review the answers and choose Submit in the Ivyward side panel" };
       },
       existingLogin: async () => (await eng(taskId, "login_get", { host: await host() })).login,
-      createLogin: async (email2) => (await eng(taskId, "login_create", { host: await host(), email: email2 })).login,
+      // policy: the site's own password rules. without them the password made here was refused by sites like hkust's
+      createLogin: async (email2, policy) => (await eng(taskId, "login_create", { host: await host(), email: email2, policy })).login,
       accountEmail: start.accountEmail,
       canReadMail: start.canReadMail,
       verification: async (since) => (await eng(taskId, "verification", { host: await host(), since })).found,
@@ -9040,7 +9147,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       // opus reads the page before Submit against the signed packet (on Ivyward's side)
       reviewSubmit: async (page) => (await eng(taskId, "review_submit", { page: { url: page.url.slice(0, 2e3), title: page.title.slice(0, 300), body: page.body.slice(0, 12e3) } })).review ?? null,
       resetLink: start.canReadMail ? async (since) => (await eng(taskId, "reset_link", { host: await host(), since })).link : void 0,
-      rotatePassword: async () => (await eng(taskId, "rotate", { host: await host() })).login,
+      rotatePassword: async (policy) => (await eng(taskId, "rotate", { host: await host(), policy })).login,
+      // the same facts our own browser works from: where to come back to after a wrong turn, the level applied for, which
+      // answers the profile has (only their names: the values stay with Ivyward), and the link a school emails to carry on
+      portalUrl: start.portalUrl ?? null,
+      level: start.level,
+      hasValue: start.known ? (label) => {
+        const k = keyForLabel(cleanLabel(label));
+        return !!k && start.known.includes(k);
+      } : void 0,
+      resumeLink: async () => (await eng(taskId, "resume_link", { host: await host() })).link ?? null,
+      keepThisApp: async () => !!(await eng(taskId, "keep_this_app").catch(() => ({}))).keep,
+      // the off-portal check here asks the applicant (the "offsite" question), so the engine's own report isn't needed
+      siteGuard: "off",
       // screenshot steps: the picture goes to Ivyward, which picks the move (and the value to type, from the fill sheet)
       see: async (v) => {
         let bin = "";
@@ -9188,7 +9307,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           outcome = r.outcome;
           filled = r.filled;
         } catch (e) {
-          if (!await tabAlive(tabId)) outcome = { kind: "needs_you", reason: "stuck", note: "the portal tab was closed. Choose Run in my Chrome to carry on" };
+          if (!await tabAlive(tabId)) outcome = { kind: "needs_you", reason: "stuck", note: "the school's tab was closed. Choose Run in my Chrome to carry on" };
+          else if (/AI is paused/i.test(String(e?.message ?? e))) outcome = { kind: "failed", note: "AI is paused until it is back" };
           else outcome = { kind: "failed", note: `the agents hit a problem in Chrome: ${String(e?.message ?? e).slice(0, 160)}` };
         }
         if (c.stop) {
@@ -9197,7 +9317,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
             c.stop = false;
             c.why = "";
             await setPhase(task.id, `waiting: is ${h} part of ${task.school}'s application?`, "waiting");
-            const yes = await ask2({ taskId: task.id, school: task.school, kind: "offsite", host: h, title: `The agents went to ${h}, which isn't ${task.school}'s portal. Let them work there?` }, 30);
+            const yes = await ask2({ taskId: task.id, school: task.school, kind: "offsite", host: h, title: `The agents went to ${h}, which isn't ${task.school}'s application site. Let them work there?` }, 30);
             if (yes) {
               await remember(task.id, h);
               await setPhase(task.id, "carrying on", "working");
@@ -9205,7 +9325,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
             }
             await chrome.tabs.goBack(tabId).catch(() => {
             });
-            outcome = { kind: "needs_you", reason: "stuck", note: `the agents were stopped from working on ${h}. Open the portal tab and take the next step yourself, then choose Run in my Chrome` };
+            outcome = { kind: "needs_you", reason: "stuck", note: `the agents were stopped from working on ${h}. Open the school's tab and take the next step yourself, then choose Run in my Chrome` };
           } else if (c.why === "pause" || c.why === "takeover") {
             await eng(task.id, "save", { state, url: (await chrome.tabs.get(tabId).catch(() => null))?.url }).catch(() => {
             });
@@ -9232,7 +9352,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
             if (steps.length) state = { ...state, route: [...(state.route ?? []).filter((x) => !steps.some((y) => y.page === x.page)), ...steps].slice(-80) };
             if (c.stop) {
               const gone = !await tabAlive(tabId);
-              await eng(task.id, "finish", { state, outcome: { kind: "needs_you", reason: "stopped", note: gone ? "the portal tab was closed while it was paused. Choose Run in my Chrome to carry on" : "paused in Chrome for two hours. Choose Run in my Chrome to carry on" } }).catch(() => {
+              await eng(task.id, "finish", { state, outcome: { kind: "needs_you", reason: "stopped", note: gone ? "the school's tab was closed while it was paused. Choose Run in my Chrome to carry on" : "paused in Chrome for two hours. Choose Run in my Chrome to carry on" } }).catch(() => {
               });
               break;
             }
@@ -9249,6 +9369,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         const url = tab?.url;
         const host = hostOf2(url) || void 0;
         const fin = await eng(task.id, "finish", { state, url, filled, host, outcome }).catch(() => ({}));
+        if (fin.paused) {
+          notify(task.id, task.school, fin.stop);
+          break;
+        }
         if (fin.stop) {
           notify(task.id, task.school, "Paused in Ivyward. The tab stays open; nothing else happens until you resume.");
           break;
@@ -9268,20 +9392,24 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         if (outcome.kind === "needs_you" && ["captcha", "blocked", "payment", "login", "review"].includes(outcome.reason)) {
           const k = outcome.reason;
           if (k === "review") {
-            const yes = await ask2({ taskId: task.id, school: task.school, kind: "page", title: "This page is waiting for your approval in the side panel." }, 60);
+            const problem = /^held before submitting/i.test(outcome.note);
+            const yes = await ask2(
+              problem ? { taskId: task.id, school: task.school, kind: "submit", title: `Check this before it's submitted: ${plainNote(outcome.note).replace(/^held before submitting:\s*/i, "").replace(/\. Fix it on [\s\S]*$/, "")}. Correct it in the school's tab first. Submit sends the page as it is.` } : { taskId: task.id, school: task.school, kind: "page", title: "This page is waiting for your approval in the side panel." },
+              60
+            );
             if (yes) {
               await setPhase(task.id, "carrying on", "working");
               state = { ...state, samePageCount: 0 };
-              c.approvedPage = true;
+              if (!problem) c.approvedPage = true;
               continue;
             }
             break;
           }
           if (k === "login" && !s2.pmSignIn) {
-            notify(task.id, `${task.school}: needs you`, fin.note || outcome.note);
+            notify(task.id, `${task.school}: needs you`, fin.note || plainNote(outcome.note));
             break;
           }
-          const what = k === "payment" ? "Pay the application fee in the portal tab. The agents confirm the submission after." : k === "login" ? "Sign in to the portal in its tab (your password manager can fill it in). The agents carry on once you're in." : "Complete the check in the portal tab. The agents carry on by themselves.";
+          const what = k === "payment" ? "Pay the application fee in the school's tab. The agents confirm the submission after." : k === "login" ? "Sign in to the school's site in its tab (your password manager can fill it in). The agents carry on once you're in." : "Complete the check in the portal tab. The agents carry on by themselves.";
           await setPhase(task.id, k === "payment" ? "waiting for you to pay" : k === "login" ? "waiting for you to sign in" : "waiting for you to complete a check", "waiting");
           const pend = ask2({ taskId: task.id, school: task.school, kind: k === "payment" ? "payment" : k === "login" ? "signin" : "check", title: what }, k === "payment" ? 60 : 30);
           const startUrl = url;
@@ -9307,7 +9435,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         }
         if (outcome.kind === "needs_you") {
           await setPhase(task.id, outcome.reason === "question" ? "waiting for your answers (side panel)" : "needs you", "waiting");
-          notify(task.id, `${task.school}: needs you`, fin.note || outcome.note);
+          notify(task.id, `${task.school}: needs you`, fin.note || plainNote(outcome.note));
           if (outcome.reason === "question") await openPanel();
         }
         break;
@@ -9391,7 +9519,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         }
         const [r] = await chrome.scripting.executeScript({ target: { tabId: tab.id, frameIds: [0] }, func: pageText });
         const res = await panelApi({ op: "checkin", application: x.id, url: t.url, title: r.result.title, text: r.result.text }).catch(() => null);
-        if (res?.changed) notify(x.id, `${x.school}: your portal changed`, res.summary ?? "Open Ivyward to see what changed.");
+        if (res?.changed) notify(x.id, `${x.school}: your application page changed`, res.summary ?? "Open Ivyward to see what changed.");
       } finally {
         await chrome.tabs.remove(tab.id).catch(() => {
         });

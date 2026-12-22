@@ -31,6 +31,7 @@ const STEP: Record<string, string> = {
   question: "answer a question on the form",
   missing: "add a few details",
   documents: "add a document",
+  personal: "fill in your identity details on the form",
   closed: "the school isn't taking applications now",
   review: "check it before it goes",
 };

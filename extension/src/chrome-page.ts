@@ -205,7 +205,13 @@ function barVisible(show: boolean) {
 async function shoot(windowId: number, tabId: number, quality: number): Promise<string> {
   await run(tabId, 0, barVisible as (a: never) => boolean, false).catch(() => {});
   try {
-    return await chrome.tabs.captureVisibleTab(windowId, { format: "jpeg", quality });
+    // chrome photographs whatever tab is on screen, not the one asked for. if the applicant has just switched to another
+    // tab (their bank, their email), that picture is thrown away here and never leaves this browser
+    const onScreen = async () => (await chrome.tabs.query({ active: true, windowId }))[0]?.id === tabId;
+    if (!(await onScreen())) throw new Error("another tab is on screen");
+    const url = await chrome.tabs.captureVisibleTab(windowId, { format: "jpeg", quality });
+    if (!(await onScreen())) throw new Error("another tab is on screen");
+    return url;
   } finally {
     await run(tabId, 0, barVisible as (a: never) => boolean, true).catch(() => {});
   }

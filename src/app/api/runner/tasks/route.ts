@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { admin } from "@/lib/supabase/admin";
 import { runnerUser } from "@/lib/runner";
+import { plainNote } from "@/lib/plain-note";
 
 export const runtime = "nodejs";
 
@@ -30,7 +31,7 @@ export async function GET(req: NextRequest) {
         program: p.name,
         portal_url: a.portal_url ?? p.url,
         runner_status: a.runner_status,
-        note: a.runner_note,
+        note: plainNote(a.runner_note),
         // "extension": this browser runs it; "cloud": our servers do, unless the applicant presses start here
         mode: a.runner_mode,
         reason: (a.runner_state as { reason?: string } | null)?.reason ?? null,

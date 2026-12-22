@@ -34,6 +34,18 @@ export function obviouslyUnsafe(raw: string): boolean {
   return BLOCKED_HOSTS.test(host) || isPrivateIp(host);
 }
 
+// an address whose name doesn't exist at all (a made-up or mistyped host), as opposed to one the lookup failed on
+export async function noSuchHost(raw: string): Promise<boolean> {
+  try {
+    const host = new URL(raw).hostname.replace(/^\[|\]$/g, "");
+    if (isIP(host)) return false;
+    await lookup(host);
+    return false;
+  } catch (e) {
+    return (e as { code?: string })?.code === "ENOTFOUND";
+  }
+}
+
 const cache = new Map<string, { ok: boolean; at: number }>();
 // full check: the host must resolve only to public addresses
 export async function isPublicUrl(raw: string): Promise<boolean> {
@@ -46,7 +58,9 @@ export async function isPublicUrl(raw: string): Promise<boolean> {
   try {
     const addrs = await lookup(host, { all: true });
     ok = addrs.length > 0 && addrs.every((a) => !isPrivateIp(a.address));
-  } catch {
+  } catch (e) {
+    // the lookup itself failed (busy, timed out): refuse this once, but don't remember it for ten minutes
+    if ((e as { code?: string })?.code !== "ENOTFOUND") return false;
     ok = false;
   }
   cache.set(host, { ok, at: Date.now() });

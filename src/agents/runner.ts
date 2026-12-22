@@ -172,7 +172,7 @@ async function issuedLogin(userId: string, applicationId: string, jobId: string 
 
 const PortalOut = z.object({ portal_url: z.string(), account_needed: z.enum(["yes", "no", "unknown"]), notes: z.string() });
 
-export type RunnerState = EngineState & GuardState & { oursSince?: number; autoResumes?: { day: string; n: number }; storage_enc?: string; last_url?: string; rechecks?: number; reason?: string | null; resume_at?: number; paused?: boolean; picks?: Record<string, string>; effort?: { day: string; runs: number; since?: number }; resting?: string | null; refinds?: number; alerted?: string; wait?: { until: string | null; why: string } | null };
+export type RunnerState = EngineState & GuardState & { oursSince?: number; wrongLinks?: number; autoResumes?: { day: string; n: number }; storage_enc?: string; last_url?: string; rechecks?: number; reason?: string | null; resume_at?: number; paused?: boolean; picks?: Record<string, string>; effort?: { day: string; runs: number; since?: number }; resting?: string | null; refinds?: number; alerted?: string; wait?: { until: string | null; why: string } | null };
 
 // the most cloud runs one application gets in a day. most need under ten; a portal the agents can't get through
 // used to take 80 to 290 a day, burning model calls with nothing to show. past this, it rests until the next morning
@@ -285,6 +285,7 @@ export function serverDeps(c: DepsCtx): EngineDeps {
     accountEmail: c.sheet.fields.email ?? "",
     // gmail, or emails the applicant pastes into Ivyward (read the same way): the agents wait for either
     canReadMail: true,
+    mailWaitMs: 90_000,
     navigate: async (n) => {
       // the small model does the routine steps. when it's going in circles, or wants to give the page to the
       // applicant, the stronger model looks before anyone is bothered: most "can't find the next step" stops
@@ -1184,6 +1185,22 @@ export const runner: Record<string, Handler> = {
         await logEvent({ userId: job.user_id, actor: "agent:runner", action: "runner.needs_you", applicationId, channel: "portal", context: { reason: "blocked", note: why } }).catch(() => {});
         await notify({ userId: job.user_id, key: "connect-chrome", kind: "setup", urgent: true, email: true, title: `Add Ivyward to Chrome to finish ${schoolE}`, body: `${schoolE}'s application site blocks cloud browsers. With the free Ivyward extension in your Chrome, the agents finish sites like this one there, on their own. About two minutes on a computer.`, href: `/connect-chrome?then=${applicationId}`, actionLabel: "Add to Chrome" }).catch(() => {});
         return { outcome: "needs_you", reason: "blocked" };
+      }
+      // there's no site at this address, or it isn't one the browser may open: the link is wrong, not the run. look for the
+      // right one once, never this one again; after that, the applicant can give it
+      if (/net::ERR_(NAME_NOT_RESOLVED|BLOCKED_BY_CLIENT|ADDRESS_UNREACHABLE)|Cannot navigate to invalid URL/.test(String((e as Error)?.message ?? e))) {
+        const { data: rowW } = await db.from("applications").select("runner_state").eq("id", applicationId).maybeSingle();
+        const stW = (rowW?.runner_state ?? {}) as RunnerState;
+        if (app) await learn(job.user_id, (app.programs as unknown as { school_id: string }).school_id, "apply_url", app.program_id, {}, false).catch(() => {});
+        const clean = { ...stW, portal: undefined, last_url: undefined, route: [], visited: [] };
+        if ((stW.wrongLinks ?? 0) < 2) {
+          await setRunner(applicationId, { runner_status: "running", runner_note: "that link doesn't open: finding the application form again", runner_state: { ...clean, reason: null, wrongLinks: (stW.wrongLinks ?? 0) + 1 } });
+          await enqueue({ userId: job.user_id, agent: "runner", task: "find_portal", payload: { applicationId, thenRun: true, avoid: [portal, normalizeUrl(stW.last_url)].filter(Boolean) } });
+          return { outcome: "finding_portal_again" };
+        }
+        await setRunner(applicationId, { runner_status: "needs_you", runner_note: "couldn't find the application portal for this program", runner_state: { ...clean, reason: "no_portal" } });
+        await stallAlert(applicationId, app ? (app.programs as unknown as { schools: { name: string } }).schools.name : "an application", "no_portal", "every link found for it leads nowhere", portal);
+        return { outcome: "needs_you", reason: "no_portal" };
       }
       await setRunner(applicationId, { runner_status: "failed", runner_note: "something went wrong while working on the portal. Choose Try again; if it keeps happening, open the portal and finish that step yourself." });
       await stallAlert(applicationId, app ? (app.programs as unknown as { schools: { name: string } }).schools.name : "an application", "error", String((e as Error)?.message ?? e).slice(0, 300), null);

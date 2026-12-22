@@ -82,33 +82,40 @@ export async function sweepResumable(): Promise<number> {
   return n;
 }
 
-// the other safety net: an application marked ready for the cloud runner with no runner job behind it. this
-// happens when the job was cancelled while the agents were paused ("Pause all") and nothing queued it again.
-// skipped while that applicant's agents are still paused.
+// the other safety net: an application marked ready (or running) for the cloud runner with no runner job behind it. this
+// happens when the job was cancelled while the agents were paused ("Pause all") and nothing queued it again, or when a
+// job was cleared or lost between two runs: a signed application sat on "working on it" from 19 dec 2026 with nothing
+// working. a run is never quiet for half an hour. skipped while that applicant's agents are still paused.
 export async function sweepOrphans(): Promise<number> {
   const db = admin();
-  const before = new Date(Date.now() - 10 * 60_000).toISOString();
-  const { data: apps } = await db
+  const quiet = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
+  const { data: found } = await db
     .from("applications")
-    .select("id, user_id")
+    .select("id, user_id, runner_status, runner_updated_at")
     .eq("status", "packet_approved")
-    .eq("runner_status", "ready")
+    .in("runner_status", ["ready", "running"])
     .eq("runner_mode", "cloud")
-    .lt("runner_updated_at", before)
+    .lt("runner_updated_at", quiet(10))
     .limit(200);
-  if (!apps?.length) return 0;
+  const apps = (found ?? []).filter((a) => a.runner_status === "ready" || (a.runner_updated_at as string) < quiet(30));
+  if (!apps.length) return 0;
   const users = [...new Set(apps.map((a) => a.user_id as string))];
   const [{ data: cords }, open] = await Promise.all([
     db.from("ripcords").select("user_id, scope_kind, scope_value").in("user_id", users).eq("active", true),
     every<{ id: string; payload: unknown }>((a, b) => db.from("jobs").select("id, payload").eq("agent", "runner").in("status", ["queued", "running"]).in("user_id", users).order("id").range(a, b)),
   ]);
+  // someone driving it in the live browser has it, not a job
+  const { data: driving } = await db.from("live_sessions").select("application_id").in("application_id", apps.map((a) => a.id as string)).neq("status", "ended").gte("updated_at", quiet(5));
+  const live = new Set((driving ?? []).map((l) => l.application_id as string));
   const paused = new Set((cords ?? []).filter((c) => c.scope_kind === "all" || (c.scope_kind === "agent" && c.scope_value === "runner")).map((c) => c.user_id as string));
   const busy = new Set(open.map((j) => (j.payload as { applicationId?: string })?.applicationId).filter(Boolean));
   let n = 0;
   for (const a of apps) {
-    if (paused.has(a.user_id) || busy.has(a.id)) continue;
+    if (paused.has(a.user_id) || busy.has(a.id) || live.has(a.id)) continue;
+    // stamped, so a run that ends straight away isn't queued again every minute
+    await db.from("applications").update({ runner_updated_at: new Date().toISOString() }).eq("id", a.id);
     await enqueue({ userId: a.user_id, agent: "runner", task: "run", payload: { applicationId: a.id } });
-    await logEvent({ userId: a.user_id, actor: "system", action: "runner.requeued", applicationId: a.id, context: { why: "ready with no job" } });
+    await logEvent({ userId: a.user_id, actor: "system", action: "runner.requeued", applicationId: a.id, context: { why: `${a.runner_status} with no job` } });
     n++;
   }
   return n;

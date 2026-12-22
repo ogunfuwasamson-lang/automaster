@@ -12,8 +12,10 @@ import { finishSetup, saveMedia, type Media } from "@/lib/whatsapp-onboard";
 export const whatsapp: Record<string, Handler> = {
   "whatsapp.reply": async (job) => {
     const p = job.payload as { text?: string; messageId?: string };
-    if (!p.text || !p.messageId) return { skipped: "nothing to answer" };
-    return { result: await replyWithAi(job.user_id, p.text, p.messageId) };
+    // no message id is fine: "no cv" starts the questions itself, with nothing to quote (it was skipped here, so the
+    // questions it promised never came)
+    if (!p.text) return { skipped: "nothing to answer" };
+    return { result: await replyWithAi(job.user_id, p.text, p.messageId ?? "") };
   },
   "whatsapp.media": async (job) => {
     const p = job.payload as { media?: Media; kind?: string | null; setup?: boolean };

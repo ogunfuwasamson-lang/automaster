@@ -122,14 +122,14 @@ The part most fixes touch. Read in this order:
 | File | Role |
 |---|---|
 | `agents/runner.ts` | The job: opens the browser, builds the fill sheet, runs the engine, saves state, hands off to Chrome, records outcomes. Also the email lookups (verification codes, reset links, emailed logins). Saves where each run stopped: `runner_state.debug` (labels, no values) and a screenshot at `documents/<user>/runner-debug/<application>.jpg` |
-| `lib/cloud-engine.ts` | The brain: classifies each page (login, sign-up, verification, form, captcha, payment, confirmation) and acts. Sign-up, sign-in, password reset and change, navigator and screen-reading fallbacks, dead-end and bot-wall handling |
-| `lib/runner-dom.ts` | Injected into every portal page: reads fields and buttons (including inside shadow DOM and Salesforce components), applies fills, picks options |
+| `lib/cloud-engine.ts` | The brain: classifies each page (login, sign-up, verification, form, captcha, payment, confirmation) and acts. Sign-up (with an emailed code first, too), sign-in, password reset and change, navigator and screen-reading fallbacks, dead-end and bot-wall handling, the last check before Submit |
+| `lib/runner-dom.ts` | Injected into every portal page: reads fields and buttons (including inside shadow DOM and Salesforce components), applies fills, picks options; says whether the page is a bot check waiting to be answered, a page to pay on, or a real "submitted" |
 | `lib/engine-page.ts` | The small browser interface the engine uses (Playwright in the cloud, the extension in Chrome) |
 | `lib/fillsheet.ts` | Every answer a portal may ask, built from the applicant's profile; label → key rules |
 | `lib/runner-map.ts` | Maps a page's fields to fill-sheet keys (rules first, the model picks keys, never values) |
 | `lib/runner.ts` | Model-backed field mapping and decisions for fields the rules don't cover |
 | `lib/runner-guard.ts` | Stops a run that keeps failing on the same page; rechecks back off; after three runs in a day a run gets a smaller budget (`leanRun()`) |
-| `lib/requeue.ts` | When a stopped application restarts by itself (profile change, Gmail connected, sweeps) |
+| `lib/requeue.ts` | When a stopped application restarts by itself (profile change, Gmail connected, sweeps, left "running" with no job) |
 | `lib/vault.ts` | Portal logins the agents create: generated passwords, encrypted |
 | `lib/verify-mail.ts` | Finds codes, links and emailed logins in a school's email; checks the email came from the portal |
 | `lib/browser.ts`, `lib/live.ts` | Cloud browsers and the live view |
@@ -143,6 +143,7 @@ The part most fixes touch. Read in this order:
 | `lib/upload-limits.ts`, `lib/file-fit.ts`, `lib/doc-pdf.ts`, `lib/pdf.ts` | What an upload box takes; a document made to fit it (photo to JPG, Word to PDF); essays as text PDFs |
 | `lib/labels.ts`, `lib/country-codes.ts` | Label clean-up (bundled into the extension); country names to ISO codes for boxes that take one |
 | `lib/portal-progress.ts` | What the applicant sees of a run: milestones and one plain sentence |
+| `lib/plain-note.ts` | The agents' notes in the app's words ("the school's site", not "the portal"), changed where a person reads them |
 | `lib/stops.ts`, `lib/restart.ts` | Every way agent work stops, sorted by what restarts it; the operator's restart buttons (with a dry run) |
 | `lib/chrome-first.ts`, `lib/extension-paired.ts` | Schools whose site only opens in the applicant's own Chrome: asked for before the cloud tries; whether their extension is connected |
 | `lib/form-basics.ts`, `api/profile/basics` | The few details every form asks for first, collected before signing |
@@ -277,7 +278,7 @@ Questions and documents:
 | `lib/whatsapp-server.ts` | Linking a number, every incoming message, Ivyward AI's replies, STOP; `whatsappState()` and `choseEmail()` for setup |
 | `lib/whatsapp-onboard.ts`, `lib/whatsapp-flow.ts` | Signing up and setting up in the chat: email code, setup questions as buttons and lists, CV, shortlist, starting an application |
 | `lib/whatsapp-rules.ts`, `lib/whatsapp-after.ts` | When Ivyward messages first (one thing, at most one a day, never while they're on the site) and the message templates; the nudges after an admission |
-| `lib/whatsapp-sign.ts` | A written application as a PDF with a Sign button |
+| `lib/whatsapp-sign.ts` | A written application as a PDF with a Sign button that signs that text and no other (`packetMark()`) |
 | `lib/setup-steps.ts` | Web setup's WhatsApp step: required since 26 Nov 2026, optional where WhatsApp is blocked, email for anyone it can't reach (`mayUseEmail()`) |
 | `components/whatsapp/link-whatsapp.tsx`, `app/onboarding/wizard.tsx` | The linking card and the setup wizard |
 | `agents/whatsapp.ts` | Work too slow for the webhook |
@@ -390,7 +391,8 @@ accounts are listed in `lib/team.ts`. Staff verdicts on catalog records are save
 | `move-plan.test.ts`, `after-admission.test.ts`, `move-redesign.test.ts` | The move plan and the visa's clock, the decision watch, offers, WhatsApp after an admission, credits, privacy, the money view, the agents' feed |
 | `monid.test.ts`, `scam.test.ts`, `markdown-safe.test.ts` | The Monid client, scam signals, safe markdown |
 | `evals.test.ts`, `evals-pages.test.ts` | Real portal questions and saved stop pages; `evals/baseline.json` only moves up |
-| `whatsapp*.test.ts`, `setup-steps.test.ts`, `setup-funnel.test.ts` | WhatsApp sign-up, Connect, follow-ups and signing; setup's WhatsApp step and the email way through |
+| `whatsapp*.test.ts`, `setup-steps.test.ts`, `setup-funnel.test.ts` | WhatsApp sign-up, Connect, follow-ups and signing; codes that work once (`whatsapp-safety.test.ts`); setup's WhatsApp step and the email way through |
+| `engine-submit.test.ts`, `orphan-runs.test.ts`, `made-up-host.test.ts`, `extension-capture.test.ts`, `plain-note.test.ts` | What counts as submitted, a bot check or a payment page; runs nobody is working on; links to sites that don't exist; the extension's pictures; the notes' wording |
 | `funding-*.test.ts` | The funding catalog's rules, rechecks, public pages and the student's statuses |
 | `creator-terms.test.ts`, `credit-rules.test.ts`, `bachs.test.ts`, `nudge-rules.test.ts` | Creator pay, credits and backstops, payments, pay nudges |
 | `mcp.test.ts`, `public-paths.test.ts`, `middleware-public.test.ts`, `csp.test.ts`, `rate-limit.test.ts`, `redact.test.ts` | The MCP server, public addresses, the script policy, limits, redaction |

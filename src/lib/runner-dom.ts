@@ -305,17 +305,57 @@ export const DOM_HELPER = String.raw`
     if (f.action === "check") { if (!el.checked) el.click(); return el.checked; }
     return false;
   }
+  // big enough to see and not hidden (payment and bot-check scripts put invisible frames on ordinary pages)
+  const inView = (e) => { const r = e.getBoundingClientRect(); const c = getComputedStyle(e); return r.width >= 40 && r.height >= 30 && c.visibility !== "hidden" && c.display !== "none" && Number(c.opacity) !== 0 && r.bottom > -200; };
+  // a bot check the page is waiting on: one in view that nobody has answered. an invisible one (google's badge in the
+  // corner, on ku leuven's and many slate sites) runs by itself and says so if it refuses, so it isn't a stop; one the
+  // applicant has ticked keeps its box on the page, and used to look unanswered for ever
+  function botCheck() {
+    const answered = all('textarea[name="g-recaptcha-response"], [name="h-captcha-response"], [name="cf-turnstile-response"], [name="frc-captcha-solution"], [name="frc-captcha-response"]').some((e) => String(e.value || "").length > 24);
+    if (answered) return false;
+    for (const e of all('iframe[src*="recaptcha"], iframe[src*="hcaptcha"], iframe[src*="turnstile"], iframe[src*="challenges.cloudflare"], iframe[src*="friendlycaptcha"], .g-recaptcha, .h-captcha, .cf-turnstile, .frc-captcha, [data-sitekey]')) {
+      if (e.tagName === "BUTTON" || e.tagName === "INPUT" || e.getAttribute("data-size") === "invisible") continue;
+      if (/size=invisible/i.test(e.getAttribute("src") || "") || e.closest(".grecaptcha-badge")) continue;
+      if (inView(e)) return true;
+    }
+    return false;
+  }
+  // a page to pay on: card boxes or a payment provider's frame, or a page that talks of cards and is about paying (a
+  // heading, a Pay button). "the fee can be paid by credit card" in a page's notes isn't one
+  // ("Hong Kong I.D. Card Number" on hkust's forgot-password page is not a payment card either, nov 2026: it stopped a
+  // run as "pay the fee" before the account existed)
+  function payPage(body) {
+    if (one('input[autocomplete^="cc-"]')) return true;
+    if (all('iframe[src*="stripe"], iframe[src*="braintree"], iframe[src*="paypal"], iframe[src*="flywire"], iframe[src*="cybersource"], iframe[src*="authorize.net"]').some(inView)) return true;
+    const card = /\b(cardholder|card holder|cvv|cvc|credit card|debit card)\b/i.test(body) || /(?<!\b(?:i\.?\s?d\.?|identity|identification|student|national|hkid|id|insurance)\s)\bcard number\b/i.test(body);
+    if (!card) return false;
+    if (all("input, select").some((e) => /\b(cardholder|name on card|card type|cvv|cvc|security code|expiry|expiration date)\b/i.test(labelFor(e)) || /(?<!\b(?:i\.?\s?d\.?|identity|identification|student|national|hkid|id|insurance)\s)\bcard number\b/i.test(labelFor(e)))) return true;
+    if ([...all("h1, h2, h3, legend")].some((e) => /\b(pay|payment|checkout)\b/i.test(textOf(e)))) return true;
+    return [...all(CLICKABLE)].some((e) => visible(e) && /^(pay|make (a )?payment|proceed to payment|continue to payment|checkout|submit (and|&) pay)\b/i.test(e.tagName === "INPUT" ? e.value : textOf(e)));
+  }
+  // the school saying the application is in. not advice about it ("once your application has been submitted you can...",
+  // "application submitted: no"), and not an emailed "confirmation code"
+  function saysSubmitted(body) {
+    const re = /application (has been |was |is )?(successfully )?submitted|thank you for (submitting|applying|your application)|submission (is |was )?(complete|successful)|your application is complete|confirmation number/gi;
+    for (let m = re.exec(body); m; m = re.exec(body)) {
+      const before = (body.slice(Math.max(0, m.index - 90), m.index).split(/[.!?:]/).pop() || "");
+      const after = body.slice(m.index + m[0].length, m.index + m[0].length + 14);
+      if (/\b(once|after|when|if|until|before|unless|not|cannot|will|to be|whether|as soon as)\b/i.test(before)) continue;
+      if (/^\s*[?:]?\s*(no|not|never|pending)\b/i.test(after)) continue;
+      return true;
+    }
+    return false;
+  }
   function snapshot() {
+    elCache = null; rootCache = null; // a fresh look, never the list kept for the scans inside one
     const body = (roots().length > 1 ? deepText() : textOf(document.body)).slice(0, 20000);
     return {
       url: location.href,
       title: document.title,
       body: body.slice(0, 4000),
-      captcha: !!one('iframe[src*="recaptcha"], iframe[src*="hcaptcha"], iframe[src*="turnstile"], iframe[src*="challenges.cloudflare"], .g-recaptcha, .h-captcha, .cf-turnstile, [data-sitekey]'),
-      // "Hong Kong I.D. Card Number" on hkust's forgot-password page is not a payment card (nov 2026: it stopped a run
-      // as "pay the fee" before the account existed)
-      payment: !!one('input[autocomplete^="cc-"], iframe[src*="stripe"], iframe[src*="braintree"], iframe[src*="paypal"], iframe[src*="flywire"], iframe[src*="cybersource"], iframe[src*="authorize.net"]') || /\b(cardholder|card holder|cvv|cvc|credit card|debit card)\b/i.test(body) || /(?<!\b(?:i\.?\s?d\.?|identity|identification|student|national|hkid|id|insurance)\s)\bcard number\b/i.test(body),
-      confirmation: /(application (has been |was )?(successfully )?submitted|thank you for (submitting|applying|your application)|submission (is )?complete|your application is complete|confirmation (number|code))/i.test(body),
+      captcha: botCheck(),
+      payment: payPage(body),
+      confirmation: saysSubmitted(body),
       fingerprint: [...all("h1, h2, h3, legend, label")].slice(0, 40).map(textOf).join("|").slice(0, 2000),
       fields: fields(false),
       allFields: fields(true).map((f) => ({ id: f.id, label: f.label, type: f.type, name: f.name, autocomplete: f.autocomplete, required: f.required, aria: f.aria })),

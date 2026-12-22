@@ -2,7 +2,7 @@
 // follow "apply online" / "how to apply" / "application portal", and stop at the application site. plain http, no
 // browser and no model, so it's cheap enough to try before (and after) a web search.
 import { looksLikePortal, normalizeUrl } from "@/lib/portal-url";
-import { safeFetch } from "@/lib/net-guard";
+import { noSuchHost, safeFetch } from "@/lib/net-guard";
 import { ACCEPT, portalVerdict, wrongAudience, type Level, type Verdict } from "@/lib/portal-check";
 
 const STRONG = /\b(apply (now|online|here|today|directly)|start (your |an |my |a new )?application|begin (your |an )?application|online application|application (portal|form|system)|apply (via|through|using)|submit (an |your )?application|create (an )?account|apply for (this|the) (course|program(me)?))\b/i;
@@ -83,6 +83,9 @@ export const gone = (status: number | null) => status === 404 || status === 410;
 export async function checkPortal(url: string): Promise<{ ok: boolean; verdict: Verdict; platform: string | null }> {
   const { html, status } = await fetchPageWithStatus(url);
   if (gone(status)) return { ok: false, verdict: "missing", platform: null };
+  // no such site: a search answered with an address that was made up ("imperialuk.elluciancrmrecruit.com", 6 dec 2026).
+  // it looked like an application system by its name, so it was accepted, and the run failed on it
+  if (!html && status === null && (await noSuchHost(url))) return { ok: false, verdict: "missing", platform: null };
   const v = portalVerdict(url, html);
   return { ok: ACCEPT.has(v.verdict) || (v.verdict === "unknown" && looksLikePortal(url) && !/^www\./i.test(new URL(url).hostname)), verdict: v.verdict, platform: v.platform };
 }

@@ -152,7 +152,7 @@ export function actorLabel(actor: string): string {
 
 // the runner's own bookkeeping (every run starting, errors, page records): the operator's, not the applicant's
 const RUNNER_PLUMBING = /^runner\.(started|error|page|corrections|status_changed|moved_to_chrome|login_revealed|failed)$/;
-const APPLICANT_STOPS = new Set(["account", "login", "verification", "payment", "unpaid", "captcha", "blocked", "question", "missing", "documents", "closed", "review", "credits"]);
+const APPLICANT_STOPS = new Set(["account", "login", "verification", "payment", "unpaid", "captcha", "blocked", "question", "missing", "documents", "personal", "closed", "review", "credits"]);
 
 export function describe(e: EventRow): string | null {
   // internal plumbing stays out of the user's feed
@@ -213,7 +213,7 @@ export function buildDigest(d: DigestInput): Digest {
   const needs_you: string[] = [];
   if (d.pendingApprovals.length) needs_you.push(`${d.pendingApprovals.length} decision${d.pendingApprovals.length > 1 ? "s" : ""} in your queue: ${d.pendingApprovals.slice(0, 3).map((a) => a.title).join("; ")}`);
   for (const r of d.draftsReady.slice(0, 5)) needs_you.push(`review: ${r.title}`);
-  for (const r of d.runnerNeedsYou) needs_you.push(`${r.school}: the runner stopped${r.note ? ` (${r.note})` : ""}`);
+  for (const r of d.runnerNeedsYou) needs_you.push(`${r.school}: the agents stopped${r.note ? ` (${r.note})` : ""}`);
 
   // what agents did, grouped and counted
   const counts = new Map<string, number>();

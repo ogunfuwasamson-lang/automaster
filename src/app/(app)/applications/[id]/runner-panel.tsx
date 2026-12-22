@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
 import { sentence as asSentence } from "@/components/ui/status";
+import { plainNote } from "@/lib/plain-note";
 import { LiveBrowser } from "@/components/runner/live-browser";
 import { PortalProgress, type ProgressTone } from "@/components/runner/portal-progress";
 import { askExtension, useExtension } from "@/components/runner/use-extension";
@@ -39,6 +40,8 @@ function yourHeading(reason: string | null, school: string, fee: number | null):
       return "Add a few details to your profile";
     case "documents":
       return "Add a document";
+    case "personal":
+      return "Fill in your identity details on the form";
     case "closed":
       return "Applications aren't open for this intake";
     case "review":
@@ -59,6 +62,7 @@ const CAPTION: Record<string, string> = {
   question: "A question",
   missing: "Details",
   documents: "A document",
+  personal: "Only you",
   closed: "Closed",
   review: "Your check",
 };
@@ -355,7 +359,7 @@ export function RunnerPanel(props: {
             </>
           ) : reason === "documents" ? (
             <>
-              <p className="text-sm leading-relaxed">{asSentence(note)}</p>
+              <p className="text-sm leading-relaxed">{asSentence(plainNote(note))}</p>
               <div>
                 <ButtonLink href="/documents" variant="signal" className="h-11">
                   Open documents
@@ -383,7 +387,7 @@ export function RunnerPanel(props: {
             </div>
           ) : (
             // a review hold, a closed intake: what the agents found is the applicant's to read
-            <p className="text-sm leading-relaxed">{asSentence(note)}</p>
+            <p className="text-sm leading-relaxed">{asSentence(plainNote(note))}</p>
           )}
           {liveUrl && reason !== "account" && !browserStep ? (
             <div>
