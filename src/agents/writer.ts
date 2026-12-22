@@ -1,4 +1,5 @@
 import "server-only";
+import { essayLock } from "@/lib/signed";
 import { detailFor, detailsBrief, isSensitiveDetail, type PortalDetails } from "@/lib/portal-fields";
 import { knownPrompts, learnPrompts } from "@/lib/school-memory";
 import { isScholarship } from "@/lib/scholarship-kind";
@@ -315,6 +316,10 @@ find the application's written requirements (official prompts and limits), then 
       .eq("user_id", job.user_id)
       .single();
     if (error || !art) throw new Error("artifact not found");
+
+    // signed since this was queued: its essays stay as they were signed (lib/signed)
+    const { data: signedApp } = await db.from("applications").select("status").eq("id", art.application_id).maybeSingle();
+    if (signedApp && essayLock(signedApp.status as string) !== "open") return { skipped: "signed" };
 
     // a piece is being (re)written: the application is with the agents again until the review passes
     await db.from("applications").update({ status: "preparing" }).eq("id", art.application_id).eq("status", "ready_for_review");

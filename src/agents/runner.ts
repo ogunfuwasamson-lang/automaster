@@ -951,10 +951,13 @@ export const runner: Record<string, Handler> = {
         lastProgress = n;
         return progress(n);
       };
+      // the watchdog stops with the run: left running, it logged "a step didn't finish" six minutes after every run that
+      // had already ended (165 of the 166 logged by 22 dec 2026 were false)
+      let watchdog: ReturnType<typeof setTimeout> | undefined;
       const { outcome, state: next, filled } = await Promise.race([
         runEngine(fromPlaywright(page), engineDeps, state, RUN_BUDGET_MS),
-        new Promise<Awaited<ReturnType<typeof runEngine>>>((done) =>
-          setTimeout(() => {
+        new Promise<Awaited<ReturnType<typeof runEngine>>>((done) => {
+          watchdog = setTimeout(() => {
             timedOut = true;
             state.hangs = (state.hangs ?? 0) + 1;
             void logEvent({ userId: job.user_id, actor: "agent:runner", action: "runner.error", applicationId, channel: "portal", context: { error: `a step didn't finish within ${Math.round((RUN_BUDGET_MS + HANG_GRACE_MS) / 60_000)} minutes`, last: lastProgress, url: page.url() } }).catch(() => {});
@@ -963,9 +966,9 @@ export const runner: Record<string, Handler> = {
                 ? { outcome: { kind: "needs_you", reason: "stuck", note: `the portal stopped responding on the same step three times (${lastProgress || "while filling a page"}). Open the portal and do that step yourself; the agents carry on after` }, state, filled: 0 }
                 : { outcome: { kind: "wait", note: "a step stopped responding; trying again shortly", seconds: 60 }, state, filled: 0 },
             );
-          }, RUN_BUDGET_MS + HANG_GRACE_MS),
-        ),
-      ]);
+          }, RUN_BUDGET_MS + HANG_GRACE_MS);
+        }),
+      ]).finally(() => clearTimeout(watchdog));
       if (!timedOut) next.hangs = 0;
       (next as RunnerState).picks = memory.picks;
       // answers the portal shortened or changed on the way (read back before each Next): told once, so the applicant

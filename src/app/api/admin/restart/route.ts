@@ -3,6 +3,7 @@ import * as z from "zod/v4";
 import { requireUser } from "@/lib/supabase/server";
 import { admin } from "@/lib/supabase/admin";
 import { restart } from "@/lib/restart";
+import { kick } from "@/lib/kick";
 
 // staff: the restart buttons (admin Stopped tab, each user's page, the banner). dry: true answers how many and about
 // what it costs, for the confirm, and changes nothing
@@ -25,14 +26,14 @@ export async function POST(req: NextRequest) {
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "bad request" }, { status: 400 });
   // after the answer: a round of the queue, and a browser run if one is due, so restarted work starts now
-  const kick = () =>
+  const go = () =>
     after(async () => {
       const { drain } = await import("@/lib/jobs");
       await drain("admin-restart", 5).catch(() => {});
-      await fetch(`${req.nextUrl.origin}/api/runner/work`, { method: "POST", headers: { authorization: `Bearer ${process.env.CRON_SECRET}` }, signal: AbortSignal.timeout(8000) }).catch(() => {});
+      await kick("/api/runner/work");
     });
   try {
-    const out = await restart(auth.user.id, parsed.data, kick);
+    const out = await restart(auth.user.id, parsed.data, go);
     return NextResponse.json(out, { status: out.ok ? 200 : 409 });
   } catch (e) {
     return NextResponse.json({ ok: false, count: 0, error: e instanceof Error ? e.message : String(e) }, { status: 500 });

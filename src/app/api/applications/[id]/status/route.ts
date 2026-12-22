@@ -22,6 +22,8 @@ export const maxDuration = 300;
 const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("approve_packet"), attest: z.literal(true) }),
   z.object({ action: z.literal("mark_submitted") }),
+  // signed, then wants to change an essay: the agents stop and it's signed again after (lib/signed)
+  z.object({ action: z.literal("reopen_packet") }),
   z.object({ action: z.literal("check_admission") }),
   z.object({ action: z.literal("undo_admission") }),
   // the offer itself: always the applicant's choice (lib/policy decide.offer)
@@ -66,6 +68,15 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
       // signed: the cloud runner takes it from here (finds the portal, creates the account, fills, submits)
       if (r.runner) after(() => kick("/api/runner/work"));
       after(() => askForChrome(uid, id).catch(() => {}));
+      return NextResponse.json({ ok: true });
+    }
+
+    if (b.action === "reopen_packet") {
+      if (status !== "packet_approved") return NextResponse.json({ error: status === "submitted" ? "it has already gone to the school" : "this application isn't signed" }, { status: 400 });
+      // the database clears the signature and stops the form filler with this move (supabase/migrations/0011)
+      await move("preparing");
+      await db.from("jobs").update({ status: "cancelled" }).eq("user_id", uid).eq("agent", "runner").eq("status", "queued").eq("payload->>applicationId", id);
+      await logEvent({ userId: uid, actor: "user", action: "packet.reopened", applicationId: id, programId: app.program_id });
       return NextResponse.json({ ok: true });
     }
 

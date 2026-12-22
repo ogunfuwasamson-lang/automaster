@@ -39,6 +39,8 @@ export const SCHEDULE = {
   // creator pilot pay: first-pack awards, the 25-student bonus, and releasing pay past its 14-day hold
   // (creator_pilot_tick, supabase/migrations/0049)
   creatorPilot: { period: "hour", at: 15 },
+  // checkouts we never heard back about: someone who paid gets their credits within the hour (lib/billing)
+  reconcileCheckouts: { period: "hour", at: 25 },
   // warn the operator before the AI credit runs out
   creditWarning: { period: "half-hour", at: 10 },
 } as const satisfies Record<string, Slot>;

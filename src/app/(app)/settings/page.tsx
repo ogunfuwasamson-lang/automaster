@@ -105,7 +105,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
 
       <Group title="Credits" description="What the agents do is paid in credits: an application, a programme or scholarship check, a funding request.">
         <div id="plan" className="scroll-mt-24">
-          <PlanCard model={bill.pricing.model} label={bill.pricing.label} credits={bill.credits} held={bill.held} expiring={bill.expiring} bonus={bill.bonus} pro={bill.pro} until={bill.planUntil} cancelled={bill.cancelled} ready={bachsReady()} back="settings" />
+          <PlanCard model={bill.pricing.model} label={bill.pricing.label} credits={bill.credits} known={bill.creditsKnown} held={bill.held} expiring={bill.expiring} bonus={bill.bonus} pro={bill.pro} until={bill.planUntil} cancelled={bill.cancelled} ready={bachsReady()} back="settings" />
           <Link href="/credits" className="mt-3 inline-block text-sm font-medium underline underline-offset-4">
             See what your credits were used on
           </Link>

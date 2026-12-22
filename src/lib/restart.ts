@@ -1,4 +1,5 @@
 import "server-only";
+import { every } from "@/lib/paging";
 import { admin } from "@/lib/supabase/admin";
 import { logEvent } from "@/lib/events";
 import { STUCK_RUNNING_MS, jobStop, type StopJob, type StopKind } from "@/lib/stops";
@@ -40,10 +41,10 @@ async function estimate(jobAgents: string[]): Promise<number | null> {
   if (!jobAgents.length) return 0;
   const agents = [...new Set(jobAgents)];
   const since = new Date(Date.now() - 14 * 86_400_000).toISOString();
-  const { data, error } = await db().from("agent_runs").select("agent, job_id, cost_usd").in("agent", agents).gte("started_at", since).limit(5000);
-  if (error) return null;
+  const data = await every<{ agent: string; job_id: string | null; cost_usd: number | null }>((a, b) => db().from("agent_runs").select("agent, job_id, cost_usd").in("agent", agents).gte("started_at", since).order("id").range(a, b)).catch(() => null);
+  if (!data) return null;
   const per = new Map<string, { usd: number; jobs: Set<string> }>();
-  for (const r of data ?? []) {
+  for (const r of data) {
     const e = per.get(r.agent as string) ?? { usd: 0, jobs: new Set<string>() };
     e.usd += Number(r.cost_usd) || 0;
     if (r.job_id) e.jobs.add(r.job_id as string);

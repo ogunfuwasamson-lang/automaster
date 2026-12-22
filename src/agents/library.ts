@@ -1,4 +1,5 @@
 import "server-only";
+import { every } from "@/lib/paging";
 import type { Handler } from "./index";
 import { admin } from "@/lib/supabase/admin";
 import { enqueue } from "@/lib/queue";
@@ -53,8 +54,8 @@ async function libraryRows(): Promise<LibraryRow[]> {
 
 // what applicants named: field, level and destinations, with how many asked
 async function wants(): Promise<Want[]> {
-  const { data } = await admin().from("profiles").select("profile").limit(10_000);
-  return (data ?? []).map((r) => {
+  const people = await every<{ profile: unknown }>((a, b) => admin().from("profiles").select("profile").order("id").range(a, b));
+  return people.map((r) => {
     const p = (r.profile ?? {}) as { identity?: { citizenship?: string | null; other_citizenship?: string | null }; goals?: { fields?: string[] | null; study_level?: string | null }; preferences?: { regions?: string[] | null } };
     // US programmes aren't researched on behalf of someone who can't get a US student visa now
     const blocked = usStudyBlocked(p.identity?.citizenship, p.identity?.other_citizenship);

@@ -1,4 +1,5 @@
 import "server-only";
+import { storageType } from "@/lib/readable-file";
 import { createHash, randomInt, randomUUID, timingSafeEqual } from "node:crypto";
 import { admin } from "@/lib/supabase/admin";
 import { SITE } from "@/lib/site";
@@ -710,7 +711,7 @@ export async function saveMedia(userId: string, p: { media: Media; kind: string 
   const kind = p.kind ?? (ADMISSION.test(hint) ? "admission_letter" : guessKind(hint.trim() || filename, docs ?? 0));
   const id = randomUUID();
   const path = `${userId}/${id}/${filename}`;
-  const { error } = await db().storage.from("documents").upload(path, file.bytes, { contentType: mime });
+  const { error } = await db().storage.from("documents").upload(path, file.bytes, { contentType: storageType(filename, mime) });
   if (error) {
     await sendText(phone, "I couldn't save that file. Try sending it again.");
     return "upload failed";

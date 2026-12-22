@@ -6,7 +6,9 @@ import { notify, resolve } from "@/lib/notify";
 import { bachs, type CheckoutSession } from "@/lib/bachs";
 import { LEGACY_PACK_SIZE, PACK_PRICE, PRO_MONTHLY, pricingFor, type Pricing } from "@/lib/geo-pricing";
 import { CREDITS, applicationsFor } from "@/lib/credit-prices";
-import { chargeRequest, grant, lowCreditNotice, settleApplication, walletState } from "@/lib/wallet";
+import { chargeRequest, lowCreditNotice, settleApplication, walletState } from "@/lib/wallet";
+import { alert } from "@/lib/alerts";
+import { noteFailure } from "@/lib/caught";
 import { planOf } from "@/lib/plans";
 import { submissionAmounts } from "@/lib/fx";
 
@@ -22,6 +24,7 @@ export interface BillingState {
   customer: string | null;
   exempt: boolean; // nobody since the wallet (24 nov 2026): admin and team accounts pay credits too
   credits: number; // credits to use now (lib/wallet)
+  creditsKnown: boolean; // false when the wallet couldn't be read: never "out of credits", and the pages say so
   held: number; // credits set aside for applications in progress
   expiring: { credits: number; at: string } | null; // the next credits to expire
   bonus: number; // the free submission accounts got from 14 to 24 nov, if unused
@@ -31,8 +34,11 @@ export interface BillingState {
 export async function billingState(userId: string): Promise<BillingState> {
   const db = admin();
   const { data, error } = await db.from("profiles").select("plan, plan_until, plan_cancelled_at, billing_country, bachs_customer, is_admin, submission_credits, bonus_submissions").eq("id", userId).maybeSingle();
-  if (error || !data) return { pricing: pricingFor(null), pro: false, planUntil: null, cancelled: false, customer: null, exempt: false, credits: 0, held: 0, expiring: null, bonus: 0, bonusRequests: 0 };
-  const wallet = await walletState(userId).catch(() => ({ balance: 0, held: 0, expiring: null }));
+  if (error || !data) return { pricing: pricingFor(null), pro: false, planUntil: null, cancelled: false, customer: null, exempt: false, credits: 0, creditsKnown: false, held: 0, expiring: null, bonus: 0, bonusRequests: 0 };
+  const wallet = await walletState(userId).catch(async (e) => {
+    await noteFailure("wallet", e);
+    return null;
+  });
   // free funding requests arrive with migration 0033: read on their own, so billing works before it's applied
   const { data: req } = await db.from("profiles").select("bonus_requests").eq("id", userId).maybeSingle();
   return {
@@ -42,9 +48,10 @@ export async function billingState(userId: string): Promise<BillingState> {
     cancelled: !!data.plan_cancelled_at,
     customer: data.bachs_customer,
     exempt: false,
-    credits: wallet.balance,
-    held: wallet.held,
-    expiring: wallet.expiring,
+    credits: wallet?.balance ?? 0,
+    creditsKnown: !!wallet,
+    held: wallet?.held ?? 0,
+    expiring: wallet?.expiring ?? null,
     bonus: data.bonus_submissions ?? 0,
     bonusRequests: Number((req as { bonus_requests?: number } | null)?.bonus_requests ?? 0),
   };
@@ -65,7 +72,7 @@ export async function requestPaymentNeeded(userId: string, messageId: string): P
   if (error || !m) return null; // before the ops migration: nothing is charged
   if (!FUNDING_PURPOSES.includes(m.purpose as string) || m.paid_at) return null;
   const b = await billingState(userId);
-  if (b.exempt) return null;
+  if (b.exempt || !b.creditsKnown) return null;
   if (b.bonusRequests > 0 || b.credits >= CREDITS.request) return null;
   return outOfCredits(b, "to send this request");
 }
@@ -84,7 +91,7 @@ export async function paymentNeeded(userId: string, applicationId: string): Prom
   const { data: app, error } = await db.from("applications").select("id, paid_at").eq("id", applicationId).eq("user_id", userId).maybeSingle();
   if (error || !app || app.paid_at) return null;
   const b = await billingState(userId);
-  if (b.exempt) return null;
+  if (b.exempt || !b.creditsKnown) return null;
   const { data: held } = await db.from("credit_uses").select("status").eq("user_id", userId).eq("kind", "application").eq("ref", applicationId).in("status", ["held", "spent"]).maybeSingle();
   if (held || b.credits >= CREDITS.application || b.bonus > 0) return null;
   return outOfCredits(b, "and the agents submit it straight away");
@@ -104,6 +111,9 @@ export async function settleBeforeSubmit(userId: string, applicationId: string):
     await lowCreditNotice(userId).catch(() => {});
     return null;
   }
+  // the wallet couldn't be read: that's ours to sort out, not a reason to hold a finished application at the submit
+  // button. it goes in, and spendBonusIfUsed charges it once it has
+  if (r === "error") return null;
   const { data: got } = await db.rpc("reserve_submission", { uid: userId, app: applicationId });
   if (got === "bonus" || got === "credit" || got === "already") return null;
   return outOfCredits(await billingState(userId), "and the agents submit it straight away");
@@ -127,6 +137,7 @@ export async function settleBeforeRequest(userId: string, messageId: string): Pr
     await db.from("messages").update({ paid_at: new Date().toISOString() }).eq("id", messageId).is("paid_at", null);
     return null;
   }
+  if (r === "error") return null; // ours to sort out: the request goes out
   return need ?? outOfCredits(b, "to send this request");
 }
 
@@ -178,14 +189,39 @@ export async function checkout(userId: string, email: string, kind: "pack" | "su
 // the applicant came back from checkout: confirm with Bachs and apply it now
 export async function confirmReturn(userId: string, ref: string): Promise<{ applied: boolean; kind?: string }> {
   if (!/^ivw_(pack|submission|pro|request)_[\w]+$/.test(ref)) return { applied: false };
-  const db = admin();
-  const { data } = await db.from("billing_settings").select("value").eq("key", `pending:${ref}`).maybeSingle();
+  const { data } = await admin().from("billing_settings").select("value").eq("key", `pending:${ref}`).maybeSingle();
   if (!data?.value) return { applied: false };
   const s = await bachs<Checkout>(`/v1/checkout-sessions/${encodeURIComponent(data.value)}`);
   if (s.metadata?.user_id !== userId) return { applied: false };
-  const r = await applyCheckout({ ...s, checkout_id: s.checkout_id ?? data.value });
-  if (r.applied || s.status === "completed") await db.from("billing_settings").delete().eq("key", `pending:${ref}`);
-  return r;
+  return applyPending(ref, { ...s, checkout_id: s.checkout_id ?? data.value });
+}
+
+// apply a checkout we were waiting for, and stop waiting once its payment is on record. an underpaid one is kept, so
+// the operator can still look it up (paymentAttempts)
+async function applyPending(ref: string, c: Checkout): Promise<{ applied: boolean; kind?: string }> {
+  const r = await applyCheckout(c);
+  if (r.recorded) await admin().from("billing_settings").delete().eq("key", `pending:${ref}`);
+  return { applied: r.applied, kind: r.kind };
+}
+
+// the worker, once an hour: checkouts opened in the last three days that we never heard back about. someone who paid
+// and closed the tab, when the webhook didn't arrive, gets what they bought within the hour
+export async function reconcileCheckouts(now = Date.now(), limit = 25): Promise<number> {
+  if (!process.env.BACHS_SECRET_KEY) return 0;
+  const { data, error } = await admin().from("billing_settings").select("key, value").like("key", "pending:ivw_%").limit(1000);
+  if (error) throw new Error(error.message);
+  const startedAt = (key: string) => parseInt(key.split("_").pop() ?? "0", 36);
+  const recent = (data ?? []).filter((r) => now - startedAt(r.key) < 3 * 86_400_000 && now - startedAt(r.key) > 10 * 60_000).sort((a, b) => startedAt(b.key) - startedAt(a.key));
+  let applied = 0;
+  for (const r of recent.slice(0, limit)) {
+    try {
+      const s = await bachs<Checkout>(`/v1/checkout-sessions/${encodeURIComponent(r.value as string)}`);
+      if ((await applyPending(r.key.slice(8), { ...s, checkout_id: s.checkout_id ?? (r.value as string) })).applied) applied++;
+    } catch (e) {
+      await noteFailure("reconcileCheckouts", e);
+    }
+  }
+  return applied;
 }
 
 type Checkout = {
@@ -206,111 +242,132 @@ const addMonths = (d: Date, n: number) => {
   return x;
 };
 
-// a completed checkout: one submission paid, or the monthly plan started. safe to apply twice.
-export async function applyCheckout(c: Checkout): Promise<{ applied: boolean; kind?: string }> {
-  if (c.status !== "completed" && c.payment_status !== "paid") return { applied: false };
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const uuid = (v: string | undefined) => (v && UUID.test(v) ? v : null);
+
+// the payment and what it buys, in one database step (supabase/migrations/0054). throws when it couldn't be recorded,
+// so the webhook answers 500 and Bachs sends it again: a payment is never dropped quietly
+async function record(p: { ref: string; userId: string; kind: string; app?: string; msg?: string; amount: number; currency: string | null; raw: unknown; credits?: number; source?: "pack" | "pro"; expires?: Date; proUntil?: Date; customer?: string | null; sub?: string | null }): Promise<"new" | "already" | "healed"> {
+  const { data, error } = await admin().rpc("record_payment", {
+    ref: p.ref,
+    uid: p.userId,
+    k: p.kind,
+    app: uuid(p.app),
+    msg: uuid(p.msg),
+    amt: p.amount || null,
+    cur: p.currency,
+    raw_json: p.raw,
+    credits: p.credits ?? 0,
+    src: p.source ?? null,
+    expires: p.expires?.toISOString() ?? null,
+    pro_until: p.proUntil?.toISOString() ?? null,
+    customer: p.customer ?? null,
+    sub: p.sub ?? null,
+  });
+  if (error) throw new Error(`payment ${p.ref} wasn't recorded: ${error.message}`);
+  return data as "new" | "already" | "healed";
+}
+
+// a completed checkout: a pack, the monthly plan, or an old one-off. safe to apply twice.
+// applied: this call did it. recorded: the payment is on record (now or before), so nobody needs to try again
+export async function applyCheckout(c: Checkout): Promise<{ applied: boolean; recorded: boolean; kind?: string }> {
+  const no = { applied: false, recorded: false };
+  if (c.status !== "completed" && c.payment_status !== "paid") return no;
   const meta = c.metadata ?? {};
   const userId = meta.user_id;
-  if (!userId || !["pack", "submission", "pro", "request"].includes(meta.kind ?? "")) return { applied: false };
-  const db = admin();
+  if (!userId || !["pack", "submission", "pro", "request"].includes(meta.kind ?? "")) return no;
+  const kind = meta.kind as "pack" | "submission" | "pro" | "request";
   const reference = c.checkout_id ?? c.reference ?? "";
-  if (!reference) return { applied: false };
+  if (!reference) return no;
   // the amount must be a real price, so an edited checkout can't buy a submission for less
   const amt = Number(c.amount ?? 0);
   const amounts = await submissionAmounts().catch(() => ({}) as Record<string, string>);
   // a pack must be paid at (close to) the pack price; the old one-off submissions at a fifth of it (packs were 5)
   const packFloor = c.currency ? Number(amounts[c.currency] ?? PACK_PRICE[c.currency]?.amount ?? 0) * 0.9 : 0; // 10% slack for a refresh mid-checkout
-  const floor = meta.kind === "pack" ? packFloor : packFloor / LEGACY_PACK_SIZE;
-  if (meta.kind !== "pro" && (!c.currency || amt + 0.001 < floor)) return { applied: false };
-  const { error: dup } = await db.from("billing_events").insert({ reference, user_id: userId, kind: meta.kind, application_id: meta.application_id ?? null, ...(meta.message_id ? { message_id: meta.message_id } : {}), amount: amt || null, currency: c.currency ?? null, raw: c as unknown as object });
-  if (dup) return { applied: false, kind: meta.kind };
+  const floor = kind === "pack" ? packFloor : packFloor / LEGACY_PACK_SIZE;
+  if (kind !== "pro" && (!c.currency || amt + 0.001 < floor)) {
+    // money arrived and bought nothing: a person decides (credit it or refund it), and the payer is told we have it
+    await alert(`billing:underpaid:${reference}`, "A payment came in below the price: no credits were added", { user: userId, kind, paid: `${amt} ${c.currency ?? "(no currency)"}`, expected_at_least: `${floor.toFixed(2)} ${c.currency ?? ""}`, reference, next: "Look it up in Bachs, then add the credits from the account's page in admin, or refund it" });
+    await notify({ userId, key: `payment:${reference}`, kind: "info", title: "We have your payment and are checking it", body: "The amount didn't match the price, so your credits aren't in yet. We've been told and will either add them or refund you. You don't need to pay again.", href: "/credits", actionLabel: "See your credits", email: true }).catch((e) => noteFailure("payments", e));
+    return { ...no, kind };
+  }
   const customer = typeof c.customer === "string" ? c.customer : (c.customer?.id ?? c.customer?.customer_id ?? null);
-  // a paying account: anything held for credit goes now, and the reminders to pay stop
-  const { releaseHeld } = await import("@/lib/credit");
-  await releaseHeld(userId).catch(() => {});
-  await resolve(userId, /^paynudge:/).catch(() => {});
-  // they've paid: the "buy a pack" and "get your first application done" cards are done with
-  await resolve(userId, "pack:offer").catch(() => {});
-  // the free tier: paying unlocks the agents (lib/free-tier). after the credits land, so the tier reads as paid
-  const unlock = async () => {
-    const { unlockAgents } = await import("@/lib/free-tier");
-    await unlockAgents(userId, "paid").catch(() => false);
-  };
-
-  if (meta.kind === "pack") {
-    // a pack's credits last PACK_DAYS from payment (lib/credit-prices)
-    const bal = await grant(userId, CREDITS.pack, "pack", new Date(Date.now() + CREDITS.packDays * 86_400_000), reference);
-    if (customer) await db.from("profiles").update({ bachs_customer: customer }).eq("id", userId);
-    await logEvent({ userId, actor: "user", action: "billing.pack_paid", applicationId: meta.application_id ?? undefined, context: { amount: amt, currency: c.currency, credits: CREDITS.pack, balance: bal } });
-    await unlock();
-    await resolve(userId, "pack:empty");
-    await resolve(userId, "credits:low");
-    // whatever was waiting on payment goes now: the one it was bought from first, then the rest
-    if (meta.message_id) {
-      await resolve(userId, `payreq:${meta.message_id}`);
-      const { schedule } = await import("@/lib/outbox");
-      await schedule(userId, meta.message_id, "user").catch(() => null);
-    }
-    const { data: waiting } = await db.from("applications").select("id").eq("user_id", userId).eq("status", "packet_approved").is("paid_at", null).eq("runner_status", "needs_you");
-    const ids = [...new Set([meta.application_id, ...(waiting ?? []).map((a) => a.id as string)].filter(Boolean))] as string[];
-    for (const id of ids.slice(0, applicationsFor(CREDITS.pack))) await resumeAfterPayment(userId, id);
-    return { applied: true, kind: "pack" };
-  }
-
-  if (meta.kind === "request" && meta.message_id) {
-    await db.from("messages").update({ paid_at: new Date().toISOString() }).eq("id", meta.message_id).eq("user_id", userId);
-    if (customer) await db.from("profiles").update({ bachs_customer: customer }).eq("id", userId);
-    await logEvent({ userId, actor: "user", action: "billing.request_paid", context: { messageId: meta.message_id, amount: amt, currency: c.currency } });
-    await unlock();
-    await resolve(userId, `payreq:${meta.message_id}`);
-    // they paid from the send button: send it now (with the usual undo window)
-    const { schedule } = await import("@/lib/outbox");
-    await schedule(userId, meta.message_id, "user").catch(() => null);
-    return { applied: true, kind: "request" };
-  }
-
-  if (meta.kind === "submission" && meta.application_id) {
-    // an old one-off submission checkout: it pays for that application
-    await db.from("applications").update({ paid_at: new Date().toISOString() }).eq("id", meta.application_id).eq("user_id", userId);
-    if (customer) await db.from("profiles").update({ bachs_customer: customer }).eq("id", userId);
-    await logEvent({ userId, actor: "user", action: "billing.submission_paid", applicationId: meta.application_id, context: { amount: amt, currency: c.currency } });
-    await unlock();
-    await resumeAfterPayment(userId, meta.application_id);
-    return { applied: true, kind: "submission" };
-  }
   const sub = typeof c.subscription === "string" ? c.subscription : (c.subscription?.id ?? c.subscription?.subscription_id ?? null);
-  const until = c.subscription && typeof c.subscription === "object" && c.subscription.current_period_end ? new Date(c.subscription.current_period_end) : addMonths(new Date(), 1);
-  await db
-    .from("profiles")
-    .update({ plan: "pro", plan_until: new Date(until.getTime() + 3 * 86_400_000).toISOString(), plan_cancelled_at: null, ...(customer ? { bachs_customer: customer } : {}), ...(sub ? { bachs_subscription: sub } : {}) })
-    .eq("id", userId);
-  // Pro's credits for the paid month, lasting until it ends
-  await grant(userId, CREDITS.pro, "pro", new Date(until.getTime() + 3 * 86_400_000), reference).catch(() => -1);
-  await resolve(userId, "credits:low");
-  await logEvent({ userId, actor: "user", action: "billing.pro_started", context: { amount: amt, credits: CREDITS.pro } });
-  await unlock();
-  // everything that was waiting on payment can go
-  const { data: waiting } = await db.from("applications").select("id").eq("user_id", userId).eq("runner_status", "needs_you").ilike("runner_note", "%subscribe%");
-  for (const a of waiting ?? []) await resumeAfterPayment(userId, a.id);
-  await db.from("jobs").update({ run_at: new Date().toISOString() }).eq("user_id", userId).eq("status", "queued").or('last_error.like."budget:%",last_error.like."hold:%"');
-  return { applied: true, kind: "pro" };
+  const month = c.subscription && typeof c.subscription === "object" && c.subscription.current_period_end ? new Date(c.subscription.current_period_end) : addMonths(new Date(), 1);
+  const proUntil = new Date(month.getTime() + 3 * 86_400_000);
+  const state = await record({
+    ref: reference,
+    userId,
+    kind,
+    app: meta.application_id,
+    msg: meta.message_id,
+    amount: amt,
+    currency: c.currency ?? null,
+    raw: c,
+    customer,
+    // a pack's credits last PACK_DAYS from payment (lib/credit-prices); Pro's last the paid month
+    ...(kind === "pack" ? { credits: CREDITS.pack, source: "pack" as const, expires: new Date(Date.now() + CREDITS.packDays * 86_400_000) } : {}),
+    ...(kind === "pro" ? { credits: CREDITS.pro, source: "pro" as const, expires: proUntil, proUntil, sub } : {}),
+  });
+  if (state === "already") return { applied: false, recorded: true, kind };
+
+  // the money and the credits are in. everything below tidies up and gets the work moving: a step that fails is
+  // counted and reported (lib/caught), and never undoes or hides the payment
+  const step = async (f: () => Promise<unknown>) => {
+    await f().catch((e) => noteFailure("payments", e));
+  };
+  // a paying account: anything held for credit goes now, and the reminders to pay stop
+  await step(async () => (await import("@/lib/credit")).releaseHeld(userId));
+  // they've paid: the reminders to pay, "buy a pack" and "get your first application done" cards are done with
+  for (const key of [/^paynudge:/, "pack:offer", "pack:empty", "credits:low"]) await step(() => resolve(userId, key));
+  await step(async () => {
+    const { data: w } = kind === "pack" || kind === "pro" ? await admin().rpc("credit_balance", { uid: userId }) : { data: null };
+    const action = { pack: "billing.pack_paid", request: "billing.request_paid", submission: "billing.submission_paid", pro: "billing.pro_started" }[kind];
+    await logEvent({ userId, actor: "user", action, applicationId: kind === "request" ? undefined : (uuid(meta.application_id) ?? undefined), context: { amount: amt, currency: c.currency, ...(kind === "pack" ? { credits: CREDITS.pack, balance: Number(w ?? 0) } : {}), ...(kind === "pro" ? { credits: CREDITS.pro } : {}), ...(meta.message_id ? { messageId: meta.message_id } : {}), ...(state === "healed" ? { healed: true } : {}) } });
+  });
+  // the free tier: paying unlocks the agents (lib/free-tier). after the credits land, so the tier reads as paid
+  await step(async () => (await import("@/lib/free-tier")).unlockAgents(userId, "paid"));
+  // whatever was waiting on payment goes now: the one it was bought from first, then the rest
+  if (meta.message_id && (kind === "pack" || kind === "request")) {
+    await step(() => resolve(userId, `payreq:${meta.message_id}`));
+    // they paid from the send button: send it now (with the usual undo window)
+    await step(async () => (await import("@/lib/outbox")).schedule(userId, meta.message_id!, "user"));
+  }
+  const db = admin();
+  const waiting = async (): Promise<string[]> => {
+    if (kind === "pack") {
+      const { data } = await db.from("applications").select("id").eq("user_id", userId).eq("status", "packet_approved").is("paid_at", null).eq("runner_status", "needs_you");
+      return [...new Set([meta.application_id, ...(data ?? []).map((a) => a.id as string)].filter(Boolean))].slice(0, applicationsFor(CREDITS.pack)) as string[];
+    }
+    if (kind === "pro") {
+      const { data } = await db.from("applications").select("id").eq("user_id", userId).eq("runner_status", "needs_you").ilike("runner_note", "%subscribe%");
+      return (data ?? []).map((a) => a.id as string);
+    }
+    return kind === "submission" && meta.application_id ? [meta.application_id] : [];
+  };
+  await step(async () => {
+    for (const id of await waiting()) await step(() => resumeAfterPayment(userId, id));
+  });
+  if (kind === "pro") await step(async () => void (await db.from("jobs").update({ run_at: new Date().toISOString() }).eq("user_id", userId).eq("status", "queued").or('last_error.like."budget:%",last_error.like."hold:%"')));
+  return { applied: true, recorded: true, kind };
 }
 
 // a monthly renewal: push the paid-up date forward
 export async function applyInvoice(inv: { id?: string; subscription?: string | { id?: string } | null; customer?: string | { id?: string } | null; amount_paid?: string | number; period_end?: string; lines?: unknown }) {
   const sub = typeof inv.subscription === "string" ? inv.subscription : inv.subscription?.id;
   if (!sub || !inv.id) return { applied: false };
-  const db = admin();
-  const { data: prof } = await db.from("profiles").select("id, plan_until").eq("bachs_subscription", sub).maybeSingle();
+  const { data: prof, error } = await admin().from("profiles").select("id, plan_until").eq("bachs_subscription", sub).maybeSingle();
+  if (error) throw new Error(`renewal ${inv.id}: couldn't look up the account: ${error.message}`);
   if (!prof) return { applied: false };
-  const { error: dup } = await db.from("billing_events").insert({ reference: inv.id, user_id: prof.id, kind: "renewal", amount: Number(inv.amount_paid ?? 0) || null, currency: "USD", raw: inv as unknown as object });
-  if (dup) return { applied: false };
   const from = prof.plan_until && Date.parse(prof.plan_until) > Date.now() ? new Date(prof.plan_until) : new Date();
   const until = inv.period_end ? new Date(Date.parse(inv.period_end) + 3 * 86_400_000) : addMonths(from, 1);
-  await db.from("profiles").update({ plan: "pro", plan_until: until.toISOString(), plan_cancelled_at: null }).eq("id", prof.id);
-  // the new month's credits, lasting until it ends
-  await grant(prof.id, CREDITS.pro, "pro", until, inv.id).catch(() => -1);
-  return { applied: true };
+  // the first month's invoice arrives beside the checkout that already gave its credits: on record, but not credited twice
+  const { data: justPaid, error: e2 } = await admin().from("billing_events").select("reference").eq("user_id", prof.id).eq("kind", "pro").gte("created_at", new Date(Date.now() - 3 * 86_400_000).toISOString()).limit(1);
+  if (e2) throw new Error(`renewal ${inv.id}: couldn't check the first payment: ${e2.message}`);
+  const first = !!justPaid?.length;
+  // the new month and its credits, lasting until it ends
+  const state = await record({ ref: inv.id, userId: prof.id, kind: "renewal", amount: Number(inv.amount_paid ?? 0), currency: "USD", raw: inv, ...(first ? {} : { credits: CREDITS.pro, source: "pro" as const, expires: until }), proUntil: until });
+  return { applied: state !== "already" };
 }
 
 export async function subscriptionEnded(s: { id?: string; status?: string; cancel_at_period_end?: boolean }) {

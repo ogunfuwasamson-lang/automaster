@@ -74,7 +74,7 @@ export default async function Credits({ searchParams }: { searchParams: Promise<
 
       <div className="grid gap-5 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <section id="plan" className="scroll-mt-24 rounded-3xl border border-line bg-surface px-5 py-5 shadow-card" aria-label="Your credits">
-          <PlanCard model={bill.pricing.model} label={bill.pricing.label} credits={bill.credits} held={bill.held} expiring={bill.expiring} bonus={bill.bonus} pro={bill.pro} until={bill.planUntil} cancelled={bill.cancelled} ready={bachsReady()} explain={false} back="credits" />
+          <PlanCard model={bill.pricing.model} label={bill.pricing.label} credits={bill.credits} known={bill.creditsKnown} held={bill.held} expiring={bill.expiring} bonus={bill.bonus} pro={bill.pro} until={bill.planUntil} cancelled={bill.cancelled} ready={bachsReady()} explain={false} back="credits" />
         </section>
         <section className="rounded-3xl border border-line bg-surface px-5 py-5 shadow-card">
           <h2 className="font-semibold">What uses credits</h2>

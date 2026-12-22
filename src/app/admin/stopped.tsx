@@ -1,4 +1,5 @@
 import "server-only";
+import { every } from "@/lib/paging";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { admin } from "@/lib/supabase/admin";
@@ -56,13 +57,15 @@ async function loadStops(userId?: string) {
   const stuckCutoff = new Date(now.getTime() - STUCK_RUNNING_MS).toISOString();
   // one account's rows only, on its user page
   const mine = <Q,>(q: Q): Q => (userId ? (q as unknown as { eq: (c: string, v: string) => Q }).eq("user_id", userId) : q);
+  // every row, not the first 1,000 (lib/paging)
+  const all = async <T,>(page: Parameters<typeof every<T>>[0]) => ({ data: await every<T>(page) });
   const [platform, parked, failed, running, apps, pausedApps, cords] = await Promise.all([
     userId ? Promise.resolve(null) : platformState(),
-    mine(db.from("jobs").select(JOB_COLS).eq("status", "queued").gt("run_at", now.toISOString()).not("last_error", "is", null)).limit(2000),
+    all<unknown>((a, b) => mine(db.from("jobs").select(JOB_COLS).eq("status", "queued").gt("run_at", now.toISOString()).not("last_error", "is", null)).order("id").range(a, b)),
     mine(db.from("jobs").select(JOB_COLS).eq("status", "failed").gte("finished_at", monthAgo)).limit(500),
     mine(db.from("jobs").select(JOB_COLS).eq("status", "running").lt("locked_at", stuckCutoff)).limit(500),
-    mine(db.from("applications").select(APP_COLS).in("runner_status", ["needs_you", "failed", "ready"])).limit(2000),
-    mine(db.from("applications").select(APP_COLS).eq("runner_state->>paused", "true")).limit(2000),
+    all<unknown>((a, b) => mine(db.from("applications").select(APP_COLS).in("runner_status", ["needs_you", "failed", "ready"])).order("id").range(a, b)),
+    all<unknown>((a, b) => mine(db.from("applications").select(APP_COLS).eq("runner_state->>paused", "true")).order("id").range(a, b)),
     mine(db.from("ripcords").select("user_id, scope_kind, scope_value, created_at").eq("active", true)).limit(500),
   ]);
   const appRows = new Map<string, AppRow>();

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { every } from "@/lib/paging";
 import { admin } from "@/lib/supabase/admin";
 import { runsSince } from "@/lib/runs";
 import { creditPolicy } from "@/lib/credit";
@@ -53,6 +54,8 @@ export async function HomeView({ range: r, everyone }: { range: Range; everyone:
   const db = admin();
   const dayAgo = new Date(Date.now() - DAY).toISOString();
   const prev = before(r);
+  // every row, not the first 1,000 (lib/paging)
+  const all = async <T,>(page: Parameters<typeof every<T>>[0]) => ({ data: await every<T>(page).catch(() => [] as T[]) });
   const [h, d, runs, prevRuns, today, policy, { data: failedJobs }, { data: admits }, { data: mailFails }, waits, review, lessons, wa, waSent, rechecked] = await Promise.all([
     health(),
     loadAdmin(),
@@ -60,12 +63,12 @@ export async function HomeView({ range: r, everyone }: { range: Range; everyone:
     r.allTime ? Promise.resolve([]) : runsIn<{ user_id: string; cost_usd: number | null; started_at: string }>("user_id, cost_usd, started_at", prev),
     runsSince<{ cost_usd: number | null }>("cost_usd", dayStartUTC()),
     creditPolicy(true).catch(() => null),
-    db.from("jobs").select("user_id, agent, task, last_error").eq("status", "failed").gte("finished_at", dayAgo).limit(1000),
+    all<{ user_id: string; agent: string; task: string; last_error: string | null }>((a, b) => db.from("jobs").select("user_id, agent, task, last_error").eq("status", "failed").gte("finished_at", dayAgo).order("id").range(a, b)),
     // the number Ivyward runs by: admissions backed by the school's email or the letter (agents/admission)
-    db.from("outcomes").select("user_id, value, observed_at").eq("label", "admission_verified").limit(5000),
+    all<{ user_id: string; value: number | null; observed_at: string }>((a, b) => db.from("outcomes").select("user_id, value, observed_at").eq("label", "admission_verified").order("id").range(a, b)),
     // gmail connections that failed (any account: a setup problem hits everyone)
     db.from("events").select("user_id, context, created_at").eq("action", "mail.connect_failed").gte("created_at", dayAgo).order("created_at", { ascending: false }).limit(200),
-    db.from("jobs").select("user_id, last_error").eq("status", "queued").like("last_error", "budget: this application is waiting%").limit(1000),
+    all<{ user_id: string; last_error: string | null }>((a, b) => db.from("jobs").select("user_id, last_error").eq("status", "queued").like("last_error", "budget: this application is waiting%").order("id").range(a, b)),
     // the funding catalog's records waiting for a person (none until migration 0042: the count errors, read as zero)
     db.from("funding_opportunities").select("id", { count: "exact", head: true }).eq("review_state", "needs_review").not("source_id", "is", null),
     db.from("lessons").select("id", { count: "exact", head: true }).eq("scope", "global").eq("status", "proposed"),

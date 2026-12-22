@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { every } from "@/lib/paging";
 import * as z from "zod/v4";
 import { requireUser } from "@/lib/supabase/server";
 import { admin } from "@/lib/supabase/admin";
@@ -40,31 +41,31 @@ const STEPS: Record<string, string> = {
 async function week() {
   const db = admin();
   const since = new Date(Date.now() - 7 * 86_400_000).toISOString();
-  const [{ data: sent }, { data: replied }, { data: steps }, { count: stops }] = await Promise.all([
-    db.from("events").select("user_id, created_at, context").eq("action", "whatsapp.sent").gte("created_at", since).limit(5000),
-    db.from("events").select("user_id, created_at").eq("action", "whatsapp.replied").gte("created_at", since).limit(20000),
-    db.from("events").select("action, context, channel").in("action", Object.keys(STEPS)).gte("created_at", since).limit(5000),
+  const [sent, replied, steps, { count: stops }] = await Promise.all([
+    every<{ user_id: string; created_at: string; context: unknown }>((a, b) => db.from("events").select("user_id, created_at, context").eq("action", "whatsapp.sent").gte("created_at", since).order("id").range(a, b)),
+    every<{ user_id: string; created_at: string }>((a, b) => db.from("events").select("user_id, created_at").eq("action", "whatsapp.replied").gte("created_at", since).order("id").range(a, b)),
+    every<{ action: string; context: unknown; channel: string | null }>((a, b) => db.from("events").select("action, context, channel").in("action", Object.keys(STEPS)).gte("created_at", since).order("id").range(a, b)),
     db.from("events").select("id", { count: "exact", head: true }).eq("action", "whatsapp.stopped").gte("created_at", since),
   ]);
   const byKind: Record<string, number> = {};
-  for (const e of sent ?? []) {
+  for (const e of sent) {
     const c = (e.context ?? {}) as { template?: string; kind?: string };
     const k = c.kind === "followup" ? "follow-up in an open chat" : c.kind === "sign_pdf" ? "application to sign, as a PDF" : (c.template ?? "other").replace(/_/g, " ");
     byKind[k] = (byKind[k] ?? 0) + 1;
   }
   const replies = new Map<string, number[]>();
-  for (const r of replied ?? []) replies.set(r.user_id as string, [...(replies.get(r.user_id as string) ?? []), Date.parse(r.created_at as string)]);
-  const answered = (sent ?? []).filter((e) => {
+  for (const r of replied) replies.set(r.user_id as string, [...(replies.get(r.user_id as string) ?? []), Date.parse(r.created_at as string)]);
+  const answered = sent.filter((e) => {
     const t = Date.parse(e.created_at as string);
     return (replies.get(e.user_id as string) ?? []).some((x) => x > t && x - t < 86_400_000);
   }).length;
   const fromChat: Record<string, number> = {};
-  for (const e of steps ?? []) {
+  for (const e of steps) {
     if (e.channel !== "whatsapp" && (e.context as { via?: string } | null)?.via !== "whatsapp") continue;
     const k = STEPS[e.action as string];
     fromChat[k] = (fromChat[k] ?? 0) + 1;
   }
-  return { started: (sent ?? []).length, byKind, answered, steps: fromChat, stops: stops ?? 0 };
+  return { started: sent.length, byKind, answered, steps: fromChat, stops: stops ?? 0 };
 }
 
 // starting on WhatsApp, last 30 days: said hi, confirmed an email, finished setup, started an application there.
@@ -72,14 +73,14 @@ async function week() {
 async function funnel() {
   const db = admin();
   const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
-  const [{ count: hello }, { count: confirmed }, { count: done }, { data: started }, { count: voice }] = await Promise.all([
+  const [{ count: hello }, { count: confirmed }, { count: done }, started, { count: voice }] = await Promise.all([
     db.from("whatsapp_flows").select("phone", { count: "exact", head: true }).gte("started_at", since).is("state->>linked", null),
     db.from("whatsapp_flows").select("phone", { count: "exact", head: true }).gte("started_at", since).is("state->>linked", null).not("user_id", "is", null),
     db.from("whatsapp_flows").select("phone", { count: "exact", head: true }).gte("started_at", since).is("state->>linked", null).not("finished_at", "is", null),
-    db.from("events").select("user_id").eq("action", "application.prepare_requested").eq("channel", "whatsapp").gte("created_at", since).limit(2000),
+    every<{ user_id: string }>((a, b) => db.from("events").select("user_id").eq("action", "application.prepare_requested").eq("channel", "whatsapp").gte("created_at", since).order("id").range(a, b)),
     db.from("events").select("id", { count: "exact", head: true }).eq("action", "whatsapp.voice_note").gte("created_at", since),
   ]);
-  return { hello: hello ?? 0, confirmed: confirmed ?? 0, done: done ?? 0, started: new Set((started ?? []).map((e) => e.user_id)).size, voice: voice ?? 0 };
+  return { hello: hello ?? 0, confirmed: confirmed ?? 0, done: done ?? 0, started: new Set(started.map((e) => e.user_id)).size, voice: voice ?? 0 };
 }
 
 export async function POST(req: NextRequest) {

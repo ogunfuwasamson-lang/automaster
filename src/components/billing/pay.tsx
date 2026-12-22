@@ -88,7 +88,7 @@ export function PayToSubmit({ applicationId, kind, label, school, highlight, not
 
 // settings: the credit wallet (lib/wallet): what's left, what's set aside, what expires next, and how to get more
 // explain: the price line under the balance (the credits page lists the prices on their own, so it leaves it out)
-export function PlanCard(p: { model: "pack" | "subscription"; label: string; credits: number; held: number; expiring: { credits: number; at: string } | null; bonus?: number; pro: boolean; until: string | null; cancelled: boolean; ready: boolean; explain?: boolean; back?: "settings" | "credits" }) {
+export function PlanCard(p: { model: "pack" | "subscription"; label: string; credits: number; known?: boolean; held: number; expiring: { credits: number; at: string } | null; bonus?: number; pro: boolean; until: string | null; cancelled: boolean; ready: boolean; explain?: boolean; back?: "settings" | "credits" }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   async function manage(action: "portal" | "cancel") {
@@ -108,6 +108,16 @@ export function PlanCard(p: { model: "pack" | "subscription"; label: string; cre
       : p.pro
         ? `Pro gives you ${CREDITS.pro} a month. ${p.cancelled ? `It ends on ${p.until ? day(p.until) : "the end of the month"}.` : `Renews on ${p.until ? day(p.until) : "the 1st"}.`}`
         : `Pro is ${p.label} for ${CREDITS.pro} credits a month.`;
+  if (p.known === false)
+    return (
+      <div className="space-y-3 text-sm" role="status">
+        <p className="font-medium">We can&apos;t show your credits just now.</p>
+        <p className="text-muted">They&apos;re safe, and nothing was charged. Try again in a minute.</p>
+        <Button size="sm" variant="secondary" onClick={() => router.refresh()}>
+          Try again
+        </Button>
+      </div>
+    );
   return (
     <div className="space-y-3 text-sm">
       <p>

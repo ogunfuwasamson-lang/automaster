@@ -11,10 +11,10 @@ import { sendMonthlyAlerts } from "@/lib/deadline-alerts";
 import { sweepOrphans, sweepResumable } from "@/lib/requeue";
 import { admin } from "@/lib/supabase/admin";
 import { enqueue } from "@/lib/queue";
-import { SITE } from "@/lib/site";
-import { aiPausedUntil, ensureAiWorks } from "@/lib/ai-health";
-import { autoPrepare, startShortlist } from "@/lib/kickoff";
-import { markReadyForReview, nudgeReviews, nudgeWaiting } from "@/lib/review-ready";
+import { aiDown, aiPausedUntil, ensureAiWorks } from "@/lib/ai-health";
+import { pauseExpiryWhileDown } from "@/lib/wallet";
+import { reconcileCheckouts } from "@/lib/billing";
+import { nudgeReviews, nudgeWaiting } from "@/lib/review-ready";
 import { sendPayNudges } from "@/lib/nudge";
 import { warnIfCreditLow } from "@/lib/credit";
 import { askToConnect, syncDueCalendars } from "@/lib/calendar-sync";
@@ -49,12 +49,6 @@ async function handle(req: NextRequest) {
   if (await due("prices")) await refreshPrices().catch(caught("prices", null));
   if (tick) await sweepResumable().catch(caught("resumable", 0));
   if (tick) await sweepOrphans().catch(caught("orphans", 0));
-  // the school directory's first announcement to IndexNow: once, then only new or re-checked pages daily
-  if (tick) await announceSchoolsOnce().catch(caught("announceSchools", null));
-  // once: applicants whose shortlist finished before auto-prepare existed get their nearest deadlines started too
-  if (tick) await autoPrepareBackfillOnce().catch(caught("autoPrepareBackfill", null));
-  // once: the free tier now covers accounts made before it (founder, 21 nov 2026): tell the locked ones how to unlock
-  if (tick) await freeTierNoticeOnce().catch(caught("freeTierNotice", null));
   // applications waiting on the applicant's sign-off with a deadline inside a week: remind them (once per step)
   if (tick) await nudgeReviews().catch(caught("nudgeReviews", 0));
   if (await due("nudgeWaiting")) await nudgeWaiting().catch(caught("nudgeWaiting", 0));
@@ -64,10 +58,7 @@ async function handle(req: NextRequest) {
   if (await due("creditWarning")) await warnIfCreditLow().catch(caught("creditWarning", false));
   // creator pilot pay (lib/creators): award first packs, the bonus, and release what has cleared its hold
   if (await due("creatorPilot")) await creatorPilotTick().catch(caught("creatorPilot", null));
-  // once: people the old flow left behind (essays finished but never handed over; setup left before the shortlist)
-  if (tick) await handoffBackfillOnce().catch(caught("handoffBackfill", null));
-  // once: the shortlist for applicants whose setup named no field (their degree's subject is searched instead)
-  if (tick) await shortlistBackfillOnce().catch(caught("shortlistBackfill", null));
+  if (await due("reconcileCheckouts")) await reconcileCheckouts().catch(caught("reconcileCheckouts", 0));
   if (await due("indexnow")) {
     const since = new Date(now.getTime() - 86400000).toISOString().slice(0, 10);
     const none: string[] = [];
@@ -99,6 +90,8 @@ async function handle(req: NextRequest) {
   // the AI provider refused calls for an account reason (credit, key): hold the queue instead of failing it
   // (a pause that ran out is checked with one small call before any job starts)
   await ensureAiWorks().catch(caught("aiCheck", null));
+  // bought credits don't run out while the AI is down on our side
+  await aiDown().then(pauseExpiryWhileDown).catch(caught("creditExpiry", 0));
   const pausedUntil = await aiPausedUntil().catch(caught("aiCheck", 0));
   if (pausedUntil > Date.now()) {
     const mail = await sendDue().catch(caught("outbox", [] as unknown[]));
@@ -149,72 +142,6 @@ async function scheduled(now: Date): Promise<(task: Task) => Promise<boolean>> {
     const { data: won } = await db.from("billing_settings").update({ value: want }).eq("key", key).lt("value", want).select("key");
     return (won?.length ?? 0) > 0;
   };
-}
-
-async function announceSchoolsOnce() {
-  const db = admin();
-  const KEY = "indexnow_schools_v1";
-  const { data } = await db.from("billing_settings").select("value").eq("key", KEY).maybeSingle();
-  if (data?.value) return;
-  await db.from("billing_settings").upsert({ key: KEY, value: new Date().toISOString() });
-  const urls = await schoolUrls("2000-01-01");
-  const hubs = ["/schools", "/schools/us", "/schools/uk"].map((p) => `${SITE.url}${p}`);
-  await submitIndexNow([...hubs, ...urls]);
-}
-
-async function autoPrepareBackfillOnce() {
-  const db = admin();
-  const KEY = "autoprepare_backfill_v1";
-  const { data } = await db.from("billing_settings").select("value").eq("key", KEY).maybeSingle();
-  if (data?.value) return;
-  await db.from("billing_settings").upsert({ key: KEY, value: new Date().toISOString() });
-  const { data: rows } = await db.from("applications").select("user_id").eq("status", "shortlisted").limit(2000);
-  for (const u of [...new Set((rows ?? []).map((r) => r.user_id as string))]) await autoPrepare(u).catch(caught("autoPrepareBackfill", 0));
-}
-
-async function freeTierNoticeOnce() {
-  const db = admin();
-  const KEY = "free_tier_notice_v1";
-  const { data } = await db.from("billing_settings").select("value").eq("key", KEY).maybeSingle();
-  if (data?.value) return;
-  await db.from("billing_settings").upsert({ key: KEY, value: new Date().toISOString() });
-  const { isLocked, unlockNotice } = await import("@/lib/free-tier");
-  const { data: people } = await db.from("profiles").select("id").limit(5000);
-  for (const p of people ?? []) if (await isLocked(p.id as string).catch(caught("freeTierNotice", false))) await unlockNotice(p.id as string).catch(caught("freeTierNotice", undefined));
-}
-
-async function handoffBackfillOnce() {
-  const db = admin();
-  const KEY = "handoff_backfill_v1";
-  const { data } = await db.from("billing_settings").select("value").eq("key", KEY).maybeSingle();
-  if (data?.value) return;
-  await db.from("billing_settings").upsert({ key: KEY, value: new Date().toISOString() });
-  // essays that were ready all along: mark them, with one email per applicant (not one per application)
-  const { data: apps } = await db.from("applications").select("id, user_id").eq("status", "preparing").order("target_deadline", { ascending: true, nullsFirst: false }).limit(1000);
-  const emailed = new Set<string>();
-  for (const a of apps ?? []) {
-    const moved = await markReadyForReview(a.user_id as string, a.id as string, { email: !emailed.has(a.user_id as string) }).catch(caught("handoffBackfill", false));
-    if (moved) emailed.add(a.user_id as string);
-  }
-  // signed up in the last two weeks, said what and where, and never got a shortlist: start it (the "shortlist is
-  // ready" email brings them back)
-  const since = new Date(Date.now() - 14 * 86_400_000).toISOString();
-  const { data: people } = await db.from("profiles").select("id").gte("created_at", since).limit(500);
-  for (const p of people ?? []) await startShortlist(p.id as string, "backfill").catch(caught("shortlistBackfill", false));
-}
-
-// once (dec 2026): applicants who chose a level and regions and uploaded their documents but never named a field got
-// no shortlist (the library and the first search both waited for a field). the search now uses their degree's
-// subject (lib/profile searchFields): start it for everyone that left behind in the last two weeks
-async function shortlistBackfillOnce() {
-  const db = admin();
-  const KEY = "shortlist_backfill_v2";
-  const { data } = await db.from("billing_settings").select("value").eq("key", KEY).maybeSingle();
-  if (data?.value) return;
-  await db.from("billing_settings").upsert({ key: KEY, value: new Date().toISOString() });
-  const since = new Date(Date.now() - 14 * 86_400_000).toISOString();
-  const { data: people } = await db.from("profiles").select("id").gte("created_at", since).not("profile->goals->>study_level", "is", null).limit(1000);
-  for (const p of people ?? []) await startShortlist(p.id as string, "backfill-fields").catch(caught("shortlistBackfill", false));
 }
 
 async function scheduleLearning(now = new Date()) {

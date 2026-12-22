@@ -240,7 +240,7 @@ export async function health() {
   const [{ data: pause }, { data: lastLock }, queued, { count: gmail }, { data: lastErr }, { data: lastOk }] = await Promise.all([
     db.from("billing_settings").select("value").eq("key", "ai_paused_until").maybeSingle(),
     db.from("jobs").select("locked_at").not("locked_at", "is", null).order("locked_at", { ascending: false }).limit(1).maybeSingle(),
-    db.from("jobs").select("run_at").eq("status", "queued").lte("run_at", new Date().toISOString()).order("run_at").limit(1000),
+    db.from("jobs").select("run_at", { count: "exact" }).eq("status", "queued").lte("run_at", new Date().toISOString()).order("run_at").limit(1),
     db.from("mail_accounts").select("user_id", { count: "exact", head: true }).eq("status", "active"),
     db.from("agent_runs").select("error, started_at").not("error", "is", null).order("started_at", { ascending: false }).limit(1).maybeSingle(),
     db.from("agent_runs").select("finished_at").eq("status", "done").order("finished_at", { ascending: false }).limit(1).maybeSingle(),
@@ -254,7 +254,7 @@ export async function health() {
     credit,
     lastOk: lastOkAt,
     lastLock: lastLock?.locked_at as string | undefined,
-    queued: queued.data?.length ?? 0,
+    queued: queued.count ?? 0,
     oldestQueued: (queued.data?.[0]?.run_at as string | undefined) ?? null,
     gmail: gmail ?? 0,
   };

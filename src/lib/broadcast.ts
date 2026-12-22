@@ -106,11 +106,12 @@ export async function recipients(aud: Audience, country?: string): Promise<Recip
   if (aud === "quiet") list = list.filter((p) => Date.now() - Date.parse(last.get(p.id) ?? p.created_at) > 14 * 86_400_000);
   // they agreed to WhatsApp and got a code, but no number is linked (5 dec 2026: 115 stuck at setup's code step)
   if (aud === "whatsapp_pending") {
-    const { data: wa } = await db.from("whatsapp_contacts").select("user_id").eq("status", "pending").is("linked_at", null).lt("consented_at", new Date(Date.now() - 86_400_000).toISOString()).limit(20000); // a day on: not someone still in setup
-    const pending = new Set((wa ?? []).map((w) => w.user_id as string));
+    const dayOn = new Date(Date.now() - 86_400_000).toISOString(); // a day on: not someone still in setup
+    const wa = await every<{ user_id: string }>((a, b) => db.from("whatsapp_contacts").select("user_id").eq("status", "pending").is("linked_at", null).lt("consented_at", dayOn).order("user_id").range(a, b));
+    const pending = new Set(wa.map((w) => w.user_id));
     // and not those who said they don't use WhatsApp and chose email (founder, 10 dec 2026)
-    const { data: chose } = await db.from("events").select("user_id").eq("action", "whatsapp.email_instead").limit(20000);
-    for (const c of chose ?? []) pending.delete(c.user_id as string);
+    const chose = await every<{ user_id: string }>((a, b) => db.from("events").select("user_id").eq("action", "whatsapp.email_instead").order("id").range(a, b));
+    for (const c of chose) pending.delete(c.user_id);
     list = list.filter((p) => pending.has(p.id));
   }
   if (aud === "country") {

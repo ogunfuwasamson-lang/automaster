@@ -5,6 +5,7 @@ import { admin } from "@/lib/supabase/admin";
 import { enqueue } from "@/lib/queue";
 import { drain } from "@/lib/jobs";
 import { logEvent } from "@/lib/events";
+import { LOCK_SAYS, essayLock } from "@/lib/signed";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -24,9 +25,12 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   const { id } = await ctx.params;
   const uid = auth.user.id;
   const db = admin();
-  const { data: art } = await db.from("artifacts").select("id, application_id, title, current_version").eq("id", id).eq("user_id", uid).maybeSingle();
+  const { data: art } = await db.from("artifacts").select("id, application_id, title, current_version, applications(status)").eq("id", id).eq("user_id", uid).maybeSingle();
   if (!art) return NextResponse.json({ error: "not found" }, { status: 404 });
   const b = parsed.data;
+  // signed (or sent): its essays stay as they were signed. applications/[id]/status reopen_packet unlocks them
+  const lock = essayLock((art.applications as unknown as { status: string } | null)?.status ?? "preparing");
+  if (lock !== "open") return NextResponse.json({ error: LOCK_SAYS[lock], lock }, { status: 409 });
 
   if (b.action === "save") {
     const version = (art.current_version ?? 0) + 1;

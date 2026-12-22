@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { every } from "@/lib/paging";
 import { admin } from "@/lib/supabase/admin";
 import { runsSince } from "@/lib/runs";
 import { dayStartUTC } from "@/lib/credit-rules";
@@ -192,11 +193,11 @@ async function rechecksToday() {
   const [done, failed, reviews, runs] = await Promise.all([
     db.from("jobs").select("id", { count: "exact", head: true }).eq("agent", "funding").eq("task", "recheck").eq("status", "done").gte("finished_at", since),
     db.from("jobs").select("id", { count: "exact", head: true }).eq("agent", "funding").eq("task", "recheck").eq("status", "failed").gte("finished_at", since),
-    db.from("funding_reviews").select("outcome").eq("reviewer", "agent:funding").gte("created_at", since).limit(10_000),
+    every<{ outcome: string }>((a, b) => db.from("funding_reviews").select("outcome").eq("reviewer", "agent:funding").gte("created_at", since).order("id").range(a, b)),
     runsSince<{ cost_usd: number | null }>("cost_usd", since, undefined, "funding").catch(() => []),
   ]);
   const by = new Map<string, number>();
-  for (const x of reviews.data ?? []) by.set(x.outcome as string, (by.get(x.outcome as string) ?? 0) + 1);
+  for (const x of reviews) by.set(x.outcome, (by.get(x.outcome) ?? 0) + 1);
   return { done: done.count ?? 0, failed: failed.count ?? 0, fixed: by.get("fixed") ?? 0, handed: by.get("needs_review") ?? 0, models: runs.length, cost: runs.reduce((s, x) => s + (Number(x.cost_usd) || 0), 0) };
 }
 
