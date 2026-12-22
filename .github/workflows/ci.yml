@@ -30,4 +30,4 @@ jobs:
       - run: npx eslint src --quiet
       - run: npx vitest run
       - name: Audit shipped dependencies (high and critical)
-        run: npm audit --omit=dev --audit-level=critical
+        run: npm audit --omit=dev --audit-level=high

@@ -7,6 +7,8 @@ import { isEmail } from "@/lib/mime";
 import { settleBeforeRequest, type PaymentNeed } from "@/lib/billing";
 import { notify } from "@/lib/notify";
 import { learnSent } from "@/lib/school-memory";
+import { alert } from "@/lib/alerts";
+import { noteFailure } from "@/lib/caught";
 
 // the outbox. a message goes draft -> scheduled (undo window) -> sent.
 // user-approved sends get a short undo window; agent-initiated ones go through the dial (email.new_contact).
@@ -136,9 +138,24 @@ async function sendOne(userId: string, messageId: string, attempt: number) {
   const { data: prof } = await db.from("profiles").select("full_name, profile").eq("id", userId).single();
   const fromName = (prof?.profile as { identity?: { full_name?: string } } | null)?.identity?.full_name || prof?.full_name || null;
   const { data: thread } = await db.from("threads").select("gmail_thread_id").eq("id", m.thread_id).single();
+  let sent: Awaited<ReturnType<typeof sendAs>>;
   try {
-    const sent = await sendAs(userId, { to: m.to_email!, subject: m.subject ?? "", body: m.body, fromName, threadId: thread?.gmail_thread_id });
-    await db.from("messages").update({ status: "sent", sent_at: new Date().toISOString(), gmail_message_id: sent.id, attempts: attempt, last_error: null }).eq("id", messageId);
+    sent = await sendAs(userId, { to: m.to_email!, subject: m.subject ?? "", body: m.body, fromName, threadId: thread?.gmail_thread_id });
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    const final = e instanceof MailAuthError || attempt >= 3;
+    await db
+      .from("messages")
+      .update(final ? { status: e instanceof MailAuthError ? "draft" : "failed", send_after: null, attempts: attempt, last_error: msg } : { attempts: attempt, last_error: msg, send_after: new Date(Date.now() + attempt * 5 * 60_000).toISOString() })
+      .eq("id", messageId);
+    if (final) await logEvent({ userId, actor: "system", action: "email.failed", applicationId: m.applicationId, channel: "email", context: { messageId, error: msg } });
+    return { id: messageId, ok: false, error: msg };
+  }
+
+  // Gmail has it: from here on it's sent, whatever else fails. it used to share the sender's try block, so a database
+  // hiccup after Gmail accepted an email to a school put it back in the queue and it went out again, up to three times
+  await markSent(messageId, { sent_at: new Date().toISOString(), gmail_message_id: sent.id, attempts: attempt });
+  try {
     await db.from("threads").update({ status: "open", gmail_thread_id: sent.threadId }).eq("id", m.thread_id);
     const personal = PERSONAL_PURPOSES.includes(m.purpose as string);
     await db.from("contacts").upsert(
@@ -150,15 +167,21 @@ async function sendOne(userId: string, messageId: string, attempt: number) {
     await learnSent(userId, m.schoolId, m.to_email!, m.purpose as string).catch(() => {});
     const eventId = await logEvent({ userId, actor: m.approved_by_user_at ? "user" : "agent:closer", action: "email.sent", applicationId: m.applicationId, channel: "email", context: { messageId, to: m.to_email, purpose: m.purpose, via: "gmail" } });
     await recordOutcome({ userId, eventId, applicationId: m.applicationId ?? undefined, kind: "proxy", label: "sent", source: "system" });
-    return { id: messageId, ok: true };
   } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e);
-    const final = e instanceof MailAuthError || attempt >= 3;
-    await db
-      .from("messages")
-      .update(final ? { status: e instanceof MailAuthError ? "draft" : "failed", send_after: null, attempts: attempt, last_error: msg } : { attempts: attempt, last_error: msg, send_after: new Date(Date.now() + attempt * 5 * 60_000).toISOString() })
-      .eq("id", messageId);
-    if (final) await logEvent({ userId, actor: "system", action: "email.failed", applicationId: m.applicationId, channel: "email", context: { messageId, error: msg } });
-    return { id: messageId, ok: false, error: msg };
+    await noteFailure("sentEmail", e);
   }
+  return { id: messageId, ok: true };
+}
+
+// write down that it went, trying a few times. if the database still refuses, the operator hears at once: the message
+// would otherwise look unsent, and the next pass would send it to the school again
+async function markSent(messageId: string, row: Record<string, unknown>): Promise<void> {
+  let why = "";
+  for (let i = 0; i < 4; i++) {
+    const { error } = await admin().from("messages").update({ status: "sent", last_error: null, send_after: null, ...row }).eq("id", messageId);
+    if (!error) return;
+    why = error.message;
+    await new Promise((r) => setTimeout(r, 250 * 2 ** i));
+  }
+  await alert("outbox:unrecorded", "An email went out but couldn't be marked as sent", { message: messageId, error: why, risk: "it may be sent again in 5 minutes: mark it sent in the database" });
 }

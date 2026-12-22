@@ -1,6 +1,6 @@
 "use client";
 import { browserClient } from "@/lib/supabase/browser";
-import { unreadableReason } from "@/lib/readable-file";
+import { storageType, unreadableReason } from "@/lib/readable-file";
 
 const MAX = 10 * 1024 * 1024;
 const safeName = (name: string) => name.replace(/[^\w.\-]+/g, "_").slice(-120) || "file";
@@ -13,7 +13,7 @@ export async function uploadDocument(userId: string, file: File, kind: string, a
   if (why) return `${file.name}: ${why}`;
   const id = crypto.randomUUID();
   const path = `${userId}/${id}/${safeName(file.name)}`;
-  const { error } = await browserClient().storage.from("documents").upload(path, file, { contentType: file.type || undefined });
+  const { error } = await browserClient().storage.from("documents").upload(path, file, { contentType: storageType(file.name, file.type) });
   if (error) return `${file.name}: ${error.message}`;
   const res = await fetch("/api/documents", {
     method: "POST",

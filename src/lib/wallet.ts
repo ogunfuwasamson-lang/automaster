@@ -10,11 +10,30 @@ import { CREDITS } from "@/lib/credit-prices";
 
 export type Kind = "application" | "check" | "request";
 export type Source = "pack" | "pro" | "invite" | "group" | "grant" | "submission";
-export type UseResult = "ok" | "already" | "none";
+// "error" = the wallet couldn't be read or written just now. never the same as "none" (not enough credits): someone
+// who paid must not be told to buy more because our database hiccuped (audit, 22 dec 2026)
+export type UseResult = "ok" | "already" | "none" | "error";
+
+export class CreditsUnreadable extends Error {
+  constructor(why: string) {
+    super(`couldn't read the credits: ${why}`);
+    this.name = "CreditsUnreadable";
+  }
+}
+export const CREDITS_UNREADABLE = "We couldn't read your credits just now. Nothing was charged. Try again in a minute";
 
 export async function balance(userId: string): Promise<number> {
   const { data, error } = await admin().rpc("credit_balance", { uid: userId });
-  return error ? 0 : Number(data ?? 0);
+  if (error) throw new CreditsUnreadable(error.message);
+  return Number(data ?? 0);
+}
+
+// bought credits don't run out while the AI is down on our side (supabase/migrations/0054). the worker calls this
+// every minute
+export async function pauseExpiryWhileDown(down: boolean): Promise<number> {
+  const { data, error } = await admin().rpc("pause_credit_expiry", { down });
+  if (error) throw new Error(`pause_credit_expiry: ${error.message}`);
+  return Number(data ?? 0);
 }
 
 // what the applicant sees: credits to use now, credits set aside for applications in progress, and the next batch
@@ -53,7 +72,7 @@ async function spend(userId: string, kind: Kind, ref: string, n: number, hold: b
   const { data, error } = await admin().rpc("use_credits", { uid: userId, k: kind, r: ref, n, hold });
   if (error) {
     await logEvent({ userId, actor: "system", action: "credits.error", context: { kind, ref, error: error.message } }).catch(() => {});
-    return "none";
+    return "error";
   }
   const res = (data as UseResult) ?? "none";
   if (res === "ok") {
@@ -67,6 +86,7 @@ async function spend(userId: string, kind: Kind, ref: string, n: number, hold: b
 // applicant
 export async function holdApplication(userId: string, applicationId: string): Promise<string | null> {
   const r = await spend(userId, "application", applicationId, CREDITS.application, true);
+  if (r === "error") return CREDITS_UNREADABLE;
   if (r !== "none") return null;
   const left = await balance(userId);
   return `starting an application uses ${CREDITS.application} credits and you have ${left}. Buy a pack, or invite a friend: when they finish setup you both get ${CREDITS.invite}. tryivyward.com/credits`;
@@ -75,7 +95,10 @@ export async function holdApplication(userId: string, applicationId: string): Pr
 // the application went in: spend what was set aside, or charge it now if nothing was
 export async function settleApplication(userId: string, applicationId: string): Promise<UseResult> {
   const { data, error } = await admin().rpc("settle_credits", { uid: userId, k: "application", r: applicationId });
-  if (error) return "none";
+  if (error) {
+    await logEvent({ userId, actor: "system", action: "credits.error", applicationId, context: { kind: "application", step: "settle", error: error.message } }).catch(() => {});
+    return "error";
+  }
   if (data === "ok" || data === "already") return data as UseResult;
   return spend(userId, "application", applicationId, CREDITS.application, false);
 }

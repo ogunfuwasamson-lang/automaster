@@ -30,6 +30,26 @@ export function unreadableReason(filename: string, mime: string): string | null 
   return reasonFor(ext, m);
 }
 
+// the type to store a readable file under. phones and Windows often leave a file's type empty (or call it a generic
+// "octet-stream"), and storage takes only the kinds the agents read (supabase/migrations/0056), so the name decides then
+const TYPE_OF: Record<string, string> = {
+  pdf: "application/pdf",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  txt: "text/plain",
+  md: "text/markdown",
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  gif: "image/gif",
+  webp: "image/webp",
+};
+export function storageType(filename: string, mime: string): string {
+  const m = (mime || "").toLowerCase().split(";")[0].trim();
+  const byName = TYPE_OF[extOf(filename)];
+  if (byName) return byName;
+  return Object.values(TYPE_OF).includes(m) ? m : m.startsWith("text/") ? "text/plain" : m || "application/pdf";
+}
+
 function reasonFor(ext: string, m: string): string {
   if (ext === "doc" || m === "application/msword") return "This is an older Word file (.doc). Open it in Word or Google Docs, save it as .docx or PDF, and upload that.";
   if (["ppt", "pptx", "key", "odp"].includes(ext) || /presentation|powerpoint|keynote/.test(m)) return "This is a slide presentation. Save it as a PDF and upload that.";

@@ -284,6 +284,52 @@ d("database invariants", () => {
     expect(hidden.rows[0]).toEqual({ t: 0, p: 0 });
   });
 
+  it("a payment and its credits go in together, once, and heal if the credits were missed (0054)", async () => {
+    const pay = (ref: string, app: string | null = null) => db.query(`select record_payment($1, $2, 'pack', $3, null, 10000, 'NGN', '{}', 60, 'pack', now() + interval '30 days') as r`, [ref, ALICE, app]).then((r) => r.rows[0].r);
+    const bal = async () => (await db.query(`select coalesce(sum(remaining), 0)::int as n from credit_grants where user_id = $1 and source = 'pack'`, [ALICE])).rows[0].n;
+    const was = await bal();
+    expect(await pay("pay_1", "00000000-0000-0000-0000-0000000000ff")).toBe("new"); // that application was deleted: the payment still counts
+    expect(await pay("pay_1")).toBe("already");
+    expect(await bal()).toBe(was + 60);
+    // the old failure: on record, without its credits
+    await db.query(`insert into billing_events(reference, user_id, kind, amount, currency) values ('pay_2', $1, 'pack', 10000, 'NGN')`, [ALICE]);
+    expect(await pay("pay_2")).toBe("healed");
+    expect(await bal()).toBe(was + 120);
+    await expect(db.query(`select record_payment('pay_3', gen_random_uuid(), 'pack', null, null, 1, 'NGN', '{}', 60, 'pack', now())`)).rejects.toThrow(/no account/);
+    expect((await db.query(`select count(*)::int as n from billing_events where reference = 'pay_3'`)).rows[0].n).toBe(0);
+    await as(ALICE, async () => {
+      await expect(db.query(`select record_payment('free', $1, 'pack', null, null, 1, 'NGN', '{}', 600, 'pack', now())`, [ALICE])).rejects.toThrow(/permission denied/);
+    });
+  });
+
+  it("bought credits don't run out while the AI is down (0054)", async () => {
+    const at = async () => Date.parse((await db.query(`select expires_at from credit_grants where reference = 'pay_1'`)).rows[0].expires_at);
+    const before = await at();
+    await db.query(`select pause_credit_expiry(false)`);
+    expect(await at()).toBe(before);
+    await db.query(`select pause_credit_expiry(true)`); // the outage starts
+    await db.query(`update billing_settings set value = (now() - interval '2 days')::text where key = 'credit_expiry_clock'`);
+    await db.query(`select pause_credit_expiry(false)`); // back after two days
+    expect(Math.round((await at() - before) / 3_600_000)).toBe(48);
+    await db.query(`select pause_credit_expiry(false)`);
+    expect(Math.round((await at() - before) / 3_600_000)).toBe(48);
+  });
+
+  it("the browser sees its own awards, and none of the agents' instructions (0055)", async () => {
+    const [mine, theirs] = (await db.query(`insert into funding_opportunities(name, kind) values ('Mine', 'scholarship'), ('Not mine', 'scholarship') returning id`)).rows.map((r) => r.id);
+    await db.query(`insert into user_funding(user_id, opportunity_id) values ($1, $2)`, [ALICE, mine]);
+    const seen = await as(ALICE, () => db.query(`select id from funding_opportunities`));
+    expect(seen.rows.map((r) => r.id)).toContain(mine);
+    expect(seen.rows.map((r) => r.id)).not.toContain(theirs);
+    // every function says where it looks names up, and every link between tables has an index
+    const loose = await db.query(`select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.prokind = 'f' and not exists (select 1 from unnest(coalesce(p.proconfig, '{}')) c where c like 'search_path=%') and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')`);
+    expect(loose.rows).toEqual([]);
+    const bare = await db.query(`select tablename, policyname from pg_policies where schemaname = 'public' and regexp_replace(coalesce(qual, '') || coalesce(with_check, ''), 'select auth\\.uid\\(\\)', '', 'gi') like '%auth.uid()%'`);
+    expect(bare.rows).toEqual([]);
+    const unindexed = await db.query(`select c.conrelid::regclass::text as t, a.attname as col from pg_constraint c join pg_attribute a on a.attrelid = c.conrelid and a.attnum = c.conkey[1] where c.contype = 'f' and c.connamespace = 'public'::regnamespace and not exists (select 1 from pg_index i where i.indrelid = c.conrelid and i.indkey[0] = c.conkey[1])`);
+    expect(unindexed.rows).toEqual([]);
+  });
+
   it("deleting a user cascades cleanly, events included", async () => {
     await db.query(`insert into events(user_id, actor, action) values ($1, 'agent:test', 'x')`, [BOB]);
     const bobApp = await db.query(`select id from applications where user_id = $1 limit 1`, [BOB]);

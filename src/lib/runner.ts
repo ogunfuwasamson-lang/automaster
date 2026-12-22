@@ -13,6 +13,7 @@ import { mapByRules, resolve, keyMenu, bestOption, type Fill, type PageField } f
 import { runStructured } from "@/lib/llm";
 import { guard } from "@/lib/guard";
 import { settleBeforeSubmit } from "@/lib/billing";
+import { changedSinceSigning } from "@/lib/signed";
 import { textPdf } from "@/lib/pdf";
 import { fitFile, type Want } from "@/lib/file-fit";
 import { keyExpired } from "@/lib/key-age";
@@ -38,7 +39,7 @@ const NON_ESSAY = new Set(["strategy", "fee_plan", "funding_plan", "video_or_int
 export async function loadApp(userId: string, applicationId: string) {
   const { data } = await admin()
     .from("applications")
-    .select("id, status, packet_approved_at, attested_at, portal_url, runner_status, program_id, programs(name, degree, url, app_fee_usd, school_id, deadlines, schools(name, country)), artifacts(id, kind, title, prompt, current_version, artifact_versions(version, content, user_approved_at))")
+    .select("id, status, packet_approved_at, attested_at, packet_snapshot, portal_url, runner_status, program_id, programs(name, degree, url, app_fee_usd, school_id, deadlines, schools(name, country)), artifacts(id, kind, title, prompt, current_version, artifact_versions(version, content, user_approved_at))")
     .eq("id", applicationId)
     .eq("user_id", userId)
     .maybeSingle();
@@ -260,6 +261,9 @@ export async function submitDecision(userId: string, applicationId: string) {
   if (!app) return { allowed: false, reason: "application not found" };
   if (app.status !== "packet_approved") return { allowed: false, reason: app.status === "submitted" ? "already submitted" : "packet not approved" };
   if (!app.attested_at) return { allowed: false, reason: "approve the packet with the attestation first" };
+  // what goes in is what was signed: an essay changed since then needs a new signature
+  const changed = changedSinceSigning(app.packet_snapshot as Parameters<typeof changedSinceSigning>[0], (app.artifacts ?? []) as unknown as { id: string; title: string; current_version: number }[]);
+  if (changed.length) return { allowed: false, reason: `${changed.join(", ")} changed after you signed. Reopen the application, check it and sign again` };
   // a pack submission (africa, used up here, once), or the monthly plan after the free applications (elsewhere)
   const need = await settleBeforeSubmit(userId, applicationId).catch(() => null);
   if (need) return { allowed: false, reason: need.note.replace(/^ready to submit: /, ""), payment: need };

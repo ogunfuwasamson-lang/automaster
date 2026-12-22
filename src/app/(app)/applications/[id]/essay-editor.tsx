@@ -1,10 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, CircleAlert, CircleCheck, Lightbulb, LoaderCircle, Wand2 } from "lucide-react";
+import { ChevronDown, CircleAlert, CircleCheck, Lightbulb, LoaderCircle, Lock, Wand2 } from "lucide-react";
 import { Clamp } from "@/components/ui/clamp";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import type { EssayLock } from "@/lib/signed";
 
 export interface EssayData {
   id: string;
@@ -33,7 +34,7 @@ export interface EssayData {
 const words = (t: string) => (t.trim().match(/\S+/g) ?? []).length;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-export function EssayEditor({ e }: { e: EssayData }) {
+export function EssayEditor({ e, lock = "open" }: { e: EssayData; lock?: EssayLock }) {
   const [text, setText] = useState(e.content);
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
@@ -136,6 +137,7 @@ export function EssayEditor({ e }: { e: EssayData }) {
             <textarea
               value={text}
               onChange={(ev) => setText(ev.target.value)}
+              readOnly={lock !== "open"}
               rows={Math.min(14, Math.max(8, Math.ceil(text.length / 95)))}
               aria-label={`${e.title} text`}
               className="max-h-[28rem] w-full resize-y rounded-2xl border border-line bg-background px-4 py-3.5 text-[15px] leading-[1.75] outline-none transition-[border-color,box-shadow] focus:border-accent focus:ring-4 focus:ring-accent/12"
@@ -157,6 +159,7 @@ export function EssayEditor({ e }: { e: EssayData }) {
                 Version {e.version}, {e.author === "user" ? "written by you" : "agent draft"}
               </span>
             </div>
+            {lock === "open" && (
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <Button disabled={dirty || e.approved || !!busy || e.working || over} title={dirty ? "Save your edit first" : over ? "Over the word limit" : ""} onClick={() => act({ action: "approve", version: e.version }, "approve", "Approved as yours")}>
                 <CircleCheck className="size-4" aria-hidden />
@@ -167,6 +170,8 @@ export function EssayEditor({ e }: { e: EssayData }) {
               </Button>
               {dirty && <span className="text-xs text-muted">Unsaved changes</span>}
             </div>
+            )}
+            {lock === "open" && (
             <form
               className="flex gap-2 rounded-2xl border border-dashed border-line p-1.5"
               onSubmit={(ev) => {
@@ -180,6 +185,7 @@ export function EssayEditor({ e }: { e: EssayData }) {
                 {busy === "revise" ? "Sending…" : "Revise"}
               </Button>
             </form>
+            )}
           </div>
         </>
       ) : (
@@ -193,7 +199,7 @@ export function EssayEditor({ e }: { e: EssayData }) {
 }
 
 // one essay at a time: pills to switch, each showing where that piece stands
-export function EssayTabs({ essays }: { essays: EssayData[] }) {
+export function EssayTabs({ essays, lock = "open", applicationId }: { essays: EssayData[]; lock?: EssayLock; applicationId?: string }) {
   const firstOpen = essays.findIndex((x) => !x.approved);
   const [i, setI] = useState(firstOpen >= 0 ? firstOpen : 0);
   const cur = essays[Math.min(i, essays.length - 1)];
@@ -215,6 +221,7 @@ export function EssayTabs({ essays }: { essays: EssayData[] }) {
   }, [done, essays]);
   return (
     <div className="space-y-3">
+      {lock !== "open" && <Signed lock={lock} applicationId={applicationId} />}
       <div className="flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Essays">
         {essays.map((x, n) => (
           <button
@@ -237,7 +244,34 @@ export function EssayTabs({ essays }: { essays: EssayData[] }) {
           </button>
         ))}
       </div>
-      <EssayEditor key={`${cur.id}:${cur.version}`} e={cur} />
+      <EssayEditor key={`${cur.id}:${cur.version}`} e={cur} lock={lock} />
+    </div>
+  );
+}
+
+// signed or sent: the essays are shown as they were signed (lib/signed). a signed application can be reopened
+function Signed({ lock, applicationId }: { lock: Exclude<EssayLock, "open">; applicationId?: string }) {
+  const [busy, setBusy] = useState(false);
+  const router = useRouter();
+  async function reopen() {
+    setBusy(true);
+    const res = await fetch(`/api/applications/${applicationId}/status`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "reopen_packet" }) });
+    if (!res.ok) toast.error((await res.json().catch(() => ({}))).error ?? "Couldn't reopen it");
+    else toast.success("Reopened. Sign again when you're done");
+    setBusy(false);
+    router.refresh();
+  }
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3 text-sm">
+      <p className="flex min-w-0 flex-1 items-start gap-2 text-muted">
+        <Lock className="mt-0.5 size-4 shrink-0" aria-hidden />
+        <span>{lock === "signed" ? "These are the essays you signed. To change one, reopen the application: the agents stop, and you sign again when you're done." : "These are the essays that went to the school."}</span>
+      </p>
+      {lock === "signed" && applicationId && (
+        <Button size="sm" variant="secondary" disabled={busy} onClick={reopen}>
+          {busy ? "Reopening…" : "Reopen to edit"}
+        </Button>
+      )}
     </div>
   );
 }

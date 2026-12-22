@@ -51,7 +51,7 @@ export async function signalsFor(userId: string): Promise<Signals> {
     teamIds().catch(() => new Set<string>()),
     db.from("billing_events").select("reference", head).eq("user_id", userId),
     db.from("applications").select("id", head).eq("user_id", userId).eq("status", "packet_approved"),
-    walletState(userId).catch(() => ({ balance: 0, held: 0 })),
+    walletState(userId),
   ]);
   return {
     staff: !!p?.is_admin || team.has(userId),
@@ -70,7 +70,14 @@ export function forgetTier(userId: string) {
 export async function tierFor(userId: string, fresh = false): Promise<{ tier: Tier }> {
   const hit = tierCache.get(userId);
   if (!fresh && hit && Date.now() - hit.at < 5 * 60_000) return hit;
-  const tier = tierOf(await signalsFor(userId));
+  let tier: Tier;
+  try {
+    tier = tierOf(await signalsFor(userId));
+  } catch (e) {
+    // the wallet couldn't be read just now: keep what we last knew, rather than locking out someone who has credits
+    if (hit) return hit;
+    throw e;
+  }
   const v = { tier, at: Date.now() };
   if (tierCache.size > 5000) tierCache.clear();
   tierCache.set(userId, v);

@@ -3,6 +3,7 @@ import { ourSide, portalSentence, portalStages, yourTurn, type RunView } from "@
 import { accountUrls } from "@/lib/portal-platforms";
 import { CvButton } from "./cv-button";
 import { WhatsLeft } from "./whats-left";
+import { essayLock } from "@/lib/signed";
 import { DocChecklist } from "./doc-checklist";
 import { checklistFor } from "@/lib/doc-data";
 import { englishLetterEmail } from "@/lib/doc-checklist";
@@ -674,7 +675,7 @@ export default async function ApplicationPage({
           }
         >
           {essayData.length ? (
-            <EssayTabs essays={essayData} />
+            <EssayTabs essays={essayData} lock={essayLock(app.status)} applicationId={app.id} />
           ) : (
             <Empty
               title="No essays yet"

@@ -74,8 +74,8 @@ export async function nudgeReviews(): Promise<number> {
 // email per application). the deadline reminders above are separate and keep their own timing
 export async function nudgeWaiting(now = new Date()): Promise<number> {
   const db = admin();
-  const { data } = await db.from("applications").select("id, user_id, target_deadline, programs(schools(name))").eq("status", "ready_for_review").limit(1000);
-  if (!data?.length) return 0;
+  const data = await every<{ id: string; user_id: string; target_deadline: string | null; programs: unknown }>((a, b) => db.from("applications").select("id, user_id, target_deadline, programs(schools(name))").eq("status", "ready_for_review").order("id").range(a, b));
+  if (!data.length) return 0;
   // 200 people a request, every notice (review R3, R5)
   const notices: { user_id: string; dedupe_key: string; created_at: string }[] = [];
   for (const ids of chunks([...new Set(data.map((a) => a.user_id as string))])) {

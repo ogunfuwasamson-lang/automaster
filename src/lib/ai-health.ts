@@ -39,6 +39,15 @@ export async function aiPausedUntil(): Promise<number> {
   return until;
 }
 
+// is the AI down right now? true from the first refused call until a test call works again, the quarter-hours between
+// one pause ending and the next check included
+export async function aiDown(): Promise<boolean> {
+  const { data, error } = await admin().from("billing_settings").select("key, value").in("key", [TRIPPED, PROBED]);
+  if (error) throw new Error(error.message);
+  const at = (k: string) => Date.parse(data?.find((r) => r.key === k)?.value ?? "") || 0;
+  return at(TRIPPED) > at(PROBED);
+}
+
 // synchronous check for loops that can't await: true once a call in this process has tripped the breaker
 export function aiPausedNow() {
   return !!cache && cache.until > Date.now();
