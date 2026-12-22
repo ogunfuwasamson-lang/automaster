@@ -45,9 +45,30 @@ ENV_JSON=$(node -e '
   }
   process.stdout.write(JSON.stringify(out));' "$ENVFILE")
 
-# the instance is found by name, so no id needs saving between deploys
-if [ -z "${AGENT37_INSTANCE_ID:-}" ]; then
-  AGENT37_INSTANCE_ID=$(call GET "/instances" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const j=JSON.parse(s);const list=j.data??j.instances??j;const hit=(Array.isArray(list)?list:[]).find(i=>i.name==="Ivyward production"&&i.status!=="deleted");process.stdout.write(hit?.id??"")}catch{}})') || true
+# an instance is found by name, so no id needs saving between deploys
+find_instance() { # NAME
+  call GET "/instances" | NAME="$1" node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const j=JSON.parse(s);const list=j.data??j.instances??j;const hit=(Array.isArray(list)?list:[]).find(i=>i.name===process.env.NAME&&i.status!=="deleted");process.stdout.write(hit?.id??"")}catch{}})'
+}
+if [ -z "${AGENT37_INSTANCE_ID:-}" ]; then AGENT37_INSTANCE_ID=$(find_instance "Ivyward production") || true; fi
+
+# form filling on a machine of its own (ROLE=runner: the same app without the scheduler). it's a paid machine, so it's
+# created only when asked for (FORMS_MACHINE=create: Actions > Deploy to Agent37 > Run workflow). once it exists every
+# deploy updates it first, and the main machine is told its address. a problem with it never stops the main deploy:
+# without RUNNER_URL, or when it doesn't answer, the main machine fills forms itself as before
+FORMS_ID=$(find_instance "Ivyward forms") || FORMS_ID=""
+if [ -n "$FORMS_ID" ] || [ "${FORMS_MACHINE:-}" = "create" ]; then
+  FORMS_ENV=$(node -e 'const e=JSON.parse(process.argv[1]); e.ROLE="runner"; delete e.RUNNER_URL; process.stdout.write(JSON.stringify(e))' "$ENV_JSON")
+  if [ -z "$FORMS_ID" ]; then
+    BODY=$(node -e 'const env=JSON.parse(process.argv[1]); process.stdout.write(JSON.stringify({template:"ivyward",name:"Ivyward forms",resources:{cpu:2,memory:4,disk:10},region:process.env.REGION||"us",env,auto_sleep:false,public_ports:[{port:3000,prefix:"ivywardforms",label:"Ivyward forms"}]}))' "$FORMS_ENV")
+    FORMS_ID=$(call POST "/instances" "$BODY" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{process.stdout.write(JSON.parse(s).id??"")}catch{}})') || FORMS_ID=""
+    [ -n "$FORMS_ID" ] && echo "created the forms machine $FORMS_ID"
+  else
+    call PATCH "/instances/$FORMS_ID" "{\"env\":$FORMS_ENV}" > /dev/null || echo "note: forms machine env update failed; continuing"
+    call POST "/instances/$FORMS_ID/update" '{"template":"ivyward"}' > /dev/null && echo "updated the forms machine $FORMS_ID" || echo "note: forms machine update failed; the main machine takes over while it's down"
+  fi
+  if [ -n "$FORMS_ID" ]; then
+    ENV_JSON=$(FORMS_URL="https://ivywardforms-$FORMS_ID.agent37.app" node -e 'const e=JSON.parse(process.argv[1]); e.RUNNER_URL=process.env.FORMS_URL; process.stdout.write(JSON.stringify(e))' "$ENV_JSON")
+  fi
 fi
 
 if [ -z "${AGENT37_INSTANCE_ID:-}" ]; then

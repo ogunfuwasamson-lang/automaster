@@ -82,6 +82,10 @@ push to main updates the same instance. Open `https://ivyward-<instance-id>.agen
   notes where people came from), keeps build files for a year, and sets the rule that no other site may show Ivyward in
   a frame, because Agent37 writes over ours. `tests/cloudflare-worker.test.ts` covers all of it. A page it answered
   itself carries `x-ivw-cache: hit`.
+- **A second machine for form filling** (optional, a monthly cost at Agent37): Actions > **Deploy to Agent37** > Run
+  workflow, tick "Create the second machine". It runs the same app without the scheduler (`ROLE=runner`), later pushes
+  update both, and the deploy gives the main machine its address (`RUNNER_URL`). If it doesn't answer, the main machine
+  fills forms itself. To go back, delete the instance "Ivyward forms" in Agent37 and deploy again.
 - **Monitoring**: point an outside monitor (UptimeRobot's free plan is enough) at `https://tryivyward.com/api/health`
   every five minutes, alerting on anything but 200. It answers 503 when the database doesn't or when the worker hasn't
   run for 90 minutes.

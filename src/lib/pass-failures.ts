@@ -63,6 +63,7 @@ const NAMES: Record<string, string> = {
   sending: "Messages and emails",
   signing: "Signing an application",
   formFilling: "Filling in a form",
+  formsMachine: "The form-filling machine didn't answer",
   schoolMemory: "Notes about a school's form",
   whatsappSend: "WhatsApp: messages and lists",
   csp: "Scripts the browser rule would block",
