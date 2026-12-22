@@ -80,7 +80,7 @@ jobs:
             # only a server key can read a row here; a public one gets an empty list
             if [ "$name" = SUPABASE_SERVICE_ROLE_KEY ] || [ "$name" = NEXT_PUBLIC_SUPABASE_ANON_KEY ]; then
               base=$(grep -E '^NEXT_PUBLIC_SUPABASE_URL=' deploy/agent37/env.production | cut -d= -f2- | tr -d '"' | sed 's#/*$##')
-              if ! VAL="$val" bash deploy/agent37/try-key.sh "$name" "$base"; then echo "::warning::the separately saved $name doesn't work, so the older one stays"; continue; fi
+              if ! why=$(VAL="$val" bash deploy/agent37/try-key.sh "$name" "$base"); then echo "::warning::the separately saved $name doesn't work, so the older one stays: $why"; continue; fi
             fi
             grep -v "^$name=" deploy/agent37/env.production > deploy/agent37/env.tmp || true
             printf '%s=%s\n' "$name" "$val" >> deploy/agent37/env.tmp

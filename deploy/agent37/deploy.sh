@@ -56,7 +56,7 @@ if [ -z "${AGENT37_INSTANCE_ID:-}" ]; then AGENT37_INSTANCE_ID=$(find_instance "
 
 # form filling on a machine of its own (ROLE=runner: the same app without the scheduler). it's a paid machine, so it's
 # created only when asked for (FORMS_MACHINE=create: Actions > Deploy to Agent37 > Run workflow). once it exists every
-# deploy updates it first, and the main machine is told its address. a problem with it never stops the main deploy:
+# deploy updates it first, and the main machine is told its address once it's up. a problem with it never stops the main deploy:
 # without RUNNER_URL, or when it doesn't answer, the main machine fills forms itself as before
 FORMS_ID=$(find_instance "Ivyward forms") || FORMS_ID=""
 if [ -n "$FORMS_ID" ] || [ "${FORMS_MACHINE:-}" = "create" ]; then
@@ -69,7 +69,13 @@ if [ -n "$FORMS_ID" ] || [ "${FORMS_MACHINE:-}" = "create" ]; then
     call PATCH "/instances/$FORMS_ID" "{\"env\":$FORMS_ENV}" > /dev/null || echo "note: forms machine env update failed; continuing"
     call POST "/instances/$FORMS_ID/update" '{"template":"ivyward"}' > /dev/null && echo "updated the forms machine $FORMS_ID" || echo "note: forms machine update failed; the main machine takes over while it's down"
   fi
+  # the main machine only hears about it when it's up and stays up
+  if [ -n "$FORMS_ID" ] && ! bash deploy/agent37/healthy.sh "https://ivywardforms-$FORMS_ID.agent37.app"; then
+    echo "::warning::the forms machine isn't answering, so the main machine fills forms itself"
+    FORMS_ID=""
+  fi
   if [ -n "$FORMS_ID" ]; then
+    echo "the forms machine is up"
     ENV_JSON=$(FORMS_URL="https://ivywardforms-$FORMS_ID.agent37.app" node -e 'const e=JSON.parse(process.argv[1]); e.RUNNER_URL=process.env.FORMS_URL; process.stdout.write(JSON.stringify(e))' "$ENV_JSON")
   fi
 fi
@@ -84,4 +90,8 @@ else
   call PATCH "/instances/$AGENT37_INSTANCE_ID" "{\"env\":$ENV_JSON}" > /dev/null || echo "note: env update failed; continuing"
   call POST "/instances/$AGENT37_INSTANCE_ID/update" '{"template":"ivyward"}' > /dev/null
   echo "updated $AGENT37_INSTANCE_ID"
+  # a red run on GitHub (it emails the founder) is better than a site that's quietly down
+  # asked directly, not through Cloudflare, which may turn a robot away
+  bash deploy/agent37/healthy.sh "https://ivyward-$AGENT37_INSTANCE_ID.agent37.app" || { echo "::error::the site isn't answering after the update"; exit 1; }
+  echo "the site is up"
 fi
