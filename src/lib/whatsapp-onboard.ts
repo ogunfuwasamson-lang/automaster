@@ -11,7 +11,7 @@ import { getProfile, updateProfile } from "@/lib/profile-store";
 import { usStudyBlocked, usSuspensionNote } from "@/lib/us-visa-suspension";
 import { guessKind } from "@/lib/doc-kinds";
 import { downloadMedia, sendButtons, sendList, sendText } from "@/lib/whatsapp";
-import { isSignWord, isStop, newCode } from "@/lib/whatsapp-rules";
+import { isSignWord, isStop, maskEmail, newCode, sameNumber } from "@/lib/whatsapp-rules";
 import * as F from "@/lib/whatsapp-flow";
 
 // starting on WhatsApp and everything after it (founder, 26 nov 2026: "build all"): sign-up with an email code, the
@@ -25,7 +25,7 @@ const MAX_BYTES = 10 * 1024 * 1024; // what the agents read (agents/intake)
 export type Media = { id: string; mime: string; filename: string | null; caption: string | null };
 export type Msg = { id: string; from: string; type: string; text: string; reply: string | null; media: Media | null; name: string | null };
 
-type State = F.Answers & { linked?: boolean; email?: string; code_hash?: string; code_at?: string; tries?: number; codes?: string[]; ref?: string | null; wa_name?: string | null; seen?: string[]; card?: string | null; change?: { app: string; school?: string | null; notes?: string; at?: string } | null };
+type State = F.Answers & { linked?: boolean; stopped?: boolean; email?: string; code_hash?: string; code_at?: string; tries?: number; codes?: string[]; ref?: string | null; wa_name?: string | null; seen?: string[]; card?: string | null; change?: { app: string; school?: string | null; notes?: string; at?: string } | null };
 type Flow = { phone: string; user_id: string | null; step: F.Step; state: State; finished_at: string | null };
 
 export async function getFlow(phone: string): Promise<Flow | null> {
@@ -58,12 +58,14 @@ export async function signup(m: Msg): Promise<string> {
   const flow = await getFlow(m.from);
   if (seenBefore(flow, m.id)) return "duplicate";
   if (isStop(m.text)) {
-    if (flow) await db().from("whatsapp_flows").delete().eq("phone", m.from);
+    // what was sent today is kept: starting again after STOP used to give five more email codes each time
+    if (flow) await saveFlow(m.from, "email", { codes: flow.state.codes, seen: remember(flow.state.seen, m.id), stopped: true });
     await sendText(m.from, "Done. I won't message you here. Say hi any time to start again.");
     return "stopped";
   }
-  const state: State = { ...(flow?.state ?? {}), seen: remember(flow?.state.seen, m.id) };
-  if (!flow) {
+  const first = !flow || !!flow.state.stopped;
+  const state: State = { ...(flow?.state ?? {}), stopped: undefined, seen: remember(flow?.state.seen, m.id) };
+  if (first) {
     state.ref = F.refIn(m.text);
     state.wa_name = m.name;
   }
@@ -84,7 +86,7 @@ export async function signup(m: Msg): Promise<string> {
     return "waiting for code";
   }
 
-  if (!flow) {
+  if (first) {
     await saveFlow(m.from, "email", state);
     await sendText(m.from, F.GREETING);
     if (!email) return "greeted";
@@ -453,6 +455,14 @@ async function command(userId: string, phone: string, cmd: F.Command): Promise<s
       return (await sendShortlist(userId, phone)) ? "shortlist" : noShortlist(phone);
     case "link": {
       const link = await signInLink(userId);
+      // a number they typed on the website and connected with a tap was never proved to be theirs (a wrong digit reaches a
+      // stranger): that one gets the link by email, where only they can open it
+      if (link && (await typedNumber(userId, phone))) {
+        const { data: u } = await db().auth.admin.getUserById(userId);
+        const sent = u.user?.email && systemMailReady() ? await mailLink(u.user.email, link).then(() => true, () => false) : false;
+        await sendText(phone, sent ? `I've emailed your sign-in link to ${maskEmail(u.user!.email!)}. It works once, and only for a short while.` : `Sign in on ${F.SITE_HOST} with your email.`);
+        return "link emailed";
+      }
       await sendText(phone, link ? `Your sign-in link (it works once, and only for a short while):\n${link}` : `Sign in on ${F.SITE_HOST} with your email.`);
       return "link";
     }
@@ -483,6 +493,8 @@ async function command(userId: string, phone: string, cmd: F.Command): Promise<s
       const { loadMove } = await import("@/lib/move-data");
       const mv = await loadMove(userId).catch(() => null);
       const p = mv?.plan;
+      // "what's next" before any admission is about their applications, not a move they can't have yet
+      if (!p) return command(userId, phone, "status");
       await sendText(phone, F.moveText(p && mv?.destination ? { city: mv.settings?.city ?? mv.destination.city, days: p.countdown?.days ?? null, next: p.next.map((t) => ({ title: t.title, due: t.due })), agentsOn: p.agentsOn.map((t) => t.title), accepted: p.accepted } : null, SITE.url.replace(/^https?:\/\//, "")));
       return "move";
     }
@@ -507,6 +519,34 @@ async function decisionTap(userId: string, phone: string, payload: string): Prom
   const r = await answerDecision(userId, appId, h, "whatsapp");
   await sendText(phone, r.ok ? r.note : "I couldn't record that one. Open the application on your dashboard to update it.");
   return `decision: ${h}`;
+}
+
+const hashPhone = (phone: string) => createHash("sha256").update(`wa:${phone}`).digest("hex").slice(0, 32); // as lib/whatsapp-server logs it
+async function typedNumber(userId: string, phone: string): Promise<boolean> {
+  const { count, error } = await db().from("events").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("action", "whatsapp.connect_sent").eq("context->>h", hashPhone(phone));
+  if (!error && !count) return false;
+  // the same number on their CV or in their form details: it's theirs
+  const { data: p } = await db().from("profiles").select("portal_details").eq("id", userId).maybeSingle();
+  const own = ((p?.portal_details as { phone?: string } | null)?.phone ?? "") || ((await getProfile(userId).catch(() => null))?.identity as { phone?: string | null } | undefined)?.phone || "";
+  return !sameNumber(own, phone);
+}
+async function mailLink(to: string, link: string) {
+  await sendSystem({
+    to,
+    subject: "Your Ivyward sign-in link",
+    text: `You asked for a sign-in link on WhatsApp. It works once, and only for a short while:\n${link}\n\nDidn't ask for it? Ignore this email and check the WhatsApp number in your Settings.`,
+    html: emailHtml({
+      preheader: "It works once, and only for a short while.",
+      kicker: "Sign in",
+      headline: "Your sign-in link",
+      blocks: [
+        { t: "p", text: "You asked for a sign-in link on WhatsApp. It works once, and only for a short while." },
+        { t: "button", label: "Sign in to Ivyward", href: link },
+        { t: "p", text: "Didn't ask for it? Ignore this email and check the WhatsApp number in your Settings." },
+      ],
+    }),
+    tag: "whatsapp-signin",
+  });
 }
 
 async function voiceNote(userId: string, phone: string): Promise<string> {

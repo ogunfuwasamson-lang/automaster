@@ -8,6 +8,7 @@ import { PageHeader, Empty } from "@/components/ui/page";
 import { ButtonLink } from "@/components/ui/button";
 import { MessagesApp, type InboxMsg, type InboxThread, type SchoolDetail } from "./inbox";
 import { describe } from "@/lib/activity";
+import { plainNote } from "@/lib/plain-note";
 import { PasteEmail } from "./paste-email";
 
 export const dynamic = "force-dynamic";
@@ -121,7 +122,7 @@ export default async function Messages({ searchParams }: { searchParams: Promise
         status: a.status,
         runner: a.runner_status,
         // the agents' own note only when the next step is the applicant's; our side's stops are the operator's
-        runnerNote: yourTurn({ status: a.status, runnerStatus: a.runner_status, reason: (a as { reason?: string | null }).reason ?? null, note: a.runner_note }) ? a.runner_note : null,
+        runnerNote: yourTurn({ status: a.status, runnerStatus: a.runner_status, reason: (a as { reason?: string | null }).reason ?? null, note: a.runner_note }) ? plainNote(a.runner_note) : null,
         deadline: a.target_deadline,
         fee: p.app_fee_usd,
         waiver: p.fee_waiver,

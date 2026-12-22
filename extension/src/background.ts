@@ -1,4 +1,4 @@
-// Ivyward runner: the background worker of the chrome extension.
+// Ivyward for Chrome: the background worker of the chrome extension.
 // runs the same portal engine as the cloud runner, but in tabs of the applicant's own chrome: their network,
 // their browser, so portals that refuse cloud browsers let it in. it never solves bot checks and never pays:
 // those go to the applicant, in the side panel, and the run carries on once they're done.
@@ -20,6 +20,10 @@ import { chromePage, captureSmall } from "./chrome-page";
 import { DEFAULT_API, safeApi, root, backoff } from "./pure";
 import { pageKey } from "@/lib/portal-platforms";
 import { netError } from "@/lib/net-errors";
+import { keyForLabel } from "@/lib/fillsheet";
+import { cleanLabel } from "@/lib/labels";
+import type { Level } from "@/lib/portal-check";
+import { plainNote } from "@/lib/plain-note";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 declare const chrome: any;
@@ -96,7 +100,8 @@ async function publish() {
 // a fresh worker has no runs in memory: asks and runs left in session storage by the last one can't be answered
 chrome.storage.session.set({ pending: [], runs: [] }).catch(() => {});
 
-async function setPhase(taskId: string, phase: string, st?: RunView["state"]) {
+async function setPhase(taskId: string, said: string, st?: RunView["state"]) {
+  const phase = plainNote(said);
   const r = runs.get(taskId);
   if (!r) return;
   if (phase && phase !== r.phase) r.log = [...r.log, { at: Date.now(), text: phase.slice(0, 140) }].slice(-40);
@@ -292,7 +297,7 @@ chrome.webNavigation.onCommitted.addListener(async (d: { tabId: number; frameId:
 });
 
 // ---------- one run ----------
-function deps(taskId: string, start: { canReadMail: boolean; accountEmail: string; routes?: Record<string, string>; visionBudget?: number }, tabId: number, s: Settings): EngineDeps {
+function deps(taskId: string, start: { canReadMail: boolean; accountEmail: string; routes?: Record<string, string>; visionBudget?: number; portalUrl?: string | null; level?: Level; known?: string[] }, tabId: number, s: Settings): EngineDeps {
   const host = async () => new URL((await chrome.tabs.get(tabId)).url).hostname;
   let lastNote = "";
   const typed = new Map<string, string>();
@@ -343,7 +348,8 @@ function deps(taskId: string, start: { canReadMail: boolean; accountEmail: strin
       return yes ? d : { allowed: false, reason: "waiting for you to review the answers and choose Submit in the Ivyward side panel" };
     },
     existingLogin: async () => (await eng(taskId, "login_get", { host: await host() })).login,
-    createLogin: async (email) => (await eng(taskId, "login_create", { host: await host(), email })).login,
+    // policy: the site's own password rules. without them the password made here was refused by sites like hkust's
+    createLogin: async (email, policy) => (await eng(taskId, "login_create", { host: await host(), email, policy })).login,
     accountEmail: start.accountEmail,
     canReadMail: start.canReadMail,
     verification: async (since) => (await eng(taskId, "verification", { host: await host(), since })).found,
@@ -357,7 +363,21 @@ function deps(taskId: string, start: { canReadMail: boolean; accountEmail: strin
     // opus reads the page before Submit against the signed packet (on Ivyward's side)
     reviewSubmit: async (page) => (await eng(taskId, "review_submit", { page: { url: page.url.slice(0, 2000), title: page.title.slice(0, 300), body: page.body.slice(0, 12000) } })).review ?? null,
     resetLink: start.canReadMail ? async (since) => (await eng(taskId, "reset_link", { host: await host(), since })).link : undefined,
-    rotatePassword: async () => (await eng(taskId, "rotate", { host: await host() })).login,
+    rotatePassword: async (policy) => (await eng(taskId, "rotate", { host: await host(), policy })).login,
+    // the same facts our own browser works from: where to come back to after a wrong turn, the level applied for, which
+    // answers the profile has (only their names: the values stay with Ivyward), and the link a school emails to carry on
+    portalUrl: start.portalUrl ?? null,
+    level: start.level,
+    hasValue: start.known
+      ? (label) => {
+          const k = keyForLabel(cleanLabel(label));
+          return !!k && start.known!.includes(k);
+        }
+      : undefined,
+    resumeLink: async () => (await eng(taskId, "resume_link", { host: await host() })).link ?? null,
+    keepThisApp: async () => !!(await eng(taskId, "keep_this_app").catch(() => ({}))).keep,
+    // the off-portal check here asks the applicant (the "offsite" question), so the engine's own report isn't needed
+    siteGuard: "off",
     // screenshot steps: the picture goes to Ivyward, which picks the move (and the value to type, from the fill sheet)
     see: async (v) => {
       let bin = "";
@@ -518,7 +538,9 @@ async function runTask(task: Task, opts: { tabId?: number; claim?: boolean; focu
         outcome = r.outcome;
         filled = r.filled;
       } catch (e) {
-        if (!(await tabAlive(tabId))) outcome = { kind: "needs_you", reason: "stuck", note: "the portal tab was closed. Choose Run in my Chrome to carry on" };
+        if (!(await tabAlive(tabId))) outcome = { kind: "needs_you", reason: "stuck", note: "the school's tab was closed. Choose Run in my Chrome to carry on" };
+        // the AI is down: Ivyward says so, keeps the place, and this browser picks it up again by itself
+        else if (/AI is paused/i.test(String((e as Error)?.message ?? e))) outcome = { kind: "failed", note: "AI is paused until it is back" };
         else outcome = { kind: "failed", note: `the agents hit a problem in Chrome: ${String((e as Error)?.message ?? e).slice(0, 160)}` };
       }
 
@@ -529,14 +551,14 @@ async function runTask(task: Task, opts: { tabId?: number; claim?: boolean; focu
           c.stop = false;
           c.why = "";
           await setPhase(task.id, `waiting: is ${h} part of ${task.school}'s application?`, "waiting");
-          const yes = await ask({ taskId: task.id, school: task.school, kind: "offsite", host: h, title: `The agents went to ${h}, which isn't ${task.school}'s portal. Let them work there?` }, 30);
+          const yes = await ask({ taskId: task.id, school: task.school, kind: "offsite", host: h, title: `The agents went to ${h}, which isn't ${task.school}'s application site. Let them work there?` }, 30);
           if (yes) {
             await remember(task.id, h);
             await setPhase(task.id, "carrying on", "working");
             continue;
           }
           await chrome.tabs.goBack(tabId).catch(() => {});
-          outcome = { kind: "needs_you", reason: "stuck", note: `the agents were stopped from working on ${h}. Open the portal tab and take the next step yourself, then choose Run in my Chrome` };
+          outcome = { kind: "needs_you", reason: "stuck", note: `the agents were stopped from working on ${h}. Open the school's tab and take the next step yourself, then choose Run in my Chrome` };
         } else if (c.why === "pause" || c.why === "takeover") {
           await eng(task.id, "save", { state, url: (await chrome.tabs.get(tabId).catch(() => null))?.url }).catch(() => {});
           await setPhase(task.id, c.why === "takeover" ? "you have the wheel: hand back in the side panel when you're done" : "paused: resume from the side panel", c.why === "takeover" ? "taken_over" : "paused");
@@ -567,7 +589,7 @@ async function runTask(task: Task, opts: { tabId?: number; claim?: boolean; focu
             // still held after two hours, or the tab was closed: say so in Ivyward, or the queue starts it again
             // in a new tab a minute later
             const gone = !(await tabAlive(tabId));
-            await eng(task.id, "finish", { state, outcome: { kind: "needs_you", reason: "stopped", note: gone ? "the portal tab was closed while it was paused. Choose Run in my Chrome to carry on" : "paused in Chrome for two hours. Choose Run in my Chrome to carry on" } }).catch(() => {});
+            await eng(task.id, "finish", { state, outcome: { kind: "needs_you", reason: "stopped", note: gone ? "the school's tab was closed while it was paused. Choose Run in my Chrome to carry on" : "paused in Chrome for two hours. Choose Run in my Chrome to carry on" } }).catch(() => {});
             break;
           }
           await setPhase(task.id, "carrying on", "working");
@@ -584,6 +606,10 @@ async function runTask(task: Task, opts: { tabId?: number; claim?: boolean; focu
       const url: string | undefined = tab?.url;
       const host = hostOf(url) || undefined;
       const fin = await eng(task.id, "finish", { state, url, filled, host, outcome }).catch(() => ({}));
+      if ((fin as { paused?: boolean }).paused) {
+        notify(task.id, task.school, (fin as { stop: string }).stop);
+        break;
+      }
       if ((fin as { stop?: string }).stop) {
         notify(task.id, task.school, "Paused in Ivyward. The tab stays open; nothing else happens until you resume.");
         break;
@@ -605,21 +631,29 @@ async function runTask(task: Task, opts: { tabId?: number; claim?: boolean; focu
       if (outcome.kind === "needs_you" && ["captcha", "blocked", "payment", "login", "review"].includes(outcome.reason)) {
         const k = outcome.reason;
         if (k === "review") {
-          // "ask before each page" said not yet: wait for them to approve from the panel
-          const yes = await ask({ taskId: task.id, school: task.school, kind: "page", title: "This page is waiting for your approval in the side panel." }, 60);
+          // held because the last page doesn't match what they signed: say what's wrong, in full. it used to say only
+          // "waiting for your approval", so approving sent the problem in unseen
+          const problem = /^held before submitting/i.test(outcome.note);
+          // otherwise "ask before each page" said not yet: wait for them to approve from the panel
+          const yes = await ask(
+            problem
+              ? { taskId: task.id, school: task.school, kind: "submit", title: `Check this before it's submitted: ${plainNote(outcome.note).replace(/^held before submitting:\s*/i, "").replace(/\. Fix it on [\s\S]*$/, "")}. Correct it in the school's tab first. Submit sends the page as it is.` }
+              : { taskId: task.id, school: task.school, kind: "page", title: "This page is waiting for your approval in the side panel." },
+            60,
+          );
           if (yes) {
             await setPhase(task.id, "carrying on", "working");
             state = { ...state, samePageCount: 0 };
-            c.approvedPage = true;
+            if (!problem) c.approvedPage = true;
             continue;
           }
           break;
         }
         if (k === "login" && !s.pmSignIn) {
-          notify(task.id, `${task.school}: needs you`, (fin as { note?: string }).note || outcome.note);
+          notify(task.id, `${task.school}: needs you`, (fin as { note?: string }).note || plainNote(outcome.note));
           break;
         }
-        const what = k === "payment" ? "Pay the application fee in the portal tab. The agents confirm the submission after." : k === "login" ? "Sign in to the portal in its tab (your password manager can fill it in). The agents carry on once you're in." : "Complete the check in the portal tab. The agents carry on by themselves.";
+        const what = k === "payment" ? "Pay the application fee in the school's tab. The agents confirm the submission after." : k === "login" ? "Sign in to the school's site in its tab (your password manager can fill it in). The agents carry on once you're in." : "Complete the check in the portal tab. The agents carry on by themselves.";
         await setPhase(task.id, k === "payment" ? "waiting for you to pay" : k === "login" ? "waiting for you to sign in" : "waiting for you to complete a check", "waiting");
         const pend = ask({ taskId: task.id, school: task.school, kind: k === "payment" ? "payment" : k === "login" ? "signin" : "check", title: what }, k === "payment" ? 60 : 30);
         const startUrl = url;
@@ -645,7 +679,7 @@ async function runTask(task: Task, opts: { tabId?: number; claim?: boolean; focu
       }
       if (outcome.kind === "needs_you") {
         await setPhase(task.id, outcome.reason === "question" ? "waiting for your answers (side panel)" : "needs you", "waiting");
-        notify(task.id, `${task.school}: needs you`, (fin as { note?: string }).note || outcome.note);
+        notify(task.id, `${task.school}: needs you`, (fin as { note?: string }).note || plainNote(outcome.note));
         if (outcome.reason === "question") await openPanel();
       }
       break;
@@ -736,7 +770,7 @@ async function checkins() {
       }
       const [r] = await chrome.scripting.executeScript({ target: { tabId: tab.id, frameIds: [0] }, func: pageText });
       const res = await panelApi({ op: "checkin", application: x.id, url: t.url, title: r.result.title, text: r.result.text }).catch(() => null);
-      if (res?.changed) notify(x.id, `${x.school}: your portal changed`, res.summary ?? "Open Ivyward to see what changed.");
+      if (res?.changed) notify(x.id, `${x.school}: your application page changed`, res.summary ?? "Open Ivyward to see what changed.");
     } finally {
       await chrome.tabs.remove(tab.id).catch(() => {});
     }

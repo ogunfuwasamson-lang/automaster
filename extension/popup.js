@@ -66,7 +66,7 @@ async function render() {
       if (tab && /^https:/.test(tab.url || "") && !/ivyward|automaster/i.test(tab.url || "")) {
         const here = document.createElement("button");
         here.textContent = "Use this tab";
-        here.title = "carry on from the portal page you have open";
+        here.title = "carry on from the application page you have open";
         here.onclick = () => send({ type: "popup:attach", id: t.id, tabId: tab.id }).then(() => window.close(), (e) => ($("err").textContent = e.message));
         row.appendChild(here);
       }

@@ -57,6 +57,9 @@ export interface EngineState {
   questions?: PortalQuestion[];
   reachedSubmit?: boolean;
   submitClicked?: boolean;
+  reviewFails?: number; // times the page before Submit couldn't be read against the signed packet (the AI call failed)
+  codeAskedAt?: number; // when "Send verification code" was pressed beside an email box
+  codeTries?: number; // codes asked for that way on this run
   submitEarlier?: boolean; // Submit was pressed on an earlier run, and no confirmation has been seen since (review A3)
   accountAt?: number; // when we created the portal account (verification emails come after this)
   verifyWaitSince?: number;
@@ -281,6 +284,9 @@ export interface EngineDeps {
   // a verification code or link from the applicant's inbox that arrived after `since`; null if none yet
   verification(since: number): Promise<{ code: string | null; link: string | null } | null>;
   canReadMail: boolean;
+  // how long a run keeps looking for an emailed code with the page still open. leaving and coming back loses a code box
+  // that only appears after "Send code"; 0 (the default) looks once
+  mailWaitMs?: number;
   // the general fallback: a model reads the page and picks one constrained next step
   navigate?(input: NavInput): Promise<NavAction | null>;
   // fill one field from a fill-sheet key (values never come from the model)
@@ -333,7 +339,7 @@ export interface EngineDeps {
   // the applicant answered no to a new application: the one on the portal is the one to submit
   keepThisApp?(): Promise<boolean>;
   // the last look before Submit: the page in view (usually the portal's review page) against the signed packet.
-  // problems found hold the submission for the applicant; no answer (a failed call) lets it go, as before
+  // problems found hold the submission for the applicant. no answer (a failed call) is tried again, never taken as a yes
   reviewSubmit?(page: { url: string; title: string; body: string }): Promise<{ ok: boolean; problems: string[]; wrongPage?: string } | null>;
   // the button that moved on from this page for applicants before (by page key), when the usual ones aren't there
   knownStep?(pageKey: string): string | null;
@@ -367,11 +373,23 @@ async function reviewBeforeSubmit(page: Page, deps: EngineDeps, state: EngineSta
   if (!s) return null;
   const problems = [...extra];
   if (deps.reviewSubmit && !state.reviewed) {
-    const r = await deps.reviewSubmit({ url: s.url, title: s.title, body: s.body.slice(0, 12000) }).catch(() => null);
+    const page0 = { url: s.url, title: s.title, body: s.body.slice(0, 12000) };
+    const r = (await deps.reviewSubmit(page0).catch(orOutage(null))) ?? (await deps.reviewSubmit(page0).catch(orOutage(null)));
+    // the check couldn't be made (it used to count as "nothing wrong", and the application went in unread): come back
+    // for it, and after three goes ask the applicant to read the page
+    if (!r) {
+      state.reviewFails = (state.reviewFails ?? 0) + 1;
+      if (state.reviewFails <= 3) return { kind: "wait", seconds: 300, note: "checking the last page against your signed packet: trying again in 5 minutes" };
+      problems.push("the agents couldn't check this page against your signed packet, so read your answers on it first");
+    }
     // not this application's page: a wrong turn, ours to back out of (the runner looks for the right way in again)
-    if (r?.wrongPage) return { kind: "needs_you", reason: "stuck", note: `went the wrong way: ${r.wrongPage}. Not the application's own page, so nothing was submitted` };
+    if (r?.wrongPage) {
+      state.reachedSubmit = false;
+      return { kind: "needs_you", reason: "stuck", note: `went the wrong way: ${r.wrongPage}. Not the application's own page, so nothing was submitted` };
+    }
     if (r) {
       state.reviewed = true;
+      state.reviewFails = 0;
       if (!r.ok) problems.push(...r.problems);
     }
   }
@@ -439,7 +457,7 @@ export interface NavAction {
 
 export type Outcome =
   | { kind: "submitted"; note: string }
-  | { kind: "needs_you"; note: string; reason: "captcha" | "payment" | "question" | "verification" | "stuck" | "login" | "account" | "blocked" | "review" | "stopped" | "documents" | "closed" }
+  | { kind: "needs_you"; note: string; reason: "captcha" | "payment" | "question" | "verification" | "stuck" | "login" | "account" | "blocked" | "review" | "stopped" | "documents" | "closed" | "personal" }
   | { kind: "wait"; note: string; seconds: number } // try again later (e.g. waiting for the verification email)
   | { kind: "continue"; note: string } // out of time in this run; pick up straight away
   | { kind: "failed"; note: string };
@@ -457,6 +475,13 @@ const VERIFY_BTN = /^(verify|confirm|submit|continue|next|activate|log ?in|login
 // questions. that is never theirs to do: the agents make the password and keep it with the login. such a handoff is
 // treated as a sign-up the portal wouldn't take ("account"), which shows the applicant the login the agents made
 export const asksForPassword = (note: string) => /\b(choose|pick|select|reply with|send( us| me)?|provide|tell (us|me)|decide on|set|enter)\b.{0,80}\bpass(word|code)\b|\bpassword (you|they)('d| would)? (want|like|prefer)\b|\b(pick|choose|select|answer)\b.{0,40}\b(security|recovery) questions?\b/i.test(note);
+// a handoff for a code the site emailed: the agents read that from the inbox (or the applicant pastes it), it isn't a page
+// they're lost on. imperial, 6 dec 2026: counted as "stuck", and the right site was thrown away for a made-up one
+export const asksForCode = (note: string) => /\b(verification|security|confirmation|one[- ]time|access|activation)\s+(code|link|pin)\b/i.test(note) && /\b(e-?mail|inbox|sent|spam)\b/i.test(note);
+// a handoff for something only the applicant has and the agents never type: a passport or identity number, a copy of an
+// identity document. it was shown as "a problem on our side", so nobody knew the next step was theirs (cbs, 2 dec 2026)
+export const asksForIdentity = (note: string) => /\b(passport|identity (card|document|number|check)|id card|national id|identification (number|document))\b/i.test(note);
+export const handoffReason = (note: string, otherwise: "stuck" = "stuck") => (asksForPassword(note) ? "account" : asksForCode(note) ? "verification" : asksForIdentity(note) ? "personal" : otherwise);
 const CHANGE_PW = /(change (your )?password|must change|password (has )?expired|choose a new password|changer (votre )?mot de passe|nouveau mot de passe)/i;
 const SIGNUP_WORDS = /(create (an |your )?account|register|sign up|new user|confirm password|re-?enter password)/i;
 const CHECK_EMAIL = /(check your (e-?mail|inbox)|verify your e-?mail|we('ve| have) sent (you )?(an? )?(e-?mail|code|link)|activation (link|e-?mail)|confirm your e-?mail)/i;
@@ -539,6 +564,11 @@ async function snapMain(page: Page): Promise<Snapshot> {
   const url = await page.url();
   return { url, title: "", body: "", captcha: false, payment: false, confirmation: false, fingerprint: `blank:${url}`, fields: [], allFields: [], buttons: [] };
 }
+
+// can a page that says "submitted" be about this application? only once its own Submit was pressed, its payment page was
+// reached, or its last page was read for the final check. "a button called Submit was there" isn't enough: hkust's
+// forgot-password form has one too, and the next page with a thank-you on it would have been recorded as a submission
+export const couldBeSubmitted = (state: Pick<EngineState, "submitClicked" | "paymentAt" | "reviewHeld" | "signedIn" | "accountAt" | "formPages">) => !!state.submitClicked || (insideApplication(state) && !!(state.paymentAt || state.reviewHeld));
 
 // the last alert-box messages per page, kept until the page moves on
 const recentDialogs = new WeakMap<Page, string[]>();
@@ -665,6 +695,15 @@ export const DOWN = /\b(scheduled maintenance|undergoing maintenance|down for ma
 export const CLOSED = /\b(applications? (are|is) (now )?closed|(application )?deadline (has )?passed|no longer (accepting|taking) applications|not (currently |yet )?(accepting|open for) applications|applications? (will )?(open|opens) (on|in)\b|this (term|intake|program(me)?) is (closed|not available))/i;
 // the portal says it already has this application
 export const ALREADY_SUBMITTED = /\b(you have already submitted|application (has )?already been submitted|already submitted (an|this|your) application)\b/i;
+// ...said of this application, not as advice: "If you have already submitted an application, log in to check it" is on
+// the front page of many application sites, and stopped the run there
+export function saysAlreadySubmitted(text: string): boolean {
+  for (const m of text.matchAll(new RegExp(ALREADY_SUBMITTED.source, "gi"))) {
+    const before = text.slice(Math.max(0, m.index - 90), m.index).split(/[.!?:\n]/).pop() ?? "";
+    if (!/\b(if|once|when|after|unless|whether|should|in case|applicants who|those who|students who)\b/i.test(before)) return true;
+  }
+  return false;
+}
 // an upload box that only takes PDF, said in words
 export const PDF_ONLY = /\b(only pdf|pdf (files? )?only|must be (in )?(a )?pdf|upload (a |your )?pdf|accepted (file )?(format|type)s?:? pdf\b(?!\s*,)|file type (is )?not (allowed|supported|accepted)|invalid file (type|format))/i;
 // a name the portal's file check will take: plain letters, numbers, dots, dashes; at most 60 characters
@@ -953,7 +992,7 @@ async function visionLoop(page: Page, deps: EngineDeps, state: EngineState, goal
     if (!a || a.action === "done") break;
     if (a.action === "handoff") {
       log(`handoff: ${a.note}`);
-      const reason = /cloudflare|just a moment|security (check|verification)/i.test(a.note) ? "blocked" : /captcha|robot|human|bot check/i.test(a.note) ? "captcha" : /\b(pay|payment|fee|card)\b/i.test(a.note) ? "payment" : asksForPassword(a.note) ? "account" : "stuck";
+      const reason = /cloudflare|just a moment|security (check|verification)/i.test(a.note) ? "blocked" : /captcha|robot|human|bot check/i.test(a.note) ? "captcha" : /\b(pay|payment|fee|(credit|debit|bank) card)\b/i.test(a.note) ? "payment" : handoffReason(a.note);
       return { acted, outcome: { kind: "needs_you", reason, note: a.note.slice(0, 280) } };
     }
     const m = a.mark ? marks.find((x) => x.n === a.mark) : undefined;
@@ -983,7 +1022,10 @@ async function visionLoop(page: Page, deps: EngineDeps, state: EngineState, goal
         if (!d.allowed) return { acted, outcome: { kind: "needs_you", reason: "stuck", note: `ready to submit: ${d.reason}` } };
         // follow-up jobs (a webinar form, a waiver request) have no packet to compare with
         if (!deps.goal) {
-          const held = await reviewBeforeSubmit(page, deps, state);
+          const now = await snap(page).catch(() => null);
+          const term = now ? await termCheck(page, deps, state, `${now.title} ${now.body}`) : {};
+          if (term.restarted) return { acted: true };
+          const held = await reviewBeforeSubmit(page, deps, state, term.problem ? [term.problem] : []);
           if (held) return { acted, outcome: held };
         }
         state.submitClicked = true;
@@ -1167,6 +1209,13 @@ export async function runEngine(page: Page, deps: EngineDeps, state: EngineState
   for (let i = 0; i < 8; i++) {
     try {
       const r = await runPass(page, deps, state, Math.max(0, end - Date.now()));
+      // waiting (for a code, a reset email, a site that's down) comes back to the same page on purpose. counted as "the page
+      // won't move on", three one-minute looks for an email ended the run as "the portal didn't accept this page", the
+      // commonest stop of all (33 in the six weeks to 22 dec 2026)
+      if (r.outcome.kind === "wait") {
+        state.samePageCount = 0;
+        state.lastFingerprint = undefined;
+      }
       return askAboutNewApp(r);
     } catch (e) {
       if (!(e instanceof Redrawn) || Date.now() >= end) throw e;
@@ -1239,7 +1288,7 @@ async function runPass(page: Page, deps: EngineDeps, state: EngineState, budgetM
       const line = (said.match(new RegExp(`[^.!?]{0,120}${CLOSED.source}[^.!?]{0,120}`, "i"))?.[0] ?? "").trim();
       return { outcome: { kind: "needs_you", reason: "closed", note: `the portal says applications aren't open${line ? `: "${line.slice(0, 200)}"` : ""}. Check the intake, or choose another program` }, state, filled };
     }
-    if (ALREADY_SUBMITTED.test(said)) {
+    if (saysAlreadySubmitted(said)) {
       return { outcome: { kind: "needs_you", reason: "stuck", note: "the portal says this application was already submitted. Check the portal, then mark it submitted in Ivyward" }, state, filled };
     }
     if (PDF_ONLY.test(said)) state.pdfOnly = true;
@@ -1484,12 +1533,12 @@ async function runPass(page: Page, deps: EngineDeps, state: EngineState, budgetM
       }
     }
 
-    if (deps.isDone?.(s) && (state.submitClicked || state.reachedSubmit)) return { outcome: { kind: "submitted", note: "done: the page confirmed it" }, state, filled };
+    if (deps.isDone?.(s) && (state.submitClicked || (deps.goal && state.reachedSubmit))) return { outcome: { kind: "submitted", note: "done: the page confirmed it" }, state, filled };
 
     const kind = classify(s);
 
     if (kind === "confirmation") {
-      if (state.submitClicked || state.reachedSubmit) return { outcome: { kind: "submitted", note: "portal showed a confirmation" }, state, filled };
+      if (couldBeSubmitted(state)) return { outcome: { kind: "submitted", note: "portal showed a confirmation" }, state, filled };
       // an "application complete" page we didn't cause: don't claim it
     }
     if (kind === "captcha") return { outcome: { kind: "needs_you", reason: "captcha", note: "the portal is showing a bot check. open the live view and complete it; the runner continues on its own" }, state, filled };
@@ -1640,6 +1689,14 @@ async function runPass(page: Page, deps: EngineDeps, state: EngineState, budgetM
       continue;
     }
 
+    // the email address is checked on the sign-up page itself: "Send verification code", then a box for the code
+    // (microsoft's sign-up pages: imperial)
+    if ((kind === "signup" || kind === "form" || (kind === "verify_code" && state.codeAskedAt)) && !state.signedIn) {
+      const c = await emailCodeStep(page, deps, s, state, end);
+      if (c === "continue") continue;
+      if (c) return { outcome: c, state, filled };
+    }
+
     // a password change the portal requires (hec montréal on first sign-in with the login it emailed): current
     // password in its box, a new one everywhere else, saved first. a sign-up form has no "current password"
     const pwBoxes = s.allFields.filter((f) => f.type === "password");
@@ -1744,7 +1801,7 @@ async function runPass(page: Page, deps: EngineDeps, state: EngineState, budgetM
       if (!deps.canReadMail) {
         return { outcome: { kind: "needs_you", reason: "verification", note: `the portal sent a verification ${kind === "verify_code" ? "code" : "link"} to your email. open the live view and enter it (connect gmail so the agents can do this for you)` }, state, filled };
       }
-      const v = await deps.verification(since);
+      const v = await mailedCode(deps, since, end);
       if (!v || (!v.code && !v.link)) {
         if (Date.now() - state.verifyWaitSince > 20 * 60_000) return { outcome: { kind: "needs_you", reason: "verification", note: "the portal's verification email hasn't reached the agents after 20 minutes. Connect Gmail, or paste the email under Messages → Paste an email, and they carry on" }, state, filled };
         return { outcome: { kind: "wait", note: "waiting for the portal's verification email", seconds: 60 }, state, filled };
@@ -1754,7 +1811,7 @@ async function runPass(page: Page, deps: EngineDeps, state: EngineState, budgetM
         const box = s.allFields.find((f) => isCodeBox(f));
         if (!box) return { outcome: { kind: "needs_you", reason: "verification", note: "the portal asked for an emailed code but the agents couldn't find where to type it; open the live view" }, state, filled };
         await fillText(page, box.id, v.code);
-        const go = find(s, VERIFY_BTN);
+        const go = find(s, VERIFY_BTN) ?? s.buttons.find((b) => CHECK_CODE.test(clean(b.label)));
         if (go) await click(page, go.id);
         else await page.pressEnter();
         continue;
@@ -1959,7 +2016,7 @@ async function navStep(page: Page, deps: EngineDeps, s: Snapshot, state: EngineS
 
   if (a.action === "handoff") {
     log(`handoff: ${a.note}`);
-    return { kind: "needs_you", reason: asksForPassword(a.note) ? "account" : "stuck", note: a.note.slice(0, 280) || fallback.note };
+    return { kind: "needs_you", reason: handoffReason(a.note), note: a.note.slice(0, 280) || fallback.note };
   }
   if (a.action === "wait_email") {
     log("wait for email");
@@ -1967,7 +2024,7 @@ async function navStep(page: Page, deps: EngineDeps, s: Snapshot, state: EngineS
   }
   if (a.action === "done") {
     log("done?");
-    if (s.confirmation && (state.reachedSubmit || state.submitClicked)) return { kind: "submitted", note: "portal showed a confirmation" };
+    if (s.confirmation && couldBeSubmitted(state)) return { kind: "submitted", note: "portal showed a confirmation" };
     return { kind: "needs_you", reason: "stuck", note: `the agents think this application may be finished; please check the portal. ${a.note}`.slice(0, 280) };
   }
   if (a.action === "goto") {
@@ -2071,6 +2128,51 @@ async function stuckStep(page: Page, deps: EngineDeps, s: Snapshot, state: Engin
   if (!v.acted) return o;
   // the screen changed (a new button appeared, a list closed, a page loaded): carry on from there
   return look(await snap(page)) !== before ? null : o;
+}
+
+// look for an emailed code or link, with the page still open, for as long as the run can spare
+async function mailedCode(deps: EngineDeps, since: number, end: number) {
+  const until = Math.min(Date.now() + (deps.mailWaitMs ?? 0), end - 30_000);
+  for (;;) {
+    const v = await deps.verification(since);
+    if ((v && (v.code || v.link)) || Date.now() + 10_000 > until || deps.shouldStop?.()) return v;
+    await sleep(10_000);
+  }
+}
+
+const SEND_CODE = /^(send|get|request|email me)( me)?( a| an| the| my)?( new)?( e-?mail)?( verification| security| one[- ]time| access| confirmation)? code$/i;
+const CHECK_CODE = /^(verify|confirm|check|submit)( (my|the|this))?( e-?mail)?( verification)?( code)?$/i;
+// a sign-up that checks the email address before anything else: type the address, press "Send verification code", read the
+// code from the inbox, type it and press "Verify code". "continue" = acted, an outcome = stop, null = not that kind of page
+export async function emailCodeStep(page: Page, deps: EngineDeps, s: Snapshot, state: EngineState, end: number): Promise<Outcome | "continue" | null> {
+  const box = s.fields.find((f) => isCodeBox(f));
+  const send = s.buttons.find((b) => SEND_CODE.test(clean(b.label)));
+  const email = s.allFields.find((f) => f.type === "email" || (f.type === "text" && /e-?mail/i.test(f.label) && !/confirm|re-?enter/i.test(f.label)));
+  const verify = s.buttons.find((b) => CHECK_CODE.test(clean(b.label)));
+  const asked = state.codeAskedAt ?? 0;
+  if (box && verify && asked) {
+    await deps.progress("looking for the code the school emailed you");
+    const v = await mailedCode(deps, asked - 30_000, end);
+    if (!v?.code) {
+      if (Date.now() - asked > 20 * 60_000 || (state.codeTries ?? 0) >= 4) return { kind: "needs_you", reason: "verification", note: "the code the school emailed hasn't reached the agents. Connect Gmail, or paste the email under Messages → Paste an email, and they carry on" };
+      return { kind: "wait", seconds: 60, note: "waiting for the code the school emailed" };
+    }
+    await fillText(page, box.id, v.code);
+    state.navHistory = [...(state.navHistory ?? []), "typed the code the school emailed"].slice(-12);
+    await click(page, verify.id);
+    return "continue";
+  }
+  // asked for already, and no box for it: the address is checked, or the page is on to something else
+  if (!send || !email || (asked && Date.now() - asked < 3 * 60_000)) return null;
+  if ((state.codeTries ?? 0) >= 4) return null;
+  const login = await deps.existingLogin();
+  await fillText(page, email.id, login?.login_email.includes("@") ? login.login_email : deps.accountEmail);
+  state.codeTries = (state.codeTries ?? 0) + 1;
+  state.codeAskedAt = Date.now();
+  await deps.progress("asking the school's site to email you a code");
+  state.navHistory = [...(state.navHistory ?? []), `pressed "${clean(send.label)}"`].slice(-12);
+  await click(page, send.id);
+  return "continue";
 }
 
 // one step of a password reset. "continue" = acted, loop again; an outcome = stop; null = not a reset page

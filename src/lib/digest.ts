@@ -12,6 +12,7 @@ import { journeyBlock } from "@/lib/email-journey";
 import type { JourneyMap } from "@/lib/journey-map";
 import { every } from "@/lib/paging";
 import { MAIL_AGENT } from "@/lib/mail-batch";
+import { plainNote } from "@/lib/plain-note";
 
 // the daily note in Ivyward's email layout: where they are on the journey, today's one task, then short lists
 export function digestHtml(g: Digest, name: string | null, task: { title: string; minutes: number; href: string; why?: string; cta?: string } | null, map?: JourneyMap | null, now = new Date()): string {
@@ -95,7 +96,7 @@ export async function makeDigest(userId: string, now = new Date()): Promise<{ di
     // only stops whose next step is the applicant's: the ones on our side go to the operator
     runnerNeedsYou: (runner.data ?? [])
       .filter((r) => yourTurn({ status: r.status as string, runnerStatus: r.runner_status as string, reason: (r as { reason?: string | null }).reason ?? null, note: r.runner_note as string | null }))
-      .map((r) => ({ school: (r.programs as unknown as { schools: { name: string } }).schools.name, note: r.runner_note })),
+      .map((r) => ({ school: (r.programs as unknown as { schools: { name: string } }).schools.name, note: plainNote(r.runner_note as string | null) })),
     freshPrograms: ((freshApps.data ?? []) as unknown as { target_deadline: string | null; programs: { name: string; degree: string | null; schools: { name: string } } | null }[])
       .filter((a) => a.programs && a.programs.degree !== "Scholarship")
       .map((a) => ({ school: a.programs!.schools.name, program: a.programs!.name.split(" (")[0], deadline: a.target_deadline })),

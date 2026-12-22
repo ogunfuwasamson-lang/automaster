@@ -159,6 +159,12 @@ export function phoneFrom(typed: string, dial: string | null): string | null {
   return d.length >= 8 && d.length <= 15 && !d.startsWith("0") ? d : null;
 }
 
+// the same phone, however each was written ("0803 123 4567" and "2348031234567"): the last nine digits agree
+export const sameNumber = (a: string, b: string) => {
+  const [x, y] = [a, b].map((t) => t.replace(/\D/g, ""));
+  return x.length >= 9 && y.length >= 9 && x.slice(-9) === y.slice(-9);
+};
+
 // their email in the message, enough to recognise it and not enough to read it: "ab•••@gmail.com"
 export const maskEmail = (email: string) => {
   const [name, host] = email.split("@");
@@ -331,13 +337,25 @@ export function shouldSend(c: Contact, n: Nudge, o: { lastActiveAt: string | nul
 
 // linking: they send their code from their own WhatsApp, so the number is theirs and they asked for messages
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O, 1/I
-export function newCode(rand: () => number = Math.random): string {
-  return `IVY-${Array.from({ length: 5 }, () => ALPHABET[Math.floor(rand() * ALPHABET.length)]).join("")}`;
+// the code is a key to the account (whoever sends it can read and sign here), so it is long, random and works once
+const secure = () => globalThis.crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
+export function newCode(rand: () => number = secure): string {
+  return `IVY-${Array.from({ length: 8 }, () => ALPHABET[Math.floor(rand() * ALPHABET.length)]).join("")}`;
 }
+// eight characters, or the five that codes had until 22 dec 2026
 export const codeIn = (text: string): string | null => {
-  const m = text.toUpperCase().match(/\bIVY[\s-]?([A-HJ-NP-Z2-9]{5})\b/);
+  const m = text.toUpperCase().match(/\bIVY[\s-]?([A-HJ-NP-Z2-9]{8}|[A-HJ-NP-Z2-9]{5})\b/);
   return m ? `IVY-${m[1]}` : null;
 };
+const isShort = (code: string) => code.length < 12;
+// what a code someone sent does. the old short codes never changed and could be guessed, so they only finish a link that
+// is still waiting; an account already on a number moves only with a new code from Settings
+export function codeUse(c: { code: string; status: string; phone: string | null } | null, from: string): "link" | "same" | "refuse" {
+  if (!c) return "refuse";
+  if (c.phone === from) return c.status === "active" ? "same" : "link";
+  if (c.phone && isShort(c.code)) return "refuse";
+  return "link";
+}
 export const linkUrl = (code: string) => `https://wa.me/${IVYWARD_WHATSAPP}?text=${encodeURIComponent(`Hi Ivyward, my code is ${code}`)}`;
 export const isStop = (t: string) => /^\s*(stop|unsubscribe|cancel|end|quit|stop all)\s*[.!]?\s*$/i.test(t);
 export const isStart = (t: string) => /^\s*(start|unstop|resume)\s*[.!]?\s*$/i.test(t);

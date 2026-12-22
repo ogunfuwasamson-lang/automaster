@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { admin } from "@/lib/supabase/admin";
 import { logEvent } from "@/lib/events";
 import { enqueue } from "@/lib/queue";
@@ -15,25 +16,35 @@ import { signOfferText } from "@/lib/whatsapp-rules";
 
 const db = () => admin();
 
-type Piece = { id: string; kind: string; title: string; content: string };
+type Piece = { id: string; kind: string; title: string; content: string; version: number; at: string | null };
 type Ready = { id: string; status: string; target_deadline: string | null; school: string; program: string; pieces: Piece[] };
 
 async function load(userId: string, appId: string): Promise<Ready | null> {
   const { data } = await db()
     .from("applications")
-    .select("id, status, target_deadline, programs(name, schools(name)), artifacts(id, kind, title, current_version, artifact_versions(version, content))")
+    .select("id, status, target_deadline, programs(name, schools(name)), artifacts(id, kind, title, current_version, artifact_versions(version, content, created_at))")
     .eq("id", appId)
     .eq("user_id", userId)
     .maybeSingle();
   if (!data) return null;
   const p = data.programs as unknown as { name: string; schools: { name: string } };
-  const arts = (data.artifacts ?? []) as unknown as { id: string; kind: string; title: string; current_version: number; artifact_versions: { version: number; content: string }[] }[];
+  const arts = (data.artifacts ?? []) as unknown as { id: string; kind: string; title: string; current_version: number; artifact_versions: { version: number; content: string; created_at: string | null }[] }[];
   const pieces = arts
     .filter((a) => !NON_ESSAY.has(a.kind))
-    .map((a) => ({ id: a.id, kind: a.kind, title: a.title, content: a.artifact_versions.find((v) => v.version === a.current_version)?.content ?? "" }))
+    .map((a) => {
+      const v = a.artifact_versions.find((x) => x.version === a.current_version);
+      return { id: a.id, kind: a.kind, title: a.title, content: v?.content ?? "", version: a.current_version, at: v?.created_at ?? null };
+    })
     .filter((x) => x.content.trim());
   return { id: data.id as string, status: data.status as string, target_deadline: (data.target_deadline as string | null) ?? null, school: p.schools.name, program: p.name, pieces };
 }
+
+// which text the Sign button is about: a tap signs what was in that PDF, never something written since
+export const packetMark = (pieces: { id: string; version: number }[]) =>
+  createHash("sha256")
+    .update(pieces.map((x) => `${x.id}:${x.version}`).sort().join("|"))
+    .digest("hex")
+    .slice(0, 12);
 
 const words = (t: string) => (t.match(/\S+/g) ?? []).length;
 
@@ -55,7 +66,7 @@ export async function offerSign(userId: string, phone: string, appId: string): P
   const daysLeft = r.target_deadline ? Math.ceil((Date.parse(r.target_deadline) - Date.now()) / 86_400_000) : null;
   const body = signOfferText({ school: r.school, program: r.program, pieces: r.pieces.length, words: r.pieces.reduce((n, x) => n + words(x.content), 0), deadline: r.target_deadline, daysLeft });
   await sendButtons(phone, body, [
-    { id: `sign:${appId}`, title: "Sign" },
+    { id: `sign:${appId}:${packetMark(r.pieces)}`, title: "Sign" },
     { id: `change:${appId}`, title: "Change something" },
   ]);
   await logEvent({ userId, actor: "agent:whatsapp", action: "whatsapp.sign_offered", applicationId: appId, channel: "whatsapp" }).catch(() => "");
@@ -81,8 +92,16 @@ export async function pendingOffer(userId: string): Promise<string | null> {
   return (ready.find((a) => !done.has(a.id as string))?.id as string) ?? null;
 }
 
+// buttons sent before they carried a mark (22 dec 2026): still good if nothing was written after the last PDF went out
+async function sameAsOffered(userId: string, appId: string, pieces: Piece[]): Promise<boolean> {
+  const { data } = await db().from("events").select("created_at").eq("user_id", userId).eq("application_id", appId).eq("action", "whatsapp.sign_offered").order("created_at", { ascending: false }).limit(1).maybeSingle();
+  if (!data) return false;
+  return pieces.every((x) => !!x.at && x.at <= (data.created_at as string));
+}
+
 // the Sign button
-export async function signHere(userId: string, phone: string, appId: string): Promise<string> {
+export async function signHere(userId: string, phone: string, tapped: string): Promise<string> {
+  const [appId, mark] = tapped.split(":");
   const r = await load(userId, appId);
   if (!r) {
     await sendText(phone, "I can't find that application. Type *status* to see where yours stand.");
@@ -91,6 +110,12 @@ export async function signHere(userId: string, phone: string, appId: string): Pr
   if (r.status === "packet_approved" || r.status === "submitted") {
     await sendText(phone, `Your ${r.school} application is already signed.`);
     return "already";
+  }
+  // a button from an earlier PDF: the text has changed since. they get the new one to read; nothing is signed
+  if (r.status === "ready_for_review" && !(mark ? mark === packetMark(r.pieces) : await sameAsOffered(userId, appId, r.pieces))) {
+    await sendText(phone, `Your ${r.school} application has changed since I sent you that PDF, so I haven't signed it. Here's the latest one to read.`);
+    await offerSign(userId, phone, appId);
+    return "changed since: sent again";
   }
   const res = await approvePacket(userId, appId, { via: "whatsapp", approveEssays: true });
   if (!res.ok) {

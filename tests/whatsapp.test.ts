@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { clean, codeIn, isStart, isStop, linkUrl, masked, newCode, pickNudge, rankNudges, shouldSend, TEMPLATES, weeklySummary } from "@/lib/whatsapp-rules";
+import { clean, codeIn, codeUse, isStart, isStop, linkUrl, masked, newCode, pickNudge, rankNudges, sameNumber, shouldSend, TEMPLATES, weeklySummary } from "@/lib/whatsapp-rules";
 
 const app = (o: Partial<{ id: string; school: string; status: string; deadline: string | null }>) => ({ id: "a1", school: "University of Toronto, St. George", status: "shortlisted", deadline: null, ...o });
 const now = new Date("2026-11-26T12:00:00Z");
@@ -85,11 +85,26 @@ describe("before submission: every kind of stop", () => {
 describe("linking and stopping", () => {
   it("codes read back from what they send", () => {
     const c = newCode(() => 0.5);
-    expect(c).toMatch(/^IVY-[A-HJ-NP-Z2-9]{5}$/);
+    expect(c).toMatch(/^IVY-[A-HJ-NP-Z2-9]{8}$/);
+    expect(newCode()).not.toBe(newCode());
     expect(codeIn(`Hi Ivyward, my code is ${c}`)).toBe(c);
     expect(codeIn("hi ivy 7k2q9")).toBe("IVY-7K2Q9");
     expect(codeIn("hello")).toBeNull();
     expect(decodeURIComponent(linkUrl(c))).toBe(`https://wa.me/2349110312103?text=Hi Ivyward, my code is ${c}`);
+  });
+  it("a code links once, and an old short one can't move an account that's already on a number", () => {
+    const at = (code: string, status: string, phone: string | null) => ({ code, status, phone });
+    expect(codeUse(at("IVY-7K2Q9", "pending", null), "234803")).toBe("link");
+    expect(codeUse(at("IVY-7K2Q9", "active", "234803"), "251911")).toBe("refuse"); // someone else's phone
+    expect(codeUse(at("IVY-7K2Q9", "active", "234803"), "234803")).toBe("same"); // Connect tapped twice
+    expect(codeUse(at("IVY-7K2Q9", "stopped", "234803"), "234803")).toBe("link"); // back on after STOP
+    expect(codeUse(at("IVY-7K2Q9ABC", "active", "234803"), "251911")).toBe("link"); // a new code from Settings
+    expect(codeUse(null, "234803")).toBe("refuse");
+  });
+  it("knows the same phone written two ways", () => {
+    expect(sameNumber("0803 123 4567", "2348031234567")).toBe(true);
+    expect(sameNumber("+251 91 123 4567", "251911234568")).toBe(false);
+    expect(sameNumber("", "2348031234567")).toBe(false);
   });
   it("STOP and START, and a masked number", () => {
     expect(isStop("STOP")).toBe(true);

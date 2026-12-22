@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ivyward runner</title>
+<title>Ivyward for Chrome</title>
 <style>
   :root { --ink:#1c1530; --muted:#6b6478; --line:#e7e2ee; --brand:#9b2c4e; --brand-soft:#fbf1f4; --ok:#166534; --warn:#b45309; --bg:#fff; --card:#faf8fc; }
   @media (prefers-color-scheme: dark) { :root { --ink:#eeeaf5; --muted:#a59db3; --line:#332c40; --brand:#e07a9a; --brand-soft:#2a1820; --ok:#4ade80; --warn:#fbbf24; --bg:#16121d; --card:#1e1828; } }
@@ -51,7 +51,7 @@
 </style>
 </head>
 <body>
-<header><img src="icons/icon-32.png" alt=""><b>Ivyward runner</b><span class="v" id="v"></span></header>
+<header><img src="icons/icon-32.png" alt=""><b>Ivyward for Chrome</b><span class="v" id="v"></span></header>
 <div class="update" id="update" hidden></div>
 <p class="say" id="err" role="status" aria-live="polite" hidden></p>
 <p class="say bad" id="offline" hidden>This computer is offline. The agents carry on when the connection is back.</p>
@@ -92,10 +92,10 @@
       <p class="muted" style="margin:2px 0 10px">Submitting and paying always wait for you.</p>
       <label class="opt">Schools at the same time
         <select id="parallel" style="width:auto"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
-      <label class="opt"><input type="checkbox" id="pmSignIn"> I'll sign in to portals myself (my password manager fills it in)</label>
-      <label class="opt"><input type="checkbox" id="checkins"> Check my submitted applications' portals once a week (read only)</label>
+      <label class="opt"><input type="checkbox" id="pmSignIn"> I'll sign in to the schools' sites myself (my password manager fills it in)</label>
+      <label class="opt"><input type="checkbox" id="checkins"> Look at my submitted applications on the schools' sites once a week (read only)</label>
       <label class="opt"><input type="checkbox" id="auto"> Start queued applications by themselves</label>
-      <div class="row"><button id="checkNow">Check submitted portals now</button></div>
+      <div class="row"><button id="checkNow">Look at them now</button></div>
       <p class="muted" style="margin:10px 0 0">Keyboard: <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>I</kbd> opens this panel, <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> pauses or resumes everything.</p>
     </div>
   </div>

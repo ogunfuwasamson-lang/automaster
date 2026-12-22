@@ -7,7 +7,7 @@ export type Stage = { key: StageKey; label: string; state: "done" | "now" | "nex
 
 // the stops where the next step is the applicant's. every other stop (stuck on a page, a run that failed, a hang,
 // a portal we couldn't find) is ours: the operator is told and the applicant isn't asked to debug it
-export const YOURS = new Set(["account", "login", "verification", "payment", "unpaid", "captcha", "blocked", "question", "missing", "documents", "closed", "review", "credits"]);
+export const YOURS = new Set(["account", "login", "verification", "payment", "unpaid", "captcha", "blocked", "question", "missing", "documents", "personal", "closed", "review", "credits"]);
 
 export type RunView = {
   portal?: { url?: string; ok?: boolean; at?: number } | null;
@@ -143,6 +143,8 @@ export function portalSentence(v: PortalInput): string {
         return "The application form asks for details your profile doesn't have yet. Add them and the agents carry on.";
       case "documents":
         return "The application needs a document your packet doesn't have yet. Add it and the agents carry on.";
+      case "personal":
+        return `${school}'s form asks for an identity number or document, which the agents never type for you. Fill in that part on the site, and the agents carry on.`;
       case "closed":
         return `${school}'s site says applications aren't open for this intake.`;
       case "review":

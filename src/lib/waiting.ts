@@ -56,6 +56,8 @@ export function appWaiting(a: WaitApp): WaitItem | null {
       return { ...base, title: `Add the details ${a.school}'s form asks for`, href: "/profile?tab=details", action: "Add" };
     case "documents":
       return { ...base, title: `Add a document ${a.school} needs`, href: "/documents", action: "Add" };
+    case "personal":
+      return { ...base, title: `Fill in your identity details on ${a.school}'s form`, body: "The agents never type a passport or identity number for you. They carry on after.", href: `${at}#portal`, action: "Open" };
     case "closed":
       return { ...base, title: `${a.school} isn't taking applications for this intake`, href: at, action: "See options", urgent: false };
     case "review":

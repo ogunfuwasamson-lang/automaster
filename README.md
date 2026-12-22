@@ -95,7 +95,11 @@ Ivyward's own WhatsApp number (Meta's Cloud API; webhook at `/api/whatsapp/webho
   if the message doesn't arrive, or they say they don't use WhatsApp, they carry on with email (`lib/setup-steps.ts`).
 - **updates**: a message when something needs the applicant, about that one thing, at most one Ivyward starts a day,
   never while they're using the site (`lib/whatsapp-rules.ts`). STOP turns them off.
-- **signing**: a written application arrives as a PDF with a Sign button (`lib/whatsapp-sign.ts`).
+- **signing**: a written application arrives as a PDF with a Sign button (`lib/whatsapp-sign.ts`). the button signs the
+  text in that PDF: if anything was rewritten since, a new PDF comes instead.
+- **safety**: the `IVY-` code links one number once, then changes; the account's owner gets an email whenever a number is
+  connected; a number typed on the website and never seen elsewhere gets its sign-in link by email, not in the chat.
+- **while the AI is paused** a question gets one honest answer a day and is kept, and answered when the agents are back.
 
 env: `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_BUSINESS_ACCOUNT_ID`, `WHATSAPP_VERIFY_TOKEN`,
 `WHATSAPP_APP_SECRET` (optional `WHATSAPP_API_VERSION`).
@@ -159,16 +163,21 @@ function with a full chromium) drive the application form from our servers:
   with a short playbook for the common application systems (`lib/portal-platforms.ts`).
 - sign-up uses the applicant's email and a generated password that fits the site's rules, kept aes-gcm encrypted in
   `portal_accounts`; the applicant can reveal it on the application page (Logins) and change it later.
-- verification codes and links are read from the applicant's Gmail, matched to the portal's domain.
+- verification codes and links are read from the applicant's Gmail (or an email they paste in), matched to the portal's
+  domain. sign-up pages that check the address with a code first (`emailCodeStep()`) are worked through too.
 - each run lasts ~200s; cookies are saved encrypted in `applications.runner_state` so the next run resumes. rechecks
   back off, and after three runs in a day a run gets a smaller budget (`lib/runner-guard.ts`).
-- bot checks, payments and unanswerable questions hand off to the applicant (`needs_you`); stops on our side go to the
+- before Submit the last page is read against the signed packet. if that check can't be made the run waits and tries again,
+  then asks the applicant; it never goes in unread. a page counts as "submitted" only after this application's own Submit,
+  payment page or last check (`couldBeSubmitted()`).
+- a signed application with nothing working on it for half an hour is queued again (`lib/requeue.ts`, `sweepOrphans()`).
+- bot checks, payments, identity numbers and unanswerable questions hand off to the applicant (`needs_you`); stops on our side go to the
   operator's Stopped tab with a restart. captchas are never solved automatically.
 - set `BROWSERBASE_API_KEY` to use browserbase instead (long-lived sessions + a live view link for handoffs).
 
 ## the browser extension
 
-on the Chrome Web Store (`extension/`; `CHROME_STORE_LIVE=0` brings back the manual download from
+"Ivyward for Chrome", on the Chrome Web Store (`extension/`; `CHROME_STORE_LIVE=0` brings back the manual download from
 `public/ivyward-runner.zip`, built by `npm run build:extension` and `npm run pack:extension`). it works in the
 applicant's own browser, where they're already signed in to application sites:
 
@@ -182,6 +191,12 @@ applicant's own browser, where they're already signed in to application sites:
 4. it never fills passwords, id numbers or card fields, and stops (`needs_you`) at bot checks, payments, sign-ins,
    account passwords, and any required question the profile doesn't answer.
 5. "submitted" is reported only after the site shows a confirmation; the db still refuses it without packet approval.
+6. it photographs only its own tab: a picture taken while another tab is on screen is thrown away in the browser.
+7. while the AI is paused its runs stop, keep their place and start again by themselves.
+
+to release: raise `version` in `extension/manifest.json`, `npm run build:extension`, then upload
+`public/ivyward-runner.zip` in the Chrome Web Store dashboard (by hand, signed in). installed copies update themselves
+once Google approves it; the server keeps working with the version before.
 
 ## credits, plans and AI cost control
 
