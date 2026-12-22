@@ -25,6 +25,17 @@ afterAll(() => void server.close());
 const works = (name: string, VAL: string, url = base) =>
   new Promise<{ ok: boolean; said: string }>((r) => execFile("bash", ["deploy/agent37/try-key.sh", name, url], { env: { ...process.env, VAL, no_proxy: "*", NO_PROXY: "*" } }, (e, out, err) => r({ ok: !e, said: out + err })));
 
+const clean = (VAL: string) => new Promise<string>((r) => execFile("bash", ["deploy/agent37/clean-key.sh"], { env: { ...process.env, VAL } }, (_, out) => r(out)));
+
+describe("a key as it was pasted", () => {
+  it("drops what came along with it", async () => {
+    for (const pasted of [SERVER, `  ${SERVER}\r\n`, `default\n${SERVER}`, `${SERVER}\n${SERVER}`, `SUPABASE_SERVICE_ROLE_KEY=${SERVER}`]) expect(await clean(pasted)).toBe(SERVER);
+  });
+  it("never picks between two, and leaves what isn't a key alone", async () => {
+    for (const pasted of [`${PUBLIC}\n${SERVER}`, "sb_secret_abcde\u2022\u2022\u2022", "hello"]) expect(await clean(pasted)).toBe(pasted);
+  });
+});
+
 describe("trying a new Supabase key", () => {
   it("accepts a server key that can read, and nothing else in its place", async () => {
     expect(await works("SUPABASE_SERVICE_ROLE_KEY", SERVER)).toEqual({ ok: true, said: "" });
@@ -38,7 +49,7 @@ describe("trying a new Supabase key", () => {
     expect((await works("NEXT_PUBLIC_SUPABASE_ANON_KEY", "sb_publishable_mistyped")).ok).toBe(false);
   });
   it("says why it refused one, and never repeats the key", async () => {
-    for (const [bad, why] of [["sb_secret_abcde\u2022\u2022\u2022\u2022", "Copy API key"], [`${SERVER}\nmore`, "2 lines"], ["sb_secret_ab cde", "a space"], ["hello-there", "doesn't start like"], ["sb_secret_mistyped", "answered 401"]]) {
+    for (const [bad, why] of [["sb_secret_abcde\u2022\u2022\u2022\u2022", "Copy API key"], [`${SERVER}\nmore`, "[a secret key's start, 30 characters] [something else, 4 characters]"], ["sb_secret_ab cde", "a space"], ["hello-there", "doesn't start like"], ["sb_secret_mistyped", "answered 401"]]) {
       const r = await works("SUPABASE_SERVICE_ROLE_KEY", bad);
       expect(r.ok).toBe(false);
       expect(r.said).toContain(why);

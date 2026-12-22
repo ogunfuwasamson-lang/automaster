@@ -84,7 +84,7 @@ jobs:
             # a wrong Supabase key would take the site down: try it first, and keep the one in AGENT37_ENV if it fails.
             # only a server key can read a row here; a public one gets an empty list
             if [ "$name" = SUPABASE_SERVICE_ROLE_KEY ] || [ "$name" = NEXT_PUBLIC_SUPABASE_ANON_KEY ]; then
-              val=$(printf '%s' "$val" | sed -E '1s/^[[:space:]]+//; $s/[[:space:]]+$//') # a space or line break caught when copying
+              val=$(VAL="$val" bash deploy/agent37/clean-key.sh)
               base=$(grep -E '^NEXT_PUBLIC_SUPABASE_URL=' deploy/agent37/env.production | cut -d= -f2- | tr -d '"' | sed 's#/*$##')
               if ! why=$(VAL="$val" bash deploy/agent37/try-key.sh "$name" "$base"); then echo "::warning::the separately saved $name doesn't work, so the older one stays: $why"; continue; fi
             fi
