@@ -5,6 +5,7 @@ import { applicantOf, closedLine, daysTo, pickDeadline, redate, signedBucket, ty
 import { logEvent } from "@/lib/events";
 import { notify } from "@/lib/notify";
 import { chunks, every } from "@/lib/paging";
+import { ourSide, yourTurn } from "@/lib/portal-progress";
 
 // deadlines, kept right after the day they were found (audit, 22 dec 2026: 216 live applications showed a date that had
 // passed, and one in four signed ones was for a round that had closed). every night each application's date is chosen
@@ -21,10 +22,11 @@ type Row = {
   target_deadline: string | null;
   runner_note: string | null;
   runner_status: string | null;
+  reason?: string | null;
   program_id: string;
   programs: { name: string; kind: string | null; deadlines: Round[] | null; schools: { name: string; country: string | null; region: string | null } } | null;
 };
-const COLS = "id, user_id, status, target_deadline, runner_note, runner_status, program_id, programs(name, kind, deadlines, schools(name, country, region))";
+const COLS = "id, user_id, status, target_deadline, runner_note, runner_status, reason:runner_state->>reason, program_id, programs(name, kind, deadlines, schools(name, country, region))";
 
 export type Closed = { school: string; date: string; round: string; later: { date: string; round: string; start: string | null } | null; line: string };
 
@@ -138,20 +140,26 @@ export async function remindSigned(): Promise<number> {
   const to = new Date(Date.parse(`${day}T00:00:00Z`) + 14 * 86_400_000).toISOString().slice(0, 10);
   const rows = (await every<unknown>((a, b) => db.from("applications").select(COLS).eq("status", "packet_approved").gte("target_deadline", day).lte("target_deadline", to).order("id").range(a, b))) as Row[];
   const list: string[] = [];
+  // while the AI is down nobody is "working on it": say so, and not to wait
+  const down = await import("@/lib/ai-health").then((m) => m.aiDown()).catch(() => false);
   for (const r of rows.sort((a, b) => a.target_deadline!.localeCompare(b.target_deadline!))) {
     const days = daysTo(r.target_deadline!, day);
     const bucket = signedBucket(days);
     if (!bucket || !r.programs) continue;
     const school = r.programs.schools.name;
     const when = days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`;
-    const yours = r.runner_status === "needs_you" || r.runner_status === "failed";
+    // whose stop it is, said truthfully: a "stuck" run is ours, and it used to read as the applicant's
+    const view = { status: r.status, runnerStatus: r.runner_status, reason: r.reason ?? null, note: r.runner_note };
+    const yours = yourTurn(view);
+    const why = yours ? "Your agents need one step from you before they can finish it. " : ourSide(view) ? "Your agents are stuck on this school's site and we're working on it. " : down ? "The agents are paused on our side right now. " : "Your agents are still working on it. ";
+    const wait = days > 3 && !down && !ourSide(view) ? "If it isn't in two days before the deadline, " : "Please don't wait for them: ";
     await notify({
       userId: r.user_id,
       key: `signed-due:${r.id}:${bucket}`,
       kind: "reminder",
       urgent: true,
       title: `${school} closes ${when} and your application isn't in yet`,
-      body: `${yours ? "Your agents need you before they can finish it. " : "Your agents are still working on it. "}${days <= 3 ? "Don't wait for them any longer: " : `If it isn't in two days before the deadline, `}fill in the school's application form yourself. Your essays and details are on the application page, ready to copy, and one tap there tells us it's done.`,
+      body: `${why}${wait}fill in the school's application form yourself. Your essays and details are on the application page, ready to copy, and one tap there tells us it's done.`,
       href: `/applications/${r.id}#portal`,
       actionLabel: "Finish this application",
       email: true,
