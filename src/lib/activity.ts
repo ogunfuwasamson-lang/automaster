@@ -11,6 +11,7 @@ const LABELS: Record<string, string> = {
   "system.pinged": "agent loop checked",
   "document.uploaded": "document uploaded",
   "document.extracted": "read a document into your profile",
+  "document.unreadable": "couldn't read a document",
   "profile.patched": "updated your profile",
   "profile.consolidated": "cleaned up your profile",
   "preferences.updated": "saved your study preferences",
@@ -21,6 +22,11 @@ const LABELS: Record<string, string> = {
   "program.shortlisted": "shortlisted a programme",
   "program.researching": "still researching a programme",
   "program.dropped": "dropped a programme",
+  "free.library_shortlist": "put checked programmes on your shortlist",
+  "application.deadline_changed": "updated a deadline",
+  "scholarship.started": "started a scholarship application",
+  "references.requested": "drafted a request to a referee",
+  "advice.destinations": "suggested more countries to study in",
   "scholarships.found": "found scholarships that match you",
   "application.prepare_requested": "started preparing an application",
   "application.planned": "wrote the application strategy",
@@ -78,6 +84,7 @@ const LABELS: Record<string, string> = {
   "runner.answers_changed": "the school's form shortened or changed some answers: check them on its review page",
   "runner.portal_found": "found the application form",
   "runner.account_created": "created your account on a school's site",
+  "runner.password_reset": "reset your password on a school's site",
   // after an admission (0041)
   "offer.accepted": "you accepted an offer",
   "offer.declined": "you declined an offer",
@@ -169,7 +176,10 @@ export function describe(e: EventRow): string | null {
     return parts.length ? `${parts.join(", ")} date${n("added") + n("updated") + n("removed") === 1 ? "" : "s"} on your Google Calendar` : null;
   }
   const title = typeof e.context?.title === "string" ? ` (${e.context.title})` : "";
-  return (LABELS[e.action] ?? e.action.replace(/[._]/g, " ")) + title;
+  // an event with no words here is bookkeeping (a WhatsApp message sent, credits granted). its raw name used to be
+  // shown, so on 22 dec 2026, with the agents paused for three days, 128 people read "agents kept working" over
+  // "Whatsapp sent"
+  return LABELS[e.action] ? LABELS[e.action] + title : null;
 }
 
 // ---------------------------------------------------------------------------
@@ -187,6 +197,7 @@ export interface DigestInput {
   // found since the last digest: the morning drop (lib/drop)
   freshPrograms?: { school: string; program: string; deadline: string | null }[];
   freshAwards?: { name: string }[];
+  paused?: boolean; // the agents are stopped on our side (lib/ai-health)
   today: string; // YYYY-MM-DD
 }
 
@@ -197,7 +208,10 @@ export interface Digest {
   done: string[];
   coming_up: string[];
   empty: boolean;
+  paused?: boolean;
 }
+
+export const PAUSED_NOTE = "The agents are paused on our side. They start again on their own, and your applications keep their place.";
 
 function daysBetween(a: string, b: string) {
   return Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 86_400_000);
@@ -244,16 +258,18 @@ export function buildDigest(d: DigestInput): Digest {
       ? found
       : needs_you.length
       ? `${needs_you.length} thing${needs_you.length > 1 ? "s" : ""} need${needs_you.length > 1 ? "" : "s"} you`
-      : done.length
-        ? "agents kept working; nothing needs you"
-        : "quiet day";
-  return { headline, fresh, needs_you, done, coming_up, empty: !fresh.length && !needs_you.length && !done.length && !coming_up.length };
+      : d.paused
+        ? "your agents are paused for now; nothing needs you today"
+        : done.length
+          ? "agents kept working; nothing needs you"
+          : "quiet day";
+  return { headline, fresh, needs_you, done, coming_up, empty: !fresh.length && !needs_you.length && !done.length && !coming_up.length, ...(d.paused ? { paused: true } : {}) };
 }
 
 export function digestText(g: Digest, appUrl: string, name: string | null, task?: { title: string; minutes: number; href: string } | null): string {
   const sec = (h: string, xs: string[]) => (xs.length ? `${h}\n${xs.map((x) => `- ${x}`).join("\n")}\n\n` : "");
   const today = task ? `today's task (about ${task.minutes} min)\n- ${task.title}: ${appUrl}${task.href}\n\n` : "";
-  return `${name ? `hi ${name.split(" ")[0]},\n\n` : ""}${g.headline}.\n\n${sec("new for you", g.fresh ?? [])}${today}${sec("needs you", g.needs_you)}${sec("done since yesterday", g.done)}${sec("coming up", g.coming_up)}open your dashboard: ${appUrl}/dashboard\n\nturn this email off in settings: ${appUrl}/settings`;
+  return `${name ? `hi ${name.split(" ")[0]},\n\n` : ""}${g.headline}.\n\n${g.paused ? `${PAUSED_NOTE}\n\n` : ""}${sec("new for you", g.fresh ?? [])}${today}${sec("needs you", g.needs_you)}${sec("done since your last email", g.done)}${sec("coming up", g.coming_up)}open your dashboard: ${appUrl}/dashboard\n\nturn this email off in settings: ${appUrl}/settings`;
 }
 
 // is it digest time (7am) for this timezone?

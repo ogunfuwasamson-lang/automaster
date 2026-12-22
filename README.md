@@ -229,6 +229,7 @@ everyone gets the whole product; what differs is how they pay (`lib/geo-pricing.
 - **Ivyward's own email** (morning digests, Monday emails, notices, the operator's broadcasts) goes from tryivyward.com
   through up to four providers, the next tried when one refuses (`src/lib/mailer.ts`): Unosend (`UNOSEND_API_KEY`),
   Resend (`RESEND_API_KEY`), Brevo (`BREVO_API_KEY`), Amazon SES (`AWS_SES_*`). `EMAIL_PROVIDERS` sets the order.
+  while the AI is down the digest says the agents are paused, and our own bookkeeping never counts as their work.
 - **emails to schools and sponsors** always go from the applicant's own Gmail (`src/lib/gmail.ts`), never from
   Ivyward's domain. outbox: draft → scheduled (undo window) → sent by the worker. agent-drafted emails follow the dial;
   the applicant's own "approve & send" has a 1 min undo.

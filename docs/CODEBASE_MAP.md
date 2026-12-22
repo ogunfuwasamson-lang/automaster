@@ -201,7 +201,7 @@ The engine hooks the extension uses: `onFilled` (each answer put in), `beforeNex
 | `lib/followups.ts` | Acts on what a school email asks for |
 | `lib/outbox.ts`, `lib/mime.ts` | Outgoing mail with an undo window |
 | `lib/mailer.ts`, `lib/ses.ts` | Ivyward's own email through up to four providers (Unosend, Resend, Brevo, SES), the next tried when one refuses |
-| `lib/email-layout.ts`, `lib/digest.ts`, `lib/weekly.ts`, `lib/activity.ts`, `lib/email-journey.ts`, `lib/mail-batch.ts` | The morning digest and Monday email: layout, the activity lines, the journey strip, sending in batches |
+| `lib/email-layout.ts`, `lib/digest.ts`, `lib/weekly.ts`, `lib/activity.ts`, `lib/email-journey.ts`, `lib/mail-batch.ts` | The morning digest and Monday email: layout, the activity lines, the journey strip, sending in batches. An event shows in the feed or the digest only if `LABELS` in `lib/activity.ts` has words for it; while the AI is down the digest says the agents are paused |
 | `lib/notify.ts` | A notice to the applicant, once (keyed), with email only when asked for |
 | `lib/alerts.ts`, `lib/redact.ts` | The operator's alert emails (one per kind of failure an hour, to `ADMIN_ALERT_EMAIL`), with personal details taken out |
 | `lib/gcal.ts`, `lib/calendar.ts` | Calendar invites |

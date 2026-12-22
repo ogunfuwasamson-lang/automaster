@@ -4,7 +4,7 @@ import { buildSheet, keyForLabel, NEVER_FILL, CERTIFY } from "@/lib/fillsheet";
 import { mapByRules, bestOption, resolve, keyMenu } from "@/lib/runner-map";
 import { buildMime, isEmail } from "@/lib/mime";
 import { textPdf, wrap, toAscii } from "@/lib/pdf";
-import { buildDigest, describe as describeEvent, localHour } from "@/lib/activity";
+import { buildDigest, digestText, describe as describeEvent, localHour } from "@/lib/activity";
 import { decrypt, encrypt, sha256, newToken } from "@/lib/crypto";
 import { USER_SETTABLE } from "@/lib/dial";
 
@@ -208,6 +208,21 @@ describe("digest and activity", () => {
     expect(g.headline).toBe("1 deadline within a week");
     expect(g.done).toEqual(["shortlisted a programme ×2"]);
     expect(localHour("Africa/Lagos", new Date("2026-10-24T06:00:00Z"))).toBe(7);
+  });
+  // 22 dec 2026: with the AI down for three days, 128 people were emailed "agents kept working; nothing needs you" over
+  // "Whatsapp sent"
+  const quiet = { name: "Ada", since: "", today: "2026-12-22", pendingApprovals: [], draftsReady: [], deadlines: [], scheduledEmails: [], runnerNeedsYou: [] };
+  const sent = [{ actor: "agent:whatsapp", action: "whatsapp.sent", created_at: "" }, { actor: "system", action: "credits.granted", created_at: "" }];
+  it("never counts our own bookkeeping as the agents' work, and sends no email for it", () => {
+    expect(describeEvent(sent[0])).toBeNull();
+    const g = buildDigest({ ...quiet, events: sent });
+    expect(g).toMatchObject({ done: [], empty: true, headline: "quiet day" });
+  });
+  it("says the agents are paused while they are, whatever they finished before", () => {
+    const g = buildDigest({ ...quiet, paused: true, events: [{ actor: "agent:writer", action: "artifact.drafted", created_at: "" }] });
+    expect(g.headline).toBe("your agents are paused for now; nothing needs you today");
+    expect(digestText(g, "https://x", "Ada")).toContain("The agents are paused on our side.");
+    expect(buildDigest({ ...quiet, events: [{ actor: "agent:writer", action: "artifact.drafted", created_at: "" }] }).headline).toBe("agents kept working; nothing needs you");
   });
 });
 
