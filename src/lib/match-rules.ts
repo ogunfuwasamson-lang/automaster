@@ -1,6 +1,8 @@
 // instant matches: programmes our agents have already checked (the shared library), matched to what a new applicant
 // told us in the first minute (level, fields, regions). no model call, so it's free and shows on the next screen.
 // pure, so tests and the server agree.
+import { pickDeadline, type Round } from "@/lib/deadline";
+import { isName, isSchoolName } from "@/lib/programme-name";
 
 export type StudyLevel = "undergraduate" | "masters" | "phd";
 
@@ -10,7 +12,7 @@ export interface LibraryProgram {
   degree: string | null;
   url: string | null;
   kind: string | null;
-  deadlines: { date?: string | null; round?: string | null }[] | null;
+  deadlines: Round[] | null;
   funding_signals: { full_funding_realistic?: string | null; english_moi_waiver?: string | null } | null;
   test_policy?: string | null; // required | not_required | optional | waivable | unknown
   tuition_usd?: number | null;
@@ -23,6 +25,10 @@ export interface MatchPrefs {
   budget?: number | null; // per year, tuition and living
   avoidTests?: boolean; // no GRE/GMAT: programmes that require one are left out
   waiver?: boolean; // proving english with a medium-of-instruction letter
+  // which rounds are theirs (lib/deadline)
+  term?: string | null;
+  citizenship?: string | null;
+  otherCitizenship?: string | null;
 }
 
 export interface Match {
@@ -174,15 +180,6 @@ export function fieldScore(name: string, fields: string[] | null | undefined): n
   return best;
 }
 
-// the next application round that's still open, at least a few days out
-export function nextDeadline(deadlines: LibraryProgram["deadlines"], today: string): { date: string; round: string } | null {
-  const min = new Date(Date.parse(`${today}T00:00:00Z`) + 3 * 86_400_000).toISOString().slice(0, 10);
-  const open = (deadlines ?? [])
-    .filter((d): d is { date: string; round?: string | null } => typeof d?.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.date) && d.date >= min)
-    .sort((a, b) => a.date.localeCompare(b.date))[0];
-  return open ? { date: open.date, round: (open.round ?? "").slice(0, 80) } : null;
-}
-
 // the library's names carry research notes in brackets ("ECT+ (Erasmus Mundus Master of Science, coordinated by...")
 export function cleanName(name: string): string {
   let n = name.replace(/\s*\([^)]*\)/g, " ").replace(/\s*\([^)]*$/, " ").split(";")[0].replace(/\s+/g, " ").replace(/\s+,/g, ",").replace(/,\s*$/, "").trim();
@@ -216,11 +213,6 @@ export function cleanSchool(raw: string): string {
   return trimFaculty(s);
 }
 
-const passed = (deadlines: LibraryProgram["deadlines"], today: string) => {
-  const dated = (deadlines ?? []).filter((d) => typeof d?.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.date!));
-  return dated.length > 0 && dated.every((d) => d.date! < today);
-};
-
 // how much the applicant's answers move a programme: funding realism for those who need it, tuition against
 // what they can cover, and whether their way of proving english is accepted
 export function prefScore(a: MatchPrefs, ff: string | null, tuition: number | null, moi: string | null): number {
@@ -252,14 +244,16 @@ export function rankMatches(
     if (p.kind === "scholarship") continue;
     if (!p.school.region || !a.regions.includes(p.school.region)) continue;
     if (/\bonline\b|distance learning/i.test(p.name)) continue; // studying abroad means being there
-    if (NOTE_NAME.test(p.name)) continue;
+    if (NOTE_NAME.test(p.name) || !isName(p.name) || !isSchoolName(p.school.name)) continue;
     const lvl = levelOfDegree(p.degree, p.name);
     if (a.level && lvl !== a.level) continue;
-    if (passed(p.deadlines, today)) continue;
+    // the round that's theirs, at least a few days out. closed to them for this start: not on the list
+    const due = pickDeadline(p.deadlines, today, a, p.school, { minDays: 3 });
+    if (due.state === "closed") continue;
     if (a.avoidTests && p.test_policy === "required") continue;
     const fs = terms.length ? fieldScore(p.name, a.fields) : 0;
     const fieldMatch = fs >= 40;
-    const deadline = nextDeadline(p.deadlines, today);
+    const deadline = due.state === "open" ? { date: due.date, round: due.round } : null;
     const ff = p.funding_signals?.full_funding_realistic ?? null;
     const funding = ff === "likely" ? "fully funded option" : ff === "possible" ? "funding possible" : null;
     const moi = p.funding_signals?.english_moi_waiver ?? null;

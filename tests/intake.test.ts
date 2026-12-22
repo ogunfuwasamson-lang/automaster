@@ -87,28 +87,18 @@ describe("going round in circles", () => {
   });
 });
 
-import { targetDeadline } from "@/lib/fit";
+import { termForDate } from "@/lib/intake";
 
-describe("the deadline that applies", () => {
-  const MSU = [
-    { round: "Fall 2027 (F-1 applicants)", date: "2027-05-01", funding_priority: "unknown" as const, notes: "Rolling review." },
-    { round: "Fall 2027 (general)", date: "2027-08-15", funding_priority: "unknown" as const, notes: "" },
-    { round: "Spring 2027 (F-1 applicants)", date: "2026-10-01", funding_priority: "unknown" as const, notes: "Already passed." },
-    { round: "Spring 2027 (general)", date: "2027-01-15", funding_priority: "unknown" as const, notes: "" },
-    { round: "Summer 2027 (general)", date: "2027-06-01", funding_priority: "unknown" as const, notes: "Not applicable for F-1 applicants." },
+describe("the start an application's own date is for", () => {
+  const MCG = [
+    { round: "regular (international)", date: "2026-12-15", intake: "Fall 2027", notes: "" },
+    { round: "regular (international)", date: "2027-08-01", intake: "Winter 2028", notes: "" },
   ];
-  it("gives an F-1 applicant for fall the F-1 fall round, not the earliest date on the page", () => {
-    expect(targetDeadline(MSU, "2026-11-15")?.date).toBe("2027-01-15"); // the old behaviour, without the applicant
-    expect(targetDeadline(MSU, "2026-11-15", { term: "fall-2027", international: true })?.date).toBe("2027-05-01");
-  });
-  it("skips rounds closed to international applicants", () => {
-    const MCG = [
-      { round: "First deadline", date: "2026-11-15", funding_priority: "no" as const, notes: "these dates are for the Summer 2027 in-person intake" },
-      { round: "Final deadline, international applicants", date: "2027-01-15", funding_priority: "no" as const, notes: "these dates are for the Summer 2027 in-person intake" },
-      { round: "Final deadline, Canadian citizens and PRs", date: "2027-03-15", funding_priority: "no" as const, notes: "Not applicable to international applicants." },
-    ];
-    expect(targetDeadline(MCG, "2026-11-16", { term: "fall-2027", international: true })?.date).toBe("2027-01-15");
-    expect(targetDeadline(MCG, "2027-01-16", { term: "fall-2027", international: true })).toBeNull();
+  it("asks for the start they moved to", () => {
+    expect(termForDate(MCG, "fall-2027", "2027-08-01")).toEqual({ term: { season: "Winter", year: 2028 }, fromProgram: true });
+    expect(termForDate(MCG, "fall-2027", "2026-12-15").term).toEqual({ season: "Fall", year: 2027 });
+    expect(termForDate(MCG, "fall-2027", "2027-02-02").term).toEqual({ season: "Fall", year: 2027 }); // a date no round has
+    expect(termForDate(MCG, "fall-2027", null).term).toEqual({ season: "Fall", year: 2027 });
   });
 });
 

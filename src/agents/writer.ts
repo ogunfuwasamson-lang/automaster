@@ -16,6 +16,7 @@ import { enqueue } from "@/lib/queue";
 import { askForMissingDocs } from "@/lib/doc-data";
 import { markReadyForReview } from "@/lib/review-ready";
 import { withinLimit, nextStep, clichesIn, CLICHES, MAX_ROUNDS, disputedFigures, maskDisputed, placeholdersIn } from "@/lib/writing";
+import { closedNow, sayClosed } from "@/lib/deadline-check";
 
 // strategist -> writer -> red team -> (writer -> red team)* -> ready for the user.
 // hard rule across all three: nothing goes into a draft that isn't in the applicant's profile.
@@ -178,6 +179,12 @@ export const writer: Record<string, Handler> = {
   "strategist.plan": async (job) => {
     const { applicationId } = job.payload as { applicationId: string };
     const db = admin();
+    // the round may have closed since this was queued: no essays for a school that won't take them (lib/deadline-check)
+    const closed = await closedNow(applicationId).catch(() => null);
+    if (closed) {
+      await sayClosed(job.user_id, applicationId, closed);
+      return { skipped: "closed", date: closed.date };
+    }
     const profile = await getProfile(job.user_id);
     const { app, program, school } = await loadApp(job.user_id, applicationId);
     const { data: row } = await db.from("profiles").select("target_term").eq("id", job.user_id).single();

@@ -5,7 +5,7 @@ import type { Profile } from "@/lib/profile";
 import { levelOf, LEVEL_LABEL } from "@/lib/profile";
 
 import { PORTAL_DETAIL_FIELDS, type PortalDetails, type RecommenderRow } from "@/lib/portal-fields";
-import { applicationTerm, isTermAnswer, termLabel } from "@/lib/intake";
+import { termForDate, isTermAnswer, termLabel } from "@/lib/intake";
 export { PORTAL_DETAIL_FIELDS, type PortalDetails, type RecommenderRow } from "@/lib/portal-fields";
 
 export interface SheetEssay {
@@ -76,6 +76,7 @@ export function buildSheet(a: {
   documents: { id: string; kind: string; filename: string }[];
   // the programme's deadline rounds: the term they admit for decides the term applied for (lib/intake)
   deadlines?: { round?: string | null; date?: string | null; notes?: string | null; intake?: string | null }[] | null;
+  deadline?: string | null; // the date this application is working to
   // answers to this application's own portal questions that hold only for it (its term or intake)
   appAnswers?: { question: string; answer: string }[];
 }): FillSheet {
@@ -162,7 +163,7 @@ export function buildSheet(a: {
   set("degree", a.degree);
   set("level", LEVEL_LABEL[levelOf(p)]);
   // the term applied for: the applicant's, unless the programme only starts in another one (mcgill's summer MMA)
-  const intake = applicationTerm(a.deadlines, p.goals.target_term);
+  const intake = termForDate(a.deadlines, p.goals.target_term, a.deadline);
   set("entry_term", intake.term ? termLabel(intake.term) : p.goals.target_term);
   if (intake.term) {
     set("entry_season", intake.term.season);

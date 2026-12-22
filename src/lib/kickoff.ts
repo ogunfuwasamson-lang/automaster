@@ -13,6 +13,8 @@ import { isLocked, placeLibraryShortlist } from "@/lib/free-tier";
 import { searchesForUser } from "@/lib/credit";
 import { holdApplication, lowCreditNotice, releaseApplication } from "@/lib/wallet";
 import { rewardOnIntake } from "@/lib/referrals";
+import { closedNow } from "@/lib/deadline-check";
+import { askForChromeFirst } from "@/lib/chrome-first";
 
 // a new applicant's first shortlist goes to the front of the queue (jobs run oldest first), so they see programmes
 // in their first session instead of waiting behind everyone's background work
@@ -164,10 +166,14 @@ export async function autoPrepare(userId: string): Promise<number> {
     .select("id, program_id")
     .eq("user_id", userId)
     .eq("status", "shortlisted")
+    .or(`target_deadline.is.null,target_deadline.gte.${dayKey()}`) // never one whose date has passed
     .order("target_deadline", { ascending: true, nullsFirst: false })
-    .limit(room);
+    .limit(room + 5);
   let n = 0;
   for (const a of picks ?? []) {
+    if (n >= room) break;
+    // the nearest deadline is the likeliest to be a wrong or closed one: checked against the school's rounds first
+    if (await closedNow(a.id as string).catch(() => null)) continue;
     if (await checkLimit(userId, "application")) break;
     // its credits are set aside first: no credits, no start (the applicant hears once, lib/wallet)
     if (await holdApplication(userId, a.id)) {
@@ -181,6 +187,7 @@ export async function autoPrepare(userId: string): Promise<number> {
     }
     await enqueue({ userId, agent: "strategist", task: "plan", payload: { applicationId: a.id }, idempotencyKey: `auto-prepare:${a.id}` });
     await logEvent({ userId, actor: "system", action: "application.prepare_requested", applicationId: a.id, programId: a.program_id, context: { auto: true } });
+    await askForChromeFirst(userId, a.id as string).catch(() => {});
     n++;
   }
   // every portal emails a code or a link on the way: without gmail, each one waits for the applicant

@@ -3,8 +3,12 @@ import { admin } from "@/lib/supabase/admin";
 import { logEvent } from "@/lib/events";
 import { notify, resolve } from "@/lib/notify";
 import { ATTESTATION } from "@/lib/attest";
-import { extensionPaired, queueRunner } from "@/agents/runner";
-import { portalNeedsChrome } from "@/lib/school-memory";
+import { queueRunner } from "@/agents/runner";
+import { extensionPaired } from "@/lib/extension-paired";
+import { host as hostOf, portalNeedsChrome } from "@/lib/school-memory";
+import { closedNow, type Closed } from "@/lib/deadline-check";
+import { BASICS, basicsMissing } from "@/lib/form-basics";
+import type { PortalDetails } from "@/lib/portal-fields";
 
 // signing an application: the applicant's attestation (lib/attest) over every piece as it stands now. the website's
 // "Approve and sign" (api/applications/[id]/status) and WhatsApp's "Sign" button (lib/whatsapp-sign) both land here.
@@ -18,7 +22,7 @@ export async function approvePacket(
   uid: string,
   id: string,
   opts: { via: "web" | "whatsapp"; approveEssays?: boolean },
-): Promise<{ ok: true; runner: boolean } | { ok: false; error: string }> {
+): Promise<{ ok: true; runner: boolean } | { ok: false; error: string; closed?: Closed; missing?: string[] }> {
   const db = admin();
   const { data: app } = await db
     .from("applications")
@@ -43,6 +47,13 @@ export async function approvePacket(
     pending = [];
   }
   if (pending.length) return { ok: false, error: `approve these first: ${pending.map((p) => p.title).join(", ")}` };
+  // is the round it's for still open? half the signed applications that never went in had closed by the day they were
+  // signed (audit, 22 dec 2026)
+  const closed = await closedNow(id).catch(() => null);
+  if (closed) return { ok: false, error: closed.line, closed };
+  // what every form asks for on its first page, before the agents are standing on it
+  const missing = await missingBasics(uid);
+  if (missing.length) return { ok: false, error: `the school's form also asks for your ${listOf(missing)}`, missing };
   const snapshot = {
     approved_at: new Date().toISOString(),
     via: opts.via,
@@ -65,19 +76,25 @@ export async function approvePacket(
   return { ok: true, runner };
 }
 
+const listOf = (keys: string[]) => {
+  const names = keys.map((k) => BASICS.find((b) => b.key === k)?.say ?? k.replace(/_/g, " "));
+  return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0];
+};
+
+// the first-page details not on file yet (lib/form-basics)
+export async function missingBasics(uid: string): Promise<string[]> {
+  const { data, error } = await admin().from("profiles").select("portal_details").eq("id", uid).maybeSingle();
+  if (error) return []; // can't tell: the form filler asks later, as before
+  return basicsMissing((data?.portal_details ?? {}) as PortalDetails);
+}
+
 // the moment Chrome matters: a signed application is about to meet its portal, and some portals only let the
 // applicant's own browser in. asked once, here, rather than as one of the setup steps
 export async function askForChrome(userId: string, applicationId: string) {
   if (await extensionPaired(userId)) return;
   const { data } = await admin().from("applications").select("portal_url, programs(url, school_id, schools(name))").eq("id", applicationId).maybeSingle();
   const p = data?.programs as unknown as { url: string | null; school_id: string; schools: { name: string } } | null;
-  const portal = data?.portal_url ?? p?.url ?? "";
-  let host = "";
-  try {
-    host = portal ? new URL(portal).hostname.replace(/^www\./, "") : "";
-  } catch {
-    host = "";
-  }
+  const host = hostOf(data?.portal_url ?? p?.url ?? "");
   const blocks = host && p ? await portalNeedsChrome(p.school_id, host).catch(() => null) : null;
   await notify({
     userId,

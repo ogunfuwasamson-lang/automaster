@@ -4,6 +4,7 @@ import { enqueue } from "@/lib/queue";
 import { logEvent } from "@/lib/events";
 import { normalizeUrl } from "@/lib/portal-url";
 import { SCHOLARSHIP_DEGREE } from "@/lib/scholarship-kind";
+import { isSchoolName } from "@/lib/programme-name";
 export { isScholarship, SCHOLARSHIP_DEGREE } from "@/lib/scholarship-kind";
 
 // applying for a scholarship = an application whose "program" is the scholarship, under its sponsor. from there the
@@ -38,7 +39,7 @@ export async function startScholarship(userId: string, userFundingId: string, by
   // the sponsor is the "school": a school's own award sits under that school, an outside award under its sponsor
   let schoolId = o.school_id;
   if (!schoolId) {
-    const sponsor = (o.sponsor || o.name).trim();
+    const sponsor = (isSchoolName(o.sponsor) ? o.sponsor! : o.name).trim();
     const { data: school, error } = await db
       .from("schools")
       .upsert({ slug: `award-${slug(sponsor)}`, name: sponsor, website: o.url ? new URL(normalizeUrl(o.url) ?? o.url).origin : null }, { onConflict: "slug" })

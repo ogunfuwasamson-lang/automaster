@@ -17,7 +17,7 @@ export function ReconButton({ running, hasRows }: { running: boolean; hasRows: b
         setBusy(true);
         const res = await fetch("/api/recon/start", { method: "POST" });
         if (!res.ok) toast.error((await res.json().catch(() => ({}))).error ?? "Couldn't start the search");
-        else toast.success("Recon is searching. New programs appear here as they're checked.");
+        else toast.success("Your agents are searching. New programmes appear here as they're checked.");
         setBusy(false);
         router.refresh();
       }}
@@ -187,7 +187,7 @@ export function Preferences({ regions, degreeTypes, allRegions, level, maxRegion
             <Check className="size-4" aria-hidden />
             {saving ? "Saving…" : "Save"}
           </Button>
-          <span className="text-xs text-muted">{!sel.length ? "Pick at least one region." : "Recon searches each region from its top-ranked schools down."}</span>
+          <span className="text-xs text-muted">{!sel.length ? "Pick at least one region." : "The agents search each region from its top-ranked schools down."}</span>
         </div>
       </div>
     </details>

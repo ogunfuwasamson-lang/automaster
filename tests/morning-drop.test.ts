@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { daySlot, localMorningUTC, researchAt } from "@/lib/drop";
-import { cleanName, fieldScore, fieldTerms, levelOfDegree, nextDeadline, rankMatches, type LibraryProgram } from "@/lib/match-rules";
+import { cleanName, fieldScore, fieldTerms, levelOfDegree, rankMatches, type LibraryProgram } from "@/lib/match-rules";
 
 describe("morning drop", () => {
   it("puts three programmes on each morning, regions mixed", () => {
@@ -64,11 +64,6 @@ describe("instant matches", () => {
   it("strips research notes from names", () => {
     expect(cleanName("Online MSc in Innovation & Entrepreneurship (recommended track; Executive MSc track also exists)")).toBe("Online MSc in Innovation & Entrepreneurship");
     expect(cleanName("ECT+ (Erasmus Mundus Master of Science, coordinated by EHU; consortium of six)")).toBe("ECT+ (Erasmus Mundus Master of Science)");
-  });
-
-  it("skips rounds that have passed", () => {
-    expect(nextDeadline([{ date: "2026-11-01" }, { date: "2027-01-10", round: "R2" }], "2026-11-14")).toEqual({ date: "2027-01-10", round: "R2" });
-    expect(nextDeadline([{ date: "2026-11-15" }], "2026-11-14")).toBeNull(); // too close to start
   });
 
   it("matches level, region and field, funded first, at most two a school", () => {

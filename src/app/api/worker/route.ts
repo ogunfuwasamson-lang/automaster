@@ -15,6 +15,7 @@ import { aiDown, aiPausedUntil, ensureAiWorks } from "@/lib/ai-health";
 import { pauseExpiryWhileDown } from "@/lib/wallet";
 import { reconcileCheckouts } from "@/lib/billing";
 import { nudgeReviews, nudgeWaiting } from "@/lib/review-ready";
+import { redateApplications, remindSigned } from "@/lib/deadline-check";
 import { sendPayNudges } from "@/lib/nudge";
 import { warnIfCreditLow } from "@/lib/credit";
 import { askToConnect, syncDueCalendars } from "@/lib/calendar-sync";
@@ -51,6 +52,8 @@ async function handle(req: NextRequest) {
   if (tick) await sweepOrphans().catch(caught("orphans", 0));
   // applications waiting on the applicant's sign-off with a deadline inside a week: remind them (once per step)
   if (tick) await nudgeReviews().catch(caught("nudgeReviews", 0));
+  if (await due("redate")) await redateApplications().catch(caught("redate", null));
+  if (await due("signedDue")) await remindSigned().catch(caught("signedDue", 0));
   if (await due("nudgeWaiting")) await nudgeWaiting().catch(caught("nudgeWaiting", 0));
   // one message when something needs an applicant who has gone quiet (lib/whatsapp-server)
   if (await due("whatsapp")) await sweepWhatsApp().catch(caught("whatsapp", null));

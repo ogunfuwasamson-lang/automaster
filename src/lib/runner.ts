@@ -39,7 +39,7 @@ const NON_ESSAY = new Set(["strategy", "fee_plan", "funding_plan", "video_or_int
 export async function loadApp(userId: string, applicationId: string) {
   const { data } = await admin()
     .from("applications")
-    .select("id, status, packet_approved_at, attested_at, packet_snapshot, portal_url, runner_status, program_id, programs(name, degree, url, app_fee_usd, school_id, deadlines, schools(name, country)), artifacts(id, kind, title, prompt, current_version, artifact_versions(version, content, user_approved_at))")
+    .select("id, status, target_deadline, packet_approved_at, attested_at, packet_snapshot, portal_url, runner_status, program_id, programs(name, degree, url, app_fee_usd, school_id, deadlines, schools(name, country)), artifacts(id, kind, title, prompt, current_version, artifact_versions(version, content, user_approved_at))")
     .eq("id", applicationId)
     .eq("user_id", userId)
     .maybeSingle();
@@ -87,6 +87,7 @@ export async function loadSheet(userId: string, applicationId: string): Promise<
     essays,
     documents: docs ?? [],
     deadlines: p.deadlines,
+    deadline: (app.target_deadline as string | null) ?? null,
     // this application's own term and intake answers (they never go on the profile: lib/intake)
     appAnswers: (termAnswers ?? []).filter((q) => q.answer && isTermAnswer(q.question as string, q.answer as string)).map((q) => ({ question: q.question as string, answer: q.answer as string })),
   });

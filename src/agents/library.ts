@@ -12,6 +12,7 @@ import { findInstitution, isDefunct, linkSchool, registryBrief } from "@/lib/ins
 import { pickTargets, type Want, type LibraryRow } from "@/lib/library-targets";
 import { Candidates, ProgramFacts, slugify, upsertProgram } from "./recon";
 import { searchableRegions, usStudyBlocked } from "@/lib/us-visa-suspension";
+import { namesFor } from "@/lib/programme-name";
 
 // growing the checked programme list on its own (founder's call, 25 nov 2026: 500 more programmes, about 100 a day,
 // ~$35). each day it picks what applicants ask for (field, level, destination) with the fewest programmes on file,
@@ -180,7 +181,10 @@ read the starting url first, then the fees, funding and how-to-apply pages it li
       schema: ProgramFacts,
       maxTokens: 6000,
     });
-    if (!facts.program_name || !facts.school_name) return { skipped: "nothing usable found" };
+    const names = namesFor({ school: facts.school_name, program: facts.program_name }, { school: p.school, program: p.program });
+    if (!names) return { skipped: "nothing usable found" };
+    facts.school_name = names.school;
+    facts.program_name = names.program;
     // the checked list promises dates and costs: a programme whose official pages couldn't be read (KU Leuven's and
     // ETH's refused the reader on the first night) stays off it rather than going on with nothing but its name
     const dated = facts.deadlines.some((d) => /^\d{4}-\d{2}-\d{2}$/.test(d.date.trim()));
