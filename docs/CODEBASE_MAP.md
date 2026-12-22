@@ -399,7 +399,7 @@ accounts are listed in `lib/team.ts`. Staff verdicts on catalog records are save
 | `runner-guard.test.ts`, `school-id.test.ts`, `issued-login.test.ts` | Runner rules, label mapping, email parsing |
 | `ai-health.test.ts`, `pricing.test.ts` | Outages, enum repair, cost |
 | `policy.test.ts`, `security.test.ts` | The dial and security guards |
-| `db.test.ts` | Database rules (needs `TEST_DATABASE_URL`) |
+| `db.test.ts` | Database rules, and every column the code reads exists (needs `TEST_DATABASE_URL`) |
 | `move-plan.test.ts`, `after-admission.test.ts`, `move-redesign.test.ts` | The move plan and the visa's clock, the decision watch, offers, WhatsApp after an admission, credits, privacy, the money view, the agents' feed |
 | `monid.test.ts`, `scam.test.ts`, `markdown-safe.test.ts` | The Monid client, scam signals, safe markdown |
 | `evals.test.ts`, `evals-pages.test.ts` | Real portal questions and saved stop pages; `evals/baseline.json` only moves up |

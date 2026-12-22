@@ -3,7 +3,7 @@ import { copyPath, planCopies } from "@/lib/file-copy-plan";
 
 const U = "11111111-2222-4333-8444-555555555555";
 const name = (i: number) => `${U}/doc-${i}/cv.pdf`;
-let rows: { storage_path: string; mime: string }[] = [];
+let rows: { storage_path: string; mime_type: string }[] = [];
 const saved = vi.fn();
 vi.mock("@/lib/gmail", () => ({ appUrl: () => "https://tryivyward.com" }));
 const q = { select: () => q, not: () => q, order: () => q, range: async (a: number) => ({ data: a ? [] : rows, error: null }), upsert: async (r: { value: string }) => void saved(JSON.parse(r.value)) };
@@ -46,7 +46,7 @@ describe("a sweep", () => {
     vi.unstubAllEnvs();
   });
   it("copies what's missing, drops what was deleted, and writes down the result", async () => {
-    rows = [1, 2, 3].map((i) => ({ storage_path: name(i), mime: "application/pdf" }));
+    rows = [1, 2, 3].map((i) => ({ storage_path: name(i), mime_type: "application/pdf" }));
     kept = [name(3), name(9)];
     expect(await sweepFileCopies()).toMatchObject({ files: 3, copied: 2, dropped: 1, left: 0, failed: 0 });
     const puts = sent.filter((s) => s.method === "PUT");
@@ -55,7 +55,7 @@ describe("a sweep", () => {
     expect(saved).toHaveBeenCalledTimes(1);
   });
   it("tells the operator what failed without naming anyone's file", async () => {
-    rows = [{ storage_path: `${U}/lost/Ada Obi passport.pdf`, mime: "application/pdf" }, { storage_path: name(1), mime: "application/pdf" }];
+    rows = [{ storage_path: `${U}/lost/Ada Obi passport.pdf`, mime_type: "application/pdf" }, { storage_path: name(1), mime_type: "application/pdf" }];
     const e = await sweepFileCopies().catch((x: Error) => x.message);
     expect(e).toBe("1 of 2 files weren't copied; the last said: Object not found");
     expect(saved.mock.calls[0][0]).toMatchObject({ copied: 1, failed: 1 });
