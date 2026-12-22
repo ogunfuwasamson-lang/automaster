@@ -5,22 +5,22 @@ export const testWaivers: Guide = {
   title: "GRE, GMAT and IELTS waivers: when you can skip the test",
   seoTitle: "GRE, GMAT & IELTS waivers: apply without the test",
   description:
-    "When programs waive the GRE or GMAT, when an English test isn't needed, how to ask for a waiver, and when taking the test anyway is the smarter move.",
+    "When programmes waive the GRE or GMAT, when an English test isn't needed, how to ask for a waiver, and when taking the test anyway is the smarter move.",
   category: "Applying",
   updated: "2026-10-31",
   keywords: ["GRE waiver", "GMAT waiver", "IELTS waiver", "masters without GRE", "study abroad without IELTS", "English proficiency waiver", "medium of instruction letter"],
   answer:
-    "Many master's programs have made the GRE optional or dropped it, and many MBA programs grant GMAT/GRE waivers for strong work experience or quantitative records. English tests are often waived if your degree was taught in English (proven with a medium-of-instruction letter) or, at many UK universities, if you have a qualifying English grade such as a WAEC or NECO credit. Each program sets its own rules, so check the admissions page and ask in writing if your case is borderline.",
+    "Many master's programmes have made the GRE optional or dropped it, and many MBA programs grant GMAT/GRE waivers for strong work experience or quantitative records. English tests are often waived if your degree was taught in English (proven with a medium-of-instruction letter) or, at many UK universities, if you have a qualifying English grade such as a WAEC or NECO credit. Each programme sets its own rules, so check the admissions page and ask in writing if your case is borderline.",
   body: `
 ## GRE and GMAT
 
-- **Test-optional programs** accept applications without scores. Submitting a strong score can still help.
-- **Test-waiver programs** require scores unless you meet criteria: years of work experience, a quantitative degree, strong grades, or professional certifications. MBA programs commonly offer waivers on request.
-- **No-test programs** don't consider scores at all.
+- **Test-optional programmes** accept applications without scores. Submitting a strong score can still help.
+- **Test-waiver programmes** require scores unless you meet criteria: years of work experience, a quantitative degree, strong grades, or professional certifications. MBA programs commonly offer waivers on request.
+- **No-test programmes** don't consider scores at all.
 
 ### How to ask for a GRE or GMAT waiver
 
-Most programs have a form in the application. Where there isn't one, email admissions with your degree, grades in quantitative courses, work experience and why the test wouldn't add information. Ask early: a refusal leaves you time to book the test.
+Most programmes have a form in the application. Where there isn't one, email admissions with your degree, grades in quantitative courses, work experience and why the test wouldn't add information. Ask early: a refusal leaves you time to book the test.
 
 ## English tests (IELTS, TOEFL, PTE, Duolingo)
 
@@ -37,14 +37,14 @@ Scholarships and visas can set their own rules, separate from the university's.
 
 - When scores are optional but your grades are weak or from an unfamiliar system.
 - When a scholarship or funding round needs scores.
-- When you're applying to many programs with mixed rules.
+- When you're applying to many programmes with mixed rules.
 
 ## How Ivyward helps
 
-For each program, Ivyward's research reports whether tests are required, optional or waivable, the waiver rules, and whether a medium-of-instruction letter from your university is accepted. Where a waiver needs a request, it drafts one from your record for you to approve.
+For each programme, Ivyward's research reports whether tests are required, optional or waivable, the waiver rules, and whether a medium-of-instruction letter from your university is accepted. Where a waiver needs a request, it drafts one from your record for you to approve.
 `,
   faq: [
-    ["Can I get a master's abroad without the GRE?", "Yes. Many programs are test-optional or don't use the GRE. Others grant waivers for strong records or work experience."],
+    ["Can I get a master's abroad without the GRE?", "Yes. Many programmes are test-optional or don't use the GRE. Others grant waivers for strong records or work experience."],
     ["Can Nigerians study in the UK without IELTS?", "Often. Many UK universities accept a WAEC or NECO English credit or a degree taught in English. Check each university's requirements."],
     ["What is a medium of instruction letter?", "A letter from your university confirming that your degree was taught in English, which many universities accept instead of an English test."],
   ],

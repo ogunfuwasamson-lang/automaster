@@ -15,8 +15,8 @@ export const metadata = { title: "Documents" };
 
 const KIND_LABEL: Record<string, string> = Object.fromEntries(DOC_KINDS);
 const NEEDED: [string, string, string][] = [
-  ["cv", "CV or résumé", "Every portal asks for one"],
-  ["transcript", "Transcript", "Most portals ask for unofficial copies first"],
+  ["cv", "CV or résumé", "Every application form asks for one"],
+  ["transcript", "Transcript", "Most application forms ask for unofficial copies first"],
   ["degree_certificate", "Degree certificate", "Needed for master's and PhD"],
   ["test_score", "Test scores", "Only if your schools want them"],
 ];
@@ -40,7 +40,7 @@ export default async function Documents() {
   return (
     <div className="mx-auto max-w-4xl">
       {reading && <AutoRefresh every={10000} />}
-      <PageHeader title="Documents" description="Upload once. Agents read each file into your profile and attach it where portals ask. No passport needed." />
+      <PageHeader title="Documents" description="Upload once. Agents read each file into your profile and attach it where application forms ask. No passport needed." />
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_16rem]">
         <div className="min-w-0 space-y-8">
@@ -123,7 +123,7 @@ export default async function Documents() {
               </ul>
             </>
           )}
-          <h2 className="text-sm font-semibold">What portals ask for</h2>
+          <h2 className="text-sm font-semibold">What application forms ask for</h2>
           <ul className="space-y-3 rounded-3xl border border-line bg-surface shadow-card p-4 text-sm">
             {NEEDED.map(([k, label, hint]) => (
               <li key={k} className="flex gap-2.5">

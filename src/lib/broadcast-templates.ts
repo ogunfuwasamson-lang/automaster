@@ -27,8 +27,8 @@ Our new channel, Global Scholarship by Ivyward AI, posts 5 scholarship and fundi
 ### See where each application stands
 Every application now has a simple progress line and one sentence on what's happening. Your home page shows everything that's waiting on you in one list, each with one button.
 
-### The agents find the real application portal
-Before they start, the agents now find and check each school's actual application portal, so they don't get lost on programme pages. If a school needs you to create the portal account yourself, Ivyward shows you the link, the email and the password to use.
+### The agents find the real application form
+Before they start, the agents now find and check each school's actual application form, so they don't get lost on programme pages. If a school needs you to create the application account yourself, Ivyward shows you the link, the email and the password to use.
 
 ### The right intake, the right deadline, the right boxes
 Fixes from real submissions: the agents choose the intake your programme actually admits for, use the international deadline that applies to you, and fill parent and emergency-contact boxes with the right people, never your own name.

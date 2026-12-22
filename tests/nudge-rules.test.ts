@@ -29,7 +29,7 @@ describe("nudges", () => {
     const n = copy("deadline", pack, { prices: true }, { deadline: { on: true, headline: "{school}: {days} days left", body: "", cta: "Do it" } });
     expect(n.headline).toBe("University of Leeds: 30 days left");
     expect(n.cta).toBe("Do it");
-    expect(n.body).toMatch(/Portals/);
+    expect(n.body).toMatch(/Application sites/);
   });
   it("emails never carry a price; the app does", () => {
     for (let s = 0; s < 5; s++) {

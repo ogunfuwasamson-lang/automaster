@@ -20,7 +20,7 @@ export const FAQ: [string, string][] = [
   ],
   [
     "Which degrees and countries does it cover?",
-    "Bachelor's, master's (including MBA) and PhD programs in any field, at schools in any country with an online application. You choose the regions; the agents search them, from the top-ranked schools down.",
+    "Bachelor's, master's (including MBA) and PhD programmes in any field, at schools in any country with an online application. You choose the regions; the agents search them, from the top-ranked schools down.",
   ],
   [
     "Does it write my essays for me?",
@@ -36,7 +36,7 @@ export const FAQ: [string, string][] = [
   ],
   [
     "What if a school's application site blocks automated browsers?",
-    "The application moves to your own Chrome. With the free Ivyward runner extension, the agents finish it in a tab you can watch, signed in as you. When a bot check appears, the tab comes forward for you to tick; the agents never solve bot checks themselves.",
+    "The application moves to your own Chrome. With the free Ivyward extension, the agents finish it in a tab you can watch, signed in as you. When a bot check appears, the tab comes forward for you to tick; the agents never solve bot checks themselves.",
   ],
   [
     "What happens when an application form asks something my profile doesn't cover?",
@@ -48,7 +48,7 @@ export const FAQ: [string, string][] = [
   ],
   [
     "Can Ivyward get my application fees waived?",
-    "It tries before you pay. The agents check each program's fee waiver rules, apply for any waiver you qualify for, and where there's no form they draft a short request for you to approve. The application waits for the answer, so you don't pay a fee that could have been waived.",
+    "It tries before you pay. The agents check each programme's fee waiver rules, apply for any waiver you qualify for, and where there's no form they draft a short request for you to approve. The application waits for the answer, so you don't pay a fee that could have been waived.",
   ],
   [
     "Is there an AI that applies to universities for me?",
@@ -56,7 +56,7 @@ export const FAQ: [string, string][] = [
   ],
   [
     "Does Ivyward work for Nigerian and other African students?",
-    "Yes, it was built for international applicants, including those from Nigeria, Ghana and Kenya. It shortlists programs with funding and fee waivers, and asks for waivers for you. In Nigeria, ₦10,000 buys 60 credits, and an application uses 10.",
+    "Yes, it was built for international applicants, including those from Nigeria, Ghana and Kenya. It shortlists programmes with funding and fee waivers, and asks for waivers for you. In Nigeria, ₦10,000 buys 60 credits, and an application uses 10.",
   ],
   [
     "Which university application systems does Ivyward work with?",

@@ -438,7 +438,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             {rows.length ? (
               <AppList rows={rows} />
             ) : (
-              <Empty title="No applications yet" body="Build your shortlist, then prepare the programs you like." action={<ButtonLink href="/shortlist">Open shortlist</ButtonLink>} />
+              <Empty title="No applications yet" body="Build your shortlist, then prepare the programmes you like." action={<ButtonLink href="/shortlist">Open shortlist</ButtonLink>} />
             )}
           </Card>
       {(fresh.programs.length > 0 || fresh.awards.length > 0 || (fresh.upcoming > 0 && !shortlistRun)) && (
@@ -496,7 +496,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                     const text = describe(e);
                     if (!text) return null;
                     const who = actorLabel(e.actor);
-                    const [Icon, tone] = ACTOR_ICON[who] ?? [Sparkles, "text-neutral-700 bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300"];
+                    const [Icon, tone] = ACTOR_ICON[e.actor === "user" ? "you" : e.actor.replace(/^agent:/, "")] ?? [Sparkles, "text-neutral-700 bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300"];
                     return (
                       <li key={e.id} className="flex gap-3 border-b border-dashed border-line py-3 last:border-0">
                         <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${tone}`}>

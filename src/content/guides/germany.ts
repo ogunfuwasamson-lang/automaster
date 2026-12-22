@@ -40,7 +40,7 @@ Non-EU students can work a limited number of days per year under current rules. 
 
 ## How Ivyward helps
 
-Ivyward finds English-taught programmes that fit your background, tells you whether each uses uni-assist or direct application, drafts your motivation letters from your own record, and fills in the portals. It also matches you to DAAD and Erasmus Mundus scholarships.
+Ivyward finds English-taught programmes that fit your background, tells you whether each uses uni-assist or direct application, drafts your motivation letters from your own record, and fills in the application forms. It also matches you to DAAD and Erasmus Mundus scholarships.
 `,
   faq: [
     ["Is a master's in Germany really free?", "At most public universities there's no tuition, only a semester contribution. Baden-Württemberg and some programmes charge non-EU students, and private universities charge tuition."],

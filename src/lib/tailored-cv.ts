@@ -13,11 +13,11 @@ const CvOut = z.object({
   sections: z.array(z.object({ title: z.string(), items: z.array(z.object({ title: z.string(), org: z.string(), dates: z.string(), bullets: z.array(z.string()) })) })),
 });
 
-const SYSTEM = `you write a one-to-two page CV for a university application, tailored to one program.
+const SYSTEM = `you write a one-to-two page CV for a university application, tailored to one programme.
 use only the facts given. you may choose which facts to include, order them, and reword them plainly. you may not add an achievement, number, organisation, title, date, skill or award that isn't in the facts. a number in a bullet must be exactly a number in the facts.
 sections, in the order that serves this program: Education, Experience, Projects or Leadership (when there are any), Awards (when there are any), Skills and languages, Test scores (when they help). leave out a section with nothing in it.
-bullets: start with a verb, one line each, at most four per item, the ones this program would care about first.
-headline: one plain line saying who the applicant is in this program's terms (no adjectives like "passionate", "dynamic").`;
+bullets: start with a verb, one line each, at most four per item, the ones this programme would care about first.
+headline: one plain line saying who the applicant is in this programme's terms (no adjectives like "passionate", "dynamic").`;
 
 export const cvPath = (userId: string, applicationId: string) => `${userId}/generated/${applicationId}-cv.json`;
 

@@ -267,7 +267,7 @@ const REASON: Record<string, string> = {
   missing: "Missing profile detail or document",
   verification: "Waiting on a verification email",
   login: "Saved password rejected",
-  account: "Couldn't create the portal account",
+  account: "Couldn't create the application account",
   blocked: "Portal blocked the agents",
   captcha: "Bot check",
   unpaid: "Waiting for the applicant to pay",
@@ -301,35 +301,35 @@ const EVENT: Record<string, string> = {
   "application.ready_for_review": "Essays finished: handed to the applicant for sign-off",
   "references.missing": "An application needs references and no referee email is on file",
   "runner.corrections": "Applicant corrected the agents' answers in Chrome",
-  "runner.status_changed": "A submitted application's portal changed",
-  "runner.status_checked": "Checked a submitted portal (no change)",
-  "application.deadline_from_page": "Deadline saved from a program page",
+  "runner.status_changed": "A submitted application's application form changed",
+  "runner.status_checked": "Checked a submitted application form (no change)",
+  "application.deadline_from_page": "Deadline saved from a programme page",
   "application.submitted": "Application marked submitted",
   "inbox.submission_receipt": "School confirmed a submission by email",
-  "runner.started": "Agents started on a portal",
+  "runner.started": "Agents started on an application form",
   "runner.needs_you": "Agents stopped and asked the applicant",
-  "runner.account_created": "Agents created a portal account",
-  "runner.portal_found": "Agents found the application portal",
+  "runner.account_created": "Agents created a application account",
+  "runner.portal_found": "Agents found the application form",
   "runner.questions": "Agents asked the applicant questions",
   "runner.queued": "Sent an application to the agents",
   "runner.error": "Agent run hit an error",
   "runner.requeued": "Run queued again",
   "runner.cancelled": "Run cancelled",
   "runner.paused": "Run paused",
-  "runner.login_revealed": "Looked at a saved portal login",
+  "runner.login_revealed": "Looked at a saved school login",
   "runner.moved_to_chrome": "Moved a run to the Chrome extension",
   "interview.turn": "Talked to the interviewer",
   "profile.patched": "Profile updated",
   "profile.details_saved": "Saved personal details",
-  "profile.portal_answer": "Answered a portal question",
+  "profile.portal_answer": "Answered an application form question",
   "profile.consolidated": "Profile tidied by the agents",
   "document.uploaded": "Uploaded a document",
   "document.extracted": "Agents read a document",
-  "recon.requested": "Asked for program research",
-  "recon.discovered": "Research found programs",
-  "program.shortlisted": "Program added to the shortlist",
-  "application.shortlisted": "Shortlisted a program",
-  "program.dropped": "Program dropped",
+  "recon.requested": "Asked for programme research",
+  "recon.discovered": "Research found programmes",
+  "program.shortlisted": "Programme added to the shortlist",
+  "application.shortlisted": "Shortlisted a programme",
+  "program.dropped": "Programme dropped",
   "application.prepare_requested": "Asked the agents to prepare an application",
   "application.planned": "Application planned",
   "artifact.drafted": "Essay drafted",
@@ -767,10 +767,10 @@ export async function UserView({ id, range: r, everyone, stopped }: { id: string
               </h2>
               <p className="mt-1.5 text-[13.5px]">{a.note || "No note from the agents."}</p>
               <p className="mt-1.5 text-[12.5px] text-muted">
-                {a.reason ? `${reasonLabel(a.reason)} · ` : ""}stopped {ago(a.updated)} · they see &ldquo;Ivyward is working on this school&apos;s portal&rdquo;
+                {a.reason ? `${reasonLabel(a.reason)} · ` : ""}stopped {ago(a.updated)} · they see &ldquo;Ivyward is working on this school&apos;s application form&rdquo;
               </p>
               <Link href={href("portals", r, everyone)} className="tap mt-3 inline-flex min-h-9 items-center rounded-[9px] bg-ink px-3.5 text-[13px] font-medium text-on-ink">
-                Open portal runs
+                Open application form runs
               </Link>
             </section>
           ))}
@@ -981,7 +981,7 @@ export async function PortalsView({ range: r, everyone }: { range: Range; everyo
                 </tr>
               ))
             ) : (
-              <Empty cols={7}>The agents didn&apos;t work on any portal in {r.label}.</Empty>
+              <Empty cols={7}>The agents didn&apos;t work on any application form in {r.label}.</Empty>
             )}
           </Table>
         </Panel>
@@ -1257,7 +1257,7 @@ export async function LearningView() {
   type R = { tier: string; total: number; correct: number; wrong: number; asked_ok: number; filled_should_ask: number; left: number; detail: { id: string; stage: string; got?: string; ok: boolean }[] };
   return (
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
-      <Panel title="Evals" note="Questions real portals asked, answered for a made-up applicant. The rules run in every test; the model runs are kept here." scroll="xl">
+      <Panel title="Evals" note="Questions real application forms asked, answered for a made-up applicant. The rules run in every test; the model runs are kept here." scroll="xl">
         <div className="space-y-3 border-b border-line px-4 py-3 text-[13.5px]">
           <p>
             Rules: <b>{rules.filter((x) => PASS.includes(x.verdict)).length}</b> of {QUESTIONS.length} handled, {rules.filter((x) => x.verdict === "unresolved").length} left for the model,{" "}

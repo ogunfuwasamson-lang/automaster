@@ -1,4 +1,4 @@
-// the Ivyward runner on the Chrome Web Store (published and public since 2 Nov 2026)
+// the Ivyward extension on the Chrome Web Store (published and public since 2 Nov 2026, listed there as "Ivyward runner")
 export const CHROME_STORE_ID = "blccjbkkijhejelihanjilmkapoigffl";
 export const CHROME_STORE_URL = `https://chromewebstore.google.com/detail/${CHROME_STORE_ID}`;
 

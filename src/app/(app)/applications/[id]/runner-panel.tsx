@@ -496,7 +496,7 @@ export function RunnerPanel(props: {
         </p>
       )}
 
-      {confirmCancel && <p className="text-sm text-muted">Cancelling stops the agents and clears their progress on the site. Any account they made stays in Portal logins. Tap Cancel submission again to confirm.</p>}
+      {confirmCancel && <p className="text-sm text-muted">Cancelling stops the agents and clears their progress on the site. Any account they made stays in School logins. Tap Cancel submission again to confirm.</p>}
 
       {/* the quiet row: notes, the explanation, and pausing or cancelling this one application */}
       <div className="-mx-2 flex flex-wrap items-center justify-between gap-1 border-t border-neutral-100 pt-2 dark:border-neutral-800">

@@ -59,7 +59,7 @@ export const deadlines2027: Guide = {
 - **Eight weeks before:** referees asked, tests done, statement drafted.
 - **Three weeks before:** fee waiver requested (many schools need this earlier than the application deadline).
 - **One week before:** everything uploaded, references confirmed.
-- **Submit a few days early.** Portals slow down on deadline day.
+- **Submit a few days early.** Application sites slow down on deadline day.
 
 ## How Ivyward helps
 
@@ -97,7 +97,7 @@ export const ireland: Guide = {
   body: `
 ## Applying
 
-- Apply direct on each university's portal; most taught master's degrees are one year.
+- Apply direct on each university's application form; most taught master's degrees are one year.
 - Many courses are rolling, so apply in the autumn or early winter for the best chance and for university scholarships.
 - Typical documents: transcripts, personal statement, references, English test or exemption, CV.
 
@@ -119,7 +119,7 @@ Master's graduates can apply for the **Stamp 1G**: an initial 12 months, which c
 
 ## How Ivyward helps
 
-Ivyward includes Irish programs in your shortlist when Ireland is one of your regions, fills in each university's portal and finds the scholarships you qualify for.
+Ivyward includes Irish programmes in your shortlist when Ireland is one of your regions, fills in each university's application form and finds the scholarships you qualify for.
 `,
   faq: [
     ["How much money do I need for an Irish student visa?", "€10,000 for the first year of living costs for courses over eight months, plus proof that at least €6,000 of tuition is paid and access to funds for later years."],
@@ -141,7 +141,7 @@ export const netherlands: Guide = {
   updated: U,
   keywords: ["masters in the Netherlands", "study in Netherlands for international students", "Studielink", "Netherlands residence permit student 2026", "Holland scholarship", "English taught masters Netherlands"],
   answer:
-    "You apply for Dutch master's degrees through Studielink and the university's own portal, usually by 1 February to 1 May for non-EU applicants (earlier for scholarships). Most master's degrees are taught in English. The university applies for your residence permit, and in 2026 you must show €1,130.77 a month for living costs at university level, on top of tuition, which for non-EU students is much higher than for EU students.",
+    "You apply for Dutch master's degrees through Studielink and the university's own site, usually by 1 February to 1 May for non-EU applicants (earlier for scholarships). Most master's degrees are taught in English. The university applies for your residence permit, and in 2026 you must show €1,130.77 a month for living costs at university level, on top of tuition, which for non-EU students is much higher than for EU students.",
   body: `
 ## Applying
 
@@ -202,7 +202,7 @@ Most awards publish their criteria. Common ones:
 |---|---|
 | Leadership awards (Chevening, Knight-Hennessy, Rhodes) | Influence, initiative, and people following you |
 | Development awards (Commonwealth, JJ/WBGSP, DAAD EPOS) | A specific problem at home and how the degree helps you solve it |
-| Academic awards (Clarendon, Erasmus Mundus) | Academic excellence and fit with the program |
+| Academic awards (Clarendon, Erasmus Mundus) | Academic excellence and fit with the programme |
 | Need-based awards (Mastercard Foundation) | Circumstances, resilience and commitment to community |
 
 ## A structure that works for most prompts
@@ -280,7 +280,7 @@ A US job résumé is short and sales-focused. An admissions CV is complete and f
 
 ## How Ivyward helps
 
-Ivyward reads your CV when you upload it, builds your profile from it, and keeps your statements and every portal entry consistent with it, so dates, titles and results match everywhere.
+Ivyward reads your CV when you upload it, builds your profile from it, and keeps your statements and every form entry consistent with it, so dates, titles and results match everywhere.
 `,
   faq: [
     ["How long should a CV be for a master's application?", "One to two pages is typical. A PhD CV can be longer."],
@@ -320,7 +320,7 @@ export const scams: Guide = {
 
 ## Application fees vs scams
 
-Real universities do charge application fees, paid on their own portal. Pay only there, never by transfer to a person.
+Real universities do charge application fees, paid on their own site. Pay only there, never by transfer to a person.
 
 ## If you've paid
 
@@ -328,10 +328,10 @@ Contact your bank immediately, report it to the institution being impersonated a
 
 ## How Ivyward keeps you safe
 
-Ivyward only applies on universities' own portals, and you pay application fees to schools directly; card details never reach Ivyward. The agents only use official contact addresses for schools.
+Ivyward only applies on universities' own sites, and you pay application fees to schools directly; card details never reach Ivyward. The agents only use official contact addresses for schools.
 `,
   faq: [
-    ["Do real scholarships charge application fees?", "Scholarships themselves almost never do. Universities may charge an application fee for admission, paid on their official portal."],
+    ["Do real scholarships charge application fees?", "Scholarships themselves almost never do. Universities may charge an application fee for admission, paid on their official site."],
     ["How can I tell if an admission letter is fake?", "Confirm it on the university's official applicant portal or by contacting admissions through details on the official website."],
   ],
   sources: [["US Federal Trade Commission: scholarship and financial aid scams", "https://consumer.ftc.gov/articles/how-avoid-scholarship-financial-aid-scams"]],
@@ -380,7 +380,7 @@ Ivyward tracks each school's rounds and aims your applications at the earliest s
 `,
   faq: [
     ["Which MBA round should I apply in?", "Round 1 or 2. International applicants usually apply by Round 2 to allow time for visas and scholarships."],
-    ["Can I get an MBA without the GMAT?", "Often. Many programs accept the GRE or Executive Assessment, and many grant waivers for strong records."],
+    ["Can I get an MBA without the GMAT?", "Often. Many programmes accept the GRE or Executive Assessment, and many grant waivers for strong records."],
   ],
   sources: [["GMAC: GMAT exam", "https://www.mba.com/exams/gmat-exam"]],
   related: ["how-to-write-a-scholarship-essay", "letters-of-recommendation", "universities/hec-paris"],

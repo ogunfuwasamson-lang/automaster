@@ -34,7 +34,7 @@ export const emailProfessor: Guide = {
 >
 > Dear Professor [Surname],
 >
-> I'm a [current role, e.g. "data analyst at X" or "final-year MSc student in Y at Z"] applying for PhD programs starting in [intake].
+> I'm a [current role, e.g. "data analyst at X" or "final-year MSc student in Y at Z"] applying for PhD programmes starting in [intake].
 >
 > Your [year] paper on [specific topic] connects directly to my [thesis/project] on [topic], where I [one concrete result]. I'd like to extend this by [one-sentence idea].
 >
@@ -65,7 +65,7 @@ Ivyward finds faculty whose recent work matches your interests, drafts a specifi
   faq: [
     ["Should I email professors before applying to a US PhD?", "It isn't required, since US admission is by committee, but a short email can confirm the professor is taking students and helps you tailor your statement."],
     ["How long should an email to a professor be?", "Under about 200 words. Professors get many of these; short and specific gets read."],
-    ["What if a professor doesn't reply?", "Send one polite follow-up after one to two weeks. If there's still no reply, contact other faculty or the program directly."],
+    ["What if a professor doesn't reply?", "Send one polite follow-up after one to two weeks. If there's still no reply, contact other faculty or the programme directly."],
   ],
   sources: [["FindAPhD: contacting a PhD supervisor", "https://www.findaphd.com/guides/contacting-phd-supervisors"]],
   related: ["fully-funded-phd-how-funding-works", "statement-of-purpose-guide", "graduate-assistantships-explained"],

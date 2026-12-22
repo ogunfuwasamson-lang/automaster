@@ -261,7 +261,7 @@ export default async function CountryPage({ params }: { params: Promise<{ countr
 
         <Cta
           title={`Applying from ${inText(o)}? Let the agents do the work`}
-          body={`Ivyward checks every scholarship against your ${o.demonym} citizenship, builds a shortlist you can get into, drafts and fact-checks your essays, asks for fee waivers and fills in every university portal. You review and sign. ${africa ? "In Africa, the shortlist is free and ₦10,000 (or the local equivalent) buys 60 credits: an application uses 10. Invite a friend and you both get 10." : "The shortlist is free; Pro gives you 160 credits a month: an application uses 10. Invite a friend and you both get 10."}`}
+          body={`Ivyward checks every scholarship against your ${o.demonym} citizenship, builds a shortlist you can get into, drafts and fact-checks your essays, asks for fee waivers and fills in every university application form. You review and sign. ${africa ? "In Africa, the shortlist is free and ₦10,000 (or the local equivalent) buys 60 credits: an application uses 10. Invite a friend and you both get 10." : "The shortlist is free; Pro gives you 160 credits a month: an application uses 10. Invite a friend and you both get 10."}`}
         />
         <Faq items={faq} />
         <AlertSignup source={`country:${o.slug}`} />

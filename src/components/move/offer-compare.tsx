@@ -121,7 +121,7 @@ export function OfferCompare({ offers, cheapest, line, compact = false }: { offe
                     <Button size="sm" variant="ghost" onClick={() => setConfirm(null)}>
                       Not yet
                     </Button>
-                    <span className="basis-full text-[12px] text-muted">Accepting here records your choice in Ivyward. Accept on the school&apos;s own portal too, and pay any deposit there.</span>
+                    <span className="basis-full text-[12px] text-muted">Accepting here records your choice in Ivyward. Accept on the school&apos;s own site too, and pay any deposit there.</span>
                   </>
                 ) : (
                   <Button size="sm" onClick={() => setConfirm(o.id)}>

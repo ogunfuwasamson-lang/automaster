@@ -19,7 +19,7 @@ export function CvButton({ id, has }: { id: string; has: boolean }) {
   return ready ? (
     <span className="inline-flex items-center gap-1">
       <a href={`/api/applications/${id}/cv`} className={cls} download>
-        CV for this program
+        CV for this programme
       </a>
       <button type="button" className="tap px-2 text-[12.5px] text-muted underline-offset-4 hover:underline" onClick={make} disabled={busy}>
         {busy ? "Making…" : "Remake"}
@@ -27,7 +27,7 @@ export function CvButton({ id, has }: { id: string; has: boolean }) {
     </span>
   ) : (
     <button type="button" className={cls} onClick={make} disabled={busy} aria-busy={busy}>
-      {busy ? "Making your CV…" : "Make a CV for this program"}
+      {busy ? "Making your CV…" : "Make a CV for this programme"}
     </button>
   );
 }

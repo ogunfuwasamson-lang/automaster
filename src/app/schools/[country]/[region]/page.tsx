@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 // the groups a reader scans by: research universities first
 function group(s: DirSchool) {
   if (s.country === "GB") return /university/i.test(s.name) ? "Universities" : "Colleges and other providers";
-  if (s.country === "CA") return /universit/i.test(s.name) || s.kind?.includes("graduate programs: yes") ? "Universities and institutions with graduate programs" : "Colleges, CEGEPs and polytechnics";
+  if (s.country === "CA") return /universit/i.test(s.name) || s.kind?.includes("graduate programs: yes") ? "Universities and institutions with graduate programmes" : "Colleges, CEGEPs and polytechnics";
   if (s.country === "AU") return /universit/i.test(s.name) ? "Universities" : "Other higher education providers";
   if (s.country === "FR") return /^University/.test(s.kind ?? "") ? "Universities" : /^Grand établissement/.test(s.kind ?? "") ? "Grands établissements" : "Écoles and other institutions";
   if (s.country === "CN") return /University/i.test(s.name) || /大学/.test(s.nameLocal ?? "") ? "Universities" : "Colleges and institutes";
@@ -85,7 +85,7 @@ export default async function RegionPage({ params }: P) {
           ))}
         </div>
         <div className="max-w-3xl">
-          <Cta title={`Applying to schools in ${r.label}?`} body="Ivyward's agents handle every application portal: accounts, forms, uploads, fee waivers and follow-ups. You review and sign each application." />
+          <Cta title={`Applying to schools in ${r.label}?`} body="Ivyward's agents handle every application form: accounts, forms, uploads, fee waivers and follow-ups. You review and sign each application." />
         </div>
       </div>
     </LibraryShell>

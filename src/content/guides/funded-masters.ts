@@ -31,7 +31,7 @@ There are four sources, and each works differently:
 | [Commonwealth Master's](/scholarships/commonwealth-masters) | UK | Citizens of eligible Commonwealth countries | Nominator deadline, then October |
 | [Gates Cambridge](/scholarships/gates-cambridge) | UK | Strong academics with a social mission | October (US) or December/January |
 | [Clarendon](/scholarships/clarendon) | UK | Top academic applicants to Oxford | December or January (automatic) |
-| [Erasmus Mundus](/scholarships/erasmus-mundus) | Europe | Any nationality, multi-country programs | October to January |
+| [Erasmus Mundus](/scholarships/erasmus-mundus) | Europe | Any nationality, multi-country programmes | October to January |
 | [DAAD / EPOS](/scholarships/daad) | Germany | Professionals from developing countries | Set by each course |
 | [Swedish Institute SISGP](/scholarships/swedish-institute-global-professionals) | Sweden | Professionals with leadership experience | January then February |
 | [Eiffel](/scholarships/eiffel-excellence) | France | Strong students, nominated by a French school | Early January (partly funded) |
@@ -40,7 +40,7 @@ There are four sources, and each works differently:
 | [GKS](/scholarships/global-korea-scholarship) | South Korea | Applicants under 40 | February to March |
 | [Türkiye Bursları](/scholarships/turkiye-burslari) | Türkiye | Any nationality, within age limits | January to February |
 | [Stipendium Hungaricum](/scholarships/stipendium-hungaricum) | Hungary | Partner-country citizens | Mid-January |
-| [Chinese Government](/scholarships/chinese-government-scholarship) | China | Many English-taught programs | January to April |
+| [Chinese Government](/scholarships/chinese-government-scholarship) | China | Many English-taught programmes | January to April |
 | [Mastercard Foundation](/scholarships/mastercard-foundation) | Various | Young Africans with financial need | Varies by partner university |
 | [JJ/WBGSP](/scholarships/joint-japan-world-bank) | Various | Development professionals, 3+ years' experience | Varies |
 
@@ -79,7 +79,7 @@ Already in a master's? The World Bank's paid internship takes applications in Ja
 
 ## Why the US is different
 
-Master's degrees in the US are usually self-funded or partly funded. Departments put their money into PhD students, who teach and do research. There are exceptions: some master's students win teaching or research assistantships that waive tuition and pay a stipend, and some programs (often in public universities' engineering, education and agriculture departments) fund a share of master's students. If full funding matters most, consider a funded PhD, which often includes a master's along the way, or a government scholarship in another country.
+Master's degrees in the US are usually self-funded or partly funded. Departments put their money into PhD students, who teach and do research. There are exceptions: some master's students win teaching or research assistantships that waive tuition and pay a stipend, and some programmes (often in public universities' engineering, education and agriculture departments) fund a share of master's students. If full funding matters most, consider a funded PhD, which often includes a master's along the way, or a government scholarship in another country.
 
 There's also a 2026 complication: under a presidential proclamation that took effect on 1 January 2026, nationals of 39 countries, including Nigeria, face a full or partial suspension of new US student and exchange visas. Students who already hold valid F-1 or J-1 visas are not affected. If you're from an affected country, check the US embassy's current guidance before building a US-heavy plan.
 
@@ -97,7 +97,7 @@ Most fully funded scholarships are competitive, often with acceptance rates in t
 
 | When | What to do |
 |---|---|
-| June to July 2026 | Shortlist scholarships and programs; check eligibility; book English tests if needed |
+| June to July 2026 | Shortlist scholarships and programmes; check eligibility; book English tests if needed |
 | August to October 2026 | Chevening, Commonwealth, Knight-Hennessy, Gates (US), DAAD EPOS, Rhodes |
 | November 2026 to January 2027 | Gates (international), Clarendon, Erasmus Mundus, Eiffel, Stipendium Hungaricum, SISGP university step |
 | February to April 2027 | SISGP, GKS, Türkiye Bursları, Chinese Government Scholarship, interviews |
@@ -112,7 +112,7 @@ Ivyward checks your profile against each scholarship's rules, so you only apply 
     ["Which fully funded master's scholarships are open right now?", "As of 12 December 2026: Erasmus Mundus programmes, DAAD EPOS courses and Gates Cambridge courses with a 6 January 2027 deadline."],
     ["Is Chevening open now?", "No. The 2027-28 round has closed, and the next round usually opens in early August 2027."],
     ["What is the easiest fully funded scholarship to get?", "None of them is easy, but awards with narrower eligibility often have smaller applicant pools: Commonwealth Master's (only certain countries), Stipendium Hungaricum (partner countries, with many places) and university-recommendation routes for MEXT and GKS. Choose by fit, not by perceived ease."],
-    ["Can I get a fully funded master's in the USA?", "It's uncommon. US master's degrees are usually self-funded. Assistantships, a few funded master's programs, Knight-Hennessy at Stanford and Fulbright are the main routes. A funded PhD is the more common way to study in the US without paying."],
+    ["Can I get a fully funded master's in the USA?", "It's uncommon. US master's degrees are usually self-funded. Assistantships, a few funded master's programmes, Knight-Hennessy at Stanford and Fulbright are the main routes. A funded PhD is the more common way to study in the US without paying."],
     ["Do fully funded scholarships cover flights and visa fees?", "Most government scholarships do. Chevening, for example, covers a return flight and the visa application fee, and Commonwealth covers airfare. Check each award's terms."],
     ["When should I start applying for scholarships for a 2027 intake?", "By August 2026. Several major awards, such as Chevening, close in early October, about 11 months before the course starts."],
   ],

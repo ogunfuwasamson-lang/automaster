@@ -16,8 +16,8 @@ export const VIEWS = [
     id: "programs",
     nav: "Shortlist",
     Icon: ListChecks,
-    title: "Find programs that fit",
-    line: "Agents check each program's official pages against your profile, budget and regions, and keep the ones you can realistically get into.",
+    title: "Find programmes that fit",
+    line: "Agents check each programme's official pages against your profile, budget and regions, and keep the ones you can realistically get into.",
     href: "/features/finding-programs",
     more: "See how the shortlist works",
     path: "Shortlist · fall 2027",
@@ -92,7 +92,7 @@ function Programs() {
         </motion.span>
       </motion.div>
       <motion.p variants={item} className="mt-4 text-[12px] text-muted">
-        5 programs fit · each checked against its official pages
+        5 programmes fit · each checked against its official pages
       </motion.p>
       <div className="mt-1.5">
         {PROGRAMS.map(([school, program, country, fit, money]) => (
@@ -121,7 +121,7 @@ function Essays({ on }: { on: boolean }) {
     <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
       <div>
         <motion.p variants={item} className="rounded-lg border border-line bg-background px-3 py-2 text-[12.5px] text-muted">
-          Kingsbridge asks: Why this program, and why now? (up to 750 words)
+          Kingsbridge asks: Why this programme, and why now? (up to 750 words)
         </motion.p>
         <motion.div variants={item} className="mt-4 space-y-3 font-serif text-[16px] leading-relaxed">
           <p>

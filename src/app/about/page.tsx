@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 const DOES = [
-  "Builds a shortlist of bachelor's, master's, MBA and PhD programs in the regions you choose, keeping the ones you can realistically get into",
+  "Builds a shortlist of bachelor's, master's, MBA and PhD programmes in the regions you choose, keeping the ones you can realistically get into",
   "Finds scholarships, assistantships and application fee waivers by every eligibility hook in your profile, not just nationality",
   "Drafts essays and statements of purpose from facts in your own profile and documents, and flags any claim you couldn't back up",
   "Creates your account on each university's online application form, fills in every page and uploads your documents",

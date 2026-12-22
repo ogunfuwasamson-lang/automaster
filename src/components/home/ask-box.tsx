@@ -6,7 +6,7 @@ import { ArrowUp, ListPlus, MessagesSquare, Mic, Plus, UserRoundPen, CircleHelp 
 
 // tell the agents something in your own words: it opens the interviewer with your message already sent
 const CHIPS: [typeof ListPlus, string, string][] = [
-  [ListPlus, "Find more programs", "I'd like more programs on my shortlist. Here's what I'm looking for: "],
+  [ListPlus, "Find more programmes", "I'd like more programmes on my shortlist. Here's what I'm looking for: "],
   [UserRoundPen, "Update my profile", "Something about me has changed: "],
   [MessagesSquare, "Practise an interview", "Can we practise an admissions interview?"],
   [CircleHelp, "What's next for me?", "What should I focus on this week?"],
@@ -41,7 +41,7 @@ export function AskBox() {
           className="w-full resize-none bg-transparent px-1 text-[16px] leading-relaxed outline-none placeholder:text-neutral-400"
         />
         <div className="mt-2 flex items-center gap-1.5">
-          <Link href="/shortlist" title="Add a program" aria-label="Add a program" className="grid size-8 place-items-center rounded-lg border border-line text-muted transition-colors hover:text-foreground">
+          <Link href="/shortlist" title="Add a programme" aria-label="Add a programme" className="grid size-8 place-items-center rounded-lg border border-line text-muted transition-colors hover:text-foreground">
             <Plus className="size-4" aria-hidden />
           </Link>
           <span className="label-mono ml-1.5 hidden sm:inline">Goes to Ivyward AI</span>
@@ -72,7 +72,7 @@ export function AskBox() {
         ))}
         <Link href="/shortlist" className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface/90 px-3.5 py-1.5 text-[13px] text-muted shadow-[0_1px_2px_rgb(9_9_11/0.04)] transition-colors hover:text-foreground">
           <Plus className="size-3.5" aria-hidden />
-          Add a program
+          Add a programme
         </Link>
       </div>
     </div>

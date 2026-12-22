@@ -14,18 +14,18 @@ export const usa: Guide = {
   body: `
 ## The 2026 visa restrictions
 
-A presidential proclamation that took effect on **1 January 2026** restricts entry for nationals of a list of countries. For the 20 countries under partial restrictions, including **Nigeria**, Tanzania, Zambia, Malawi, Senegal and Côte d'Ivoire, new F, M and J student and exchange visas are suspended, with limited exceptions. The US Mission in Nigeria said in February 2026 that Nigerians who already hold valid F-1 or J-1 visas can continue their programs. If your country is on the list, look at the UK, Canada, Europe or Asia in parallel, and watch for changes.
+A presidential proclamation that took effect on **1 January 2026** restricts entry for nationals of a list of countries. For the 20 countries under partial restrictions, including **Nigeria**, Tanzania, Zambia, Malawi, Senegal and Côte d'Ivoire, new F, M and J student and exchange visas are suspended, with limited exceptions. The US Mission in Nigeria said in February 2026 that Nigerians who already hold valid F-1 or J-1 visas can continue their programmes. If your country is on the list, look at the UK, Canada, Europe or Asia in parallel, and watch for changes.
 
 ## How admissions work
 
-- **Apply to each program** through the university's graduate portal. There's no central system for most graduate programs (some fields, such as law and medicine, have their own).
+- **Apply to each programme** through the university's graduate application form. There's no central system for most graduate programmes (some fields, such as law and medicine, have their own).
 - **Committee decisions.** For PhDs, a faculty committee admits; funding usually comes with admission.
-- **Deadlines** mostly fall between early December and February for autumn entry. Some master's programs run rolling rounds into spring.
-- **Decisions** usually arrive February to April. Many graduate programs follow the Council of Graduate Schools' resolution, which lets you take until 15 April to accept funded offers.
+- **Deadlines** mostly fall between early December and February for autumn entry. Some master's programmes run rolling rounds into spring.
+- **Decisions** usually arrive February to April. Many graduate programmes follow the Council of Graduate Schools' resolution, which lets you take until 15 April to accept funded offers.
 
 ## Tests
 
-- **GRE / GMAT:** many programs have made them optional or dropped them; business schools still often expect the GMAT or GRE. Check each program.
+- **GRE / GMAT:** many programmes have made them optional or dropped them; business schools still often expect the GMAT or GRE. Check each programme.
 - **English:** TOEFL, IELTS or Duolingo English Test, unless you studied in English and the school accepts that.
 
 ## Costs and funding
@@ -43,12 +43,12 @@ Tuition varies widely. Master's degrees are usually self-funded, though [assista
 
 ## How Ivyward helps
 
-Ivyward builds your shortlist across the regions you choose, checks every scholarship against your citizenship, and notes each country's post-study work rights, so you can weigh visa risk before spending on fees. It drafts statements from your own record, asks programs for fee waivers, fills in each portal, and after admission looks for assistantships and better funding.
+Ivyward builds your shortlist across the regions you choose, checks every scholarship against your citizenship, and notes each country's post-study work rights, so you can weigh visa risk before spending on fees. It drafts statements from your own record, asks programmes for fee waivers, fills in each application form, and after admission looks for assistantships and better funding.
 `,
   faq: [
     ["Can Nigerians get a US student visa in 2026?", "New F, M and J visas for Nigerian nationals have been partially suspended since 1 January 2026, with limited exceptions. Nigerians who already hold valid F-1 or J-1 visas are not affected. Check the US Mission in Nigeria for updates."],
     ["How much does a US student visa cost in 2026?", "The MRV application fee is $185 and the SEVIS fee is $350. Some consular posts also collect a $250 visa integrity fee when the visa is issued."],
-    ["Is the GRE still required for US master's programs?", "Many programs have made it optional or dropped it, but some, especially in business and some STEM fields, still require it. Check each program."],
+    ["Is the GRE still required for US master's programmes?", "Many programmes have made it optional or dropped it, but some, especially in business and some STEM fields, still require it. Check each programme."],
   ],
   sources: [
     ["Nairametrics: US says Nigerian students with valid F-1 and J-1 visas unaffected (Feb 2026)", "https://nairametrics.com/2026/02/24/visa-restrictions-us-says-nigerian-students-with-valid-f1-j1-visas-unaffected/"],

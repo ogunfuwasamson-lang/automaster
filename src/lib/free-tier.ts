@@ -34,7 +34,7 @@ export async function placeLibraryShortlist(userId: string, source: string): Pro
     const why = [
       "From Ivyward's checked library: it matches the level, field and region you chose, and the agents have already read its official pages.",
       m.funding === "fully funded option" ? "A fully funded option is on file for it." : m.funding === "funding possible" ? "Funding is possible here." : "",
-      "With a submission credit the agents check your fit against your own record, draft your statement and fill in the portal for you.",
+      "With a submission credit the agents check your fit against your own record, draft your statement and fill in the application form for you.",
     ]
       .filter(Boolean)
       .join(" ");

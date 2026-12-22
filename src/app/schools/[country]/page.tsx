@@ -50,7 +50,7 @@ export default async function CountryPage({ params }: P) {
           ))}
         </ul>
         <div className="max-w-3xl">
-          <Cta title="Applying to several schools?" body="Ivyward's agents handle every application portal: accounts, forms, uploads, fee waivers and follow-ups. You review and sign each application." />
+          <Cta title="Applying to several schools?" body="Ivyward's agents handle every application form: accounts, forms, uploads, fee waivers and follow-ups. You review and sign each application." />
         </div>
       </div>
     </LibraryShell>

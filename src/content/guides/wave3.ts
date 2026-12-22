@@ -14,7 +14,7 @@ export const bachelors: Guide = {
   updated: U,
   keywords: ["bachelor's degree abroad", "how to apply for undergraduate abroad", "BSc abroad for international students", "UCAS for international students", "Common App international", "undergraduate scholarships for international students"],
   answer:
-    "Applying for a bachelor's abroad depends on the country: the UK uses UCAS (for 2027 entry, Oxford, Cambridge and most medicine courses close on 15 October 2026 and everything else by 13 January 2027); most US colleges use the Common App with deadlines from November to January; Canada, Europe and Asia mostly use each university's own portal or a national one. Full funding for international undergraduates is rare; the main route is need-based aid at US colleges that meet full demonstrated need for international students.",
+    "Applying for a bachelor's abroad depends on the country: the UK uses UCAS (for 2027 entry, Oxford, Cambridge and most medicine courses close on 15 October 2026 and everything else by 13 January 2027); most US colleges use the Common App with deadlines from November to January; Canada, Europe and Asia mostly use each university's own site or a national one. Full funding for international undergraduates is rare; the main route is need-based aid at US colleges that meet full demonstrated need for international students.",
   body: `
 ## How undergraduate admissions work, by country
 
@@ -22,10 +22,10 @@ export const bachelors: Guide = {
 |---|---|---|
 | United Kingdom | UCAS, up to five choices with one personal statement | 15 October 2026 for Oxford, Cambridge and most medicine, dentistry and veterinary courses; 13 January 2027 for equal consideration elsewhere |
 | United States | Common App (or Coalition, or a college's own form) | Early decision or early action in November; regular decision mostly 1 to 15 January |
-| Canada | Each university's portal, or OUAC for Ontario | Mostly January to March |
+| Canada | Each university's application form, or OUAC for Ontario | Mostly January to March |
 | Germany | Direct, through uni-assist or hochschulstart; often a foundation year (Studienkolleg) first for some school-leaving qualifications | Usually by 15 July for the winter semester |
 | Netherlands | Studielink plus the university | Often 1 May for non-EU applicants, earlier for selective programmes |
-| Japan, Korea, China | University portals or government scholarship routes | Tied to MEXT, GKS and CSC rounds |
+| Japan, Korea, China | University application forms or government scholarship routes | Tied to MEXT, GKS and CSC rounds |
 
 ## What you need
 
@@ -50,7 +50,7 @@ Common App fee waivers are available to international students with financial ne
 
 ## How Ivyward helps
 
-Ivyward covers bachelor's programmes as well as master's and PhDs: it shortlists universities you can get into, drafts your personal statement from your own record for you to rewrite and approve, finds scholarships and need-based aid you qualify for, asks for fee waivers and fills in each application portal. You sign everything.
+Ivyward covers bachelor's programmes as well as master's and PhDs: it shortlists universities you can get into, drafts your personal statement from your own record for you to rewrite and approve, finds scholarships and need-based aid you qualify for, asks for fee waivers and fills in each application form. You sign everything.
 `,
   faq: [
     ["When is the UCAS deadline for 2027 entry?", "15 October 2026 for Oxford, Cambridge and most medicine, dentistry and veterinary courses, and 13 January 2027 at 6pm UK time for equal consideration on other courses."],
@@ -169,7 +169,7 @@ Many master's programmes are taught in English, but most bachelor's programmes a
 
 ## How Ivyward helps
 
-Ivyward includes French programmes when France is one of your regions, prepares applications for Études en France or direct school portals, and matches you to Eiffel and other scholarships.
+Ivyward includes French programmes when France is one of your regions, prepares applications for Études en France or direct school application forms, and matches you to Eiffel and other scholarships.
 `,
   faq: [
     ["How much does it cost for international students to study in France?", "At public universities, non-EU students have recently paid about €2,902 a year for a bachelor's and €3,950 for a master's, with a rise announced for 2026/27. Grandes écoles and business schools charge more."],
@@ -262,7 +262,7 @@ Ivyward finds English-taught programmes and supervisors whose research fits your
 export const korea: Guide = {
   slug: "study-in-south-korea",
   title: "Studying in South Korea: GKS scholarship, universities and costs",
-  seoTitle: "Study in South Korea: GKS scholarship and English programs",
+  seoTitle: "Study in South Korea: GKS scholarship and English programmes",
   description: "How to study in South Korea through the Global Korea Scholarship or direct admission, the embassy and university tracks, language training and costs.",
   category: "Countries",
   updated: U,
@@ -318,7 +318,7 @@ Apply to both if you're eligible. Hungary suits applicants who want English-taug
 
 ## How Ivyward helps
 
-Ivyward checks your eligibility for both, drafts your statements of purpose from your record, and tracks the sending-authority and portal deadlines.
+Ivyward checks your eligibility for both, drafts your statements of purpose from your record, and tracks the sending-authority and application form deadlines.
 `,
   faq: [["Can I apply for Stipendium Hungaricum and Türkiye Bursları in the same year?", "Yes. They're separate programmes with separate applications."]],
   sources: [

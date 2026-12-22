@@ -282,7 +282,7 @@ export function profileGaps(p: Profile, details?: Record<string, unknown> | null
   if (!has(p.identity.citizenship) && !d("passport_country")) g.push({ key: "identity.citizenship", ask: "citizenship (decides which scholarships they're eligible for)" });
   if (p.funding.need && p.funding.need !== "full" && !has(p.funding.annual_budget_usd))
     g.push({ key: "funding.annual_budget_usd", ask: "how much per year (USD) they can cover for tuition + living" });
-  if (!has(p.goals.gmat_gre_plan)) g.push({ key: "goals.gmat_gre_plan", ask: `willing to take admissions tests (${TESTS_FOR[lvl]}) if it opens more programs or funding, or only programs that don't require them` });
+  if (!has(p.goals.gmat_gre_plan)) g.push({ key: "goals.gmat_gre_plan", ask: `willing to take admissions tests (${TESTS_FOR[lvl]}) if it opens more programmes or funding, or only programmes that don't require them` });
   if (!p.education.length) g.push({ key: "education", ask: lvl === "undergraduate" ? "current or last school, and their school-leaving exams (e.g. WAEC/NECO, A-levels, IB, national exams) with results or predicted grades" : "previous degrees: institution, degree, field, years" });
   else if (!p.education.some((e) => has(e.grade) || has(e.gpa))) g.push({ key: "education.grade", ask: lvl === "undergraduate" ? "exam results or predicted grades" : "degree class or GPA and its scale" });
   if (!has(p.english.route)) g.push({ key: "english.route", ask: "english proof: TOEFL/IELTS/Duolingo, or medium-of-instruction waiver from their university" });

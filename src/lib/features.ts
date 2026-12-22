@@ -24,27 +24,27 @@ export type Feature = {
 export const FEATURES: Feature[] = [
   {
     slug: "finding-programs",
-    nav: "Finding programs",
+    nav: "Finding programmes",
     title: "A shortlist you can actually get into.",
-    lead: "Tell Ivyward what you want to study and where. Agents check each program's official pages against your profile, budget and regions, and keep the ones you can realistically get into.",
-    metaTitle: "Find university programs that fit you",
+    lead: "Tell Ivyward what you want to study and where. Agents check each programme's official pages against your profile, budget and regions, and keep the ones you can realistically get into.",
+    metaTitle: "Find university programmes that fit you",
     description:
-      "Ivyward's agents check each program's official pages against your profile, budget and regions, and keep the bachelor's, master's, MBA and PhD programs you can realistically get into, with deadlines, fees and funding. The shortlist is free.",
+      "Ivyward's agents check each programme's official pages against your profile, budget and regions, and keep the bachelor's, master's, MBA and PhD programmes you can realistically get into, with deadlines, fees and funding. The shortlist is free.",
     demo: "programs",
     steps: [
       ["Say what you want", "A field, a level and the regions you'd consider, plus your budget. Your CV and transcript fill in the rest."],
-      ["Agents check each program", "They read each program's own pages for requirements, deadlines, fees and funding, from the top-ranked schools down."],
-      ["You get a shortlist", "Each program with its deadline, fee and funding, and how realistic it is for you. Programs you can't realistically get into are left out."],
+      ["Agents check each programme", "They read each programme's own pages for requirements, deadlines, fees and funding, from the top-ranked schools down."],
+      ["You get a shortlist", "Each programme with its deadline, fee and funding, and how realistic it is for you. Programmes you can't realistically get into are left out."],
     ],
     notes: [
-      ["Free to start", "Your first shortlist comes from programs Ivyward has already checked, with deadlines, fees and funding."],
-      ["Any field, any level", "Bachelor's, master's (including MBA) and PhD programs, at schools in any country with an online application."],
+      ["Free to start", "Your first shortlist comes from programmes Ivyward has already checked, with deadlines, fees and funding."],
+      ["Any field, any level", "Bachelor's, master's (including MBA) and PhD programmes, at schools in any country with an online application."],
       ["You choose what to apply to", "The shortlist is a starting point. Nothing is applied for until you pick it."],
     ],
     faq: [
-      ["Is the shortlist free?", "Yes. Starting is free: a shortlist from programs Ivyward has already checked, with deadlines, fees and funding, and deadline alerts. The agents' work on applications is paid in credits."],
-      ["Which degrees and countries does it cover?", "Bachelor's, master's (including MBA) and PhD programs in any field, at schools in any country with an online application. You choose the regions; the agents search them, from the top-ranked schools down."],
-      ["How does Ivyward decide what fits?", "It compares each program's published requirements, deadlines, fees and funding with your profile, budget and regions, and keeps only the programs you can realistically get into."],
+      ["Is the shortlist free?", "Yes. Starting is free: a shortlist from programmes Ivyward has already checked, with deadlines, fees and funding, and deadline alerts. The agents' work on applications is paid in credits."],
+      ["Which degrees and countries does it cover?", "Bachelor's, master's (including MBA) and PhD programmes in any field, at schools in any country with an online application. You choose the regions; the agents search them, from the top-ranked schools down."],
+      ["How does Ivyward decide what fits?", "It compares each programme's published requirements, deadlines, fees and funding with your profile, budget and regions, and keeps only the programmes you can realistically get into."],
     ],
     second: { href: "/match", label: "See my matches" },
   },
@@ -105,11 +105,11 @@ export const FEATURES: Feature[] = [
     lead: "Agents ask for application fee waivers before you pay, find scholarships that match your profile, and after an admission ask for merit reconsideration and assistantships. You approve every request.",
     metaTitle: "Fee waivers and merit aid, requested for you",
     description:
-      "Ivyward's agents check each program's fee waiver rules and ask before you pay, find and apply for scholarships that match your profile, and after an admission ask for merit reconsideration and assistantships. You approve every request.",
+      "Ivyward's agents check each programme's fee waiver rules and ask before you pay, find and apply for scholarships that match your profile, and after an admission ask for merit reconsideration and assistantships. You approve every request.",
     demo: "funding",
     steps: [
-      ["Fee waivers first", "Agents check each program's waiver rules and apply for any you qualify for. Where there's no form, they draft a short request for you to approve."],
-      ["Scholarships that match", "Agents find scholarships and funding by every eligibility hook in your profile, and apply the same way they apply to programs."],
+      ["Fee waivers first", "Agents check each programme's waiver rules and apply for any you qualify for. Where there's no form, they draft a short request for you to approve."],
+      ["Scholarships that match", "Agents find scholarships and funding by every eligibility hook in your profile, and apply the same way they apply to programmes."],
       ["After an admission", "They look for merit reconsideration, assistantships and scholarships, and draft the emails for you to approve."],
     ],
     notes: [
@@ -118,7 +118,7 @@ export const FEATURES: Feature[] = [
       ["You approve every ask", "No request goes to a school until you've approved it."],
     ],
     faq: [
-      ["Can Ivyward get my application fees waived?", "It tries before you pay. The agents check each program's fee waiver rules, apply for any waiver you qualify for, and where there's no form they draft a short request for you to approve. The application waits for the answer, so you don't pay a fee that could have been waived."],
+      ["Can Ivyward get my application fees waived?", "It tries before you pay. The agents check each programme's fee waiver rules, apply for any waiver you qualify for, and where there's no form they draft a short request for you to approve. The application waits for the answer, so you don't pay a fee that could have been waived."],
       ["Can it apply for scholarships too?", "Yes. The agents find scholarships and funding that match your profile, and can apply for them the same way they apply to programs: drafts you approve, a packet you sign, then submission. After an admission they also ask for merit reconsideration and assistantships."],
       ["Does Ivyward pay my application fees?", "No. Application fees are paid by you directly to each school, and card details never reach Ivyward. The agents ask for fee waivers first."],
     ],
@@ -213,7 +213,7 @@ export const FEATURES: Feature[] = [
     demo: "chrome",
     store: true,
     steps: [
-      ["Add it to Chrome", "Free on the Chrome Web Store, listed as Ivyward runner. It also works in Edge and Brave."],
+      ["Add it to Chrome", "Free on the Chrome Web Store. It also works in Edge and Brave."],
       ["The form is filled in a tab you can watch", "Signed in as you. A side panel shows what's happening, and you can pause, take over or stop at any time."],
       ["You review, then submit", "Every answer, page by page, before anything is submitted. Submitting and paying always wait for you."],
     ],
@@ -223,7 +223,7 @@ export const FEATURES: Feature[] = [
       ["Keeps an eye on submitted applications", "Once a week it checks each submitted application for updates, read-only, and tells you what changed."],
     ],
     faq: [
-      ["Is the extension free?", "Yes. It's free on the Chrome Web Store, listed as Ivyward runner, and works in Chrome, Edge and Brave."],
+      ["Is the extension free?", "Yes. It's free on the Chrome Web Store and works in Chrome, Edge and Brave."],
       ["Does it submit without asking me?", "No. By default it fills everything and asks before submitting, and you can set it to ask before each page. Submitting and paying always wait for you."],
       ["When do I need it?", "Only when a school's application form blocks cloud browsers. Ivyward tells you when an application needs it; everything else runs without it."],
     ],

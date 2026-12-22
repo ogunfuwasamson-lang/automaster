@@ -49,7 +49,7 @@ Ivyward's shortlist works within the budget you give it and hunts for scholarshi
     ["How much money do I need for a UK student visa in 2026?", "From 30 November 2026, £1,570 a month in London or £1,203 elsewhere, for up to nine months, plus any unpaid tuition."],
     ["What is the proof of funds for a Canadian study permit in 2026?", "$23,448 for a single applicant outside Quebec, for applications from 1 September 2026, plus first-year tuition and travel."],
     ["How much is the German blocked account?", "€11,904 a year, or €992 a month."],
-    ["How much bank balance do I need for a US F-1 visa?", "Enough to cover the first year's cost of attendance shown on your I-20, and evidence you can fund the rest of the program."],
+    ["How much bank balance do I need for a US F-1 visa?", "Enough to cover the first year's cost of attendance shown on your I-20, and evidence you can fund the rest of the programme."],
   ],
   sources: [
     ["Nairametrics: UK raises student visa proof of funds from 30 November 2026", "https://nairametrics.com/2026/10/28/uk-raises-student-visa-proof-of-funds-to-14130-from-november-30/"],

@@ -220,7 +220,7 @@ export function Milestones({
               <Button size="sm" variant="ghost" onClick={() => setConfirming(false)}>
                 Not yet
               </Button>
-              <span className="basis-full text-[12.5px] text-muted">This records your choice in Ivyward. Accept on the school&apos;s own portal too, and pay any deposit there.</span>
+              <span className="basis-full text-[12.5px] text-muted">This records your choice in Ivyward. Accept on the school&apos;s own site too, and pay any deposit there.</span>
             </>
           ) : (
             <>

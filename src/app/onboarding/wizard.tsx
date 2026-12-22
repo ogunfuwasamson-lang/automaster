@@ -624,7 +624,7 @@ function Connect({ gmail, calendar, busy, onStart, onBack }: { gmail: { availabl
             <div>
               <p className="text-[17px] font-bold tracking-[-0.02em]">{gmail.active ? `Gmail connected${gmail.email ? `: ${gmail.email}` : ""}` : "Gmail"}</p>
               <p className="mt-1 max-w-xl text-[14px] leading-relaxed text-muted">
-                School portals email a code or a link when the agents create your accounts. With Gmail connected the agents read those and carry on, send the emails you approve from your own address, and show you replies from your schools. They never delete or change anything in your inbox.
+                Schools email a code or a link when the agents create your accounts. With Gmail connected the agents read those and carry on, send the emails you approve from your own address, and show you replies from your schools. They never delete or change anything in your inbox.
               </p>
             </div>
             {note(mn)}
@@ -678,7 +678,7 @@ function Connect({ gmail, calendar, busy, onStart, onBack }: { gmail: { availabl
           </Button>
           <Button size="lg" variant="ghost" onClick={onBack}>Back</Button>
         </div>
-        {!mailDone ? <p className="max-w-xl text-[13px] text-muted">Without Gmail, an application stops each time a portal emails a code, until you paste that email into Messages.</p> : null}
+        {!mailDone ? <p className="max-w-xl text-[13px] text-muted">Without Gmail, an application stops each time an application form emails a code, until you paste that email into Messages.</p> : null}
       </div>
     </div>
   );

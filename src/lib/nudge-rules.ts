@@ -53,7 +53,7 @@ function builtIn(angle: Angle, c: NudgeCtx, opts: { prices: boolean }): Nudge {
       return {
         angle,
         headline: `${short(n.school)} closes ${when}`,
-        body: `Portals slow down on deadline day. With ${what}${price} in place, the agents fill every page and submit the moment your application is signed, so it's in well before the rush.`,
+        body: `Application sites slow down on deadline day. With ${what}${price} in place, the agents fill every page and submit the moment your application is signed, so it's in well before the rush.`,
         cta: c.model === "pack" ? "Get credits" : "Go Pro and submit",
       };
     }
@@ -61,7 +61,7 @@ function builtIn(angle: Angle, c: NudgeCtx, opts: { prices: boolean }): Nudge {
       return {
         angle,
         headline: `${plural(c.ready, "application")} ${c.ready === 1 ? "is" : "are"} written and waiting`,
-        body: `The essays are drafted and checked. The last step is the portal: the agents fill it in for you and submit once you sign off. ${c.model === "pack" ? `One pack${price} covers five, with credits to spare.` : `Pro${price} covers up to 16 a month.`}`,
+        body: `The essays are drafted and checked. The last step is the application form: the agents fill it in for you and submit once you sign off. ${c.model === "pack" ? `One pack${price} covers five, with credits to spare.` : `Pro${price} covers up to 16 a month.`}`,
         cta: c.ready === 1 ? "Send it in" : "Send them in",
       };
     case "progress":
@@ -83,7 +83,7 @@ function builtIn(angle: Angle, c: NudgeCtx, opts: { prices: boolean }): Nudge {
       return {
         angle,
         headline: "Stop filling in the same form ten times",
-        body: `Every portal wants your details, grades, documents and essays in its own format. With ${what}${price}, the agents do every page of every portal. You read it, sign once, and they submit.`,
+        body: `Every application form wants your details, grades, documents and essays in its own format. With ${what}${price}, the agents do every page of every application form. You read it, sign once, and they submit.`,
         cta: unlock(c),
       };
     case "funding":

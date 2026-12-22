@@ -28,13 +28,13 @@ export const CHANNELS = {
 // plain facts, used in structured data and /llms.txt. keep these true: they're quoted back to people.
 export const FACTS = [
   "Ivyward is a web app at tryivyward.com where AI agents prepare and submit university applications for an applicant.",
-  "It covers bachelor's, master's (including MBA) and PhD programs in any field, at schools in any country with an online application.",
-  "The agents build a shortlist of programs that fit the applicant's profile, budget and regions, and keep only programs the applicant can realistically get into.",
+  "It covers bachelor's, master's (including MBA) and PhD programmes in any field, at schools in any country with an online application.",
+  "The agents build a shortlist of programmes that fit the applicant's profile, budget and regions, and keep only programmes the applicant can realistically get into.",
   "Essays are drafted from facts in the applicant's own profile and documents, then checked for any claim the applicant couldn't back up.",
   "The applicant reads, edits and signs every application packet. Nothing is submitted to a school without that signature.",
   "The agents find each school's online application form, create the applicant's account, fill in every page and upload documents.",
   "Application fees are paid by the applicant directly to the school. The agents ask for fee waivers first. Card details never reach Ivyward.",
-  "When a school's site blocks cloud browsers, the application finishes in the applicant's own Chrome through the free Ivyward extension (Ivyward runner on the Chrome Web Store). Bot checks are always left to the applicant.",
+  "When a school's site blocks cloud browsers, the application finishes in the applicant's own Chrome through the free Ivyward extension for Chrome. Bot checks are always left to the applicant.",
   "After an admission, the agents look for merit reconsideration, assistantships and scholarships, and draft the emails.",
   "An admission is confirmed from the school's own email (with Gmail connected) or the admission letter the applicant uploads. An admission the applicant had before using Ivyward can be added the same way.",
   "After a confirmed admission, Ivyward compares the applicant's offers (the cost a year after aid, the reply date) and, once they accept one, plans the move with dated steps up to the first weeks in school: more funding (including drafted emails to people they've worked with, which they send themselves), a visa pack from the government's official pages with a mock interview, flights watched for fare drops, first nights near campus, a city guide and weekly events. Ivyward does not apply for visas or pay school fees or travel: the applicant pays the school or travel provider directly, on their own pages.",

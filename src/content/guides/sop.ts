@@ -10,7 +10,7 @@ export const sop: Guide = {
   updated: "2026-10-31",
   keywords: ["statement of purpose", "how to write a statement of purpose", "SOP for masters", "SOP for PhD", "personal statement for graduate school", "statement of purpose structure"],
   answer:
-    "A strong statement of purpose answers three questions with evidence: what you want to study and why, what you've already done that prepares you, and why this specific program is the right next step. Open with your academic or professional direction, spend most of the space on two or three concrete experiences and what you learned, name specific faculty, courses or resources, and end with where the degree takes you. Keep to the word limit, usually 500 to 1,000 words.",
+    "A strong statement of purpose answers three questions with evidence: what you want to study and why, what you've already done that prepares you, and why this specific programme is the right next step. Open with your academic or professional direction, spend most of the space on two or three concrete experiences and what you learned, name specific faculty, courses or resources, and end with where the degree takes you. Keep to the word limit, usually 500 to 1,000 words.",
   body: `
 ## What committees are actually looking for
 
@@ -36,7 +36,7 @@ US programs often ask for both. The **statement of purpose** is academic and pro
 - Generic praise of the university ("world-renowned", "prestigious").
 - Claims you can't support. Committees notice when a statement and a CV don't match.
 - Ignoring the word limit or the prompt.
-- Sending the same statement to every program with the name changed.
+- Sending the same statement to every programme with the name changed.
 
 ## Using AI on your statement
 
@@ -44,12 +44,12 @@ Many universities and the Common App treat AI-written essays submitted as your o
 
 ## How Ivyward helps
 
-Ivyward drafts a statement for each program from facts in your own profile and documents, never invented ones, and checks every claim against them. It tailors the fit paragraph to the faculty and resources at each school and keeps to each word limit. You edit the draft into your own words and approve it; nothing is submitted without your signature.
+Ivyward drafts a statement for each programme from facts in your own profile and documents, never invented ones, and checks every claim against them. It tailors the fit paragraph to the faculty and resources at each school and keeps to each word limit. You edit the draft into your own words and approve it; nothing is submitted without your signature.
 `,
   faq: [
-    ["How long should a statement of purpose be?", "Follow the program's limit. Most ask for 500 to 1,000 words, or one to two pages. If there's no limit, around 800 to 1,000 words is typical."],
+    ["How long should a statement of purpose be?", "Follow the programme's limit. Most ask for 500 to 1,000 words, or one to two pages. If there's no limit, around 800 to 1,000 words is typical."],
     ["Should I name professors in my statement of purpose?", "For research degrees, yes: name two or three whose work connects to yours and say why. For taught master's, mention specific courses, labs or resources instead."],
-    ["Can I use the same statement of purpose for every school?", "Keep the core, but rewrite the fit section for each program. Committees can tell when a statement is generic."],
+    ["Can I use the same statement of purpose for every school?", "Keep the core, but rewrite the fit section for each programme. Committees can tell when a statement is generic."],
   ],
   sources: [["Purdue OWL: statements of purpose", "https://owl.purdue.edu/owl/job_search_writing/preparing_an_application/writing_the_personal_statement/index.html"]],
   related: ["letters-of-recommendation", "how-to-apply-to-graduate-school", "is-it-allowed-to-use-ai-for-university-applications", "how-to-email-a-professor"],

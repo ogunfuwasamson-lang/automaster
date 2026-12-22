@@ -28,7 +28,7 @@ export function appWaiting(a: WaitApp): WaitItem | null {
   if (a.status === "ready_for_review" || (a.status === "preparing" && a.essaysTotal > 0 && a.essaysApproved < a.essaysTotal)) {
     const left = a.essaysTotal - a.essaysApproved;
     if (left > 0 && a.status === "ready_for_review") return { key: `approve:${a.id}`, school: a.school, title: `Read and approve ${ESSAY(left)} for ${a.school}`, href: `${at}#essays`, action: "Review" };
-    if (left <= 0 && !a.attested) return { key: `sign:${a.id}`, school: a.school, title: `Sign ${a.school}'s application packet`, body: "After you sign, the agents find the portal and submit.", href: `${at}#sign`, action: "Sign", urgent: true };
+    if (left <= 0 && !a.attested) return { key: `sign:${a.id}`, school: a.school, title: `Sign ${a.school}'s application packet`, body: "After you sign, the agents find the application form and submit.", href: `${at}#sign`, action: "Sign", urgent: true };
     return null;
   }
   if (a.status !== "packet_approved") return null;
@@ -37,9 +37,9 @@ export function appWaiting(a: WaitApp): WaitItem | null {
   const base = { key: `run:${a.id}`, school: a.school, urgent: true };
   switch (a.reason) {
     case "account":
-      return { ...base, title: `Create your ${a.school} portal account`, body: "The link, email and password to use are on the application.", href: `${at}#portal`, action: "Show me" };
+      return { ...base, title: `Create your ${a.school} account`, body: "The link, email and password to use are on the application.", href: `${at}#portal`, action: "Show me" };
     case "login":
-      return { ...base, title: `Sign in to ${a.school}'s portal once`, href: `${at}#portal`, action: "Open" };
+      return { ...base, title: `Sign in to ${a.school}'s application form once`, href: `${at}#portal`, action: "Open" };
     case "verification":
       return { ...base, title: `Confirm the code ${a.school} emailed you`, href: `${at}#portal`, action: "Open" };
     case "payment":

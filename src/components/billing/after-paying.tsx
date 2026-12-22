@@ -20,13 +20,13 @@ export function AiPaused({ since, plain = false }: { since: string | null; plain
 
 // back from a checkout: what arrived, and what is really happening now. it used to be the plain credits page, which
 // said nothing had changed
-export function AfterPaying({ credits, received, ai, apps }: { credits: number; received: { amount: number; until: string | null } | null; ai: { down: boolean; since: string | null }; apps: { id: string; status: string; school: string }[] }) {
+export function AfterPaying({ credits, payRef, received, ai, apps }: { credits: number; payRef: string; received: { amount: number; until: string | null } | null; ai: { down: boolean; since: string | null }; apps: { id: string; status: string; school: string }[] }) {
   if (!received)
     return (
       <section className="rounded-3xl border border-line bg-surface px-5 py-5 shadow-card sm:px-7" role="status">
         <h2 className="font-serif text-[24px] leading-tight">We&apos;re confirming your payment</h2>
         <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted">This usually takes under a minute, and up to an hour if the bank is slow. Your credits appear here on their own. If you weren&apos;t charged, nothing happens and you can try again below.</p>
-        <Link href="/credits?paid=check" className="tap mt-3 inline-block text-[14px] font-semibold underline underline-offset-4">
+        <Link href={`/credits?paid=${encodeURIComponent(payRef)}`} className="tap mt-3 inline-block text-[14px] font-semibold underline underline-offset-4">
           Check again
         </Link>
       </section>

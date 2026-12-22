@@ -44,7 +44,7 @@ export const CLICHES = [
   "unwavering commitment",
   "i am writing to express",
   "dynamic and ever-evolving",
-  "this program will allow me to",
+  "this programme will allow me to",
   "realm",
 ];
 

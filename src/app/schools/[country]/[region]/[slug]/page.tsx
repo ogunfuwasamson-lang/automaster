@@ -327,7 +327,7 @@ export default async function SchoolPage({ params }: P) {
         <ShareRow path={path} title={title(s)} />
         <p className="mt-10 text-[13.5px] leading-relaxed text-muted">
           Facts come from the {registryName(s.registry)}
-          {borrowed.length ? ` (${borrowed.map((b) => b.replace(/ \(not in [^)]*\)/, "")).join("; ")})` : ""}. Deadlines, fees and requirements differ by program and change each cycle: confirm on {s.name}&apos;s official pages. Ivyward is not affiliated with {s.name}.
+          {borrowed.length ? ` (${borrowed.map((b) => b.replace(/ \(not in [^)]*\)/, "")).join("; ")})` : ""}. Deadlines, fees and requirements differ by programme and change each cycle: confirm on {s.name}&apos;s official pages. Ivyward is not affiliated with {s.name}.
         </p>
         <Related items={nearby} />
         <p className="mt-8 text-[14.5px]">

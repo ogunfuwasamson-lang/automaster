@@ -196,7 +196,7 @@ export async function SystemHome({ range: r, everyone }: { range: Range; everyon
             </div>
           </Box>
 
-          <Box title="Lessons waiting for you" note="portal notes apply at once; these wait for approval" action={<Link href={go("learning")} className={linkCls}>All lessons</Link>}>
+          <Box title="Lessons waiting for you" note="application form notes apply at once; these wait for approval" action={<Link href={go("learning")} className={linkCls}>All lessons</Link>}>
             <div className="border-t border-line/70">{lessons.length ? <LessonsWaiting proposed={lessons.slice(0, 3)} /> : <p className="px-4 py-3 text-[13.5px] text-muted">Nothing waiting.</p>}</div>
           </Box>
         </div>

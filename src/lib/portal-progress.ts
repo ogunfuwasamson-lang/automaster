@@ -110,7 +110,7 @@ export function portalSentence(v: PortalInput): string {
   if (SUBMITTED.has(v.status)) return `Submitted. ${school} has your application.`;
   if (v.pausedAll) return "You paused all agents, so nothing on this application moves. When you resume, they pick up on the same page.";
   if (v.paused) return "Paused. The agents kept their place; Resume carries on from the same page.";
-  if (v.st?.resting && v.runnerStatus !== "needs_you") return "Resting for today after a long session on this portal. The agents carry on tomorrow by themselves.";
+  if (v.st?.resting && v.runnerStatus !== "needs_you") return "Resting for today after a long session on this application form. The agents carry on tomorrow by themselves.";
   if (v.st?.wait && v.runnerStatus !== "needs_you") {
     const day = v.st.wait.until ? new Date(v.st.wait.until).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }) : null;
     return `Waiting${day ? ` until ${day}` : ""}: ${v.st.wait.why}. The agents carry on by themselves${day ? " then" : ""}.`;

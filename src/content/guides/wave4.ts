@@ -14,11 +14,11 @@ export const aiApplyForMe: Guide = {
   updated: "2026-11-09",
   keywords: ["AI that applies to universities for me", "can AI fill my university application", "AI university application assistant", "AI agent for college applications", "automate university applications", "AI apply to grad school"],
   answer:
-    "Yes, in part. In 2026, AI agents such as Ivyward can build a shortlist from official program pages, draft essays from your own facts for you to edit, request fee waivers, create portal accounts, and fill in and upload your application on the school's own website. You still read and sign what goes in, pay the fee, and tick any bot check. Chatbots like ChatGPT can help you write, but they don't log into portals or submit for you.",
+    "Yes, in part. In 2026, AI agents such as Ivyward can build a shortlist from official programme pages, draft essays from your own facts for you to edit, request fee waivers, create portal accounts, and fill in and upload your application on the school's own website. You still read and sign what goes in, pay the fee, and tick any bot check. Chatbots like ChatGPT can help you write, but they don't log into portals or submit for you.",
   body: `
 ## What an AI agent can do
 
-- **Shortlist**: read each program's official pages (requirements, deadlines, fees, funding) and match them to your profile.
+- **Shortlist**: read each programme's official pages (requirements, deadlines, fees, funding) and match them to your profile.
 - **Essays**: draft statements and short answers from facts you've confirmed, for you to rewrite in your own words.
 - **Emails**: ask admissions offices for fee waivers, and remind your referees.
 - **Portals**: create your account, fill in every page from your profile, upload your documents, and stop at the fee.
@@ -59,12 +59,12 @@ export const portalProblems: Guide = {
   title: "University application portal won't let you submit? 15 causes and fixes",
   seoTitle: "Application portal won't submit: 15 causes and fixes",
   description:
-    "The common reasons a university application portal blocks you (required fields you can't see, date formats, uploads, locked accounts, wrong program) and how to get past each.",
+    "The common reasons a university application portal blocks you (required fields you can't see, date formats, uploads, locked accounts, wrong programme) and how to get past each.",
   category: "Applying",
   updated: "2026-11-09",
   keywords: ["application portal not working", "can't submit university application", "graduate application portal error", "application won't submit", "Slate application error", "PeopleSoft application portal problem"],
   answer:
-    "Most stuck applications come down to a few causes: a required field on another page or section, a date or phone number in the wrong format, an upload that's too large or not a PDF, a security check, a locked account after failed sign-ins, or an application started for the wrong program. Check the portal's checklist page for an incomplete section, re-enter dates in the format shown, convert files to PDF under the size limit, and contact admissions if a section stays locked.",
+    "Most stuck applications come down to a few causes: a required field on another page or section, a date or phone number in the wrong format, an upload that's too large or not a PDF, a security check, a locked account after failed sign-ins, or an application started for the wrong programme. Check the portal's checklist page for an incomplete section, re-enter dates in the format shown, convert files to PDF under the size limit, and contact admissions if a section stays locked.",
   body: `
 ## The fifteen we see most
 
@@ -80,7 +80,7 @@ export const portalProblems: Guide = {
 10. **Email already registered**: you made an account before. Use "forgot password" instead of signing up again.
 11. **Verification code never arrives**: check spam and Promotions; codes expire within minutes.
 12. **Session timed out**: long pages log you out. Save often.
-13. **The application is for the wrong program**: start a new application for the right one; don't edit the old one.
+13. **The application is for the wrong programme**: start a new application for the right one; don't edit the old one.
 14. **Applications closed**: the intake may have closed early. Ask admissions about the next intake.
 15. **Fee page fails**: international cards are often declined. See [paying application fees from Nigeria](/guides/how-to-pay-university-application-fees-from-nigeria).
 
@@ -115,7 +115,7 @@ export const payFeesNigeria: Guide = {
   body: `
 ## Ask for a waiver first
 
-Many US graduate programs waive application fees for international applicants who ask, especially early. A short email to admissions with your reason (cost, attending an info session, a partner scholarship) is often enough. See [how to get application fee waivers](/guides/how-to-get-application-fee-waivers).
+Many US graduate programmes waive application fees for international applicants who ask, especially early. A short email to admissions with your reason (cost, attending an info session, a partner scholarship) is often enough. See [how to get application fee waivers](/guides/how-to-get-application-fee-waivers).
 
 ## Ways to pay
 
@@ -190,7 +190,7 @@ Next steps: [fully funded master's scholarships for Nigerians](/guides/fully-fun
 Apply with the unofficial copy where allowed. [Ivyward](/) uploads your scanned transcript to each portal and converts photos and Word files to PDF when a portal only takes PDF.
 `,
   faq: [
-    ["Can I apply with a statement of result instead of a transcript?", "Many schools accept a scanned statement of result or unofficial transcript for the application. Check each program's requirements page."],
+    ["Can I apply with a statement of result instead of a transcript?", "Many schools accept a scanned statement of result or unofficial transcript for the application. Check each programme's requirements page."],
     ["Do I need an official transcript to apply?", "Usually not at the application stage; most schools ask for it after admission."],
   ],
   sources: [["WES: required documents", "https://www.wes.org/"]],
@@ -207,12 +207,12 @@ export const wes: Guide = {
   updated: "2026-11-09",
   keywords: ["WES evaluation", "do I need WES for masters", "WES course by course", "WES ECA Canada", "credential evaluation for US universities", "WES Nigeria"],
   answer:
-    "A WES evaluation converts your foreign degree and grades into US or Canadian equivalents. Some US universities require it (often a course-by-course evaluation with a GPA), while many evaluate transcripts themselves. Check each program's international requirements. For Canada, an ECA is mainly for immigration, not admission. You order it on wes.org, and your university sends the transcripts directly.",
+    "A WES evaluation converts your foreign degree and grades into US or Canadian equivalents. Some US universities require it (often a course-by-course evaluation with a GPA), while many evaluate transcripts themselves. Check each programme's international requirements. For Canada, an ECA is mainly for immigration, not admission. You order it on wes.org, and your university sends the transcripts directly.",
   body: `
 ## Do you need one?
 
-- **US graduate schools**: some require a WES or ECE course-by-course evaluation; many don't. The international applicant page of each program says.
-- **Canada**: universities usually assess transcripts themselves. The WES ECA is for Express Entry and other immigration programs.
+- **US graduate schools**: some require a WES or ECE course-by-course evaluation; many don't. The international applicant page of each programme says.
+- **Canada**: universities usually assess transcripts themselves. The WES ECA is for Express Entry and other immigration programmes.
 - **UK and Europe**: generally not used.
 
 Nigerian graduates: WES hasn't needed secondary school results for Nigerian degree evaluations since 27 September 2019. See [WES evaluation from Nigeria](/guides/wes-evaluation-from-nigeria).
@@ -234,10 +234,10 @@ Allow several weeks after WES receives everything. Order as soon as a school on 
 
 ## Ivyward
 
-[Ivyward](/) reads each program's official requirements while building your shortlist, so you see which schools need an evaluation before you apply.
+[Ivyward](/) reads each programme's official requirements while building your shortlist, so you see which schools need an evaluation before you apply.
 `,
   faq: [
-    ["Is WES required for all US universities?", "No. Some require it, many don't. Check each program's international admissions page."],
+    ["Is WES required for all US universities?", "No. Some require it, many don't. Check each programme's international admissions page."],
     ["Do Canadian universities require WES?", "Usually not for admission. The WES ECA is mainly for immigration."],
   ],
   sources: [
@@ -252,7 +252,7 @@ export const howMany: Guide = {
   title: "How many universities should you apply to for a master's or PhD?",
   seoTitle: "How many universities should I apply to? (master's/PhD)",
   description:
-    "A practical number for international applicants, how to split it between reach, target and safer programs, and how fees and funding change the answer.",
+    "A practical number for international applicants, how to split it between reach, target and safer programmes, and how fees and funding change the answer.",
   category: "Applying",
   updated: "2026-11-09",
   keywords: ["how many universities should I apply to", "how many masters programs to apply to", "how many PhD programs to apply to", "reach target safety grad school", "number of grad school applications"],
@@ -272,16 +272,16 @@ export const howMany: Guide = {
 
 ## When fewer is fine
 
-- You have a strong fit with specific supervisors or programs.
+- You have a strong fit with specific supervisors or programmes.
 - Fees add up: ask for [fee waivers](/guides/how-to-get-application-fee-waivers) first.
 
 ## The real limit is time
 
-Every program wants its own statement and short answers. [Ivyward](/) builds the shortlist from official pages, drafts each statement from your own facts for you to edit, and fills in every portal, so applying to eight costs you little more than applying to three.
+Every programme wants its own statement and short answers. [Ivyward](/) builds the shortlist from official pages, drafts each statement from your own facts for you to edit, and fills in every portal, so applying to eight costs you little more than applying to three.
 `,
   faq: [
     ["Is 15 applications too many?", "Not if you can tailor each one and afford the fees, but most people get better results from 6–10 well-prepared applications."],
-    ["Should I apply to only top universities?", "Mix them. A list of only reach programs is the most common reason good applicants end up with no offer."],
+    ["Should I apply to only top universities?", "Mix them. A list of only reach programmes is the most common reason good applicants end up with no offer."],
   ],
   sources: [["Ivyward: how to build a shortlist", "https://tryivyward.com/guides/how-to-build-a-university-shortlist"]],
   related: ["how-to-build-a-university-shortlist", "how-to-apply-to-graduate-school"],
@@ -387,7 +387,7 @@ export const slate: Guide = {
 ## How a Slate application works
 
 1. **Create an account**: your email, name and birth date. Slate emails a temporary PIN to set your password.
-2. **Start an application** for the right term and program. Don't start a second one; continue the first.
+2. **Start an application** for the right term and programme. Don't start a second one; continue the first.
 3. **Fill in the sections**: personal details, education, test scores, essays, uploads.
 4. **Recommenders**: enter their names and emails; Slate emails them a link. You can resend from the same page.
 5. **Pay and submit.** After that, the status page shows a checklist of what's been received.

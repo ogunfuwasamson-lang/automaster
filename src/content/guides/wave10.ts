@@ -84,7 +84,7 @@ International students may be allowed to work up to **20 hours a week**. At the 
 
 ## How Ivyward helps
 
-${AFRICA_PRICE} The agents shortlist programmes and scholarships you're eligible for, keep each deadline, draft and fact-check your statements and fill in each portal. You review and sign everything.
+${AFRICA_PRICE} The agents shortlist programmes and scholarships you're eligible for, keep each deadline, draft and fact-check your statements and fill in each application form. You review and sign everything.
 `,
   faq: [
     ["How much money do I need to show for a Mauritius student permit?", "The University of Mauritius lists proof of funds with a closing balance of at least MUR 150,000, through certified bank statements or an attestation, plus a sponsor's letter and ID if someone else pays."],
@@ -251,7 +251,7 @@ Some programmes elsewhere in the region are funded through scholarships rather t
 
 ## How Ivyward helps
 
-Ivyward's checked shortlist is free. The agents find the funded programmes you qualify for, keep each deadline, draft and fact-check your statements and fill in each portal. You review and sign everything.
+Ivyward's checked shortlist is free. The agents find the funded programmes you qualify for, keep each deadline, draft and fact-check your statements and fill in each application form. You review and sign everything.
 `,
   faq: [
     ["Is KAUST fully funded for master's students?", "Yes. All admitted master's students get the KAUST Fellowship, which covers tuition, housing, health insurance and relocation support. Students with outside sponsorship may not be eligible."],
@@ -309,7 +309,7 @@ The Temporary Graduate visa (subclass 485) lets you stay and work after a degree
 ## Funding
 
 - **Australia Awards Scholarships** pay tuition, flights, living costs and health cover for students from selected developing countries. [See who qualifies and when](/guides/australia-awards-scholarships).
-- **Research Training Program scholarships** fund many research master's and PhDs.
+- **Research Training Programme scholarships** fund many research master's and PhDs.
 - University merit scholarships for coursework master's are usually partial.
 
 ## How Ivyward helps

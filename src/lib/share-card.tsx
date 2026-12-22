@@ -84,7 +84,7 @@ export async function shareCard(f: ShareFacts, shape: "link" | "status") {
           </div>
           <div style={{ display: "flex", flexDirection: "column", background: BRAND, borderRadius: 28, padding: "38px 44px" }}>
             <span style={{ fontSize: 44, color: CREAM, fontWeight: 500 }}>Ivyward AI can apply for you</span>
-            <span style={{ marginTop: 10, fontSize: 28, lineHeight: 1.35, color: CREAM, opacity: 0.85 }}>Essays, fee-waiver requests and the school portal, done for you. You review and sign.</span>
+            <span style={{ marginTop: 10, fontSize: 28, lineHeight: 1.35, color: CREAM, opacity: 0.85 }}>Essays, fee-waiver requests and the application form, done for you. You review and sign.</span>
           </div>
         </div>
       ),

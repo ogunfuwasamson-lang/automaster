@@ -11,9 +11,9 @@ export function DeleteApplication({ id, school, status }: { id: string; school: 
   const router = useRouter();
   const lines = [
     "Essays, drafts, the strategy brief and fee and funding plans for this application",
-    "The agents' progress on the portal, and any questions they were waiting on",
+    "The agents' progress on the application form, and any questions they were waiting on",
     "Anything the agents had queued for it stops now",
-    "Portal logins and emails with the school stay in Portal logins and Messages",
+    "School logins and emails with the school stay in School logins and Messages",
   ];
   if (SENT.has(status)) lines.unshift(`This only removes it from Ivyward. It doesn't withdraw the application you already sent to ${school}.`);
   return (

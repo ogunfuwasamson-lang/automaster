@@ -23,7 +23,7 @@ export function ReconButton({ running, hasRows }: { running: boolean; hasRows: b
       }}
     >
       <Radar className={`size-4 ${running ? "animate-pulse" : ""}`} aria-hidden />
-      {running ? "Searching…" : hasRows ? "Find more programs" : "Build my shortlist"}
+      {running ? "Searching…" : hasRows ? "Find more programmes" : "Build my shortlist"}
     </Button>
   );
 }
@@ -111,7 +111,7 @@ export function Preferences({ regions, degreeTypes, allRegions, level, maxRegion
       <summary className="flex cursor-pointer select-none items-center gap-3 px-5 py-3.5">
         <SlidersHorizontal className="size-4 shrink-0 text-muted" aria-hidden />
         <span className="min-w-0 flex-1">
-          <span className="label-mono block">What recon searches for</span>
+          <span className="label-mono block">What the agents search for</span>
           <span className="mt-1 block text-[13.5px] leading-snug">{summary}</span>
         </span>
         <span className="text-sm text-muted group-open:hidden">Change</span>
@@ -180,7 +180,7 @@ export function Preferences({ regions, degreeTypes, allRegions, level, maxRegion
               const res = await fetch("/api/profile/preferences", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ regions: sel, degree_types: deg, study_level: lvl }) });
               setSaving(false);
               if (!res.ok) return toast.error((await res.json().catch(() => ({}))).error ?? "Couldn't save");
-              toast.success("Saved. Choose Find more programs to search these.");
+              toast.success("Saved. Choose Find more programmes to search these.");
               router.refresh();
             }}
           >

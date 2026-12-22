@@ -13,9 +13,9 @@ export const USER_SETTABLE: Record<string, GrantMode[]> = {
 };
 
 export const CAPABILITY_LABEL: Record<string, { name: string; help: string }> = {
-  research: { name: "Research schools and funding", help: "Searching the web for programs, deadlines, scholarships" },
+  research: { name: "Research schools and funding", help: "Searching the web for programmes, deadlines, scholarships" },
   draft: { name: "Draft essays and emails", help: "You always review essays before anything is submitted" },
-  prefill: { name: "Fill application forms", help: "Agents fill portals from your profile" },
+  prefill: { name: "Fill application forms", help: "Agents fill application forms from your profile" },
   "school.add_drop": { name: "Add or drop schools", help: "Keep the shortlist current as research comes in" },
   "email.follow_up": { name: "Follow-up emails", help: "Polite nudges on threads already started" },
   "email.new_contact": { name: "First emails to schools", help: "Fee waivers, funding requests, supervisor intros" },

@@ -266,7 +266,7 @@ function ProgramRow({ r, today, share, who, chrome }: { r: Row; today: string; s
           {r.status === "researching" && <MoveButton id={r.id} to="shortlisted" label="Add to shortlist" />}
           {(p.url || r.portal_url) && (
             <ButtonLink href={p.url ?? r.portal_url!} external size="sm" variant="secondary">
-              Program page <ExternalLink className="size-3.5" aria-hidden />
+              Programme page <ExternalLink className="size-3.5" aria-hidden />
             </ButtonLink>
           )}
           {share && r.status !== "dropped" && <ShareButton s={share} />}
@@ -282,7 +282,7 @@ function ProgramList({ rows, today, invite, who, chrome }: { rows: Row[]; today:
   return (
     <div className="overflow-hidden rounded-xl border border-line bg-surface shadow-card">
       <div className={`${ROW} hidden border-b border-line px-5 py-2.5 sm:grid`}>
-        <span className="label-mono">Program</span>
+        <span className="label-mono">Programme</span>
         <span className="label-mono">Fit</span>
         <span className="label-mono">Funding</span>
         <span className="label-mono text-right">Deadline</span>
@@ -396,11 +396,11 @@ export default async function Shortlist({ searchParams }: { searchParams: Promis
   const href = (v: View, reg = regionFilter) => `/shortlist?${new URLSearchParams({ ...(v !== fallback ? { view: v } : {}), ...(reg ? { region: reg } : {}) })}`;
   const list = { shortlisted, checking, progress: later, dropped, scholarships: [] }[view];
   const blurb: Record<View, string> = {
-    shortlisted: "Programs that fit. Open one for the details, then prepare it.",
+    shortlisted: "Programmes that fit. Open one for the details, then prepare it.",
     checking: "Something is unconfirmed or weak; each one says what.",
-    progress: "Programs you're already applying to.",
+    progress: "Programmes you're already applying to.",
     scholarships: "Matched on what makes you stand out, not only nationality. Soonest deadline first: mark where you are with each one.",
-    dropped: "Programs you set aside. Add one back any time.",
+    dropped: "Programmes you set aside. Add one back any time.",
   };
 
   return (
@@ -408,7 +408,7 @@ export default async function Shortlist({ searchParams }: { searchParams: Promis
       {active.length > 0 && <AutoRefresh every={20000} />}
       <PageHeader
         title="Shortlist"
-        description={rows.length ? `${allRows.length} program${allRows.length === 1 ? "" : "s"} checked against their official pages` : "Programs checked against their official pages for funding, tests and deadlines"}
+        description={rows.length ? `${allRows.length} program${allRows.length === 1 ? "" : "s"} checked against their official pages` : "Programmes checked against their official pages for funding, tests and deadlines"}
         actions={
           <>
             <ScholarshipButton running={active.some((j) => j.task === "scholarships")} />
@@ -426,7 +426,7 @@ export default async function Shortlist({ searchParams }: { searchParams: Promis
       {failed.length > 0 && !active.length && (
         <div className="mb-5">
           <Notice tone="stop">
-            {failed.length} search{failed.length === 1 ? "" : "es"} didn&apos;t finish. Choose Find more programs to run it again.
+            {failed.length} search{failed.length === 1 ? "" : "es"} didn&apos;t finish. Choose Find more programmes to run it again.
           </Notice>
         </div>
       )}
@@ -462,7 +462,7 @@ export default async function Shortlist({ searchParams }: { searchParams: Promis
 
           <div className="mt-4">
             {!allRows.length && !active.length ? (
-              <Empty title="No programs yet" body="Set what to search for, then build your shortlist. It takes a few minutes per region." action={<ReconButton running={false} hasRows={false} />} />
+              <Empty title="No programmes yet" body="Set what to search for, then build your shortlist. It takes a few minutes per region." action={<ReconButton running={false} hasRows={false} />} />
             ) : view === "scholarships" ? (
               matched.length ? (
                 <>
@@ -579,7 +579,7 @@ export default async function Shortlist({ searchParams }: { searchParams: Promis
             ) : (
               <Empty
                 title={view === "shortlisted" ? "Nothing shortlisted yet" : "Nothing here"}
-                body={view === "shortlisted" ? (checking.length ? "Programs that need a closer look are under Worth a check." : "Choose Find more programs to build your shortlist.") : "Nothing in this list right now."}
+                body={view === "shortlisted" ? (checking.length ? "Programmes that need a closer look are under Worth a check." : "Choose Find more programmes to build your shortlist.") : "Nothing in this list right now."}
               />
             )}
           </div>

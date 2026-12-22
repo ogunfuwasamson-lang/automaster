@@ -83,7 +83,7 @@ describe("waiting for you", () => {
   it("only the applicant's stops, each with one button", () => {
     expect(appWaiting(app({ reason: "stuck" }))).toBeNull();
     expect(appWaiting(app({ runnerStatus: "failed" }))).toBeNull();
-    expect(appWaiting(app({ reason: "account" }))).toMatchObject({ title: "Create your Missouri State University portal account", action: "Show me" });
+    expect(appWaiting(app({ reason: "account" }))).toMatchObject({ title: "Create your Missouri State University account", action: "Show me" });
     expect(appWaiting(app({ reason: "unpaid", fee: 60 }))).toMatchObject({ title: "Pay Missouri State University's $60 application fee", action: "Pay" });
     expect(appWaiting(app({ reason: "blocked" }))?.href).toBe("/connect-chrome?then=a1");
   });
