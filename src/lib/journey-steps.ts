@@ -1,6 +1,6 @@
 // what comes after an admission, by destination country: the visa, fees, travel and the first days, as steps the
 // applicant ticks off on their journey (lib/journey-map). general rules and the official pages for each, as the
-// governments publish them (checked 26 nov 2026); amounts and dates that change are left to those pages.
+// governments publish them (checked 22 dec 2026); amounts and dates that change are left to those pages.
 
 export type Step = { id: string; label: string; href?: string };
 
@@ -59,6 +59,7 @@ export function visaSteps(country: string | null | undefined): { name: string; s
       name: "Long-stay student visa (VLS-TS)",
       steps: [
         { id: "doc", label: "Complete your Campus France file, if your country uses Études en France", href: "https://www.campusfrance.org/en" },
+        { id: "funds", label: "Gather your proof of funds", href: "https://www.service-public.gouv.fr/particuliers/vosdroits/F2231" },
         { id: "apply", label: "Apply for the student visa", href: "https://france-visas.gouv.fr" },
         { id: "granted", label: "Visa granted" },
       ],
@@ -72,11 +73,44 @@ export function visaSteps(country: string | null | undefined): { name: string; s
         { id: "granted", label: "Visa granted" },
       ],
     };
-  if (/germany/.test(c))
+  // the student can't apply here: the university asks the immigration service (IND) for them
+  if (/netherlands|holland/.test(c))
+    return {
+      name: "Dutch entry visa and residence permit",
+      steps: [
+        { id: "funds", label: "Show the university your funds, the way it asks (many hold them in their own account)", href: "https://ind.nl/en/required-amounts-income-requirements" },
+        { id: "apply", label: "Send the university what it needs to apply for your permit: you can't apply yourself", href: "https://ind.nl/en/residence-permits/study/student-residence-permit-for-university-or-higher-professional-education" },
+        { id: "granted", label: "Permit approved: the university tells you" },
+        { id: "collect", label: "Collect your entry visa (MVV) at the Dutch embassy, if your nationality needs one" },
+      ],
+    };
+  if (/^(republic of )?ireland|^irish/.test(c))
+    return {
+      name: "Irish study visa",
+      steps: [
+        { id: "doc", label: "Get your letter of acceptance, showing your fees and what you've paid" },
+        { id: "funds", label: "Gather your proof of funds", href: "https://www.irishimmigration.ie/coming-to-study-in-ireland/information-on-student-finances/" },
+        { id: "apply", label: "Apply online for the long-stay (D) study visa, if your nationality needs one", href: "https://www.irishimmigration.ie/coming-to-study-in-ireland/" },
+        { id: "granted", label: "Visa granted" },
+      ],
+    };
+  if (/new zealand/.test(c))
+    return {
+      name: "New Zealand Fee Paying Student Visa",
+      steps: [
+        { id: "doc", label: "Get your offer of place from the school" },
+        { id: "funds", label: "Gather your proof of funds, and proof that your tuition is paid" },
+        { id: "apply", label: "Apply online with Immigration New Zealand", href: "https://www.immigration.govt.nz/visas/fee-paying-student-visa/" },
+        { id: "granted", label: "Visa granted" },
+      ],
+    };
+  if (/germany|deutschland/.test(c))
     return {
       name: "German student visa",
       steps: [
-        { id: "funds", label: "Prove your funds, usually with a blocked account" },
+        { id: "doc", label: "Get your admission letter from the university" },
+        { id: "funds", label: "Prove your funds, usually with a blocked account", href: "https://www.auswaertiges-amt.de/en/sperrkonto/388600" },
+        { id: "insurance", label: "Arrange health insurance: the visa and your enrolment ask for it" },
         { id: "apply", label: "Apply at the German embassy or consulate", href: "https://www.auswaertiges-amt.de/en/visa-service" },
         { id: "granted", label: "Visa granted" },
       ],

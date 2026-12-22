@@ -44,8 +44,13 @@ export function BoardingPass({ from, to, sub, days, dates, status, action }: { f
     <section aria-label="Your move at a glance" className="relative overflow-hidden rounded-2xl bg-board text-flap shadow-lift">
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5 px-5 pt-5 pb-5 sm:px-6 sm:pt-6">
         <div className="min-w-0 space-y-2.5">
-          <p className="label-mono !text-flap/60">Your move</p>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <h1 className="sr-only">
+            Your move: {from.city} to {to.city}
+          </h1>
+          <p className="label-mono !text-flap/60" aria-hidden>
+            Your move
+          </p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1" aria-hidden>
             <span>
               <span className="block font-serif text-[clamp(30px,8vw,42px)] leading-none">{from.city}</span>
               {from.code && <span className="mt-1 block font-mono text-[12px] tracking-wider text-flap/60">{from.code}</span>}

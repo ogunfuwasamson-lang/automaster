@@ -58,7 +58,8 @@ export function Road({ tasks, today, land, city }: { tasks: MoveTask[]; today: s
                     {s.from && <span className="font-mono text-[10px] font-normal text-muted uppercase">{s.from}</span>}
                   </span>
                   <span className="flex min-w-0 flex-1 items-start gap-2">
-                    {s.state === "done" ? <Check className="mt-[3px] size-3.5 shrink-0 text-go" aria-label="Done" /> : s.state === "waiting" ? <Lock className="mt-[3px] size-3.5 shrink-0 text-muted" aria-label="Later" /> : <span className={`mt-[6px] size-2 shrink-0 rounded-full ${OWNER_DOT[s.owner]}`} title={OWNER_NAME[s.owner]} aria-label={OWNER_NAME[s.owner]} />}
+                    {s.state === "done" ? <Check className="mt-[3px] size-3.5 shrink-0 text-go" role="img" aria-label="Done" /> : s.state === "waiting" ? <Lock className="mt-[3px] size-3.5 shrink-0 text-muted" role="img" aria-label="Later" /> : <span className={`mt-[6px] size-2 shrink-0 rounded-full ${OWNER_DOT[s.owner]}`} title={OWNER_NAME[s.owner]} aria-hidden />}
+                    <span className="sr-only">{OWNER_NAME[s.owner]}: </span>
                     <span className={`line-clamp-2 text-[13.5px] leading-snug ${s.state === "done" ? "text-muted line-through decoration-neutral-300" : s.state === "milestone" ? "font-semibold" : ""}`}>{s.title}</span>
                   </span>
                 </li>

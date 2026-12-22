@@ -26,6 +26,8 @@ import { ThisWeek, type WeekTask } from "@/components/move/this-week";
 import { AgentsFeed } from "@/components/move/agents-feed";
 import { OwnerKey, Road } from "@/components/move/road";
 import { DueList, YearBar } from "@/components/move/money";
+import { AiPaused } from "@/components/billing/after-paying";
+import { aiStatus } from "@/lib/ai-health";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Your move" };
@@ -57,7 +59,7 @@ export default async function MovePage() {
   if (!auth) return null;
   const uid = auth.user.id;
   const db = admin();
-  const m = await loadMove(uid);
+  const [m, ai] = await Promise.all([loadMove(uid), aiStatus().catch(() => ({ down: false, since: null }))]);
   const [{ data: prof }, { data: link }, { data: mail }, wallet, { data: drafts }] = await Promise.all([
     db.from("profiles").select("scam_shield, portal_details, profile").eq("id", uid).maybeSingle(),
     db.from("progress_links").select("token").eq("user_id", uid).is("revoked_at", null).limit(1).maybeSingle(),
@@ -110,7 +112,7 @@ export default async function MovePage() {
     );
   }
 
-  const dest = destinationFor(d.country);
+  const dest = destinationFor(d.country, d.city || d.school);
   const visa = visaSteps(d.country);
   const facts = m.settings?.facts ?? {};
   const city = m.settings?.city || d.city || d.school.split(",")[0];
@@ -197,7 +199,7 @@ export default async function MovePage() {
               <ThisWeek applicationId={d.id} tasks={week} today={m.today} />
             </section>
             <div className="min-w-0 flex-[1_1_300px]">
-              <AgentsFeed feed={m.feed} onIt={p.agentsOn.map((t) => t.title)} inPage />
+              <AgentsFeed feed={m.feed} onIt={ai.down ? [] : p.agentsOn.map((t) => t.title)} inPage />
             </div>
           </div>
           <section aria-labelledby="road-h" id="road" className="space-y-3">
@@ -536,6 +538,7 @@ export default async function MovePage() {
 
   return (
     <div className="space-y-6">
+      {ai.down ? <AiPaused since={ai.since} note="Your plan and its dates still work, and so do reminders. New searches and drafts start when they're back, on their own." /> : null}
       {p.accepted ? (
         <>
           <BoardingPass from={{ city: details.city || m.citizenship || "Home", code: m.settings?.home_airport ?? null }} to={{ city, code: m.settings?.dest_airport ?? null }} sub={`${d.programme}, ${school}`} days={p.countdown?.days ?? null} dates={dates} status={p.status} />

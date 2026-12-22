@@ -25,6 +25,8 @@ export const SCHEDULE = {
   redate: { period: "day", at: 4 },
   // signed applications close to their deadline: the applicant at 14, 7, 3 and 1 days, the team once a day
   signedDue: { period: "day", at: 6 },
+  // the visa money and work rules in lib/destinations are due another look on the governments' pages
+  visaFacts: { period: "day", at: 6 },
   // funding statuses roll over by date, and the records due their quarterly look are queued
   fundingRecheck: { period: "day", at: 5 },
   // the operator hears once when Ivyward reaches 1,000 users

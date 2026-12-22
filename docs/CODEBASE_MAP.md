@@ -86,7 +86,7 @@ queues the planner each day), and every email, booking and offer reply waits for
 | `lib/decision-watch.ts`, `lib/decision-watch-server.ts` | When a decision is likely, by level; asks "heard back?" at most every three weeks, by WhatsApp with taps or on the dashboard |
 | `lib/acceptance.ts` | Accept, decline and undo an offer (`applications.accepted_at`, `accept_source`); `startMove()` queues the planner |
 | `lib/offers.ts`, `lib/move-view.ts` | The offer comparison: net cost a year after aid, reply dates, the funding gap (`fundingGap()`) |
-| `lib/destinations.ts` | Per country: the school's visa document, official visa, work and fee pages, the government's minimum living costs, and a planning buffer for the visa's wait and processing time |
+| `lib/destinations.ts` | Per country: the school's visa document, official visa, work and fee pages, the money the visa asks to see for living costs (London and Quebec have their own), and a planning buffer for the visa's wait and processing time. `VISA_FACTS_CHECKED` is when they were last read |
 | `lib/move-plan.ts` | The plan: four tracks (funding and fees, visa, travel and housing, settling in) worked back from the first day; who does each task, by when, what is late, each task's button (`cta`), and a status sentence. The visa runs on its own clock: the decision by the best time to book the flight, worked back by the published processing time and wait (`weeksOf()`), with a "tight" or "late" risk; when it's behind, the flight becomes a changeable fare. Pure, tested |
 | `lib/move-money.ts` | The Money tab: the first year's cost and who covers it, what's due when (deposit, housing, the visa's fees, the flight, tuition, living costs), proof of funds. Pure, tested |
 | `lib/move-feed.ts` | "What your agents did": the move agents' events as plain lines with a time. Pure, tested |
@@ -96,6 +96,8 @@ queues the planner each day), and every email, booking and offer reply waits for
 | `lib/monid.ts`, `lib/monid-agent.ts` | Monid (`MONID_API_KEY`): run a provider's endpoint, poll, inspect its input schema, cache. `callTool()` lets the model fill the input from the schema; bookings run in sensitive mode (no cache, no logged input, `scrubPersonal()` on the answer) |
 | `lib/travel-links.ts` | Search links for flights, stays, cars and events when Monid is off |
 | `lib/scam.ts`, `lib/scam-server.ts` | Scam signals; the manual check and the opt-in inbox pass (`profiles.scam_shield`) |
+| `lib/journey-steps.ts` | The visa, fee, travel and arrival steps by country, with official links |
+| `lib/move-sweep.ts` | Queues the daily pass (on the mail queue, so reminders keep going while the AI is paused) and the 45-day reminder to check the visa facts |
 | `lib/practice.ts` | Mock interview turns (`practice_turns`) |
 | `lib/move-calendar.ts` | The move's dates on the applicant's calendar (through `followups`) |
 | `lib/whatsapp-after.ts` | The WhatsApp nudges after an admission (reply due, late step, fare drop, a sponsor replied) |
@@ -393,6 +395,7 @@ accounts are listed in `lib/team.ts`. Staff verdicts on catalog records are save
 | `creator-terms.test.ts`, `credit-rules.test.ts`, `bachs.test.ts`, `nudge-rules.test.ts` | Creator pay, credits and backstops, payments, pay nudges |
 | `mcp.test.ts`, `public-paths.test.ts`, `middleware-public.test.ts`, `csp.test.ts`, `rate-limit.test.ts`, `redact.test.ts` | The MCP server, public addresses, the script policy, limits, redaction |
 | `deadline.test.ts`, `form-basics.test.ts`, `programme-name.test.ts`, `payments.test.ts`, `outbox-once.test.ts`, `who-next.test.ts` | The deadline rule, signing basics, names, payments in one step, no email sent twice, whose turn |
+| `visa-facts.test.ts` | The visa money is the same in the app and the guides; every country's steps |
 | `docs.test.ts` | These docs: every module is on this map, every file they name exists, the newest migration is mentioned |
 | `worker-schedule.test.ts`, `caught.test.ts`, `mail-batch.test.ts`, `admin-rollup.test.ts` | The worker's clock, failed passes, mail batches, the console's rollup |
 

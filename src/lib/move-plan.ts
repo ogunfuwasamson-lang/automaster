@@ -10,7 +10,7 @@
 // on the official pages, else the destination's planning buffer. when the decision is running behind, the flight
 // becomes a fare that can be changed instead of waiting for the visa, and when it may come after landing, it's late
 import { FEE_STEPS, TRAVEL_STEPS, arrivalSteps, visaSteps } from "@/lib/journey-steps";
-import { destinationFor } from "@/lib/destinations";
+import { destinationFor, ownRule } from "@/lib/destinations";
 
 export type Track = "funding" | "visa" | "travel" | "settle";
 export type MoveStage = "funding" | "fees" | "visa" | "travel" | "arrival"; // the journey map's stops
@@ -115,7 +115,7 @@ export function movePlan(i: MoveInput): MovePlan {
   const S = i.startDate ?? i.orientationDate;
   const orient = i.orientationDate ?? S;
   const arriveBy = i.arriveBy ?? shift(orient, -3);
-  const dest = destinationFor(i.dest.country);
+  const dest = destinationFor(i.dest.country, i.dest.city || i.dest.school);
   const visa = visaSteps(i.dest.country);
   const school = short(i.dest.school);
   const city = i.dest.city || school;
@@ -156,7 +156,7 @@ export function movePlan(i: MoveInput): MovePlan {
   const behind = !!expected && !!decisionBy && expected > decisionBy;
   const risk: VisaTiming["risk"] = granted || i.usBlocked || !arriveBy ? "ok" : expected && expected > shift(arriveBy, -7)! ? "late" : behind || (!applied && !!applyBy && applyBy <= shift(i.today, 14)!) ? "tight" : "ok";
   const timing: VisaTiming = { word, applyBy, apptBy, decisionBy, expected, waitWeeks, processingWeeks, checked: readWait != null || readProcessing != null, applied, risk };
-  const visaDue: Record<string, string | null> = { doc: prepBy, funds: prepBy, tb: prepBy, oshc: prepBy, fee: applyBy, form: applyBy, apply: applyBy, bio: apptBy, interview: apptBy, granted: later(decisionBy, expected) }; // the embassy's step sits where it's likely, not where it was planned
+  const visaDue: Record<string, string | null> = { doc: prepBy, funds: prepBy, tb: prepBy, oshc: prepBy, insurance: prepBy, collect: shift(decisionBy, 7), fee: applyBy, form: applyBy, apply: applyBy, bio: apptBy, interview: apptBy, granted: later(decisionBy, expected) }; // the embassy's step sits where it's likely, not where it was planned
 
   // ---- funding and fees ----
   add({ stage: "funding", step: "accept", title: accepted ? `Offer accepted: ${school}` : `Accept your offer${i.dest.acceptBy ? ` by ${dayLabel(i.dest.acceptBy)}` : ""}`, detail: accepted ? undefined : "Compare your offers, then accept the one you choose.", due: accepted ? null : i.dest.acceptBy, owner: "you", done: accepted || has("funding.accept"), href: "/move#offers", hard: true, cta: accepted ? undefined : "Compare and accept" });
@@ -171,6 +171,10 @@ export function movePlan(i: MoveInput): MovePlan {
   if (gap != null && gap > 0) add({ stage: "funding", step: "waiver", title: "Ask the school to waive or defer the deposit", detail: "Your agents draft it; it goes on your tap.", due: i.dest.acceptBy ?? shift(S, -100), owner: "agents", done: i.funding.waiverAsked || has("funding.waiver"), href: "/move#money" });
   add({ stage: "fees", step: "deposit", title: FEE_STEPS[0].label, detail: i.funding.waiverAsked ? "Your agents asked the school to waive or defer it." : undefined, due: accepted ? (i.dest.acceptBy ?? shift(S, -90)) : i.dest.acceptBy, owner: "you", done: has("fees.deposit"), href: "/move#money", hard: !!i.dest.acceptBy, cta: "See what's due" });
   add({ stage: "fees", step: "tuition", title: FEE_STEPS[1].label, due: shift(S, -14), owner: "you", done: has("fees.tuition"), waiting: afterAccept, href: "/move#money", cta: "See what's due" });
+
+  // what to show for living costs, on the step that asks for it
+  const own = ownRule(dest, i.dest.city || i.dest.school);
+  const proof = own ? `${own}. First-year tuition comes on top.` : dest.living ? `${dest.living.currency} ${Math.round(dest.living.amount).toLocaleString("en-US")} to live on (${dest.living.note}), plus your first year's unpaid tuition.` : undefined;
 
   // ---- the visa ----
   const visaWait = afterAccept || i.usBlocked;
@@ -190,8 +194,8 @@ export function movePlan(i: MoveInput): MovePlan {
     const doing = (v.id === "interview" || v.id === "apply" || v.id === "bio") && has("visa.booked");
     const answers = v.id === "form" && i.visaAnswersReady;
     const title = answers ? `${v.label}: your answer sheet is ready` : v.label;
-    const official = v.href ?? (v.id === "granted" ? undefined : dest.visaUrl || undefined);
-    const detail = v.id === "apply" ? `${timing.checked ? "It takes" : "Plan on"} about ${processingWeeks} week${processingWeeks === 1 ? "" : "s"} to decide after your appointment, and about ${waitWeeks} for a slot.` : v.id === "granted" && expected && decisionBy && expected > decisionBy ? `Later than the ${dayLabel(decisionBy)} your agents planned for, at today's times.` : undefined;
+    const official = v.href ?? (v.id === "granted" ? undefined : v.id === "funds" && dest.living ? dest.living.url : dest.visaUrl || undefined);
+    const detail = v.id === "apply" ? `${timing.checked ? "It takes" : "Plan on"} about ${processingWeeks} week${processingWeeks === 1 ? "" : "s"} to decide after your appointment, and about ${waitWeeks} for a slot.` : v.id === "granted" && expected && decisionBy && expected > decisionBy ? `Later than the ${dayLabel(decisionBy)} your agents planned for, at today's times.` : v.id === "funds" ? proof : undefined;
     add({ stage: "visa", step: v.id, title, detail, due: visaDue[v.id] ?? applyBy, owner, done, doing, waiting: visaWait && v.id !== "doc", official, href: "/move#visa", auto: done && !has(`visa.${v.id}`), cta: owner !== "you" ? undefined : answers ? "Open your answers" : v.id === "funds" ? "What counts" : official ? "Open the official page" : "See how" });
   }
   if (dest.key === "us" || visa.steps.some((s) => s.id === "interview")) add({ stage: "visa", step: "practice", title: "Practise your visa interview", detail: "A mock interview with Ivyward AI, with notes on each answer.", due: shift(apptBy, -7), owner: "you", done: i.practiced || has("visa.practice"), waiting: visaWait, href: "/practice?kind=visa", cta: "Practise now" });

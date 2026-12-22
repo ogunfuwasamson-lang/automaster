@@ -136,12 +136,12 @@ export const netherlands: Guide = {
   slug: "study-in-the-netherlands",
   title: "Studying a master's in the Netherlands as an international student",
   seoTitle: "Master's in the Netherlands: Studielink, costs, visa",
-  description: "How to apply through Studielink, the deadlines for non-EU applicants, what you must show for the residence permit in 2026 (€1,130.77 a month), and the scholarships available.",
+  description: "How to apply through Studielink, the deadlines for non-EU applicants, what you must show for the residence permit (€1,167.64 a month from January 2027), and the scholarships available.",
   category: "Countries",
   updated: U,
   keywords: ["masters in the Netherlands", "study in Netherlands for international students", "Studielink", "Netherlands residence permit student 2026", "Holland scholarship", "English taught masters Netherlands"],
   answer:
-    "You apply for Dutch master's degrees through Studielink and the university's own site, usually by 1 February to 1 May for non-EU applicants (earlier for scholarships). Most master's degrees are taught in English. The university applies for your residence permit, and in 2026 you must show €1,130.77 a month for living costs at university level, on top of tuition, which for non-EU students is much higher than for EU students.",
+    "You apply for Dutch master's degrees through Studielink and the university's own site, usually by 1 February to 1 May for non-EU applicants (earlier for scholarships). Most master's degrees are taught in English. The university applies for your residence permit, and from January 2027 you must show €1,167.64 a month for living costs at university level, on top of tuition, which for non-EU students is much higher than for EU students.",
   body: `
 ## Applying
 
@@ -152,7 +152,7 @@ export const netherlands: Guide = {
 ## Costs
 
 - **Tuition** for non-EU students is set by each university and is much higher than the statutory EU fee.
-- **Living costs:** for the residence permit you must show **€1,130.77 a month** in 2026 for university-level study.
+- **Living costs:** for the residence permit you must show **€1,167.64 a month** from 1 January 2027 for university-level study (€1,130.77 in 2026). The amount changes every January.
 
 ## The residence permit
 
@@ -173,11 +173,11 @@ The **orientation year** (zoekjaar) lets graduates stay for up to a year to look
 Ivyward handles the Studielink and university applications, tracks the earlier scholarship deadlines, and finds Dutch scholarships you qualify for.
 `,
   faq: [
-    ["How much money do I need for a Dutch student residence permit in 2026?", "€1,130.77 a month for university-level study, on top of tuition."],
+    ["How much money do I need for a Dutch student residence permit?", "€1,167.64 a month for university-level study from 1 January 2027 (€1,130.77 in 2026), on top of tuition."],
     ["What is Studielink?", "The Dutch national enrolment system. You register your programme there and also complete the university's own application."],
   ],
   sources: [
-    ["IND: fees and required amounts for 2026", "https://ind.nl/en/news/fees-and-required-amounts-for-2026-known"],
+    ["IND: fees and required amounts for 2027", "https://ind.nl/en/news/fees-and-required-amounts-for-2027-known"],
     ["Study in NL", "https://www.studyinnl.org/"],
   ],
   related: ["scholarships/erasmus-mundus", "student-visa-proof-of-funds", "study-in-germany-tuition-free"],
@@ -405,7 +405,7 @@ export const cheapest: Guide = {
 | France | Relatively low regulated fees, with many universities granting exemptions | Proof of funds for the visa |
 | Italy | Often income-based and relatively low | Proof of funds for the visa |
 | Hungary | Moderate; free with Stipendium Hungaricum | Proof of funds unless on scholarship |
-| Netherlands | High for non-EU students | €1,130.77 a month (2026) |
+| Netherlands | High for non-EU students | €1,167.64 a month (from 1 January 2027) |
 | UK | High | £1,203 to £1,570 a month (from 30 Nov 2026) |
 | US, Canada, Australia | Generally high, except funded PhDs | Per university or government rules |
 

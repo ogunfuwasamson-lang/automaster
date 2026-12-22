@@ -7,12 +7,12 @@ const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "n
 
 // said before anyone pays, and on the credits page: the agents aren't running right now, and credits don't run out
 // while they aren't (lib/wallet pauses the expiry clock)
-export function AiPaused({ since, plain = false }: { since: string | null; plain?: boolean }) {
+export function AiPaused({ since, note }: { since: string | null; note?: string }) {
   return (
-    <p className={plain ? "text-sm leading-relaxed text-muted" : "flex gap-3 rounded-2xl border border-line bg-surface px-5 py-4 text-[15px] leading-relaxed"} role="status">
-      {plain ? null : <Clock className="mt-1 size-4 shrink-0 text-signal" aria-hidden />}
+    <p className="flex gap-3 rounded-2xl border border-line bg-surface px-5 py-4 text-[15px] leading-relaxed" role="status">
+      <Clock className="mt-1 size-4 shrink-0 text-signal" aria-hidden />
       <span>
-        The agents are paused on our side{since ? ` since ${day(since)}` : ""}. New work starts when they&apos;re back, on its own. The days they&apos;re off don&apos;t count towards your credits&apos; 30 days.
+        The agents are paused on our side{since ? ` since ${day(since)}` : ""}. {note ?? "New work starts when they're back, on its own. The days they're off don't count towards your credits' 30 days."}
       </span>
     </p>
   );

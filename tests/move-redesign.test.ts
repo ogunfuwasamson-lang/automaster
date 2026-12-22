@@ -47,7 +47,7 @@ describe("the money view", () => {
   it("sums the year, spreads pledges over the programme, and explains proof of funds", () => {
     const v = view({ pledgesUsd: 3000 });
     expect(v.year).toEqual({ tuition: 38000, living: 21000, total: 59000, aid: 12000, budget: 20000, pledges: 2000, gap: 27000 });
-    expect(v.proof).toMatch(/CAD 22,895 to live on/);
+    expect(v.proof).toMatch(/CAD 23,448 to live on/);
     expect(view({ country: "United States" }).proof).toMatch(/I-20/);
     expect(view({ country: "Ghana" }).proof).toBeNull();
   });
