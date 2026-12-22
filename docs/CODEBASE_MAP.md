@@ -343,7 +343,7 @@ Questions and documents:
 | `app/deadlines/[month]` | Every application deadline in one month, soonest first |
 | `app/match/`, `lib/goal-parse.ts` | The public matcher: plain words ("a master's in finance, in Canada or the UK") to level, fields and regions |
 | `app/tools/scholarship-finder`, `app/embed/scholarship-finder`, `lib/scholarship-countries.ts` | An eligibility screen over the scholarship profiles, and the same finder for other sites to embed |
-| `lib/faq.ts`, `content/landing-faq.ts`, `lib/meta-text.ts` | Questions answered first-sentence-first (landing page, FAQPage data, llms.txt); the landing answers behind Google and ChatGPT visits; meta descriptions inside Bing's 25–160 characters |
+| `lib/faq.ts`, `content/landing-faq.ts`, `lib/meta-text.ts`, `lib/country-title.ts`, `lib/local-seo.ts` | Questions answered first-sentence-first (landing page, FAQPage data, llms.txt); the landing answers behind Google and ChatGPT visits; meta descriptions inside Bing's 25–160 characters |
 | `lib/og-card.tsx`, `lib/school-facts.ts` | Share pictures for library pages; US school figures from IPEDS, left out when the survey has none |
 | `lib/chrome-store.ts` | The extension's Chrome Web Store listing (`CHROME_STORE_LIVE=0` brings back the manual download) |
 | `app/funding/` | Public funding pages: every catalog award open to international students (`/funding/<award>`), by destination (`/funding/in/<country>`), deadlines by month, own sitemap (`lib/funding-public.ts` reads, `lib/funding-pages.ts` words) |
