@@ -14,6 +14,7 @@ import { advisor } from "./advisor";
 import { whatsapp } from "./whatsapp";
 // after an admission (founder, 4 dec 2026): the move, sponsors, the visa, travel, the city, mock interviews
 import { planner } from "./planner";
+import { staleDigest } from "@/lib/mail-batch";
 import { sponsor } from "./sponsor";
 import { visa } from "./visa";
 import { travel } from "./travel";
@@ -39,6 +40,9 @@ export const HANDLERS: Record<string, Handler> = {
   ...advisor,
   ...whatsapp,
   ...planner,
+  // the same daily pass, on the mail queue: its reminders (a reply due tomorrow, a visa step that's late) need no AI,
+  // and used to stop with it (audit, 22 dec 2026)
+  "mail.move_daily": async (job) => (staleDigest(job.created_at) ? { skipped: "too late: the next day's pass covers it" } : planner["planner.daily"](job)),
   ...sponsor,
   ...visa,
   ...travel,

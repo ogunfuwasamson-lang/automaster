@@ -23,7 +23,7 @@ export type Offer = {
 export type OfferRow = Offer & {
   dest: Destination;
   years: number;
-  living: number | null; // the figure used: the school's, else the government's minimum
+  living: number | null; // a year: the school's figure, else twelve months at the government's rate
   livingSource: "school" | "government" | null;
   netYearUsd: number | null; // tuition + living - aid, a year
   totalUsd: number | null; // over the programme
@@ -35,9 +35,9 @@ const days = (from: string, to: string) => Math.round((Date.parse(`${to.slice(0,
 export const usd = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
 
 export function offerRow(o: Offer, today: string): OfferRow {
-  const dest = destinationFor(o.country);
+  const dest = destinationFor(o.country, o.city || o.school);
   const years = Math.max(1, Math.round(((o.months ?? 12) / 12) * 2) / 2);
-  const gov = dest.living ? roughUsd(dest.living.amount, dest.living.currency) : null;
+  const gov = dest.living ? roughUsd(dest.living.year, dest.living.currency) : null;
   const living = o.livingUsd ?? gov;
   const livingSource = o.livingUsd != null ? "school" : gov != null ? "government" : null;
   const netYearUsd = o.tuitionUsd == null && living == null ? null : Math.max(0, (o.tuitionUsd ?? 0) + (living ?? 0) - o.aidUsd);

@@ -4,6 +4,22 @@
 // state them (late 2026); every line carries its official page, and the app always says to confirm there, because
 // these rules change. pure, so it's tested.
 
+export type Living = {
+  amount: number;
+  year: number;
+  currency: string;
+  note: string;
+  url: string;
+  city?: { match: RegExp; amount: number; year: number; note: string };
+  own?: { match: RegExp; note: string };
+};
+
+// when these facts were last read on the governments' pages. the worker tells the team when they're due another look
+// (visaFactsDue): in december 2026 the uk's amount here was two increases old while the guides had the new one
+export const VISA_FACTS_CHECKED = "2026-12-22";
+export const VISA_FACTS_EVERY_DAYS = 45;
+export const visaFactsDue = (today: string, checked = VISA_FACTS_CHECKED): boolean => Date.parse(`${today}T00:00:00Z`) - Date.parse(`${checked}T00:00:00Z`) > VISA_FACTS_EVERY_DAYS * 86_400_000;
+
 export type Destination = {
   key: string;
   name: string; // "the United States"
@@ -16,9 +32,11 @@ export type Destination = {
   postStudy: string; // after the degree
   postStudyUrl: string;
   arrival: { id: string; label: string; href?: string }[]; // after landing, beyond registering with the school
-  // the government's minimum for living costs, a year, in its currency (null when it doesn't set one: the school
-  // states it on the visa document)
-  living: { amount: number; currency: string; note: string; url: string } | null;
+  // the money for living costs the visa asks to see, in its currency (null when the government doesn't set one: the
+  // school states it on the visa document). `year` is twelve months at the same rate, for comparing offers: the UK asks
+  // for nine. `city`: a different rate there (London). `own`: a place that sets its own (Quebec). the same figures are in
+  // the public guides (src/content/guides), and tests/visa-facts.test.ts fails when the two disagree
+  living: Living | null;
   // a planning buffer for the visa, in weeks: the wait for an appointment (biometrics or the interview) and the time
   // to decide after it. not an official figure: the move plan uses the times the visa agent read on the official
   // pages (move_plans.facts.visa) as soon as it has them, and says when it's still using these
@@ -45,7 +63,11 @@ const TABLE: { match: RegExp; d: Destination }[] = [
       workUrl: "https://studyinthestates.dhs.gov/",
       postStudy: "Optional Practical Training (OPT): up to 12 months of work after the degree, and up to 24 months more after a STEM degree.",
       postStudyUrl: "https://studyinthestates.dhs.gov/",
-      arrival: [{ id: "permit", label: "Check in with the international student office so your SEVIS record is active" }],
+      arrival: [
+        { id: "permit", label: "Check in with the international student office so your SEVIS record is active" },
+        // DHS final rule, in force since 15 september 2026: a fixed date instead of "duration of status"
+        { id: "i94", label: "Check the \"admit until\" date on your I-94: it's how long you can stay (up to four years)", href: "https://i94.cbp.dhs.gov" },
+      ],
       living: null,
       visaWeeks: { wait: 8, processing: 2 },
       health: "Most schools enrol you in their student health plan unless you show equal cover.",
@@ -63,13 +85,20 @@ const TABLE: { match: RegExp; d: Destination }[] = [
       bookUrl: "https://www.gov.uk/student-visa/apply",
       work: "Up to 20 hours a week during term for a degree-level course, full time in official holidays.",
       workUrl: "https://www.gov.uk/student-visa/what-you-can-and-cannot-do",
-      postStudy: "The Graduate visa lets you stay and work after your degree. The government has announced it will be shortened, so check its current length.",
+      postStudy: "The Graduate visa lets you stay and work for 18 months after a bachelor's or master's (applications from 1 January 2027), or 3 years after a PhD.",
       postStudyUrl: "https://www.gov.uk/graduate-visa",
       arrival: [
         { id: "evisa", label: "Check your eVisa works with your passport details", href: "https://www.gov.uk/evisa" },
         { id: "gp", label: "Register with a GP (a local doctor)", href: "https://www.nhs.uk/nhs-services/gps/how-to-register-with-a-gp-surgery/" },
       ],
-      living: { amount: 1136 * 9, currency: "GBP", note: "£1,136 a month for 9 months outside London, £1,483 a month in London", url: "https://www.gov.uk/student-visa/money" },
+      living: {
+        amount: 1203 * 9,
+        year: 1203 * 12,
+        currency: "GBP",
+        note: "£1,203 a month for up to 9 months, held for 28 days in a row",
+        url: "https://www.gov.uk/student-visa/money",
+        city: { match: /\blondon\b/i, amount: 1570 * 9, year: 1570 * 12, note: "£1,570 a month in London for up to 9 months, held for 28 days in a row" },
+      },
       visaWeeks: { wait: 2, processing: 3 },
       health: "You pay the Immigration Health Surcharge with the visa, which covers the NHS.",
       carCountry: false,
@@ -88,7 +117,14 @@ const TABLE: { match: RegExp; d: Destination }[] = [
       postStudy: "A post-graduation work permit, up to 3 years depending on your programme.",
       postStudyUrl: "https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/work/after-graduation.html",
       arrival: [{ id: "sin", label: "Get a Social Insurance Number before you work", href: "https://www.canada.ca/en/employment-social-development/services/sin.html" }],
-      living: { amount: 22895, currency: "CAD", note: "the minimum for one person a year, on top of tuition and travel", url: "https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/study-permit/get-documents.html" },
+      living: {
+        amount: 23448,
+        year: 23448,
+        currency: "CAD",
+        note: "for one person for a year, on top of tuition and travel",
+        url: "https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/study-permit/get-documents/financial-support.html",
+        own: { match: /\b(montr[eé]al|qu[eé]bec|laval|sherbrooke|gatineau|trois-rivi[eè]res|chicoutimi|rimouski|mcgill|concordia)\b/i, note: "Quebec sets its own amount for living costs, and you need its acceptance certificate (CAQ) before the study permit" },
+      },
       visaWeeks: { wait: 3, processing: 8 },
       health: "Each province has its own rules: many schools enrol international students in a health plan.",
       carCountry: true,
@@ -107,7 +143,7 @@ const TABLE: { match: RegExp; d: Destination }[] = [
       postStudy: "The Temporary Graduate visa (subclass 485) lets you work after your degree. Check its current length.",
       postStudyUrl: "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/temporary-graduate-485",
       arrival: [{ id: "tfn", label: "Get a Tax File Number before you work", href: "https://www.ato.gov.au/individuals-and-families/tax-file-number" }],
-      living: { amount: 29710, currency: "AUD", note: "the minimum for one person a year", url: "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500#HowTo" },
+      living: { amount: 29710, year: 29710, currency: "AUD", note: "for one person for a year", url: "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500#HowTo" },
       visaWeeks: { wait: 1, processing: 6 },
       health: "Overseas Student Health Cover (OSHC) for your whole stay is a visa condition.",
       carCountry: true,
@@ -126,7 +162,7 @@ const TABLE: { match: RegExp; d: Destination }[] = [
       postStudy: "A residence permit of up to 18 months to look for work after your degree.",
       postStudyUrl: "https://www.make-it-in-germany.com/en/",
       arrival: [{ id: "permit", label: "Register your address (Anmeldung), then apply for your residence permit" }],
-      living: { amount: 11904, currency: "EUR", note: "about €992 a month, usually in a blocked account", url: "https://www.auswaertiges-amt.de/en/visa-service" },
+      living: { amount: 11904, year: 11904, currency: "EUR", note: "€992 a month, usually in a blocked account", url: "https://www.auswaertiges-amt.de/en/sperrkonto/388600" },
       visaWeeks: { wait: 8, processing: 8 },
       health: "Health insurance is required to enrol, usually public student insurance.",
       carCountry: false,
@@ -145,7 +181,7 @@ const TABLE: { match: RegExp; d: Destination }[] = [
       postStudy: "A residence permit to look for work or start a business after a master's.",
       postStudyUrl: "https://www.campusfrance.org/en",
       arrival: [{ id: "permit", label: "Validate your VLS-TS online within 3 months of arriving", href: "https://administration-etrangers-en-france.interieur.gouv.fr" }],
-      living: null,
+      living: { amount: 10701.6, year: 10701.6, currency: "EUR", note: "€891.80 a month since 1 December 2026; it follows the French minimum wage", url: "https://www.service-public.gouv.fr/particuliers/vosdroits/F2231" },
       visaWeeks: { wait: 3, processing: 3 },
       health: "Register with the French social security for students once enrolled.",
       carCountry: false,
@@ -164,7 +200,7 @@ const TABLE: { match: RegExp; d: Destination }[] = [
       postStudy: "The Third Level Graduate Programme (Stamp 1G) lets you stay and work after your degree.",
       postStudyUrl: "https://www.irishimmigration.ie/my-situation-has-changed-since-i-arrived-in-ireland/third-level-graduate-programme/",
       arrival: [{ id: "permit", label: "Register with immigration for your Irish Residence Permit" }],
-      living: null,
+      living: { amount: 10000, year: 10000, currency: "EUR", note: "for the first year, with proof you can fund the later ones", url: "https://www.irishimmigration.ie/coming-to-study-in-ireland/information-on-student-finances/" },
       visaWeeks: { wait: 2, processing: 8 },
       health: "Private medical insurance is a condition of your permission.",
       carCountry: false,
@@ -177,13 +213,13 @@ const TABLE: { match: RegExp; d: Destination }[] = [
       key: "netherlands",
       name: "the Netherlands",
       visaDoc: "university's residence permit application (it applies to the IND for you)",
-      visaUrl: "https://ind.nl/en/residence-permits/study",
+      visaUrl: "https://ind.nl/en/residence-permits/study/student-residence-permit-for-university-or-higher-professional-education",
       work: "Up to 16 hours a week with a work permit your employer applies for, or full time in June to August.",
       workUrl: "https://ind.nl/en/residence-permits/study",
       postStudy: "The orientation year lets you stay to look for work after your degree.",
       postStudyUrl: "https://ind.nl/en/residence-permits/work/residence-permit-for-orientation-year",
       arrival: [{ id: "permit", label: "Register with your municipality to get your BSN" }],
-      living: null,
+      living: { amount: 14011.68, year: 14011.68, currency: "EUR", note: "€1,167.64 a month from 1 January 2027", url: "https://ind.nl/en/news/fees-and-required-amounts-for-2027-known" },
       visaWeeks: { wait: 1, processing: 6 },
       health: "Check whether you need Dutch health insurance once you work.",
       carCountry: false,
@@ -196,13 +232,13 @@ const TABLE: { match: RegExp; d: Destination }[] = [
       key: "nz",
       name: "New Zealand",
       visaDoc: "offer of place",
-      visaUrl: "https://www.immigration.govt.nz",
-      work: "Part-time work during term if your visa allows it: check the hours on your visa.",
-      workUrl: "https://www.immigration.govt.nz",
+      visaUrl: "https://www.immigration.govt.nz/visas/fee-paying-student-visa/",
+      work: "Up to 25 hours a week during term if your visa allows work, and full time in scheduled breaks.",
+      workUrl: "https://www.immigration.govt.nz/visas/fee-paying-student-visa/",
       postStudy: "The Post Study Work Visa lets you work after a qualifying degree.",
       postStudyUrl: "https://www.immigration.govt.nz",
       arrival: [{ id: "ird", label: "Get an IRD number before you work", href: "https://www.ird.govt.nz" }],
-      living: null,
+      living: { amount: 20000, year: 20000, currency: "NZD", note: "for a year, or NZ$1,667 a month for shorter study", url: "https://www.immigration.govt.nz/visas/fee-paying-student-visa/" },
       visaWeeks: { wait: 1, processing: 6 },
       health: "Medical and travel insurance is a condition of your visa.",
       carCountry: true,
@@ -247,14 +283,21 @@ const GENERIC: Destination = {
   officialSenders: VISA_CENTRES,
 };
 
-export function destinationFor(country: string | null | undefined): Destination {
+// place: the school's city, or its name when the city isn't known: London and Quebec have amounts of their own
+export function destinationFor(country: string | null | undefined, place?: string | null): Destination {
   const c = fold(country);
-  return (c && TABLE.find((t) => t.match.test(c))?.d) || GENERIC;
+  const d = (c && TABLE.find((t) => t.match.test(c))?.d) || GENERIC;
+  const l = d.living;
+  if (l?.city && place && l.city.match.test(place)) return { ...d, living: { ...l, amount: l.city.amount, year: l.city.year, note: l.city.note } };
+  return d;
 }
+// what the visa asks to see for living costs there, in words. null when the place sets its own and we don't hold it
+export const ownRule = (d: Destination, place: string | null | undefined): string | null => (d.living?.own && place && d.living.own.match.test(place) ? d.living.own.note : null);
 
 // rough yearly USD for a local amount, for an estimate only (the funding gap says "about"); the official page has
 // the real figure
-const USD_PER: Record<string, number> = { USD: 1, GBP: 1.27, EUR: 1.08, CAD: 0.72, AUD: 0.65, NZD: 0.6 };
+// ECB reference rates, 14 december 2026, rounded
+const USD_PER: Record<string, number> = { USD: 1, GBP: 1.29, EUR: 1.08, CAD: 0.69, AUD: 0.65, NZD: 0.54 };
 export function roughUsd(amount: number, currency: string): number | null {
   const r = USD_PER[currency.toUpperCase()];
   return r ? Math.round((amount * r) / 100) * 100 : null;

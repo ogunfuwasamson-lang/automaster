@@ -197,7 +197,7 @@ describe("comparing offers", () => {
   it("adds tuition and living costs, less aid, over the programme", () => {
     const r = offerRow(offer({ aidUsd: 10000 }), "2027-05-01");
     expect(r.livingSource).toBe("government");
-    expect(r.living).toBe(roughUsd(22895, "CAD"));
+    expect(r.living).toBe(roughUsd(23448, "CAD"));
     expect(r.netYearUsd).toBe(30000 + r.living! - 10000);
     expect(r.years).toBe(1.5);
     expect(r.flags).toContain("Reply due in 4 days");

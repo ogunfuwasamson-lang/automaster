@@ -184,7 +184,7 @@ export const usVisaAfterAdmission: Guide = {
   seoTitle: "US F-1 visa after admission: steps, fees, 2026 suspension",
   description: "From I-20 to interview: the $350 SEVIS fee, the $185 visa fee, the social media review, and the 2026 student visa suspension for Nigeria and 37 more countries.",
   category: "Visas",
-  updated: "2026-11-26",
+  updated: "2026-12-22",
   keywords: ["F-1 visa after admission", "F-1 visa interview 2026", "can Nigerians get US student visa 2026", "US student visa suspension Nigeria", "SEVIS fee 2026", "DS-160 student visa", "visa integrity fee students", "I-20 proof of funds"],
   answer:
     "After a US school admits you and you show proof of funds, it issues a Form I-20. You then pay the SEVIS I-901 fee ($350), fill in the DS-160 and pay the $185 visa fee, and attend an interview at a US embassy or consulate; some posts also collect a $250 visa integrity fee when the visa is issued. But since 1 January 2026, new F, M and J student visas have been suspended for nationals of 38 countries, including Nigeria, Senegal, Tanzania, Zambia and Zimbabwe (partial restrictions) and Iran, Sudan and Sierra Leone (full). Applicants from those countries can still apply and interview but are generally refused unless an exception applies.",
@@ -230,6 +230,14 @@ Officers want three things answered in a few sentences each: why this programme 
 
 A new student's F-1 can be issued up to **365 days before the programme starts**, but you can't enter the US on it more than **30 days before** the start date on your I-20. Book the interview as soon as you have the I-20: wait times vary by post.
 
+## How long you can stay: a fixed date since 15 September 2026
+
+US immigration used to admit F-1 students for "duration of status", with no end date. Since **15 September 2026** you're admitted until a fixed date instead: the programme end date on your I-20, up to **four years**, plus **30 days** to leave.
+
+- **Check your I-94** online after you land: the "admit until" date there is what counts.
+- **If your programme runs longer**, as most PhDs do, you apply for an extension of stay before that date. Your international office tells you how.
+- Changing school, programme or level has new limits, so ask your international office before you do.
+
 ## How Ivyward helps
 
 Confirm your admission on Ivyward with the school's email or your letter, and your journey map moves to funding at that school, then lists the F-1 steps with the official pages. If your nationality can't get a new US student visa right now, Ivyward says so on your shortlist and your map, and doesn't suggest the US when it compares destinations.
@@ -239,12 +247,15 @@ Confirm your admission on Ivyward with the school's email or your letter, and yo
     ["How much does a US student visa cost in 2026?", "The visa application fee is $185 and the SEVIS I-901 fee is $350. Some consular posts also collect a $250 visa integrity fee when the visa is issued."],
     ["Which countries can't get US student visas in 2026?", "New student visas are suspended for nationals of 38 countries under full or partial restrictions, including Nigeria, Senegal, Côte d'Ivoire, Tanzania, Zambia, Zimbabwe, Iran, Sudan and Sierra Leone. Ghana, Kenya, Egypt, India, Pakistan and Bangladesh aren't on the lists."],
     ["Do I need to make my social media public for an F-1 visa?", "The State Department has told F, M and J applicants to set the accounts they list on the DS-160 to public before the interview, and officers review applicants' online presence."],
+    ["How long can I stay in the US on an F-1 visa?", "Since 15 September 2026, until a fixed date on your I-94: the programme end date on your I-20, up to four years, plus 30 days to leave. If your programme runs longer you apply for an extension of stay first."],
     ["How early can I travel to the US on an F-1?", "No more than 30 days before the programme start date on your I-20, though the visa can be issued up to 365 days before."],
   ],
   sources: [
     ["US State Department: Suspension of visa issuance under Proclamation 10998", "https://travel.state.gov/en/newsroom/visas/2026/suspension-of-visa-issuance-to-foreign-nationals-to-protect-the-security-of-the-united-states.html"],
     ["US State Department: Fees for visa services", "https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html"],
     ["ICE: SEVIS I-901 fee", "https://ice.gov/sevis/i901"],
+    ["University of Pennsylvania ISSS: the DHS final rule on fixed admission periods", "https://global.upenn.edu/isss/dhs-final-rule-executive-summary/"],
+    ["Iowa State University ISSO: fixed period of admission from 15 September 2026", "https://isso.dso.iastate.edu/resources/dsfinalrule"],
     ["Boston University ISSO: Visa integrity fee (May 2026)", "https://www.bu.edu/isso/2026/05/19/visa-integrity-fee/"],
     ["University of Washington ISS: Screening and vetting for visa applicants", "https://iss.washington.edu/screening-and-vetting-for-visa-applicants/"],
     ["Duke Visa Services: F-1 visas up to 365 days before the start date", "https://visaservices.duke.edu/news/visa-issuance-change-new-f-1-students/"],

@@ -38,6 +38,7 @@ const NAMES: Record<string, string> = {
   nudgeWaiting: "Weekly reminders to come back",
   redate: "Nightly deadline check",
   signedDue: "Reminders for signed applications",
+  visaFacts: "Visa facts check reminder",
   whatsapp: "WhatsApp messages",
   payNudges: "Payment reminders",
   creditWarning: "AI credit warning",

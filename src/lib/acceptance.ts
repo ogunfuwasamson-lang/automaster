@@ -5,6 +5,7 @@ import { logEvent, recordOutcome } from "@/lib/events";
 import { notify, resolve } from "@/lib/notify";
 import { VERIFIED } from "@/lib/admission-rules";
 import { canTransition, type AppStatus } from "@/lib/app-state";
+import { aiDown } from "@/lib/ai-health";
 
 // accepting or declining an offer: always the applicant's own choice (lib/policy decide.offer), from the offer
 // comparison, the application page, a WhatsApp tap or a confirmed "thanks for accepting" email. accepting one starts
@@ -55,12 +56,16 @@ export async function acceptOffer(userId: string, applicationId: string, source:
       created_by: "agent:planner",
     });
   }
+  const down = await aiDown().catch(() => false);
+  const where = app.programs.schools.city ? ` to ${app.programs.schools.city}` : "";
   await notify({
     userId,
     key: `offer-accepted:${applicationId}`,
     kind: "info",
     title: `You're going to ${schoolOf(app)}`,
-    body: `Your agents have started planning your move${app.programs.schools.city ? ` to ${app.programs.schools.city}` : ""}: funding, your visa, travel and your first weeks there. Your plan, with dates, is on the Move page.`,
+    body: down
+      ? `Your plan for the move${where}, with dates for the visa, money, travel and your first weeks, is on the Move page now. Your agents are paused on our side today; they add the details as soon as they're back.`
+      : `Your agents have started planning your move${where}: funding, your visa, travel and your first weeks there. Your plan, with dates, is on the Move page.`,
     href: "/move",
     actionLabel: "See your plan",
     email: true,

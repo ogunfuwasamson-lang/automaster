@@ -51,7 +51,7 @@ export const visa: Record<string, Handler> = {
     const m = await loadMove(job.user_id);
     const d = m.destination;
     if (!d || d.status !== "accepted") return { skipped: "no accepted offer" };
-    const dest = destinationFor(d.country);
+    const dest = destinationFor(d.country, d.city || d.school);
     const steps = visaSteps(d.country);
     const profile = await getProfile(job.user_id);
     const { data: prof } = await admin().from("profiles").select("portal_details").eq("id", job.user_id).maybeSingle();

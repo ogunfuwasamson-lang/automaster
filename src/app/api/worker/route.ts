@@ -19,7 +19,7 @@ import { redateApplications, remindSigned } from "@/lib/deadline-check";
 import { sendPayNudges } from "@/lib/nudge";
 import { warnIfCreditLow } from "@/lib/credit";
 import { askToConnect, syncDueCalendars } from "@/lib/calendar-sync";
-import { scheduleMoveDaily } from "@/lib/move-sweep";
+import { remindVisaFacts, scheduleMoveDaily } from "@/lib/move-sweep";
 import { cronAuthorized } from "@/lib/cron-auth";
 import { kick } from "@/lib/kick";
 import { sweepRetention } from "@/lib/retention";
@@ -33,7 +33,7 @@ import { MAIL_AGENT, REPORT_AGENT, mailDrainNeeded } from "@/lib/mail-batch";
 export const runtime = "nodejs";
 export const maxDuration = 300;
 
-// hit by supabase pg_cron every minute (see README) and by the vercel daily cron as a backstop.
+// hit by supabase pg_cron every minute (see README); agent37's own scheduler (deploy/agent37/cron.mjs) is the main caller.
 async function handle(req: NextRequest) {
   if (!cronAuthorized(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   // one clock reading for the whole run: a slow step no longer pushes the later ones out of their minute (review R2)
@@ -54,6 +54,7 @@ async function handle(req: NextRequest) {
   if (tick) await nudgeReviews().catch(caught("nudgeReviews", 0));
   if (await due("redate")) await redateApplications().catch(caught("redate", null));
   if (await due("signedDue")) await remindSigned().catch(caught("signedDue", 0));
+  if (await due("visaFacts")) await remindVisaFacts(now).catch(caught("visaFacts", false));
   if (await due("nudgeWaiting")) await nudgeWaiting().catch(caught("nudgeWaiting", 0));
   // one message when something needs an applicant who has gone quiet (lib/whatsapp-server)
   if (await due("whatsapp")) await sweepWhatsApp().catch(caught("whatsapp", null));

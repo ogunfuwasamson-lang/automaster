@@ -79,7 +79,7 @@ export async function sayClosed(userId: string, applicationId: string, c: Closed
     kind: "reminder",
     urgent: true,
     title: `${c.school} has closed for your start`,
-    body: `${c.line} Your agents have stopped work on it. ${c.later ? "Open it to move to the next start, or" : "Open it"} to tell them the school still takes applications.`,
+    body: `${c.line} Your agents have stopped work on it. ${c.later ? "Open it to move to the next start. " : ""}If the school has told you it still takes applications, open it and say so.`,
     href: `/applications/${applicationId}`,
     actionLabel: "Choose what to do",
   }).catch(() => {});

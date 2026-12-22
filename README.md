@@ -108,7 +108,9 @@ the school gave one), rolling, not out yet, or unknown, and never guesses.
 
 - before the agents draft, and before the applicant signs, a closed round stops the work and offers the next start, or
   "the school told me it's still open" with the date they were given.
-- every night (`redate`, 04:00 UTC) dates that moved are corrected, and the applicant hears if it changes their plan.
+- every night (`redate`, 04:00 UTC) dates that moved are corrected, and the applicant hears if it changes their plan. a
+  date moves later only on a real application round, and while the current one is ahead, only when the school's own page
+  says so: late is worse than early.
 - a signed application that isn't in yet gets a reminder at 14, 7, 3 and 1 days (`signedDue`, 06:00 UTC), saying who is
   holding it up and how to finish it by hand. the team gets one list a day.
 
@@ -126,7 +128,9 @@ three weeks. an admission counts once the school's email or letter backs it. onc
 - **funding**: the gap after aid, budget and pledges; scholarships for admitted students; deposit waiver and deferral
   drafts; and requests to an employer or former boss. the applicant adds who to ask, reads each draft, and sends it
   from their own email (`email.personal`). a sponsor's first email costs a credit, like any funding request.
-- **visa**: where to apply, fees and documents from the government's own pages, the form answered from the profile,
+- **visa**: the steps for that country (the university applies for a Dutch permit, not the student), the exact amount to
+  show for living costs (London and Quebec have their own), where to apply, fees and documents from the government's own
+  pages, the form answered from the profile,
   a mock visa interview (`/practice`), and what to do after a refusal. agents never fill in or submit government forms.
 - **travel**: flights, first nights and cars through monid, with booking-site links when it's off; a daily fare watch.
   the applicant picks how to book, each time: (a) on the airline's or booking site's own page, or (b) a jinko payment
@@ -135,6 +139,10 @@ three weeks. an admission counts once the school's email or letter backs it. onc
 - **the new city**: a guide, and each week the events worth a look (their field first), career fairs and student groups.
 - also: an opt-in scam shield for the inbox, a share page for family or a sponsor (`/p/<token>`, no amounts or
   documents), and operator switches to turn each part off (admin).
+
+the country facts (living costs, work rules, stay after the degree) are in `lib/destinations.ts` with their official
+pages. `tests/visa-facts.test.ts` fails when they and the public guides disagree, and the team is reminded to check them
+again every 45 days. dated reminders keep going while the AI is paused.
 
 planning, reminders, travel and the city are free to the applicant: the move's agents have their own monthly AI
 allowance ($4, `MOVE_MONTHLY_USD`). **monid** (`MONID_API_KEY`) gives the travel and city agents live flights, stays,

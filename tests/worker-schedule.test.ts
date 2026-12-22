@@ -35,6 +35,7 @@ describe("worker: when each recurring task runs in a day", () => {
       redate: ["04:00"],
       fundingRecheck: ["05:00"],
       signedDue: ["06:00"],
+      visaFacts: ["06:00"],
       thousandUsers: ["06:00"],
       moveDaily: ["07:00"],
       rekey: ["08:00"],

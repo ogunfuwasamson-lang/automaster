@@ -1,7 +1,7 @@
 // the money of a move in one place (redesign, 4 dec 2026): what the first year costs and who covers it, what's due
 // and when (the deposit, housing, the visa's fees, the flight, tuition, living costs), and the proof of funds the visa
 // asks for. an amount the agents don't know yet says where to find it instead of guessing. pure, so it's tested.
-import { destinationFor, roughUsd } from "@/lib/destinations";
+import { destinationFor, ownRule, roughUsd } from "@/lib/destinations";
 import type { MovePlan } from "@/lib/move-plan";
 
 export type MoneyRow = { key: string; date: string | null; what: string; note: string; amount: string; done: boolean };
@@ -79,8 +79,11 @@ export function moneyView(i: {
 
   rows.sort((a, b) => (a.date ?? "9999").localeCompare(b.date ?? "9999"));
 
-  const d = destinationFor(i.country);
-  const proof = d.living
+  const d = destinationFor(i.country, i.city);
+  const own = ownRule(d, i.city);
+  const proof = own
+    ? `Proof of funds isn't a payment: for the ${word}, ${d.name} wants to see your first year's tuition plus money to live on. ${own}: your agents read it on the official page.`
+    : d.living
     ? `Proof of funds isn't a payment: for the ${word}, ${d.name} wants to see your first year's tuition plus ${money(d.living.amount, d.living.currency)} to live on (${d.living.note}). Your agents list what counts as proof.`
     : d.key === "us"
       ? `Proof of funds isn't a payment: the school asks for it before it issues your ${d.visaDoc}, usually your first year's costs.`
