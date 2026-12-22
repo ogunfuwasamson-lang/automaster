@@ -25,6 +25,7 @@ import { screen } from "@/lib/fit";
 import { canTransition, type AppStatus } from "@/lib/app-state";
 import { findInstitution, isDefunct, linkSchool, registryBrief } from "@/lib/institutions";
 import { namesFor } from "@/lib/programme-name";
+import { feeNumber } from "@/lib/tuition";
 
 const today = () => new Date().toISOString().slice(0, 10);
 export const slugify = (s: string) =>
@@ -100,6 +101,8 @@ export const ProgramFacts = z.object({
   app_fee_usd: z.string(),
   fee_waiver_notes: z.string(),
   tuition_usd_total: z.string(),
+  // what that figure is: a year's fee, or the whole programme's (lib/tuition shows it as what it is)
+  tuition_basis: z.enum(["a_year", "whole_programme", "unknown"]),
   duration_months: z.string(),
   deadlines: z.array(
     // intake: the term the round admits for, as the school says it ("Summer 2027", "Fall 2027"); "" when not stated
@@ -178,12 +181,13 @@ export async function upsertProgram(f: ProgramFacts, sources: string[]) {
         test_policy: f.test_policy,
         toefl_min: num(f.toefl_min),
         ielts_min: num(f.ielts_min),
-        tuition_usd: num(f.tuition_usd_total),
+        tuition_usd: feeNumber(f.tuition_usd_total),
         duration_months: num(f.duration_months),
         app_fee_usd: num(f.app_fee_usd),
         fee_waiver: f.fee_waiver_notes || null,
         deadlines: f.deadlines,
         funding_signals: {
+          tuition_basis: f.tuition_basis,
           full_funding_realistic: f.full_funding_realistic,
           summary: f.funding_summary,
           english_moi_waiver: f.english_moi_waiver,

@@ -21,7 +21,7 @@ fixes, migrations to 0056).
 | `deploy/agent37/` | Production deploy: `deploy.sh`, `Dockerfile`, `cron.mjs` (hits `/api/worker` every 60s), `front.mjs`, `start.sh`, `env.example` (every setting's name) |
 | `deploy/cloudflare/` | `worker.js`: forwards tryivyward.com to the Agent37 instance with the visitor's domain and country |
 | `.github/workflows/` | `ci.yml` (types, lint, tests on every push and pull request), `deploy-agent37.yml` (deploy on push to `main`), `fetch-registries.yml`, `load-funding.yml` (the funding catalog into Supabase), `refresh-funding.yml` (its quarterly re-collection), `apply-seed.yml` (where ~500 schools' applications start), `facebook-video.yml` (posts one video to the Facebook Page) |
-| `scripts/` | Extension build and packing, institution registry loaders (`hed/`), the funding catalog's collectors (`funding/`, runbook in its README), `apply-seed/` |
+| `scripts/` | Extension build and packing, institution registry loaders (`hed/`), the funding catalog's collectors (`funding/`, runbook in its README), `apply-seed/`, `restore-check.sql` (a restored backup against the live database) |
 | `data/funding/` | The collected funding records, one gzipped JSON-lines file per source, with the manifest, rejects and Claude's reviews |
 | `evals/` | The agents' eval baseline (`baseline.json`); how to add a case is in its README |
 | `tests/` | Vitest: unit tests plus browser end-to-end tests of the runner (`engine-e2e.test.ts`) |
@@ -329,6 +329,7 @@ Questions and documents:
 | `app/guides`, `app/universities`, `app/scholarships`, `app/glossary`, `app/study-abroad` | The library (`src/content/`, `lib/markdown.ts`, `lib/library-md.ts`) |
 | `app/schools/` | Public school directory, one page per institution (`lib/directory.ts`, `lib/institutions.ts`; what each says about applying from abroad, by country: `lib/directory-copy.ts`) |
 | `app/programmes/` | Public programme lists by destination, field and kind, from the checked library (`lib/programme-pages.ts`, `lib/programme-data.ts`, public fields only), own sitemap |
+| `lib/tuition.ts` | What a stored fee is, a year's or the whole programme's, and how it's said on every screen, list and message |
 | `app/deadlines/[month]` | Every application deadline in one month, soonest first |
 | `app/match/`, `lib/goal-parse.ts` | The public matcher: plain words ("a master's in finance, in Canada or the UK") to level, fields and regions |
 | `app/tools/scholarship-finder`, `app/embed/scholarship-finder`, `lib/scholarship-countries.ts` | An eligibility screen over the scholarship profiles, and the same finder for other sites to embed |
@@ -398,6 +399,7 @@ accounts are listed in `lib/team.ts`. Staff verdicts on catalog records are save
 | `mcp.test.ts`, `public-paths.test.ts`, `middleware-public.test.ts`, `csp.test.ts`, `rate-limit.test.ts`, `redact.test.ts` | The MCP server, public addresses, the script policy, limits, redaction |
 | `deadline.test.ts`, `form-basics.test.ts`, `programme-name.test.ts`, `payments.test.ts`, `outbox-once.test.ts`, `who-next.test.ts` | The deadline rule, signing basics, names, payments in one step, no email sent twice, whose turn |
 | `visa-facts.test.ts` | The visa money is the same in the app and the guides; every country's steps |
+| `tuition.test.ts` | A year's fee or the whole programme's; never a year read as a price |
 | `docs.test.ts` | These docs: every module is on this map, every file they name exists, the newest migration is mentioned |
 | `worker-schedule.test.ts`, `caught.test.ts`, `mail-batch.test.ts`, `admin-rollup.test.ts` | The worker's clock, failed passes, mail batches, the console's rollup |
 

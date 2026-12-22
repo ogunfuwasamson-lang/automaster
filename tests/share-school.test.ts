@@ -9,6 +9,7 @@ const delft: ShareProgram = {
   url: "https://www.tudelft.nl/msc-ee",
   duration_months: 24,
   tuition_usd: 25633,
+  funding_signals: { summary: "International tuition: EUR 22,290 per year (about $25,633 a year, converted at Bank of England rates)." },
   app_fee_usd: 110,
   test_policy: "not_required",
   ielts_min: "7.0",

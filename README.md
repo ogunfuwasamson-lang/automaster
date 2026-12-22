@@ -282,3 +282,4 @@ preview the operator console without a database: `AM_PREVIEW=1 npm run dev`, the
 - **a scheduled pass failing**: counted by name per hour in `task_failures`, shown on agents and system; the operator
   gets one email per pass a day (`ADMIN_ALERT_EMAIL`).
 - **security incidents**: [docs/security/INCIDENT_RESPONSE_PLAN.md](docs/security/INCIDENT_RESPONSE_PLAN.md).
+- **backups and restoring**: [docs/BACKUPS.md](docs/BACKUPS.md): what is copied, what isn't (students' files), the drill.

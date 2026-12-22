@@ -3,7 +3,7 @@ import { ExternalLink } from "lucide-react";
 import { Crumbs, Cta, Faq, LibraryShell, Related, ShortAnswer } from "@/components/library/library";
 import { Script } from "@/components/seo/json-ld";
 import { SITE } from "@/lib/site";
-import { nextDeadline, shortDegree, type PublicProgramme } from "@/lib/programme-pages";
+import { nextDeadline, shortDegree, sourceText, type PublicProgramme } from "@/lib/programme-pages";
 
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const money = (n: number) => `$${Math.round(n).toLocaleString("en")}`;
@@ -119,7 +119,7 @@ export function ProgrammePage(props: {
         <header className="mt-5 max-w-3xl">
           <h1 className="text-[34px] leading-[1.08] sm:text-[48px]">{props.h1}</h1>
           <p className="mt-3 text-[14px] text-muted">
-            {props.rows.length} programmes{props.checked ? `. Last checked ${day(props.checked)}` : ""}. From each school&apos;s official pages, researched by Ivyward&apos;s agents.
+            {props.rows.length} programmes{props.checked ? `. Last checked ${day(props.checked)}` : ""}. From {sourceText(props.rows)}, read by Ivyward&apos;s agents.
           </p>
         </header>
         <div className="max-w-3xl">
@@ -132,7 +132,7 @@ export function ProgrammePage(props: {
           </p>
         )}
         <p className="mt-3 max-w-3xl text-[13px] leading-relaxed text-muted">
-          Tuition in US dollars, as published. Deadlines, fees and rules change every cycle. Each programme links to its official page: confirm there before you apply. &ldquo;—&rdquo; means the official pages didn&apos;t say clearly. Funding is how realistic full funding looked for an international student, not a promise.
+          Tuition is one year&apos;s, in US dollars: where a school publishes the whole programme&apos;s fee, it&apos;s shared over the years. Deadlines, fees and rules change every cycle. Each programme links to its official page: confirm there before you apply. &ldquo;—&rdquo; means the official pages didn&apos;t say clearly. Funding is how realistic full funding looked for an international student, not a promise.
         </p>
         {props.children}
         <div className="max-w-3xl">

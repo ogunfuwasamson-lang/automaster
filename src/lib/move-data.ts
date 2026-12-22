@@ -8,6 +8,7 @@ import { compareOffers, fundingGap, offerRow, type Offer, type OfferRow } from "
 import type { CityPick, MoveFacts, MoveSettings, OfferFacts, SponsorRow, TripBooking, TripOption } from "@/lib/move-types";
 import { moneyView, type MoneyView } from "@/lib/move-money";
 import { FEED_ACTIONS, feedLines, type FeedEvent, type FeedLine } from "@/lib/move-feed";
+import { tuitionOf } from "@/lib/tuition";
 
 // everything about an applicant's admissions and their move, in one read: for the dashboard, the Move page, the
 // daily planning pass and WhatsApp. the destination is the offer they accepted, else their confirmed admission with
@@ -40,7 +41,7 @@ type AppRow = {
   decision_at?: string | null;
   aid_offered: { amount_usd?: number; accept_by?: string | null } | null;
   offer_facts: OfferFacts | null;
-  programs: { name: string; duration_months: number | null; tuition_usd: number | null; schools: { name: string; city: string | null; country: string | null } } | null;
+  programs: { name: string; duration_months: number | null; tuition_usd: number | null; funding_signals?: { summary?: string | null; tuition_basis?: string | null } | null; schools: { name: string; city: string | null; country: string | null } } | null;
 };
 
 const date = (x: unknown) => (typeof x === "string" && /^\d{4}-\d{2}-\d{2}/.test(x) ? x.slice(0, 10) : null);
@@ -49,7 +50,7 @@ export async function loadMove(userId: string, now = new Date()): Promise<MoveDa
   const db = admin();
   const today = now.toISOString().slice(0, 10);
   const [{ data: apps }, { data: prof }] = await Promise.all([
-    db.from("applications").select("id, status, aid_offered, offer_facts, accepted_at, decision_at, programs(name, duration_months, tuition_usd, schools(name, city, country))").eq("user_id", userId).in("status", ["admitted", "accepted", "declined"]).limit(50),
+    db.from("applications").select("id, status, aid_offered, offer_facts, accepted_at, decision_at, programs(name, duration_months, tuition_usd, funding_signals, schools(name, city, country))").eq("user_id", userId).in("status", ["admitted", "accepted", "declined"]).limit(50),
     db.from("profiles").select("profile, portal_details").eq("id", userId).maybeSingle(),
   ]);
   const rows = ((apps ?? []) as unknown as AppRow[]).filter((a) => a.programs);
@@ -72,7 +73,7 @@ export async function loadMove(userId: string, now = new Date()): Promise<MoveDa
       status: a.status,
       verified: verified.has(a.id),
       aidUsd: Number(a.aid_offered?.amount_usd) || 0,
-      tuitionUsd: f.tuition_usd_year ?? a.programs!.tuition_usd ?? null,
+      tuitionUsd: f.tuition_usd_year ?? tuitionOf(a.programs!)?.yearUsd ?? null,
       livingUsd: f.living_usd_year ?? null,
       months: a.programs!.duration_months,
       acceptBy: date(a.aid_offered?.accept_by) ?? date(f.accept_by),

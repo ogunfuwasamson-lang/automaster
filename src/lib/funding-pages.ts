@@ -120,6 +120,20 @@ export function deadlineText(r: Pick<PublicFunding, "deadline" | "status">, toda
   return null;
 }
 
+// who may apply, in words: a list of nationalities is a limit however long it is. more than eight used to read
+// "International students", as if anyone could (65 awards, dec 2026)
+export function whoText(nationalities: string[] | null | undefined): string {
+  const from = (nationalities ?? []).map(countryName);
+  if (!from.length) return "International students";
+  return from.length <= 8 ? `Citizens of ${listText(from)}` : `Citizens of ${from.length} countries, including ${listText(from.slice(0, 5))}`;
+}
+
+// the page's title says only what the page has
+export function titleFor(r: Pick<PublicFunding, "name" | "amount_min" | "amount_max" | "currency" | "amount_period" | "amount_note" | "full_funding" | "deadline" | "status">, today: string): string {
+  const has = [amountText(r) ? "amount" : null, r.deadline && r.deadline >= today ? "deadline" : null, "who can apply"].filter((x): x is string => !!x);
+  return `${r.name}: ${listText(has)}`;
+}
+
 // the one-line answer at the top of a page, from the record's own fields
 export function summaryLine(r: PublicFunding & { nationalities?: string[] | null }): string {
   const what = categoryText(r.category).toLowerCase();
@@ -133,7 +147,7 @@ export function summaryLine(r: PublicFunding & { nationalities?: string[] | null
     hosts.length ? ` studying in ${listText(hosts)}` : "",
   ];
   const from = (r.nationalities ?? []).map(countryName);
-  const open = from.length && from.length <= 6 ? ` It is open to applicants from ${listText(from)}.` : " It is open to international students.";
+  const open = !from.length ? " It is open to international students." : from.length <= 6 ? ` It is open to applicants from ${listText(from)}.` : ` It is open to applicants from ${from.length} countries, including ${listText(from.slice(0, 4))}.`;
   return `${parts.join("")}.${open}`;
 }
 

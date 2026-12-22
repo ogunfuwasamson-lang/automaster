@@ -9,6 +9,7 @@ import { sendSystem, systemMailReady } from "@/lib/mailer";
 import { emailHtml } from "@/lib/email-layout";
 import { appUrl } from "@/lib/gmail";
 import { chunks, every } from "@/lib/paging";
+import { tuitionText } from "@/lib/tuition";
 
 // the learning loop. per applicant (safe, used only for them, active at once): how they write, from their own edits
 // and revision notes; what they keep and drop from a shortlist. across applicants (nightly): what gets portals
@@ -110,11 +111,11 @@ export const learning: Record<string, Handler> = {
       .limit(60);
     if (!moves || moves.filter((m) => m.action === "application.dropped").length < 3) return { skipped: "not enough moves yet" };
     const ids = [...new Set(moves.map((m) => m.application_id).filter(Boolean))] as string[];
-    const { data: apps } = await db.from("applications").select("id, tier, fit_score, programs(name, degree, tuition_usd, test_policy, duration_months, schools(name, country))").in("id", ids);
+    const { data: apps } = await db.from("applications").select("id, tier, fit_score, programs(name, degree, tuition_usd, test_policy, duration_months, funding_signals, schools(name, country))").in("id", ids);
     const line = (id: string) => {
       const a = (apps ?? []).find((x) => x.id === id);
-      const p = a?.programs as unknown as { name: string; degree: string; tuition_usd: number | null; test_policy: string | null; duration_months: number | null; schools: { name: string; country: string | null } } | null;
-      return p ? `${p.schools.name} (${p.schools.country ?? "?"}), ${p.name} ${p.degree}; tuition ${p.tuition_usd ?? "?"} USD; tests ${p.test_policy ?? "?"}; ${p.duration_months ?? "?"} months; our tier ${a?.tier ?? "?"}` : null;
+      const p = a?.programs as unknown as { name: string; degree: string; tuition_usd: number | null; test_policy: string | null; duration_months: number | null; funding_signals?: { summary?: string | null } | null; schools: { name: string; country: string | null } } | null;
+      return p ? `${p.schools.name} (${p.schools.country ?? "?"}), ${p.name} ${p.degree}; tuition ${tuitionText(p) ?? "?"}; tests ${p.test_policy ?? "?"}; ${p.duration_months ?? "?"} months; our tier ${a?.tier ?? "?"}` : null;
     };
     const kept = moves.filter((m) => m.action === "application.shortlisted").map((m) => line(m.application_id as string)).filter(Boolean);
     const dropped = moves.filter((m) => m.action === "application.dropped").map((m) => line(m.application_id as string)).filter(Boolean);

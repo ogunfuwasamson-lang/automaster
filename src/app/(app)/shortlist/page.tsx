@@ -19,6 +19,7 @@ import type { ShareProps } from "@/lib/share-school";
 import { applicantOf, pickDeadline, usableDates, type Applicant } from "@/lib/deadline";
 import { chromeOnly, host as hostOf } from "@/lib/school-memory";
 import { previewMode } from "@/lib/supabase/preview";
+import { tuitionText } from "@/lib/tuition";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Shortlist" };
@@ -130,6 +131,7 @@ function ProgramRow({ r, today, share, who, chrome }: { r: Row; today: string; s
   const fs = p.funding_signals ?? {};
   const flags = (r.fit_reasoning ?? "").split("\n").filter((l) => l.startsWith("⚑")).map((l) => l.slice(2));
   const reasoning = (r.fit_reasoning ?? "").split("\n").filter((l) => !l.startsWith("⚑")).join(" ");
+  const tuition = tuitionText(p);
   const [fund, fundTone] = FUND[fs.full_funding_realistic ?? "unknown"] ?? FUND.unknown;
   const place = [p.schools.city, p.schools.country].filter(Boolean).join(", ");
   return (
@@ -231,7 +233,7 @@ function ProgramRow({ r, today, share, who, chrome }: { r: Row; today: string; s
             <dl className="divide-y divide-line border-y border-line">
               {r.fit_score != null && <FactRow label="Fit">{r.fit_score} out of 10{r.tier ? `, ${(TIER[r.tier] ?? r.tier).toLowerCase()}` : ""}</FactRow>}
               <FactRow label="Funding">{fund}</FactRow>
-              {p.tuition_usd != null && <FactRow label="Tuition">${p.tuition_usd.toLocaleString("en-US")} a year</FactRow>}
+              {tuition && <FactRow label="Tuition">{tuition.charAt(0).toUpperCase() + tuition.slice(1)}</FactRow>}
               {p.app_fee_usd != null && <FactRow label="App fee">{p.app_fee_usd ? `$${p.app_fee_usd}` : "None"}</FactRow>}
               <FactRow label="Tests">{TEST[p.test_policy ?? "unknown"]}</FactRow>
               <FactRow label="English">{ENG[fs.english_moi_waiver ?? "unknown"]}</FactRow>
