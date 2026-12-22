@@ -27,7 +27,7 @@ import { extraDrains } from "@/lib/inbox-cadence";
 import { dueKey, type Task } from "@/lib/worker-schedule";
 import { caught } from "@/lib/caught";
 import { rekey } from "@/lib/rekey";
-import { MAIL_AGENT, mailDrainNeeded } from "@/lib/mail-batch";
+import { MAIL_AGENT, REPORT_AGENT, mailDrainNeeded } from "@/lib/mail-batch";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -93,32 +93,42 @@ async function handle(req: NextRequest) {
   if (tick) after(() => syncDueCalendars().then(() => undefined, caught("calendarSync", undefined)));
   // applicants with deadlines and no calendar get the one-time ask, at 9am their time
   if (await due("calendarAsk")) await askToConnect().catch(caught("calendarAsk", 0));
+  // the morning digests and reminders have their own drain: a hundred a minute (lib/mail-batch, review Capacity). no
+  // AI writes them, so they go before the AI check below and keep going while agent work is paused
+  const mailDue = await kickDrain(MAIL_AGENT).catch(caught("mailDrain", 0));
   // the AI provider refused calls for an account reason (credit, key): hold the queue instead of failing it
   // (a pause that ran out is checked with one small call before any job starts)
   await ensureAiWorks().catch(caught("aiCheck", null));
   const pausedUntil = await aiPausedUntil().catch(caught("aiCheck", 0));
   if (pausedUntil > Date.now()) {
     const mail = await sendDue().catch(caught("outbox", [] as unknown[]));
-    return NextResponse.json({ ran: 0, aiPausedUntil: new Date(pausedUntil).toISOString(), mail: mail.length, digests });
+    return NextResponse.json({ ran: 0, aiPausedUntil: new Date(pausedUntil).toISOString(), mail: mail.length, digests, mailDue });
   }
   const [results, mail] = await Promise.all([drain(`vercel-${process.env.VERCEL_REGION ?? "local"}`, 5), sendDue().catch(caught("outbox", [] as unknown[]))]);
   // more due than one drain takes (inbox checks, a busy morning): a few more drains in parallel, each its own function
   // (api/worker/drain), up to WORKER_FANOUT (review R4, dec 2026)
-  const { count: backlog } = await admin().from("jobs").select("id", { count: "exact", head: true }).not("agent", "in", `(runner,${MAIL_AGENT})`).eq("status", "queued").lte("run_at", new Date().toISOString());
+  const { count: backlog } = await admin().from("jobs").select("id", { count: "exact", head: true }).not("agent", "in", `(runner,${MAIL_AGENT},${REPORT_AGENT})`).eq("status", "queued").lte("run_at", new Date().toISOString());
   const extra = extraDrains(backlog ?? 0, Number(process.env.WORKER_FANOUT ?? 4));
   if (extra) after(() => Promise.all(Array.from({ length: extra }, () => kick("/api/worker/drain"))).then(() => undefined));
-  // the morning digests and Monday emails have their own drain: a hundred a minute (lib/mail-batch, review Capacity)
-  const [{ count: mailDue }, { count: mailSending }] = await Promise.all([
-    admin().from("jobs").select("id", { count: "exact", head: true }).eq("agent", MAIL_AGENT).eq("status", "queued").lte("run_at", new Date().toISOString()),
-    admin().from("jobs").select("id", { count: "exact", head: true }).eq("agent", MAIL_AGENT).eq("status", "running").gt("locked_at", new Date(Date.now() - 10 * 60_000).toISOString()),
-  ]);
-  if (mailDrainNeeded(mailDue ?? 0, mailSending ?? 0)) after(() => kick("/api/worker/drain?only=mail").then(() => undefined));
+  // the Monday reports: a drain of their own too, but written by a model, so only while AI works
+  await kickDrain(REPORT_AGENT).catch(caught("reportDrain", 0));
   // portal work runs in its own function (it ships chromium). poke it when some is due: up to 3 in parallel.
   const { count } = await admin().from("jobs").select("id", { count: "exact", head: true }).eq("agent", "runner").eq("status", "queued").lte("run_at", new Date().toISOString());
   if (count) {
     after(() => Promise.all(Array.from({ length: Math.min(count, 3) }, () => kick("/api/runner/work"))).then(() => undefined));
   }
-  return NextResponse.json({ ran: results.length, results, mail: mail.length, digests, runner: count ?? 0, drains: extra, mailDue: mailDue ?? 0 });
+  return NextResponse.json({ ran: results.length, results, mail: mail.length, digests, runner: count ?? 0, drains: extra, mailDue });
+}
+
+// start a queue's own drain when some of it is due and less than a batch is already being sent. returns how many are due
+async function kickDrain(agent: typeof MAIL_AGENT | typeof REPORT_AGENT): Promise<number> {
+  const jobs = () => admin().from("jobs").select("id", { count: "exact", head: true }).eq("agent", agent);
+  const [{ count: due }, { count: sending }] = await Promise.all([
+    jobs().eq("status", "queued").lte("run_at", new Date().toISOString()),
+    jobs().eq("status", "running").gt("locked_at", new Date(Date.now() - 10 * 60_000).toISOString()),
+  ]);
+  if (mailDrainNeeded(due ?? 0, sending ?? 0)) after(() => kick(`/api/worker/drain?only=${agent}`).then(() => undefined));
+  return due ?? 0;
 }
 
 // each scheduled task's last period, read once a run. A task runs when its period's key is newer than the stored one,

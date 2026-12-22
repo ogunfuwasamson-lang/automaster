@@ -12,8 +12,10 @@ import { emailHtml, type Block } from "@/lib/email-layout";
 import { journeyBlock } from "@/lib/email-journey";
 import { loadToday } from "@/lib/today-data";
 import type { JourneyMap } from "@/lib/journey-map";
-import { every } from "@/lib/paging";
-import { MAIL_AGENT } from "@/lib/mail-batch";
+import { chunks, every } from "@/lib/paging";
+import { REPORT_AGENT } from "@/lib/mail-batch";
+import { IN_PROGRESS, WEEKLY_ACTIVE_DAYS, getsWeekly } from "@/lib/weekly-recipients";
+import { lastSignIns } from "@/lib/broadcast";
 
 // the weekly report from Ivyward AI: one short read on Monday morning. what's working (with numbers), the two or
 // three things holding the season back, each with one button, a row of numbers, and a closing line. kept in the
@@ -193,10 +195,29 @@ export async function runWeekly(userId: string): Promise<{ id: string; emailed: 
   return { id: data.id as string, emailed };
 }
 
+// of these people, the ones a report is worth writing for (lib/weekly-recipients)
+async function reportFor(ids: string[], now: Date): Promise<string[]> {
+  if (!ids.length) return [];
+  const db = admin();
+  const since = new Date(now.getTime() - WEEKLY_ACTIVE_DAYS * 86_400_000).toISOString();
+  const inProgress = new Set<string>();
+  const visited = new Set<string>();
+  for (const some of chunks(ids)) {
+    const [apps, seen] = await Promise.all([
+      every<{ id: string; user_id: string }>((a, b) => db.from("applications").select("id, user_id").in("user_id", some).in("status", [...IN_PROGRESS]).order("id").range(a, b)),
+      every<{ id: string; user_id: string }>((a, b) => db.from("visits").select("id, user_id").in("user_id", some).gte("at", since).order("id").range(a, b)),
+    ]);
+    for (const x of apps) inProgress.add(x.user_id);
+    for (const x of seen) visited.add(x.user_id);
+  }
+  const { last } = await lastSignIns();
+  return ids.filter((id) => getsWeekly({ inProgress: inProgress.has(id), lastSeen: visited.has(id) ? now.toISOString() : last.get(id) }, now.getTime()));
+}
+
 // mondays at 8am in each applicant's time zone
 export async function scheduleWeekly(now = new Date()) {
   const data = await every<{ id: string; timezone: string | null }>((a, b) => admin().from("profiles").select("id, timezone").eq("digest_enabled", true).order("id").range(a, b));
-  let n = 0;
+  const due: string[] = [];
   for (const p of data) {
     const tz = p.timezone || "Africa/Lagos";
     let weekday = "";
@@ -206,8 +227,9 @@ export async function scheduleWeekly(now = new Date()) {
       weekday = now.toUTCString().slice(0, 3);
     }
     if (weekday !== "Mon" || localHour(tz, now) !== 8) continue;
-    await enqueue({ userId: p.id, agent: MAIL_AGENT, task: "weekly", idempotencyKey: `weekly:${p.id}:${iso(now)}` });
-    n++;
+    due.push(p.id);
   }
-  return n;
+  const to = await reportFor(due, now);
+  for (const id of to) await enqueue({ userId: id, agent: REPORT_AGENT, task: "weekly", idempotencyKey: `weekly:${id}:${iso(now)}` });
+  return to.length;
 }

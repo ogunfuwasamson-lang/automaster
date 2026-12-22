@@ -30,9 +30,10 @@ export async function loadToday(userId: string): Promise<{ task: Task | null; jo
   const kinds = new Set((docs ?? []).map((d) => d.kind as string));
   const quick = states.find((s) => s.chapter.style === "quick" && s.chapter.id !== "background" && s.chapter.id !== "fineprint" && s.next.length);
   const story = states.find((s) => s.chapter.id === "story");
-  // applications being written: the nearest deadline still missing a document
+  // applications being written: the nearest deadline still ahead that's missing a document
+  const today = new Date().toISOString().slice(0, 10);
   const working = ((apps ?? []) as unknown as { id: string; status: string; target_deadline: string | null; programs: { degree: string | null; name?: string; schools: { name: string } } | null }[])
-    .filter((a) => a.programs && ["preparing", "ready_for_review", "packet_approved"].includes(a.status))
+    .filter((a) => a.programs && ["preparing", "ready_for_review", "packet_approved"].includes(a.status) && !(a.target_deadline && a.target_deadline < today))
     .sort((a, b) => (a.target_deadline ?? "9999").localeCompare(b.target_deadline ?? "9999"))
     .slice(0, 5);
   let appDoc: TodayInput["appDoc"] = null;

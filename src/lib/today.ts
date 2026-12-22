@@ -59,9 +59,10 @@ const byDeadline = (a: { deadline: string | null }, b: { deadline: string | null
 // answers fill the profile the agents write from (agents/curator)
 export const NO_CV_PROMPT = "I don't have a CV yet. Ask me, one question at a time, what you need instead: my studies and results, any work, volunteering or projects, and my skills.";
 
-export function todaysTask(i: TodayInput): Task | null {
-  // an application waiting for their signature beats everything: it's the step before a submission
-  const toSign = i.apps.filter((a) => a.status === "ready_for_review").sort(byDeadline)[0];
+export function todaysTask(i: TodayInput, today = new Date().toISOString().slice(0, 10)): Task | null {
+  // an application waiting for their signature beats everything: it's the step before a submission. not one whose
+  // deadline has passed: signing it does nothing, and sorted by date it hid the ones still open (22 dec 2026)
+  const toSign = i.apps.filter((a) => a.status === "ready_for_review" && !(a.deadline && a.deadline < today)).sort(byDeadline)[0];
   if (toSign)
     return { id: `sign:${toSign.id}`, title: `Read and sign your ${short(toSign.school)} application`, why: "It's written and fact-checked. Once you sign, the agents fill in the form and submit it.", minutes: 10, href: `/applications/${toSign.id}`, cta: "Read it" };
   if (!i.hasCv)

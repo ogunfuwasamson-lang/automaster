@@ -1,6 +1,7 @@
 import "server-only";
 import { admin } from "@/lib/supabase/admin";
 import { enqueue } from "@/lib/queue";
+import { MAIL_AGENT } from "@/lib/mail-batch";
 import { logEvent } from "@/lib/events";
 import { checkLimit } from "@/lib/limits";
 import { holdApplication } from "@/lib/wallet";
@@ -105,7 +106,7 @@ export async function runActions(userId: string, actions: Action[]): Promise<Act
           out.push({ type: a.type, ok: false, note: "couldn't set that reminder: the time wasn't clear" });
           continue;
         }
-        await enqueue({ userId, agent: "system", task: "remind", payload: { title: a.title.slice(0, 160), body: a.note.slice(0, 300) || undefined, href: app ? `/applications/${app.id}` : "/dashboard" }, runAt: new Date(at) });
+        await enqueue({ userId, agent: MAIL_AGENT, task: "remind", payload: { title: a.title.slice(0, 160), body: a.note.slice(0, 300) || undefined, href: app ? `/applications/${app.id}` : "/dashboard" }, runAt: new Date(at) });
         out.push({ type: a.type, ok: true, note: `reminder set for ${new Date(at).toISOString().slice(0, 16).replace("T", " ")} UTC` });
       } else if (a.type === "calendar") {
         const at = Date.parse(a.at);

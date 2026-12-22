@@ -9,6 +9,20 @@ import { admin } from "@/lib/supabase/admin";
 import { remind, say } from "@/lib/followups";
 import { notify } from "@/lib/notify";
 import { runWeekly } from "@/lib/weekly";
+import { staleDigest } from "@/lib/mail-batch";
+import type { Job } from "@/lib/queue";
+
+// a reminder Ivyward AI set (an event tomorrow, in an hour, a deadline in two days), or a note the operator queued for
+// one applicant: the bell, an email and their chat
+async function reminder(job: Job) {
+  const p = job.payload as { followupId?: string; when?: string; title?: string; body?: string; href?: string; label?: string };
+  if (p.followupId) return remind(job.user_id, p.followupId, p.when ?? "day");
+  if (p.title) {
+    await notify({ userId: job.user_id, key: `remind:${job.id}`, kind: "reminder", urgent: true, title: p.title, body: p.body, href: p.href ?? "/dashboard", actionLabel: p.label ?? "Open", email: true });
+    await say(job.user_id, `Reminder: ${p.title}${p.body ? `. ${p.body}` : ""}`);
+  }
+  return { reminded: true };
+}
 
 // smoke test for the whole loop: queue -> worker -> claude -> agent_runs -> events.
 const PingOut = z.object({ status: z.literal("ok"), note: z.string() });
@@ -39,19 +53,14 @@ export const system: Record<string, Handler> = {
   },
   // the monday report from Ivyward AI
   "system.weekly": async (job) => runWeekly(job.user_id),
-  // the same two as queued since dec 2026: their own drain sends them a hundred a call (lib/mail-batch)
-  "mail.digest": async (job) => runDigest(job.user_id),
+  // the mail queue (lib/mail-batch): no AI writes these, so they go out while AI is paused
+  "mail.digest": async (job) => (staleDigest(job.created_at) ? { skipped: "too late in the day: the next morning's covers it" } : runDigest(job.user_id)),
+  "mail.remind": reminder,
+  // the Monday report, written by a model: a queue of its own ("mail.weekly" is how it was queued until 22 dec 2026)
+  "report.weekly": async (job) => runWeekly(job.user_id),
   "mail.weekly": async (job) => runWeekly(job.user_id),
   // the admin email check (lib/mailer mailCheck): a test through each provider to the operator's alert address
   "system.mail_check": async () => ({ result: await (await import("@/lib/mailer")).mailCheck(process.env.ADMIN_ALERT_EMAIL || "emailolaoluwa@gmail.com") }),
-  // a reminder Ivyward AI set (an event tomorrow, in an hour, a deadline in two days)
-  "system.remind": async (job) => {
-    const p = job.payload as { followupId?: string; when?: string; title?: string; body?: string; href?: string };
-    if (p.followupId) return remind(job.user_id, p.followupId, p.when ?? "day");
-    if (p.title) {
-      await notify({ userId: job.user_id, key: `remind:${job.id}`, kind: "reminder", urgent: true, title: p.title, body: p.body, href: p.href ?? "/dashboard", actionLabel: "Open", email: true });
-      await say(job.user_id, `Reminder: ${p.title}${p.body ? `. ${p.body}` : ""}`);
-    }
-    return { reminded: true };
-  },
+  // reminders queued before 22 dec 2026
+  "system.remind": reminder,
 };
