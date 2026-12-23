@@ -6,7 +6,7 @@ describe("signing a written application in WhatsApp", () => {
     const t = signOfferText({ school: "University of Ghana", program: "MPhil Economics", pieces: 2, words: 1240, deadline: "2026-12-15", daysLeft: 15 });
     expect(t).toContain("Your University of Ghana application is written and fact-checked: 2 pieces, 1,240 words, in the PDF above.");
     expect(t).toContain("Deadline: 2026-12-15 (15 days left).");
-    expect(t).toContain("*Sign* means it's your own work, every fact in it is true");
+    expect(t).toContain("every fact in it is true, you know AI helped write it");
     expect(t.length).toBeLessThanOrEqual(1024);
     expect(t).not.toMatch(/[₦$]|admitted|guarantee/i);
   });

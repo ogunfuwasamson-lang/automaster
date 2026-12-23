@@ -41,11 +41,11 @@ runbook is [scripts/funding/README.md](scripts/funding/README.md).
 
 ## how it's wired
 
-- **next.js 15** on agent37 (`deploy/agent37/`, deployed by GitHub Actions on every push to `main`), behind a
+- **next.js 15** on agent37 (`deploy/agent37/`, deployed by GitHub Actions once the checks pass on `main`), behind a
   cloudflare worker that keeps tryivyward.com's DNS. server routes only; the service-role key never touches the
   browser. module-by-module guide: [docs/CODEBASE_MAP.md](docs/CODEBASE_MAP.md).
 - **supabase**: auth (email link, code or Google), postgres, storage (private `documents` bucket). 57 migrations in
-  `supabase/migrations/`, numbered `0001` to `0057` (0013 was never used; 0043 and 0044 have two files each).
+  `supabase/migrations/`, numbered `0001` to `0058` (0013 was never used; 0043 and 0044 have two files each).
 - **job queue in postgres** (`jobs` table + `claim_jobs()` with `skip locked`). no extra service.
   `deploy/agent37/cron.mjs` calls `/api/worker` every minute (supabase `pg_cron` can stay on as a backup ping); new
   jobs also get kicked inline with `after()`. recurring passes (retention, learning, prices, the library, funding
@@ -79,6 +79,9 @@ hard floors enforced in the database, not just the app:
 - a payment and the credits it buys are saved together or not at all (`0054`)
 - uploads are limited to 10 MB and the file types the agents can read (`0056`)
 - emails to a school, a supervisor or a referee start on "ask me first" (`0057`)
+- an application's credits are set aside at the submit button and spent once the school has it; dropped before that, they
+  come back, and so does a free submission (`0058`). a funding request works the same way
+- a creator's sign-up marked as not genuine pays nothing (`0058`)
 
 in the app: a signed application's essays can't change under the signature. editing one reopens the application, and it's
 signed again (`lib/signed.ts`).

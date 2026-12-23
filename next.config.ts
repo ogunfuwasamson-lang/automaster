@@ -3,6 +3,9 @@ import type { NextConfig } from "next";
 const BROWSER = ["./node_modules/@sparticuz/chromium/**", "./node_modules/playwright-core/**"];
 
 const nextConfig: NextConfig = {
+  // every reader gets the title, description and picture in the page's head. next streams them in later for anyone it
+  // takes for a browser, and AI assistants, Pinterest and TikTok then miss them
+  htmlLimitedBots: /.*/,
   // a self-contained server for hosts other than vercel (deploy/agent37): node .next/standalone/server.js
   ...(process.env.STANDALONE ? { output: "standalone" as const } : {}),
   // the UserJot project id is public; accept it under the names it tends to be saved as in vercel

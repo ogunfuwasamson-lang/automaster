@@ -99,6 +99,26 @@ d("portal engine end to end", () => {
     await page.close();
   }, 60_000);
 
+  it("asks the applicant about a statement on AI, and never ticks it for them", async () => {
+    const page = await browser.newPage();
+    let sent = "";
+    await portal(page, {
+      "/form": () => `<form action="/done"><h1>Declaration</h1><label for="fn">First name *</label><input id="fn" name="fn" required>
+        <input type="checkbox" id="c" name="c" value="y" required><label for="c">I certify that all information is true and complete</label>
+        <input type="checkbox" id="ai" name="ai" value="y" required><label for="ai">I confirm that no artificial intelligence was used to write my statement</label>
+        <button type="submit">Save and continue</button></form>`,
+      "/done": (q) => ((sent = q.toString()), `<h1>Review</h1>`),
+    });
+    await page.goto("https://portal.test/form");
+    const r = await runEngine(fromPlaywright(page), deps(), fresh(), 30_000);
+    expect(sent).toBe("");
+    expect(await page.isChecked("#c")).toBe(true);
+    expect(await page.isChecked("#ai")).toBe(false);
+    expect(r.outcome).toMatchObject({ kind: "needs_you", reason: "question" });
+    expect(r.state.questions?.map((q) => q.label).join()).toContain("artificial intelligence");
+    await page.close();
+  }, 60_000);
+
   it("finds 'Create account' when it's a tab on the sign-in page", async () => {
     const page = await browser.newPage();
     let created = "";

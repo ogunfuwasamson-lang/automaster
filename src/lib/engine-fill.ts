@@ -4,6 +4,7 @@ import type { EnginePage as Page } from "@/lib/engine-page";
 import type { Fill, PageField } from "@/lib/runner-map";
 import { cleanLabel } from "@/lib/labels";
 import { NEVER_FILL } from "@/lib/never-fill";
+import { ABOUT_HELP } from "@/lib/fillsheet";
 import { type EngineDeps, type EngineState, type Login, type PortalQuestion, type Snapshot } from "@/lib/engine-types";
 import { clean, dateAs, fileWant, isSecAnswer, safeFileName, SEC_Q } from "@/lib/engine-words";
 import { click, fillText, frameOf, settle, sleep, snap } from "@/lib/engine-acts";
@@ -364,7 +365,7 @@ export async function applyList(page: Page, deps: EngineDeps, safe: PageField[],
 
 // account terms: covered by the applicant's signed authorization to create the account
 export async function acceptTerms(page: Page, s: Snapshot) {
-  for (const f of s.fields.filter((x) => x.type === "checkbox" && TERMS.test(x.label))) {
+  for (const f of s.fields.filter((x) => x.type === "checkbox" && TERMS.test(x.label) && !ABOUT_HELP.test(x.label))) {
     await frameOf(page).evaluate((id) => (window as unknown as { __am: { apply(f: unknown): boolean } }).__am.apply({ id, action: "check" }), f.id).catch(() => {});
   }
 }

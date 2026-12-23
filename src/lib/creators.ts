@@ -358,7 +358,8 @@ export async function reviewPost(id: string, status: Post["status"], note: strin
   await admin().from("creator_posts").update({ status, note }).eq("id", id);
 }
 
-// the operator marks a sign-up as not genuine (or puts it back): it stops counting, or counts again once it qualifies
+// the operator marks a sign-up as not genuine (or puts it back): its onboarding money, its pack money and its part in the
+// milestone stop counting (supabase/migrations/0058), or count again once it qualifies
 export async function setReferral(id: string, status: "rejected" | "pending", reason: string | null, by: string) {
   const db = admin();
   const { data: r } = await db.from("creator_referrals").update({ status, reason: status === "rejected" ? reason : null, ...(status === "pending" ? { qualified_at: null, earn_ngn: 0, earn_usd: 0, release_at: null } : {}) }).eq("id", id).select("user_id, creator_id").maybeSingle();

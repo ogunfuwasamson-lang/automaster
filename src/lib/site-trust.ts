@@ -45,6 +45,12 @@ export function siteOf(host: string): string {
 
 export const sameSite = (a: string, b: string) => !!a && !!b && siteOf(a) === siteOf(b);
 
+// two addresses for the same school's form? on an application system every school has an address of its own
+export function samePlace(a: string, b: string): boolean {
+  const [x, y] = [hostOfUrl(a), hostOfUrl(b)];
+  return !!x && !!y && (applicationPlatform(x) || applicationPlatform(y) ? x === y : sameSite(x, y));
+}
+
 // is this address on one of these sites (addresses or hosts of the school: its website, its application form)?
 export function onOneOf(url: string, sites: (string | null | undefined)[]): boolean {
   const host = hostOfUrl(url);

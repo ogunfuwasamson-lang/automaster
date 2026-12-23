@@ -6,7 +6,7 @@ import { notify, resolve } from "@/lib/notify";
 import { bachs, type CheckoutSession } from "@/lib/bachs";
 import { LEGACY_PACK_SIZE, PACK_PRICE, PRO_MONTHLY, pricingFor, type Pricing } from "@/lib/geo-pricing";
 import { CREDITS, applicationsFor } from "@/lib/credit-prices";
-import { chargeRequest, lowCreditNotice, settleApplication, walletState } from "@/lib/wallet";
+import { holdForSubmit, holdRequest, lowCreditNotice, settleApplication, settleRequest, walletState } from "@/lib/wallet";
 import { alert } from "@/lib/alerts";
 import { caught, noteFailure } from "@/lib/caught";
 import { planOf } from "@/lib/plans";
@@ -74,6 +74,8 @@ export async function requestPaymentNeeded(userId: string, messageId: string): P
   const b = await billingState(userId);
   if (b.exempt || !b.creditsKnown) return null;
   if (b.bonusRequests > 0 || b.credits >= CREDITS.request) return null;
+  const { data: held } = await db.from("credit_uses").select("status").eq("user_id", userId).eq("kind", "request").eq("ref", messageId).in("status", ["held", "spent"]).maybeSingle();
+  if (held) return null;
   return outOfCredits(b, "to send this request");
 }
 
@@ -97,31 +99,39 @@ export async function paymentNeeded(userId: string, applicationId: string): Prom
   return outOfCredits(b, "and the agents submit it straight away");
 }
 
-// the submit gate: may the agents press submit on this application now? this is where its credits are spent (what
-// was set aside for it, or charged now), once per application, atomically, so two runners can't both spend them.
-// the free submission from before the wallet pays when there are no credits. returns what's still needed, or null.
-export async function settleBeforeSubmit(userId: string, applicationId: string): Promise<PaymentNeed> {
+// the submit gate: may the agents press submit on this application now? its credits are set aside here, once per
+// application, atomically, so two runners can't both take them. nothing is spent until the school has it
+// (chargeSubmitted), so an application that's dropped or never goes in gives them back. returns what's still needed,
+// or null.
+export async function coverSubmit(userId: string, applicationId: string): Promise<PaymentNeed> {
   const db = admin();
   const { data: app } = await db.from("applications").select("paid_at").eq("id", applicationId).eq("user_id", userId).maybeSingle();
-  if (!app) return null;
-  if (app.paid_at) return null;
-  const r = await settleApplication(userId, applicationId);
-  if (r === "ok" || r === "already") {
-    await db.from("applications").update({ paid_at: new Date().toISOString() }).eq("id", applicationId).is("paid_at", null);
-    await lowCreditNotice(userId).catch(caught("payments", undefined));
-    return null;
-  }
-  // the wallet couldn't be read: that's ours to sort out, not a reason to hold a finished application at the submit
-  // button. it goes in, and spendBonusIfUsed charges it once it has
-  if (r === "error") return null;
+  if (!app || app.paid_at) return null;
+  const r = await holdForSubmit(userId, applicationId);
+  // "error": the wallet couldn't be read. that's ours to sort out, not a reason to hold a finished application at the
+  // submit button. it goes in, and is charged once it has
+  if (r !== "none") return null;
+  // the free submission from before the wallet pays when there are no credits
   const { data: got } = await db.rpc("reserve_submission", { uid: userId, app: applicationId });
   if (got === "bonus" || got === "credit" || got === "already") return null;
   return outOfCredits(await billingState(userId), "and the agents submit it straight away");
 }
 
-// a funding request is about to be sent: a free request (study group, before the wallet) first, then a credit,
-// once per message
-export async function settleBeforeRequest(userId: string, messageId: string): Promise<PaymentNeed> {
+// the school has the application: what was set aside for it is spent, or it's charged now if nothing was. once
+export async function chargeSubmitted(userId: string, applicationId: string): Promise<void> {
+  const db = admin();
+  const { data: app } = await db.from("applications").select("paid_at").eq("id", applicationId).eq("user_id", userId).maybeSingle();
+  if (!app || app.paid_at) return;
+  const r = await settleApplication(userId, applicationId);
+  if (r === "ok" || r === "already") {
+    await db.from("applications").update({ paid_at: new Date().toISOString() }).eq("id", applicationId).is("paid_at", null);
+    await lowCreditNotice(userId).catch(caught("payments", undefined));
+  } else if (r === "none") await db.rpc("reserve_submission", { uid: userId, app: applicationId });
+}
+
+// a funding request is about to be scheduled: a free request (study group, before the wallet) first, then a credit is
+// set aside, once per message. it's spent when the email has gone (lib/outbox)
+export async function coverRequest(userId: string, messageId: string): Promise<PaymentNeed> {
   const need = await requestPaymentNeeded(userId, messageId);
   const b = await billingState(userId);
   if (b.exempt) return null;
@@ -132,18 +142,13 @@ export async function settleBeforeRequest(userId: string, messageId: string): Pr
     const { data: got } = await db.rpc("reserve_request", { uid: userId, msg: messageId });
     if (got === "bonus" || got === "already") return null;
   }
-  const r = await chargeRequest(userId, messageId);
-  if (r === "ok" || r === "already") {
-    await db.from("messages").update({ paid_at: new Date().toISOString() }).eq("id", messageId).is("paid_at", null);
-    return null;
-  }
-  if (r === "error") return null; // ours to sort out: the request goes out
-  return need ?? outOfCredits(b, "to send this request");
+  // "error" is ours to sort out: the request goes out
+  return (await holdRequest(userId, messageId)) === "none" ? (need ?? outOfCredits(b, "to send this request")) : null;
 }
 
-// after a submission that went in without passing the submit gate: charge it the same way
-export async function spendBonusIfUsed(userId: string, applicationId: string) {
-  await settleBeforeSubmit(userId, applicationId);
+// the email has gone: its credit is spent
+export async function chargeRequestSent(userId: string, messageId: string): Promise<void> {
+  if (await settleRequest(userId, messageId)) await admin().from("messages").update({ paid_at: new Date().toISOString() }).eq("id", messageId).is("paid_at", null);
 }
 
 // the monthly product, made in Bachs once
@@ -382,6 +387,22 @@ export async function cancelPro(userId: string) {
   await bachs(`/v1/subscriptions/${data.bachs_subscription}`, { method: "DELETE", body: { cancel_at_period_end: true, reason: "Customer requested" } });
   await admin().from("profiles").update({ plan_cancelled_at: new Date().toISOString() }).eq("id", userId);
   await logEvent({ userId, actor: "user", action: "billing.cancelled" });
+}
+
+// the account is being deleted: nothing may be charged after it's gone. returns when no subscription can renew, throws when
+// Bachs couldn't be asked, so the account isn't deleted while it can still be charged
+export async function endSubscription(userId: string): Promise<void> {
+  const { data, error } = await admin().from("profiles").select("bachs_subscription, plan_cancelled_at").eq("id", userId).maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data?.bachs_subscription || data.plan_cancelled_at) return;
+  try {
+    await cancelPro(userId);
+  } catch (e) {
+    // already over on their side
+    const s = await bachs<{ status?: string; cancel_at_period_end?: boolean }>(`/v1/subscriptions/${data.bachs_subscription}`).catch(() => null);
+    if (s && (/^cancel|^expired|^ended|^incomplete_expired/i.test(s.status ?? "") || s.cancel_at_period_end)) return;
+    throw e;
+  }
 }
 
 export async function portalUrl(userId: string): Promise<string | null> {

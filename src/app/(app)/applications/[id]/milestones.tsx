@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { LoaderCircle, MailSearch, PenLine, Trophy } from "lucide-react";
 import { toast } from "sonner";
+import Link from "next/link";
 import { ATTESTATION } from "@/lib/attest";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { UploadButtons } from "@/components/docs/upload-button";
@@ -81,6 +82,13 @@ export function Milestones({
           <input type="checkbox" checked={attest} onChange={(e) => setAttest(e.target.checked)} className="mt-0.5 size-4 accent-[var(--color-foreground)]" />
           <span>{ATTESTATION}</span>
         </label>
+        <p className="text-[13px] text-muted">
+          Schools have different rules about AI. Look on the school&apos;s admissions page, or read{" "}
+          <Link href="/guides/is-it-allowed-to-use-ai-for-university-applications" target="_blank" className="text-brand hover:underline">
+            what schools allow
+          </Link>
+          .
+        </p>
         <Button disabled={busy || !attest || !essaysTotal || left > 0 || closed || !!basics} onClick={() => act({ action: "approve_packet", attest: true }, "Signed. The agents are submitting it.")}>
           {busy ? "Signing…" : "Sign and submit for me"}
         </Button>

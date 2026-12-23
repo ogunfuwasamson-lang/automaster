@@ -43,10 +43,10 @@ export async function DELETE(_req: NextRequest, ctx: { params: Promise<{ id: str
   const { data: app } = await db.from("applications").select("id, status, program_id, programs(name, schools(name))").eq("id", id).eq("user_id", auth.user.id).maybeSingle();
   if (!app) return NextResponse.json({ error: "not found" }, { status: 404 });
   await db.from("jobs").update({ status: "cancelled", last_error: "application deleted" }).eq("user_id", auth.user.id).in("status", ["queued", "running"]).eq("payload->>applicationId", id);
-  const { error } = await db.from("applications").delete().eq("id", id).eq("user_id", auth.user.id);
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   // deleted before it went in: the credits set aside for it come back (lib/wallet)
   await releaseApplication(auth.user.id, id).catch(() => 0);
+  const { error } = await db.from("applications").delete().eq("id", id).eq("user_id", auth.user.id);
+  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   const p = app.programs as unknown as { name: string; schools: { name: string } } | null;
   await logEvent({ userId: auth.user.id, actor: "user", action: "application.deleted", programId: app.program_id, context: { school: p?.schools.name, program: p?.name, status: app.status } });
   return NextResponse.json({ ok: true });

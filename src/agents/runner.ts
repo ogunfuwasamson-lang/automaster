@@ -652,10 +652,11 @@ export const runner: Record<string, Handler> = {
       }
 
       if (outcome.kind === "needs_you") {
-        // bot checks and payments: the applicant finishes that step (live view, or their own browser with the
-        // login we show them). we look again, sooner at first and then less often (lib/runner-guard), and carry on once
+        // bot checks and payments: the applicant finishes that step (a bot check in the live view, or either in their own
+        // browser with the login we show them). we look again, sooner at first and then less often (lib/runner-guard), and carry on once
         // it's done.
-        const liveView = !!ob.sessionId;
+        // never the live view for a payment: card details go into the applicant's own browser only
+        const liveView = !!ob.sessionId && outcome.reason !== "payment";
         // a bot check only clears in the browser that saw it: without a live view, hand the portal over instead of looping
         if (outcome.reason === "account") {
           // generate the password now so the applicant creates the account with it; we sign in with it after

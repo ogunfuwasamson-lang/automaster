@@ -4,6 +4,11 @@
 export const VISIT_SESSION_COOKIE = "iv_sid";
 export const SESSION_IDLE_S = 30 * 60; // a visit session ends after 30 minutes without a page
 
+// the EU and EEA, the UK and Switzerland: a cookie that isn't needed to run the site takes consent there, so visits are
+// counted without one (audit, 23 dec 2026)
+const CONSENT_FIRST = new Set("AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH".split(" "));
+export const cookieFree = (country: string | null | undefined) => CONSENT_FIRST.has((country ?? "").toUpperCase());
+
 // crawlers, link previews and uptime checks: not visitors
 const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|pagespeed|facebookexternalhit|embedly|pingdom|uptime|monitor|curl|wget|python-requests|axios|node-fetch|go-http/i;
 export const isBot = (ua: string) => !ua || BOT.test(ua);

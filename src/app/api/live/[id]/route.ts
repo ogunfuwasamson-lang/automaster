@@ -2,6 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import * as z from "zod/v4";
 import { requireUser } from "@/lib/supabase/server";
 import { admin } from "@/lib/supabase/admin";
+import { encrypt } from "@/lib/crypto";
+import { looksLikeCard } from "@/lib/live-rules";
 
 export const runtime = "nodejs";
 
@@ -47,6 +49,10 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   if (s.status === "ended") return NextResponse.json({ error: "this live browser has closed" }, { status: 409 });
   const parsed = z.object({ inputs: z.array(Input).min(1).max(40) }).safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "bad request" }, { status: 400 });
-  await admin().from("live_inputs").insert(parsed.data.inputs.map((i) => ({ session_id: id, kind: i.kind, data: i.data })));
+  // card details never pass through here (lib/live-rules)
+  const typed = parsed.data.inputs.map((i) => (i.kind === "type" ? i.data.text : "")).join("");
+  if (looksLikeCard(typed)) return NextResponse.json({ error: "That looks like a card number. Pay on the school's own site in your own browser, never in here." }, { status: 422 });
+  // what's typed waits encrypted, and is deleted as soon as it's used (lib/live)
+  await admin().from("live_inputs").insert(parsed.data.inputs.map((i) => ({ session_id: id, kind: i.kind, data: i.kind === "type" || i.kind === "key" ? { enc: encrypt(JSON.stringify(i.data)) } : i.data })));
   return NextResponse.json({ ok: true });
 }

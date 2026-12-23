@@ -12,7 +12,7 @@ import { buildSheet, type FillSheet, type PortalDetails, type RecommenderRow, ty
 import { mapByRules, resolve, keyMenu, bestOption, type Fill, type PageField } from "@/lib/runner-map";
 import { runStructured } from "@/lib/llm";
 import { guard } from "@/lib/guard";
-import { settleBeforeSubmit } from "@/lib/billing";
+import { coverSubmit } from "@/lib/billing";
 import { changedSinceSigning } from "@/lib/signed";
 import { textPdf } from "@/lib/pdf";
 import { fitFile, type Want } from "@/lib/file-fit";
@@ -198,12 +198,12 @@ you have the applicant's whole fill sheet (key: value), the program, the page, a
 think like a careful person filling in their own form:
 - words that mean the same thing are the same question: sex = gender, mobile = cell = telephone = phone = contact number, forename = given name = first name, surname = family name = last name, nationality = citizenship, domicile = country of residence, post code = zip = postal code, salutation = title, mother tongue = native language = first language.
 - a label can be unhelpful ("My details", "Answer", a section heading): judge the field by its options and by the portal's errors ("Sex is required" + options Male/Female -> gender).
-- yes/no questions that follow plainly from the sheet are answered from it, naming the key that settles it: "will you be ordinarily resident in the UK for three years before the course?" with lives_in Nigeria -> No (lives_in). "is English your first language?" with first_language English -> Yes. "do you require a visa?" from visa_required. "are you applying for yourself?" -> applying_as. "are you currently living at a different address?" -> No, unless the sheet has a separate mailing address.
+- yes/no questions that follow plainly from the sheet are answered from it, naming the key that settles it: "will you be ordinarily resident in the UK for three years before the course?" with lives_in Nigeria -> No (lives_in). "is English your first language?" with first_language English -> Yes. "do you require a visa?" from visa_required. "are you currently living at a different address?" -> No, unless the sheet has a separate mailing address.
 for each field choose:
 - "option": for a dropdown or radio, pick the ONE option (copied exactly from its list) that the sheet supports, and name the supporting key. examples: "Application type" with options "Fall / Automne 2027 / Winter 2028" and entry_term "fall-2027" -> the Fall 2027 option, key entry_term. "Program of study" -> the option naming the program. "Degree level" -> from level/degree. "Country" -> from country or citizenship. a dialling-code list -> the option for phone_country_code.
   administrative questions with no fact about the applicant at stake may use key "none": how did you hear about us (pick a neutral web/internet/online option if present, else "other"), preferred contact method (email), campus or delivery mode when only one fits the program, preferred language of correspondence (english, unless the sheet says otherwise).
 - "key": for a text box, the ONE sheet key whose value answers it exactly (phone_number when the form has a separate dialling-code box).
-- "ask": a fact about the applicant the sheet doesn't state and nothing in it settles (criminal record, disciplinary history, disability, health, visa or immigration history, finances, race or ethnicity, religion, family details, prior applications), any legal declaration, or anything you can't support. never guess a personal fact.
+- "ask": a fact about the applicant the sheet doesn't state and nothing in it settles (criminal record, disciplinary history, disability, health, visa or immigration history, finances, race or ethnicity, religion, family details, prior applications), whether they are applying through an agent or had help (applying_as answers it when the sheet has it), anything about using AI, any legal declaration, or anything you can't support. never guess a personal fact.
 never write a value of your own. explain each pick in a few words.`;
 
 // a second look at required fields the rules left empty. the model chooses from the field's own options or picks
@@ -266,13 +266,14 @@ export async function submitDecision(userId: string, applicationId: string) {
   // what goes in is what was signed: an essay changed since then needs a new signature
   const changed = changedSinceSigning(app.packet_snapshot as Parameters<typeof changedSinceSigning>[0], (app.artifacts ?? []) as unknown as { id: string; title: string; current_version: number }[]);
   if (changed.length) return { allowed: false, reason: `${changed.join(", ")} changed after you signed. Reopen the application, check it and sign again` };
-  // a pack submission (africa, used up here, once), or the monthly plan after the free applications (elsewhere)
-  const need = await settleBeforeSubmit(userId, applicationId).catch(caught("payments", null));
-  if (need) return { allowed: false, reason: need.note.replace(/^ready to submit: /, ""), payment: need };
+  // may the agents submit at all (their settings, a pause)? asked before any credit is touched
   const schoolId = (app.programs as unknown as { school_id: string }).school_id;
   const v = await guard(userId, "submit", { agent: "runner", schoolId, packetApproved: true });
-  if (v.kind === "allow" || v.kind === "allow_with_undo") return { allowed: true, reason: "packet approved and attested" };
-  return { allowed: false, reason: v.kind === "needs_approval" ? "your dial says to ask you before submitting" : v.reason };
+  if (v.kind !== "allow" && v.kind !== "allow_with_undo") return { allowed: false, reason: v.kind === "needs_approval" ? "your dial says to ask you before submitting" : v.reason };
+  // then its credits are set aside; they're spent once the school has it (lib/billing chargeSubmitted)
+  const need = await coverSubmit(userId, applicationId).catch(caught("payments", null));
+  if (need) return { allowed: false, reason: need.note.replace(/^ready to submit: /, ""), payment: need };
+  return { allowed: true, reason: "packet approved and attested" };
 }
 
 // the bytes behind a fill-sheet file key: an approved essay as pdf, or one of the applicant's documents

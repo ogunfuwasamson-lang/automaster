@@ -3,7 +3,7 @@
 Where things live in Ivyward, and which file to open for a given job. Start at the README for what the product does;
 come here to find the code. Keep this file up to date when you add, move or retire a module: `tests/docs.test.ts` fails
 when a file in `src/lib` or `src/agents` is missing here. Last brought up to date 23 Dec 2026 (the second December
-audit's fixes, migrations to 0057).
+audit's fixes, migrations to 0058).
 
 ## Top level
 
@@ -15,12 +15,12 @@ audit's fixes, migrations to 0057).
 | `src/components/` | React components, grouped by area |
 | `src/content/` | Written library content (guides, university notes, glossary) |
 | `src/middleware.ts` | Sign-in gate; lists the public paths |
-| `supabase/migrations/` | Database schema, numbered (`0001_init.sql` to `0057`: 58 files, as 0013 was never used and 0043 and 0044 have two files each); `cron.sql` schedules the worker from `pg_cron` (a backup to Agent37's scheduler) |
+| `supabase/migrations/` | Database schema, numbered (`0001_init.sql` to `0058`: 59 files, as 0013 was never used and 0043 and 0044 have two files each); `cron.sql` schedules the worker from `pg_cron` (a backup to Agent37's scheduler) |
 | `supabase/functions/` | Edge functions that load the institution registries into `hed_institutions` (`import-hed`, `import-ipeds`, `import-ofs`) |
 | `extension/` | The Chrome extension (built from source by `scripts/build-extension.mjs`, `npm run build:extension`) |
 | `deploy/agent37/` | Production deploy: `deploy.sh`, `Dockerfile`, `cron.mjs` (hits `/api/worker` every 60s), `front.mjs`, `start.sh`, `healthy.sh` (is a server up, and does it stay up), `clean-key.sh` and `try-key.sh` (a new Supabase key without what was pasted along with it, and does it work), `env.example` (every setting's name) |
 | `deploy/cloudflare/` | `worker.js`: forwards tryivyward.com to the Agent37 instance with the visitor's domain and country |
-| `.github/workflows/` | `ci.yml` (types, lint, tests on every push and pull request), `deploy-agent37.yml` (deploy on push to `main`), `fetch-registries.yml`, `load-funding.yml` (the funding catalog into Supabase), `refresh-funding.yml` (its quarterly re-collection), `apply-seed.yml` (where ~500 schools' applications start), `facebook-video.yml` (posts one video to the Facebook Page) |
+| `.github/workflows/` | `ci.yml` (types, lint, tests on every push and pull request), `deploy-agent37.yml` (deploys once `ci.yml` has passed on `main`), `fetch-registries.yml`, `load-funding.yml` (the funding catalog into Supabase), `refresh-funding.yml` (its quarterly re-collection), `apply-seed.yml` (where ~500 schools' applications start), `facebook-video.yml` (posts one video to the Facebook Page) |
 | `scripts/` | Extension build and packing, institution registry loaders (`hed/`), the funding catalog's collectors (`funding/`, runbook in its README), `apply-seed/`, `restore-check.sql` (a restored backup against the live database) |
 | `data/funding/` | The collected funding records, one gzipped JSON-lines file per source, with the manifest, rejects and Claude's reviews |
 | `evals/` | The agents' eval baseline (`baseline.json`); how to add a case is in its README |
@@ -132,6 +132,7 @@ The part most fixes touch. Read in this order:
 | `lib/runner-dom.ts` | Injected into every portal page: reads fields and buttons (including inside shadow DOM and Salesforce components), applies fills, picks options; says whether the page is a bot check waiting to be answered, a page to pay on, or a real "submitted" |
 | `lib/engine-page.ts` | The small browser interface the engine uses (Playwright in the cloud, the extension in Chrome) |
 | `lib/fillsheet.ts` | Every answer a portal may ask, built from the applicant's profile; label → key rules |
+| `lib/visa-need.ts` | "Do you need a visa?": yes or no only when it's certain, by country code; otherwise the applicant is asked |
 | `lib/runner-map.ts` | Maps a page's fields to fill-sheet keys (rules first, the model picks keys, never values) |
 | `lib/runner.ts` | Model-backed field mapping and decisions for fields the rules don't cover |
 | `lib/runner-guard.ts` | Stops a run that keeps failing on the same page; rechecks back off; after three runs in a day a run gets a smaller budget (`leanRun()`) |
@@ -139,7 +140,7 @@ The part most fixes touch. Read in this order:
 | `lib/vault.ts` | Portal logins the agents create: generated passwords, encrypted, given only to the site they were made for |
 | `lib/site-trust.ts`, `lib/school-sites.ts` | Whose site an address is (shared hosting, systems only schools can use), and which sites are this application's school's |
 | `lib/verify-mail.ts` | Finds codes, links and emailed logins in a school's email; checks the email came from the portal |
-| `lib/browser.ts`, `lib/live.ts` | Cloud browsers and the live view |
+| `lib/browser.ts`, `lib/live.ts`, `lib/live-rules.ts` | Cloud browsers and the live view, which closes at a payment page and never takes a card number |
 | `lib/never-fill.ts`, `lib/net-guard.ts` | Fields never typed into; addresses the browser may never reach |
 | `lib/portal-url.ts`, `lib/apply-crawl.ts` | Finding the real application site |
 | `lib/portal-check.ts` | Is this link really where this applicant's application starts (not a look-alike page, not one meant for another level or local students) |
@@ -155,7 +156,7 @@ The part most fixes touch. Read in this order:
 | `lib/chrome-first.ts`, `lib/extension-paired.ts` | Schools whose site only opens in the applicant's own Chrome: asked for before the cloud tries; whether their extension is connected |
 | `lib/form-basics.ts`, `api/profile/basics` | The few details every form asks for first, collected before signing |
 | `lib/system-deadlines.ts` | Closing dates set by an application system (UCAS) rather than the university |
-| `lib/school-memory.ts`, `lib/lessons.ts` | What the agents learned about each school and in general |
+| `lib/school-memory.ts`, `lib/lessons.ts` | What the agents learned about each school and in general; a link or address one applicant brought is passed on only when it's the school's own |
 | `app/api/runner/*` | Endpoints the Chrome extension calls (tasks, engine, map, check; `panel` for questions, run history, corrections, tab facts and status checks) |
 | `extension/` | The Chrome extension that runs the same engine in the applicant's browser (see below) |
 | `app/(app)/applications/[id]/run-history.tsx` | Portal history on the application page: pages filled (labels), pictures, status checks |
@@ -205,7 +206,7 @@ The engine hooks the extension uses: `onFilled` (each answer put in), `beforeNex
 | `lib/mailer.ts`, `lib/ses.ts` | Ivyward's own email through up to four providers (Unosend, Resend, Brevo, SES), the next tried when one refuses |
 | `lib/email-layout.ts`, `lib/digest.ts`, `lib/weekly.ts`, `lib/activity.ts`, `lib/email-journey.ts`, `lib/mail-batch.ts` | The morning digest and Monday email: layout, the activity lines, the journey strip, sending in batches. An event shows in the feed or the digest only if `LABELS` in `lib/activity.ts` has words for it; while the AI is down the digest says the agents are paused |
 | `lib/notify.ts` | A notice to the applicant, once (keyed), with email only when asked for |
-| `lib/alerts.ts`, `lib/redact.ts` | The operator's alert emails (one per kind of failure an hour, to `ADMIN_ALERT_EMAIL`), with personal details taken out |
+| `lib/alerts.ts`, `lib/redact.ts`, `lib/operator.ts` | The operator's alert emails (one per kind of failure an hour), with personal details taken out; where they go (`ADMIN_ALERT_EMAIL`, or the first staff account) |
 | `lib/gcal.ts`, `lib/calendar.ts` | Calendar invites |
 | `lib/calendar-sync.ts`, `lib/calendar-plan.ts` | Keeps a connected Google Calendar in step: deadlines and the dates schools emailed about, with reminders |
 
@@ -325,8 +326,8 @@ Questions and documents:
 | `lib/unsubscribe.ts`, `app/api/email/news`, `app/api/alerts/unsubscribe` | The stop links in emails: opening one asks, the button or a mail app's one-click request does it |
 | `lib/file-copies.ts`, `lib/file-copy-plan.ts`, `scripts/restore-files.mjs` | The second copy of applicants' files: sent once an hour, dropped when a file is deleted (but never many at once), and put back after a loss |
 | `deploy/cloudflare/worker.js` | In front of the site: public pages kept at Cloudflare for five minutes, no other site may frame Ivyward |
-| `lib/rate-limit.ts`, `lib/link-limits.ts`, `lib/email-typo.ts` | Limits on public endpoints that write and on sign-in links sent without Turnstile; a mistyped mail domain caught before the link goes nowhere |
-| `lib/retention-rules.ts`, `lib/retention.ts` | How long non-account data is kept (visits 13 months, AI prompts and finished jobs 90 days), applied daily; the privacy page states the same |
+| `lib/rate-limit.ts`, `lib/link-limits.ts`, `lib/email-typo.ts` | Limits on public endpoints (writes, the matcher, `/mcp` lookups) and on sign-in links sent without Turnstile; a mistyped mail domain caught before the link goes nowhere |
+| `lib/retention-rules.ts`, `lib/retention.ts` | How long non-account data is kept (visits 13 months, AI prompts and finished jobs 90 days, leftovers of the live browser a day), applied daily; the privacy page states the same |
 | `lib/delete-account.ts` | Deleting an account: stop the agents, revoke Gmail and Calendar, remove files, then the sign-in |
 | `lib/key-age.ts` | Extension keys unused for 60 days stop working |
 | `lib/paging.ts` | Reads past Supabase's 1,000-row limit, so no list silently stops at 1,000 |
@@ -416,6 +417,8 @@ accounts are listed in `lib/team.ts`. Staff verdicts on catalog records are save
 | `agent37-start.test.ts` | Both machines stay up after starting, and the deploy's health check isn't fooled by one that keeps restarting |
 | `try-key.test.ts` | The deploy tries a new Supabase key before using it (`deploy/agent37/try-key.sh`) |
 | `site-and-sender.test.ts`, `emailed-forms.test.ts`, `ask-before-sending.test.ts` | Whose site and whose email it is; a form from an email waits for a yes and is filled only on the site that was agreed; the agents' emails wait too (`tests/support/memory-db.ts` stands in for the database) |
+| `pay-when-sent.test.ts`, `sign-in-and-out.test.ts`, `deploy-rules.test.ts`, `who-helped.test.ts` | Credits spent when the school has something, and Pro ended before an account goes; sign-in links that survive being opened, sign-out, European visits; what may deploy; what they sign about AI |
+| `shared-links.test.ts`, `visa-need.test.ts`, `live-browser.test.ts` | Which links pass from one applicant to the next; the visa answer on a form; the live browser at a payment page |
 | `file-copies.test.ts` | What the hourly sweep sends and drops, and when it refuses to drop anything |
 | `kick.test.ts` | Which machine background work runs on, and what happens when the second one is down |
 | `cloudflare-worker.test.ts`, `unsubscribe.test.ts`, `staff-and-health.test.ts` | What Cloudflare may keep and who may frame us; stop links that ask first; the staff check in front of every staff route, the health check |

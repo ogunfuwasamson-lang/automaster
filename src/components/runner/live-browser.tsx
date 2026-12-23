@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 
 // the live browser: the portal as the agents see it, streamed from the cloud. you can watch the agents work,
-// take control for a step only you can do (a bot check, a payment), and hand back.
+// take control for a step only you can do (a bot check, a code), and hand back. paying is never done in here.
 const VIEW = { width: 1280, height: 860 };
 const KEYS = new Set([
   "Enter",
@@ -90,7 +90,10 @@ export function LiveBrowser({
           seq.current = j.seq;
         }
         setLive(j);
-        if (j.status === "ended") return;
+        if (j.status === "ended") {
+          setFrame(null); // no last picture left on the screen
+          return;
+        }
       }
       setTimeout(tick, j?.status === "you" ? 450 : 800);
     };
@@ -116,6 +119,10 @@ export function LiveBrowser({
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ inputs }),
     }).catch(() => null);
+    if (r && r.status === 422) {
+      const j = await r.json().catch(() => ({}));
+      toast.error(j.error ?? "That can't be typed in here.", { duration: 10_000 });
+    }
     if (r && r.status === 409)
       setLive((l) => (l ? { ...l, status: "ended" } : l));
   }, [id]);
@@ -247,7 +254,7 @@ export function LiveBrowser({
                 {error ? (
                   error
                 ) : ended ? (
-                  live?.prompt
+                  <span className="max-w-md px-6 text-center">{live?.prompt}</span>
                 ) : (
                   <span className="flex items-center gap-2">
                     <LoaderCircle className="size-4 animate-spin" aria-hidden />{" "}
@@ -262,7 +269,7 @@ export function LiveBrowser({
         <div className="flex flex-col gap-2 border-t border-line px-4 py-3 sm:flex-row sm:items-center sm:px-5">
           <p className="min-w-0 flex-1 text-xs text-muted">
             {yours
-              ? "Click and type in the picture as you would on the application form. What you type goes straight to the application form and isn't kept."
+              ? "Click and type in the picture as you would on the application form. What you type goes to the form and isn't kept. Never type card details here: pay in your own browser."
               : "You can watch, or take control for a step only you can do. The agents never solve bot checks or enter card details."}
             {live?.url ? (
               <span className="mt-0.5 block truncate">{live.url}</span>
@@ -280,9 +287,16 @@ export function LiveBrowser({
             )
           ) : null}
           {ended || error ? (
-            <Button variant="secondary" onClick={onClose}>
-              Close
-            </Button>
+            <>
+              {ended && live?.url && /card details/.test(live.prompt ?? "") ? (
+                <Button onClick={() => window.open(live.url!, "_blank", "noopener")}>
+                  Open the school&apos;s site to pay
+                </Button>
+              ) : null}
+              <Button variant="secondary" onClick={onClose}>
+                Close
+              </Button>
+            </>
           ) : null}
         </div>
       </div>

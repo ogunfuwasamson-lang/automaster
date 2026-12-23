@@ -429,7 +429,7 @@ async function runPass(page: Page, deps: EngineDeps, state: EngineState, budgetM
     if (kind === "captcha") return { outcome: { kind: "needs_you", reason: "captcha", note: "the portal is showing a bot check. open the live view and complete it; the runner continues on its own" }, state, filled };
     if (kind === "payment") {
       state.reachedSubmit = true;
-      return { outcome: { kind: "needs_you", reason: "payment", note: "payment page: open the live view and pay the fee; the runner confirms the submission after" }, state, filled };
+      return { outcome: { kind: "needs_you", reason: "payment", note: "payment page: pay the fee yourself on the school's site; the agents confirm the submission after" }, state, filled };
     }
 
     // a password reset in progress takes the page first

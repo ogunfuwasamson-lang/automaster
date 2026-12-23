@@ -436,5 +436,5 @@
     return location.href + "|" + (document.body ? document.body.innerText.length : 0) + "|" + all("input,select,textarea").length + "|" + h + "|" + (a ? a.tagName + (a.getAttribute("data-am-mark") || "") : "") + "|" + scrollY;
   }
   const byId = (id) => one('[data-am-id="' + id + '"]');
-  window.__am = { snapshot, apply, fields, pickOption, at, selectAt, marks, clearMarks, sig, byId, openOptions };
+  window.__am = { paying: () => { elCache = null; rootCache = null; return payPage((roots().length > 1 ? deepText() : textOf(document.body)).slice(0, 20000)); }, snapshot, apply, fields, pickOption, at, selectAt, marks, clearMarks, sig, byId, openOptions };
 })();

@@ -6,7 +6,9 @@ import { type Outcome } from "@/lib/engine-types";
 import { fromPlaywright } from "@/lib/engine-page";
 import { loadApp, loadSheet } from "@/lib/runner";
 import { canReadMail } from "@/lib/gmail";
-import { encrypt, openJson } from "@/lib/crypto";
+import { decrypt, encrypt, openJson } from "@/lib/crypto";
+import { PAY_OUTSIDE } from "@/lib/live-rules";
+import { DOM_HELPER } from "@/lib/runner-dom";
 import { enqueue } from "@/lib/queue";
 import { logEvent } from "@/lib/events";
 import { getLogin, markLogin } from "@/lib/vault";
@@ -18,11 +20,27 @@ import { recordQuestions } from "@/lib/portal-questions";
 
 // the live browser: the cloud runner's browser, streamed into Ivyward as screenshots, with the applicant's
 // clicks and keys sent back. the agents drive until a step needs the applicant; the applicant does it in the
-// same browser (bot check, payment, a question) and hands back. one session lasts as long as a function may run.
+// same browser (bot check, a code, a question) and hands back. never a payment: when the page asks for card details
+// the session closes, and the applicant pays on the school's own site in their own browser. one session lasts as long as a function may run.
 
 export const LIVE_MS = 270_000;
 export const VIEW = { width: 1280, height: 860 };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+// does the page in front of the applicant, or a frame in it, ask for a card?
+async function paying(page: import("playwright-core").Page): Promise<boolean> {
+  for (const f of page.frames().slice(0, 12)) {
+    const yes = await f
+      .evaluate(DOM_HELPER)
+      .then(() => f.evaluate(() => (window as unknown as { __am?: { paying(): boolean } }).__am?.paying() ?? false))
+      .catch(() => false);
+    if (yes) return true;
+  }
+  return false;
+}
+
+// what the applicant typed waits in the table encrypted, for the moment before it reaches the page
+const typedIn = (d: Record<string, unknown>): Record<string, unknown> => (typeof d.enc === "string" ? (JSON.parse(decrypt(d.enc)) as Record<string, unknown>) : d);
 
 type Input = { id: number; kind: "click" | "type" | "key" | "scroll" | "control"; data: Record<string, unknown> };
 
@@ -36,7 +54,7 @@ function liveNote(o: Outcome): string {
     case "blocked":
       return "This school's site is blocking the cloud browser. Try getting past it below. If it won't let you in, close this and choose Run in my Chrome.";
     case "payment":
-      return "Everything is filled in. Pay the application fee below (or in your own browser), then choose Hand back to agents so they can confirm the submission.";
+      return PAY_OUTSIDE;
     case "account":
       return "This school's site won't let the agents create the account. Create it below with the email and password from Your school login, then choose Hand back to agents.";
     case "verification":
@@ -87,6 +105,16 @@ export async function runLiveSession(sessionId: string) {
   let stopAgent = false;
   let lastOutcome: Outcome | null = null;
   let submitted = false;
+  let payStop = false;
+  // a page that asks for a card: no more pictures of it, nothing typed into it, and the session is over
+  const stopToPay = async () => {
+    if (payStop) return;
+    payStop = true;
+    stopAgent = true;
+    ended = true;
+    state.paymentAt ??= Date.now();
+    await set({ status: "ended", frame: null, prompt: PAY_OUTSIDE });
+  };
   let filled = 0;
 
   // screenshots out
@@ -96,6 +124,10 @@ export async function runLiveSession(sessionId: string) {
     let beat = 0;
     while (!ended) {
       try {
+        if (mode === "you" && (await paying(page))) {
+          await stopToPay();
+          break;
+        }
         const b64 = (await page.screenshot({ type: "jpeg", quality: 55, timeout: 6000 })).toString("base64");
         if (b64 !== last) {
           last = b64;
@@ -134,7 +166,12 @@ export async function runLiveSession(sessionId: string) {
             continue;
           }
           if (mode !== "you") continue;
-          const d = i.data as { x?: number; y?: number; text?: string; key?: string; dy?: number };
+          // typing and Enter only where no card is asked for: looked at again right before
+          if ((i.kind === "type" || i.kind === "key") && (await paying(page))) {
+            await stopToPay();
+            break;
+          }
+          const d = typedIn(i.data) as { x?: number; y?: number; text?: string; key?: string; dy?: number };
           if (i.kind === "click" && typeof d.x === "number" && typeof d.y === "number") await page.mouse.click(Math.max(0, Math.min(VIEW.width, d.x)), Math.max(0, Math.min(VIEW.height, d.y)));
           if (i.kind === "type" && d.text) await page.keyboard.type(String(d.text).slice(0, 500));
           if (i.kind === "key" && d.key && KEYS.has(d.key)) await page.keyboard.press(d.key === "Space" ? " " : d.key);
@@ -190,6 +227,10 @@ export async function runLiveSession(sessionId: string) {
         while (!ended && mode === "agent" && Date.now() < until) await sleep(500);
         continue;
       }
+      if (o.kind === "needs_you" && o.reason === "payment") {
+        await stopToPay();
+        break;
+      }
       if (o.kind === "needs_you" && o.reason === "question") await recordQuestions(userId, applicationId, state.questions).catch(() => 0);
       mode = "you";
       await set({ status: "you", prompt: o.kind === "failed" ? "The agents hit a problem on this page. You can carry on yourself, or hand back to try again." : liveNote(o) });
@@ -219,7 +260,7 @@ export async function runLiveSession(sessionId: string) {
     }
     const login = await getLogin(userId, url ? new URL(url).hostname : "", applicationId).catch(() => null);
     if (login && login.status !== "verified" && (submitted || state.signedIn)) await markLogin(login.id, "verified").catch(() => {});
-    await set({ status: "ended", frame: null, prompt: submitted ? "Submitted." : lastOutcome?.kind === "needs_you" && lastOutcome.reason === "payment" ? "Session closed. The agents keep checking for the payment." : "Session closed. The agents carry on from here." });
+    await set({ status: "ended", frame: null, prompt: submitted ? "Submitted." : payStop ? PAY_OUTSIDE : "Session closed. The agents carry on from here." });
     await db.from("live_inputs").delete().eq("session_id", sessionId);
   }
 }

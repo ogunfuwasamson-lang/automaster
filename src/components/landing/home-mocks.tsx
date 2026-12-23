@@ -415,7 +415,7 @@ function Bubble({ children, time, full }: { children: ReactNode; time: string; f
   return (
     <div className={`self-start rounded-[2px_10px_10px_10px] bg-white px-[9px] pb-[5px] pt-1.5 shadow-[0_1px_0.5px_rgb(11_20_26/0.13)] ${full ? "w-[86%]" : "max-w-[86%]"}`}>
       {children}
-      <span className="mt-px block text-right text-[10px] text-[#667781]">{time}</span>
+      <span className="mt-px block text-right text-[10px] text-[#54656f]">{time}</span>
     </div>
   );
 }
@@ -479,7 +479,7 @@ export function IPhoneChat({ className = "" }: { className?: string }) {
               </span>
               <span className="min-w-0 flex-1 leading-tight">
                 <span className="block text-[14.5px] font-semibold text-neutral-950">Ivyward</span>
-                <span className="block text-[11px] text-[#667781]">Business account</span>
+                <span className="block text-[11px] text-[#54656f]">Business account</span>
               </span>
               <span className="flex items-center gap-[18px] text-neutral-950">
                 <Video className="size-[21px]" strokeWidth={1.9} aria-hidden />
@@ -497,7 +497,7 @@ export function IPhoneChat({ className = "" }: { className?: string }) {
               </div>
               <div className="flex max-w-[80%] items-end gap-2 self-end rounded-[10px_2px_10px_10px] bg-[#d9fdd3] pb-[5px] pl-2.5 pr-2 pt-1.5 shadow-[0_1px_0.5px_rgb(11_20_26/0.13)]">
                 Confirm
-                <span className="inline-flex shrink-0 items-center gap-[3px] text-[10px] text-[#667781]">
+                <span className="inline-flex shrink-0 items-center gap-[3px] text-[10px] text-[#54656f]">
                   18:05
                   <svg viewBox="0 0 16 11" className="h-[11px] w-4" fill="none" stroke="#53bdeb" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                     <path d="m1 6 3 3 6-7.5" />

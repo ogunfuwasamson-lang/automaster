@@ -363,6 +363,63 @@ d("database invariants", () => {
     expect(unindexed.rows).toEqual([]);
   });
 
+  it("a sign-up that wasn't genuine pays its creator nothing (0058)", async () => {
+    const people = Array.from({ length: 4 }, (_, i) => `00000000-0000-0000-0000-0000000000c${i}`);
+    for (const [i, id] of people.entries()) await db.query(`insert into auth.users(id, email) values ($1, $2)`, [id, `c${i}@x.com`]);
+    const [maker, ...joined] = people;
+    const c = (await db.query(`insert into creators(user_id, name, status) values ($1, 'C', 'active') returning id`, [maker])).rows[0].id;
+    // three sign-ups past their two weeks, one of them with a pack, and a milestone at three
+    for (const [i, u] of joined.entries()) await db.query(`insert into creator_referrals(creator_id, user_id, status, earn_usd, release_at, pack_usd, pack_status) values ($1, $2, 'qualified', 0.5, now() - interval '1 day', $3, $4)`, [c, u, i ? 0 : 2, i ? "none" : "released"]);
+    await db.query(`insert into creator_bonuses(creator_id, kind, amount_usd, release_at, status) values ($1, 'milestone_3', 5, now(), 'released')`, [c]);
+    const payable = async () => Number((await db.query(`select payable_usd from creator_balance_usd($1)`, [c])).rows[0].payable_usd);
+    expect(await payable()).toBe(8.5);
+    await db.query(`update creator_referrals set status = 'rejected' where user_id = $1`, [joined[0]]);
+    // its 0.50, its pack's 2, and the milestone it made up
+    expect(await payable()).toBe(1);
+    // and a pack it buys later earns nothing
+    await db.query(`update creator_referrals set pack_status = 'none', pack_usd = 0, created_at = now() - interval '1 day' where user_id = $1`, [joined[0]]);
+    await db.query(`insert into billing_events(reference, user_id, kind) values ('pack-c1', $1, 'pack')`, [joined[0]]);
+    await db.query(`select creator_award_packs()`);
+    expect((await db.query(`select pack_status from creator_referrals where user_id = $1`, [joined[0]])).rows[0].pack_status).toBe("none");
+  });
+
+  it("credits set aside come back when nothing went in, and are spent once when it did", async () => {
+    const bal = async () => (await db.query(`select credit_balance($1) as n`, [ALICE])).rows[0].n as number;
+    await db.query(`select grant_wallet($1, 30, 'grant', null, 'test-hold')`, [ALICE]);
+    const start = await bal();
+    const run = async (sql: string, args: unknown[]) => Object.values((await db.query(sql, args)).rows[0])[0];
+    expect(await run(`select use_credits($1, 'request', 'm1', 1, true)`, [ALICE])).toBe("ok");
+    expect(await run(`select use_credits($1, 'request', 'm1', 1, true)`, [ALICE])).toBe("already");
+    expect(await bal()).toBe(start - 1);
+    expect(await run(`select release_credits($1, 'request', 'm1')`, [ALICE])).toBe(1);
+    expect(await bal()).toBe(start);
+    // scheduled again, and this time it goes
+    expect(await run(`select use_credits($1, 'request', 'm1', 1, true)`, [ALICE])).toBe("ok");
+    expect(await run(`select settle_credits($1, 'request', 'm1')`, [ALICE])).toBe("ok");
+    expect(await run(`select settle_credits($1, 'request', 'm1')`, [ALICE])).toBe("already");
+    expect(await run(`select release_credits($1, 'request', 'm1')`, [ALICE])).toBe(0);
+    expect(await bal()).toBe(start - 1);
+  });
+
+  it("a free submission kept for an application that never went in comes back once (0058)", async () => {
+    const prog = (await db.query(`select id from programs limit 1`)).rows[0].id;
+    const other = (await db.query(`insert into programs(school_id, name, degree) select school_id, 'MA Law', 'MA' from programs where id = $1 returning id`, [prog])).rows[0].id;
+    const app = (await db.query(`insert into applications(user_id, program_id) values ($1, $2) returning id`, [BOB, other])).rows[0].id;
+    await db.query(`update profiles set bonus_submissions = 1 where id = $1`, [BOB]);
+    const left = async () => (await db.query(`select bonus_submissions as n from profiles where id = $1`, [BOB])).rows[0].n;
+    expect((await db.query(`select reserve_submission($1, $2) as r`, [BOB, app])).rows[0].r).toBe("bonus");
+    expect(await left()).toBe(0);
+    const back = async () => (await db.query(`select release_free_submission($1, $2) as r`, [BOB, app])).rows[0].r;
+    expect(await back()).toBe(true);
+    expect(await back()).toBe(false);
+    expect(await left()).toBe(1);
+    // one the school has keeps it
+    await db.query(`select reserve_submission($1, $2)`, [BOB, app]);
+    await db.query(`update applications set submitted_at = now() where id = $1`, [app]);
+    expect(await back()).toBe(false);
+    expect(await left()).toBe(0);
+  });
+
   it("deleting a user cascades cleanly, events included", async () => {
     await db.query(`insert into events(user_id, actor, action) values ($1, 'agent:test', 'x')`, [BOB]);
     const bobApp = await db.query(`select id from applications where user_id = $1 limit 1`, [BOB]);

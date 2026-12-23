@@ -193,12 +193,104 @@
     return others.some((l) => FOR[l].test(t)) && !FOR[level].test(t);
   }
 
-  // src/lib/verify-mail.ts
+  // src/lib/site-trust.ts
+  var OPEN_HOSTING = [
+    "my.site.com",
+    "force.com",
+    "my.salesforce.com",
+    "my.salesforce-sites.com",
+    "secure.force.com",
+    "powerappsportals.com",
+    "microsoftcrmportals.com",
+    "dynamics.com",
+    "azurewebsites.net",
+    "cloudapp.net",
+    "azurefd.net",
+    "web.core.windows.net",
+    "b2clogin.com",
+    "ciamlogin.com",
+    "onmicrosoft.com",
+    "sharepoint.com",
+    "herokuapp.com",
+    "herokudns.com",
+    "github.io",
+    "gitlab.io",
+    "netlify.app",
+    "vercel.app",
+    "pages.dev",
+    "workers.dev",
+    "web.app",
+    "firebaseapp.com",
+    "appspot.com",
+    "run.app",
+    "cloudfunctions.net",
+    "amazonaws.com",
+    "cloudfront.net",
+    "awsapps.com",
+    "amplifyapp.com",
+    "onrender.com",
+    "fly.dev",
+    "railway.app",
+    "surge.sh",
+    "glitch.me",
+    "replit.app",
+    "repl.co",
+    "ngrok.io",
+    "ngrok-free.app",
+    "trycloudflare.com",
+    "wordpress.com",
+    "blogspot.com",
+    "wixsite.com",
+    "wixstudio.com",
+    "weebly.com",
+    "webflow.io",
+    "squarespace.com",
+    "myshopify.com",
+    "godaddysites.com",
+    "carrd.co",
+    "notion.site",
+    "framer.website",
+    "framer.app",
+    "strikingly.com",
+    "jimdosite.com",
+    "ucraft.net",
+    "bubbleapps.io",
+    "softr.app",
+    "typeform.com",
+    "jotform.com",
+    "formstack.com",
+    "zoho.com",
+    "zohopublic.com",
+    "youcanbook.me",
+    "zoom.us",
+    "hubspotpagebuilder.com",
+    "hs-sites.com",
+    "unbounce.com"
+  ];
+  var OPEN = new RegExp(`(?:^|\\.)([^.]+\\.(?:${OPEN_HOSTING.map((h) => h.replace(/[.]/g, "\\.")).join("|")}))$`, "i");
+  var OPEN_BASE = new RegExp(`(?:^|\\.)(?:${OPEN_HOSTING.map((h) => h.replace(/[.]/g, "\\.")).join("|")})$`, "i");
+  var PLATFORMS = /(^|\.)(liaisoncas\.com|liaisonedu\.com|myliaison\.com|technolutions\.net|technolutions\.com|collegenet\.com|applyweb\.com|applyyourself\.com|embark\.com|elluciancrmrecruit\.com|studylink\.com|kiratalent\.com|studielink\.nl|uni-assist\.de|ucas\.com|commonapp\.org|dreamapply\.com|ouac\.on\.ca|educationplannerbc\.ca|applyalberta\.ca|universityadmissions\.se|antagning\.se|parcoursup\.fr|monmaster\.gouv\.fr|campusfrance\.org|mobility-online\.de|tribalsits\.com|omnivox\.ca)$/i;
   function hostRoot(host) {
     const parts = host.toLowerCase().split(".").filter(Boolean);
     const cc = parts.length >= 3 && /^(ac|co|edu|gov|org|com)$/.test(parts[parts.length - 2]) && parts[parts.length - 1].length === 2;
     return parts.slice(cc ? -3 : -2).join(".");
   }
+  var clean = (host) => host.toLowerCase().replace(/\.$/, "").replace(/:\d+$/, "");
+  function hostOfUrl(url) {
+    try {
+      const u = new URL(url ?? "");
+      return u.protocol === "https:" || u.protocol === "http:" ? clean(u.hostname) : "";
+    } catch {
+      return "";
+    }
+  }
+  var openHosting = (host) => OPEN_BASE.test(clean(host));
+  var applicationPlatform = (host) => PLATFORMS.test(clean(host));
+  function siteOf(host) {
+    const h = clean(host);
+    return h.match(OPEN)?.[1] ?? hostRoot(h);
+  }
+  var sameSite = (a, b) => !!a && !!b && siteOf(a) === siteOf(b);
 
   // src/lib/intake.ts
   var SEASON = { fall: "Fall", autumn: "Fall", automne: "Fall", spring: "Spring", printemps: "Spring", summer: "Summer", "\xE9t\xE9": "Summer", ete: "Summer", winter: "Winter", hiver: "Winter" };
@@ -243,29 +335,19 @@
     }
   };
   function onApplicationSite(url, portalUrl, state) {
-    let host;
-    try {
-      const u = new URL(url);
-      if (u.protocol !== "https:" && u.protocol !== "http:") return true;
-      host = u.hostname.toLowerCase();
-    } catch {
-      return true;
-    }
-    const roots = [portalUrl, state.portal?.ok ? state.portal.url : null].flatMap((x) => {
-      try {
-        return x ? [hostRoot(new URL(x).hostname)] : [];
-      } catch {
-        return [];
-      }
-    });
-    return roots.includes(hostRoot(host)) || platformOf(url) !== null || IDP_HOST.test(host);
+    const host = hostOfUrl(url);
+    if (!host) return true;
+    const own2 = [portalUrl, state.portal?.ok ? state.portal.url : null].map((x) => hostOfUrl(x)).filter(Boolean);
+    if (own2.some((h) => sameSite(h, host)) || applicationPlatform(host) || IDP_HOST.test(host)) return true;
+    const names = own2.filter((h) => !openHosting(h)).map((h) => hostRoot(h).split(".")[0]).filter((n2) => n2.length >= 3);
+    return openHosting(host) && names.some((n2) => host.split(".")[0].includes(n2));
   }
   var NOT_DONE = /\b(in ?complete|not (yet )?(started|complete[d]?|submitted)|in progress|to do|required|missing|outstanding|0 ?%|action needed|non complété|à compléter)\b/i;
   var DONE_MARK = /(^|\s)(complete[d]?|done|finished|submitted|✓|✔)(\s|$)/i;
   var SECTION_SKIP = /\b(pay|payment|submit|sign ?out|log ?out|delete|withdraw|help|faq|contact|recommend(er|ation)s?|referees?|print|download|preview)\b/i;
   function nextSection(s2, opened = []) {
     for (const b of s2.buttons) {
-      const label = clean(b.label);
+      const label = clean2(b.label);
       const row = (b.row ?? "").replace(/\s+/g, " ").trim();
       if (!label || label.length > 70 || SECTION_SKIP.test(label) || FINAL.test(label)) continue;
       const ctx = row && row.length <= 160 ? row : label;
@@ -372,13 +454,13 @@
     if (dot > 0) return `${name.slice(0, dot).replace(/\d+$/, "")}${n2}${name.slice(dot)}`;
     return `${name.replace(/\d+$/, "")}${n2}`;
   }
-  var clean = (l) => l.replace(/[\u2190-\u21ff\u2794-\u27bf›»<>←→]+/g, " ").split(/\s+\/\s+|\s+\|\s+/)[0].replace(/\s+/g, " ").trim();
+  var clean2 = (l) => l.replace(/[\u2190-\u21ff\u2794-\u27bf›»<>←→]+/g, " ").split(/\s+\/\s+|\s+\|\s+/)[0].replace(/\s+/g, " ").trim();
   var here = (u) => u.replace(/#.*$/, "").replace(/\/$/, "");
   var goesSomewhere = (s2, b) => !b.href || /^javascript:/i.test(b.href) ? true : here(b.href) !== here(s2.url);
   function bestApply(s2, visited = []) {
     let best;
     for (const b of s2.buttons) {
-      const l = clean(b.label);
+      const l = clean2(b.label);
       if (!l || l.length > 70 || !goesSomewhere(s2, b)) continue;
       if (b.href && visited.includes(here(b.href))) continue;
       let score = APPLY_STRONG.test(l) ? 10 : START.test(l) ? 9 : APPLY_WEAK.test(l) ? 3 : 0;
@@ -396,14 +478,14 @@
     for (const m of text.matchAll(/\b([a-z]+?)\d*\s+(?:is|are)\s+required\b/gi)) {
       const word = m[1].toLowerCase();
       if (word.length < 4) continue;
-      const add = s2.buttons.find((b2) => new RegExp(`^(add|enter|update|edit)( an?| your| new)? ${word}`, "i").test(clean(b2.label)));
-      if (add) asked.push(clean(add.label).toLowerCase());
+      const add = s2.buttons.find((b2) => new RegExp(`^(add|enter|update|edit)( an?| your| new)? ${word}`, "i").test(clean2(b2.label)));
+      if (add) asked.push(clean2(add.label).toLowerCase());
     }
     if (!asked.length) return void 0;
     const key = `${(state.lastFingerprint ?? "").slice(0, 60)}#${state.navClicks ?? 0}`;
     const done = new Set(state.pressedAsked ?? []);
-    const b = s2.buttons.find((x) => asked.includes(clean(x.label).toLowerCase()) && !done.has(`${key}|${clean(x.label).toLowerCase()}`) && !DANGEROUS.test(x.label) && !FINAL.test(clean(x.label)));
-    if (b) state.pressedAsked = [...done, `${key}|${clean(b.label).toLowerCase()}`].slice(-30);
+    const b = s2.buttons.find((x) => asked.includes(clean2(x.label).toLowerCase()) && !done.has(`${key}|${clean2(x.label).toLowerCase()}`) && !DANGEROUS.test(x.label) && !FINAL.test(clean2(x.label)));
+    if (b) state.pressedAsked = [...done, `${key}|${clean2(b.label).toLowerCase()}`].slice(-30);
     return b;
   }
   var SEC_Q = /\b(security|secret|memorable|challenge)?\s*question\b/i;
@@ -463,7 +545,7 @@
   var insideForm = (s2) => s2.fields.filter((f) => f.type !== "search" && !/\bsearch\b/i.test(f.label)).length >= 3;
   var DANGEROUS = /\b(pay|payment|checkout|delete|remove|withdraw|cancel (my |the )?application|deactivate|unsubscribe|sign out|log ?out)\b/i;
 
-  // ../automaster/node_modules/zod/v4/core/util.js
+  // node_modules/zod/v4/core/util.js
   var util_exports = {};
   __export(util_exports, {
     BIGINT_FORMAT_RANGES: () => BIGINT_FORMAT_RANGES,
@@ -1319,7 +1401,7 @@
     return fn;
   }
 
-  // ../automaster/node_modules/zod/v4/core/core.js
+  // node_modules/zod/v4/core/core.js
   var _a;
   var _zodDesc = { value: void 0, enumerable: false };
   var _E = "captureStackTrace" in Error ? Error : null;
@@ -1437,7 +1519,7 @@
     return globalConfig;
   }
 
-  // ../automaster/node_modules/zod/v4/core/errors.js
+  // node_modules/zod/v4/core/errors.js
   function _getMessage() {
     const internals = this._zod;
     internals.message ?? (internals.message = JSON.stringify(internals.def, jsonStringifyReplacer, 2));
@@ -1552,7 +1634,7 @@
     return fieldErrors;
   }
 
-  // ../automaster/node_modules/zod/v4/core/parse.js
+  // node_modules/zod/v4/core/parse.js
   function finalizeParams(callee, params) {
     return { callee: params?.callee ?? callee, Err: params?.Err };
   }
@@ -1700,7 +1782,7 @@
     return _safeParseAsync(_Err)(schema, value, _ctx);
   };
 
-  // ../automaster/node_modules/zod/v4/core/regexes.js
+  // node_modules/zod/v4/core/regexes.js
   var cuid = /^[cC][0-9a-z]{6,}$/;
   var cuid2 = /^[0-9a-z]+$/;
   var ulid = /^[0-7][0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{25}$/;
@@ -1757,7 +1839,7 @@
   var lowercase = /^[^A-Z]*$/;
   var uppercase = /^[^a-z]*$/;
 
-  // ../automaster/node_modules/zod/v4/core/checks.js
+  // node_modules/zod/v4/core/checks.js
   var $ZodCheck = /* @__PURE__ */ $constructor("$ZodCheck", (inst, def) => {
     var _a3;
     inst._zod ?? (inst._zod = {});
@@ -2077,7 +2159,7 @@
     };
   });
 
-  // ../automaster/node_modules/zod/v4/core/doc.js
+  // node_modules/zod/v4/core/doc.js
   var Doc = class {
     constructor(args = [], closed = {}) {
       this.content = [];
@@ -2118,14 +2200,14 @@ ${content.join("\n")}
     }
   };
 
-  // ../automaster/node_modules/zod/v4/core/versions.js
+  // node_modules/zod/v4/core/versions.js
   var version = {
     major: 4,
     minor: 6,
     patch: 7
   };
 
-  // ../automaster/node_modules/zod/v4/core/schemas.js
+  // node_modules/zod/v4/core/schemas.js
   var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
     var _a3;
     inst ?? (inst = {});
@@ -3512,7 +3594,7 @@ ${content.join("\n")}
     }
   }
 
-  // ../automaster/node_modules/zod/v4/core/memoizer.js
+  // node_modules/zod/v4/core/memoizer.js
   var $ZodCyclicError = class extends Error {
     constructor() {
       super(`Cannot parse a reference cycle that closes through a transform`);
@@ -3786,7 +3868,7 @@ ${content.join("\n")}
     return backEdges !== void 0 && isRef(value) && backEdges.has(value);
   }
 
-  // ../automaster/node_modules/zod/v4/locales/en.js
+  // node_modules/zod/v4/locales/en.js
   var error = () => {
     const Sizable = {
       string: { unit: "characters", verb: "to have" },
@@ -3911,7 +3993,7 @@ ${content.join("\n")}
     };
   }
 
-  // ../automaster/node_modules/zod/v4/core/registries.js
+  // node_modules/zod/v4/core/registries.js
   var _a2;
   var $ZodRegistry = class {
     constructor() {
@@ -3959,7 +4041,7 @@ ${content.join("\n")}
   (_a2 = globalThis).__zod_globalRegistry ?? (_a2.__zod_globalRegistry = registry());
   var globalRegistry = globalThis.__zod_globalRegistry;
 
-  // ../automaster/node_modules/zod/v4/core/api.js
+  // node_modules/zod/v4/core/api.js
   function snapshotChecks(def) {
     if (def.checks)
       def.checks = [...def.checks];
@@ -4467,7 +4549,7 @@ ${content.join("\n")}
     return ch;
   }
 
-  // ../automaster/node_modules/zod/v4/core/to-json-schema.js
+  // node_modules/zod/v4/core/to-json-schema.js
   function assignProps(target, ...sources) {
     for (const source of sources) {
       for (const key of Reflect.ownKeys(source)) {
@@ -4997,7 +5079,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return finalize(ctx, schema);
   };
 
-  // ../automaster/node_modules/zod/v4/core/json-schema-processors.js
+  // node_modules/zod/v4/core/json-schema-processors.js
   var narrowMin = (agg, key, value) => {
     if (agg[key] === void 0 || value > agg[key])
       agg[key] = value;
@@ -5380,7 +5462,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     seen.ref = def.innerType;
   };
 
-  // ../automaster/node_modules/zod/v4/classic/errors.js
+  // node_modules/zod/v4/classic/errors.js
   var _installedErrorProtos = /* @__PURE__ */ new WeakSet([Object.prototype, Error.prototype]);
   function _lazyMethod(proto, key, make) {
     Object.defineProperty(proto, key, {
@@ -5425,7 +5507,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     Parent: Error
   });
 
-  // ../automaster/node_modules/zod/v4/classic/parse.js
+  // node_modules/zod/v4/classic/parse.js
   var parse = /* @__PURE__ */ _parse(ZodRealError);
   var parseAsync = /* @__PURE__ */ _parseAsync(ZodRealError);
   var safeParse = /* @__PURE__ */ _safeParse(ZodRealError);
@@ -5439,7 +5521,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   var safeEncodeAsync = /* @__PURE__ */ _safeEncodeAsync(ZodRealError);
   var safeDecodeAsync = /* @__PURE__ */ _safeDecodeAsync(ZodRealError);
 
-  // ../automaster/node_modules/zod/v4/classic/schemas.js
+  // node_modules/zod/v4/classic/schemas.js
   function _ensureDefaultLocale() {
     if (!globalConfig.localeError)
       config(en_default());
@@ -6698,6 +6780,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       why: "The yes/no and housekeeping questions near the end of most forms.",
       fields: [
         { key: "how_heard", label: "How you heard about the schools", kind: "select", options: ["Search engine", "School website", "Social media", "Friend or family", "Alumni", "Education fair", "Rankings", "Employer"] },
+        { key: "applying_as", label: "Applying yourself, or through an education agent?", kind: "select", options: ["Myself", "Using an education agent"], hint: "Some forms ask. Ivyward is software that fills in forms for you, and some schools count help like that as an agent: check the form's wording" },
         { key: "funding_source", label: "How you'll pay for your studies", kind: "select", options: ["Scholarship or funding", "Family", "Personal savings", "Employer sponsorship", "Loan", "A mix of these"] },
         { key: "employer_sponsored", label: "Is an employer sponsoring you?", kind: "yes_no", options: ["Yes", "No"] },
         { key: "previously_applied", label: "Applied to any of these schools before?", hint: "Which, and when" },
@@ -6711,6 +6794,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
   ];
   var PORTAL_DETAIL_FIELDS = DETAIL_GROUPS.flatMap((g) => g.fields);
+
+  // src/lib/visa-need.ts
+  var EUROPE = new Set("AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO CH".split(" "));
+  var ASK = [/* @__PURE__ */ new Set(["US", "CA"]), /* @__PURE__ */ new Set(["AU", "NZ"]), /* @__PURE__ */ new Set(["IN", "NP"]), new Set("AE SA QA KW BH OM".split(" ")), new Set("BJ BF CV CI GM GH GN GW LR ML NE NG SN SL TG".split(" ")), new Set("KE UG RW TZ BI SS CD".split(" ")), /* @__PURE__ */ new Set(["CN", "HK", "MO", "TW"])];
 
   // src/lib/fillsheet.ts
   var DIAL = ["1", "7", "20", "27", "30", "31", "32", "33", "34", "36", "39", "40", "41", "43", "44", "45", "46", "47", "48", "49", "51", "52", "53", "54", "55", "56", "57", "58", "60", "61", "62", "63", "64", "65", "66", "81", "82", "84", "86", "90", "91", "92", "93", "94", "95", "98", "211", "212", "213", "216", "218", "220", "221", "222", "223", "224", "225", "226", "227", "228", "229", "230", "231", "232", "233", "234", "235", "236", "237", "238", "239", "240", "241", "242", "243", "244", "245", "246", "248", "249", "250", "251", "252", "253", "254", "255", "256", "257", "258", "260", "261", "262", "263", "264", "265", "266", "267", "268", "269", "290", "291", "297", "298", "299", "350", "351", "352", "353", "354", "355", "356", "357", "358", "359", "370", "371", "372", "373", "374", "375", "376", "377", "378", "380", "381", "382", "383", "385", "386", "387", "389", "420", "421", "423", "852", "853", "855", "856", "880", "886", "960", "961", "962", "963", "964", "965", "966", "967", "968", "970", "971", "972", "973", "974", "975", "976", "977", "992", "993", "994", "995", "996", "998"].sort((a, b) => b.length - a.length);
@@ -6858,6 +6945,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
   var YES_NO_QUESTION = /^\*?\s*(are|is|do|does|did|have|has|had|will|would|was|were|can|could|should)\b.*\?\s*\*?$/i;
   var TEXT_ONLY_KEY = /^(address_line[12]|city|state|postal_code|country|phone|phone_.*|email|first_name|last_name|middle_name|full_name|preferred_name|linkedin|website|username.*|program|edu\d_(institution|major|degree)|work\d_(employer|title))$/;
+  var ABOUT_HELP = /\bartificial intelligence\b|\bA\.?I\.?(?![\w-])(?=.*\b(tool|generat|us(e|ed|ing)|assist|help|writ|content|software|work)|\W*$)|\bchat ?gpt\b|\bgenerative\b|\blanguage models?\b|\bghost.?writ|\bwithout (any |the )?(outside |external )?(help|assistance|aid)\b|\b(help|assistance|aid) (from|of) (another|any other|a third|anyone)|\b(consultant|education agent|third.?party)\b/i;
 
   // src/lib/engine-acts.ts
   var sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -6911,7 +6999,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       const s2 = await snapFrame(f);
       if (!s2) continue;
       const box = s2.allFields.find((x) => x.type === "text" && /\b(description|descr|search|name)\b/i.test(`${x.label} ${x.name ?? ""}`));
-      const go = s2.buttons.find((b) => /^(look ?up|search|find)$/i.test(clean(b.label)));
+      const go = s2.buttons.find((b) => /^(look ?up|search|find)$/i.test(clean2(b.label)));
       if (!box || !go) continue;
       const fill = await deps2.fillFromKey({ ...box, label: what }, key);
       if (!fill || fill.action !== "fill") return false;
@@ -6921,7 +7009,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       await settle2(page);
       const after = await snapFrame(f);
       const want = fill.value.toLowerCase().replace(/\s+/g, " ").trim();
-      const label = (b) => clean(b.label).toLowerCase();
+      const label = (b) => clean2(b.label).toLowerCase();
       const hit = after?.buttons.find((b) => label(b) === want) ?? after?.buttons.find((b) => label(b).startsWith(want) && label(b).length <= want.length + 20);
       if (!hit) return false;
       await click(page, hit.id);
@@ -7081,7 +7169,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   var UPLOAD_GO = /^(go|upload|add|attach|upload (file|document)|add (file|document)|save document)$/i;
   async function uploadByType(page, deps2, s2, state) {
     const box = s2.allFields.find((f) => f.type === "file");
-    const go = s2.buttons.find((b) => UPLOAD_GO.test(clean(b.label)));
+    const go = s2.buttons.find((b) => UPLOAD_GO.test(clean2(b.label)));
     const list = s2.fields.find((f) => f.type === "select" && (f.options ?? []).filter((o) => DOC_TYPES.some(([re]) => re.test(o))).length >= 2);
     const keys = deps2.files?.() ?? [];
     if (!box || !go || !list || !keys.length) return 0;
@@ -7104,7 +7192,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       await sleep(800);
       const after = await snap(page);
       const box2 = after.allFields.find((f) => f.type === "file") ?? box;
-      const go2 = after.buttons.find((b) => UPLOAD_GO.test(clean(b.label))) ?? go;
+      const go2 = after.buttons.find((b) => UPLOAD_GO.test(clean2(b.label))) ?? go;
       await frameOf(page).setInputFiles(`[data-am-id="${box2.id}"]`, await deps2.file(key, fileWant(state, { text: `${box2.label} ${s2.body.slice(0, 3e3)}` })));
       await sleep(500);
       await click(page, go2.id);
@@ -7281,7 +7369,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return n2;
   }
   async function acceptTerms(page, s2) {
-    for (const f of s2.fields.filter((x) => x.type === "checkbox" && TERMS.test(x.label))) {
+    for (const f of s2.fields.filter((x) => x.type === "checkbox" && TERMS.test(x.label) && !ABOUT_HELP.test(x.label))) {
       await frameOf(page).evaluate((id) => window.__am.apply({ id, action: "check" }), f.id).catch(() => {
       });
     }
@@ -7330,7 +7418,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     state.reviewHeld = sig;
     return { kind: "needs_you", reason: "review", note: `held before submitting: ${problems.slice(0, 2).join("; ")}. Fix it on the portal, or choose Try again to submit it as it is`.slice(0, 390) };
   }
-  var find = (s2, re, linksOnly = false) => s2.buttons.find((b) => re.test(clean(b.label)) && (!linksOnly || b.link) && goesSomewhere(s2, b));
+  var find = (s2, re, linksOnly = false) => s2.buttons.find((b) => re.test(clean2(b.label)) && (!linksOnly || b.link) && goesSomewhere(s2, b));
   var VISION_BUDGET = 60;
   var VISION_KEYS = /* @__PURE__ */ new Set(["Enter", "Tab", "Shift+Tab", "Escape", "ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight", "Space", "Backspace", "Delete", "PageDown", "PageUp", "Home", "End"]);
   async function visionLoop(page, deps2, state, goal, empty, max = 10) {
@@ -7342,7 +7430,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const sig = () => main.evaluate(() => window.__am.sig(), void 0).catch(() => "");
     const budget = deps2.visionBudget ?? VISION_BUDGET;
     for (let i = 0; i < max && (state.visionCalls ?? 0) < budget && idle < 3; i++) {
-      if (deps2.shouldStop?.()) break;
+      if (deps2.shouldStop?.() || deps2.allowedSite && !deps2.allowedSite(await page.url())) break;
       state.visionCalls = (state.visionCalls ?? 0) + 1;
       await main.helper().catch(() => {
       });
@@ -7370,7 +7458,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           continue;
         }
         const under = await main.evaluate((p) => window.__am.at(p.x, p.y), { x, y }).catch(() => null);
-        const label = clean(under?.label || m?.label || "");
+        const label = clean2(under?.label || m?.label || "");
         if ((a.action === "click" || a.action === "double_click") && DANGEROUS.test(label)) {
           log(`refused "${label}"`);
           return { acted, outcome: { kind: "needs_you", reason: /pay|checkout/i.test(label) ? "payment" : "stuck", note: /pay|checkout/i.test(label) ? "payment step: pay the application fee yourself; the agents confirm the submission after" : `the next step is "${label}", which the agents never press for you` } };
@@ -7501,7 +7589,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       }
     }
     if (filled > 0 && (now.errors ?? []).length) {
-      const save = now.buttons.find((b) => SECTION_SAVE.test(clean(b.label))) ?? find(now, NEXT);
+      const save = now.buttons.find((b) => SECTION_SAVE.test(clean2(b.label))) ?? find(now, NEXT);
       if (save) {
         await click(page, save.id);
         await sleep(1200);
@@ -7547,7 +7635,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const log = (t) => state.navHistory = [...history, t].slice(-12);
     const root2 = (u) => {
       try {
-        return hostRoot(new URL(u).hostname);
+        return siteOf(new URL(u).hostname);
       } catch {
         return "";
       }
@@ -7605,7 +7693,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       log(`no such button ${a.target_id}`);
       return null;
     }
-    const label = clean(b.label);
+    const label = clean2(b.label);
     if (!DANGEROUS.test(label)) clicked(state, s2, label);
     if (DANGEROUS.test(label)) {
       log(`refused "${label}"`);
@@ -7667,9 +7755,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   var CHECK_CODE = /^(verify|confirm|check|submit)( (my|the|this))?( e-?mail)?( verification)?( code)?$/i;
   async function emailCodeStep(page, deps2, s2, state, end) {
     const box = s2.fields.find((f) => isCodeBox(f));
-    const send = s2.buttons.find((b) => SEND_CODE.test(clean(b.label)));
+    const send = s2.buttons.find((b) => SEND_CODE.test(clean2(b.label)));
     const email2 = s2.allFields.find((f) => f.type === "email" || f.type === "text" && /e-?mail/i.test(f.label) && !/confirm|re-?enter/i.test(f.label));
-    const verify = s2.buttons.find((b) => CHECK_CODE.test(clean(b.label)));
+    const verify = s2.buttons.find((b) => CHECK_CODE.test(clean2(b.label)));
     const asked = state.codeAskedAt ?? 0;
     if (box && verify && asked) {
       await deps2.progress("looking for the code the school emailed you");
@@ -7690,7 +7778,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     state.codeTries = (state.codeTries ?? 0) + 1;
     state.codeAskedAt = Date.now();
     await deps2.progress("asking the school's site to email you a code");
-    state.navHistory = [...state.navHistory ?? [], `pressed "${clean(send.label)}"`].slice(-12);
+    state.navHistory = [...state.navHistory ?? [], `pressed "${clean2(send.label)}"`].slice(-12);
     await click(page, send.id);
     return "continue";
   }
@@ -7706,7 +7794,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       }
       const isId = /user\s*(id|name)|login\s*(id|name)|identifiant/i.test(`${box.label} ${box.name ?? ""}`) && !/e-?mail/i.test(box.label);
       await fillText(page, box.id, isId && login.login_email.includes("@") ? login.login_email.split("@")[0] : login.login_email);
-      const go2 = s2.buttons.find((b) => RESET_BTN.test(clean(b.label)) && !FORGOT.test(clean(b.label)));
+      const go2 = s2.buttons.find((b) => RESET_BTN.test(clean2(b.label)) && !FORGOT.test(clean2(b.label)));
       if (go2) await click(page, go2.id);
       else await frameOf(page).press(`[data-am-id="${box.id}"]`, "Enter").catch(() => {
       });
@@ -7738,7 +7826,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const email2 = s2.allFields.find((f) => f.type === "email" || f.type === "text" && /e-?mail/i.test(f.label));
     if (email2) await fillText(page, email2.id, fresh.login_email).catch(() => {
     });
-    const go = find(s2, CREATE_SUBMIT) ?? s2.buttons.find((b) => RESET_BTN.test(clean(b.label)));
+    const go = find(s2, CREATE_SUBMIT) ?? s2.buttons.find((b) => RESET_BTN.test(clean2(b.label)));
     if (go) await click(page, go.id);
     else await page.pressEnter();
     state.reset = void 0;
@@ -7782,7 +7870,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (now && now !== lc.page) state.route = [...(state.route ?? []).filter((x) => x.page !== lc.page), lc].slice(-80);
     state.lastClick = void 0;
   }
-  var findBy = (s2, ok) => s2.buttons.find((b) => ok(clean(b.label)) && goesSomewhere(s2, b));
+  var findBy = (s2, ok) => s2.buttons.find((b) => ok(clean2(b.label)) && goesSomewhere(s2, b));
   var hostOf = (u) => {
     try {
       return new URL(u).hostname.toLowerCase();
@@ -7794,8 +7882,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function usernameBox(s2) {
     return s2.allFields.find((f) => f.type !== "password" && f.type !== "email" && !/e-?mail/i.test(f.label) && /\b(user ?name|e-?id|user ?id|login ?(id|name))\b/i.test(`${f.label} ${f.name ?? ""}`));
   }
-  var findCreate = (s2) => s2.buttons.find((b) => CREATE.test(clean(b.label)));
-  var findForgot = (s2) => s2.buttons.find((b) => clean(b.label).length <= 60 && FORGOT.test(clean(b.label)));
+  var findCreate = (s2) => s2.buttons.find((b) => CREATE.test(clean2(b.label)));
+  var findForgot = (s2) => s2.buttons.find((b) => clean2(b.label).length <= 60 && FORGOT.test(clean2(b.label)));
   var NEW_APP_QUESTION = "The application already started on this portal looks like it's for a different program or term. Should the agents start a new application for the program and term you're applying to?";
   function askAboutNewApp(r) {
     const st = r.state;
@@ -7804,6 +7892,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     ask(st, { id: "new-application", label: NEW_APP_QUESTION, type: "radio", options: ["Yes", "No"] }, "start_new_application");
     return { ...r, outcome: { kind: "needs_you", reason: "question", note: "the application already on this portal seems to be for another program: answer whether the agents should start a new one" } };
   }
+  var OFF_ASKED = "the form moved to ";
   async function runEngine(page, deps2, state, budgetMs) {
     const end = Date.now() + budgetMs;
     state.submitEarlier = !!state.submitClicked;
@@ -7836,6 +7925,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       });
       await sleep(800);
       let s2 = await snap(page);
+      if (deps2.allowedSite && !deps2.allowedSite(s2.url)) return { outcome: { kind: "needs_you", reason: "stuck", note: `${OFF_ASKED}${hostOf(s2.url) || "another page"}` }, state, filled };
       arrived(state, s2);
       noteProgress(state, s2, classify(s2));
       if (isBlockPage(s2)) {
@@ -7949,8 +8039,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       if (state.samePageCount >= 2) {
         const named = namedButton(s2, state);
         if (named) {
-          state.navHistory = [...state.navHistory ?? [], `pressed "${clean(named.label)}", which the page asked for`].slice(-12);
-          await deps2.progress(`pressing "${clean(named.label)}", which the portal asks for`);
+          state.navHistory = [...state.navHistory ?? [], `pressed "${clean2(named.label)}", which the page asked for`].slice(-12);
+          await deps2.progress(`pressing "${clean2(named.label)}", which the portal asks for`);
           await click(page, named.id);
           state.samePageCount = 0;
           state.lastFingerprint = void 0;
@@ -8038,14 +8128,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         state.samePageCount = 0;
         continue;
       }
-      if (!deps2.goal && deps2.portalUrl && (deps2.siteGuard ?? "report") !== "off" && !onApplicationSite(s2.url, deps2.portalUrl, state)) {
+      if (!deps2.goal && deps2.portalUrl && (deps2.siteGuard ?? "enforce") !== "off" && !onApplicationSite(s2.url, deps2.portalUrl, state) && !await deps2.schoolSite?.(s2.url).catch(() => false)) {
         const host = hostOf(s2.url);
         if (!(state.strayHosts ?? []).includes(host)) {
           state.strayHosts = [...state.strayHosts ?? [], host].slice(-10);
           await deps2.strayed?.(s2.url).catch(() => {
           });
         }
-        if (deps2.siteGuard === "enforce") {
+        if ((deps2.siteGuard ?? "enforce") === "enforce") {
           state.strayBacks = (state.strayBacks ?? 0) + 1;
           state.navHistory = [...state.navHistory ?? [], `left ${host} (not part of this application): nothing filled there`].slice(-20);
           if (state.strayBacks > 2) return { outcome: { kind: "needs_you", reason: "stuck", note: `the portal kept sending the agents to ${host}, which isn't part of this application, so they filled nothing there. If it is part of applying, open the portal and finish that step yourself` }, state, filled };
@@ -8082,7 +8172,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       if (kind === "captcha") return { outcome: { kind: "needs_you", reason: "captcha", note: "the portal is showing a bot check. open the live view and complete it; the runner continues on its own" }, state, filled };
       if (kind === "payment") {
         state.reachedSubmit = true;
-        return { outcome: { kind: "needs_you", reason: "payment", note: "payment page: open the live view and pay the fee; the runner confirms the submission after" }, state, filled };
+        return { outcome: { kind: "needs_you", reason: "payment", note: "payment page: pay the fee yourself on the school's site; the agents confirm the submission after" }, state, filled };
       }
       if (state.reset) {
         const r = await resetStep(page, deps2, s2, state);
@@ -8221,18 +8311,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           await fillText(page, currentBox.id, now2.password);
           for (const p of pwBoxes) if (p.id !== currentBox.id) await fillText(page, p.id, fresh.password);
           state.navHistory = [...state.navHistory ?? [], "changed the portal password as it asked, and saved the new one"].slice(-12);
-          const go = s2.buttons.find((x) => /^(change|save|submit|update|continue|confirm|ok|modifier|enregistrer|valider)( (my |the )?password)?$/i.test(clean(x.label))) ?? find(s2, CREATE_SUBMIT);
+          const go = s2.buttons.find((x) => /^(change|save|submit|update|continue|confirm|ok|modifier|enregistrer|valider)( (my |the )?password)?$/i.test(clean2(x.label))) ?? find(s2, CREATE_SUBMIT);
           if (go) await click(page, go.id);
           else await page.pressEnter();
           continue;
         }
       }
       if (kind === "signup") {
-        const addAddr = s2.buttons.find((b) => /^(add|enter|update)( an?| your)?( home| mailing| permanent| contact)? address$/i.test(clean(b.label)));
+        const addAddr = s2.buttons.find((b) => /^(add|enter|update)( an?| your)?( home| mailing| permanent| contact)? address$/i.test(clean2(b.label)));
         const addrKey = `${(s2.url.match(/^https?:\/\/[^/]+/) ?? [""])[0]}|address`;
         if (addAddr && !(state.pressedAsked ?? []).includes(addrKey)) {
           state.pressedAsked = [...state.pressedAsked ?? [], addrKey].slice(-30);
-          state.navHistory = [...state.navHistory ?? [], `opened "${clean(addAddr.label)}" before creating the account`].slice(-12);
+          state.navHistory = [...state.navHistory ?? [], `opened "${clean2(addAddr.label)}" before creating the account`].slice(-12);
           await click(page, addAddr.id);
           continue;
         }
@@ -8272,7 +8362,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         const ready = await snap(page);
         for (const p of ready.allFields.filter((f) => f.type === "password")) await fillText(page, p.id, login.password);
         state.navHistory = [...state.navHistory ?? [], "filled the sign-up form"].slice(-12);
-        const go = find(ready, CREATE_SUBMIT) ?? find(s2, CREATE_SUBMIT) ?? s2.buttons.find((b) => CREATE_LOOSE.test(clean(b.label)) && !/(sign ?in|log ?in|cancel|back|clear|reset|forgot)/i.test(b.label));
+        const go = find(ready, CREATE_SUBMIT) ?? find(s2, CREATE_SUBMIT) ?? s2.buttons.find((b) => CREATE_LOOSE.test(clean2(b.label)) && !/(sign ?in|log ?in|cancel|back|clear|reset|forgot)/i.test(b.label));
         if (!go) {
           const o2 = await stuckStep(page, deps2, s2, state, "the sign-up form is filled in; find and press the button that creates the account (it may be at the bottom, below the terms, or be an image or link)", { kind: "needs_you", reason: "stuck", note: "filled the sign-up form but couldn't find the button that creates the account" });
           if (o2) return { outcome: o2, state, filled };
@@ -8280,7 +8370,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           continue;
         }
         state.accountAt = Date.now();
-        state.navHistory = [...state.navHistory ?? [], `pressed "${clean(go.label)}" to create the account`].slice(-12);
+        state.navHistory = [...state.navHistory ?? [], `pressed "${clean2(go.label)}" to create the account`].slice(-12);
         await click(page, go.id);
         continue;
       }
@@ -8300,7 +8390,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           const box = s2.allFields.find((f) => isCodeBox(f));
           if (!box) return { outcome: { kind: "needs_you", reason: "verification", note: "the portal asked for an emailed code but the agents couldn't find where to type it; open the live view" }, state, filled };
           await fillText(page, box.id, v.code);
-          const go = find(s2, VERIFY_BTN) ?? s2.buttons.find((b) => CHECK_CODE.test(clean(b.label)));
+          const go = find(s2, VERIFY_BTN) ?? s2.buttons.find((b) => CHECK_CODE.test(clean2(b.label)));
           if (go) await click(page, go.id);
           else await page.pressEnter();
           continue;
@@ -8358,8 +8448,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         await click(page, submit.id);
         continue;
       }
-      const add = now.buttons.find((b) => ADD_ANOTHER.test(clean(b.label)));
-      const addKind = add ? entryKind(clean(add.label)) : null;
+      const add = now.buttons.find((b) => ADD_ANOTHER.test(clean2(b.label)));
+      const addKind = add ? entryKind(clean2(add.label)) : null;
       if (add && addKind && deps2.fillFromKey) {
         const done = state.entries?.[addKind] ?? 0;
         const probe = await deps2.fillFromKey({ id: "probe", label: addKind === "edu" ? "Institution" : "Employer", type: "text" }, `${addKind}${done + 2}_${addKind === "edu" ? "institution" : "employer"}`);
@@ -8374,24 +8464,24 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       }
       const haveLogin = !s2.fields.length && !!await deps2.existingLogin();
       const apply = !s2.fields.length ? bestApply(now, state.visited) : void 0;
-      let next = find(now, NEXT) ?? (!s2.fields.length && haveLogin ? find(now, LOGIN_LINK) ?? findBy(now, isSignIn) : void 0) ?? (apply && (APPLY_STRONG.test(clean(apply.label)) || START.test(clean(apply.label))) ? apply : void 0) ?? find(now, START) ?? find(now, CREATE) ?? // "Submit" under a newsletter or search box on an information page isn't a step of the application
+      let next = find(now, NEXT) ?? (!s2.fields.length && haveLogin ? find(now, LOGIN_LINK) ?? findBy(now, isSignIn) : void 0) ?? (apply && (APPLY_STRONG.test(clean2(apply.label)) || START.test(clean2(apply.label))) ? apply : void 0) ?? find(now, START) ?? find(now, CREATE) ?? // "Submit" under a newsletter or search box on an information page isn't a step of the application
       (s2.fields.length && (insideApplication(state) || realFields(now) >= 2) ? find(now, CREATE_SUBMIT) : void 0) ?? // a small sub-page (an address, a qualification) closes with OK / Done
       (s2.fields.length ? find(now, /^(ok|okay|done|update)$/i) : void 0) ?? apply;
-      if (next && NEW_APP.test(clean(next.label)) && !markNewApp(state, clean(next.label))) {
+      if (next && NEW_APP.test(clean2(next.label)) && !markNewApp(state, clean2(next.label))) {
         if (!state.newAppAllowedUsed && await deps2.allowNewApp?.()) state.newAppAllowedUsed = true;
         else {
-          state.newAppBlocked = clean(next.label);
+          state.newAppBlocked = clean2(next.label);
           next = void 0;
         }
       }
       if (next) {
         const formPage = now.allFields.filter((f) => f.type !== "search" && f.type !== "hidden" && !/\bsearch\b/i.test(f.label)).length >= 2;
         if (formPage) await checkBeforeNext(page, state);
-        if (formPage && deps2.beforeNext && !await deps2.beforeNext({ label: clean(next.label), title: now.title, url: now.url })) {
+        if (formPage && deps2.beforeNext && !await deps2.beforeNext({ label: clean2(next.label), title: now.title, url: now.url })) {
           return { outcome: { kind: "needs_you", reason: "review", note: "this page is filled in: check it, then approve it in the Ivyward side panel" }, state, filled };
         }
         if (next.href && next === apply) state.visited = [...state.visited ?? [], here(next.href)].slice(-30);
-        clicked(state, now, clean(next.label));
+        clicked(state, now, clean2(next.label));
         await click(page, next.id);
         continue;
       }
@@ -8404,12 +8494,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         continue;
       }
       const known = deps2.knownStep?.(pageKey(now.url, now.title));
-      const knownBtn = known ? now.buttons.find((b) => clean(b.label).toLowerCase() === known.toLowerCase() && !DANGEROUS.test(b.label) && !FINAL.test(clean(b.label))) : void 0;
+      const knownBtn = known ? now.buttons.find((b) => clean2(b.label).toLowerCase() === known.toLowerCase() && !DANGEROUS.test(b.label) && !FINAL.test(clean2(b.label))) : void 0;
       const knownMark = `route|${pageKey(now.url, now.title)}`;
       if (knownBtn && !(state.pressedAsked ?? []).includes(knownMark)) {
         state.pressedAsked = [...state.pressedAsked ?? [], knownMark].slice(-30);
-        state.navHistory = [...state.navHistory ?? [], `pressed "${clean(knownBtn.label)}", the way through this page before`].slice(-12);
-        clicked(state, now, clean(knownBtn.label));
+        state.navHistory = [...state.navHistory ?? [], `pressed "${clean2(knownBtn.label)}", the way through this page before`].slice(-12);
+        clicked(state, now, clean2(knownBtn.label));
         await click(page, knownBtn.id);
         continue;
       }

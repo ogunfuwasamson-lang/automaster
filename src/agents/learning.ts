@@ -10,6 +10,7 @@ import { emailHtml } from "@/lib/email-layout";
 import { appUrl } from "@/lib/gmail";
 import { chunks, every } from "@/lib/paging";
 import { tuitionText } from "@/lib/tuition";
+import { operatorEmail } from "@/lib/operator";
 
 // the learning loop. per applicant (safe, used only for them, active at once): how they write, from their own edits
 // and revision notes; what they keep and drop from a shortlist. across applicants (nightly): what gets portals
@@ -349,7 +350,8 @@ async function reportToAdmin(out: Record<string, unknown>) {
   const { count: proposed } = await db.from("lessons").select("id", { count: "exact", head: true }).eq("status", "proposed");
   const { count: newToday } = await db.from("lessons").select("id", { count: "exact", head: true }).gte("created_at", since(1));
   if (!proposed && !newToday) return;
-  const to = process.env.ADMIN_ALERT_EMAIL || "emailolaoluwa@gmail.com";
+  const to = await operatorEmail();
+  if (!to) return;
   const text = `Learned today: ${newToday ?? 0}. Waiting for your approval: ${proposed ?? 0}.\n${JSON.stringify(out)}`;
   await sendSystem({
     to,

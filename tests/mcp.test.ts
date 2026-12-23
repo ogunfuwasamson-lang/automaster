@@ -52,4 +52,21 @@ describe("Ivyward's MCP server", () => {
     expect((await call({ jsonrpc: "2.0", id: 7, method: "nope" })).json.error.code).toBe(-32601);
     expect((await call({ jsonrpc: "2.0", id: 8, method: "tools/call", params: { name: "nope" } })).json.error.code).toBe(-32602);
   });
+
+  it("takes at most ten messages in one request, and refuses what isn't one", async () => {
+    const one = (id: number) => ({ jsonrpc: "2.0", id, method: "ping" });
+    expect((await call(Array.from({ length: 10 }, (_, i) => one(i)))).json).toHaveLength(10);
+    expect((await call(Array.from({ length: 11 }, (_, i) => one(i)))).status).toBe(400);
+    expect((await call([])).status).toBe(400);
+    expect((await call([null])).status).toBe(400);
+    expect((await call({ jsonrpc: "2.0", id: 1, method: "ping", params: { x: "y".repeat(120_000) } })).status).toBe(413);
+  });
+
+  it("stops one network that asks too much, and nobody else", async () => {
+    const from = (ip: string) => POST(new Request("https://tryivyward.com/mcp", { method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": ip }, body: JSON.stringify(Array.from({ length: 10 }, (_, id) => ({ jsonrpc: "2.0", id, method: "tools/call", params: { name: "nothing" } }))) }) as never);
+    let last = 200;
+    for (let i = 0; i < 61; i++) last = (await from("203.0.113.5")).status;
+    expect(last).toBe(429);
+    expect((await from("203.0.113.6")).status).toBe(200);
+  });
 });

@@ -5,11 +5,12 @@ const S = vi.hoisted(() => ({ sends: 0, updates: [] as Record<string, unknown>[]
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/gmail", () => ({ sendAs: async () => (S.sends++, { id: "g1", threadId: "t1" }), MailAuthError: class extends Error {}, gmailConfigured: () => true, mailAccount: async () => ({ status: "active" }) }));
 vi.mock("@/lib/guard", () => ({ guard: async () => ({ kind: "allow" }) }));
-vi.mock("@/lib/billing", () => ({ settleBeforeRequest: async () => null }));
+vi.mock("@/lib/billing", () => ({ coverRequest: async () => null, chargeRequestSent: async () => {} }));
+vi.mock("@/lib/wallet", () => ({ releaseRequest: async () => 0 }));
 vi.mock("@/lib/notify", () => ({ notify: async () => {} }));
 vi.mock("@/lib/school-memory", () => ({ learnSent: async () => {} }));
 vi.mock("@/lib/events", () => ({ logEvent: async () => { throw new Error("the events table is down"); }, recordOutcome: async () => {} }));
-vi.mock("@/lib/caught", () => ({ noteFailure: async (n: string) => void S.failures.push(n) }));
+vi.mock("@/lib/caught", () => ({ noteFailure: async (n: string) => void S.failures.push(n), counted: () => () => undefined }));
 vi.mock("@/lib/alerts", () => ({ alert: async (k: string) => void S.alerts.push(k) }));
 vi.mock("@/lib/supabase/admin", () => ({
   admin: () => ({

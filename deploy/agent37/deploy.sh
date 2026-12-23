@@ -33,7 +33,8 @@ printf 'node_modules\n.next\n.git\n' > "$CTX/.dockerignore"
 grep -E '^NEXT_PUBLIC_[A-Z0-9_]+=' "$ENVFILE" > "$CTX/.env.production" || true
 
 # 2. build the template (a new revision each time)
-npx --yes agent37 templates build "$CTX" --name ivyward --default-port 3000
+# a fixed version: this tool holds the key to the servers, so a new release of it is a choice, not a surprise
+npx --yes agent37@0.4.1 templates build "$CTX" --name ivyward --default-port 3000
 rm -rf "$CTX"
 
 # 3. the instance's environment as JSON (server secrets live only here and on the instance)

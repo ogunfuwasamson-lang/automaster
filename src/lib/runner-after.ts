@@ -5,7 +5,7 @@ import { logEvent, recordOutcome } from "@/lib/events";
 import { host as hostOf, learn } from "@/lib/school-memory";
 import { normalizeUrl } from "@/lib/portal-url";
 import { notify } from "@/lib/notify";
-import { spendBonusIfUsed } from "@/lib/billing";
+import { chargeSubmitted } from "@/lib/billing";
 import { caught, counted } from "@/lib/caught";
 import { type RunnerState, RUNS_PER_DAY } from "@/lib/runner-state";
 
@@ -41,9 +41,10 @@ async function learnFromSubmission(userId: string, applicationId: string, progra
 // once something goes in: a scholarship is marked applied; a program gets its school's separate scholarship forms checked
 export async function afterSubmitted(userId: string, applicationId: string, opts: { byAgents?: boolean } = {}) {
   const db = admin();
-  // invite credits only count for submissions the agents made, not ones the applicant marked as sent themselves
+  // the school has it: its credits are spent now. one the applicant marked as sent themselves spends only what was set
+  // aside (the status route)
   if (opts.byAgents !== false) {
-    await spendBonusIfUsed(userId, applicationId).catch(caught("payments", undefined));
+    await chargeSubmitted(userId, applicationId).catch(caught("payments", undefined));
   }
   await db.from("user_funding").update({ status: "applied" }).eq("user_id", userId).eq("application_id", applicationId);
   const { data } = await db.from("applications").select("programs(degree)").eq("id", applicationId).maybeSingle();

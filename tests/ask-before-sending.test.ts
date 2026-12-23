@@ -6,7 +6,8 @@ const S = vi.hoisted(() => ({ db: null as unknown as ReturnType<typeof import(".
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/supabase/admin", () => ({ admin: () => S.db }));
 vi.mock("@/lib/gmail", () => ({ gmailConfigured: () => true, mailAccount: async () => ({ status: "active" }), MailAuthError: class extends Error {}, sendAs: async () => ({}) }));
-vi.mock("@/lib/billing", () => ({ settleBeforeRequest: async () => (S.charged++, null) }));
+vi.mock("@/lib/billing", () => ({ coverRequest: async () => (S.charged++, null), chargeRequestSent: async () => {} }));
+vi.mock("@/lib/wallet", () => ({ releaseRequest: async () => 0 }));
 vi.mock("@/lib/notify", () => ({ notify: async (n: Record<string, unknown>) => void S.notes.push(n), resolve: async (_: string, k: unknown) => void S.gone.push(k) }));
 vi.mock("@/lib/events", () => ({ logEvent: async () => "e", recordOutcome: async () => {} }));
 vi.mock("@/lib/school-memory", () => ({ learnSent: async () => {} }));

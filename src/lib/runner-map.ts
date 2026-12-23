@@ -1,7 +1,7 @@
 import { countryCode } from "@/lib/country-codes";
 // turns a portal page's fields into values from the fill sheet. pure; the model only ever picks a sheet KEY,
 // never writes a value, so it can't invent facts about the applicant.
-import { ABOUT_SELF, CERTIFY, NEVER_FILL, OTHER_PERSON, keyForLabel, type FillSheet } from "@/lib/fillsheet";
+import { ABOUT_HELP, ABOUT_SELF, CERTIFY, NEVER_FILL, OTHER_PERSON, keyForLabel, type FillSheet } from "@/lib/fillsheet";
 import { cleanLabel as cleanLabelLocal } from "@/lib/labels";
 
 export interface PageField {
@@ -152,6 +152,8 @@ export function answerFor(label: string, sheet: FillSheet, options: string[] = [
   if (!l || !sheet.answers?.length) return null;
   const exact = sheet.answers.find((a) => norm(a.question) === l);
   if (exact) return exact.key;
+  // about AI or who helped, "nearly the same" can mean the opposite ("I used…", "I did not use…")
+  if (ABOUT_HELP.test(label)) return null;
   // nearly the same wording ("Country of birth" vs "Country of birth *"): most words in common
   const words = new Set(l.split(" ").filter((w) => w.length > 2));
   if (words.size < 2) return null;
@@ -199,6 +201,12 @@ export function mapByRules(fields: PageField[], sheet: FillSheet): { fills: Fill
     // number of its own (calgary refused the form until this was ticked)
     if (f.type === "checkbox" && NO_SCHOOL_ID.test(f.label) && sheet.fields.has_school_id === "No") {
       fills.push({ id: f.id, action: "check", source: "has_school_id" });
+      continue;
+    }
+    if (f.type === "checkbox" && ABOUT_HELP.test(f.label)) {
+      const said = answerFor(f.label, sheet, f.options);
+      const theirs = said ? resolve(f, said, sheet) : null;
+      fills.push(theirs ?? { id: f.id, action: "skip", reason: "about AI or who helped you: yours to answer" });
       continue;
     }
     if (f.type === "checkbox" && CERTIFY.test(f.label)) {

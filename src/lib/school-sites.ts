@@ -18,7 +18,13 @@ const seen = new Map<string, boolean>();
 export async function isSchoolSite(userId: string, applicationId: string, url: string): Promise<boolean> {
   const host = hostOfUrl(url);
   if (!host) return false;
-  if (onOneOf(url, await schoolSites(userId, applicationId))) return true;
+  return onOneOf(url, await schoolSites(userId, applicationId)) || registeredSite(url);
+}
+
+// a university's own site, by the official registers or Ivyward's own list
+export async function registeredSite(url: string): Promise<boolean> {
+  const host = hostOfUrl(url);
+  if (!host) return false;
   const root = hostRoot(host);
   // letters, digits, dots and dashes only: it goes into a search pattern
   if (openHosting(host) || !/^[a-z0-9.-]+$/.test(root)) return false;

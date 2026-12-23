@@ -1,13 +1,22 @@
 import "server-only";
 import { admin } from "@/lib/supabase/admin";
+import { noteFailure } from "@/lib/caught";
 import { disconnect } from "@/lib/gmail";
 import { disconnectCalendar } from "@/lib/gcal";
+import { endSubscription } from "@/lib/billing";
 
-// delete an account for good: stop the agents, revoke gmail and calendar, remove uploaded files, then delete the
+// delete an account for good: stop a Pro subscription renewing, stop the agents, revoke gmail and calendar, remove uploaded files, then delete the
 // sign-in itself. every table hangs off it with on delete cascade, so the rest goes with it.
 // used by the applicant's own "delete my account" and by staff in the operator console.
 export async function deleteAccount(uid: string): Promise<{ ok: true } | { ok: false; error: string }> {
   const db = admin();
+  // first, while everything is still there: a deleted account must never be charged again
+  try {
+    await endSubscription(uid);
+  } catch (e) {
+    await noteFailure("payments", e);
+    return { ok: false, error: "we couldn't make sure that Pro has stopped renewing, so nothing was deleted. Try again in a few minutes." };
+  }
   await db.from("jobs").update({ status: "cancelled", last_error: "account deleted" }).eq("user_id", uid).in("status", ["queued", "running"]);
   await disconnect(uid).catch(() => {});
   await disconnectCalendar(uid).catch(() => {});

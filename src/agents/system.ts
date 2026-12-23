@@ -11,6 +11,7 @@ import { notify } from "@/lib/notify";
 import { runWeekly } from "@/lib/weekly";
 import { staleDigest } from "@/lib/mail-batch";
 import type { Job } from "@/lib/queue";
+import { operatorEmail } from "@/lib/operator";
 
 // a reminder Ivyward AI set (an event tomorrow, in an hour, a deadline in two days), or a note the operator queued for
 // one applicant: the bell, an email and their chat
@@ -60,7 +61,10 @@ export const system: Record<string, Handler> = {
   "report.weekly": async (job) => runWeekly(job.user_id),
   "mail.weekly": async (job) => runWeekly(job.user_id),
   // the admin email check (lib/mailer mailCheck): a test through each provider to the operator's alert address
-  "system.mail_check": async () => ({ result: await (await import("@/lib/mailer")).mailCheck(process.env.ADMIN_ALERT_EMAIL || "emailolaoluwa@gmail.com") }),
+  "system.mail_check": async () => {
+    const to = await operatorEmail();
+    return { result: to ? await (await import("@/lib/mailer")).mailCheck(to) : "no operator address: set ADMIN_ALERT_EMAIL" };
+  },
   // reminders queued before 22 dec 2026
   "system.remind": reminder,
 };
