@@ -1,0 +1,36 @@
+{
+  "id": "v-2026-12-23",
+  "kind": "presenter",
+  "title": "the chinese government scholarship has two ways in",
+  "caption": "the chinese government scholarship (CSC) has two ways in: through the chinese embassy in your country, or straight to a designated chinese university. most applications open between january and april for a september start, and each embassy and university sets its own date. it covers tuition, housing, a monthly stipend and medical insurance, and many master's and phd programmes are taught in english 🇨🇳 details from the official scholarship pages, checked on ivyward. dates and age limits can change, so check campuschina.org before you apply\n\n#chinesegovernmentscholarship #cscscholarship #studyinchina #fullyfundedscholarship #scholarships #mastersabroad #internationalstudents #studytok",
+  "ai_people": true,
+  "facts": "Ivyward scholarship_deadlines, 23 Dec 2026: Chinese Government Scholarship, status soon, non-Chinese citizens through an embassy or university, usually January to April for a September start, page /scholarships/chinese-government-scholarship. Site guide src/content/scholarships.ts: fully funded, bachelor's/master's/PhD; Type A through a Chinese embassy, Type B directly to a designated Chinese university; covers tuition waiver, on-campus accommodation or housing allowance, monthly stipend, medical insurance; deadline usually January to April, each embassy and university sets its own date; many master's and PhD programmes taught in English; tip: email a potential supervisor first, an acceptance letter improves your chances a lot; official site campuschina.org.",
+  "script": "Want a fully funded degree in China? The Chinese Government Scholarship has two ways in. Apply through the Chinese embassy in your country, or straight to a Chinese university. Most applications open between January and April, for a September start. So here's the tip: email a possible supervisor first. A letter from them helps a lot.",
+  "sources": "presenter portrait: MiniMax image-01 (Monid), an AI person who gives a tip and claims nothing about himself; voice: HeyGen Voice 1, public voice Chidi (Monid); talking video: HeyGen Avatar 6 Turbo 1080p, 18.4 s (Monid)",
+  "segments": [
+    {
+      "type": "clip",
+      "seconds": 18.4,
+      "audio": true,
+      "url": "https://resource2.heygen.ai/video/talking_photo/e27a2dc72569b0a5e30391cdb8b7e1194041701a55f50478a9b26f0c9c334165.mp4?Expires=1798588800&Signature=a-CdNbiCs~tlnxF8-MuQ9Pp8zNZsS9CYDP-OkBSANO1LllNh73sIwstSJAlFWPRpj~HOu3N~jR86Qfig02AGZpuJli6XFy-jgh1UrydPBA6pZ1wazn7UwJKG47Bp784gsCsXa29rjNGAbVblqoTdhQCSkI8G-KDEAc6WP2NScExKC6uU-PsKZp12NOUbThew7iK1ygtQxs2bvLZ2vOSUFsx4cvxBWsb7ufPeesEORNyVbDvNpr-DDWsdJPOdo-i7mRT1F6ZV8s7Cr-zeCts-Se0~rbvSfakokvnfl1o7C5bfafz~T1Yqg2fOthZ6fEAkah5hl5RCs3yyxIpwLFd1Ng__&Key-Pair-Id=K3H8X2ML80PLF9",
+      "text": "chinese government\nscholarship:\ntwo ways in",
+      "textPos": "bottom",
+      "textSize": 50
+    },
+    {
+      "type": "scroll",
+      "seconds": 6,
+      "url": "https://tryivyward.com/scholarships/chinese-government-scholarship",
+      "text": "what it covers, who can apply and the dates",
+      "textPos": "bottom",
+      "from": 0,
+      "speed": 200
+    },
+    {
+      "type": "card",
+      "seconds": 2.5,
+      "text": "Ivyward",
+      "sub": "every scholarship deadline, free, on tryivyward.com"
+    }
+  ]
+}
