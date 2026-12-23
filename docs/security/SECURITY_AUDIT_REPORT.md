@@ -140,10 +140,11 @@ Existing controls verified to work (by reading the code and, where marked, by te
 - **Applicants' files** have a second copy in Cloudflare R2 that the app can write and list but not read
   (`docs/BACKUPS.md`).
 - **Supabase keys.** Since 22 December 2026, 18:38 UTC, pages carry the publishable key instead of the older `anon` key,
-  and the server uses a new secret key from the GitHub secret `SUPABASE_SERVICE_ROLE_KEY`. Last step, from 23 December
-  (open pages still carry the old public key): disable the legacy keys in Supabase, which makes the copied one useless.
-  Checked first: nothing else used them (the four edge functions had no calls that day).
+  and the server uses a new secret key from the GitHub secret `SUPABASE_SERVICE_ROLE_KEY`. The older `anon` and
+  `service_role` keys were switched off in Supabase on 23 December 2026, 19:13 UTC. Two things still used them: the
+  social branch's upload workflows (moved to the new key first) and an old copy of the app on Vercel, whose daily run
+  stopped with them.
 - **The scheduler's secret** (`CRON_SECRET`) is made new by every deploy and written down nowhere.
 - **Leaked passwords** are refused by Supabase since 22 December 2026.
-- **Still open:** `CSP_ENFORCE=1` after a week of clean reports; the last step of the Supabase keys above; `pg_net` in the public schema; the extension's
+- **Still open:** `CSP_ENFORCE=1` after a week of clean reports; the last clean-up of the Supabase and Vercel moves; `pg_net` in the public schema; the extension's
   permission for every site (narrowing it means asking per school site and losing screenshots there).
