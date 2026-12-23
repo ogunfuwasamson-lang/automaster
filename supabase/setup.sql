@@ -537,8 +537,8 @@ create or replace function seed_default_grants(uid uuid) returns void language s
     (uid, 'draft',             'auto',      0,   null, null),
     (uid, 'prefill',           'auto',      0,   null, null),
     (uid, 'school.add_drop',   'auto',      0,   null, null),
-    (uid, 'email.follow_up',   'auto_undo', 600, null, '{"per_thread_per_week": 2}'),
-    (uid, 'email.new_contact', 'auto_undo', 600, null, '{"per_contact_total": 1, "per_day": 10}'),
+    (uid, 'email.follow_up',   'approve',   600, null, '{"per_thread_per_week": 2}'),
+    (uid, 'email.new_contact', 'approve',   600, null, '{"per_contact_total": 1, "per_day": 10}'),
     (uid, 'submit',            'auto',      0,   null, null),  -- still requires packet_approved_at (db-enforced)
     (uid, 'spend.app_fee',     'auto',      0,   0,    null),  -- ceiling = fee envelope; 0 means ask
     (uid, 'state_fact',        'approve',   0,   null, null),  -- any new claim about the user

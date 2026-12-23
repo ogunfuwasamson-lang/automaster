@@ -45,7 +45,7 @@ runbook is [scripts/funding/README.md](scripts/funding/README.md).
   cloudflare worker that keeps tryivyward.com's DNS. server routes only; the service-role key never touches the
   browser. module-by-module guide: [docs/CODEBASE_MAP.md](docs/CODEBASE_MAP.md).
 - **supabase**: auth (email link, code or Google), postgres, storage (private `documents` bucket). 57 migrations in
-  `supabase/migrations/`, numbered `0001` to `0056` (0013 was never used; 0043 and 0044 have two files each).
+  `supabase/migrations/`, numbered `0001` to `0057` (0013 was never used; 0043 and 0044 have two files each).
 - **job queue in postgres** (`jobs` table + `claim_jobs()` with `skip locked`). no extra service.
   `deploy/agent37/cron.mjs` calls `/api/worker` every minute (supabase `pg_cron` can stay on as a backup ping); new
   jobs also get kicked inline with `after()`. recurring passes (retention, learning, prices, the library, funding
@@ -78,6 +78,7 @@ hard floors enforced in the database, not just the app:
 - events can't be edited or deleted
 - a payment and the credits it buys are saved together or not at all (`0054`)
 - uploads are limited to 10 MB and the file types the agents can read (`0056`)
+- emails to a school, a supervisor or a referee start on "ask me first" (`0057`)
 
 in the app: a signed application's essays can't change under the signature. editing one reopens the application, and it's
 signed again (`lib/signed.ts`).
@@ -231,8 +232,13 @@ everyone gets the whole product; what differs is how they pay (`lib/geo-pricing.
   Resend (`RESEND_API_KEY`), Brevo (`BREVO_API_KEY`), Amazon SES (`AWS_SES_*`). `EMAIL_PROVIDERS` sets the order.
   while the AI is down the digest says the agents are paused, and our own bookkeeping never counts as their work.
 - **emails to schools and sponsors** always go from the applicant's own Gmail (`src/lib/gmail.ts`), never from
-  Ivyward's domain. outbox: draft → scheduled (undo window) → sent by the worker. agent-drafted emails follow the dial;
-  the applicant's own "approve & send" has a 1 min undo.
+  Ivyward's domain. outbox: draft → scheduled (undo window) → sent by the worker. an email the agents wrote stays a draft until
+  the applicant presses send, and one notice per application says it's ready (`0057`); someone can let first emails go
+  out by themselves in settings. the applicant's own "approve & send" has a 1 min undo.
+- **what an email asks for** (`src/lib/followups.ts`): dates go on the calendar, and a form is filled in only after the
+  applicant says yes to it, and only on the school's own site or a system only schools can use (`src/lib/site-trust.ts`).
+  nothing follows from an email whose sender Google couldn't confirm (`src/lib/mail-trust.ts`). a saved password is
+  used only on the site it was made for (`src/lib/vault.ts`).
 - **gmail connection** goes through composio (`COMPOSIO_API_KEY`, `COMPOSIO_GMAIL_AUTH_CONFIG`): applicants connect
   through composio's google-verified app, and every gmail api call goes through composio's proxy. scopes: send, and
   read (`GMAIL_READ=0` drops read). read is what finds verification codes, decisions and school requests; inboxes are

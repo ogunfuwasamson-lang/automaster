@@ -464,10 +464,12 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                 <p className="mb-2 text-[12.5px] text-muted">From your schools&apos; emails. Ivyward AI handles these and reminds you.</p>
                 <ul>
                   {upcoming.map((f) => {
+                    // a form waiting for their yes is asked above; one on a site that isn't the school's is opened from the email
+                    const link = f.status === "needs_you" && f.url && !/^(waiting for your yes|opens on )/.test(f.result_note ?? "") ? f.url : null;
                     const state = f.status === "working" || f.status === "queued" ? "Agents on it" : f.status === "needs_you" ? "Needs you" : f.result_note ? sentence(f.result_note) : "Done";
                     return (
                       <li key={f.id} className="border-b border-dashed border-line py-3 last:border-0">
-                        <a href={f.status === "needs_you" && f.url ? f.url : f.application_id ? `/applications/${f.application_id}` : "/messages"} target={f.status === "needs_you" && f.url ? "_blank" : undefined} rel="noreferrer" className="group block">
+                        <a href={link ? link : f.application_id ? `/applications/${f.application_id}` : "/messages"} target={link ? "_blank" : undefined} rel="noreferrer" className="group block">
                           <span className="flex items-baseline justify-between gap-3">
                             <span className="min-w-0 text-[13.5px] font-medium leading-snug group-hover:underline">{f.school ? `${f.school}: ` : ""}{f.title}</span>
                             <span className={`shrink-0 text-[11.5px] font-medium ${f.status === "needs_you" ? "text-signal" : f.status === "done" ? "text-go" : "text-muted"}`}>{state}</span>
@@ -475,6 +477,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                           <span className="mt-0.5 block text-[12px] text-muted">
                             {f.event_start ? <LocalTime iso={f.event_start} /> : f.deadline ? `Due ${new Date(`${f.deadline}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}` : ""}
                             {f.why ? `${f.event_start || f.deadline ? ". " : ""}${f.why}` : ""}
+                            {f.status === "needs_you" && f.result_note ? ` ${sentence(f.result_note)}.` : ""}
                           </span>
                         </a>
                       </li>

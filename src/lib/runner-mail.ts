@@ -4,7 +4,8 @@ import { admin } from "@/lib/supabase/admin";
 import { runStructured } from "@/lib/llm";
 import { saveIssuedLogin } from "@/lib/vault";
 import { recentMail } from "@/lib/gmail";
-import { extractCredentials, extractVerification, fromPortal, hostRoot } from "@/lib/verify-mail";
+import { extractCredentials, extractVerification, fromPortal } from "@/lib/verify-mail";
+import { hostRoot, sameSite } from "@/lib/site-trust";
 
 // what a run looks up in the applicant's mail: codes, verification and reset links, and a login a school sent
 
@@ -15,7 +16,9 @@ export async function issuedLogin(userId: string, applicationId: string, jobId: 
   const root = hostRoot(host);
   // the inbox when gmail is connected, and any email the applicant pasted in (hec montréal emails its own login)
   const mails = [...(await recentMail(userId, `in:anywhere -in:trash newer_than:60d from:${root} (password OR "user id" OR userid OR username OR identifiant OR "mot de passe" OR account OR compte)`, 6).catch(() => [])), ...(await pastedMail(userId, root, since).catch(() => []))];
-  for (const m of mails.filter((x) => x.at >= since).sort((a, b) => b.at - a.at)) {
+  // only an email Gmail confirmed came from the school, or one the applicant pasted: a made-up "your password is" would
+  // otherwise replace the real login
+  for (const m of mails.filter((x) => x.at >= since && x.proved).sort((a, b) => b.at - a.at)) {
     let c = extractCredentials(m);
     if (!c.username || !c.password) {
       // unusual wording: let the cheap model read just this one email
@@ -53,7 +56,7 @@ export async function findResetLink(userId: string, host: string, since: number)
     const hit = links.find((l) => {
       try {
         const u = new URL(l);
-        return hostRoot(u.hostname) === root && /(reset|password|passwd|recover|forgot|token|change|pwd)/i.test(u.pathname + u.search);
+        return sameSite(u.hostname, host) && /(reset|password|passwd|recover|forgot|token|change|pwd)/i.test(u.pathname + u.search);
       } catch {
         return false;
       }
@@ -72,7 +75,7 @@ export async function findResumeLink(userId: string, host: string): Promise<stri
     const hit = links.find((l) => {
       try {
         const u = new URL(l);
-        return hostRoot(u.hostname) === root && /(application|apply|applicant|resume|continue|complete|form|portal|token|key|ref)/i.test(u.pathname + u.search) && !/(unsubscribe|privacy|policy|terms|facebook|twitter|instagram|linkedin|youtube)/i.test(l);
+        return sameSite(u.hostname, host) && /(application|apply|applicant|resume|continue|complete|form|portal|token|key|ref)/i.test(u.pathname + u.search) && !/(unsubscribe|privacy|policy|terms|facebook|twitter|instagram|linkedin|youtube)/i.test(l);
       } catch {
         return false;
       }
@@ -95,7 +98,7 @@ export async function pastedMail(userId: string, root: string, since: number) {
   const site = root.split(".")[0];
   return (data ?? [])
     .filter((m) => `${m.from_addr ?? ""} ${m.subject ?? ""} ${m.body}`.toLowerCase().includes(site.toLowerCase()))
-    .map((m) => ({ id: m.id as string, threadId: null, from: (m.from_addr as string) ?? `pasted@${root}`, subject: (m.subject as string) ?? "", text: m.body as string, html: "", at: Date.parse(m.created_at as string) }));
+    .map((m) => ({ id: m.id as string, threadId: null, from: (m.from_addr as string) ?? `pasted@${root}`, subject: (m.subject as string) ?? "", text: m.body as string, html: "", at: Date.parse(m.created_at as string), proved: true }));
 }
 
 export async function findVerification(userId: string, host: string, since: number) {

@@ -2,6 +2,7 @@ import "server-only";
 import { admin } from "@/lib/supabase/admin";
 import { decrypt, encrypt } from "@/lib/crypto";
 import { buildMime, toBase64Url } from "@/lib/mime";
+import { senderProved } from "@/lib/mail-trust";
 
 // gmail for the applicant: send approved emails as them, and read portal verification codes and school replies.
 // two ways in, same api calls either way:
@@ -222,7 +223,7 @@ export async function canReadMail(userId: string): Promise<boolean> {
 
 // recent messages matching a gmail search, as plain text. used only to find portal verification codes/links.
 // known: ids already handled, skipped before downloading (the inbox is checked every few minutes)
-export async function recentMail(userId: string, q: string, max = 5, known?: (ids: string[]) => Promise<Set<string>>): Promise<{ id: string; threadId: string | null; from: string; subject: string; text: string; html: string; at: number }[]> {
+export async function recentMail(userId: string, q: string, max = 5, known?: (ids: string[]) => Promise<Set<string>>): Promise<FetchedMail[]> {
   const g = await gmail(userId);
   const list = (await g.call(`https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=${max}&q=${encodeURIComponent(q)}`)).json as { messages?: { id: string; threadId?: string }[] };
   const out = [];
@@ -235,7 +236,8 @@ export async function recentMail(userId: string, q: string, max = 5, known?: (id
   return out;
 }
 
-export type FetchedMail = { id: string; threadId: string | null; from: string; subject: string; text: string; html: string; at: number };
+// proved: Gmail confirmed the From address when the email arrived (lib/mail-trust). Anyone can write any address there
+export type FetchedMail = { id: string; threadId: string | null; from: string; subject: string; text: string; html: string; at: number; proved: boolean };
 
 // one message, decoded. long text parts come as separate attachments in gmail's api: fetch those too, so a
 // long email is never cut down to nothing.
@@ -261,7 +263,8 @@ async function fetchMail(g: Gm, id: string, threadId: string | null): Promise<Fe
     }
     return chunks.join("\n");
   };
-  return { id, threadId: threadId ?? msg.threadId ?? null, from: header("from"), subject: header("subject"), text: await dec("text/plain"), html: await dec("text/html"), at: Number(msg.internalDate ?? 0) };
+  const checks = (msg.payload?.headers ?? []).filter((x) => x.name.toLowerCase() === "authentication-results").map((x) => x.value);
+  return { id, proved: senderProved(header("from"), checks), threadId: threadId ?? msg.threadId ?? null, from: header("from"), subject: header("subject"), text: await dec("text/plain"), html: await dec("text/html"), at: Number(msg.internalDate ?? 0) };
 }
 
 // a single message by id (used to fill in emails stored before full bodies were kept)

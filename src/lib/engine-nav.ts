@@ -1,5 +1,5 @@
 import { pageKey } from "@/lib/portal-platforms";
-import { hostRoot } from "@/lib/verify-mail";
+import { siteOf } from "@/lib/site-trust";
 // no db and no network of its own: everything outside the page comes in through deps, so the same
 // engine runs on vercel against browserbase and in tests against a local chromium.
 import type { EnginePage as Page } from "@/lib/engine-page";
@@ -39,7 +39,7 @@ async function navStep(page: Page, deps: EngineDeps, s: Snapshot, state: EngineS
   // *.co.uk address used to count as one site)
   const root = (u: string) => {
     try {
-      return hostRoot(new URL(u).hostname);
+      return siteOf(new URL(u).hostname);
     } catch {
       return "";
     }

@@ -6,7 +6,7 @@ import { ClipboardPaste, LoaderCircle, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 
-// paste a school's email: the follow-up engine registers for the event, claims the waiver or fills the form, and
+// paste a school's email: the follow-up engine asks, then registers for the event, claims the waiver or fills the form, and
 // puts dates in the calendar, exactly as for emails it reads from a connected Gmail
 export function PasteEmail({ schools }: { schools: { id: string; name: string }[] }) {
   const router = useRouter();
@@ -28,7 +28,7 @@ export function PasteEmail({ schools }: { schools: { id: string; name: string }[
             <div>
               <Dialog.Title className="font-serif text-[21px]">Paste an email from a school</Dialog.Title>
               <Dialog.Description className="mt-1 text-[13.5px] text-muted">
-                A webinar invite, a fee-waiver offer, a form to fill. Ivyward AI opens the links and does it for you, and puts any dates in your calendar. Copy the whole email, links included.
+                A webinar invite, a fee-waiver offer, a form to fill. Ivyward AI finds what it asks for, fills in the school&apos;s forms once you say yes, and puts any dates in your calendar. Copy the whole email, links included.
               </Dialog.Description>
             </div>
             <Dialog.Close className="rounded-md p-1 text-muted hover:text-foreground" aria-label="Close">
@@ -58,7 +58,7 @@ export function PasteEmail({ schools }: { schools: { id: string; name: string }[
                 const j = (await r.json().catch(() => ({}))) as { found?: number; error?: string };
                 setBusy(false);
                 if (!r.ok) return toast.error(j.error ?? "Couldn't read that email");
-                toast.success(j.found ? `Ivyward AI is on ${j.found === 1 ? "it" : `${j.found} things from it`}. Check your notifications.` : "Nothing in it to act on. Ask Ivyward AI if you think that's wrong.");
+                toast.success(j.found ? `Ivyward AI is on ${j.found === 1 ? "it" : `${j.found} things from it`}. Your dashboard shows what needs your yes.` : "Nothing in it to act on. Ask Ivyward AI if you think that's wrong.");
                 setText("");
                 setOpen(false);
                 router.refresh();

@@ -80,7 +80,7 @@ export async function visionLoop(page: Page, deps: EngineDeps, state: EngineStat
   const sig = () => main.evaluate(() => (window as unknown as AM).__am.sig(), undefined).catch(() => "");
   const budget = deps.visionBudget ?? VISION_BUDGET;
   for (let i = 0; i < max && (state.visionCalls ?? 0) < budget && idle < 3; i++) {
-    if (deps.shouldStop?.()) break;
+    if (deps.shouldStop?.() || (deps.allowedSite && !deps.allowedSite(await page.url()))) break;
     state.visionCalls = (state.visionCalls ?? 0) + 1;
     await main.helper().catch(() => {});
     const marks = await main.evaluate(() => (window as unknown as AM).__am.marks(true), undefined).catch(() => [] as Mark[]);

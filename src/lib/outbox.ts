@@ -5,13 +5,14 @@ import { logEvent, recordOutcome } from "@/lib/events";
 import { MailAuthError, gmailConfigured, mailAccount, sendAs } from "@/lib/gmail";
 import { isEmail } from "@/lib/mime";
 import { settleBeforeRequest, type PaymentNeed } from "@/lib/billing";
-import { notify } from "@/lib/notify";
+import { notify, resolve } from "@/lib/notify";
 import { learnSent } from "@/lib/school-memory";
 import { alert } from "@/lib/alerts";
 import { caught, counted, noteFailure } from "@/lib/caught";
 
 // the outbox. a message goes draft -> scheduled (undo window) -> sent.
-// user-approved sends get a short undo window; agent-initiated ones go through the dial (email.new_contact).
+// user-approved sends get a short undo window; ones the agents wrote wait for the applicant's yes (askToSend), unless the
+// applicant chose to let them go out by themselves (the dial: email.new_contact).
 
 const USER_UNDO_SECONDS = 60;
 
@@ -46,6 +47,34 @@ async function rateCounts(userId: string, to: string) {
   return { per_day: day ?? 0, per_contact_total: contact ?? 0 };
 }
 
+// one notice for a batch of the same kind (three referees, one application), not one for each email
+const askKey = (applicationId: string | null, purpose: string | null) => `send:${applicationId ?? "none"}:${purpose ?? "email"}`;
+const WHO: Record<string, string> = { reference_request: "to your referees", fee_waiver: "asking for the fee to be waived", supervisor_intro: "to a possible supervisor", scholarship_inquiry: "about a scholarship", aid_reconsideration: "asking for more aid" };
+
+// an email the agents wrote is ready: nothing is sent until the applicant has read it and pressed send
+async function askToSend(userId: string, m: { id: string; subject: string | null; purpose: string | null; applicationId: string | null }) {
+  await notify({
+    userId,
+    key: askKey(m.applicationId, m.purpose),
+    kind: "setup",
+    urgent: true,
+    title: `Read and send your email ${WHO[m.purpose ?? ""] ?? "to the school"}`,
+    body: `"${m.subject ?? "Your email"}" is written and ready. Nothing is sent until you say so.`,
+    href: `/messages?m=${m.id}`,
+    actionLabel: "Read it",
+    email: true,
+  });
+}
+
+// the last of a batch was sent or thrown away: the notice goes
+export async function sentOrGone(userId: string, applicationId: string | null, purpose: string | null) {
+  const db = admin();
+  let q = db.from("messages").select("id, threads!inner(application_id)", { count: "exact", head: true }).eq("user_id", userId).eq("direction", "out").eq("status", "draft").eq("purpose", purpose ?? "email");
+  if (applicationId) q = q.eq("threads.application_id", applicationId);
+  const { count, error } = await q;
+  if (!error && !count) await resolve(userId, askKey(applicationId, purpose));
+}
+
 export async function schedule(userId: string, messageId: string, by: "user" | "agent"): Promise<Result> {
   const m = await messageRow(userId, messageId);
   if (!m) return { ok: false, reason: "message not found" };
@@ -55,15 +84,11 @@ export async function schedule(userId: string, messageId: string, by: "user" | "
   if (!gmailConfigured()) return { ok: false, reason: "email sending isn't set up on this server yet" };
   const acct = await mailAccount(userId);
   if (!acct || acct.status !== "active") return { ok: false, reason: "connect your gmail to send from here" };
-  const pay = await settleBeforeRequest(userId, messageId).catch(caught("payments", null));
-  if (pay) {
-    if (by === "agent")
-      await notify({ userId, key: `payreq:${messageId}`, kind: "setup", title: pay.kind === "pack" ? `A funding request is ready: buy ${pay.label} to send it` : pay.kind === "request" ? `A funding request is ready: pay ${pay.label} to send it` : "A funding request is ready: subscribe to send it", body: `"${m.subject ?? "Funding request"}" is drafted and checked. It goes out as soon as it's paid for.`, href: `/messages?m=${messageId}`, actionLabel: pay.kind === "pack" ? "Buy a pack" : pay.kind === "request" ? `Pay ${pay.label}` : "Subscribe" }).catch(counted("sending", null));
-    return { ok: false, reason: pay.note, payment: pay };
-  }
 
+  // may the agents send this one by themselves? asked before anything is charged. Personal and deciding emails never
+  // leave on the agents' say-so (lib/policy: always the applicant's); the rest wait for a yes too, unless the applicant
+  // switched "First emails to schools" to go out on its own in their settings
   let undo = USER_UNDO_SECONDS;
-  // personal and deciding emails never leave on the agents' say-so (lib/policy: always the applicant's)
   if (by === "agent" && alwaysAsks(m.purpose as string | null)) {
     const v = await guard(userId, PERSONAL_PURPOSES.includes(m.purpose as string) ? "email.personal" : "decide.offer", { agent: "closer", schoolId: m.schoolId });
     return { ok: false, reason: v.reason, needsApproval: true };
@@ -71,9 +96,19 @@ export async function schedule(userId: string, messageId: string, by: "user" | "
   if (by === "agent") {
     const v = await guard(userId, "email.new_contact", { agent: "closer", schoolId: m.schoolId, rateCounts: await rateCounts(userId, to) });
     if (v.kind === "blocked") return { ok: false, reason: v.reason };
-    if (v.kind === "needs_approval") return { ok: false, reason: v.reason, needsApproval: true };
+    if (v.kind === "needs_approval") {
+      await askToSend(userId, m).catch(counted("sending", undefined));
+      return { ok: false, reason: v.reason, needsApproval: true };
+    }
     undo = v.kind === "allow_with_undo" ? v.undoSeconds : 0;
   }
+  const pay = await settleBeforeRequest(userId, messageId).catch(caught("payments", null));
+  if (pay) {
+    if (by === "agent")
+      await notify({ userId, key: `payreq:${messageId}`, kind: "setup", title: pay.kind === "pack" ? `A funding request is ready: buy ${pay.label} to send it` : pay.kind === "request" ? `A funding request is ready: pay ${pay.label} to send it` : "A funding request is ready: subscribe to send it", body: `"${m.subject ?? "Funding request"}" is drafted and checked. It goes out as soon as it's paid for.`, href: `/messages?m=${messageId}`, actionLabel: pay.kind === "pack" ? "Buy a pack" : pay.kind === "request" ? `Pay ${pay.label}` : "Subscribe" }).catch(counted("sending", null));
+    return { ok: false, reason: pay.note, payment: pay };
+  }
+
   const sendAt = new Date(Date.now() + undo * 1000).toISOString();
   const { data, error } = await admin()
     .from("messages")
@@ -83,6 +118,7 @@ export async function schedule(userId: string, messageId: string, by: "user" | "
     .select("id");
   if (error) return { ok: false, reason: error.message };
   if (!data?.length) return { ok: false, reason: "message changed; refresh" };
+  if (by === "user") await sentOrGone(userId, m.applicationId, m.purpose as string | null).catch(counted("sending", undefined));
   await logEvent({ userId, actor: by === "user" ? "user" : "agent:closer", action: "email.scheduled", applicationId: m.applicationId, channel: "email", context: { messageId, to, sendAt, purpose: m.purpose } });
   return { ok: true, sendAt };
 }

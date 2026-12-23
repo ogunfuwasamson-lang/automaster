@@ -1,6 +1,7 @@
 import "server-only";
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
+import { clickCounter } from "@/lib/site-trust";
 
 // requests the server or its browsers make to addresses taken from outside (school websites, links in emails,
 // portal pages) must never reach the machine itself or its private network: loopback, private ranges, link-local
@@ -65,6 +66,25 @@ export async function isPublicUrl(raw: string): Promise<boolean> {
   }
   cache.set(host, { ok, at: Date.now() });
   return ok;
+}
+
+// where a link in an email really leads: through the sender's click counters, and no further. The page itself isn't
+// opened, so nothing on it can happen before the applicant has said yes
+export async function landing(url: string, hops = 4): Promise<string> {
+  let current = url;
+  for (let i = 0; i < hops && clickCounter(current); i++) {
+    if (!(await isPublicUrl(current))) return current;
+    const res = await fetch(current, { redirect: "manual", signal: AbortSignal.timeout(10_000) }).catch(() => null);
+    const next = res && res.status >= 300 && res.status < 400 ? res.headers.get("location") : null;
+    await res?.body?.cancel().catch(() => {});
+    if (!next) return current;
+    try {
+      current = new URL(next, current).toString();
+    } catch {
+      return current;
+    }
+  }
+  return current;
 }
 
 // fetch a page from the open web, following redirects by hand so every hop is checked

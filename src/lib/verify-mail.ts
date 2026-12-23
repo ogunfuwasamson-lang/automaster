@@ -1,19 +1,16 @@
 // finds a portal's verification code or link in an email. pure, so it's tested.
 
-const LINK_WORDS = /(verif|confirm|activat|validate|register|account|pin|login|signin|sign-in|set.?password|token)/i;
+import { hostRoot, sameSite } from "@/lib/site-trust";
+import { senderDomain } from "@/lib/mail-trust";
+export { hostRoot };
 
-export function hostRoot(host: string): string {
-  // apply.babson.edu -> babson.edu ; gradapply.ox.ac.uk -> ox.ac.uk
-  const parts = host.toLowerCase().split(".").filter(Boolean);
-  const cc = parts.length >= 3 && /^(ac|co|edu|gov|org|com)$/.test(parts[parts.length - 2]) && parts[parts.length - 1].length === 2;
-  return parts.slice(cc ? -3 : -2).join(".");
-}
+const LINK_WORDS = /(verif|confirm|activat|validate|register|account|pin|login|signin|sign-in|set.?password|token)/i;
 
 // is this email from the portal? its sender's domain is the portal's (mcgill.ca for future.mcgill.ca), or it links to
 // the portal's own address (a portal hosted elsewhere: ut dallas's applicant portal on salesforce). a code from any
 // other sender (a github sign-in code was once picked up for mcgill) must never be typed into a school's form
 export function fromPortal(mail: { from: string; text: string; html: string }, host: string): boolean {
-  const sender = (mail.from.match(/@([a-z0-9.-]+)/i)?.[1] ?? "").toLowerCase();
+  const sender = senderDomain(mail.from);
   if (sender && hostRoot(sender) === hostRoot(host)) return true;
   const h = host.toLowerCase().replace(/^www\./, "");
   return `${mail.html} ${mail.text}`.toLowerCase().includes(h);
@@ -28,13 +25,12 @@ export function extractVerification(mail: { subject: string; text: string; html:
     const six = text.match(/\b(\d{6})\b/);
     if (six && /(code|verif|pin|confirm)/i.test(text)) code = six[1];
   }
-  const root = hostRoot(host);
   const links = [...`${mail.html} ${mail.text}`.matchAll(/https?:\/\/[^\s"'<>)]+/g)].map((m) => m[0].replace(/&amp;/g, "&").replace(/[.,;]+$/, ""));
   const link =
     links.find((l) => {
       try {
         const u = new URL(l);
-        return hostRoot(u.hostname) === root && LINK_WORDS.test(u.pathname + u.search);
+        return sameSite(u.hostname, host) && LINK_WORDS.test(u.pathname + u.search);
       } catch {
         return false;
       }

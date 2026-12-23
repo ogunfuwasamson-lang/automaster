@@ -16,8 +16,8 @@ import { notify, resolve } from "@/lib/notify";
 import { refreshDocAsks } from "@/lib/doc-data";
 
 // the closer: money. fee waivers before applying; aid after admission.
-// it drafts, then hands each email to the outbox: with gmail connected and the dial on "auto with undo"
-// it sends after the undo window; otherwise it waits in the applicant's queue for one tap.
+// it drafts, then hands each email to the outbox, where it waits for the applicant to read it and press send (unless
+// they chose, in their settings, to let first emails go out by themselves).
 // honesty rules: only official contact addresses; only real competing offers (from the applicant's own recorded decisions);
 // never imply need, hardship or circumstances the profile doesn't state.
 
@@ -116,7 +116,7 @@ async function saveDrafts(userId: string, applicationId: string, out: z.infer<ty
     }).select("id").single();
     if (error) throw new Error(error.message);
     saved++;
-    // the dial decides whether this goes out on its own (with an undo window) or waits for the applicant
+    // it waits for the applicant's yes, and they're told it's ready (lib/outbox askToSend)
     if (m.to_email) await schedule(userId, msg.id as string, "agent").catch(() => null);
   }
 
@@ -221,7 +221,7 @@ fact sheet: ${JSON.stringify(await safeFactSheet(job.user_id, profile)).slice(0,
         .select("id")
         .single();
       if (error) throw new Error(error.message);
-      // the dial decides: sent after an undo window, or waiting in Messages for one tap
+      // it waits in Messages for the applicant's yes (lib/outbox askToSend)
       await schedule(job.user_id, msg.id as string, "agent").catch(() => null);
       await logEvent({ userId: job.user_id, actor: "agent:closer", action: "references.requested", applicationId, agentRunId: runId, context: { referee: r.name } });
       saved++;

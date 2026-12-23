@@ -237,7 +237,7 @@ const TABLES: Record<string, Record<string, unknown>[]> = {
   grants: [
     { capability: "research", mode: "auto", undo_seconds: 0 },
     { capability: "draft", mode: "auto", undo_seconds: 0 },
-    { capability: "email.new_contact", mode: "auto_undo", undo_seconds: 600 },
+    { capability: "email.new_contact", mode: "approve", undo_seconds: 600 },
     { capability: "submit", mode: "auto", undo_seconds: 0 },
     { capability: "sign", mode: "approve", undo_seconds: 0 },
   ],

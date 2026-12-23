@@ -8,7 +8,8 @@ import { notify, resolve } from "@/lib/notify";
 import { runStructured } from "@/lib/llm";
 import { getProfile } from "@/lib/profile-store";
 import { canReadMail, recentMail } from "@/lib/gmail";
-import { hostRoot } from "@/lib/verify-mail";
+import { hostRoot } from "@/lib/site-trust";
+import { senderDomain } from "@/lib/mail-trust";
 import { normalizeUrl } from "@/lib/portal-url";
 import { canTransition, type AppStatus } from "@/lib/app-state";
 import { findInstitution, linkSchool } from "@/lib/institutions";
@@ -253,7 +254,9 @@ export const admission: Record<string, Handler> = {
       return { asked: "no inbox" };
     }
     const school = app.programs.schools.name;
-    const mails = await recentMail(job.user_id, admitQuery(domainsOf(app), school), 8).catch(() => []);
+    // the search also finds emails that only name the school: an admission is proved by the school's own address
+    const domains = domainsOf(app);
+    const mails = (await recentMail(job.user_id, admitQuery(domains, school), 8).catch(() => [])).filter((m) => m.proved && domains.includes(hostRoot(senderDomain(m.from))));
     // a few at most go to the model: the likeliest first (subject words), each a cheap read
     const likely = mails.sort((a, b) => Number(/admi|offer|congrat/i.test(b.subject)) - Number(/admi|offer|congrat/i.test(a.subject))).slice(0, 3);
     for (const m of likely) {

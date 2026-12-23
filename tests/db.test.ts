@@ -83,7 +83,9 @@ d("database invariants", () => {
     const { rows } = await db.query(`select capability, mode from grants where user_id = $1 order by capability`, [ALICE]);
     expect(rows.length).toBe(11);
     expect(rows.find((r) => r.capability === "sign").mode).toBe("approve");
-    expect(rows.find((r) => r.capability === "email.new_contact").mode).toBe("auto_undo");
+    // nothing the agents write goes to a school or a referee before the applicant has read it (0057)
+    expect(rows.find((r) => r.capability === "email.new_contact").mode).toBe("approve");
+    expect(rows.find((r) => r.capability === "email.follow_up").mode).toBe("approve");
   });
 
   it("db transition table matches app-state.ts", async () => {

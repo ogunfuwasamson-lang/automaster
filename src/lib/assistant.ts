@@ -124,7 +124,7 @@ export async function runActions(userId: string, actions: Action[]): Promise<Act
           continue;
         }
         const ok = await createFollowup(userId, { kind: /waiver/i.test(`${a.title} ${a.note}`) ? "claim_fee_waiver" : /webinar|session|event|register/i.test(`${a.title} ${a.note}`) ? "register_event" : /interview|slot/i.test(`${a.title} ${a.note}`) ? "book_interview" : "fill_form", title: (a.title || "Form from a school").slice(0, 200), url, act: true, start: null, minutes: 60, deadline: null, why: a.note.slice(0, 300), unlocks: /waiver/i.test(`${a.title} ${a.note}`) ? "fee_waiver" : "", school, applicationId: app?.id ?? null, messageId: null });
-        out.push({ type: a.type, ok, note: ok ? "the agents are opening the link" : "that link is already being handled" });
+        out.push({ type: a.type, ok, note: ok ? "the form is on their dashboard: the agents fill it in once they say yes there" : "that link is already being handled" });
       }
       await logEvent({ userId, actor: "agent:interviewer", action: `assistant.${a.type}`, applicationId: app?.id ?? null, context: { title: a.title, at: a.at || null, url: a.url || null } });
     } catch (e) {
