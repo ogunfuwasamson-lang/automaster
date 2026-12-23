@@ -73,8 +73,8 @@ Existing controls verified to work (by reading the code and, where marked, by te
 
 - **Prompt injection through school pages and emails.** Agents read untrusted text. Mitigations in place: actions
   that spend money or submit need the applicant's signed packet and the dial; sends have an undo window; the
-  browser can't reach internal addresses. Recommended: keep tool permissions narrow, and add a review step before
-  any action an email asks for that the applicant didn't.
+  browser can't reach internal addresses. Since 23 December an action an email asks for
+  waits for the applicant's yes (section 6). Keep tool permissions narrow.
 - **Content Security Policy.** Written and reporting; not yet blocking. See section 6 for the switch.
 - **Rate limiting** is per-user (budgets) and per-form (honeypot, Turnstile, daily email cap), not per-IP at the
   edge. Behind Cloudflare, enable its free rate-limiting rule on `/api/*` (e.g. 120 requests/minute per IP).
@@ -111,6 +111,16 @@ Existing controls verified to work (by reading the code and, where marked, by te
   - **Emailed stop links** ask before they act, because mail scanners open links.
   - **Framing.** Agent37 replaces our `frame-ancestors` rule on the live site; the Cloudflare worker now sets it.
   - **Made-up addresses.** The agents refuse an application address whose host doesn't exist (`lib/net-guard.ts`).
+- **23 Dec 2026, asking first:**
+  - **Forms from emails.** The agents fill in a form an email links to only after the applicant says yes to that form on
+    that site, and only on the school's own site or a system only schools can use (`lib/site-trust.ts`,
+    `lib/school-sites.ts`). If the page moves to another site, nothing is filled in there.
+  - **Who an email is from.** Spam is never read, and nothing follows from an email whose sender Google couldn't confirm
+    (`lib/mail-trust.ts`).
+  - **Saved passwords** go only to the site they were made for (`lib/vault.ts`), and the agents' site check now stops a
+    run by default (`RUNNER_SITE_GUARD`).
+  - **Emails the agents write** to a school, a supervisor or a referee wait for the applicant's yes
+    (`0057_ask_before_first_emails.sql`); an account that chose otherwise keeps its choice.
 - **Email** goes out through whichever of Unosend, Amazon SES, Resend and Brevo have keys set, in turn (`lib/mailer.ts`).
 - **Applicants' files** have a second copy in Cloudflare R2 that the app can write and list but not read
   (`docs/BACKUPS.md`).

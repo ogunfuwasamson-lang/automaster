@@ -56,10 +56,17 @@ export async function setRunner(applicationId: string, patch: Record<string, unk
 }
 
 // paused or cancelled by the applicant while agents were working: "paused" keeps progress, "cancelled" drops it
-export async function userHalted(applicationId: string): Promise<"paused" | "cancelled" | null> {
+// "held": they paused all the agents from the dashboard (with their user id given): it waits for Resume
+export async function userHalted(applicationId: string, userId?: string): Promise<"paused" | "cancelled" | "held" | null> {
   const { data } = await admin().from("applications").select("runner_status, runner_state").eq("id", applicationId).maybeSingle();
-  if (data?.runner_status !== "idle") return null;
+  if (data?.runner_status !== "idle") return userId && (await agentsHeld(userId)) ? "held" : null;
   return (data.runner_state as { paused?: boolean } | null)?.paused ? "paused" : "cancelled";
+}
+
+// the stop button on the dashboard: all the agents, or the ones that fill forms
+export async function agentsHeld(userId: string): Promise<boolean> {
+  const { data } = await admin().from("ripcords").select("scope_kind, scope_value").eq("user_id", userId).eq("active", true);
+  return (data ?? []).some((c) => c.scope_kind === "all" || (c.scope_kind === "agent" && c.scope_value === "runner"));
 }
 
 // a live browser session is open for this application: the cloud runner leaves it alone

@@ -3,7 +3,8 @@ import { learnBounce, learnReply, sharedPurpose } from "@/lib/school-memory";
 import * as z from "zod/v4";
 import { admin } from "@/lib/supabase/admin";
 import { canReadMail, getMail, mailAccount, recentMail } from "@/lib/gmail";
-import { hostRoot } from "@/lib/verify-mail";
+import { hostRoot } from "@/lib/site-trust";
+import { senderAddress, senderDomain, sharedMail } from "@/lib/mail-trust";
 import { normalizeUrl } from "@/lib/portal-url";
 import { runStructured } from "@/lib/llm";
 import { logEvent, recordOutcome } from "@/lib/events";
@@ -75,7 +76,23 @@ const ACT: Partial<Record<(typeof KINDS)[number], string>> = {
   interview_invite: "interview",
 };
 
-// school email domains for this applicant: program pages, portals, portal logins, people we've written to
+// school email domains for this applicant: program pages, portals, portal logins, and school offices we've written to.
+// someone written to at a mail service anyone can use (gmail.com), or as a person rather than a school's office, is
+// that one address: a sponsor on Gmail used to make every Gmail sender count as a school (audit, 23 dec 2026)
+type Contact = { email: string; school_id: string | null };
+export function contactSenders(contacts: Contact[]): { domains: string[]; people: string[] } {
+  const domains = new Set<string>();
+  const people = new Set<string>();
+  for (const c of contacts) {
+    const email = c.email.trim().toLowerCase();
+    const d = email.split("@")[1];
+    if (!d) continue;
+    if (c.school_id && !sharedMail(d)) domains.add(hostRoot(d));
+    else people.add(email);
+  }
+  return { domains: [...domains], people: [...people] };
+}
+
 async function schoolDomains(userId: string) {
   const db = admin();
   const [{ data: apps }, { data: logins }, { data: contacts }] = await Promise.all([
@@ -92,11 +109,10 @@ async function schoolDomains(userId: string) {
     }
   }
   for (const l of logins ?? []) if (!byRoot.has(hostRoot(l.portal_host))) byRoot.set(hostRoot(l.portal_host), { applicationId: l.application_id, school: null });
-  for (const c of contacts ?? []) {
-    const d = c.email.split("@")[1];
-    if (d && !byRoot.has(hostRoot(d))) byRoot.set(hostRoot(d), { applicationId: null, school: null });
-  }
-  return byRoot;
+  const known = contactSenders((contacts ?? []) as Contact[]);
+  for (const d of known.domains) if (!byRoot.has(d)) byRoot.set(d, { applicationId: null, school: null });
+  for (const d of [...byRoot.keys()]) if (sharedMail(d)) byRoot.delete(d);
+  return { byRoot, people: known.people };
 }
 
 // beyond the schools: once an admission has a move plan, the visa system, fee sites and visa centres of the
@@ -106,13 +122,13 @@ type Who = { applicationId: string | null; school: string | null; who: "school" 
 async function watchList(userId: string): Promise<{ byRoot: Map<string, Who>; people: Map<string, Who> }> {
   const db = admin();
   const schools = await schoolDomains(userId);
-  const byRoot = new Map<string, Who>([...schools].map(([k, v]) => [k, { ...v, who: "school" as const }]));
+  const byRoot = new Map<string, Who>([...schools.byRoot].map(([k, v]) => [k, { ...v, who: "school" as const }]));
   const [{ data: plans }, { data: sponsors }] = await Promise.all([
     db.from("move_plans").select("application_id, country").eq("user_id", userId).limit(3),
     db.from("sponsor_contacts").select("id, email, application_id, status").eq("user_id", userId).in("status", ["sent", "followed_up", "replied"]),
   ]);
   for (const p of plans ?? []) for (const d of destinationFor(p.country as string | null).officialSenders) if (!byRoot.has(d)) byRoot.set(d, { applicationId: p.application_id as string, school: null, who: "official" });
-  const people = new Map<string, Who>();
+  const people = new Map<string, Who>(schools.people.map((e) => [e, { applicationId: null, school: null, who: "school" as const }]));
   for (const c of sponsors ?? []) people.set((c.email as string).toLowerCase(), { applicationId: (c.application_id as string | null) ?? null, school: null, who: "sponsor", contactId: c.id as string });
   return { byRoot, people };
 }
@@ -159,7 +175,8 @@ export async function checkInbox(userId: string, jobId?: string) {
   if (!domains.size && !people.size) return { skipped: "no schools yet" };
   const acct = await mailAccount(userId);
   const roots = [...[...domains.keys()].slice(0, 50), ...[...people.keys()].slice(0, 15)];
-  const mails = await recentMail(userId, `in:anywhere -in:trash newer_than:3d from:(${roots.join(" OR ")})`, 25, async (ids) => {
+  // never Spam: what Gmail put there isn't acted on
+  const mails = await recentMail(userId, `in:anywhere -in:trash -in:spam newer_than:3d from:(${roots.join(" OR ")})`, 25, async (ids) => {
     const { data } = await db.from("messages").select("gmail_message_id").eq("user_id", userId).in("gmail_message_id", ids);
     return new Set((data ?? []).map((r) => r.gmail_message_id as string));
   });
@@ -168,9 +185,15 @@ export async function checkInbox(userId: string, jobId?: string) {
     const id = m.id;
     const { count } = await db.from("messages").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("gmail_message_id", id);
     if (count) continue;
-    const fromDomain = (m.from.match(/@([^>\s]+)/)?.[1] ?? "").toLowerCase();
-    const fromAddr = (parseFrom(m.from).email ?? "").toLowerCase();
-    const match: Who = people.get(fromAddr) ?? domains.get(hostRoot(fromDomain)) ?? { applicationId: null, school: null, who: "school" };
+    // the real address, not one typed as the display name; Gmail's own search matches either, so a sender that isn't on
+    // the list after all is left alone
+    const fromDomain = senderDomain(m.from);
+    const match = people.get(senderAddress(m.from)) ?? domains.get(hostRoot(fromDomain));
+    if (!match) continue;
+    // an address anyone could have written there: the email is kept for the applicant to read, and nothing follows
+    // from it by itself (no form, no calendar entry, nothing recorded on the application)
+    const proved = m.proved;
+    const doubt = proved ? "" : ` We couldn't confirm this email really came from ${match.school ?? fromDomain}: check before you act on it.`;
     const c = await classify(userId, m, mailText(m), match.who, jobId);
 
     // keep it with the conversation it answers: the gmail thread first, then the same subject for this school,
@@ -197,22 +220,22 @@ export async function checkInbox(userId: string, jobId?: string) {
     // before the inbox migration runs, the extra columns don't exist: keep the summary as the body
     if (insErr) await db.from("messages").insert({ ...base, body: c.summary });
     // anything in it the agents can act on (register, claim a waiver, fill a form) or put in the calendar
-    if (!["account_or_verification", "submission_receipt", "decision_reject", "sponsor_reply", "visa_refused"].includes(c.kind)) {
-      await findFollowups(userId, m, { applicationId: match.applicationId, school: match.school ?? fromDomain, messageId: (ins?.id as string) ?? null }, jobId).catch(() => 0);
+    if (proved && match.who !== "sponsor" && !["account_or_verification", "submission_receipt", "decision_reject", "sponsor_reply", "visa_refused"].includes(c.kind)) {
+      await findFollowups(userId, m, { applicationId: match.applicationId, school: match.school ?? fromDomain, messageId: (ins?.id as string) ?? null, sites: sharedMail(fromDomain) ? [] : [fromDomain] }, jobId).catch(() => 0);
     }
-    await logEvent({ userId, actor: "agent:inbox", action: `inbox.${c.kind}`, applicationId: match.applicationId, channel: "email", context: { subject: m.subject, summary: c.summary, from: fromDomain } });
+    await logEvent({ userId, actor: "agent:inbox", action: `inbox.${c.kind}`, applicationId: match.applicationId, channel: "email", context: { subject: m.subject, summary: c.summary, from: fromDomain, ...(proved ? {} : { unproved: true }) } });
     added++;
 
     // shared school memory: which office addresses answer, and how fast; which bounce
-    await learnFromMail(userId, sender.email, mailText(m), m.at).catch(() => {});
+    if (proved) await learnFromMail(userId, sender.email, mailText(m), m.at).catch(() => {});
 
     // replies to emails the agents sent count as outcomes for the learning loop
-    if (match.applicationId && ["fee_waiver_reply", "aid_offer"].includes(c.kind)) {
+    if (proved && match.applicationId && ["fee_waiver_reply", "aid_offer"].includes(c.kind)) {
       await recordOutcome({ userId, applicationId: match.applicationId, kind: "proxy", label: `reply:${c.kind}`, source: "inbox" });
     }
 
     // what the school decided about the fee, and money it offered: recorded on the application so wins can be counted
-    if (match.applicationId) await recordMoney(userId, match.applicationId, c, school0(match.school, fromDomain)).catch(() => {});
+    if (proved && match.applicationId) await recordMoney(userId, match.applicationId, c, school0(match.school, fromDomain)).catch(() => {});
 
     const link = acct?.email ? `https://mail.google.com/mail/u/?authuser=${encodeURIComponent(acct.email)}#all/${id}` : null;
     const school = match.school ?? fromDomain;
@@ -222,7 +245,7 @@ export async function checkInbox(userId: string, jobId?: string) {
         user_id: userId,
         kind: "record_decision",
         title: `${school}: ${c.kind === "decision_admit" ? "you were admitted" : c.kind === "decision_reject" ? "decision: not admitted" : c.kind === "decision_waitlist" ? "you're on the waitlist" : "interview invitation"}`,
-        summary: `${c.summary}${c.action_needed ? ` · to do: ${c.action_needed}` : ""}${c.due_date ? ` · by ${c.due_date}` : ""}`,
+        summary: `${c.summary}${c.action_needed ? ` · to do: ${c.action_needed}` : ""}${c.due_date ? ` · by ${c.due_date}` : ""}${doubt}`,
         payload: { decision: ACT[c.kind], aid_amount_usd: c.aid_amount_usd || 0, link, due: c.due_date || null },
         application_id: match.applicationId,
         urgency: c.kind === "decision_admit" || c.kind === "interview_invite" ? 9 : 5,
@@ -233,14 +256,14 @@ export async function checkInbox(userId: string, jobId?: string) {
         user_id: userId,
         kind: "school_action",
         title: `${school}: ${c.action_needed || c.summary}`.slice(0, 200),
-        summary: `${c.summary}${c.due_date ? ` · by ${c.due_date}` : ""}`,
+        summary: `${c.summary}${c.due_date ? ` · by ${c.due_date}` : ""}${doubt}`,
         payload: { kind: c.kind, link, due: c.due_date || null },
         application_id: match.applicationId,
         urgency: c.due_date ? 8 : 6,
         created_by: "agent:inbox",
       });
     }
-    if (match.applicationId || match.who === "sponsor") await afterAdmissionMail(userId, c, match, link).catch(() => {});
+    if (proved && (match.applicationId || match.who === "sponsor")) await afterAdmissionMail(userId, c, match, link).catch(() => {});
   }
   // scam shield (opt-in): emails beyond the applicant's schools that look like the scams aimed at applicants
   await import("@/lib/scam-server").then((x) => x.scamPass(userId, [...domains.keys()], jobId)).catch(() => 0);
@@ -310,6 +333,8 @@ export async function findDecisionMail(userId: string, applicationId: string, jo
   const q = `${admitQuery(roots, p.schools.name).replace(/newer_than:\S+/, "").trim()} newer_than:120d`.replace("(admission OR", "(decision OR waitlist OR unfortunately OR admission OR");
   const mails = await recentMail(userId, q, 5).catch(() => []);
   for (const m of mails) {
+    // the search also matches emails that only name the school: a decision counts from the school's own address
+    if (!m.proved || !roots.includes(hostRoot(senderDomain(m.from)))) continue;
     const c = await classify(userId, m, mailText(m), "school", jobId);
     const decision = ACT[c.kind];
     if (!decision || decision === "interview") continue;

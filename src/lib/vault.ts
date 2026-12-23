@@ -2,7 +2,7 @@ import "server-only";
 import { randomInt } from "node:crypto";
 import { admin } from "@/lib/supabase/admin";
 import { decrypt, encrypt, firstKeyHash } from "@/lib/crypto";
-import { hostRoot } from "@/lib/verify-mail";
+import { hostOfUrl, hostRoot, sameSite } from "@/lib/site-trust";
 import { DEFAULT_POLICY, buildPassword, type PasswordPolicy } from "@/lib/password-policy";
 
 // portal logins the agents create for the applicant. their email, a generated password, encrypted at rest.
@@ -50,16 +50,33 @@ export async function saveAnswers(id: string, host: string, email: string, repla
   return !error;
 }
 
-// the login for a portal. portals often move sign-in to another subdomain (apply.x.edu -> login.x.edu) or an
-// identity host, so after the exact host we try this application's own login, then any login on the same site.
+// which saved login belongs on this host. The exact host first; then one made on the same school's site (sign-in often
+// moves from apply.x.edu to login.x.edu); then this application's own login, but only on the application form the
+// student applies through. Never on any other site: a page that merely asks for a password used to get the one saved
+// for the application (audit, 23 dec 2026)
+type LoginRow = { portal_host: string; application_id: string | null; created_at: string };
+export function pickLogin<T extends LoginRow>(rows: T[], host: string, applicationId?: string, formHosts: string[] = []): T | null {
+  const newest = [...rows].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  const own = newest.filter((r) => applicationId && r.application_id === applicationId);
+  return (
+    rows.find((r) => r.portal_host === host) ??
+    own.find((r) => sameSite(r.portal_host, host)) ??
+    newest.find((r) => sameSite(r.portal_host, host)) ??
+    (formHosts.some((f) => sameSite(f, host)) ? own[0] : undefined) ??
+    null
+  );
+}
+
 export async function getLogin(userId: string, host: string, applicationId?: string): Promise<PortalLogin | null> {
   // every column: answers_enc exists from migration 0047
   const { data } = await admin().from("portal_accounts").select("*").eq("user_id", userId);
   const rows = data ?? [];
-  const pick =
-    rows.find((r) => r.portal_host === host) ??
-    (applicationId ? rows.filter((r) => r.application_id === applicationId).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0] : undefined) ??
-    rows.find((r) => hostRoot(r.portal_host) === hostRoot(host));
+  let pick = pickLogin(rows, host, applicationId);
+  // a login of this application's, made on another site than this one: is this the application's own form?
+  if (!pick && applicationId && rows.some((r) => r.application_id === applicationId)) {
+    const { data: app } = await admin().from("applications").select("portal_url").eq("id", applicationId).eq("user_id", userId).maybeSingle();
+    pick = pickLogin(rows, host, applicationId, [hostOfUrl(app?.portal_url)].filter(Boolean));
+  }
   return pick ? { id: pick.id, login_email: pick.login_email, password: decrypt(pick.password_enc), status: pick.status, answers: answersOf(pick) } : null;
 }
 

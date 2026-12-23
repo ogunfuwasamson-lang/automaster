@@ -2,8 +2,8 @@
 
 Where things live in Ivyward, and which file to open for a given job. Start at the README for what the product does;
 come here to find the code. Keep this file up to date when you add, move or retire a module: `tests/docs.test.ts` fails
-when a file in `src/lib` or `src/agents` is missing here. Last brought up to date 22 Dec 2026 (the December audit's
-fixes, migrations to 0056).
+when a file in `src/lib` or `src/agents` is missing here. Last brought up to date 23 Dec 2026 (the second December
+audit's fixes, migrations to 0057).
 
 ## Top level
 
@@ -15,7 +15,7 @@ fixes, migrations to 0056).
 | `src/components/` | React components, grouped by area |
 | `src/content/` | Written library content (guides, university notes, glossary) |
 | `src/middleware.ts` | Sign-in gate; lists the public paths |
-| `supabase/migrations/` | Database schema, numbered (`0001_init.sql` to `0056`: 57 files, as 0013 was never used and 0043 and 0044 have two files each); `cron.sql` schedules the worker from `pg_cron` (a backup to Agent37's scheduler) |
+| `supabase/migrations/` | Database schema, numbered (`0001_init.sql` to `0057`: 58 files, as 0013 was never used and 0043 and 0044 have two files each); `cron.sql` schedules the worker from `pg_cron` (a backup to Agent37's scheduler) |
 | `supabase/functions/` | Edge functions that load the institution registries into `hed_institutions` (`import-hed`, `import-ipeds`, `import-ofs`) |
 | `extension/` | The Chrome extension (built from source by `scripts/build-extension.mjs`, `npm run build:extension`) |
 | `deploy/agent37/` | Production deploy: `deploy.sh`, `Dockerfile`, `cron.mjs` (hits `/api/worker` every 60s), `front.mjs`, `start.sh`, `healthy.sh` (is a server up, and does it stay up), `clean-key.sh` and `try-key.sh` (a new Supabase key without what was pasted along with it, and does it work), `env.example` (every setting's name) |
@@ -136,7 +136,8 @@ The part most fixes touch. Read in this order:
 | `lib/runner.ts` | Model-backed field mapping and decisions for fields the rules don't cover |
 | `lib/runner-guard.ts` | Stops a run that keeps failing on the same page; rechecks back off; after three runs in a day a run gets a smaller budget (`leanRun()`) |
 | `lib/requeue.ts` | When a stopped application restarts by itself (profile change, Gmail connected, sweeps, left "running" with no job) |
-| `lib/vault.ts` | Portal logins the agents create: generated passwords, encrypted |
+| `lib/vault.ts` | Portal logins the agents create: generated passwords, encrypted, given only to the site they were made for |
+| `lib/site-trust.ts`, `lib/school-sites.ts` | Whose site an address is (shared hosting, systems only schools can use), and which sites are this application's school's |
 | `lib/verify-mail.ts` | Finds codes, links and emailed logins in a school's email; checks the email came from the portal |
 | `lib/browser.ts`, `lib/live.ts` | Cloud browsers and the live view |
 | `lib/never-fill.ts`, `lib/net-guard.ts` | Fields never typed into; addresses the browser may never reach |
@@ -198,8 +199,9 @@ The engine hooks the extension uses: `onFilled` (each answer put in), `beforeNex
 | `app/api/mail/*` | Gmail connect and callback |
 | `lib/inbox.ts`, `lib/mail-text.ts` | Reads school emails and classifies them; an email as readable plain text |
 | `lib/inbox-cadence.ts`, `lib/gmail-push.ts`, `lib/gmail-push-rules.ts` | How often each inbox is read; Gmail push (Pub/Sub) with polling as the fallback (`docs/GMAIL_PUSH.md`, `0044_gmail_push.sql`) |
-| `lib/followups.ts` | Acts on what a school email asks for |
-| `lib/outbox.ts`, `lib/mime.ts` | Outgoing mail with an undo window |
+| `lib/followups.ts` | What a school email asks for: dates on the calendar, and forms the agents fill in once the applicant has said yes (`fill_form` in `approvals`) |
+| `lib/mail-trust.ts` | Did this email come from who it says: shared mail services, and what Google confirmed about the sender |
+| `lib/outbox.ts`, `lib/mime.ts` | Outgoing mail: the agents' drafts wait for the applicant's yes (one notice per application), then an undo window |
 | `lib/mailer.ts`, `lib/ses.ts` | Ivyward's own email through up to four providers (Unosend, Resend, Brevo, SES), the next tried when one refuses |
 | `lib/email-layout.ts`, `lib/digest.ts`, `lib/weekly.ts`, `lib/activity.ts`, `lib/email-journey.ts`, `lib/mail-batch.ts` | The morning digest and Monday email: layout, the activity lines, the journey strip, sending in batches. An event shows in the feed or the digest only if `LABELS` in `lib/activity.ts` has words for it; while the AI is down the digest says the agents are paused |
 | `lib/notify.ts` | A notice to the applicant, once (keyed), with email only when asked for |
@@ -413,6 +415,7 @@ accounts are listed in `lib/team.ts`. Staff verdicts on catalog records are save
 | `tuition.test.ts` | A year's fee or the whole programme's; never a year read as a price |
 | `agent37-start.test.ts` | Both machines stay up after starting, and the deploy's health check isn't fooled by one that keeps restarting |
 | `try-key.test.ts` | The deploy tries a new Supabase key before using it (`deploy/agent37/try-key.sh`) |
+| `site-and-sender.test.ts`, `emailed-forms.test.ts`, `ask-before-sending.test.ts` | Whose site and whose email it is; a form from an email waits for a yes and is filled only on the site that was agreed; the agents' emails wait too (`tests/support/memory-db.ts` stands in for the database) |
 | `file-copies.test.ts` | What the hourly sweep sends and drops, and when it refuses to drop anything |
 | `kick.test.ts` | Which machine background work runs on, and what happens when the second one is down |
 | `cloudflare-worker.test.ts`, `unsubscribe.test.ts`, `staff-and-health.test.ts` | What Cloudflare may keep and who may frame us; stop links that ask first; the staff check in front of every staff route, the health check |

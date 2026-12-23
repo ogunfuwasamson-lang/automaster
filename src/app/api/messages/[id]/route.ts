@@ -3,7 +3,7 @@ import * as z from "zod/v4";
 import { requireUser } from "@/lib/supabase/server";
 import { admin } from "@/lib/supabase/admin";
 import { logEvent, recordOutcome } from "@/lib/events";
-import { schedule, cancel } from "@/lib/outbox";
+import { cancel, schedule, sentOrGone } from "@/lib/outbox";
 import { learnWaiver } from "@/lib/school-memory";
 
 // outreach drafts: the applicant edits, then sends through their connected gmail (with a short undo),
@@ -45,11 +45,13 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   if (b.action === "discard") {
     await db.from("messages").update({ status: "cancelled" }).eq("id", id);
     await db.from("threads").update({ status: "closed" }).eq("id", m.thread_id);
+    await sentOrGone(uid, applicationId, m.purpose as string | null).catch(() => {});
     return NextResponse.json({ ok: true });
   }
   if (b.action === "mark_sent") {
     await db.from("messages").update({ status: "sent", sent_at: new Date().toISOString() }).eq("id", id);
     await db.from("threads").update({ status: "open" }).eq("id", m.thread_id);
+    await sentOrGone(uid, applicationId, m.purpose as string | null).catch(() => {});
     const eventId = await logEvent({ userId: uid, actor: "user", action: "email.sent", applicationId, channel: "email", context: { purpose: m.purpose, messageId: id } });
     await recordOutcome({ userId: uid, eventId, applicationId: applicationId ?? undefined, kind: "proxy", label: "sent", source: "user" });
     return NextResponse.json({ ok: true });

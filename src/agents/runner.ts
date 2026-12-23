@@ -18,21 +18,23 @@ import { createLogin, getLogin, markLogin, rotatePassword } from "@/lib/vault";
 import { canReadMail } from "@/lib/gmail";
 import { encrypt, openJson } from "@/lib/crypto";
 import type { StorageState } from "@/lib/browser";
-import { runEngine } from "@/lib/cloud-engine";
+import { OFF_ASKED, runEngine } from "@/lib/cloud-engine";
 import { type EngineDeps } from "@/lib/engine-types";
 import { fromPlaywright } from "@/lib/engine-page";
 import { recordQuestions } from "@/lib/portal-questions";
 import { LEAN_VISION, leanRun, REPEAT_NOTE, recheckDelay, recheckLimit, stuckBudget, stuckMark } from "@/lib/runner-guard";
 import { looksLikePortal, normalizeUrl } from "@/lib/portal-url";
 import { checkPortal, crawlForApply } from "@/lib/apply-crawl";
-import { hostRoot as rootOf } from "@/lib/verify-mail";
+import { hostRoot as rootOf } from "@/lib/site-trust";
 import { notify } from "@/lib/notify";
 import { extensionPaired } from "@/lib/extension-paired";
 import { askToPay, paymentNeeded } from "@/lib/billing";
 import { ensureAiWorks, isOutage, tripAi } from "@/lib/ai-health";
-import { say } from "@/lib/followups";
+import { askToFill, ELSEWHERE, type FollowupRow, type FormOk, say, WAITING } from "@/lib/followups";
+import { schoolSites } from "@/lib/school-sites";
+import { hostOfUrl, mayFillAt, siteOf } from "@/lib/site-trust";
 import { caught, counted } from "@/lib/caught";
-import { effortToday, liveActive, movingAgain, type RunnerState, RUNS_PER_DAY, setRunner, stallAlert, userHalted } from "@/lib/runner-state";
+import { agentsHeld, effortToday, liveActive, movingAgain, type RunnerState, RUNS_PER_DAY, setRunner, stallAlert, userHalted } from "@/lib/runner-state";
 import { serverDeps } from "@/lib/runner-deps";
 import { BLOCKED_REASONS, carryOver, handOffToChrome, markSubmitted } from "@/lib/runner-after";
 const sentenceCase = (t: string) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);
@@ -124,46 +126,81 @@ export const runner: Record<string, Handler> = {
     const db = admin();
     const { data: f } = await db.from("followups").select("*").eq("id", followupId).eq("user_id", job.user_id).maybeSingle();
     if (!f || !f.url || !["queued", "working"].includes(f.status)) return { skipped: "nothing to do" };
-    const st = (f.state ?? {}) as RunnerState & { runs?: number };
+    const st = (f.state ?? {}) as RunnerState & { runs?: number; ok?: FormOk };
+    const siteAt = (u: string | null | undefined) => siteOf(hostOfUrl(u));
+    // never on the email's say-so: the applicant was shown the site and said yes to it (lib/followups). One queued
+    // before that was asked, or that has since moved, is asked now
+    if (!st.ok || st.ok.site !== siteAt(f.url)) {
+      const may = mayFillAt(f.url, await schoolSites(job.user_id, f.application_id));
+      await db.from("followups").update({ status: "needs_you", result_note: may ? WAITING : `${ELSEWHERE}${hostOfUrl(f.url)}, not the school's own site: yours to fill in`, updated_at: new Date().toISOString() }).eq("id", followupId);
+      if (may) await askToFill(job.user_id, f as FollowupRow);
+      return { waiting: may ? "the applicant's yes" : "the applicant: not the school's own site" };
+    }
+    const site = st.ok.site;
     if ((st.runs ?? 0) >= 4) {
       await db.from("followups").update({ status: "needs_you", result_note: "the agents couldn't finish this form after several tries", updated_at: new Date().toISOString() }).eq("id", followupId);
       return { gave_up: true };
     }
     await db.from("followups").update({ status: "working", updated_at: new Date().toISOString() }).eq("id", followupId);
     const sheet = await looseSheet(job.user_id, { id: followupId, school: f.school ?? "the school", applicationId: f.application_id, url: f.url });
-    const schoolRoot = (() => {
-      try {
-        return rootOf(new URL(normalizeUrl(f.url) ?? "").hostname);
-      } catch {
-        return "";
-      }
-    })();
     const storage = openJson<StorageState>(st.storage_enc);
     const { openBrowser } = await import("@/lib/browser");
     const ob = await openBrowser({ storage });
     const school = f.school ?? "The school";
     try {
       const page = ob.page;
-      await page.goto(normalizeUrl(st.last_url) ?? f.url, { waitUntil: "domcontentloaded", timeout: 45_000 });
+      await page.goto(st.last_url && siteAt(st.last_url) === site ? st.last_url : f.url, { waitUntil: "domcontentloaded", timeout: 45_000 });
       const host = () => new URL(page.url()).hostname;
+      // the pause button, or their "no" while it's being filled, stops it within a few seconds
+      let stopped = false;
+      let looked = Date.now();
+      const look = async () => {
+        looked = Date.now();
+        const { data: now } = await db.from("followups").select("status").eq("id", followupId).maybeSingle();
+        stopped = now?.status === "skipped" || (await agentsHeld(job.user_id));
+      };
       const readMail = await canReadMail(job.user_id).catch(() => false);
       const base = serverDeps({ userId: job.user_id, applicationId: f.application_id ?? followupId, jobId: job.id, sheet, readMail, host, goal: FOLLOWUP_GOAL[f.kind] ?? FOLLOWUP_GOAL.other });
       const deps: EngineDeps = {
         ...base,
-        shouldStop: () => false,
-        canSubmit: async () => ({ allowed: true, reason: "a form the agents complete for you from a school's email" }),
+        shouldStop: () => {
+          if (Date.now() - looked > 5000) void look().catch(() => {});
+          return stopped;
+        },
+        allowedSite: (u) => siteAt(u) === site,
+        canSubmit: async () => {
+          await look().catch(() => {});
+          return stopped ? { allowed: false, reason: "you paused the agents" } : { allowed: true, reason: "a form you asked the agents to complete" };
+        },
         isDone: (s) => FOLLOWUP_DONE.test(s.body.slice(0, 4000)),
         finalButton: /^(register|rsvp|sign me up|reserve|book( (it|now|this slot))?|confirm|submit|request|claim|send|complete|save)\b/i,
-        // accounts only on the school's own systems (a portal sign-in to claim a waiver), never on a third-party
-        // event platform
+        // accounts, and saved passwords, only on the site they said yes to (a sign-in to claim a waiver)
         createLogin: async (email, policy) => {
-          if (rootOf(host()) !== schoolRoot) throw new Error(`won't create an account on ${host()}`);
+          if (siteAt(page.url()) !== site) throw new Error(`won't create an account on ${host()}`);
           return base.createLogin(email, policy);
         },
         progress: async () => {},
       };
       const { outcome, state: next } = await runEngine(fromPlaywright(page), deps, { ...st, steps: 0, navCalls: 0, visionCalls: 0 }, 200_000);
-      const saved = { ...next, runs: (st.runs ?? 0) + 1, last_url: page.url(), storage_enc: encrypt(JSON.stringify(await ob.storage())) };
+      if (stopped) {
+        const { data: now } = await db.from("followups").select("status").eq("id", followupId).maybeSingle();
+        if (now?.status !== "skipped") await db.from("followups").update({ status: "needs_you", result_note: "stopped: you paused the agents before it was sent", updated_at: new Date().toISOString() }).eq("id", followupId);
+        return { stopped: true };
+      }
+      // the link led somewhere else than the site they were shown: nothing was filled there. Another of the school's
+      // own sites is asked about; anywhere else is theirs to look at
+      const moved = page.url();
+      if (outcome.kind === "needs_you" && outcome.note.startsWith(OFF_ASKED) && hostOfUrl(moved)) {
+        const may = mayFillAt(moved, await schoolSites(job.user_id, f.application_id));
+        const clean = moved.split("#")[0].slice(0, 1500);
+        const rest = { ...next, ok: undefined, last_url: undefined, storage_enc: undefined, runs: (st.runs ?? 0) + 1 };
+        await db.from("followups").update({ status: "needs_you", ...(may ? { url: clean } : {}), result_note: may ? WAITING : `${ELSEWHERE}${hostOfUrl(moved)}, not the school's own site: yours to fill in`, state: rest, updated_at: new Date().toISOString() }).eq("id", followupId);
+        await logEvent({ userId: job.user_id, actor: "agent:runner", action: "followup.moved", applicationId: f.application_id, context: { from: site, to: hostOfUrl(moved), asked: may } });
+        if (may) await askToFill(job.user_id, { ...(f as FollowupRow), url: clean });
+        else await notify({ userId: job.user_id, key: `followup-moved:${followupId}`, kind: "followup", urgent: true, title: `${school}: ${f.title} opens on another site`, body: `The link led to ${hostOfUrl(moved)}, which isn't ${school}'s own site, so your agents filled nothing in there. If you were expecting it, open it from the email.`, href: "/messages", actionLabel: "See the email" });
+        return { moved: hostOfUrl(moved) };
+      }
+      const saved = { ...next, ok: st.ok, runs: (st.runs ?? 0) + 1, last_url: page.url(), storage_enc: encrypt(JSON.stringify(await ob.storage())) };
       if (outcome.kind === "submitted") {
         await db.from("followups").update({ status: "done", result_note: f.kind === "register_event" ? "registered" : f.kind === "book_interview" ? "booked" : "sent", state: saved, updated_at: new Date().toISOString() }).eq("id", followupId);
         const what = f.kind === "register_event" ? `You're registered for ${f.title}` : f.kind === "claim_fee_waiver" ? `Your fee waiver request for ${school} is sent` : f.kind === "book_interview" ? `Your ${school} interview slot is booked` : `Done: ${f.title}`;
@@ -487,7 +524,12 @@ export const runner: Record<string, Handler> = {
       // the way through the portal this run found, for the next applicant (and this one's next run)
       await learnRoute(job.user_id, schoolId, (next.route ?? []).filter((x) => !(state.route ?? []).some((y) => y.page === x.page && y.button === x.button))).catch(counted("schoolMemory", undefined));
 
-      const halted = await userHalted(applicationId);
+      const halted = await userHalted(applicationId, job.user_id);
+      // all the agents paused from the dashboard: it keeps its place and carries on after Resume (lib/requeue)
+      if (halted === "held") {
+        await setRunner(applicationId, { runner_status: "ready", runner_note: "waiting: you paused the agents. Resume them on your dashboard and this one carries on", runner_state: { ...next, last_url: page.url(), storage_enc: encrypt(JSON.stringify(await ob.storage())) }, runner_session_id: null });
+        return { halted };
+      }
       if (halted) {
         // paused: keep where it got to (page, cookies) for Resume. cancelled: nothing to keep
         if (halted === "paused") await db.from("applications").update({ runner_state: { ...next, paused: true, last_url: page.url(), storage_enc: encrypt(JSON.stringify(await ob.storage())) }, runner_session_id: null }).eq("id", applicationId);

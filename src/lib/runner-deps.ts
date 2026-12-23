@@ -19,6 +19,7 @@ import type { FillSheet } from "@/lib/fillsheet";
 import { normalizeUrl } from "@/lib/portal-url";
 import { aiPausedNow } from "@/lib/ai-health";
 import { setRunner, userHalted } from "@/lib/runner-state";
+import { isSchoolSite } from "@/lib/school-sites";
 import { findResetLink, findResumeLink, findVerification, issuedLogin } from "@/lib/runner-mail";
 
 // what the form engine may ask the server for (its deps): the AI's choices, files, logins, mail and notes
@@ -147,7 +148,7 @@ export function serverDeps(c: DepsCtx): EngineDeps {
   let checkedAt = 0;
   const check = async () => {
     checkedAt = Date.now();
-    stopped = !!(await userHalted(c.applicationId));
+    stopped = !!(await userHalted(c.applicationId, c.userId));
     return stopped;
   };
   return {
@@ -168,6 +169,7 @@ export function serverDeps(c: DepsCtx): EngineDeps {
       return /^\s*no\b/i.test(String(data?.answer ?? ""));
     },
     canSubmit: () => submitDecision(c.userId, c.applicationId),
+    // a saved password goes to the site it was made for, or this application's own form, and nowhere else (lib/vault)
     existingLogin: () => getLogin(c.userId, c.host(), c.applicationId),
     createLogin: async (email, policy) => {
       const l = await createLogin(c.userId, c.applicationId, c.host(), email, policy);
@@ -247,9 +249,11 @@ export function serverDeps(c: DepsCtx): EngineDeps {
     resetLink: (since) => findResetLink(c.userId, c.host(), since),
     resumeLink: c.readMail ? () => findResumeLink(c.userId, c.host()) : undefined,
     portalUrl: c.goal ? null : normalizeUrl(c.sheet.portal_url),
-    // review A1: report a run that strays onto a site that isn't this application's; RUNNER_SITE_GUARD=enforce makes
+    // review A1: a run that strays onto a site that isn't this application's goes back and fills nothing there;
+    // RUNNER_SITE_GUARD=report only tells the operator
     // it go back instead of filling, off turns it off
-    siteGuard: process.env.RUNNER_SITE_GUARD === "enforce" ? "enforce" : process.env.RUNNER_SITE_GUARD === "off" ? "off" : "report",
+    siteGuard: process.env.RUNNER_SITE_GUARD === "report" ? "report" : process.env.RUNNER_SITE_GUARD === "off" ? "off" : "enforce",
+    schoolSite: (url) => isSchoolSite(c.userId, c.applicationId, url),
     strayed: async (url) => {
       const host = hostOf(url);
       await alert(`runner-stray:${c.applicationId}:${host}`, `${c.sheet.school}: the agents were on a site that isn't the application's`, {
@@ -257,7 +261,7 @@ export function serverDeps(c: DepsCtx): EngineDeps {
         school: c.sheet.school,
         site: host,
         portal: c.sheet.portal_url ?? "",
-        mode: process.env.RUNNER_SITE_GUARD === "enforce" ? "went back, filled nothing" : "reported only (RUNNER_SITE_GUARD=enforce to block)",
+        mode: process.env.RUNNER_SITE_GUARD === "report" ? "reported only (RUNNER_SITE_GUARD=report)" : "went back, filled nothing",
       }).catch(() => false);
       await logEvent({ userId: c.userId, actor: "agent:runner", action: "runner.strayed", applicationId: c.applicationId, channel: "portal", context: { site: host } }).catch(() => "");
     },

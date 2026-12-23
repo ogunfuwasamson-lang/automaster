@@ -8,6 +8,7 @@ import { confirmFact } from "@/lib/profile";
 import { scheduleConsolidate } from "@/agents/curator";
 import { drain } from "@/lib/jobs";
 import { recordDecision, type Decision } from "@/lib/decisions";
+import { kick } from "@/lib/kick";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -44,6 +45,16 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     const r = await recordDecision(uid, a.application_id, p.decision ?? "interview", { amount_usd: p.aid_amount_usd ?? 0 }, "inbox");
     if (!r.ok) return NextResponse.json({ error: r.error }, { status: 400 });
     after(() => drain("inline-decision", 1).catch(() => {}));
+  }
+
+  // a form from an email: filled in on their yes, on the site they were shown, or left alone
+  if (a.kind === "fill_form") {
+    const { answerFill } = await import("@/lib/followups");
+    const done = await answerFill(uid, a.payload as { followupId?: string; site?: string }, decision === "approve");
+    if (decision === "approve") {
+      if (!done) return NextResponse.json({ error: "that form was already dealt with" }, { status: 409 });
+      after(() => kick("/api/runner/work"));
+    }
   }
 
   // Ivyward AI's advice on where to apply (agents/advisor): yes adds the places and searches there

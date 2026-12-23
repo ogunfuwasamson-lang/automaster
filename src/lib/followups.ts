@@ -9,11 +9,19 @@ import { logEvent } from "@/lib/events";
 import { notify } from "@/lib/notify";
 import { sendInvite } from "@/lib/calendar";
 import { htmlToText } from "@/lib/mail-text";
+import { landing } from "@/lib/net-guard";
+import { hostOfUrl, mayFillAt, siteOf } from "@/lib/site-trust";
+import { schoolSites } from "@/lib/school-sites";
 
 // the follow-up engine. a school's email often asks for something the agents can simply do: register for the
 // webinar (which unlocks the fee waiver), claim the waiver through a form, fill a short form, book an interview
-// slot. this reads each school email for those, opens the link and does it, puts events in the calendar, keeps
-// reminding, and tells the applicant through Ivyward AI. works the same for every applicant.
+// slot. this reads each school email for those, asks the applicant, and on their yes opens the link and does it; puts
+// events in the calendar, keeps reminding, and tells the applicant through Ivyward AI. works the same for every
+// applicant.
+//
+// nothing in an email is filled in on the email's say-so. The applicant is asked first and shown the site's address
+// (askToFill); the agents only ever fill on the school's own site or an application system only schools can use; and
+// they stop if the page moves to a site the applicant wasn't asked about. A form anywhere else is the applicant's to open
 
 export const FOLLOWUP_KINDS = ["register_event", "claim_fee_waiver", "fill_form", "upload_document", "book_interview", "event", "other"] as const;
 
@@ -84,7 +92,7 @@ export function zonedToUtc(local: string, tz: string): Date | null {
   }
 }
 
-export async function findFollowups(userId: string, mail: Mail, ctx: { applicationId: string | null; school: string | null; messageId: string | null }, jobId?: string): Promise<number> {
+export async function findFollowups(userId: string, mail: Mail, ctx: { applicationId: string | null; school: string | null; messageId: string | null; sites?: string[] }, jobId?: string): Promise<number> {
   const links = mailLinks(mail);
   const body = mail.html ? htmlToText(mail.html) : mail.text;
   const { output } = await runStructured({
@@ -115,6 +123,7 @@ export async function findFollowups(userId: string, mail: Mail, ctx: { applicati
       school: ctx.school,
       applicationId: ctx.applicationId,
       messageId: ctx.messageId,
+      sites: ctx.sites,
     }).catch(() => false);
     if (ok) n++;
   }
@@ -134,12 +143,63 @@ export interface NewFollowup {
   school: string | null;
   applicationId: string | null;
   messageId: string | null;
+  sites?: string[]; // the school's own sites known from elsewhere: the domain a confirmed email came from
+}
+
+export type FollowupRow = { id: string; user_id?: string; application_id: string | null; kind: string; title: string; url: string | null; school: string | null; why: string | null };
+// what the applicant said yes to, kept with the follow-up: the site, and when
+export type FormOk = { site: string; at: string };
+const KIND = "fill_form";
+// how a form the agents won't fill in is marked: its link is never repeated in our own messages
+export const ELSEWHERE = "opens on ";
+export const WAITING = "waiting for your yes";
+
+// ask before filling in a form from an email: what it is, whose it is, and the address it opens on
+export async function askToFill(userId: string, f: FollowupRow): Promise<void> {
+  const db = admin();
+  const site = siteOf(hostOfUrl(f.url));
+  if (!f.url || !site) return;
+  const { data: open } = await db.from("approvals").select("id, payload").eq("user_id", userId).eq("kind", KIND).eq("status", "pending");
+  if ((open ?? []).some((a) => (a.payload as { followupId?: string; site?: string }).followupId === f.id && (a.payload as { site?: string }).site === site)) return;
+  const school = f.school ?? "a school";
+  const asks = f.kind === "register_event" ? "Register you for" : f.kind === "claim_fee_waiver" ? "Fill in the fee waiver form" : f.kind === "book_interview" ? "Book your slot for" : "Fill in this form for you";
+  await db.from("approvals").insert({
+    user_id: userId,
+    kind: KIND,
+    title: `${asks}: ${f.title}?`.slice(0, 200),
+    summary: `From an email by ${school}. It opens on ${hostOfUrl(f.url)}. If you say yes, the agents fill it in there with your name and contact details and, if it asks, your studies and documents.${f.why ? ` ${f.why}` : ""}`.slice(0, 600),
+    payload: { followupId: f.id, site, link: f.url, linkLabel: "Look at the form first" },
+    application_id: f.application_id,
+    urgency: f.kind === "claim_fee_waiver" || f.kind === "book_interview" ? 9 : 7,
+    created_by: "agent:inbox",
+  });
+}
+
+// the applicant's answer
+export async function answerFill(userId: string, payload: { followupId?: string; site?: string }, yes: boolean): Promise<boolean> {
+  const db = admin();
+  if (!payload.followupId || !payload.site) return false;
+  const { data: f } = await db.from("followups").select("id, url, status, state").eq("id", payload.followupId).eq("user_id", userId).maybeSingle();
+  if (!f || f.status === "done") return false;
+  const now = new Date().toISOString();
+  if (!yes) {
+    await db.from("followups").update({ status: "skipped", result_note: "you said no", updated_at: now }).eq("id", f.id);
+    return true;
+  }
+  const ok: FormOk = { site: payload.site, at: now };
+  await db.from("followups").update({ status: "queued", result_note: null, state: { ...((f.state as object) ?? {}), ok, runs: 0 }, updated_at: now }).eq("id", f.id);
+  await enqueue({ userId, agent: "runner", task: "followup", payload: { followupId: f.id }, idempotencyKey: `followup:${f.id}:${now}` });
+  return true;
 }
 
 // record one follow-up and set everything in motion: the browser job, the calendar invite, the reminders, the
 // notice, and a line from Ivyward AI in the chat
 export async function createFollowup(userId: string, f: NewFollowup): Promise<boolean> {
   const db = admin();
+  // a form the agents could do: where the link really leads, and whether that's a site they may fill in on
+  const url = f.act && f.url ? await landing(f.url).catch(() => f.url) : f.url;
+  const where = hostOfUrl(url);
+  const may = f.act && !!url && mayFillAt(url, [...(await schoolSites(userId, f.applicationId)), ...(f.sites ?? [])]);
   const { data: row, error } = await db
     .from("followups")
     .insert({
@@ -148,15 +208,15 @@ export async function createFollowup(userId: string, f: NewFollowup): Promise<bo
       message_id: f.messageId,
       kind: f.kind,
       title: f.title,
-      url: f.url,
+      url,
       school: f.school,
       why: f.why,
       unlocks: f.unlocks,
       event_start: f.start?.toISOString() ?? null,
       event_end: f.start ? new Date(f.start.getTime() + f.minutes * 60_000).toISOString() : null,
       deadline: f.deadline,
-      status: f.act ? "queued" : "done",
-      result_note: f.act ? null : f.start ? "in your calendar" : null,
+      status: f.act ? "needs_you" : "done",
+      result_note: may ? WAITING : f.act ? `${ELSEWHERE}${where || "another site"}, not the school's own site: yours to fill in` : f.start ? "in your calendar" : null,
     })
     .select("id")
     .single();
@@ -166,7 +226,7 @@ export async function createFollowup(userId: string, f: NewFollowup): Promise<bo
   // the calendar and the reminders
   let calendar = false;
   if (f.start && f.start.getTime() > Date.now()) {
-    calendar = await sendInvite(userId, { uid: id, title: f.school && !f.title.toLowerCase().includes(f.school.toLowerCase().split(" ")[0]) ? `${f.school}: ${f.title}` : f.title, start: f.start, end: new Date(f.start.getTime() + f.minutes * 60_000), url: f.url, description: f.why }, f.why).catch(() => false);
+    calendar = await sendInvite(userId, { uid: id, title: f.school && !f.title.toLowerCase().includes(f.school.toLowerCase().split(" ")[0]) ? `${f.school}: ${f.title}` : f.title, start: f.start, end: new Date(f.start.getTime() + f.minutes * 60_000), url: f.act && !may ? null : url, description: f.why }, f.why).catch(() => false);
     if (calendar) await db.from("followups").update({ calendar_sent_at: new Date().toISOString() }).eq("id", id);
     for (const [when, ms] of [["day", 24 * 3600_000], ["hour", 3600_000]] as const) {
       const at = f.start.getTime() - ms;
@@ -178,11 +238,11 @@ export async function createFollowup(userId: string, f: NewFollowup): Promise<bo
     if (at > Date.now()) await enqueue({ userId, agent: MAIL_AGENT, task: "remind", payload: { followupId: id, when: "deadline" }, runAt: new Date(at), idempotencyKey: `remind:${id}:deadline` });
   }
 
-  // the doing: a browser job opens the link and completes the form
-  if (f.act) await enqueue({ userId, agent: "runner", task: "followup", payload: { followupId: id }, idempotencyKey: `followup:${id}` });
+  // the doing waits for the applicant's yes, with the site's address in front of them
+  if (may) await askToFill(userId, { id, application_id: f.applicationId, kind: f.kind, title: f.title, url, school: f.school, why: f.why });
 
   const school = f.school ?? "A school";
-  const doing = f.act ? (f.kind === "register_event" ? "I'm registering you now" : f.kind === "claim_fee_waiver" ? "I'm filling in the waiver form for you now" : f.kind === "book_interview" ? "I'm booking a slot for you now" : "I'm completing it for you now") : "";
+  const doing = !f.act ? "" : may ? `Say yes on your dashboard and I'll ${f.kind === "register_event" ? "register you" : f.kind === "claim_fee_waiver" ? "fill in the waiver form" : f.kind === "book_interview" ? "book a slot" : "fill it in"} on ${where}` : `It opens on ${where || "another site"}, which isn't the school's own site, so that one is yours: open it from the email if you were expecting it`;
   const when = f.start ? f.start.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) + " UTC" : null;
   const line = [
     `${school} sent: ${f.title}${when ? ` on ${when}` : f.deadline ? `, due ${f.deadline}` : ""}.`,
@@ -198,13 +258,13 @@ export async function createFollowup(userId: string, f: NewFollowup): Promise<bo
     userId,
     key: `followup:${id}`,
     kind: "followup",
-    urgent: f.unlocks === "fee_waiver" || f.unlocks === "interview",
+    urgent: may || f.unlocks === "fee_waiver" || f.unlocks === "interview",
     title: `${school}: ${f.title}`.slice(0, 160),
     body: [f.why, doing ? `${doing}.` : "", calendar ? "Added to your calendar." : ""].filter(Boolean).join(" "),
-    href: f.applicationId ? `/applications/${f.applicationId}` : "/messages",
-    actionLabel: "See it",
+    href: may ? "/dashboard" : f.applicationId ? `/applications/${f.applicationId}` : "/messages",
+    actionLabel: may ? "Answer" : "See it",
   });
-  await logEvent({ userId, actor: "agent:inbox", action: "followup.found", applicationId: f.applicationId, context: { kind: f.kind, title: f.title, act: f.act, start: f.start?.toISOString() ?? null, unlocks: f.unlocks } });
+  await logEvent({ userId, actor: "agent:inbox", action: "followup.found", applicationId: f.applicationId, context: { kind: f.kind, title: f.title, act: f.act, site: where, asked: may, start: f.start?.toISOString() ?? null, unlocks: f.unlocks } });
   return true;
 }
 
@@ -219,11 +279,12 @@ export async function say(userId: string, content: string) {
 
 // a reminder fires: notify, and email for the ones that matter
 export async function remind(userId: string, followupId: string, when: string) {
-  const { data: f } = await admin().from("followups").select("title, school, why, url, event_start, deadline, status, application_id").eq("id", followupId).eq("user_id", userId).maybeSingle();
+  const { data: f } = await admin().from("followups").select("title, school, why, url, event_start, deadline, status, application_id, result_note").eq("id", followupId).eq("user_id", userId).maybeSingle();
   if (!f || f.status === "skipped") return { skipped: true };
   const school = f.school ? `${f.school}: ` : "";
   const title = when === "hour" ? `In an hour: ${school}${f.title}` : when === "day" ? `Tomorrow: ${school}${f.title}` : `Due in 2 days: ${school}${f.title}`;
-  await notify({ userId, key: `remind:${followupId}:${when}`, kind: "reminder", urgent: true, title, body: f.why ?? undefined, href: f.url ?? (f.application_id ? `/applications/${f.application_id}` : "/dashboard"), actionLabel: f.url ? "Open it" : "See it", email: true });
+  const link = f.result_note?.startsWith(ELSEWHERE) ? null : f.url;
+  await notify({ userId, key: `remind:${followupId}:${when}`, kind: "reminder", urgent: true, title, body: f.why ?? undefined, href: link ?? (f.application_id ? `/applications/${f.application_id}` : "/dashboard"), actionLabel: link ? "Open it" : "See it", email: true });
   await say(userId, `${title}. ${f.why ?? ""}`.trim());
   return { reminded: when };
 }

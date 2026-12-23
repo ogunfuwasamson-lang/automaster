@@ -1,6 +1,5 @@
 import { wrongAudience, type Level } from "@/lib/portal-check";
-import { platformOf } from "@/lib/portal-platforms";
-import { hostRoot } from "@/lib/verify-mail";
+import { applicationPlatform, hostOfUrl, hostRoot, openHosting, sameSite } from "@/lib/site-trust";
 // no db and no network of its own: everything outside the page comes in through deps, so the same
 // engine runs on vercel against browserbase and in tests against a local chromium.
 import { imageOnly, sizeLimit } from "@/lib/upload-limits";
@@ -44,25 +43,18 @@ export const offSite = (url: string, portalUrl?: string | null) => {
 };
 
 // is this page on one of this application's sites (review A1)? the portal's own site (apply.ox.ac.uk counts all of
-// ox.ac.uk), the portal the finder checked, a known application platform (slate, liaison, collegenet, ucas...), or a
-// sign-in provider (turned back from separately). Pages with no web address (about:blank) have nothing to fill
+// ox.ac.uk), the portal the finder checked, an application system only schools can use (slate, liaison, collegenet,
+// ucas...: by whose address it is, never by what the address looks like: anyone can have a "/register/" page), a
+// school's own corner of salesforce or power pages, when it carries the school's name, or a sign-in provider (turned
+// back from separately). Pages with no web address (about:blank) have nothing to fill
 export function onApplicationSite(url: string, portalUrl: string, state: Pick<EngineState, "portal">): boolean {
-  let host: string;
-  try {
-    const u = new URL(url);
-    if (u.protocol !== "https:" && u.protocol !== "http:") return true;
-    host = u.hostname.toLowerCase();
-  } catch {
-    return true;
-  }
-  const roots = [portalUrl, state.portal?.ok ? state.portal.url : null].flatMap((x) => {
-    try {
-      return x ? [hostRoot(new URL(x).hostname)] : [];
-    } catch {
-      return [];
-    }
-  });
-  return roots.includes(hostRoot(host)) || platformOf(url) !== null || IDP_HOST.test(host);
+  const host = hostOfUrl(url);
+  if (!host) return true;
+  const own = [portalUrl, state.portal?.ok ? state.portal.url : null].map((x) => hostOfUrl(x)).filter(Boolean);
+  if (own.some((h) => sameSite(h, host)) || applicationPlatform(host) || IDP_HOST.test(host)) return true;
+  // texas tech's "ttugradschool.my.site.com" from ttu.edu: the first word of the school's own address in the name
+  const names = own.filter((h) => !openHosting(h)).map((h) => hostRoot(h).split(".")[0]).filter((n) => n.length >= 3);
+  return openHosting(host) && names.some((n) => host.split(".")[0].includes(n));
 }
 
 // the application's checklist of sections (slate, liaison's quadrants, ellucian, dreamapply, the uk portals): the

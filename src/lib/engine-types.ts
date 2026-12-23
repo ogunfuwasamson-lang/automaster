@@ -157,10 +157,13 @@ export interface EngineDeps {
   resetLink?(since: number): Promise<string | null>;
   // where the application itself starts (to come back to after a wrong turn)
   portalUrl?: string | null;
-  // on a site that isn't this application's (review A1): "report" tells the operator and carries on (the default
-  // while it's checked against real runs), "enforce" fills nothing there and goes back, "off" does neither
+  // on a site that isn't this application's (review A1): "enforce" fills nothing there and goes back (the default since
+  // the audit of 23 dec 2026: one stray in six weeks of reports), "report" only tells the operator, "off" does neither
   siteGuard?: "off" | "report" | "enforce";
   strayed?(url: string): Promise<void>;
+  // is this another site the application may use: the programme's or school's own, or another university's (a joint
+  // programme that enrols through a partner)?
+  schoolSite?(url: string): Promise<boolean>;
   // the link a portal emailed to continue an application it has started ("we've sent you a link to complete the form")
   resumeLink?(): Promise<string | null>;
   // the value behind a profile field, to tell "the profile doesn't have it" from "the portal wouldn't take it"
@@ -169,6 +172,8 @@ export interface EngineDeps {
   // for jobs other than a whole application (a webinar registration, a waiver form): what the job is, and how
   // to tell it's finished. the button that completes it counts as "submit" (still checked with canSubmit).
   goal?: string;
+  // the only addresses this job may read or fill (a form from an email: the site the student said yes to)
+  allowedSite?(url: string): boolean;
   // the degree level applied for: buttons for another level ("Apply for a PhD degree" on a master's application)
   // are kept from the navigator
   level?: Level;

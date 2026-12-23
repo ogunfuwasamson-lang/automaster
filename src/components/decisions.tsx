@@ -11,13 +11,15 @@ export interface Decision {
   kind: string;
   title: string;
   summary: string | null;
-  payload: { topic?: string; options?: string[]; ids?: string[]; link?: string | null; due?: string | null };
+  payload: { topic?: string; options?: string[]; ids?: string[]; link?: string | null; linkLabel?: string; due?: string | null };
 }
 
 const VERBS: Record<string, [string, string, string]> = {
   // kind: [approve label, decline label, toast after approve]
   record_decision: ["Record it", "Not right", "Recorded"],
   school_action: ["Done", "Dismiss", "Marked done"],
+  // a form from an email (lib/followups askToFill)
+  fill_form: ["Yes, fill it in", "No", "Your agents are on it"],
   destination_advice: ["Add them to my search", "Keep my choices", "Added. Your agents are searching there"],
   us_visa_suspension: ["Drop my US applications", "Keep them for now", "Dropped. Your agents carry on with your other schools"],
   // after an admission (0041)
@@ -55,7 +57,7 @@ export function Decisions({ items }: { items: Decision[] }) {
               {d.summary && <p className="mt-0.5 text-sm text-muted">{d.summary}</p>}
               {d.payload.link && (
                 <a href={d.payload.link} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-sm text-foreground underline underline-offset-4">
-                  Open the email <ExternalLink className="size-3.5" aria-hidden />
+                  {d.payload.linkLabel ?? "Open the email"} <ExternalLink className="size-3.5" aria-hidden />
                 </a>
               )}
               {d.kind === "decision_check" && (

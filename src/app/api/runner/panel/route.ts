@@ -11,6 +11,7 @@ import { confirmFact } from "@/lib/profile";
 import { runStructured } from "@/lib/llm";
 import { notify } from "@/lib/notify";
 import { EXTENSION_VERSION } from "@/lib/extension";
+import { hostOfUrl, onOneOf } from "@/lib/site-trust";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -21,7 +22,6 @@ export const maxDuration = 60;
 
 const sha = (s: string) => createHash("sha256").update(s).digest("hex").slice(0, 16);
 const norm = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9@.]+/g, " ").trim();
-const hostRoot = (h: string) => h.replace(/^www\./, "").split(".").slice(-2).join(".");
 
 export async function GET(req: NextRequest) {
   const uid = await runnerUser(req);
@@ -178,21 +178,9 @@ export async function POST(req: NextRequest) {
   // checkin: what the portal says now, compared with last time
   const { data: row } = await db.from("applications").select("runner_state").eq("id", b.application).single();
   const st = (row?.runner_state ?? {}) as Record<string, unknown> & { checkin?: { hash?: string; summary?: string; at?: number; host?: string } };
-  let host = "";
-  try {
-    host = new URL(b.url).hostname;
-  } catch {
-    /* keep empty */
-  }
   // only the school's own portal (or where the last run ended): never a page some link led to
-  const known = [app.portal_url, (st as { last_url?: string }).last_url].filter(Boolean).map((u) => {
-    try {
-      return hostRoot(new URL(String(u)).hostname);
-    } catch {
-      return "";
-    }
-  });
-  if (!host || !known.includes(hostRoot(host))) return NextResponse.json({ ok: false, error: "not this application's portal" });
+  const host = hostOfUrl(b.url);
+  if (!onOneOf(b.url, [app.portal_url, (st as { last_url?: string }).last_url])) return NextResponse.json({ ok: false, error: "not this application's portal" });
   if (b.signedOut) {
     await db.from("applications").update({ runner_state: { ...st, checkin: { ...(st.checkin ?? {}), at: Date.now(), signedOut: true } } }).eq("id", b.application);
     return NextResponse.json({ ok: true, changed: false, signedOut: true });

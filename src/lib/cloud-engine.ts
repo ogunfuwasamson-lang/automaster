@@ -81,6 +81,9 @@ function askAboutNewApp(r: { outcome: Outcome; state: EngineState; filled: numbe
   return { ...r, outcome: { kind: "needs_you" as const, reason: "question" as const, note: "the application already on this portal seems to be for another program: answer whether the agents should start a new one" } };
 }
 
+// the note a run ends on when the page moved to a site the student wasn't asked about
+export const OFF_ASKED = "the form moved to ";
+
 export async function runEngine(page: Page, deps: EngineDeps, state: EngineState, budgetMs: number): Promise<{ outcome: Outcome; state: EngineState; filled: number }> {
   const end = Date.now() + budgetMs;
   // a Submit pressed before this run, with no confirmation since (a confirmation ends the application's runs)
@@ -119,6 +122,8 @@ async function runPass(page: Page, deps: EngineDeps, state: EngineState, budgetM
     await page.waitForLoadState("domcontentloaded").catch(() => {});
     await sleep(800);
     let s = await snap(page);
+    // a form from an email is filled on the site the student said yes to, and nowhere it leads
+    if (deps.allowedSite && !deps.allowedSite(s.url)) return { outcome: { kind: "needs_you", reason: "stuck", note: `${OFF_ASKED}${hostOf(s.url) || "another page"}` }, state, filled };
     arrived(state, s);
     noteProgress(state, s, classify(s));
     if (isBlockPage(s)) {
@@ -370,15 +375,15 @@ async function runPass(page: Page, deps: EngineDeps, state: EngineState, budgetM
       continue;
     }
     // a site that isn't this application's (review A1): not the portal's own, a known application platform or a
-    // sign-in provider. A page there can ask for anything. Reported to the operator for now; with RUNNER_SITE_GUARD
-    // set to enforce, nothing is filled there: back to the portal, and stop if it keeps happening
-    if (!deps.goal && deps.portalUrl && (deps.siteGuard ?? "report") !== "off" && !onApplicationSite(s.url, deps.portalUrl, state)) {
+    // sign-in provider. A page there can ask for anything, so nothing is filled: back to the portal, and stop if it keeps
+    // happening. The operator is told (RUNNER_SITE_GUARD=report only tells)
+    if (!deps.goal && deps.portalUrl && (deps.siteGuard ?? "enforce") !== "off" && !onApplicationSite(s.url, deps.portalUrl, state) && !(await deps.schoolSite?.(s.url).catch(() => false))) {
       const host = hostOf(s.url);
       if (!(state.strayHosts ?? []).includes(host)) {
         state.strayHosts = [...(state.strayHosts ?? []), host].slice(-10);
         await deps.strayed?.(s.url).catch(() => {});
       }
-      if (deps.siteGuard === "enforce") {
+      if ((deps.siteGuard ?? "enforce") === "enforce") {
         state.strayBacks = (state.strayBacks ?? 0) + 1;
         state.navHistory = [...(state.navHistory ?? []), `left ${host} (not part of this application): nothing filled there`].slice(-20);
         if (state.strayBacks > 2) return { outcome: { kind: "needs_you", reason: "stuck", note: `the portal kept sending the agents to ${host}, which isn't part of this application, so they filled nothing there. If it is part of applying, open the portal and finish that step yourself` }, state, filled };
