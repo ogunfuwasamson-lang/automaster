@@ -14,9 +14,6 @@ export type WaState = {
   linked?: boolean;
   canMessage?: boolean;
   sent?: { to: string; at: string; failed?: string };
-  // Ivyward has tried a number they typed, so they may carry on with email; and whether they did (lib/setup-steps)
-  emailOk?: boolean;
-  emailChosen?: boolean;
 };
 
 // linked once: a number that later replied STOP stays linked (their opt-out is respected, not asked again)
@@ -24,7 +21,7 @@ export const isLinked = (s: WaState) => s.status === "active" || !!s.linked;
 const NUMBER = `+${IVYWARD_WHATSAPP.slice(0, 3)} ${IVYWARD_WHATSAPP.slice(3, 6)} ${IVYWARD_WHATSAPP.slice(6, 9)} ${IVYWARD_WHATSAPP.slice(9)}`;
 const WA = "#128C7E";
 
-// setup's WhatsApp step (founder, 26 nov 2026: required for everyone who sets up on the web), as the three things
+// setup's WhatsApp step (it can be skipped: founder, 23 dec 2026), as the three things
 // that happen in order: they agree (an explicit opt-in, as Meta requires), connect, and it's linked. connecting: they
 // type their number and Ivyward messages them first, with a Connect button (founder, 30 nov 2026: 50 of 132 never
 // sent their code); sending the code from their own WhatsApp still works, below it. the page checks every 3 seconds

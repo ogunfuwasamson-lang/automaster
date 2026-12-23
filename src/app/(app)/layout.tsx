@@ -15,8 +15,6 @@ import { headers } from "next/headers";
 import { admin } from "@/lib/supabase/admin";
 import { balance } from "@/lib/wallet";
 import { CREDITS } from "@/lib/credit-prices";
-import { SETUP, countryFrom, needsWhatsApp } from "@/lib/setup-steps";
-import { choseEmail } from "@/lib/whatsapp-server";
 
 // the signed-in app is private: keep it out of search results
 export const metadata = { robots: { index: false, follow: false } };
@@ -26,16 +24,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!auth) redirect("/login");
   const { sb, user } = auth;
   const head = await headers();
-  // WhatsApp is required in setup for accounts made since 26 nov 2026 (founder's call): until their number is
-  // linked, the app sends them back to that step. a number that later replied STOP stays linked; where WhatsApp is
-  // blocked (lib/setup-steps) it's optional, and someone whose number WhatsApp can't reach can choose email
-  const mustLinkWhatsApp = needsWhatsApp(user.created_at, false, countryFrom(head));
   // where they are decides how they pay: recorded once, from the first signed-in visit (Vercel's country header)
   const country = head.get("x-vercel-ip-country");
   // what every page's header shows, all at once: none of these waits on another (review G2: they used to run one
   // after another, four or five extra round trips on every page)
-  const [wa, { count: approvals }, { count: runner }, { data: cords }, { data: prof }, { count: admits }, unreadQ, noticeQ, credits, bc, emailInstead] = await Promise.all([
-    mustLinkWhatsApp ? admin().from("whatsapp_contacts").select("linked_at").eq("user_id", user.id).maybeSingle() : Promise.resolve(null),
+  const [{ count: approvals }, { count: runner }, { data: cords }, { data: prof }, { count: admits }, unreadQ, noticeQ, credits, bc] = await Promise.all([
     sb.from("approvals").select("id", { count: "exact", head: true }).eq("status", "pending"),
     sb.from("applications").select("id", { count: "exact", head: true }).in("runner_status", ["needs_you", "failed"]),
     sb.from("ripcords").select("id").eq("active", true).eq("scope_kind", "all").limit(1),
@@ -48,10 +41,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     // the credit balance beside the bell (lib/wallet); it opens the credits page
     balance(user.id).catch(() => null),
     country ? admin().from("profiles").select("billing_country").eq("id", user.id).maybeSingle() : Promise.resolve(null),
-    // someone who can't use WhatsApp and chose email isn't sent back (founder, 10 dec 2026)
-    mustLinkWhatsApp ? choseEmail(user.id).catch(() => false) : Promise.resolve(false),
   ]);
-  if (mustLinkWhatsApp && !wa?.data?.linked_at && !emailInstead) redirect(`/onboarding?step=${SETUP.whatsapp}`);
   const hasMove = (admits ?? 0) > 0;
   const needsYou = (approvals ?? 0) + (runner ?? 0);
   const unread = unreadQ.error ? 0 : (unreadQ.count ?? 0);

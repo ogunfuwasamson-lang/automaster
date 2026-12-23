@@ -285,11 +285,11 @@ Questions and documents:
 | `app/api/whatsapp/webhook/route.ts` | Meta's webhook: the verify check (GET) and every message to Ivyward's number (POST, signed with `WHATSAPP_APP_SECRET`) |
 | `app/api/whatsapp/route.ts` | Settings and setup actions: turn on, link a number, Connect, `email_instead` |
 | `lib/whatsapp.ts` | The Cloud API client (messages, templates); the number's and the account's ids are defaults here, the token and secrets come from the environment |
-| `lib/whatsapp-server.ts` | Linking a number, every incoming message, Ivyward AI's replies, STOP; `whatsappState()` and `choseEmail()` for setup |
+| `lib/whatsapp-server.ts` | Linking a number, every incoming message, Ivyward AI's replies, STOP; `whatsappState()` for setup and Settings |
 | `lib/whatsapp-onboard.ts`, `lib/whatsapp-flow.ts` | Signing up and setting up in the chat: email code, setup questions as buttons and lists, CV, shortlist, starting an application |
 | `lib/whatsapp-rules.ts`, `lib/whatsapp-after.ts` | When Ivyward messages first (one thing, at most one a day, never while they're on the site) and the message templates; the nudges after an admission |
 | `lib/whatsapp-sign.ts` | A written application as a PDF with a Sign button that signs that text and no other (`packetMark()`) |
-| `lib/setup-steps.ts` | Web setup's WhatsApp step: required since 26 Nov 2026, optional where WhatsApp is blocked, email for anyone it can't reach (`mayUseEmail()`) |
+| `lib/setup-steps.ts` | Web setup's screens by number, and the countries where WhatsApp is blocked. The WhatsApp step can be skipped since 23 Dec 2026 |
 | `components/whatsapp/link-whatsapp.tsx`, `app/onboarding/wizard.tsx` | The linking card and the setup wizard |
 | `agents/whatsapp.ts` | Work too slow for the webhook |
 
@@ -406,7 +406,7 @@ accounts are listed in `lib/team.ts`. Staff verdicts on catalog records are save
 | `move-plan.test.ts`, `after-admission.test.ts`, `move-redesign.test.ts` | The move plan and the visa's clock, the decision watch, offers, WhatsApp after an admission, credits, privacy, the money view, the agents' feed |
 | `monid.test.ts`, `scam.test.ts`, `markdown-safe.test.ts` | The Monid client, scam signals, safe markdown |
 | `evals.test.ts`, `evals-pages.test.ts` | Real portal questions and saved stop pages; `evals/baseline.json` only moves up |
-| `whatsapp*.test.ts`, `setup-steps.test.ts`, `setup-funnel.test.ts` | WhatsApp sign-up, Connect, follow-ups and signing; codes that work once (`whatsapp-safety.test.ts`); setup's WhatsApp step and the email way through |
+| `whatsapp*.test.ts`, `setup-steps.test.ts`, `setup-funnel.test.ts` | WhatsApp sign-up, Connect, follow-ups and signing; codes that work once (`whatsapp-safety.test.ts`); setup's screens, and that none of them holds anyone |
 | `engine-submit.test.ts`, `orphan-runs.test.ts`, `made-up-host.test.ts`, `extension-capture.test.ts`, `plain-note.test.ts` | What counts as submitted, a bot check or a payment page; runs nobody is working on; links to sites that don't exist; the extension's pictures; the notes' wording |
 | `funding-*.test.ts` | The funding catalog's rules, rechecks, public pages and the student's statuses |
 | `creator-terms.test.ts`, `credit-rules.test.ts`, `bachs.test.ts`, `nudge-rules.test.ts` | Creator pay, credits and backstops, payments, pay nudges |

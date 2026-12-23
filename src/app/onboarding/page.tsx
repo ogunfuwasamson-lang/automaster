@@ -41,7 +41,6 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
   // arriving from the public matcher (/match) with choices made before sign-up: keep them (only into an empty
   // profile) and open on the matches screen
   // back from google's screen (gmail or the calendar): the connect step again, with how it went
-  // (the wizard holds anyone past the WhatsApp step until their number is linked)
   let step = sp.mail ? SETUP.connect : sp.step ? Number(sp.step) || 1 : 1;
   const level = ["undergraduate", "masters", "phd"].includes(sp.level ?? "") ? (sp.level as "undergraduate" | "masters" | "phd") : null;
   const regions = (sp.regions ?? "").split(",").filter((r) => REGIONS[r]).slice(0, plan.maxRegions);
@@ -58,7 +57,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
     await startShortlist(uid, "matcher").catch(() => false);
     step = SETUP.matches;
   }
-  // where WhatsApp is blocked, its step is optional (lib/setup-steps): by where they're connecting from now, else
+  // where WhatsApp is blocked, its step says so (lib/setup-steps): by where they're connecting from now, else
   // where they first signed in from
   const blocked = blockedIn(countryFrom(await headers()) ?? (prof?.billing_country as string | null));
   return (

@@ -7,7 +7,7 @@ import { setupAction } from "@/lib/setup-funnel";
 export const runtime = "nodejs";
 
 // the applicant reached a setup screen, finished setup or pressed Skip (review P5/G7). Recorded once each per account,
-// so People › Growth shows where people stop in setup, the required WhatsApp step included (lib/setup-funnel)
+// so People › Growth shows where people stop in setup, the WhatsApp step included (lib/setup-funnel)
 export async function POST(req: NextRequest) {
   const auth = await requireUser();
   if (!auth) return NextResponse.json({ error: "unauthorized" }, { status: 401 });

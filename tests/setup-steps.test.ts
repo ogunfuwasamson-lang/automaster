@@ -1,14 +1,34 @@
-import { describe, it, expect } from "vitest";
-import { blockedIn, countryFrom, mayUseEmail, needsWhatsApp, SETUP } from "@/lib/setup-steps";
+import { describe, it, expect, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { blockedIn, countryFrom, SETUP } from "@/lib/setup-steps";
 
-describe("WhatsApp is required in web setup", () => {
-  it("holds accounts made since the change until their number is linked", () => {
-    expect(needsWhatsApp("2026-11-27T08:00:00.123456Z", false)).toBe(true);
-    expect(needsWhatsApp("2026-11-27T08:00:00.123456Z", true)).toBe(false);
+const S = vi.hoisted(() => ({ events: [] as { action: string; context?: { reason?: string } }[], state: { status: "off" } as Record<string, unknown> }));
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/supabase/server", () => ({ requireUser: async () => ({ user: { id: "u1" } }) }));
+vi.mock("@/lib/events", () => ({ logEvent: async (e: { action: string }) => (S.events.push(e), "e") }));
+vi.mock("@/lib/whatsapp-server", () => ({ whatsappState: async () => S.state, connectByMessage: async () => ({ ok: true }), turnOn: async () => S.state, turnOff: async () => S.state }));
+
+// founder, 23 dec 2026: linking WhatsApp in setup can be skipped (it was required from 26 nov)
+describe("WhatsApp in web setup can be skipped", () => {
+  const skip = async (country = "NG") => {
+    const { POST } = await import("@/app/api/whatsapp/route");
+    S.events = [];
+    const res = await POST(new Request("https://x/api/whatsapp", { method: "POST", headers: { "cf-ipcountry": country }, body: JSON.stringify({ action: "email_instead" }) }) as never);
+    return { status: res.status, reason: S.events[0]?.context?.reason };
+  };
+  it("by anyone, before typing a number, and says why in the record", async () => {
+    S.state = { status: "off" };
+    expect(await skip()).toEqual({ status: 200, reason: "skipped" });
+    expect(await skip("CN")).toEqual({ status: 200, reason: "blocked" });
+    S.state = { status: "pending", sent: { to: "x", at: "y", failed: "WhatsApp couldn't reach it" } };
+    expect(await skip()).toEqual({ status: 200, reason: "not_reached" });
   });
-  it("leaves earlier accounts alone", () => {
-    expect(needsWhatsApp("2026-11-20T08:00:00Z", false)).toBe(false);
-    expect(needsWhatsApp(null, false)).toBe(false);
+  it("and nothing in the app sends anyone back to the step", () => {
+    const layout = readFileSync("src/app/(app)/layout.tsx", "utf8");
+    expect(layout.match(/redirect\([^)]*\)/g)).toEqual(['redirect("/login")']);
+    const wizard = readFileSync("src/app/onboarding/wizard.tsx", "utf8");
+    expect(wizard).toContain("Skip for now");
+    expect(wizard).not.toMatch(/can't skip|preventDefault\(\);\s+setStep/);
   });
   it("comes after the matches and before Gmail", () => {
     expect(SETUP.matches).toBeLessThan(SETUP.whatsapp);
@@ -16,27 +36,10 @@ describe("WhatsApp is required in web setup", () => {
   });
 });
 
-describe("no WhatsApp: carrying on with email", () => {
-  it("opens once Ivyward has tried a number they typed, or where WhatsApp is blocked", () => {
-    expect(mayUseEmail({ blocked: null, tried: false })).toBe(false);
-    expect(mayUseEmail({ blocked: null, tried: true })).toBe(true);
-    expect(mayUseEmail({ blocked: "China", tried: false })).toBe(true);
-  });
-  it("stops sending them back to the step once they've chosen it", () => {
-    expect(needsWhatsApp("2026-12-06T08:00:00Z", false, "ET", true)).toBe(false);
-    expect(needsWhatsApp("2026-12-06T08:00:00Z", false, "ET", false)).toBe(true);
-  });
-});
-
 describe("where WhatsApp is blocked", () => {
-  it("makes the step optional by the country they connect from", () => {
-    expect(needsWhatsApp("2026-11-27T08:00:00Z", false, "CN")).toBe(false);
-    expect(needsWhatsApp("2026-11-27T08:00:00Z", false, "ru")).toBe(false);
-    expect(needsWhatsApp("2026-11-27T08:00:00Z", false, "NG")).toBe(true);
-    expect(needsWhatsApp("2026-11-27T08:00:00Z", false, null)).toBe(true);
-  });
   it("names the country, and leaves out places that only restrict calls", () => {
     expect(blockedIn("CN")).toBe("China");
+    expect(blockedIn("ru")).toBe("Russia");
     expect(blockedIn("AE")).toBeNull();
     expect(blockedIn("IR")).toBeNull();
     expect(countryFrom(new Headers({ "cf-ipcountry": "tm" }))).toBe("TM");

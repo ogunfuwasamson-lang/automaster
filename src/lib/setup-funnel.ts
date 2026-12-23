@@ -1,6 +1,6 @@
 // setup's screens as a funnel for People › Growth (review P5/G7): which screens each new account saw, and the last
-// one before it stopped. WhatsApp is required in setup (founder, 26 nov 2026); this shows what that step costs, it
-// doesn't change it. app/onboarding records each screen once (api/onboarding/seen). pure, so it's tested
+// one before it stopped. WhatsApp was required from 26 nov to 23 dec 2026 and can be skipped since (founder).
+// app/onboarding records each screen once (api/onboarding/seen). pure, so it's tested
 import { SETUP } from "@/lib/setup-steps";
 
 export const SETUP_STEPS = [
