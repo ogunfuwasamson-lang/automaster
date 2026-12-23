@@ -4,6 +4,7 @@ import { siteOf } from "@/lib/site-trust";
 // engine runs on vercel against browserbase and in tests against a local chromium.
 import type { EnginePage as Page } from "@/lib/engine-page";
 import { NEVER_FILL } from "@/lib/never-fill";
+import { foreignPage, isEnglishWay, isLanguageMenu } from "@/lib/other-languages";
 import { type EngineDeps, type EngineState, type Outcome, type Snapshot } from "@/lib/engine-types";
 import { clean, couldBeSubmitted, CREATE_SUBMIT, DANGEROUS, fileWant, FINAL, FORGOT, forThisLevel, handoffReason, insideApplication, isBlockPage, isCodeBox, NO_ACCOUNT, RESET_BTN } from "@/lib/engine-words";
 import { click, fillText, frameOf, sleep, snap } from "@/lib/engine-acts";
@@ -25,6 +26,47 @@ export function markNewApp(state: EngineState, label: string): boolean {
   return true;
 }
 export const NAV_BUDGET = 30; // model-driven steps per run
+// a school's site in another language that has an English version: asked for once on each site, before anything is typed
+// there. The student has to read the same form on their phone, and what goes into it is written in English.
+// true: something was pressed, so look at the page again
+export async function askForEnglish(page: Page, s: Snapshot, state: EngineState, deps: Pick<EngineDeps, "progress">): Promise<boolean> {
+  if (state.englishFrom) {
+    // it led away from the form (to the school's English front page): back to where the form was
+    const from = state.englishFrom;
+    state.englishFrom = undefined;
+    if (!s.allFields.length && !isBlockPage(s)) {
+      await page.goto(from, { timeout: 45_000 }).catch(() => {});
+      return true;
+    }
+  }
+  if (!s.allFields.length || (state.formPages?.length ?? 0) > 0 || !foreignPage(`${s.title} ${s.body}`, s.lang)) return false;
+  let site = "";
+  try {
+    site = new URL(s.url).hostname;
+  } catch {
+    return false;
+  }
+  if (!site || (state.englishTried ?? []).includes(site)) return false;
+  state.englishTried = [...(state.englishTried ?? []), site].slice(-12);
+  let way = s.buttons.find((b) => isEnglishWay(b.label, b.link));
+  const menu = way ? undefined : s.buttons.find((b) => isLanguageMenu(b.label));
+  if (menu) {
+    await click(page, menu.id);
+    await sleep(700);
+    way = (await snap(page)).buttons.find((b) => isEnglishWay(b.label, b.link));
+  }
+  if (!way) {
+    const picked = await frameOf(page).evaluate(() => (window as unknown as { __am?: { tongue?(): boolean } }).__am?.tongue?.() ?? false, undefined).catch(() => false);
+    if (!picked && !menu) return false;
+  }
+  state.englishFrom = s.url;
+  state.navHistory = [...(state.navHistory ?? []), "asked for the site in English"].slice(-12);
+  await deps.progress("opening the form in English");
+  if (way) await click(page, way.id);
+  await sleep(1200);
+  return true;
+}
+
 export const NEW_APP = /\b(start|create|begin) (a )?new application\b|\bnew application\b/i;
 
 // ask the navigator for one step and do it. returns null to keep looping, or an outcome to stop with.

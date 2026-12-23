@@ -1,13 +1,17 @@
 // what an applicant sees of the agents' work on one school's portal: a line of milestones and one plain sentence.
 // the raw runner note is written for the operator (what the page said, what the agents tried); the applicant gets
 // it only when the next step is theirs. pure, so the application page, the dashboard and the tests agree.
+import { appStoreUrl } from "@/lib/app-store";
 
 export type StageKey = "portal" | "account" | "signin" | "form" | "documents" | "pay" | "submitted";
 export type Stage = { key: StageKey; label: string; state: "done" | "now" | "next"; detail?: string };
 
 // the stops where the next step is the applicant's. every other stop (stuck on a page, a run that failed, a hang,
 // a portal we couldn't find) is ours: the operator is told and the applicant isn't asked to debug it
-export const YOURS = new Set(["account", "login", "verification", "payment", "unpaid", "captcha", "blocked", "question", "missing", "documents", "personal", "closed", "review", "credits"]);
+export const YOURS = new Set(["account", "login", "verification", "payment", "unpaid", "captcha", "blocked", "question", "missing", "documents", "personal", "closed", "review", "credits", "phone"]);
+
+// the form is being filled in on the applicant's own device, not in our cloud browser: no cloud job runs it
+export const onTheirDevice = (mode: string | null | undefined) => mode === "extension" || mode === "phone";
 
 export type RunView = {
   portal?: { url?: string; ok?: boolean; at?: number } | null;
@@ -21,6 +25,7 @@ export type RunView = {
   paymentAt?: number;
   resting?: string | null; // the day's effort cap was reached: carries on at this time (iso)
   wait?: { until: string | null; why: string } | null; // parked by the credit rules (lib/jobs noteRunnerWait)
+  phoneRefused?: boolean; // the school's site turns phones away as well
   oursSince?: number; // when it stopped on our side (agents/runner stallAlert): cleared when a run gets going again
 };
 
@@ -132,9 +137,15 @@ export function portalSentence(v: PortalInput): string {
       case "payment":
       case "unpaid":
         return `Everything is filled in. Pay the ${money(v.fee)}application fee and it's submitted.`;
+      case "phone":
+        return v.st?.formPages?.length || v.st?.signedIn
+          ? `Your place in ${school}'s form is kept. Carry on in the Ivyward app on your phone: the agents fill it in, and you press Submit.`
+          : `${school}'s site only trusts your own device, so the agents finish the form in the Ivyward app on your phone. You press Submit.`;
       case "captcha":
       case "blocked":
-        return `${school}'s application site only lets your own browser in. Add Ivyward to Chrome (free) and the agents finish it there.`;
+        return appStoreUrl() && !v.st?.phoneRefused
+          ? `${school}'s application site only trusts your own device. Get the free Ivyward app and the agents finish it on your phone.`
+          : `${school}'s application site only lets your own browser in. Add Ivyward to Chrome (free) and the agents finish it there.`;
       case "credits":
         return `The agents are waiting for credits to carry on with ${school}. Add credits and they start again within minutes.`;
       case "question":

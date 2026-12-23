@@ -17,7 +17,7 @@ export async function POST() {
     if (!isBlocked(st.reason as string | undefined, a.runner_note)) continue;
     await db
       .from("applications")
-      .update({ runner_mode: "extension", runner_status: "ready", runner_note: "queued for your Chrome", runner_state: { ...st, reason: null, rechecks: 0, samePageCount: 0, resume_at: null }, runner_session_id: null, runner_live_url: null, runner_updated_at: new Date().toISOString() })
+      .update({ runner_mode: "extension", runner_status: "ready", runner_note: "queued for your Chrome", runner_state: { ...st, wantsChrome: true, reason: null, rechecks: 0, samePageCount: 0, resume_at: null }, runner_session_id: null, runner_live_url: null, runner_updated_at: new Date().toISOString() })
       .eq("id", a.id);
     await db.from("jobs").update({ status: "cancelled", last_error: "moved to the applicant's chrome" }).eq("user_id", auth.user.id).eq("agent", "runner").eq("status", "queued").contains("payload", { applicationId: a.id });
     ids.push(a.id);

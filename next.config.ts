@@ -45,6 +45,8 @@ nextConfig.rewrites = async () => ({
   beforeFiles: [
     // OpenAI's domain check for the Ivyward app in ChatGPT (api/public/openai-challenge)
     { source: "/.well-known/openai-apps-challenge", destination: "/api/public/openai-challenge" },
+    // which links open in the iPhone app (api/public/apple-app)
+    { source: "/.well-known/apple-app-site-association", destination: "/api/public/apple-app" },
     { source: "/:kind(guides|scholarships|universities|study-abroad|features)/:slug((?!deadlines$)[a-z0-9-]+)", has: WANTS_MARKDOWN, destination: "/md/:kind/:slug" },
   ],
   afterFiles: [],

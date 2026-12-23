@@ -27,7 +27,8 @@ const Body = z.object({
         phone: str(40),
       }),
     )
-    .max(6),
+    .max(6)
+    .optional(), // left out: the referees on file stay as they are
 });
 
 // the details portals ask for. no id numbers: the runner leaves those for the applicant.
@@ -45,14 +46,15 @@ export async function POST(req: NextRequest) {
   if (badName) return NextResponse.json({ error: `your ${badName.replace(/_/g, " ")} has a number in it: check the spelling (exactly as on your passport)` }, { status: 400 });
   const { data: cur } = await db.from("profiles").select("portal_details").eq("id", uid).single();
   await db.from("profiles").update({ portal_details: { ...((cur?.portal_details as Record<string, unknown>) ?? {}), ...details } }).eq("id", uid);
-  await db.from("recommenders").delete().eq("user_id", uid);
-  if (parsed.data.recommenders.length) {
-    await db.from("recommenders").insert(parsed.data.recommenders.map((r) => ({ user_id: uid, name: r.name, email: r.email || null, title: r.title || null, organization: r.organization || null, relationship: r.relationship || null, phone: r.phone || null })));
+  const referees = parsed.data.recommenders;
+  if (referees) await db.from("recommenders").delete().eq("user_id", uid);
+  if (referees?.length) {
+    await db.from("recommenders").insert(referees.map((r) => ({ user_id: uid, name: r.name, email: r.email || null, title: r.title || null, organization: r.organization || null, relationship: r.relationship || null, phone: r.phone || null })));
   }
-  await logEvent({ userId: uid, actor: "user", action: "profile.details_saved", context: { recommenders: parsed.data.recommenders.length } });
+  await logEvent({ userId: uid, actor: "user", action: "profile.details_saved", context: referees ? { recommenders: referees.length } : { fields: Object.keys(details).length } });
   // referees with an email are on file now: applications that were waiting for them get their requests drafted
   // (the closer never asks the same person twice for the same application)
-  if (parsed.data.recommenders.some((r) => r.email)) {
+  if (referees?.some((r) => r.email)) {
     const { data: waiting } = await db.from("applications").select("id").eq("user_id", uid).in("status", ["preparing", "ready_for_review", "packet_approved"]).limit(20);
     for (const a of waiting ?? []) {
       await enqueue({ userId: uid, agent: "closer", task: "reference_requests", payload: { applicationId: a.id }, idempotencyKey: `refs:${a.id}:${new Date().toISOString().slice(0, 10)}` }).catch(() => null);

@@ -15,10 +15,13 @@ const LABELS: Record<string, string> = {
   "profile.patched": "updated your profile",
   "profile.consolidated": "cleaned up your profile",
   "preferences.updated": "saved your study preferences",
+  "goals.updated": "you updated your goals",
+  "ai.agreed": "you agreed to AI reading what you add",
   "interview.turn": "interview answer saved",
   "recon.requested": "started a programme search",
   "recon.planned": "planned the programme search",
   "recon.discovered": "found candidate programmes",
+  "program.asked": "you asked for a programme to be checked",
   "program.shortlisted": "shortlisted a programme",
   "program.researching": "still researching a programme",
   "program.dropped": "dropped a programme",
@@ -158,8 +161,8 @@ export function actorLabel(actor: string): string {
 }
 
 // the runner's own bookkeeping (every run starting, errors, page records): the operator's, not the applicant's
-const RUNNER_PLUMBING = /^runner\.(started|error|page|corrections|status_changed|moved_to_chrome|login_revealed|failed)$/;
-const APPLICANT_STOPS = new Set(["account", "login", "verification", "payment", "unpaid", "captcha", "blocked", "question", "missing", "documents", "personal", "closed", "review", "credits"]);
+const RUNNER_PLUMBING = /^runner\.(started|error|page|corrections|status_changed|moved_to_chrome|moved_to_phone|moved_to_cloud|login_revealed|failed)$/;
+const APPLICANT_STOPS = new Set(["account", "login", "verification", "payment", "unpaid", "captcha", "blocked", "question", "missing", "documents", "personal", "closed", "review", "credits", "phone"]);
 
 export function describe(e: EventRow): string | null {
   // internal plumbing stays out of the user's feed

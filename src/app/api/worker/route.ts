@@ -9,6 +9,8 @@ import { refreshPrices } from "@/lib/fx";
 import { fundingUrls, programmeUrls, publicUrls, schoolUrls, submitIndexNow } from "@/lib/indexnow";
 import { sendMonthlyAlerts } from "@/lib/deadline-alerts";
 import { sweepOrphans, sweepResumable } from "@/lib/requeue";
+import { pushActivities, pushDue } from "@/lib/push";
+import { sweepPhones } from "@/lib/phone";
 import { admin } from "@/lib/supabase/admin";
 import { enqueue } from "@/lib/queue";
 import { aiDown, aiPausedUntil, ensureAiWorks } from "@/lib/ai-health";
@@ -51,6 +53,7 @@ async function handle(req: NextRequest) {
   if (await due("prices")) await refreshPrices().catch(caught("prices", null));
   if (tick) await sweepResumable().catch(caught("resumable", 0));
   if (tick) await sweepOrphans().catch(caught("orphans", 0));
+  if (tick) await sweepPhones(now).catch(caught("phones", 0));
   // applications waiting on the applicant's sign-off with a deadline inside a week: remind them (once per step)
   if (tick) await nudgeReviews().catch(caught("nudgeReviews", 0));
   if (await due("redate")) await redateApplications().catch(caught("redate", null));
@@ -94,6 +97,9 @@ async function handle(req: NextRequest) {
   // the morning digests and reminders have their own drain: a hundred a minute (lib/mail-batch, review Capacity). no
   // AI writes them, so they go before the AI check below and keep going while agent work is paused
   const mailDue = await kickDrain(MAIL_AGENT).catch(caught("mailDrain", 0));
+  // alerts and Lock Screen progress for the phone apps (lib/push). no AI either
+  await pushDue(now).catch(caught("push", 0));
+  await pushActivities(now).catch(caught("push", 0));
   // the AI provider refused calls for an account reason (credit, key): hold the queue instead of failing it
   // (a pause that ran out is checked with one small call before any job starts)
   await ensureAiWorks().catch(caught("aiCheck", null));

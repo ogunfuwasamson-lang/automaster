@@ -9,7 +9,7 @@ import { dayLabel, shift } from "@/lib/move-plan";
 import { moveOn } from "@/lib/move-switches";
 import { monidReady } from "@/lib/monid";
 import { callTool } from "@/lib/monid-agent";
-import { carLinks, flightLinks, plusDays, stayLinks } from "@/lib/travel-links";
+import { carLinks, flightLinks, plusDays, stayLinks, wallClock } from "@/lib/travel-links";
 import type { TripOption } from "@/lib/move-types";
 
 // travel for an admitted applicant: flights that land a few days before orientation, somewhere to stay the first
@@ -59,7 +59,7 @@ async function searchFlights(s: Search, live: boolean): Promise<{ low: { price: 
     }
     const offers = (r?.data.offers ?? []).filter((o) => o.price > 0).sort((a, b) => a.price - b.price).slice(0, 6);
     for (const o of offers)
-      rows.push({ kind: "flight", source: `monid:${provider}`, title: `${o.airline || "Flight"}: ${s.home} to ${s.dest}`, detail: [o.stops === 0 ? "direct" : `${o.stops} stop${o.stops === 1 ? "" : "s"}`, o.duration, o.baggage].filter(Boolean).join(" · "), price: o.price, currency: o.currency || "USD", starts_at: ISO(o.depart_at), ends_at: ISO(o.arrive_at), url: http(o.url), offer_ref: provider === "jinko" ? o.offer_id || null : null });
+      rows.push({ kind: "flight", source: `monid:${provider}`, title: `${o.airline || "Flight"}: ${s.home} to ${s.dest}`, detail: [o.stops === 0 ? "direct" : `${o.stops} stop${o.stops === 1 ? "" : "s"}`, o.duration, o.baggage].filter(Boolean).join(" · "), price: o.price, currency: o.currency || "USD", starts_at: wallClock(o.depart_at), ends_at: wallClock(o.arrive_at), url: http(o.url), offer_ref: provider === "jinko" ? o.offer_id || null : null });
     if (offers[0]) low = { price: offers[0].price, currency: offers[0].currency || "USD" };
   }
   for (const l of links) rows.push({ kind: "flight", source: "links", title: `Search on ${l.label}`, detail: `${s.home} to ${s.dest}, ${dayLabel(s.depart)}`, price: null, currency: null, starts_at: null, ends_at: null, url: l.url, offer_ref: null });

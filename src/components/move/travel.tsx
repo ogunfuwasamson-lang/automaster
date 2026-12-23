@@ -24,7 +24,7 @@ async function post(body: Record<string, unknown>) {
 }
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const dateLabel = (d: string) => `${Number(d.slice(8, 10))} ${MON[Number(d.slice(5, 7)) - 1]}`;
-const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) + " UTC" : "");
+const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) + " local time" : "");
 const money = (n: number | null, c: string | null) => (n == null ? "" : (c ?? "USD").toUpperCase() === "USD" ? `$${Math.round(n).toLocaleString("en-US")}` : `${c} ${Math.round(n).toLocaleString("en-US")}`);
 const minutes = (detail: string | null) => {
   const m = /(\d+)\s*h(?:\s*(\d+)\s*m)?/i.exec(detail ?? "");

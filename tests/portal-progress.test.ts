@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ourSide, portalSentence, portalStages, stoppedFor, yourTurn } from "@/lib/portal-progress";
 import { appWaiting, waitingList, type WaitApp } from "@/lib/waiting";
 import { ACCEPT, levelOf, portalVerdict, wrongAudience } from "@/lib/portal-check";
@@ -88,6 +88,11 @@ describe("waiting for you", () => {
     expect(appWaiting(app({ reason: "account" }))).toMatchObject({ title: "Create your Missouri State University account", action: "Show me" });
     expect(appWaiting(app({ reason: "unpaid", fee: 60 }))).toMatchObject({ title: "Pay Missouri State University's $60 application fee", action: "Pay" });
     expect(appWaiting(app({ reason: "blocked" }))?.href).toBe("/connect-chrome?then=a1");
+    // the phone is the default once the app is in the App Store, except where a site turns phones away too
+    vi.stubEnv("APP_STORE_URL", "https://apps.apple.com/app/ivyward/id1");
+    expect(appWaiting(app({ reason: "blocked" }))).toMatchObject({ href: "/get-app?then=a1", action: "Get the app" });
+    expect(appWaiting(app({ reason: "blocked", phoneRefused: true }))?.href).toBe("/connect-chrome?then=a1");
+    vi.unstubAllEnvs();
   });
   it("essays to approve, then the packet to sign", () => {
     expect(appWaiting(app({ status: "ready_for_review", essaysApproved: 1, attested: false, runnerStatus: "idle" }))?.title).toBe("Read and approve 1 piece for Missouri State University");

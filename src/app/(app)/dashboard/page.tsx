@@ -184,7 +184,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     sb.from("approvals").select("id, title, kind, summary, payload").eq("status", "pending").order("urgency", { ascending: false }).limit(12),
     sb
       .from("applications")
-      .select("id, status, target_deadline, attested_at, runner_status, runner_note, reason:runner_state->>reason, resting:runner_state->>resting, programs(name, app_fee_usd, schools(name, country)), artifacts(kind, current_version, artifact_versions(version, user_approved_at))")
+      .select("id, status, target_deadline, attested_at, runner_status, runner_note, reason:runner_state->>reason, phoneRefused:runner_state->>phoneRefused, resting:runner_state->>resting, programs(name, app_fee_usd, schools(name, country)), artifacts(kind, current_version, artifact_versions(version, user_approved_at))")
       .not("status", "in", "(researching,dropped,withdrawn)")
       .order("target_deadline", { ascending: true, nullsFirst: false }),
     sb.from("events").select("id, application_id, context, created_at").eq("action", "artifact.ready_for_user").order("created_at", { ascending: false }).limit(4),
@@ -247,7 +247,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const waiting: WaitItem[] = waitingList(
     list.map((a) => {
       const e = essaysOf(a);
-      return { id: a.id, school: schoolOf(a), status: a.status, runnerStatus: a.runner_status, reason: (a as { reason?: string | null }).reason ?? null, note: a.runner_note, essaysTotal: e.total, essaysApproved: e.done, attested: !!(a as { attested_at?: string | null }).attested_at, fee: (a.programs as unknown as { app_fee_usd?: number | null }).app_fee_usd ?? null, questions: asked.get(a.id) ?? 0 };
+      return { id: a.id, school: schoolOf(a), status: a.status, runnerStatus: a.runner_status, reason: (a as { reason?: string | null }).reason ?? null, phoneRefused: (a as { phoneRefused?: string | null }).phoneRefused === "true", note: a.runner_note, essaysTotal: e.total, essaysApproved: e.done, attested: !!(a as { attested_at?: string | null }).attested_at, fee: (a.programs as unknown as { app_fee_usd?: number | null }).app_fee_usd ?? null, questions: asked.get(a.id) ?? 0 };
     }),
     setupTodo,
   );

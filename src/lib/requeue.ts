@@ -153,7 +153,7 @@ export async function resumeAfterMailConnected(userId: string): Promise<number> 
   const db = admin();
   const { data } = await db
     .from("applications")
-    .select("id, runner_state, runner_note")
+    .select("id, runner_state, runner_note, runner_mode")
     .eq("user_id", userId)
     .eq("status", "packet_approved")
     .in("runner_status", ["needs_you", "failed"]);
@@ -161,7 +161,8 @@ export async function resumeAfterMailConnected(userId: string): Promise<number> 
   for (const a of data ?? []) {
     const st = (a.runner_state ?? {}) as Record<string, unknown> & { reason?: string };
     const waiting = ["verification", "login", "account"].includes(st.reason ?? "") || /gmail|verification|password|email/i.test(a.runner_note ?? "");
-    if (!waiting) continue;
+    // a form on their phone carries on there, and asks for its code itself (lib/phone)
+    if (!waiting || a.runner_mode === "phone") continue;
     await db
       .from("applications")
       .update({ runner_status: "ready", runner_mode: "cloud", runner_note: "the school's email is in: carrying on", runner_state: { ...st, reason: null, samePageCount: 0, stuckRepeats: 0, reset: undefined, lookedForReset: false }, runner_updated_at: new Date().toISOString() })

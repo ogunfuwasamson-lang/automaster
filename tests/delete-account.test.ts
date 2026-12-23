@@ -5,6 +5,8 @@ const files = Array.from({ length: 2500 }, (_, i) => ({ name: `page-${String(i).
 const removed: string[] = [];
 let deleted = false;
 let failRemove = false;
+let order: string[] = []; // what happened, in the order it did
+let bachsDown = false;
 
 const bucket = {
   list: vi.fn(async (prefix: string, o: { limit: number; offset: number }) => {
@@ -23,12 +25,19 @@ vi.mock("@/lib/supabase/admin", () => ({
   admin: () => ({
     from: () => chain(),
     storage: { from: () => bucket },
-    auth: { admin: { deleteUser: async () => ((deleted = true), { error: null }) } },
+    auth: { admin: { deleteUser: async () => ((deleted = true), order.push("account deleted"), { error: null }) } },
   }),
 }));
 vi.mock("@/lib/gmail", () => ({ disconnect: async () => {} }));
 vi.mock("@/lib/gcal", () => ({ disconnectCalendar: async () => {} }));
-vi.mock("@/lib/billing", () => ({ endSubscription: async () => {} })); // tests/pay-when-sent.test.ts
+vi.mock("@/lib/apple-account", () => ({ revokeApple: async () => (order.push("Apple told"), true) }));
+vi.mock("@/lib/billing", () => ({
+  // tests/pay-when-sent.test.ts has what this one does
+  endSubscription: async () => {
+    if (bachsDown) throw new Error("the payment company is down");
+    order.push("Pro ended");
+  },
+}));
 
 const { deleteAccount } = await import("@/lib/delete-account");
 
@@ -36,6 +45,8 @@ beforeEach(() => {
   removed.length = 0;
   deleted = false;
   failRemove = false;
+  order = [];
+  bachsDown = false;
 });
 
 // review S9: listings stop at 1,000 entries, so files past them stayed in storage after the account was gone
@@ -53,5 +64,17 @@ describe("deleting an account", () => {
     const r = await deleteAccount("u1");
     expect(r.ok).toBe(false);
     expect(deleted).toBe(false);
+  });
+
+  // audit, 23 dec 2026: the account went, and the card kept being charged every month. What counts as a plan that can
+  // still renew is in tests/pay-when-sent.test.ts
+  it("ends Pro before anything else, then tells Apple", async () => {
+    expect(await deleteAccount("u1")).toEqual({ ok: true });
+    expect(order).toEqual(["Pro ended", "Apple told", "account deleted"]);
+  });
+  it("deletes nothing while Pro can't be ended, and says so", async () => {
+    bachsDown = true;
+    expect(await deleteAccount("u1")).toMatchObject({ ok: false, error: expect.stringMatching(/Pro has stopped renewing/) });
+    expect([deleted, removed.length, order]).toEqual([false, 0, []]);
   });
 });

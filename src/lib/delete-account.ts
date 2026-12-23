@@ -4,6 +4,7 @@ import { noteFailure } from "@/lib/caught";
 import { disconnect } from "@/lib/gmail";
 import { disconnectCalendar } from "@/lib/gcal";
 import { endSubscription } from "@/lib/billing";
+import { revokeApple } from "@/lib/apple-account";
 
 // delete an account for good: stop a Pro subscription renewing, stop the agents, revoke gmail and calendar, remove uploaded files, then delete the
 // sign-in itself. every table hangs off it with on delete cascade, so the rest goes with it.
@@ -17,6 +18,8 @@ export async function deleteAccount(uid: string): Promise<{ ok: true } | { ok: f
     await noteFailure("payments", e);
     return { ok: false, error: "we couldn't make sure that Pro has stopped renewing, so nothing was deleted. Try again in a few minutes." };
   }
+  // Pro bought in the App Store can only be stopped in the iPhone's settings: the app says so before they confirm
+  await revokeApple(uid).catch(() => false);
   await db.from("jobs").update({ status: "cancelled", last_error: "account deleted" }).eq("user_id", uid).in("status", ["queued", "running"]);
   await disconnect(uid).catch(() => {});
   await disconnectCalendar(uid).catch(() => {});

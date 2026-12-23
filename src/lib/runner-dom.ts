@@ -1,6 +1,9 @@
 // the in-page half of the cloud runner: injected into each portal page with page.evaluate.
 // kept as a string so it runs in the browser, not in node. it only reads the page and sets values;
 // all decisions (what to fill, whether to submit) are made server-side.
+// the part that knows controls (lists, dates, editors, drawn boxes, of any kit) is in runner-controls.ts
+import { CONTROLS } from "@/lib/runner-controls";
+
 export const DOM_HELPER = String.raw`
 (() => {
   if (window.__am) return;
@@ -70,14 +73,26 @@ export const DOM_HELPER = String.raw`
   const idOf = (el) => el.getAttribute("data-am-id") || (el.setAttribute("data-am-id", "f" + (++seq) + "_" + Math.random().toString(36).slice(2, 6)), el.getAttribute("data-am-id"));
   // validation messages sit next to fields ("Answer is required"): they're never the question
   const stripErr = (t) => (t || "").replace(/\b[\w ]{0,40}\b(is|are) (required|mandatory|missing|invalid)\b\.?/gi, " ").replace(/\bthis (field|question) is required\b\.?|\bplease (enter|select|choose|complete|provide)\b[^.]{0,40}\.?|\brequired field\b\.?|\binvalid (entry|value|format)\b\.?/gi, " ").replace(/\s+/g, " ").trim();
-  const labelFor = (el) => {
+  // the words the page's own code ties to a control: its label, the label round it, what names it, and (unless bare)
+  // its placeholder and title
+  const tied = (el, bare) => {
     const parts = [];
-    if (el.id) { const q = 'label[for="' + CSS.escape(el.id) + '"]'; const l = rootOf(el).querySelector(q) || one(q); if (l) parts.push(textOf(l)); }
-    const wrap = el.closest("label"); if (wrap) parts.push(textOf(wrap));
+    // the same words said twice (a label, and again as the box's name) count once
+    const add = (t) => { const f = " " + flat(t) + " "; if (t && !parts.some((p) => (" " + flat(p) + " ").includes(f) && f.trim())) parts.push(t); };
+    const say = (l) => (l && l.querySelector("i, mat-icon, [aria-hidden]") ? drawn(l, 300) : textOf(l));
+    if (el.id) { const q = 'label[for="' + CSS.escape(el.id) + '"]'; const l = rootOf(el).querySelector(q) || one(q); if (l) add(say(l)); }
+    const wrap = el.closest("label"); if (wrap) add(say(wrap));
     const by = el.getAttribute("aria-labelledby");
-    if (by) parts.push(by.split(/\s+/).map((i) => textOf(rootOf(el).getElementById ? rootOf(el).getElementById(i) : document.getElementById(i))).join(" "));
-    for (const a of ["aria-label", "placeholder", "title"]) if (el.getAttribute(a)) parts.push(el.getAttribute(a));
-    let own = stripErr(parts.join(" ").replace(/\s+/g, " ").trim());
+    if (by) add(by.split(/\s+/).filter((i) => i !== el.id).map((i) => say(rootOf(el).getElementById ? rootOf(el).getElementById(i) : document.getElementById(i))).join(" "));
+    for (const a of bare ? ["aria-label"] : ["aria-label", "placeholder", "title"]) {
+      const t = el.getAttribute(a);
+      // "Search" or "Select..." in a box that has a question already adds nothing to it
+      if (t && !(a !== "aria-label" && parts.length && NOTHING.test(t))) add(t);
+    }
+    return stripErr(parts.join(" ").replace(/\s+/g, " ").trim());
+  };
+  const labelFor = (el) => {
+    let own = tied(el);
     // a bare "Month"/"Day"/"Year" or very short label means little alone: prefix the row's question.
     // not for radio/checkbox options ("Yes", "No"): those are answers, their question comes from groupLabel.
     // (only for labels that say nothing alone: "Email", "City" or "Phone" are complete questions)
@@ -150,53 +165,17 @@ export const DOM_HELPER = String.raw`
   // a list is empty when nothing real is chosen: a blank value, or a placeholder shown ("Select…", "-- choose --").
   // not merely "the first option": manchester's "acting on behalf of applicants?" starts on No, its first option,
   // and looked unanswered for ever
-  const PLACEHOLDER = /^\s*(-+\s*)?(select|choose|please (select|choose)|pick|none selected|--+)\b|^\s*$/i;
+  const PLACEHOLDER = { test: (t) => /^\s*(-+\s*)?(select|choose|please (select|choose)|pick|none selected|--+)\b|^\s*$/i.test(t) || CHOOSE.test(t) };
   const isEmpty = (el) => el.tagName === "SELECT" ? (el.selectedIndex < 0 || !el.value || PLACEHOLDER.test((el.options[el.selectedIndex] || {}).text || "")) : el.type === "checkbox" ? !el.checked : el.type === "file" ? !(el.files && el.files.length) : !String(el.value || "").trim();
   const typeOf = (el) => el.tagName === "SELECT" ? "select" : el.tagName === "TEXTAREA" ? "textarea" : (el.type || "text").toLowerCase();
 
-  function fields(includeFilled) {
-    const out = []; const seen = new Set();
-    // the same label twice on a page (parent 1's and parent 2's "First name"): the later ones are numbered, counted
-    // over filled and empty boxes alike so a box keeps its number whatever is filled
-    const times = {};
-    const nth = (label) => { if (!label) return label; const k = label.toLowerCase(); times[k] = (times[k] || 0) + 1; return times[k] > 1 ? label + " (" + times[k] + ")" : label; };
-    for (const el of all("input, textarea, select")) {
-      const type = typeOf(el);
-      if (["hidden", "submit", "button", "reset", "image", "search"].includes(type) || !visible(el)) continue;
-      // cookie banners and site search aren't part of the application: never touch them
-      if (el.closest('#onetrust-consent-sdk, #onetrust-banner-sdk, [id*="cookie" i], [class*="cookie" i], [aria-label*="cookie" i], [id*="consent" i], [class*="consent" i], form[role="search"], [role="search"]')) continue;
-      if (type === "radio") {
-        if (!el.name || seen.has(el.name)) continue; seen.add(el.name);
-        const group = radioGroup(el);
-        const gl = nth(inSection(el, groupLabel(el)));
-        if (!includeFilled && group.some((g) => g.checked)) continue;
-        // "Will you be resident in the UK...? *": an asterisk anywhere in the question marks it required
-        out.push({ id: idOf(el), label: gl, type: "radio", name: el.name, options: group.map((g) => labelFor(g) || g.value), required: group.some((g) => g.required || g.getAttribute("aria-required") === "true") || /\*/.test(gl) || !!el.closest('[aria-required="true"], .required, .mandatory') });
-        continue;
-      }
-      const label = type === "checkbox" ? labelFor(el) : nth(inSection(el, labelFor(el)));
-      if (!includeFilled && !isEmpty(el)) continue;
-      const role = (el.getAttribute("role") || "").toLowerCase();
-      const combo = type === "text" && (role === "combobox" || /^(list|both)$/i.test(el.getAttribute("aria-autocomplete") || "") || !!el.getAttribute("list") || !!el.closest('[class*="select2" i], [class*="react-select" i], [class*="combobox" i], [class*="autocomplete" i], [class*="typeahead" i]'));
-      out.push({ id: idOf(el), label, type, combo: combo || undefined, name: el.name || undefined, autocomplete: el.autocomplete || undefined,
-        options: type === "select" ? [...el.options].map((o) => o.text.trim()) : undefined,
-        maxLength: el.maxLength > 0 && el.maxLength < 1000 ? el.maxLength : undefined,
-        required: el.required || el.getAttribute("aria-required") === "true" || /\*\s*$|\*\s*\(/.test(label) || (type !== "checkbox" && /\*/.test(label) && label.length < 200) });
-    }
-    // dropdowns that are a button opening a list (salesforce lightning's comboboxes, many react selects): a list
-    // field, with its options if the list is already on the page (lightning builds it on first opening)
-    for (const el of all('button[role="combobox"], [role="combobox"]:not(input):not(select):not(textarea), input[role="combobox"][readonly], button[aria-haspopup="listbox"]')) {
-      if (!visible(el) || el.closest('#onetrust-consent-sdk, [id*="cookie" i], [class*="cookie" i], [role="search"]')) continue;
-      const shown = ((el.tagName === "INPUT" ? el.value : textOf(el)) || "").trim();
-      const empty = !shown || /^(-+\s*)?(select|choose|please select|pick|none)\b/i.test(shown);
-      if (!includeFilled && !empty) continue;
-      const by = (el.getAttribute("aria-labelledby") || "").split(/\s+/).filter(Boolean).map((i) => one("#" + CSS.escape(i))).filter(Boolean).map(textOf).join(" ");
-      const label = (labelFor(el) || el.getAttribute("aria-label") || by || "").replace(shown, "").trim() || by || shown;
-      out.push({ id: idOf(el), label, type: "select", aria: true, name: el.getAttribute("name") || undefined, options: ariaOptions(el),
-        required: el.getAttribute("aria-required") === "true" || /\*/.test(label) || !!el.closest('[aria-required="true"], .slds-is-required, .required') });
-    }
-    return out.slice(0, 150);
-  }
+  const byId = (id) => one('[data-am-id="' + id + '"]');
+${CONTROLS}
+  // the questions on the page: the ones still to answer, or every one
+  const listOf = (found, includeFilled) => found.filter((x) => includeFilled || !x.filled).slice(0, 150).map((x) => ({
+    id: idOf(x.el), label: x.label, type: x.type, how: x.how, combo: x.combo, aria: x.aria, many: x.many, part: x.part || undefined, name: x.name, autocomplete: x.autocomplete, options: x.options, maxLength: x.maxLength, required: !!x.required,
+  }));
+  const fields = (includeFilled) => listOf(items(), includeFilled);
   // the options of a button-dropdown's list, if the list is on the page
   function ariaOptions(el) {
     const ctl = el.getAttribute("aria-controls") || el.getAttribute("aria-owns");
@@ -299,7 +278,8 @@ export const DOM_HELPER = String.raw`
     if (f.action === "choose") {
       // already showing that answer: leave it. re-choosing fires change, and peoplesoft reloads the page on every change
       if (el.tagName === "SELECT") { const o = [...el.options].find((x) => x.text.trim() === f.option); if (!o) return false; if (el.value === o.value && el.selectedIndex === o.index) return true; el.value = o.value; el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); return true; }
-      const hit = radioGroup(el).find((g) => (labelFor(g) || g.value) === f.option);
+      const group = groupOf(el);
+      const hit = group.find((g) => optionText(g) === f.option) || group.find((g) => (labelFor(g) || g.value) === f.option);
       if (!hit) return false; hit.click(); return true;
     }
     if (f.action === "check") { if (!el.checked) el.click(); return el.checked; }
@@ -324,14 +304,16 @@ export const DOM_HELPER = String.raw`
   // heading, a Pay button). "the fee can be paid by credit card" in a page's notes isn't one
   // ("Hong Kong I.D. Card Number" on hkust's forgot-password page is not a payment card either, nov 2026: it stopped a
   // run as "pay the fee" before the account existed)
+  const CARDS = /kreditkarte|kartennummer|debitkarte|lastschriftverfahren|carte (bancaire|de cr[eé]dit)|num[eé]ro de (la )?carte bancaire|tarjeta de (cr[eé]dito|d[eé]bito)|n[uú]mero de (la )?tarjeta|carta di (credito|debito)|cart[aã]o de (cr[eé]dito|d[eé]bito)|kaartnummer|kreditkort|betalkort|kortnummer|luottokortti|karta kredytowa|karty kredytowej|numer karty|kreditn[ií] karta|[cč][ií]slo karty|bankk[aá]rtya|kredi kart[ıi]|信用卡|クレジットカード|신용카드/i;
+  const CARD_BOX = /karteninhaber|kartennummer|pr[uü]f(ziffer|nummer)|g[uü]ltig bis|titulaire de la carte|cryptogramme|date d['’]expiration|num[eé]ro de (la )?carte|titular de la tarjeta|n[uú]mero de (la )?tarjeta|fecha de (vencimiento|caducidad)|c[oó]digo de seguridad|intestatario|numero (della )?carta|codice di sicurezza|titular do cart[aã]o|n[uú]mero do cart[aã]o|kaarthouder|kaartnummer|kortnummer|kortinnehavare|numer karty|[cč][ií]slo karty|kart numaras[ıi]/i;
   function payPage(body) {
     if (one('input[autocomplete^="cc-"]')) return true;
     if (all('iframe[src*="stripe"], iframe[src*="braintree"], iframe[src*="paypal"], iframe[src*="flywire"], iframe[src*="cybersource"], iframe[src*="authorize.net"]').some(inView)) return true;
-    const card = /\b(cardholder|card holder|cvv|cvc|credit card|debit card)\b/i.test(body) || /(?<!\b(?:i\.?\s?d\.?|identity|identification|student|national|hkid|id|insurance)\s)\bcard number\b/i.test(body);
+    const card = /\b(cardholder|card holder|cvv|cvc|credit card|debit card)\b/i.test(body) || CARDS.test(body) || /(?<!\b(?:i\.?\s?d\.?|identity|identification|student|national|hkid|id|insurance)\s)\bcard number\b/i.test(body);
     if (!card) return false;
-    if (all("input, select").some((e) => /\b(cardholder|name on card|card type|cvv|cvc|security code|expiry|expiration date)\b/i.test(labelFor(e)) || /(?<!\b(?:i\.?\s?d\.?|identity|identification|student|national|hkid|id|insurance)\s)\bcard number\b/i.test(labelFor(e)))) return true;
-    if ([...all("h1, h2, h3, legend")].some((e) => /\b(pay|payment|checkout)\b/i.test(textOf(e)))) return true;
-    return [...all(CLICKABLE)].some((e) => visible(e) && /^(pay|make (a )?payment|proceed to payment|continue to payment|checkout|submit (and|&) pay)\b/i.test(e.tagName === "INPUT" ? e.value : textOf(e)));
+    if (all("input, select").some((e) => /\b(cardholder|name on card|card type|cvv|cvc|security code|expiry|expiration date)\b/i.test(labelFor(e)) || CARD_BOX.test(labelFor(e)) || /(?<!\b(?:i\.?\s?d\.?|identity|identification|student|national|hkid|id|insurance)\s)\bcard number\b/i.test(labelFor(e)))) return true;
+    if ([...all("h1, h2, h3, legend")].some((e) => /\b(pay|payment|checkout)\b|\b(be)?zahl(ung|en)\b|\bpaiement\b|\bpagos?\b|\bpagament[oi]\b|\bbetal(ing|en|ning)\b|\bp[lł]atno[sś][cć]|\bplatba\b|\b[oö]deme\b/i.test(textOf(e)))) return true;
+    return [...all(CLICKABLE)].some((e) => visible(e) && /^((pay|make (a )?payment|proceed to payment|continue to payment|checkout|submit (and|&) pay|(jetzt )?(be)?zahlen|zur (zahlung|kasse)|zahlungspflichtig|payer|r[eé]gler|proc[eé]der au paiement|pagar|realizar (el )?pago|paga|procedi al pagamento|(nu )?betalen|afrekenen|betala|betal|zap[lł]a[cć]|zaplatit|fizet[eé]s|[oö]deme yap)(?![a-zà-ž]))/i.test(e.tagName === "INPUT" ? e.value : textOf(e)));
   }
   // the school saying the application is in. not advice about it ("once your application has been submitted you can...",
   // "application submitted: no"), and not an emailed "confirmation code"
@@ -344,21 +326,32 @@ export const DOM_HELPER = String.raw`
       if (/^\s*[?:]?\s*(no|not|never|pending)\b/i.test(after)) continue;
       return true;
     }
+    const other = /((bewerbung|antrag|zulassungsantrag|online-bewerbung)[^.!?]{0,60}(erfolgreich )?(übermittelt|eingereicht|abgeschickt|abgesendet|abgegeben|eingegangen)|(vielen )?dank für (ihre|deine) (online-)?(bewerbung|antragstellung)|(candidature|dossier|demande)[^.!?]{0,40}(bien )?été (bien )?(transmise?|envoyée?|soumise?|déposée?|reçue?|enregistrée?|validée?)|merci (pour|de) (votre|avoir (soumis|envoyé|déposé))[^.!?]{0,20}(candidature|dossier|demande)|(solicitud|postulación|candidatura|inscripción)[^.!?]{0,30}(ha sido |fue |se ha )?(enviada|presentada|registrada|recibida)( con éxito| correctamente)?|gracias por (enviar|presentar) (su|tu) (solicitud|postulación)|(domanda|candidatura)[^.!?]{0,40}(è stata )?(inviata|presentata|trasmessa|registrata)( con successo| correttamente)?|grazie per (aver (inviato|presentato)|la) [^.!?]{0,20}(domanda|candidatura)|(candidatura|inscrição)[^.!?]{0,30}(submetida|enviada|concluída|registada)( com sucesso)?|(aanmelding|aanvraag|sollicitatie)[^.!?]{0,40}(ontvangen|verstuurd|verzonden|ingediend)|bedankt voor (je|uw) (aanmelding|aanvraag)|(ansökan|ansøgning(en)?|søknad(en)?)[^.!?]{0,40}(skickats|inskickad|mottagen|sendt|modtaget|mottatt)|tack för din ansökan|tak for din ansøgning|takk for (din )?søknad(en)?|hakemu(s|ksesi)[^.!?]{0,30}(lähetetty|vastaanotettu)|(podanie|wniosek|zgłoszenie)[^.!?]{0,40}(został[oa]? )?(wysłan[eya]|przyjęt[eya]|złożon[eya])|přihláška[^.!?]{0,30}(odeslána|podána|přijata)|jelentkezés[^.!?]{0,40}(elküldve|beérkezett|sikeres)|başvurunuz[^.!?]{0,40}(alınmıştır|alındı|tamamlandı|gönderildi)|(申请|申請)[^。]{0,12}(已|成功)(提交|递交|送出)|出願[^。]{0,16}(完了|受け付け)|(지원|원서)[^.]{0,16}(완료|제출되었))/gi;
+    for (let m = other.exec(body); m; m = other.exec(body)) {
+      const near = (body.slice(Math.max(0, m.index - 90), m.index).split(/[.!?:]/).pop() || "") + " " + m[0];
+      const after = body.slice(m.index + m[0].length, m.index + m[0].length + 14);
+      if (/(^|[^\p{L}])(nachdem|sobald|wenn|falls|bevor|nicht|noch|muss|müssen|kann|können|après|une fois|lorsque|dès que|quand|avant|pas|doit|si (votre|ta|su|tu|la)|cuando|una vez|antes|después|no|debe|puede|quando|se (la|il|a|o|sua|tua|la tua)|prima|dopo|non|deve|após|assim que|não|als|nadat|zodra|voordat|niet|moet|när|innan|inte|efter|når|hvis|før|ikke|ennen|ei|jeśli|gdy|nie|pokud|není|nem|eğer|önce|değil)(?![\p{L}])/iu.test(near)) continue;
+      if (/^\s*[?:]?\s*(nein|non|no|não|nee|nej|nei|nie|ne|hayır)(?![\p{L}])/iu.test(after)) continue;
+      return true;
+    }
     return false;
   }
   function snapshot() {
     elCache = null; rootCache = null; // a fresh look, never the list kept for the scans inside one
     const body = (roots().length > 1 ? deepText() : textOf(document.body)).slice(0, 20000);
+    const found = items();
     return {
       url: location.href,
       title: document.title,
+      lang: (document.documentElement.getAttribute("lang") || "").slice(0, 12),
       body: body.slice(0, 4000),
       captcha: botCheck(),
       payment: payPage(body),
       confirmation: saysSubmitted(body),
       fingerprint: [...all("h1, h2, h3, legend, label")].slice(0, 40).map(textOf).join("|").slice(0, 2000),
-      fields: fields(false),
-      allFields: fields(true).map((f) => ({ id: f.id, label: f.label, type: f.type, name: f.name, autocomplete: f.autocomplete, required: f.required, aria: f.aria })),
+      fields: listOf(found, false),
+      allFields: listOf(found, true).map((f) => ({ id: f.id, label: f.label, type: f.type, how: f.how, name: f.name, autocomplete: f.autocomplete, required: f.required, aria: f.aria })),
+      folded: folded(),
       buttons: buttons(),
       // the browser's own checks (pattern, type, length): a box that breaks one stops the form posting and shows only
       // a tooltip, so the page "comes back" with nothing written on it. calgary's eID form works this way
@@ -439,7 +432,14 @@ export const DOM_HELPER = String.raw`
     for (let i = 0; i < vals.length; i++) h = (h * 31 + vals.charCodeAt(i)) | 0;
     return location.href + "|" + (document.body ? document.body.innerText.length : 0) + "|" + all("input,select,textarea").length + "|" + h + "|" + (a ? a.tagName + (a.getAttribute("data-am-mark") || "") : "") + "|" + scrollY;
   }
-  const byId = (id) => one('[data-am-id="' + id + '"]');
-  window.__am = { paying: () => { elCache = null; rootCache = null; return payPage((roots().length > 1 ? deepText() : textOf(document.body)).slice(0, 20000)); }, snapshot, apply, fields, pickOption, at, selectAt, marks, clearMarks, sig, byId, openOptions };
+  window.__am = {
+    paying: () => { elCache = null; rootCache = null; return payPage((roots().length > 1 ? deepText() : textOf(document.body)).slice(0, 20000)); },
+    snapshot, apply, fields, pickOption, at, selectAt, marks, clearMarks, sig, byId, openOptions,
+    // controls of any make (runner-controls.ts)
+    begin, look, choices, more, readAll, press, type, leave, setNative, took, keep, isOpen, opener, chooseIn, lookOf, turned,
+    write, shows: (id) => shows(byId(id)), showsNamed: (name) => { elCache = null; return shows(all("input, select, textarea").find((e) => e.name === name)); },
+    tongue,
+    searchy: (id) => { const e = byId(id); return !!e && (e.type === "search" || /search|go/.test(e.getAttribute("enterkeyhint") || "") || /search|find/i.test((e.placeholder || "") + " " + e.id + " " + e.name + " " + [...e.attributes].filter((a) => /^data-/.test(a.name)).map((a) => a.value).join(" "))); }, dateLook, cal, turn, setMonth, shut, calButton, partsOf, typePart, telLook, folded, gave, seeker, seek,
+  };
 })();
 `;

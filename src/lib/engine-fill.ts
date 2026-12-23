@@ -6,8 +6,9 @@ import { cleanLabel } from "@/lib/labels";
 import { NEVER_FILL } from "@/lib/never-fill";
 import { ABOUT_HELP } from "@/lib/fillsheet";
 import { type EngineDeps, type EngineState, type Login, type PortalQuestion, type Snapshot } from "@/lib/engine-types";
-import { clean, dateAs, fileWant, isSecAnswer, safeFileName, SEC_Q } from "@/lib/engine-words";
+import { DATE_COMPLAINT, clean, dateAs, fileWant, isSecAnswer, safeFileName, SEC_Q } from "@/lib/engine-words";
 import { click, fillText, frameOf, settle, sleep, snap } from "@/lib/engine-acts";
+import { putFile, putIn, readLists } from "@/lib/engine-controls";
 
 // putting the answers on the page: text, lists, dates, tick boxes and files, then checking what the page shows
 
@@ -73,7 +74,12 @@ export async function checkBeforeNext(page: Page, state: EngineState): Promise<v
 
 export async function valueOf(page: Page, id: string): Promise<string> {
   return frameOf(page)
-    .evaluate((i: string) => String(((window as unknown as { __am?: { byId?(x: string): Element | null } }).__am?.byId?.(i) as HTMLInputElement | null)?.value ?? ""), id)
+    .evaluate((i: string) => {
+      const am = (window as unknown as { __am?: { byId?(x: string): Element | null; shows?(x: string): string } }).__am;
+      const el = am?.byId?.(i) as HTMLInputElement | null;
+      // an editor or a drawn box has no value of its own: what it shows is its answer
+      return String((el && "value" in el && typeof el.value === "string" ? el.value : am?.shows?.(i)) ?? "");
+    }, id)
     .catch(() => "");
 }
 
@@ -160,40 +166,21 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 // the page says it couldn't read a date ("does not understand the date you entered. Example date: 12/31/2000"):
 // the date boxes that already hold one get typed again, now that the page shows its format
-const DATE_COMPLAINT = /(does not understand the date|invalid date|not a valid date|enter a valid date|date (is )?(invalid|in the wrong format)|date format)/i;
 export function dateRedo(s: Snapshot, already: PageField[]): PageField[] {
   if (!DATE_COMPLAINT.test(`${s.body.slice(0, 4000)} ${(s.errors ?? []).join(" ")}`)) return [];
   const have = new Set(already.map((f) => f.id));
   return s.allFields.filter((f) => f.type === "text" && /\b(date|birth|dob)\b/i.test(f.label) && !have.has(f.id)) as PageField[];
 }
 
-// a button-dropdown (salesforce lightning) whose list isn't built until it's opened: open it, read the options,
-// close it, so the choice is made from what's really there
-async function readAriaOptions(page: Page, fields: PageField[]) {
-  for (const f of fields.filter((x) => x.aria && !(x.options ?? []).length).slice(0, 12)) {
-    try {
-      await frameOf(page).click(`[data-am-id="${f.id}"]`, { timeout: 5_000 });
-      await sleep(700);
-      f.options = await frameOf(page)
-        .evaluate((i: string) => (window as unknown as { __am: { openOptions(i: string): string[] } }).__am.openOptions(i), f.id)
-        .catch(() => []);
-      await page.pressKey?.("Escape").catch(() => {});
-      await sleep(200);
-    } catch {
-      /* left without options: the mapper answers it as text, matched when chosen */
-    }
-  }
-}
-
-// choose in a button-dropdown: open it, click the option that matches
-async function chooseAria(page: Page, id: string, option: string): Promise<boolean> {
-  await frameOf(page).click(`[data-am-id="${id}"]`, { timeout: 8_000 });
-  await sleep(700);
-  const picked = await frameOf(page)
-    .evaluate((v: string) => (window as unknown as { __am: { pickOption(v: string): string | null } }).__am.pickOption(v), option)
-    .catch(() => null);
-  if (!picked) await page.pressKey?.("Escape").catch(() => {});
-  return !!picked;
+// a question whose list was read and has no choice matching the applicant's answer: kept with the school's own choices,
+// so that if nothing else settles it the applicant is asked to pick one
+const sameLabel = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().slice(0, 80);
+export const isUnfit = (state: EngineState, f: Pick<PageField, "label" | "options">) => (state.unfit ?? []).includes(sameLabel(cleanLabel(f.label, f.options)));
+// the applicant's details hold an answer for this question, and the school's form can take it
+export const hasAnswer = (deps: EngineDeps, state: EngineState, f: Pick<PageField, "label" | "options">) => !!deps.hasValue?.(f.label) && !isUnfit(state, f);
+function unfit(state: EngineState, f: PageField, choices: string[]) {
+  if (choices.length > 1) f.options = choices;
+  state.unfit = [...new Set([...(state.unfit ?? []), sameLabel(cleanLabel(f.label, f.options))])].slice(-30);
 }
 
 const DATE_BOX = /\b(date|birth|birthdate|dob|d\.o\.b)\b/i;
@@ -202,7 +189,7 @@ const DATE_VALUE = /^(\d{4}-\d{2}-\d{2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|[A-Za-z]
 export async function applyFills(page: Page, deps: EngineDeps, fields: PageField[], state?: EngineState): Promise<number> {
   const safe = fields.filter((f) => !NEVER_FILL.test(`${f.label} ${f.name ?? ""}`));
   if (!safe.length) return 0;
-  await readAriaOptions(page, safe);
+  await readLists(page, safe);
   return applyList(page, deps, safe, await deps.map(safe), state);
 }
 
@@ -224,13 +211,15 @@ export async function applyList(page: Page, deps: EngineDeps, safe: PageField[],
     }
   }
   // dates are kept as 2000-12-31; a text box on a page that shows its own format gets that format instead
-  if (fills.some((f) => f.action === "fill" && ISO_DATE.test(f.value) && safe.find((x) => x.id === f.id)?.type !== "date")) {
+  // (a date box says how it wants its own date: engine-controls.ts reads it there)
+  const plainDate = (f: Fill) => { const x = safe.find((y) => y.id === f.id); return f.action === "fill" && ISO_DATE.test(f.value) && x?.type !== "date" && x?.how !== "date" && x?.how !== "parts"; };
+  if (fills.some(plainDate)) {
     const hint = await frameOf(page)
       .evaluate((n: number) => (document.body?.innerText ?? "").slice(0, n), 20000)
       .catch(() => "");
     for (const f of fills) {
       const field = safe.find((x) => x.id === f.id);
-      if (f.action === "fill" && ISO_DATE.test(f.value) && field?.type !== "date") f.value = dateAs(f.value, `${field?.label ?? ""} ${hint} ${await page.url()}`);
+      if (f.action === "fill" && plainDate(f)) f.value = dateAs(f.value, `${field?.label ?? ""} ${hint} ${await page.url()}`);
     }
   }
   // a repeating section's second, third… entry: the rules map its boxes to edu1_/work1_ every time; move them on to
@@ -249,7 +238,7 @@ export async function applyList(page: Page, deps: EngineDeps, safe: PageField[],
   // a box that takes fewer characters than the answer: cut short lines at a word; never an essay (it's flagged)
   for (const f of fills) {
     const field = safe.find((x) => x.id === f.id);
-    if (f.action !== "fill" || !field?.maxLength || f.value.length <= field.maxLength) continue;
+    if (f.action !== "fill" || !field?.maxLength || f.value.length <= field.maxLength || (field.how && field.how !== "rich")) continue;
     if (f.source.startsWith("essay:")) {
       if (state) state.missingDocs = [...new Set([...(state.missingDocs ?? []), `a shorter "${cleanLabel(field.label, field.options).slice(0, 50)}" (the box takes ${field.maxLength} characters; yours has ${f.value.length})`])];
       Object.assign(f, { action: "skip", reason: "too long" });
@@ -287,7 +276,7 @@ export async function applyList(page: Page, deps: EngineDeps, safe: PageField[],
           .catch(() => ({ accept: "", near: "" }));
         const field = safe.find((x) => x.id === f.id);
         const file = await deps.file(f.file, fileWant(state, { accept: box.accept, text: `${field?.label ?? ""} ${box.near}` }));
-        await frameOf(page).setInputFiles(`[data-am-id="${f.id}"]`, { ...file, name: safeFileName(file.name) });
+        if (!(await putFile(page, field ?? { id: f.id, label: "", type: "file" }, { ...file, name: safeFileName(file.name) }))) continue;
         uploaded(state, f.file);
         n++;
         // uploads often finish in the background (a progress bar): let it end before the next step
@@ -296,19 +285,13 @@ export async function applyList(page: Page, deps: EngineDeps, safe: PageField[],
         continue;
       }
       const field = safe.find((x) => x.id === f.id);
-      if (field?.aria && (f.action === "choose" || f.action === "fill")) {
-        if (await chooseAria(page, f.id, f.action === "choose" ? f.option : f.value)) {
+      // lists, calendars, phone boxes, editors and drawn boxes of every make
+      const put = field ? await putIn(page, field, f) : null;
+      if (put) {
+        if (put.ok) {
           n++;
           await settle(page);
-        }
-        continue;
-      }
-      if (field?.combo && f.action === "fill") {
-        const sel = `[data-am-id="${f.id}"]`;
-        await frameOf(page).fill(sel, f.value, { timeout: 8_000 });
-        await sleep(900);
-        const picked = await frameOf(page).evaluate((v: string) => (window as unknown as { __am: { pickOption(v: string): string | null } }).__am.pickOption(v), f.value).catch(() => null);
-        if (picked) n++;
+        } else if (put.unfit && state) unfit(state, field!, put.unfit);
         continue;
       }
       // a date in a plain text box: typed key by key and tabbed out of. salesforce lightning's date box ignores a value
@@ -334,6 +317,11 @@ export async function applyList(page: Page, deps: EngineDeps, safe: PageField[],
         if (want && got && got !== want && !want.startsWith(got) && /[0-9]/.test(got) !== /[0-9]/.test(want)) {
           await fr.typeKeys(`[data-am-id="${f.id}"]`, f.value).catch(() => {});
         }
+        // it lets go of whatever a script puts in it: a hand has to
+        if (want && !got) {
+          await fr.typeKeys(`[data-am-id="${f.id}"]`, f.value).catch(() => {});
+          if (!(await valueOf(page, f.id)).trim() && !(fr.byHand && (await fr.byHand(`[data-am-id="${f.id}"]`, f.value).catch(() => false)))) n--;
+        }
       }
       // a list or tick box that sends the form to the server as soon as it changes (peoplesoft's
       // submitAction): wait for the reply, or it redraws the form over what gets typed next
@@ -343,7 +331,7 @@ export async function applyList(page: Page, deps: EngineDeps, safe: PageField[],
     } finally {
       if (n > n0 && state && f.action === "fill") {
         const fd = safe.find((x) => x.id === f.id);
-        if (fd && ["text", "email", "tel", "textarea", "number", "url"].includes(fd.type) && !fd.combo) {
+        if (fd && ["text", "email", "tel", "textarea", "number", "url"].includes(fd.type) && !fd.combo && !fd.how) {
           const key = `${await page.url()}`;
           const cur = state.pageFills?.page === key ? state.pageFills.items : [];
           state.pageFills = { page: key, items: [...cur.filter((x) => x.id !== f.id), { id: f.id, label: cleanLabel(fd.label, fd.options).slice(0, 80), type: fd.type, value: f.value }].slice(-60) };

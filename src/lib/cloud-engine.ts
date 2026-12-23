@@ -9,11 +9,12 @@ import { cleanLabel } from "@/lib/labels";
 import { nextLimit, TOO_LARGE } from "@/lib/upload-limits";
 import { NEVER_FILL } from "@/lib/never-fill";
 import { type EngineDeps, type EngineState, type Outcome, type Snapshot } from "@/lib/engine-types";
-import { ADD_ANOTHER, APPLY_STRONG, bestApply, CHANGE_PW, classify, clean, CLOSED, couldBeSubmitted, CREATE, CREATE_LOOSE, CREATE_SUBMIT, DANGEROUS, DEAD_END, DOWN, EMAIL_EXISTS, FINAL, FORGOT, goesSomewhere, goingRound, here, IDP_HOST, insideApplication, insideForm, isBlank, isBlockPage, isCodeBox, isSignIn, LEAD_PAGE, LOCKED, lockMinutes, LOGIN_LINK, LOGIN_REFUSED, missingNote, namedButton, NEXT, nextSection, offSite, onApplicationSite, PDF_ONLY, realFields, REGISTER_PAGE, saysAlreadySubmitted, SEC_A, SEC_Q, SECURITY_QA, SIGNIN, START, stepOf, USERNAME_TAKEN, VERIFY_BTN, withNumber, WRONG_PROGRAM } from "@/lib/engine-words";
+import { ADD_ANOTHER, APPLY_STRONG, bestApply, CHANGE_PW, classify, clean, CLOSED, couldBeSubmitted, CREATE, CREATE_LOOSE, CREATE_SUBMIT, DEAD_END, DOWN, EMAIL_EXISTS, FINAL, FORGOT, goesSomewhere, goingRound, here, IDP_HOST, insideApplication, insideForm, isBlank, isBlockPage, isCodeBox, isSignIn, LEAD_PAGE, LOCKED, lockMinutes, LOGIN_LINK, LOGIN_REFUSED, missingNote, namedButton, NEXT, nextSection, offSite, onApplicationSite, PDF_ONLY, realFields, REGISTER_PAGE, risky, saysAlreadySubmitted, SEC_A, SEC_Q, SECURITY_QA, SIGNIN, START, stepOf, USERNAME_TAKEN, VERIFY_BTN, withNumber, WRONG_PROGRAM } from "@/lib/engine-words";
 import { click, fillText, frameOf, lookUp, recentDialogs, Redrawn, sleep, snap } from "@/lib/engine-acts";
-import { acceptTerms, applyFills, applyList, ask, checkBeforeNext, dateRedo, securityQuestions, uploadByType, valueOf } from "@/lib/engine-fill";
+import { hasAnswer, acceptTerms, applyFills, applyList, ask, checkBeforeNext, dateRedo, securityQuestions, uploadByType, valueOf } from "@/lib/engine-fill";
+import { unfold } from "@/lib/engine-controls";
 import { fillHard, find, orOutage, reviewBeforeSubmit, termCheck } from "@/lib/engine-look";
-import { CHECK_CODE, clicked, emailCodeStep, mailedCode, markNewApp, NEW_APP, resetStep, stuckStep } from "@/lib/engine-nav";
+import { askForEnglish, CHECK_CODE, clicked, emailCodeStep, mailedCode, markNewApp, NEW_APP, resetStep, stuckStep } from "@/lib/engine-nav";
 
 // the milestones on each page arrived at. pure, so it's tested
 export function noteProgress(state: EngineState, s: Pick<Snapshot, "url" | "title" | "body" | "allFields">, kind: string) {
@@ -143,6 +144,9 @@ async function runPass(page: Page, deps: EngineDeps, state: EngineState, budgetM
       if (!isBlank(s)) state.navHistory = [...(state.navHistory ?? []), "waited for the page to draw itself"].slice(-12);
     }
 
+    // written in another language, with an English version: that one, before anything is typed
+    if (await askForEnglish(page, s, state, deps)) continue;
+
     // peoplesoft's "Look Up Country" search over the form (manchester, hec): search for the profile's value and pick it
     const lookTitle = [s.title, (s.fingerprint ?? "").split("|")[0]].find((t) => /^\s*look ?up\s+\S/i.test(t ?? "")) ?? "";
     if (lookTitle && (state.lookups ?? 0) < 6 && deps.fillFromKey) {
@@ -208,7 +212,7 @@ async function runPass(page: Page, deps: EngineDeps, state: EngineState, budgetM
         state.roundsAsked = [...(state.roundsAsked ?? []), mark].slice(-6);
         state.ring = [];
         const left = round.flatMap((k) => state.ringFields?.[k] ?? []).filter((f) => !/\boptional\b|facultati/i.test(f.label));
-        const unknown = left.filter((f) => !deps.hasValue?.(f.label) && !notAQuestion(state, f as PageField));
+        const unknown = left.filter((f) => !hasAnswer(deps, state, f) && !notAQuestion(state, f as PageField));
         if (unknown.length) {
           for (const f of unknown) ask(state, f as PageField);
           state.navHistory = [...(state.navHistory ?? []), `went round ${round.length} pages: asking about ${unknown.length} box${unknown.length === 1 ? "" : "es"}`].slice(-12);
@@ -324,7 +328,7 @@ async function runPass(page: Page, deps: EngineDeps, state: EngineState, budgetM
         }
       }
       // a field the profile has a value for isn't a question for the applicant: the portal just didn't take it
-      const notTaken = stillEmpty.filter((f) => deps.hasValue?.(f.label));
+      const notTaken = stillEmpty.filter((f) => hasAnswer(deps, state, f));
       stillEmpty = stillEmpty.filter((f) => !notTaken.includes(f));
       if (notTaken.length && !stillEmpty.length && state.samePageCount < 6) {
         const o = await stuckStep(page, deps, s, state, `these fields have the applicant's details but the page didn't keep them (they may be locked until an earlier section is finished, or need a different control): ${notTaken.map((f) => cleanLabel(f.label, f.options).slice(0, 40)).join("; ")}`, { kind: "needs_you", reason: "stuck", note: `the portal won't take ${notTaken.map((f) => cleanLabel(f.label, f.options).slice(0, 30)).slice(0, 3).join(", ")} yet; it may need an earlier section finished first` });
@@ -729,13 +733,22 @@ async function runPass(page: Page, deps: EngineDeps, state: EngineState, budgetM
       if (fresh.length) filled += await applyFills(page, deps, fresh, state);
     }
     let now = await snap(page);
+    // questions in sections folded shut are part of the page too
+    for (let i = 0; i < 12 && (s.fields.length || insideApplication(state)) && (await unfold(page, state, now)); i++) {
+      const before = new Set(now.fields.map((f) => f.id));
+      now = await snap(page);
+      const shown = now.fields.filter((f) => !before.has(f.id));
+      if (!shown.length) continue;
+      filled += await applyFills(page, deps, shown, state);
+      now = await snap(page);
+    }
     if (now.fields.some((f) => f.required)) {
       const h = await fillHard(page, deps, state);
       filled += h.filled;
       if (h.outcome) return { outcome: h.outcome, state, filled };
       // only what the profile doesn't have is a question for the applicant. a box the profile has a value for that the
       // page didn't keep (ut dallas's birthdate) is the portal's doing: the loop guard deals with it, nobody is asked
-      const unknown = h.empty.filter((f) => !deps.hasValue?.(f.label) && !notAQuestion(state, f));
+      const unknown = h.empty.filter((f) => !hasAnswer(deps, state, f) && !notAQuestion(state, f));
       if (unknown.length) {
         for (const f of unknown) ask(state, f);
         return { outcome: { kind: "needs_you", reason: "question", note: questionNote(state).slice(0, 290) }, state, filled };
@@ -820,7 +833,7 @@ async function runPass(page: Page, deps: EngineDeps, state: EngineState, budgetM
     }
     // the way other applicants got off this page: the button they pressed, if it's here, once per page per run
     const known = deps.knownStep?.(pageKey(now.url, now.title));
-    const knownBtn = known ? now.buttons.find((b) => clean(b.label).toLowerCase() === known.toLowerCase() && !DANGEROUS.test(b.label) && !FINAL.test(clean(b.label))) : undefined;
+    const knownBtn = known ? now.buttons.find((b) => clean(b.label).toLowerCase() === known.toLowerCase() && !risky(b.label) && !FINAL.test(clean(b.label))) : undefined;
     const knownMark = `route|${pageKey(now.url, now.title)}`;
     if (knownBtn && !(state.pressedAsked ?? []).includes(knownMark)) {
       state.pressedAsked = [...(state.pressedAsked ?? []), knownMark].slice(-30);

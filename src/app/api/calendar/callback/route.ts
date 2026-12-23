@@ -1,10 +1,8 @@
-import { NextResponse, after, type NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { requireUser } from "@/lib/supabase/server";
 import { appUrl } from "@/lib/gmail";
 import { connectCalendar } from "@/lib/gcal";
-import { datesCount, syncCalendar } from "@/lib/calendar-sync";
-import { resolve } from "@/lib/notify";
-import { logEvent } from "@/lib/events";
+import { calendarConnected } from "@/lib/connected";
 import { safeThen } from "@/lib/calendar-plan";
 
 export const runtime = "nodejs";
@@ -27,12 +25,7 @@ export async function GET(req: NextRequest) {
   if (!state || state !== q.get("state") || !ca) return back("expired");
   const uid = auth.user.id;
   try {
-    const cal = await connectCalendar(uid, ca);
-    await logEvent({ userId: uid, actor: "user", action: "calendar.connected", context: { calendar: cal } });
-    await resolve(uid, /^calendar:(connect|reconnect)$/).catch(() => {});
-    const n = await datesCount(uid).catch(() => 0);
-    // adding the dates takes a few seconds per event: do it after they're back on the page
-    after(() => syncCalendar(uid).then(() => undefined, (e) => console.error("calendar first sync failed", e)));
+    const n = await calendarConnected(uid, await connectCalendar(uid, ca));
     return back("connected", `&dates=${n}`);
   } catch (e) {
     console.error("calendar connect failed", e);

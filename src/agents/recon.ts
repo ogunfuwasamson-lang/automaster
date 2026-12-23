@@ -26,6 +26,7 @@ import { canTransition, type AppStatus } from "@/lib/app-state";
 import { findInstitution, isDefunct, linkSchool, registryBrief } from "@/lib/institutions";
 import { namesFor } from "@/lib/programme-name";
 import { feeNumber } from "@/lib/tuition";
+import { notify } from "@/lib/notify";
 
 const today = () => new Date().toISOString().slice(0, 10);
 export const slugify = (s: string) =>
@@ -427,7 +428,9 @@ finish with honest strategy notes for this region: which of their constraints co
     const paid = !p.library_id ? await chargeCheck(job.user_id, job.id) : null;
     if (paid === "none") throw new BudgetExceeded(NO_CREDITS_REASON, "research");
     // a check that took its credit runs even when that was the last one (lib/credit asPrepaid)
-    return paid ? asPrepaid(() => researchProgram(job, p)) : researchProgram(job, p);
+    const done = await (paid ? asPrepaid(() => researchProgram(job, p)) : researchProgram(job, p));
+    if (p.asked) await tellAsked(job.user_id, job.id, done);
+    return done;
   },
 };
 
@@ -435,10 +438,24 @@ type ProgramPayload = {
   school: string; program: string; degree: string; url: string; why: string; funding_angle: string;
   country?: string; region?: string; ranking_note?: string; library_id?: string;
   fresh?: boolean; // a re-check: read the official pages again instead of reusing facts stored in the last 30 days
+  asked?: boolean; // they added it themselves and are waiting to hear, whichever way it went
 };
 
+type Checked = { verdict: string; reason?: string; tier?: string; applicationId?: string; school?: string; reasons?: string[] };
+async function tellAsked(userId: string, jobId: string, r: Checked) {
+  const on = !!r.applicationId && r.verdict !== "dropped";
+  await notify({
+    userId,
+    key: `asked-programme:${jobId}`,
+    kind: "shortlist",
+    title: on ? `${r.school} is on your shortlist` : r.school ? `${r.school} doesn't work for you this time` : "We couldn't find that programme",
+    body: on ? (r.verdict === "researching" ? "One thing to check before you start. Have a look." : "Your agents checked it on the school's own site.") : r.school ? (r.reasons?.[0] ?? "") : "Try the link to the programme's own page. Your agents read it from there.",
+    href: on ? `/applications/${r.applicationId}` : "/shortlist",
+  });
+}
+
 // one programme checked against the applicant's record (recon.research_program, after its credit)
-async function researchProgram(job: Parameters<Handler>[0], p: ProgramPayload) {
+async function researchProgram(job: Parameters<Handler>[0], p: ProgramPayload): Promise<Checked> {
   {
     const profile = await getProfile(job.user_id);
     const db = admin();
@@ -540,7 +557,7 @@ find and report: degree type and length; ${programChecklist(levelOf(profile))}; 
       reasoning: facts.fit_reasoning,
       context: { tier: facts.tier, fit: facts.fit_score, funding: facts.full_funding_realistic, reasons, sources: found.sources.slice(0, 10), cached: !!cached, registry: inst ? `${inst.registry}:${inst.registry_id}` : null },
     });
-    return { verdict, tier: facts.tier };
+    return { verdict, tier: facts.tier, applicationId: appId, school: facts.school_name, reasons };
   }
 }
 

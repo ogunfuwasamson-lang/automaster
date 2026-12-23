@@ -14,6 +14,12 @@ export interface PageField {
   combo?: boolean; // a search-as-you-type box: type the value, then pick it from the list that appears
   aria?: boolean; // a dropdown that is a button opening a list (salesforce lightning): open it, then click the option
   maxLength?: number; // the most characters the box takes
+  // how the box is worked, when it isn't a plain one (runner-controls.ts says, engine-controls.ts works it): a list of
+  // any make, a list to type in, a date or calendar box, a date in little parts, a phone box, an editor, a drawn tick box
+  // or set of choices, a button that opens the file picker, a box answered from a search window of its own
+  how?: "lookup" | "list" | "datalist" | "date" | "parts" | "tel" | "rich" | "tick" | "choice" | "opener";
+  many?: boolean; // the list takes several answers
+  part?: "day" | "month" | "year"; // which part of one date this box holds
 }
 
 export type Fill =
@@ -29,10 +35,10 @@ const ALIASES: Record<string, string[]> = {
   nigeria: ["nigerian", "ng", "nga", "federal republic of nigeria"],
   "united states": ["usa", "us", "united states of america", "american"],
   "united kingdom": ["uk", "great britain", "british", "england"],
-  male: ["man", "m", "male m"],
-  female: ["woman", "f", "female f"],
-  yes: ["true", "y", "oui", "si"],
-  no: ["false", "n", "non"],
+  male: ["man", "m", "male m", "mannlich", "homme", "masculin", "masculino", "hombre", "maschio", "maschile", "mannelijk", "mand", "mann", "mies", "mezczyzna", "muz", "ferfi", "erkek"],
+  female: ["woman", "f", "female f", "weiblich", "femme", "feminin", "femenino", "mujer", "femmina", "femminile", "feminino", "vrouwelijk", "vrouw", "kvinna", "kvinde", "kvinne", "nainen", "kobieta", "zena", "kadin"],
+  yes: ["true", "y", "oui", "si", "ja", "sim", "tak", "ano", "igen", "evet", "kylla", "da"],
+  no: ["false", "n", "non", "nein", "nao", "nee", "nej", "nei", "nie", "ne", "nem", "hayir", "ei", "nu"],
   "prefer not to say": ["prefer not to answer", "decline to answer", "rather not say", "do not wish to disclose", "i prefer not to say", "not disclosed", "decline to state", "prefer not to disclose"],
   "non binary": ["nonbinary", "non binary person"],
   "another gender": ["other gender", "gender not listed", "prefer to self describe", "self describe"],
@@ -66,6 +72,13 @@ const tokens = (s: string) =>
     .split(" ")
     .filter((w) => w && !STOP.has(w))
     .map((w) => SYNONYM[w] ?? w);
+
+// the other names the same thing goes by, to search a long list with ("United Kingdom": "uk", "great britain"…)
+export function namesFor(value: string): string[] {
+  const v = norm(fold(value));
+  const hit = Object.entries(ALIASES).find(([k, al]) => k === v || al.includes(v));
+  return hit ? [hit[0], ...hit[1]].filter((x) => x !== v && x.length > 1) : [];
+}
 
 // pick the option that best matches a sheet value ("Nigeria" -> "Nigeria (NG)", "fall 2027" -> "Fall / Automne 2027")
 export function bestOption(value: string, options: string[]): string | null {

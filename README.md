@@ -29,8 +29,9 @@ runbook is [scripts/funding/README.md](scripts/funding/README.md).
 | writing | strategist, writer, red team; tailored CVs that can only use the applicant's own facts | live |
 | closer | fee waivers, post-admission funding, outreach; sends through the applicant's Gmail | live |
 | cloud runner | finds the application form, creates the account, fills, uploads and submits signed packets from our servers | live |
-| chrome extension | the same engine in the applicant's own browser; on the Chrome Web Store since 2 nov 2026 | live |
+| chrome extension | the same engine in the applicant's own browser, for people without the app or who prefer a computer; on the Chrome Web Store since 2 nov 2026 | live |
 | dashboard | one task first, then what else is waiting on you; whose turn it is on every application (you, the agents or the school); the journey map, the stop button, morning email. it says so when the agents are paused on our side | live |
+| iPhone app | its own API (`/api/app/v1`), alerts, a live card on the Lock Screen, credits and Pro through Apple, Sign in with Apple, and a school's form filled in on the phone itself; the app is in a repository of its own | server ready (migration 0059); the app isn't in the App Store yet |
 | WhatsApp | sign up and set up in the chat, updates when something needs you, sign an application from the phone | live |
 | after an admission | decision watch, offer comparison, the move plan, sponsors, visa, travel (monid), the new city | live (migration 0041) |
 | funding catalog | 318,911 awards, loans and apprenticeships from 23 official sources, rechecked each quarter | live |
@@ -44,8 +45,8 @@ runbook is [scripts/funding/README.md](scripts/funding/README.md).
 - **next.js 15** on agent37 (`deploy/agent37/`, deployed by GitHub Actions once the checks pass on `main`), behind a
   cloudflare worker that keeps tryivyward.com's DNS. server routes only; the service-role key never touches the
   browser. module-by-module guide: [docs/CODEBASE_MAP.md](docs/CODEBASE_MAP.md).
-- **supabase**: auth (email link, code or Google), postgres, storage (private `documents` bucket). 57 migrations in
-  `supabase/migrations/`, numbered `0001` to `0058` (0013 was never used; 0043 and 0044 have two files each).
+- **supabase**: auth (email link, code or Google), postgres, storage (private `documents` bucket). 60 migrations in
+  `supabase/migrations/`, numbered `0001` to `0059` (0013 was never used; 0043 and 0044 have two files each).
 - **job queue in postgres** (`jobs` table + `claim_jobs()` with `skip locked`). no extra service.
   `deploy/agent37/cron.mjs` calls `/api/worker` every minute (supabase `pg_cron` can stay on as a backup ping); new
   jobs also get kicked inline with `after()`. recurring passes (retention, learning, prices, the library, funding
@@ -107,6 +108,31 @@ Ivyward's own WhatsApp number (Meta's Cloud API; webhook at `/api/whatsapp/webho
 
 env: `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_BUSINESS_ACCOUNT_ID`, `WHATSAPP_VERIFY_TOKEN`,
 `WHATSAPP_APP_SECRET` (optional `WHATSAPP_API_VERSION`).
+
+## the iPhone app
+
+the app has a repository of its own. everything it reads, sends and needs from this server is in
+[docs/APP_API.md](docs/APP_API.md); this is how it fits:
+
+- **one brain.** the app signs in with the same supabase session, sent as a bearer token (`lib/bearer.ts`), so every
+  route the website writes through works for the app unchanged. it reads one answer per screen from `/api/app/v1`
+  (`lib/app/`), built from the same rules as the website's pages.
+- **finishing a form on the phone is the default.** the cloud goes first wherever a school allows it. when a site only
+  opens on the applicant's own device, the form goes to the app on their phone, even if their Chrome is open
+  (`ownBrowser()` in `lib/phone.ts`): the same engine (`phone/`) works the app's own browser, and they press the
+  school's Submit themselves. Chrome on a computer is for people without the app, for sites that turn phones away too,
+  and for anyone who chooses it.
+- **every portal's own style.** the engine reads a page the way a person does (`lib/runner-controls.ts`,
+  `lib/engine-controls.ts`), in about twenty languages (`lib/other-languages.ts`), with hints for 24 application
+  systems (`lib/portal-platforms.ts`). nothing in it knows one school's page.
+- **alerts** go to the phone from the notices we already raise (`lib/push.ts`), quietly at night, and carry no private
+  details.
+- **credits and Pro** are bought through Apple in the app (`lib/apple-store.ts`). Apple doesn't allow bought credits to
+  expire, so a pack bought in the app has no end date.
+- **passport and ID numbers stay on the phone**, in its own safe. the server only learns that they were filled in.
+
+env: `APPLE_TEAM_ID`, `APPLE_BUNDLE_ID`, `APPLE_SIGNIN_KEY_ID`, `APPLE_SIGNIN_KEY`, `APPLE_PUSH_KEY_ID`,
+`APPLE_PUSH_KEY`, `APP_REVIEW_EMAIL`, `APP_OLDEST_VERSION`, `APP_GOOGLE_SIGNIN`, `APP_STORE_URL`.
 
 ## deadlines
 

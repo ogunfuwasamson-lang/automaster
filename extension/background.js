@@ -76,7 +76,19 @@
     ["applyyourself", /applyyourself\.com|hobsons|radius\.hobsons|apply\.\w+\.edu\/ayapp/i, /\bapply ?yourself\b/i],
     ["ucas", /ucas\.com/i],
     ["dreamapply", /dreamapply\.com/i, /\bdreamapply\b/i],
-    ["kira", /kiratalent\.com/i]
+    ["kira", /kiratalent\.com/i],
+    // known by their address alone: their names turn up on schools' information pages too
+    ["etudes_en_france", /pastel\.diplomatie\.gouv\.fr\/etudesenfrance/i],
+    ["ecandidat", /\/\/ecandidat[.-]|\/ecandidat(\/|$|\?|#)/i],
+    ["studyinfo", /\/\/(www\.)?(opintopolku|studyinfo|studieinfo)\.fi\/(hakemus|oma-opintopolku)/i],
+    ["ouac", /\.ouac\.on\.ca\/(?!guide|planning|docs|help|videos|statistics)/i],
+    ["common_app", /\/\/(apply|login)\.commonapp\.org/i],
+    ["universityadmissions", /\/\/(www\.)?(universityadmissions|antagning)\.se\/(intl|se)\//i],
+    ["hisinone", /\/qisserver\/|\/\/hisinone[.-]|\/pages\/(cs\/sys\/portal|startflow)/i],
+    ["campusonline", /\/ee\/ui\/ca2\/|\/pl\/ui\/\$ctx|\/wbOnlineApplication/i],
+    ["osiris", /\/\/osiris[.-]|\/osiris_(student|aanmeld)|osiris(student|aanmeld)/i],
+    ["workday", /\.myworkday(site)?\.com/i],
+    ["sm_apply", /\.(smapply\.(io|org)|fluidreview\.com)/i]
   ];
   function platformOf(url, text = "") {
     for (const [p, u, t] of SIGNS) if (u.test(url) || t && t.test(text.slice(0, 6e3))) return p;
@@ -170,8 +182,87 @@
     return /image\/|\.(jpe?g|png|gif|bmp|webp|tiff?|heic)\b/.test(a);
   }
 
+  // src/lib/other-languages.ts
+  var plain = (t) => t.toLowerCase().replace(/ß/g, "ss").replace(/ø/g, "o").replace(/æ/g, "ae").replace(/ł/g, "l").replace(/ı/g, "i").normalize("NFKD").replace(/[\u0300-\u036f\u3099\u309a]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  var SAYS = {
+    next: "weiter|n\xE4chste|n\xE4chste seite|n\xE4chster schritt|zum n\xE4chsten schritt|weiter zum n\xE4chsten schritt|\xE9tape suivante|page suivante|siguiente|paso siguiente|avanti|successivo|prosegui|procedi|seguinte|pr\xF3ximo|pr\xF3xima|pr\xF3xima p\xE1gina|pr\xF3ximo passo|avan\xE7ar|volgende|volgende stap|volgende pagina|verder|n\xE4sta|n\xE4sta steg|n\xE4sta sida|n\xE6ste|n\xE6ste trin|neste|neste steg|neste side|seuraava|seuraava sivu|dalej|nast\u0119pny|nast\u0119pna|nast\u0119pna strona|nast\u0119pny krok|dal\u0161\xED|\u010Falej|tov\xE1bb|k\xF6vetkez\u0151|ileri|sonraki|sonraki ad\u0131m|urm\u0103torul|urm\u0103toarea|\xEEnainte|\u03B5\u03C0\u03CC\u03BC\u03B5\u03BD\u03BF|\u03B5\u03C0\u03CC\u03BC\u03B5\u03BD\u03B7|\u0434\u0430\u043B\u0435\u0435|\u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0439|\u0432\u043F\u0435\u0440\u0451\u0434|\u0434\u0430\u043B\u0456|\u4E0B\u4E00\u6B65|\u4E0B\u4E00\u9875|\u4E0B\u4E00\u9801|\u6B21\u3078|\u6B21\u3078\u9032\u3080|\uB2E4\uC74C|\uB2E4\uC74C \uB2E8\uACC4|\u0627\u0644\u062A\u0627\u0644\u064A",
+    continue: "fortfahren|fortsetzen|poursuivre|continuar|continua|doorgaan|forts\xE4tt|forts\xE6t|fortsett|jatka|kontynuuj|pokra\u010Dovat|pokra\u010Dova\u0165|folytat\xE1s|devam|devam et|continu\u0103|\u03C3\u03C5\u03BD\u03AD\u03C7\u03B5\u03B9\u03B1|\u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C|\u7EE7\u7EED|\u7E7C\u7E8C|\u7D9A\u3051\u308B|\u7D9A\u884C|\uACC4\uC18D|\u0645\u062A\u0627\u0628\u0639\u0629",
+    "save and continue": "speichern und weiter|speichern weiter|speichern und fortfahren|sichern und weiter|enregistrer et continuer|enregistrer et poursuivre|enregistrer et suivant|enregistrer et passer \xE0 l'\xE9tape suivante|sauvegarder et continuer|valider et continuer|guardar y continuar|guardar y siguiente|salva e continua|salva e prosegui|guardar e continuar|gravar e continuar|salvar e continuar|opslaan en doorgaan|opslaan en verder|opslaan en volgende|spara och forts\xE4tt|spara och g\xE5 vidare|gem og forts\xE6t|gem og g\xE5 videre|lagre og fortsett|lagre og g\xE5 videre|tallenna ja jatka|zapisz i kontynuuj|zapisz i przejd\u017A dalej|zapisz i dalej|ulo\u017Eit a pokra\u010Dovat|ment\xE9s \xE9s tov\xE1bb|kaydet ve devam et|kaydet ve ilerle|salveaz\u0103 \u0219i continu\u0103|\u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0438 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C|\u4FDD\u5B58\u5E76\u7EE7\u7EED|\u4FDD\u5B58\u5E76\u4E0B\u4E00\u6B65|\u4FDD\u5B58\u3057\u3066\u6B21\u3078|\u4FDD\u5B58\u3057\u3066\u7D9A\u3051\u308B|\uC800\uC7A5\uD558\uACE0 \uACC4\uC18D|\uC800\uC7A5 \uD6C4 \uB2E4\uC74C|\u062D\u0641\u0638 \u0648\u0645\u062A\u0627\u0628\u0639\u0629",
+    save: "speichern|zwischenspeichern|sichern|enregistrer|sauvegarder|guardar|grabar|salva|gravar|salvar|opslaan|bewaren|spara|gem|lagre|tallenna|zapisz|ulo\u017Eit|ulo\u017Ei\u0165|ment\xE9s|kaydet|salveaz\u0103|\u03B1\u03C0\u03BF\u03B8\u03AE\u03BA\u03B5\u03C5\u03C3\u03B7|\u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C|\u0437\u0431\u0435\u0440\u0435\u0433\u0442\u0438|\u4FDD\u5B58|\u5B58\u6A94|\u5132\u5B58|\uC800\uC7A5|\u062D\u0641\u0638",
+    back: "zur\xFCck|retour|pr\xE9c\xE9dent|\xE9tape pr\xE9c\xE9dente|atr\xE1s|volver|regresar|anterior|indietro|precedente|voltar|terug|vorige|tillbaka|f\xF6reg\xE5ende|tilbage|forrige|tilbake|takaisin|edellinen|wstecz|powr\xF3t|poprzedni|zp\u011Bt|p\u0159edchoz\xED|vissza|el\u0151z\u0151|geri|\xF6nceki|\xEEnapoi|\u03C0\u03AF\u03C3\u03C9|\u043D\u0430\u0437\u0430\u0434|\u8FD4\u56DE|\u4E0A\u4E00\u6B65|\u623B\u308B|\uC774\uC804|\uB4A4\uB85C|\u0631\u062C\u0648\u0639|\u0627\u0644\u0633\u0627\u0628\u0642",
+    "sign in": "anmelden|jetzt anmelden|einloggen|zum login|zur anmeldung|anmeldung|se connecter|me connecter|je me connecte|connectez vous|connexion|s'identifier|identification|ouvrir une session|ouvrez une session|iniciar sesi\xF3n|inicia sesi\xF3n|inicie sesi\xF3n|ingresar|acceder|accedi|entra|entrar|iniciar sess\xE3o|aceder|fazer login|inloggen|logga in|log ind|log p\xE5|logg inn|logg p\xE5|kirjaudu|kirjaudu sis\xE4\xE4n|zaloguj|zaloguj si\u0119|logowanie|p\u0159ihl\xE1sit|p\u0159ihl\xE1sit se|p\u0159ihl\xE1\u0161en\xED|prihl\xE1si\u0165 sa|bejelentkez\xE9s|bel\xE9p\xE9s|giri\u015F|giri\u015F yap|oturum a\xE7|autentificare|conectare|\u03C3\u03CD\u03BD\u03B4\u03B5\u03C3\u03B7|\u03B5\u03AF\u03C3\u03BF\u03B4\u03BF\u03C2|\u0432\u043E\u0439\u0442\u0438|\u0432\u0445\u043E\u0434|\u0443\u0432\u0456\u0439\u0442\u0438|\u767B\u5F55|\u767B\u5165|\u30ED\u30B0\u30A4\u30F3|\u30B5\u30A4\u30F3\u30A4\u30F3|\uB85C\uADF8\uC778|\u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644|\u062F\u062E\u0648\u0644",
+    "create account": "konto erstellen|konto anlegen|account erstellen|account anlegen|benutzerkonto erstellen|benutzerkonto anlegen|neues konto erstellen|neues konto anlegen|neues benutzerkonto anlegen|registrieren|jetzt registrieren|neu registrieren|sich registrieren|registrierung|zur registrierung|selbstregistrierung|cr\xE9er un compte|cr\xE9er mon compte|cr\xE9ez votre compte|cr\xE9er votre compte|nouveau compte|s'inscrire|m'inscrire|je m'inscris|inscrivez vous|crear cuenta|crear una cuenta|crear mi cuenta|crear usuario|nueva cuenta|nuevo usuario|registrarse|registrarme|reg\xEDstrese|reg\xEDstrate|registrati|registrazione|crea account|crea un account|nuovo utente|criar conta|criar uma conta|criar a minha conta|registar|registar se|cadastre se|cadastrar|cadastrar se|novo utilizador|novo usu\xE1rio|registreren|account aanmaken|een account aanmaken|maak een account aan|account maken|nieuw account|skapa konto|skapa ett konto|skapa anv\xE4ndarkonto|registrera|registrera dig|registrera konto|opret konto|opret bruger|opret en konto|opret profil|registrer|registrer dig|opprett konto|opprett bruker|opprett en konto|registrer deg|ny bruker|luo tili|luo k\xE4ytt\xE4j\xE4tunnus|rekister\xF6idy|za\u0142\xF3\u017C konto|utw\xF3rz konto|zarejestruj|zarejestruj si\u0119|rejestracja|vytvo\u0159it \xFA\u010Det|zalo\u017Eit \xFA\u010Det|registrovat|registrovat se|registrace|vytvori\u0165 \xFA\u010Det|regisztr\xE1ci\xF3|regisztr\xE1lok|fi\xF3k l\xE9trehoz\xE1sa|kay\u0131t ol|\xFCye ol|hesap olu\u015Ftur|yeni kay\u0131t|yeni hesap olu\u015Ftur|creare cont|creeaz\u0103 cont|crea\u021Bi un cont|\xEEnregistrare|\u03B5\u03B3\u03B3\u03C1\u03B1\u03C6\u03AE|\u03B4\u03B7\u03BC\u03B9\u03BF\u03C5\u03C1\u03B3\u03AF\u03B1 \u03BB\u03BF\u03B3\u03B1\u03C1\u03B9\u03B1\u03C3\u03BC\u03BF\u03CD|\u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u044F|\u0437\u0430\u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440\u043E\u0432\u0430\u0442\u044C\u0441\u044F|\u0441\u043E\u0437\u0434\u0430\u0442\u044C \u0430\u043A\u043A\u0430\u0443\u043D\u0442|\u0437\u0430\u0440\u0435\u0454\u0441\u0442\u0440\u0443\u0432\u0430\u0442\u0438\u0441\u044F|\u6CE8\u518C|\u8A3B\u518A|\u521B\u5EFA\u8D26\u6237|\u65B0\u898F\u767B\u9332|\u30A2\u30AB\u30A6\u30F3\u30C8\u4F5C\u6210|\u30A2\u30AB\u30A6\u30F3\u30C8\u3092\u4F5C\u6210|\uD68C\uC6D0\uAC00\uC785|\uACC4\uC815 \uB9CC\uB4E4\uAE30|\u0625\u0646\u0634\u0627\u0621 \u062D\u0633\u0627\u0628|\u062A\u0633\u062C\u064A\u0644 \u062D\u0633\u0627\u0628 \u062C\u062F\u064A\u062F",
+    "forgot password": "passwort vergessen|kennwort vergessen|zugangsdaten vergessen|haben sie ihr passwort vergessen|mot de passe oubli\xE9|j'ai oubli\xE9 mon mot de passe|vous avez oubli\xE9 votre mot de passe|olvid\xF3 su contrase\xF1a|olvid\xE9 mi contrase\xF1a|has olvidado tu contrase\xF1a|olvidaste tu contrase\xF1a|recuperar contrase\xF1a|password dimenticata|hai dimenticato la password|recupera password|esqueceu se da palavra passe|esqueceu a senha|esqueci a minha senha|esqueci minha senha|recuperar senha|recuperar palavra passe|wachtwoord vergeten|gl\xF6mt l\xF6senord|gl\xF6mt l\xF6senordet|gl\xF6mt ditt l\xF6senord|glemt adgangskode|glemt kodeord|glemt passord|unohditko salasanan|unohtuiko salasana|zapomnia\u0142em has\u0142a|nie pami\u0119tam has\u0142a|nie pami\u0119tasz has\u0142a|zapomn\u011Bli jste heslo|zapomenut\xE9 heslo|elfelejtett jelsz\xF3|elfelejtettem a jelszavam|\u015Fifremi unuttum|parolam\u0131 unuttum|am uitat parola|\u03BE\u03B5\u03C7\u03AC\u03C3\u03B1\u03C4\u03B5 \u03C4\u03BF\u03BD \u03BA\u03C9\u03B4\u03B9\u03BA\u03CC|\u0437\u0430\u0431\u044B\u043B\u0438 \u043F\u0430\u0440\u043E\u043B\u044C|\u5FD8\u8BB0\u5BC6\u7801|\u5FD8\u8A18\u5BC6\u78BC|\u30D1\u30B9\u30EF\u30FC\u30C9\u3092\u5FD8\u308C\u305F\u65B9|\u30D1\u30B9\u30EF\u30FC\u30C9\u3092\u304A\u5FD8\u308C\u3067\u3059\u304B|\uBE44\uBC00\uBC88\uD638 \uCC3E\uAE30|\u0646\u0633\u064A\u062A \u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631",
+    submit: "absenden|abschicken|einreichen|abgeben|senden|soumettre|envoyer|transmettre|enviar|invia|inoltra|submeter|indienen|verzenden|versturen|skicka|skicka in|indsend|send inn|l\xE4het\xE4|wy\u015Blij|prze\u015Blij|odeslat|odosla\u0165|elk\xFCld\xE9s|bek\xFCld\xE9s|k\xFCld\xE9s|g\xF6nder|trimite|trimite\u021Bi|\u03C5\u03C0\u03BF\u03B2\u03BF\u03BB\u03AE|\u03B1\u03C0\u03BF\u03C3\u03C4\u03BF\u03BB\u03AE|\u043E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C|\u043D\u0430\u0434\u0456\u0441\u043B\u0430\u0442\u0438|\u63D0\u4EA4|\u9001\u51FA|\u9012\u4EA4|\u9001\u4FE1|\u9001\u4FE1\u3059\u308B|\u63D0\u51FA|\u63D0\u51FA\u3059\u308B|\uC81C\uCD9C|\uC81C\uCD9C\uD558\uAE30|\u0625\u0631\u0633\u0627\u0644",
+    "submit application": "je soumets mon dossier|presentar solicitud|presentar la solicitud|presenta domanda|presenta la domanda|finalizar solicitud|finalizar inscripci\xF3n|finalizar inscri\xE7\xE3o|finalizar candidatura|concluir candidatura|definitief indienen|skicka ans\xF6kan|skicka in ans\xF6kan|skicka in din ans\xF6kan|send ans\xF8gning|send ans\xF8gningen|indsend ans\xF8gning|send s\xF8knad|send s\xF8knaden|send inn s\xF8knad|send inn s\xF8knaden|lever s\xF8knad|l\xE4het\xE4 hakemus|z\u0142\xF3\u017C podanie|z\u0142\xF3\u017C wniosek|z\u0142\xF3\u017C zg\u0142oszenie|wy\u015Blij podanie|wy\u015Blij wniosek|wy\u015Blij zg\u0142oszenie|odeslat p\u0159ihl\xE1\u0161ku|podat p\u0159ihl\xE1\u0161ku|odeslat \u017E\xE1dost|odosla\u0165 prihl\xE1\u0161ku|jelentkez\xE9s elk\xFCld\xE9se|jelentkez\xE9s bek\xFCld\xE9se|ba\u015Fvuruyu g\xF6nder|ba\u015Fvurumu g\xF6nder|ba\u015Fvuruyu tamamla|ba\u015Fvurumu tamamla|ba\u015Fvuruyu onayla|trimite cererea|depune dosarul|\u03C5\u03C0\u03BF\u03B2\u03BF\u03BB\u03AE \u03B1\u03AF\u03C4\u03B7\u03C3\u03B7\u03C2|\u043F\u043E\u0434\u0430\u0442\u044C \u0437\u0430\u044F\u0432\u043B\u0435\u043D\u0438\u0435|\u043E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0437\u0430\u044F\u0432\u043B\u0435\u043D\u0438\u0435|\u043E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0437\u0430\u044F\u0432\u043A\u0443|\u63D0\u4EA4\u7533\u8BF7|\u63D0\u4EA4\u7533\u8ACB|\u9012\u4EA4\u7533\u8BF7|\u786E\u8BA4\u63D0\u4EA4|\u78BA\u8A8D\u9001\u51FA|\u51FA\u9858\u3059\u308B|\u7533\u8ACB\u3059\u308B|\u51FA\u9858\u3092\u78BA\u5B9A\u3059\u308B|\uC9C0\uC6D0\uC11C \uC81C\uCD9C|\uC6D0\uC11C \uC81C\uCD9C|\uCD5C\uC885 \uC81C\uCD9C|\u062A\u0642\u062F\u064A\u0645 \u0627\u0644\u0637\u0644\u0628|\u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0637\u0644\u0628",
+    "apply now": "jetzt bewerben|online bewerben|jetzt online bewerben|online bewerbung|zur bewerbung|zur online bewerbung|zum bewerbungsportal|bewerbungsportal|candidater|candidater en ligne|je candidate|postuler|postuler en ligne|postulez maintenant|d\xE9poser une candidature|d\xE9poser ma candidature|faire une demande d'admission|solicitar admisi\xF3n|postular|postular ahora|post\xFAlate|inscr\xEDbete|candidati|candidati ora|candidatar se|inscreva se|candidate se|direct aanmelden|meld je aan|meld je nu aan|schrijf je in|nu aanmelden|ans\xF6k|ans\xF6k nu|ans\xF6k h\xE4r|g\xF6r en ans\xF6kan|ans\xF8g|ans\xF8g nu|s\xF8g nu|s\xF8g om optagelse|s\xF8k n\xE5|s\xF8k her|s\xF8k opptak|hae nyt|t\xE4yt\xE4 hakemus|aplikuj|aplikuj teraz|rekrutuj si\u0119|podej p\u0159ihl\xE1\u0161ku|jelentkezem|jelentkez\xE9s most|ba\u015Fvur|hemen ba\u015Fvur|ba\u015Fvuru yap|online ba\u015Fvuru|aplic\u0103|aplic\u0103 acum|\u03C5\u03C0\u03BF\u03B2\u03AC\u03BB\u03B5\u03C4\u03B5 \u03B1\u03AF\u03C4\u03B7\u03C3\u03B7|\u043F\u043E\u0434\u0430\u0442\u044C \u0437\u0430\u044F\u0432\u043A\u0443|\u043F\u043E\u0434\u0430\u0442\u044C \u0437\u0430\u044F\u0432\u043A\u0443 \u043E\u043D\u043B\u0430\u0439\u043D|\u7ACB\u5373\u7533\u8BF7|\u5728\u7EBF\u7533\u8BF7|\u7F51\u4E0A\u7533\u8BF7|\u7DB2\u4E0A\u7533\u8ACB|\u7ACB\u5373\u5831\u540D|\u51FA\u9858|\u51FA\u9858\u306F\u3053\u3061\u3089|\u30AA\u30F3\u30E9\u30A4\u30F3\u51FA\u9858|\uC9C0\uC6D0\uD558\uAE30|\uC6D0\uC11C\uC811\uC218|\uC628\uB77C\uC778 \uC9C0\uC6D0|\u0642\u062F\u0645 \u0627\u0644\u0622\u0646|\u0627\u0644\u062A\u0642\u062F\u064A\u0645 \u0627\u0644\u0622\u0646",
+    "start application": "bewerbung starten|bewerbung beginnen|antrag starten|antrag beginnen|commencer ma candidature|d\xE9marrer ma candidature|commencer la candidature|d\xE9buter ma demande|iniciar solicitud|comenzar solicitud|iniciar candidatura|inizia la domanda|inizia domanda|start aanmelding|starta ans\xF6kan|p\xE5b\xF6rja ans\xF6kan|start ans\xF8gning|start s\xF8knad|aloita hakemus|rozpocznij rekrutacj\u0119|zah\xE1jit p\u0159ihl\xE1\u0161ku|jelentkez\xE9s ind\xEDt\xE1sa|ba\u015Fvuruya ba\u015Fla|ba\u015Fvuruyu ba\u015Flat|\u5F00\u59CB\u7533\u8BF7|\u958B\u59CB\u7533\u8ACB|\u51FA\u9858\u958B\u59CB|\uCD9C\uC6D0 \uC2DC\uC791",
+    "start a new application": "neue bewerbung|neue bewerbung anlegen|neue bewerbung starten|neuer antrag|neuen antrag anlegen|neuen antrag erstellen|antrag hinzuf\xFCgen|bewerbungsantrag hinzuf\xFCgen|nouvelle candidature|cr\xE9er une candidature|nouvelle demande|nueva solicitud|nuova domanda|nuova candidatura|nova candidatura|nieuwe aanmelding|nieuwe aanvraag|ny ans\xF6kan|ny ans\xF8gning|ny s\xF8knad|uusi hakemus|nowe zg\u0142oszenie|nowe podanie|nov\xE1 p\u0159ihl\xE1\u0161ka|\xFAj jelentkez\xE9s|yeni ba\u015Fvuru|cerere nou\u0103|\u03BD\u03AD\u03B1 \u03B1\u03AF\u03C4\u03B7\u03C3\u03B7|\u043D\u043E\u0432\u0430\u044F \u0437\u0430\u044F\u0432\u043A\u0430|\u65B0\u5EFA\u7533\u8BF7|\u65B0\u589E\u7533\u8ACB|\u65B0\u898F\u51FA\u9858|\uC0C8 \uC9C0\uC6D0\uC11C",
+    "continue application": "bewerbung fortsetzen|bewerbung bearbeiten|antrag bearbeiten|antrag fortsetzen|reprendre ma candidature|continuer ma candidature|compl\xE9ter ma candidature|compl\xE9ter mon dossier|continuar solicitud|continuar la solicitud|continuar candidatura|riprendi domanda|aanmelding hervatten|verder met aanmelding|forts\xE4tt ans\xF6kan|forts\xE6t ans\xF8gning|fortsett s\xF8knad|jatka hakemusta|kontynuuj rekrutacj\u0119|pokra\u010Dovat v p\u0159ihl\xE1\u0161ce|ba\u015Fvuruya devam et|\u7EE7\u7EED\u7533\u8BF7|\u51FA\u9858\u3092\u7D9A\u3051\u308B",
+    pay: "bezahlen|jetzt bezahlen|zahlen|zur zahlung|zur kasse|zahlungspflichtig bestellen|kostenpflichtig bestellen|payer|payer maintenant|proc\xE9der au paiement|effectuer le paiement|paiement|r\xE9gler|r\xE9gler les frais|pagar|pagar ahora|realizar pago|realizar el pago|proceder al pago|ir al pago|paga|paga ora|procedi al pagamento|effettua il pagamento|efetuar pagamento|proceder ao pagamento|betalen|nu betalen|afrekenen|naar betaling|betala|till betalning|betal|g\xE5 til betaling|maksa|siirry maksamaan|zap\u0142a\u0107|p\u0142atno\u015B\u0107|przejd\u017A do p\u0142atno\u015Bci|zaplatit|platba|fizet\xE9s|\xF6de|\xF6deme yap|pl\u0103te\u0219te|\u03C0\u03BB\u03B7\u03C1\u03C9\u03BC\u03AE|\u043E\u043F\u043B\u0430\u0442\u0438\u0442\u044C|\u043E\u043F\u043B\u0430\u0442\u0430|\u652F\u4ED8|\u4ED8\u6B3E|\u7F34\u8D39|\u7E73\u8CBB|\u652F\u6255\u3046|\u304A\u652F\u6255\u3044|\uACB0\uC81C|\uACB0\uC81C\uD558\uAE30|\u062F\u0641\u0639|\u0627\u0644\u062F\u0641\u0639",
+    "withdraw application": "bewerbung zur\xFCckziehen|antrag zur\xFCckziehen|antrag zur\xFCcknehmen|bewerbung stornieren|retirer ma candidature|annuler ma candidature|abandonner ma candidature|se d\xE9sister|retirar solicitud|anular solicitud|cancelar solicitud|ritira domanda|annulla domanda|retirar candidatura|anular candidatura|cancelar candidatura|aanmelding intrekken|aanvraag intrekken|\xE5terkalla ans\xF6kan|ta tillbaka ans\xF6kan|dra tillbaka ans\xF6kan|tr\xE6k ans\xF8gning tilbage|tr\xE6k ans\xF8gningen tilbage|trekk s\xF8knad|trekk s\xF8knaden|peru hakemus|wycofaj podanie|wycofaj zg\u0142oszenie|wycofaj wniosek|zru\u0161it p\u0159ihl\xE1\u0161ku|st\xE1hnout p\u0159ihl\xE1\u0161ku|jelentkez\xE9s visszavon\xE1sa|ba\u015Fvuruyu iptal et|ba\u015Fvuruyu geri \xE7ek|\u043E\u0442\u043E\u0437\u0432\u0430\u0442\u044C \u0437\u0430\u044F\u0432\u043A\u0443|\u64A4\u56DE\u7533\u8BF7|\u53D6\u6D88\u7533\u8BF7|\u51FA\u9858\u3092\u53D6\u308A\u6D88\u3059|\uC9C0\uC6D0 \uCDE8\uC18C",
+    delete: "l\xF6schen|antrag l\xF6schen|bewerbung l\xF6schen|entfernen|supprimer|effacer|eliminar|borrar|elimina|cancella|rimuovi|apagar|excluir|remover|verwijderen|wissen|ta bort|radera|slet|fjern|slett|poista|usu\u0144|smazat|odstranit|odstr\xE1ni\u0165|t\xF6rl\xE9s|sil|kald\u0131r|\u0219terge|\u03B4\u03B9\u03B1\u03B3\u03C1\u03B1\u03C6\u03AE|\u0443\u0434\u0430\u043B\u0438\u0442\u044C|\u0432\u0438\u0434\u0430\u043B\u0438\u0442\u0438|\u5220\u9664|\u522A\u9664|\u524A\u9664|\uC0AD\uC81C|\u062D\u0630\u0641",
+    "log out": "abmelden|ausloggen|se d\xE9connecter|me d\xE9connecter|d\xE9connexion|cerrar sesi\xF3n|salir|esci|disconnetti|sair|terminar sess\xE3o|encerrar sess\xE3o|uitloggen|afmelden|logga ut|log ud|logg ut|logg av|kirjaudu ulos|wyloguj|wyloguj si\u0119|odhl\xE1sit|odhl\xE1sit se|odhl\xE1si\u0165 sa|kijelentkez\xE9s|\xE7\u0131k\u0131\u015F|\xE7\u0131k\u0131\u015F yap|oturumu kapat|deconectare|\u03B1\u03C0\u03BF\u03C3\u03CD\u03BD\u03B4\u03B5\u03C3\u03B7|\u0432\u044B\u0439\u0442\u0438|\u0432\u044B\u0445\u043E\u0434|\u9000\u51FA|\u9000\u51FA\u767B\u5F55|\u767B\u51FA|\u6CE8\u9500|\u30ED\u30B0\u30A2\u30A6\u30C8|\uB85C\uADF8\uC544\uC6C3|\u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062E\u0631\u0648\u062C",
+    cancel: "abbrechen|annuler|cancelar|annulla|annuleren|avbryt|annuller|peruuta|anuluj|zru\u0161it|zru\u0161i\u0165|m\xE9gse|iptal|vazge\xE7|anuleaz\u0103|\u03B1\u03BA\u03CD\u03C1\u03C9\u03C3\u03B7|\u043E\u0442\u043C\u0435\u043D\u0430|\u53D6\u6D88|\u30AD\u30E3\u30F3\u30BB\u30EB|\uCDE8\uC18C|\u0625\u0644\u063A\u0627\u0621",
+    search: "suchen|suche|suche starten|rechercher|chercher|recherche|buscar|cerca|pesquisar|procurar|zoeken|zoek|s\xF6k|s\xF8g|s\xF8k|etsi|szukaj|wyszukaj|hledat|vyhledat|h\u013Eada\u0165|keres\xE9s|ara|caut\u0103|\u03B1\u03BD\u03B1\u03B6\u03AE\u03C4\u03B7\u03C3\u03B7|\u043F\u043E\u0438\u0441\u043A|\u043D\u0430\u0439\u0442\u0438|\u641C\u7D22|\u641C\u5C0B|\u67E5\u8BE2|\u691C\u7D22|\uAC80\uC0C9|\u0628\u062D\u062B",
+    select: "ausw\xE4hlen|\xFCbernehmen|s\xE9lectionner|choisir|seleccionar|elegir|escoger|seleziona|scegli|selecionar|escolher|selecteren|kiezen|v\xE4lj|v\xE6lg|velg|valitse|wybierz|vybrat|vybra\u0165|kiv\xE1laszt\xE1s|se\xE7|selecteaz\u0103|\u03B5\u03C0\u03B9\u03BB\u03BF\u03B3\u03AE|\u0432\u044B\u0431\u0440\u0430\u0442\u044C|\u9009\u62E9|\u9078\u64C7|\u9078\u629E|\uC120\uD0DD|\u0627\u062E\u062A\u064A\u0627\u0631",
+    "choose file": "datei ausw\xE4hlen|datei w\xE4hlen|dateien ausw\xE4hlen|choisir un fichier|choisir le fichier|s\xE9lectionner un fichier|elegir archivo|elegir un archivo|seleccionar archivo|scegli file|scegli un file|seleziona file|escolher ficheiro|escolher arquivo|selecionar ficheiro|selecionar arquivo|bestand kiezen|kies bestand|bestand selecteren|v\xE4lj fil|v\xE6lg fil|velg fil|valitse tiedosto|wybierz plik|vybrat soubor|vyberte soubor|f\xE1jl kiv\xE1laszt\xE1sa|dosya se\xE7|alege fi\u0219ierul|\u03B5\u03C0\u03B9\u03BB\u03BF\u03B3\u03AE \u03B1\u03C1\u03C7\u03B5\u03AF\u03BF\u03C5|\u0432\u044B\u0431\u0440\u0430\u0442\u044C \u0444\u0430\u0439\u043B|\u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0444\u0430\u0439\u043B|\u9009\u62E9\u6587\u4EF6|\u9078\u64C7\u6A94\u6848|\u30D5\u30A1\u30A4\u30EB\u3092\u9078\u629E|\uD30C\uC77C \uC120\uD0DD|\u0627\u062E\u062A\u0631 \u0645\u0644\u0641",
+    browse: "durchsuchen|parcourir|examinar|explorar|sfoglia|procurar ficheiro|bladeren|bl\xE4ddra|gennemse|bla gjennom|selaa|przegl\u0105daj|proch\xE1zet|tall\xF3z\xE1s|g\xF6zat|r\u0103sfoire|\u043E\u0431\u0437\u043E\u0440|\u6D4F\u89C8|\u700F\u89BD|\u53C2\u7167|\uCC3E\uC544\uBCF4\uAE30|\u0627\u0633\u062A\u0639\u0631\u0627\u0636",
+    upload: "hochladen|datei hochladen|dokument hochladen|dokumente hochladen|t\xE9l\xE9verser|t\xE9l\xE9verser un fichier|t\xE9l\xE9verser un document|charger|joindre|joindre un fichier|d\xE9poser un fichier|d\xE9poser un document|subir|subir archivo|subir documento|cargar|cargar archivo|adjuntar|adjuntar archivo|carica|carica file|carica documento|allega|carregar|carregar ficheiro|carregar arquivo|anexar|anexar ficheiro|uploaden|bestand uploaden|document uploaden|ladda upp|ladda upp fil|upload fil|last opp|last opp fil|l\xE4het\xE4 tiedosto|prze\u015Blij plik|dodaj plik|za\u0142\u0105cz plik|nahr\xE1t|nahr\xE1t soubor|felt\xF6lt\xE9s|f\xE1jl felt\xF6lt\xE9se|y\xFCkle|dosya y\xFCkle|\xEEncarc\u0103|\xEEncarc\u0103 fi\u0219ier|\u03BC\u03B5\u03C4\u03B1\u03C6\u03CC\u03C1\u03C4\u03C9\u03C3\u03B7|\u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C|\u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u0444\u0430\u0439\u043B|\u4E0A\u4F20|\u4E0A\u50B3|\u4E0A\u4F20\u6587\u4EF6|\u30A2\u30C3\u30D7\u30ED\u30FC\u30C9|\uC5C5\uB85C\uB4DC|\u062A\u062D\u0645\u064A\u0644 \u0645\u0644\u0641|\u0631\u0641\u0639 \u0645\u0644\u0641",
+    add: "hinzuf\xFCgen|neu hinzuf\xFCgen|weitere hinzuf\xFCgen|weiteren eintrag hinzuf\xFCgen|ajouter|en ajouter un autre|a\xF1adir|agregar|a\xF1adir otro|agregar otro|aggiungi|adicionar|acrescentar|adicionar outro|toevoegen|l\xE4gg till|l\xE4gg till fler|tilf\xF8j|legg til|lis\xE4\xE4|dodaj|dodaj kolejny|p\u0159idat|p\u0159idat dal\u0161\xED|prida\u0165|hozz\xE1ad\xE1s|ekle|yeni ekle|adaug\u0103|\u03C0\u03C1\u03BF\u03C3\u03B8\u03AE\u03BA\u03B7|\u0434\u043E\u0431\u0430\u0432\u0438\u0442\u044C|\u0434\u043E\u0434\u0430\u0442\u0438|\u6DFB\u52A0|\u65B0\u589E|\u8FFD\u52A0|\u8FFD\u52A0\u3059\u308B|\uCD94\uAC00|\u0625\u0636\u0627\u0641\u0629",
+    edit: "bearbeiten|\xE4ndern|modifier|\xE9diter|editar|modificar|modifica|alterar|bewerken|wijzigen|redigera|\xE4ndra|rediger|endre|muokkaa|edytuj|zmie\u0144|upravit|upravi\u0165|szerkeszt\xE9s|d\xFCzenle|editeaz\u0103|\u03B5\u03C0\u03B5\u03BE\u03B5\u03C1\u03B3\u03B1\u03C3\u03AF\u03B1|\u0440\u0435\u0434\u0430\u043A\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C|\u0438\u0437\u043C\u0435\u043D\u0438\u0442\u044C|\u7F16\u8F91|\u7DE8\u8F2F|\u4FEE\u6539|\u7DE8\u96C6|\uC218\uC815|\u062A\u0639\u062F\u064A\u0644|\u062A\u062D\u0631\u064A\u0631",
+    confirm: "best\xE4tigen|confirmer|valider|confirmar|validar|conferma|bevestigen|bekr\xE4fta|bekr\xE6ft|bekreft|vahvista|potwierd\u017A|zatwierd\u017A|potvrdit|potvrdi\u0165|meger\u0151s\xEDt\xE9s|onayla|confirm\u0103|\u03B5\u03C0\u03B9\u03B2\u03B5\u03B2\u03B1\u03AF\u03C9\u03C3\u03B7|\u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442\u044C|\u043F\u0456\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442\u0438|\u786E\u8BA4|\u78BA\u8A8D|\u78BA\u8A8D\u3059\u308B|\uD655\uC778|\u062A\u0623\u0643\u064A\u062F",
+    verify: "\xFCberpr\xFCfen|pr\xFCfen|code pr\xFCfen|code best\xE4tigen|v\xE9rifier|v\xE9rifier le code|verificar|verificar c\xF3digo|verifica|verifica codice|verifi\xEBren|verifiera|bekr\xE6ft kode|zweryfikuj|ov\u011B\u0159it|ellen\u0151rz\xE9s|do\u011Frula|verific\u0103|\u043F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C|\u9A8C\u8BC1|\u9A57\u8B49|\u691C\u8A3C|\u8A8D\u8A3C\u3059\u308B|\uC778\uC99D|\u062A\u062D\u0642\u0642",
+    "send code": "code senden|code anfordern|code zusenden|code erneut senden|best\xE4tigungscode senden|envoyer le code|envoyer un code|recevoir un code|recevoir le code|renvoyer le code|enviar c\xF3digo|enviar el c\xF3digo|solicitar c\xF3digo|invia codice|invia il codice|richiedi codice|enviar o c\xF3digo|code versturen|code verzenden|code aanvragen|skicka kod|skicka koden|send kode|send koden|l\xE4het\xE4 koodi|wy\u015Blij kod|odeslat k\xF3d|zaslat k\xF3d|k\xF3d k\xFCld\xE9se|kod g\xF6nder|kodu g\xF6nder|trimite codul|\u043E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u043A\u043E\u0434|\u043F\u043E\u043B\u0443\u0447\u0438\u0442\u044C \u043A\u043E\u0434|\u53D1\u9001\u9A8C\u8BC1\u7801|\u83B7\u53D6\u9A8C\u8BC1\u7801|\u8A8D\u8A3C\u30B3\u30FC\u30C9\u3092\u9001\u4FE1|\uC778\uC99D\uBC88\uD638 \uC804\uC1A1|\u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0631\u0645\u0632",
+    close: "schlie\xDFen|fermer|cerrar|chiudi|fechar|sluiten|st\xE4ng|luk|lukk|sulje|zamknij|zav\u0159\xEDt|zavrie\u0165|bez\xE1r\xE1s|kapat|\xEEnchide|\u03BA\u03BB\u03B5\u03AF\u03C3\u03B9\u03BC\u03BF|\u0437\u0430\u043A\u0440\u044B\u0442\u044C|\u0437\u0430\u043A\u0440\u0438\u0442\u0438|\u5173\u95ED|\u95DC\u9589|\u9589\u3058\u308B|\uB2EB\uAE30|\u0625\u063A\u0644\u0627\u0642",
+    accept: "akzeptieren|alle akzeptieren|ich stimme zu|zustimmen|einverstanden|accepter|tout accepter|j'accepte|aceptar|aceptar todo|aceptar todas|acepto|accetta|accetta tutti|accetto|aceitar|aceitar todos|aceito|accepteren|alles accepteren|akkoord|acceptera|godk\xE4nn|godk\xE4nn alla|jag accepterar|accepter alle|jeg accepterer|godta|godta alle|jeg godtar|hyv\xE4ksy|hyv\xE4ksy kaikki|hyv\xE4ksyn|akceptuj|akceptuj\u0119|zaakceptuj|p\u0159ijmout|souhlas\xEDm|p\u0159ijmout v\u0161e|elfogadom|elfogad\xE1s|kabul et|kabul ediyorum|accept toate|sunt de acord|\u03B1\u03C0\u03BF\u03B4\u03BF\u03C7\u03AE|\u043F\u0440\u0438\u043D\u044F\u0442\u044C|\u0441\u043E\u0433\u043B\u0430\u0441\u0435\u043D|\u63A5\u53D7|\u540C\u610F|\u540C\u610F\u3059\u308B|\uB3D9\uC758|\uB3D9\uC758\uD569\uB2C8\uB2E4|\u0645\u0648\u0627\u0641\u0642|\u0623\u0648\u0627\u0641\u0642"
+  };
+  var MEANS = /* @__PURE__ */ new Map();
+  for (const [english, list] of Object.entries(SAYS)) for (const p of list.split("|")) if (plain(p) && !MEANS.has(plain(p))) MEANS.set(plain(p), english);
+  var MY = "(?:den |die |das |ihren? |meinen? |diesen? |deinen? |ma |mon |la |le |l |cette |ce |votre |el |su |mi |esta |il |questa |a |o |minha |de |je |jouw |uw |mijn |din |min |ansokan |swoje |svou |basvuru )?";
+  var THING = "(?:online |elektronische[ns]? )?(?:antrag|bewerbung|zulassungsantrag|bewerbungsantrag|bewerbungsunterlagen|candidature|dossier|demande(?: d admission)?|solicitud(?: de admision)?|postulacion|candidatura|domanda(?: di ammissione)?|inscricao|inscripcion|aanmelding|aanvraag|sollicitatie|formular|formulaire|formulario|modulo)";
+  var HOW = "(?: (?:jetzt|online|endgultig|verbindlich|elektronisch|final|kostenpflichtig|definitivement|definitivamente|definitief|nu))*";
+  var SENDS = [
+    new RegExp(`^${MY}${THING}${HOW} (?:abgeben|absenden|abschicken|einreichen|senden|ubermitteln|versenden|indienen|verzenden|versturen)$`),
+    new RegExp(`^(?:je )?(?:soumettre|soumets|transmettre|transmets|envoyer|envoie|valider|valide|deposer|finaliser|cloturer|enviar|presentar|remitir|finalizar|submeter|invia|inviare|inoltra|presenta|trasmetti|chiudi)(?: definitivement)? ${MY}${THING}${HOW}$`),
+    /^(?:verbindlich|endgultig|definitiv) (?:abgeben|absenden|abschicken|einreichen|senden)$/,
+    /^(?:conferma e invia|confirmer et (?:envoyer|soumettre|transmettre)|confirmar y enviar|confirmar e enviar|bestatigen und (?:absenden|abschicken|einreichen|senden)|bevestigen en (?:indienen|versturen|verzenden))$/,
+    /^(?:senden|absenden|abschicken|einreichen|envoyer|soumettre|enviar|invia) (?:und|et|y|e) (?:bezahlen|payer|pagar|paga)$/
+  ];
+  function inEnglish(label) {
+    const p = plain(label);
+    if (!p || p.length > 90) return null;
+    return MEANS.get(p) ?? (SENDS.some((r) => r.test(p)) ? "submit application" : null);
+  }
+  var ENGLISH_WORDS = /^(the|and|of|your|you|are|with|this|have|has|from|will|please|be|that|or|if|not|is|to)$/;
+  var OTHER_WORDS = /^(und|der|das|bitte|sie|ihre?n?|ihr|fur|nicht|oder|eine[nrs]?|mit|wird|wurde|ist|zur|zum|bei|et|les|des|votre|vos|vous|est|une|avec|dans|sur|veuillez|aux|ou|el|los|las|del|por|para|una|con|su|sus|favor|es|esta|usted|il|di|della|dei|per|sono|questo|nel|gli|che|os|uma|voce|seu|sua|nao|um|em|dos|ao|het|een|van|voor|uw|niet|zijn|bij|jouw|och|att|det|som|din|ditt|av|og|til|ikke|du|deg|har|ja|on|sinun|tai|ole|sie|sa|oraz|nie|prosze|twoj|dla|jest|w|z|na|pro|jsou|vase|prosim|es|az|egy|hogy|kerjuk|ve|icin|lutfen|bir|ile|olan|si|pentru|din|este|sau)$/;
+  var LATIN = new RegExp("\\p{Script=Latin}", "gu");
+  var LETTER = new RegExp("\\p{L}", "gu");
+  function foreignPage(text, lang = "") {
+    const t = text.slice(0, 6e3);
+    const letters = t.match(LETTER)?.length ?? 0;
+    const latin = t.match(LATIN)?.length ?? 0;
+    if (letters > 40 && latin < letters * 0.5) return true;
+    const words = plain(t).split(" ");
+    const en = words.filter((w) => ENGLISH_WORDS.test(w)).length;
+    const other = words.filter((w) => OTHER_WORDS.test(w)).length;
+    if (en + other >= 4) return other > en * 1.5;
+    return /^(?!en\b)[a-z]{2,3}\b/i.test(lang.trim());
+  }
+  var ENGLISH_WAY = /^(?:(?:view |switch |change |read )?(?:this (?:page|site) )?(?:in |to )?english|english (?:version|site|page|language)|en|eng|en (?:gb|us)|englisch|englische version|auf englisch|anglais|version anglaise|en anglais|ingles|en ingles|version en ingles|em ingles|inglese|in inglese|versione inglese|engels|in het engels|engelska|pa engelska|in english|engelsk|pa engelsk|englanti|englanniksi|angielski|po angielsku|anglicky|anglictina|angol|angolul|ingilizce|engleza|αγγλικα|английский|англійська|英文|英语|英語|english英語|영어|الانجليزية|الإنجليزية)$/;
+  var isEnglishWay = (label, link = false) => {
+    const p = plain(label);
+    if (/^eng?$/.test(p)) return link || /^\W*(EN|En|ENG|Eng)\W*$/.test(label);
+    return ENGLISH_WAY.test(p) || /^(?:language|sprache|langue|idioma|lingua|taal|sprak|sprog)? ?(?:switch to |select |choose |wechseln zu )?english(?: uk| us| gb)?$/.test(p);
+  };
+  var LANGUAGES = /^(?:(?:select |choose |change |switch )?(?:site |page |your )?languages?|sprache|sprachen|sprache (?:wahlen|auswahlen|andern)|sprachauswahl|langues?|choisir (?:la |une )?langue|changer (?:de|la) langue|idiomas?|cambiar idioma|elegir idioma|lingue?|scegli lingua|cambia lingua|alterar idioma|taal|taal (?:kiezen|wijzigen)|sprak|byt sprak|sprog|vaelg sprog|velg sprak|kieli|valitse kieli|jezyk|wybierz jezyk|jazyk|zmenit jazyk|nyelv|nyelvvalasztas|dil|dil sec(?:in|iniz)?|limba|γλωσσα|язык|语言|語言|言語|언어|اللغة)(?: (?:de|deu|deutsch|fr|fra|francais|es|esp|espanol|it|ita|italiano|pt|por|portugues|nl|nld|nederlands|sv|swe|svenska|da|dan|dansk|no|nor|norsk|fi|fin|suomi|pl|pol|polski|cs|ces|cestina|hu|hun|magyar|tr|tur|turkce))?$|^(?:deutsch|francais|espanol|italiano|portugues|nederlands|svenska|dansk|norsk|suomi|polski|cestina|magyar|turkce)$/;
+  var isLanguageMenu = (label) => LANGUAGES.test(plain(label)) || /^\W*(DE|DEU|FR|FRA|ES|ESP|IT|ITA|PT|NL|NLD|SV|SWE|FI|FIN|PL|POL|CS|CZ|HU|TR)\W*$/.test(label);
+  var OWN_NUMBER = /passeport|pasaporte|passaport|paspoort|reisepass|paszport|pasaport|útlevél|cestovn\S*\s*pas(u|em)?\b|\bpass-?\s?(nr|nummer|number)\b|passnummer|pasnummer|passinumero|διαβατ[ηή]ρ|паспорт|护照|護照|旅券|パスポート|여권|جواز|personalausweis|ausweis-?(nr|nummer)|carte\s*(nationale\s*)?d['’]identit[eé]|documento\s*(nacional\s*)?de\s*identidad|(n[uú]mero|n[º°]|documento|doc\.?)\s*(de\s*|del\s*)?dni\b|\bdni\s*(\/|n[uú]m|\()|^\W*dni\W*$|carta\s*d['’]identit[aà]|codice\s*fiscale|cart[aã]o\s*de\s*cidad[aã]o|bilhete\s*de\s*identidade|identiteits(kaart|bewijs)|\bbsn\b|burgerservicenummer|person-?nummer|\bcpr-?\s*(nummer|nr)\b|henkil[oö]tunnus|dow[oó]d\S*\s*osobist|\bpesel\b|rodn[eé]\s*[cč][ií]slo|ob[cč]ansk\S*\s*pr[uů]kaz|szem[eé]lyi\s*igazolv[aá]ny|\btc\s*kimlik|kimlik\s*(no|numaras)|\bcnp\b|\bcpf\b|\bnif\b|身份证|身份證|マイナンバー|주민등록번호|رقم\s*الهوية|s[eé]curit[eé]\s*sociale|sozialversicherung|seguridad\s*social|steuer-?(id|nummer|identifikation)/i;
+  var OWN_SECRET = /passwort|kennwort|mot\s*de\s*passe|contrase[nñ]a|palavra-?\s?passe|\bsenha\b|wachtwoord|l[oö]senord|adgangskode|kodeord|passord|salasana|has[lł]o\b|\bheslo\b|jelsz[oó]|[sş]ifre|\bparola\b(?!\s*chiave)|parolă|κωδικ[οό]ς\s*πρ[οό]σβασης|пароль|密码|密碼|パスワード|비밀번호|كلمة\s*المرور|karten-?(nummer|inhaber)|pr[uü]f(ziffer|nummer)|num[eé]ro\s*de\s*(la\s*)?carte\b|n[uú]mero\s*de\s*(la\s*)?tarjeta|numero\s*(della\s*)?carta\b|n[uú]mero\s*do\s*cart[aã]o|kaartnummer|cryptogramme|kontonummer|num[eé]ro\s*de\s*compte|n[uú]mero\s*de\s*cuenta|unterschrift|handtekening|underskrift|allekirjoitus|podpis\b|al[aá][ií]r[aá]s|\bimza\b/i;
+
   // src/lib/never-fill.ts
-  var NEVER_FILL = /passport|national\s*id|\bnin\b|\bssn\b|social\s*security|tax\s*id|\bbvn\b|password|passcode|\bpin\b|security\s*(question|answer)|card\s*(number|holder)|\bcvv\b|\bcvc\b|expir|iban|account\s*number|routing|signature/i;
+  var IN_ENGLISH = /passport|national\s*id|\bnin\b|\bssn\b|social\s*security|tax\s*id|\bbvn\b|password|passcode|\bpin\b|security\s*(question|answer)|card\s*(number|holder)|\bcvv\b|\bcvc\b|expir|iban|account\s*number|routing|signature/i;
+  var NEVER_FILL = new RegExp([IN_ENGLISH, OWN_NUMBER, OWN_SECRET].map((r) => r.source).join("|"), "i");
 
   // src/lib/portal-check.ts
   var FOR = {
@@ -309,7 +400,7 @@
   }
 
   // src/lib/engine-words.ts
-  var STEP_OF = /\b(?:step|page|section|part|stage|étape)\s+(\d{1,2})\s*(?:of|\/|sur|de)\s*(\d{1,2})\b/i;
+  var STEP_OF = /(?:\b(?:step|page|section|part|stage|schritt|seite|abschnitt|partie|paso|p[aá]gina|secci[oó]n|passo|passaggio|fase|sezione|stap|pagina|steg|sida|trin|side|vaihe|krok|strona)|étape)\s+(\d{1,2})\s*(?:of|\/|von|sur|de|di|van|av|af|z|ze)\s*(\d{1,2})\b/i;
   function stepOf(body) {
     const m = body.slice(0, 4e3).match(STEP_OF);
     if (!m) return null;
@@ -342,8 +433,8 @@
     const names = own2.filter((h) => !openHosting(h)).map((h) => hostRoot(h).split(".")[0]).filter((n2) => n2.length >= 3);
     return openHosting(host) && names.some((n2) => host.split(".")[0].includes(n2));
   }
-  var NOT_DONE = /\b(in ?complete|not (yet )?(started|complete[d]?|submitted)|in progress|to do|required|missing|outstanding|0 ?%|action needed|non complété|à compléter)\b/i;
-  var DONE_MARK = /(^|\s)(complete[d]?|done|finished|submitted|✓|✔)(\s|$)/i;
+  var NOT_DONE = /\b(in ?complete|not (yet )?(started|complete[d]?|submitted)|in progress|to do|required|missing|outstanding|0 ?%|action needed|non complété|à compléter|unvollständig|nicht (begonnen|ausgefüllt|vollständig)|in bearbeitung|ausstehend|incomplet|à faire|en cours|incomplet[oa]|pendiente|sin completar|da completare|pendente|onvolledig|niet (ingevuld|gestart)|ofullständig|ikke (påbegyndt|udfyldt|utfylt)|niekompletne|neúplné)(?![\p{L}])/iu;
+  var DONE_MARK = /(^|\s)(complete[d]?|done|finished|submitted|vollständig|erledigt|abgeschlossen|terminée?|complété|complet|completad[oa]|completo|completat[oa]|voltooid|volledig|klar|udfyldt|utfylt|✓|✔)(\s|$)/i;
   var SECTION_SKIP = /\b(pay|payment|submit|sign ?out|log ?out|delete|withdraw|help|faq|contact|recommend(er|ation)s?|referees?|print|download|preview)\b/i;
   function nextSection(s2, opened = []) {
     for (const b of s2.buttons) {
@@ -454,7 +545,11 @@
     if (dot > 0) return `${name.slice(0, dot).replace(/\d+$/, "")}${n2}${name.slice(dot)}`;
     return `${name.replace(/\d+$/, "")}${n2}`;
   }
-  var clean2 = (l) => l.replace(/[\u2190-\u21ff\u2794-\u27bf›»<>←→]+/g, " ").split(/\s+\/\s+|\s+\|\s+/)[0].replace(/\s+/g, " ").trim();
+  var clean2 = (l) => {
+    const t = asWritten(l);
+    return inEnglish(t) ?? t;
+  };
+  var asWritten = (l) => l.replace(/[\u2190-\u21ff\u2794-\u27bf›»<>←→]+/g, " ").split(/\s+\/\s+|\s+\|\s+/)[0].replace(/\s+/g, " ").trim();
   var here = (u) => u.replace(/#.*$/, "").replace(/\/$/, "");
   var goesSomewhere = (s2, b) => !b.href || /^javascript:/i.test(b.href) ? true : here(b.href) !== here(s2.url);
   function bestApply(s2, visited = []) {
@@ -484,10 +579,11 @@
     if (!asked.length) return void 0;
     const key = `${(state.lastFingerprint ?? "").slice(0, 60)}#${state.navClicks ?? 0}`;
     const done = new Set(state.pressedAsked ?? []);
-    const b = s2.buttons.find((x) => asked.includes(clean2(x.label).toLowerCase()) && !done.has(`${key}|${clean2(x.label).toLowerCase()}`) && !DANGEROUS.test(x.label) && !FINAL.test(clean2(x.label)));
+    const b = s2.buttons.find((x) => asked.includes(clean2(x.label).toLowerCase()) && !done.has(`${key}|${clean2(x.label).toLowerCase()}`) && !risky(x.label) && !FINAL.test(clean2(x.label)));
     if (b) state.pressedAsked = [...done, `${key}|${clean2(b.label).toLowerCase()}`].slice(-30);
     return b;
   }
+  var DATE_COMPLAINT = /(does not understand the date|invalid date|not a valid date|enter a valid date|date (is )?(invalid|in the wrong format)|date format)/i;
   var SEC_Q = /\b(security|secret|memorable|challenge)?\s*question\b/i;
   var SEC_A = /\b(security|secret|memorable|challenge)?\s*answer\b/i;
   var isSecAnswer = (label) => SEC_A.test(label) && (!SEC_Q.test(label) || /\banswer\b[\s\S]*\bquestion\b/i.test(label));
@@ -544,8 +640,9 @@
   };
   var insideForm = (s2) => s2.fields.filter((f) => f.type !== "search" && !/\bsearch\b/i.test(f.label)).length >= 3;
   var DANGEROUS = /\b(pay|payment|checkout|delete|remove|withdraw|cancel (my |the )?application|deactivate|unsubscribe|sign out|log ?out)\b/i;
+  var risky = (label) => DANGEROUS.test(label) || DANGEROUS.test(clean2(label));
 
-  // node_modules/zod/v4/core/util.js
+  // ../../../../../../home/user/ogunfuwasamson-lang/automaster/node_modules/zod/v4/core/util.js
   var util_exports = {};
   __export(util_exports, {
     BIGINT_FORMAT_RANGES: () => BIGINT_FORMAT_RANGES,
@@ -1401,7 +1498,7 @@
     return fn;
   }
 
-  // node_modules/zod/v4/core/core.js
+  // ../../../../../../home/user/ogunfuwasamson-lang/automaster/node_modules/zod/v4/core/core.js
   var _a;
   var _zodDesc = { value: void 0, enumerable: false };
   var _E = "captureStackTrace" in Error ? Error : null;
@@ -1519,7 +1616,7 @@
     return globalConfig;
   }
 
-  // node_modules/zod/v4/core/errors.js
+  // ../../../../../../home/user/ogunfuwasamson-lang/automaster/node_modules/zod/v4/core/errors.js
   function _getMessage() {
     const internals = this._zod;
     internals.message ?? (internals.message = JSON.stringify(internals.def, jsonStringifyReplacer, 2));
@@ -1634,7 +1731,7 @@
     return fieldErrors;
   }
 
-  // node_modules/zod/v4/core/parse.js
+  // ../../../../../../home/user/ogunfuwasamson-lang/automaster/node_modules/zod/v4/core/parse.js
   function finalizeParams(callee, params) {
     return { callee: params?.callee ?? callee, Err: params?.Err };
   }
@@ -1782,7 +1879,7 @@
     return _safeParseAsync(_Err)(schema, value, _ctx);
   };
 
-  // node_modules/zod/v4/core/regexes.js
+  // ../../../../../../home/user/ogunfuwasamson-lang/automaster/node_modules/zod/v4/core/regexes.js
   var cuid = /^[cC][0-9a-z]{6,}$/;
   var cuid2 = /^[0-9a-z]+$/;
   var ulid = /^[0-7][0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{25}$/;
@@ -1839,7 +1936,7 @@
   var lowercase = /^[^A-Z]*$/;
   var uppercase = /^[^a-z]*$/;
 
-  // node_modules/zod/v4/core/checks.js
+  // ../../../../../../home/user/ogunfuwasamson-lang/automaster/node_modules/zod/v4/core/checks.js
   var $ZodCheck = /* @__PURE__ */ $constructor("$ZodCheck", (inst, def) => {
     var _a3;
     inst._zod ?? (inst._zod = {});
@@ -2159,7 +2256,7 @@
     };
   });
 
-  // node_modules/zod/v4/core/doc.js
+  // ../../../../../../home/user/ogunfuwasamson-lang/automaster/node_modules/zod/v4/core/doc.js
   var Doc = class {
     constructor(args = [], closed = {}) {
       this.content = [];
@@ -2200,14 +2297,14 @@ ${content.join("\n")}
     }
   };
 
-  // node_modules/zod/v4/core/versions.js
+  // ../../../../../../home/user/ogunfuwasamson-lang/automaster/node_modules/zod/v4/core/versions.js
   var version = {
     major: 4,
     minor: 6,
     patch: 7
   };
 
-  // node_modules/zod/v4/core/schemas.js
+  // ../../../../../../home/user/ogunfuwasamson-lang/automaster/node_modules/zod/v4/core/schemas.js
   var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
     var _a3;
     inst ?? (inst = {});
@@ -3594,7 +3691,7 @@ ${content.join("\n")}
     }
   }
 
-  // node_modules/zod/v4/core/memoizer.js
+  // ../../../../../../home/user/ogunfuwasamson-lang/automaster/node_modules/zod/v4/core/memoizer.js
   var $ZodCyclicError = class extends Error {
     constructor() {
       super(`Cannot parse a reference cycle that closes through a transform`);
@@ -3868,7 +3965,7 @@ ${content.join("\n")}
     return backEdges !== void 0 && isRef(value) && backEdges.has(value);
   }
 
-  // node_modules/zod/v4/locales/en.js
+  // ../../../../../../home/user/ogunfuwasamson-lang/automaster/node_modules/zod/v4/locales/en.js
   var error = () => {
     const Sizable = {
       string: { unit: "characters", verb: "to have" },
@@ -3993,7 +4090,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/core/registries.js
+  // ../../../../../../home/user/ogunfuwasamson-lang/automaster/node_modules/zod/v4/core/registries.js
   var _a2;
   var $ZodRegistry = class {
     constructor() {
@@ -4041,7 +4138,7 @@ ${content.join("\n")}
   (_a2 = globalThis).__zod_globalRegistry ?? (_a2.__zod_globalRegistry = registry());
   var globalRegistry = globalThis.__zod_globalRegistry;
 
-  // node_modules/zod/v4/core/api.js
+  // ../../../../../../home/user/ogunfuwasamson-lang/automaster/node_modules/zod/v4/core/api.js
   function snapshotChecks(def) {
     if (def.checks)
       def.checks = [...def.checks];
@@ -4549,7 +4646,7 @@ ${content.join("\n")}
     return ch;
   }
 
-  // node_modules/zod/v4/core/to-json-schema.js
+  // ../../../../../../home/user/ogunfuwasamson-lang/automaster/node_modules/zod/v4/core/to-json-schema.js
   function assignProps(target, ...sources) {
     for (const source of sources) {
       for (const key of Reflect.ownKeys(source)) {
@@ -5079,7 +5176,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return finalize(ctx, schema);
   };
 
-  // node_modules/zod/v4/core/json-schema-processors.js
+  // ../../../../../../home/user/ogunfuwasamson-lang/automaster/node_modules/zod/v4/core/json-schema-processors.js
   var narrowMin = (agg, key, value) => {
     if (agg[key] === void 0 || value > agg[key])
       agg[key] = value;
@@ -5462,7 +5559,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     seen.ref = def.innerType;
   };
 
-  // node_modules/zod/v4/classic/errors.js
+  // ../../../../../../home/user/ogunfuwasamson-lang/automaster/node_modules/zod/v4/classic/errors.js
   var _installedErrorProtos = /* @__PURE__ */ new WeakSet([Object.prototype, Error.prototype]);
   function _lazyMethod(proto, key, make) {
     Object.defineProperty(proto, key, {
@@ -5507,7 +5604,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     Parent: Error
   });
 
-  // node_modules/zod/v4/classic/parse.js
+  // ../../../../../../home/user/ogunfuwasamson-lang/automaster/node_modules/zod/v4/classic/parse.js
   var parse = /* @__PURE__ */ _parse(ZodRealError);
   var parseAsync = /* @__PURE__ */ _parseAsync(ZodRealError);
   var safeParse = /* @__PURE__ */ _safeParse(ZodRealError);
@@ -5521,7 +5618,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   var safeEncodeAsync = /* @__PURE__ */ _safeEncodeAsync(ZodRealError);
   var safeDecodeAsync = /* @__PURE__ */ _safeDecodeAsync(ZodRealError);
 
-  // node_modules/zod/v4/classic/schemas.js
+  // ../../../../../../home/user/ogunfuwasamson-lang/automaster/node_modules/zod/v4/classic/schemas.js
   function _ensureDefaultLocale() {
     if (!globalConfig.localeError)
       config(en_default());
@@ -7019,12 +7116,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return false;
   }
   async function click(page, id) {
-    const sel = `[data-am-id="${id}"]`;
+    const sel2 = `[data-am-id="${id}"]`;
     const href = await frameOf(page).evaluate((q) => {
       const id2 = q.match(/data-am-id="([^"]+)"/)?.[1] ?? "";
       const a = window.__am?.byId?.(id2) ?? document.querySelector(q);
       return a && a.tagName === "A" && a.target && a.target !== "_self" && /^https?:/.test(a.href) ? a.href : null;
-    }, sel).catch(() => null);
+    }, sel2).catch(() => null);
     if (href) {
       await page.goto(href, { timeout: 45e3 });
       await page.waitForLoadState("networkidle", { timeout: 15e3 }).catch(() => {
@@ -7034,7 +7131,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     try {
       await Promise.all([page.waitForLoadState("domcontentloaded").catch(() => {
-      }), frameOf(page).click(sel, { timeout: 8e3 })]);
+      }), frameOf(page).click(sel2, { timeout: 8e3 })]);
     } catch {
       await frameOf(page).evaluate((i) => (window.__am?.byId?.(i) ?? document.querySelector(`[data-am-id="${i}"]`))?.click(), id);
     }
@@ -7076,6 +7173,776 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     });
     await page.waitForLoadState("domcontentloaded").catch(() => {
     });
+  }
+
+  // src/lib/runner-map.ts
+  var norm = (s2) => s2.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  var ALIASES = {
+    nigeria: ["nigerian", "ng", "nga", "federal republic of nigeria"],
+    "united states": ["usa", "us", "united states of america", "american"],
+    "united kingdom": ["uk", "great britain", "british", "england"],
+    male: ["man", "m", "male m", "mannlich", "homme", "masculin", "masculino", "hombre", "maschio", "maschile", "mannelijk", "mand", "mann", "mies", "mezczyzna", "muz", "ferfi", "erkek"],
+    female: ["woman", "f", "female f", "weiblich", "femme", "feminin", "femenino", "mujer", "femmina", "femminile", "feminino", "vrouwelijk", "vrouw", "kvinna", "kvinde", "kvinne", "nainen", "kobieta", "zena", "kadin"],
+    yes: ["true", "y", "oui", "si", "ja", "sim", "tak", "ano", "igen", "evet", "kylla", "da"],
+    no: ["false", "n", "non", "nein", "nao", "nee", "nej", "nei", "nie", "ne", "nem", "hayir", "ei", "nu"],
+    "prefer not to say": ["prefer not to answer", "decline to answer", "rather not say", "do not wish to disclose", "i prefer not to say", "not disclosed", "decline to state", "prefer not to disclose"],
+    "non binary": ["nonbinary", "non binary person"],
+    "another gender": ["other gender", "gender not listed", "prefer to self describe", "self describe"],
+    english: ["anglais", "ingles", "englisch"],
+    french: ["francais", "frances"],
+    "full time": ["full-time", "fulltime", "ft"],
+    "part time": ["part-time", "parttime", "pt"],
+    "search engine": ["internet search", "internet", "google", "web search", "online search", "search engine google", "online"],
+    "school website": ["university website", "website", "university web site", "the university website", "institution website", "web site"],
+    "social media": ["facebook", "instagram", "linkedin", "twitter", "x", "tiktok", "youtube"],
+    "friend or family": ["friend", "family", "friends or family", "word of mouth", "recommendation"],
+    "education fair": ["fair", "exhibition", "recruitment fair", "education exhibition", "event"],
+    rankings: ["league tables", "league table", "ranking", "university rankings"],
+    myself: ["self", "applicant", "i am the applicant", "the applicant", "student", "individual", "me", "for myself", "on my own behalf"]
+  };
+  var SYNONYM = {
+    autumn: "fall",
+    automne: "fall",
+    otono: "fall",
+    herbst: "fall",
+    sept: "fall",
+    september: "fall",
+    printemps: "spring",
+    primavera: "spring",
+    fruhling: "spring",
+    january: "spring",
+    jan: "spring",
+    hiver: "winter",
+    invierno: "winter",
+    ete: "summer",
+    verano: "summer",
+    sommer: "summer",
+    masters: "master",
+    msc: "master",
+    ma: "master",
+    mba: "master",
+    meng: "master",
+    graduate: "graduate",
+    postgraduate: "graduate",
+    pg: "graduate",
+    bachelors: "bachelor",
+    undergraduate: "undergraduate",
+    ug: "undergraduate",
+    fulltime: "full",
+    parttime: "part"
+  };
+  var STOP = /* @__PURE__ */ new Set(["the", "a", "an", "of", "and", "or", "for", "in", "to", "term", "intake", "session", "semester", "entry", "start", "year", "time"]);
+  var fold = (s2) => s2.normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+  var tokens = (s2) => norm(fold(s2).replace(/full[\s-]?time/gi, "fulltime").replace(/part[\s-]?time/gi, "parttime")).split(" ").filter((w) => w && !STOP.has(w)).map((w) => SYNONYM[w] ?? w);
+  function namesFor(value) {
+    const v = norm(fold(value));
+    const hit = Object.entries(ALIASES).find(([k, al]) => k === v || al.includes(v));
+    return hit ? [hit[0], ...hit[1]].filter((x) => x !== v && x.length > 1) : [];
+  }
+  function bestOption(value, options) {
+    const v = norm(fold(value));
+    if (!v || !options.length) return null;
+    const opts = options.map((o) => ({ o, n: norm(fold(o)) })).filter((x) => x.n && !/^(select|choose|please|--)/.test(x.n));
+    const exact = opts.find((x) => x.n === v);
+    if (exact) return exact.o;
+    const alias = Object.entries(ALIASES).find(([k, al]) => k === v || al.includes(v));
+    if (alias) {
+      const names = [alias[0], ...alias[1]];
+      const hit = opts.find((x) => names.includes(x.n) || names.some((n2) => x.n.split(" ").join(" ") === n2));
+      if (hit) return hit.o;
+    }
+    const starts = opts.filter((x) => x.n.startsWith(v) || v.startsWith(x.n));
+    if (starts.length === 1) return starts[0].o;
+    const contains = opts.filter((x) => x.n.includes(v));
+    if (contains.length === 1) return contains[0].o;
+    if (/^\d{1,2}$/.test(v)) {
+      const months = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+      const name = months[Number(v) - 1];
+      const m = name && opts.find((x) => x.n === name || x.n === name.slice(0, 3) || x.n === String(Number(v)) || x.n === v.padStart(2, "0"));
+      if (m) return m.o;
+    }
+    const want = [...new Set(tokens(value))];
+    if (!want.length) return null;
+    const scored = opts.map((x) => {
+      const have = new Set(tokens(x.o));
+      const all = want.every((w) => have.has(w));
+      return { o: x.o, all, extra: have.size - want.filter((w) => have.has(w)).length };
+    }).filter((x) => x.all).sort((a, b) => a.extra - b.extra);
+    if (scored.length === 1 || scored.length > 1 && scored[0].extra < scored[1].extra) return scored[0].o;
+    return null;
+  }
+
+  // src/lib/dial-codes.ts
+  var ROWS = "AF 93 Afghanistan|AL 355 Albania|DZ 213 Algeria|AS 1684 American Samoa|AD 376 Andorra|AO 244 Angola|AI 1264 Anguilla|AG 1268 Antigua and Barbuda|AR 54 Argentina|AM 374 Armenia|AW 297 Aruba|AU 61 Australia|AT 43 Austria|AZ 994 Azerbaijan|BS 1242 Bahamas|BH 973 Bahrain|BD 880 Bangladesh|BB 1246 Barbados|BY 375 Belarus|BE 32 Belgium|BZ 501 Belize|BJ 229 Benin|BM 1441 Bermuda|BT 975 Bhutan|BO 591 Bolivia|BA 387 Bosnia and Herzegovina|BW 267 Botswana|BR 55 Brazil|VG 1284 British Virgin Islands|BN 673 Brunei|BG 359 Bulgaria|BF 226 Burkina Faso|BI 257 Burundi|KH 855 Cambodia|CM 237 Cameroon|CA 1 Canada|CV 238 Cape Verde|KY 1345 Cayman Islands|CF 236 Central African Republic|TD 235 Chad|CL 56 Chile|CN 86 China|CO 57 Colombia|KM 269 Comoros|CG 242 Congo|CD 243 Democratic Republic of the Congo|CK 682 Cook Islands|CR 506 Costa Rica|CI 225 C\xF4te d'Ivoire|HR 385 Croatia|CU 53 Cuba|CW 599 Cura\xE7ao|CY 357 Cyprus|CZ 420 Czechia|DK 45 Denmark|DJ 253 Djibouti|DM 1767 Dominica|DO 1809 Dominican Republic|EC 593 Ecuador|EG 20 Egypt|SV 503 El Salvador|GQ 240 Equatorial Guinea|ER 291 Eritrea|EE 372 Estonia|SZ 268 Eswatini|ET 251 Ethiopia|FK 500 Falkland Islands|FO 298 Faroe Islands|FJ 679 Fiji|FI 358 Finland|FR 33 France|GF 594 French Guiana|PF 689 French Polynesia|GA 241 Gabon|GM 220 Gambia|GE 995 Georgia|DE 49 Germany|GH 233 Ghana|GI 350 Gibraltar|GR 30 Greece|GL 299 Greenland|GD 1473 Grenada|GP 590 Guadeloupe|GU 1671 Guam|GT 502 Guatemala|GN 224 Guinea|GW 245 Guinea-Bissau|GY 592 Guyana|HT 509 Haiti|HN 504 Honduras|HK 852 Hong Kong|HU 36 Hungary|IS 354 Iceland|IN 91 India|ID 62 Indonesia|IR 98 Iran|IQ 964 Iraq|IE 353 Ireland|IL 972 Israel|IT 39 Italy|JM 1876 Jamaica|JP 81 Japan|JO 962 Jordan|KZ 77 Kazakhstan|KE 254 Kenya|KI 686 Kiribati|XK 383 Kosovo|KW 965 Kuwait|KG 996 Kyrgyzstan|LA 856 Laos|LV 371 Latvia|LB 961 Lebanon|LS 266 Lesotho|LR 231 Liberia|LY 218 Libya|LI 423 Liechtenstein|LT 370 Lithuania|LU 352 Luxembourg|MO 853 Macau|MG 261 Madagascar|MW 265 Malawi|MY 60 Malaysia|MV 960 Maldives|ML 223 Mali|MT 356 Malta|MH 692 Marshall Islands|MQ 596 Martinique|MR 222 Mauritania|MU 230 Mauritius|MX 52 Mexico|FM 691 Micronesia|MD 373 Moldova|MC 377 Monaco|MN 976 Mongolia|ME 382 Montenegro|MS 1664 Montserrat|MA 212 Morocco|MZ 258 Mozambique|MM 95 Myanmar|NA 264 Namibia|NR 674 Nauru|NP 977 Nepal|NL 31 Netherlands|NC 687 New Caledonia|NZ 64 New Zealand|NI 505 Nicaragua|NE 227 Niger|NG 234 Nigeria|KP 850 North Korea|MK 389 North Macedonia|NO 47 Norway|OM 968 Oman|PK 92 Pakistan|PW 680 Palau|PS 970 Palestine|PA 507 Panama|PG 675 Papua New Guinea|PY 595 Paraguay|PE 51 Peru|PH 63 Philippines|PL 48 Poland|PT 351 Portugal|PR 1787 Puerto Rico|QA 974 Qatar|RE 262 R\xE9union|RO 40 Romania|RU 7 Russia|RW 250 Rwanda|KN 1869 Saint Kitts and Nevis|LC 1758 Saint Lucia|VC 1784 Saint Vincent and the Grenadines|WS 685 Samoa|SM 378 San Marino|ST 239 S\xE3o Tom\xE9 and Pr\xEDncipe|SA 966 Saudi Arabia|SN 221 Senegal|RS 381 Serbia|SC 248 Seychelles|SL 232 Sierra Leone|SG 65 Singapore|SK 421 Slovakia|SI 386 Slovenia|SB 677 Solomon Islands|SO 252 Somalia|ZA 27 South Africa|KR 82 South Korea|SS 211 South Sudan|ES 34 Spain|LK 94 Sri Lanka|SD 249 Sudan|SR 597 Suriname|SE 46 Sweden|CH 41 Switzerland|SY 963 Syria|TW 886 Taiwan|TJ 992 Tajikistan|TZ 255 Tanzania|TH 66 Thailand|TL 670 Timor-Leste|TG 228 Togo|TO 676 Tonga|TT 1868 Trinidad and Tobago|TN 216 Tunisia|TR 90 Turkey|TM 993 Turkmenistan|TC 1649 Turks and Caicos Islands|TV 688 Tuvalu|UG 256 Uganda|UA 380 Ukraine|AE 971 United Arab Emirates|GB 44 United Kingdom|US 1 United States|UY 598 Uruguay|UZ 998 Uzbekistan|VU 678 Vanuatu|VA 379 Vatican City|VE 58 Venezuela|VN 84 Vietnam|VI 1340 U.S. Virgin Islands|YE 967 Yemen|ZM 260 Zambia|ZW 263 Zimbabwe";
+  var DIALS = ROWS.split("|").map((r) => {
+    const [, iso, code, name] = r.match(/^(\w\w) (\d+) (.+)$/);
+    return { iso, code, name };
+  });
+  var CANADA = new Set("204 226 236 249 250 257 263 289 306 343 354 365 367 368 382 403 416 418 428 431 437 438 450 468 474 506 514 519 548 579 581 584 587 604 613 639 647 672 683 705 709 742 753 778 780 782 807 819 825 867 873 879 902 905 942".split(" "));
+  var longest = [...DIALS].sort((a, b) => b.code.length - a.code.length);
+  function splitPhone(value) {
+    const t = value.trim().replace(/^00(?=[1-9])/, "+");
+    if (!t.startsWith("+")) return null;
+    const digits2 = t.replace(/\D/g, "");
+    if (digits2.length < 7 || digits2.length > 16) return null;
+    let d = longest.find((x) => digits2.startsWith(x.code));
+    if (!d) return null;
+    if (d.code === "1") d = DIALS.find((x) => x.iso === (CANADA.has(digits2.slice(1, 4)) ? "CA" : "US"));
+    const calling = d.code.startsWith("1") ? "1" : d.iso === "KZ" ? "7" : d.code;
+    const rest = digits2.slice(calling.length);
+    const national = d.iso === "IT" ? rest : rest.replace(/^0/, "");
+    return { ...d, calling, national, full: `+${calling}${national}` };
+  }
+
+  // src/lib/engine-controls.ts
+  var FAILED = { ok: false };
+  var sel = (id) => `[data-am-id="${id}"]`;
+  var flat = (t) => t.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9+]+/g, " ").trim();
+  var digits = (t) => t.replace(/\D/g, "");
+  var am = (page, name, ...args) => amIn(frameOf(page), name, ...args);
+  function amIn(frame, name, ...args) {
+    return frame.evaluate(
+      (a) => {
+        const w = window;
+        return w.__am && w.__am[a.name] ? w.__am[a.name](...a.args) : null;
+      },
+      { name, args }
+    ).catch(() => null);
+  }
+  var tap = (page, id) => frameOf(page).click(sel(id), { timeout: 2500 }).then(() => true, () => am(page, "press", id));
+  function fit(want, opts) {
+    const live = opts.filter((o) => !o.off);
+    const w = flat(want);
+    const exact = live.find((o) => flat(o.text) === w);
+    if (exact) return exact;
+    const best = bestOption(want, live.map((o) => o.text));
+    if (best) return live.find((o) => o.text === best) ?? null;
+    return live.find((o) => /^\W*(add|create|use|enter|other)\b/i.test(o.text) && flat(o.text).includes(w) && o.text.length < want.length + 24) ?? null;
+  }
+  function searches(want) {
+    const words = want.split(/[\s,/()-]+/).filter((w) => w.length > 3 && !/^(university|college|institute|school|state|republic|with|from|degree)$/i.test(w));
+    const telling = [...words].sort((a, b) => b.length - a.length)[0];
+    return [.../* @__PURE__ */ new Set([want, ...namesFor(want).slice(0, 2), telling ?? "", want.slice(0, 4).trim()])].filter((x) => x.length > 1);
+  }
+  async function openList(page, id, ms) {
+    const at = await am(page, "begin", id);
+    if (!at) return null;
+    const ways = [
+      () => tap(page, at.press),
+      () => am(page, "press", at.press),
+      async () => {
+        const arrow = await am(page, "opener", id);
+        return arrow ? tap(page, arrow) : null;
+      },
+      () => am(page, "leave", id, "ArrowDown")
+    ];
+    let list = null;
+    if (at.open) {
+      list = await am(page, "look", id, 350);
+      if (list && !list.gone && list.opts.length) return { at, list };
+    }
+    for (const [i, open2] of ways.entries()) {
+      await open2();
+      list = await am(page, "look", id, i ? 450 : ms);
+      if (!list || list.gone) return null;
+      if (list.opts.length || list.none || list.box) return { at, list };
+    }
+    return list ? { at, list } : null;
+  }
+  async function readLists(page, fields, budgetMs = 25e3) {
+    const until = Date.now() + budgetMs;
+    for (const f of fields.filter((x) => (x.how === "list" || x.aria) && (x.options ?? []).filter(Boolean).length < 2).slice(0, 16)) {
+      let texts = [];
+      let some = false;
+      if (Date.now() < until) {
+        const o = await openList(page, f.id, f.combo ? 700 : 1400);
+        texts = o?.list.opts.map((x) => x.text) ?? [];
+        some = !!o?.list.partial;
+        if (some && !o?.list.box) {
+          texts = await am(page, "readAll", f.id, 5e3) ?? texts;
+          some = texts.length >= 400;
+        }
+        await am(page, "shut", f.id);
+      }
+      if (texts.length && !some) {
+        f.options = texts;
+        await am(page, "keep", f.id, texts);
+      } else if (f.type === "select") {
+        f.type = "text";
+        f.combo = true;
+        delete f.options;
+      }
+    }
+  }
+  var shownAs = (shows, text) => {
+    const s2 = flat(shows);
+    const t = flat(text);
+    return !!s2 && (s2 === t || ` ${s2} `.includes(` ${t} `) || s2.length > 2 && t.startsWith(s2) || s2.length <= 3 && /^[A-Z]{2,3}$/.test(shows.trim()));
+  };
+  async function pressChoice(page, id, hit, was) {
+    const ok = (t2) => !!t2 && (t2.ok || !!t2.changed && shownAs(t2.shows, hit.text));
+    await tap(page, hit.id);
+    let t = await am(page, "took", id, hit.text, was, 1e3);
+    if (ok(t)) return t.shows || hit.text;
+    const again = (await am(page, "look", id, 350))?.opts.find((o) => o.text === hit.text);
+    if (again) {
+      await am(page, "press", again.id);
+      t = await am(page, "took", id, hit.text, was, 900);
+      if (ok(t)) return t.shows || hit.text;
+    }
+    if (await am(page, "setNative", id, hit.text)) {
+      t = await am(page, "took", id, hit.text, was, 600);
+      if (ok(t)) return t.shows || hit.text;
+    }
+    return null;
+  }
+  async function chooseFrom(page, id, want, opts = {}) {
+    const opened = await openList(page, id, 1200);
+    if (!opened) return FAILED;
+    const { at } = opened;
+    let list = opened.list;
+    if (at.shows && flat(at.shows) === flat(want)) {
+      await am(page, "shut", id);
+      return { ok: true, shows: at.shows };
+    }
+    const offered = new Map(list.opts.map((o) => [o.text, o]));
+    let everListed = list.opts.length > 0 || list.none;
+    let typed = null;
+    let hit = fit(want, list.opts);
+    if (!hit && list.box) {
+      for (const words of searches(want)) {
+        typed = list.box ?? typed;
+        if (!await am(page, "type", typed, words)) break;
+        let next = await am(page, "look", id, 2400, list.sig);
+        if (next && !next.opts.length && !next.none && await am(page, "searchy", typed)) {
+          await am(page, "leave", typed, "Enter");
+          next = await am(page, "look", id, 2400, list.sig);
+        }
+        if (!next || next.gone) break;
+        list = next;
+        everListed ||= next.opts.length > 0 || next.none;
+        hit = fit(want, next.opts);
+        if (hit || !everListed) break;
+      }
+      if (!hit && typed && everListed) {
+        await am(page, "type", typed, "");
+        list = await am(page, "look", id, 700) ?? list;
+        for (const o of list.opts) offered.set(o.text, o);
+      }
+    }
+    const until = Date.now() + 9e3;
+    for (let i = 0; !hit && list.partial && list.opts.length && i < 150 && Date.now() < until; i++) {
+      const next = await am(page, "more", id, list.opts[0].id);
+      if (!next || !next.opts.length) break;
+      list = { ...next, sig: "" };
+      for (const o of next.opts) offered.set(o.text, o);
+      hit = fit(want, next.opts);
+    }
+    if (hit) {
+      const shows = await pressChoice(page, id, hit, at.shows);
+      await am(page, "shut", id);
+      if (shows !== null) return { ok: true, shows };
+    }
+    if (!hit && !everListed && typed && opts.free !== false) {
+      await am(page, "type", typed, want);
+      await am(page, "leave", id);
+      await sleep(250);
+      const shows = await am(page, "shows", id) ?? "";
+      if (flat(shows) === flat(want)) return { ok: true, shows };
+    }
+    if (typed) await am(page, "type", typed, "");
+    await am(page, "shut", id);
+    await am(page, "leave", id);
+    return { ok: false, ...hit ? {} : { unfit: [...offered.keys()].slice(0, 60) } };
+  }
+  var SUGGESTS = /\b(school|college|university|institution|employer|company|organi[sz]ation|city|town|address|country|nationality|citizenship|language|occupation|major|field of study|course|programme?)\b/i;
+  async function putSuggested(page, id, want) {
+    await am(page, "begin", id);
+    if (!await am(page, "type", id, want)) return null;
+    const list = await am(page, "look", id, 650);
+    const hit = list && !list.gone && list.opts.length ? fit(want, list.opts) : null;
+    const shows = hit ? await pressChoice(page, id, hit, "") : null;
+    if (list?.opts.length) await am(page, "shut", id);
+    await am(page, "leave", id);
+    if (shows !== null) return { ok: true, shows };
+    const kept = await am(page, "shows", id) ?? "";
+    return flat(kept) === flat(want) ? { ok: true, shows: kept } : null;
+  }
+  async function putLookup(page, field, want) {
+    const id = field.id;
+    const home = frameOf(page);
+    const was = await am(page, "shows", id) ?? "";
+    const glass = await am(page, "seeker", id);
+    if (!glass) return FAILED;
+    for (const f of await page.frames()) await f.evaluate(() => void (window.__amWas = true), void 0).catch(() => {
+    });
+    if (!await tap(page, glass)) return FAILED;
+    const there = async () => {
+      for (const f of await page.frames()) {
+        if (f.isMain || !/^(https?|about|blob)/.test(f.url())) continue;
+        const known = await f.evaluate(() => !!window.__amWas, void 0).catch(() => true);
+        if (known) continue;
+        await f.helper().catch(() => {
+        });
+        const w2 = await amIn(f, "seek", true);
+        if (w2 && (w2.box || w2.rows.length)) return { f, w: w2 };
+      }
+      const w = await amIn(home, "seek", false);
+      return w && (w.box || w.rows.length) ? { f: home, w } : null;
+    };
+    const until = async (ok, ms) => {
+      let x = await there();
+      for (let t = 0; !ok(x) && t < ms; t += 200) {
+        await sleep(200);
+        x = await there();
+      }
+      return x;
+    };
+    let at = await until((x) => !!x, 6e3);
+    if (!at) return FAILED;
+    const press2 = (f, what) => f.click(sel(what), { timeout: 2500 }).then(() => true, () => amIn(f, "press", what));
+    const line = (w) => {
+      const names = [want, ...namesFor(want)].map(flat);
+      const same = w.rows.find((r) => r.cells.some((c) => names.includes(flat(c))));
+      if (same) return same;
+      const texts = w.rows.map((r) => [...r.cells].sort((a, b) => b.length - a.length)[0]);
+      const best = bestOption(want, texts);
+      return best ? w.rows[texts.indexOf(best)] : void 0;
+    };
+    let hit = line(at.w);
+    for (const words of hit || !at.w.box ? [] : searches(want)) {
+      const { f, w } = at;
+      if (w.by) await amIn(f, "setNative", w.by.id, w.by.text);
+      if (!w.box || !await amIn(f, "type", w.box, words)) break;
+      if (w.go) await press2(f, w.go);
+      else await amIn(f, "leave", w.box, "Enter");
+      const next = await until((x) => !!x && x.w.sig !== w.sig && x.w.rows.length > 0, 4e3);
+      if (!next) break;
+      at = next;
+      hit = line(at.w);
+      if (hit) break;
+    }
+    if (!hit) {
+      if (at.w.cancel) await press2(at.f, at.w.cancel);
+      await sleep(300);
+      return { ok: false, ...at.w.box ? {} : { unfit: at.w.rows.map((r) => r.cells.join(" \xB7 ")).slice(0, 60) } };
+    }
+    await press2(at.f, hit.id);
+    await sleep(300);
+    const left = await there();
+    if (left?.w.done) await press2(left.f, left.w.done);
+    for (let i = 0; i < 25; i++) {
+      const shows = await am(page, "shows", id) || (field.name ? await am(page, "showsNamed", field.name) : "") || "";
+      if (shows && (shows !== was || flat(shows) === flat(want))) return { ok: true, shows };
+      await sleep(200);
+    }
+    return FAILED;
+  }
+  var ISO = /^(\d{4})-(\d{2})-(\d{2})$/;
+  var SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  var PIECE = "(?:d{1,2}|t{1,2}|g{1,2}|m{1,4}|y{4}|y{2}|a{4}|j{4}|j{1,2})";
+  var SPELLED = new RegExp(`(?<![a-z])(${PIECE})([\\s./-]{1,2})(${PIECE})\\2(${PIECE})(?![a-z])`, "i");
+  var PHP = /^\s*([djmnMFYy])([\s./-]{1,2})([djmnMFYy])\2([djmnMFYy])\s*$/;
+  var TEMPLATE = /(?<!\d)(\d{1,4})([./-])(\d{1,2})\2(\d{1,4})(?!\d)/;
+  function writtenAs(iso, says) {
+    const [, y, m, d] = iso.match(ISO);
+    const part = (p) => {
+      const c = p[0].toLowerCase();
+      if (c === "m") return ["m", p.length === 1 ? String(Number(m)) : p.length === 2 ? m : p.length === 3 ? SHORT[Number(m) - 1] : LONG[Number(m) - 1]];
+      if (c === "y" || c === "a" || c === "j" && p.length === 4) return ["y", p.length === 2 ? y.slice(2) : y];
+      return ["d", p.length === 1 ? String(Number(d)) : d];
+    };
+    const php = says.match(PHP);
+    if (php && new Set([php[1], php[3], php[4]].map((x) => /[dj]/.test(x) ? "d" : /[yY]/.test(x) ? "y" : "m")).size === 3) {
+      const one = (c) => ({ d, j: String(Number(d)), m, n: String(Number(m)), M: SHORT[Number(m) - 1], F: LONG[Number(m) - 1], Y: y, y: y.slice(2) })[c];
+      return [one(php[1]), one(php[3]), one(php[4])].join(php[2]);
+    }
+    const sp = says.match(SPELLED);
+    if (sp) {
+      const [a, b, c] = [part(sp[1]), part(sp[3]), part(sp[4])];
+      if ((/* @__PURE__ */ new Set([a[0], b[0], c[0]])).size === 3) return [a[1], b[1], c[1]].join(sp[2]);
+    }
+    const words = says.match(/\b(day|month|year|tag|monat|jahr|jour|mois|ann[eé]e)([./\s-])(day|month|year|tag|monat|jahr|jour|mois|ann[eé]e)\2(day|month|year|tag|monat|jahr|jour|mois|ann[eé]e)\b/i);
+    if (words) return [words[1], words[3], words[4]].map((w) => /^(day|tag|jour)$/i.test(w) ? d : /^mo/i.test(w) ? m : y).join(words[2]);
+    if (/\b\d{1,2}[\s-](jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s-,]+\d{4}\b/i.test(says)) return `${d}${/\d-[a-z]/i.test(says) ? "-" : " "}${SHORT[Number(m) - 1]}${/\d-[a-z]/i.test(says) ? "-" : " "}${y}`;
+    if (/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d{1,2},? \d{4}\b/i.test(says)) return `${SHORT[Number(m) - 1]} ${d}, ${y}`;
+    const ex = says.match(TEMPLATE);
+    if (ex) {
+      const [a, b, c] = [ex[1], ex[3], ex[4]];
+      if (a.length === 4) return [y, m, d].join(ex[2]);
+      if (c.length === 4 && Number(a) > 12) return [d, m, y].join(ex[2]);
+      if (c.length === 4 && Number(b) > 12) return [m, d, y].join(ex[2]);
+    }
+    return null;
+  }
+  function sameDate(shows, iso) {
+    const [, y, m, d] = iso.match(ISO);
+    const [Y, M, D] = [Number(y), Number(m), Number(d)];
+    const t = shows.replace(/[\sT,]*\b\d{1,2}:\d{2}(:\d{2})?(\.\d+)?\s*([ap]\.?m\.?|z)?\b/gi, "").trim();
+    const whole = t.match(/(?<!\d)(\d{4})\D{1,3}(\d{1,2})\D{1,3}(\d{1,2})(?!\d)/);
+    if (whole) return Number(whole[1]) === Y && Number(whole[2]) === M && Number(whole[3]) === D ? "yes" : "no";
+    const word = flat(t).match(/\b[a-z]{3,}/g)?.map((w) => SHORT.findIndex((s2) => w.startsWith(s2.toLowerCase()))).find((i) => i >= 0);
+    if (word !== void 0) {
+      const n2 = t.match(/\d+/g)?.map(Number) ?? [];
+      return word + 1 === M && n2.includes(D) && (n2.includes(Y) || n2.includes(Y % 100)) ? "yes" : "no";
+    }
+    const three = t.match(/(?<!\d)(\d{1,2})\D{1,3}(\d{1,2})\D{1,3}(\d{4}|\d{2})(?!\d)/) ?? t.match(/^(\d{2})(\d{2})(\d{4})$/);
+    if (!three) return "no";
+    const [a, b, c] = three.slice(1).map(Number);
+    if (c !== Y && c !== Y % 100) return "no";
+    if (!(a === D && b === M || a === M && b === D)) return "no";
+    return a === b || a > 12 || b > 12 ? "yes" : "maybe";
+  }
+  async function putDate(page, field, iso) {
+    if (!ISO.test(iso)) return FAILED;
+    const id = field.id;
+    const box = await am(page, "dateLook", id);
+    if (!box) return FAILED;
+    const read = async () => await am(page, "shows", id) ?? "";
+    const [y, m, d] = iso.split("-");
+    const hint = await frameOf(page).evaluate((n2) => (document.body?.innerText ?? "").slice(0, n2), 2e4).catch(() => "");
+    const guess = dateAs(iso, `${field.label} ${hint} ${await page.url()}`);
+    const refused = DATE_COMPLAINT.test(hint.slice(0, 4e3)) && box.value !== guess;
+    if (box.value && !refused && sameDate(box.value, iso) === "yes") return { ok: true, shows: box.value };
+    if (/^(date|month|datetime-local)$/.test(box.type)) {
+      const whole = box.type === "month" ? iso.slice(0, 7) : box.type === "date" ? iso : `${iso}T00:00`;
+      await frameOf(page).fill(sel(id), whole, { timeout: 4e3 }).catch(() => {
+      });
+      await am(page, "leave", id);
+      await sleep(120);
+      const shows = await read();
+      return { ok: shows.startsWith(whole.slice(0, 7)) && (box.type === "month" || sameDate(shows, iso) === "yes"), shows };
+    }
+    const type = async (text) => {
+      const fr = frameOf(page);
+      const typed = fr.typeKeys ? await fr.typeKeys(sel(id), text).then(() => true, () => false) : false;
+      let shows = typed ? await read() : "";
+      if (!shows) {
+        await am(page, "type", id, text);
+        await am(page, "leave", id, "Tab");
+        await sleep(120);
+        shows = await read();
+      }
+      return shows;
+    };
+    const clear = async () => {
+      await am(page, "type", id, "");
+      await am(page, "leave", id);
+    };
+    const says = [box.placeholder, ...box.attrs.split(/\s{2,}|(?<=\w)\s(?=[A-Za-z]{1,4}[./-])/), refused ? "" : box.value, field.label, box.near];
+    let way = says.map((t) => writtenAs(iso, t)).find((t) => t && !(refused && t === box.value)) ?? (refused && guess !== iso ? guess : null);
+    if (way && box.maxLength && way.length > box.maxLength && way.length === 10 && box.maxLength === 8) way = way.replace(iso.slice(0, 4), iso.slice(2, 4));
+    if (!box.readOnly && way) {
+      for (const text of [way, digits(way)]) {
+        const shows = await type(text);
+        if (sameDate(shows, iso) === "yes" || digits(shows) === digits(way)) return { ok: true, shows };
+        await clear();
+        if (/[a-z]/i.test(way)) break;
+      }
+    }
+    const picked = await pickDay(page, id, iso);
+    if (picked === "picked") {
+      const shows = await read();
+      if (sameDate(shows, iso) !== "no") return { ok: true, shows };
+      await clear();
+    }
+    if (box.readOnly) return FAILED;
+    const first = dayFirst(await page.url(), box.lang) ? [d, m, y] : [m, d, y];
+    const other = first[0] === d ? [m, d, y] : [d, m, y];
+    if (picked !== "none") {
+      for (const text of [.../* @__PURE__ */ new Set([guess === iso ? first.join("/") : guess, other.join("/"), first.join("."), iso])]) {
+        let shows = await type(text);
+        if (shows && sameDate(shows, iso) !== "no" && await opensOn(page, id, iso)) {
+          shows = await read();
+          if (!shows) shows = await type(text);
+          if (sameDate(shows, iso) !== "no") return { ok: true, shows };
+        }
+        await clear();
+      }
+    } else {
+      let shows = await type(guess);
+      if (sameDate(shows, iso) === "yes" || sameDate(shows, iso) === "maybe" && digits(shows) === digits(guess)) return { ok: true, shows };
+      const sep = shows.match(/^\d{1,2}([./\s-])\d{1,2}\1\d{4}$/)?.[1];
+      if (sep) {
+        way = first.join(sep);
+        await clear();
+        shows = await type(way);
+        if (digits(shows) === digits(way)) return { ok: true, shows };
+      }
+      await clear();
+    }
+    const last = way ?? (guess === iso && picked !== "none" ? first.join("/") : guess);
+    if (frameOf(page).byHand && await frameOf(page).byHand(sel(id), last).catch(() => false)) {
+      let shows = await read();
+      const sure = !!way || picked === "none" || await opensOn(page, id, iso);
+      if (sure && picked !== "none") shows = await read();
+      if (sure && sameDate(shows, iso) !== "no") return { ok: true, shows };
+    }
+    await clear();
+    return FAILED;
+  }
+  var dayFirst = (url, lang) => !(/^en-us$/i.test(lang) || /^[a-z]+:\/\/[^/]+\.(edu|us)([:/]|$)/i.test(url));
+  async function openCalendar(page, id) {
+    await am(page, "leave", id);
+    await faded(page);
+    const at = await am(page, "begin", id);
+    if (!at) return null;
+    for (const open2 of [
+      () => tap(page, id),
+      async () => {
+        const b = await am(page, "calButton", id);
+        return b ? tap(page, b) : null;
+      },
+      () => am(page, "press", at.press),
+      () => am(page, "leave", id, "ArrowDown")
+    ]) {
+      if (await open2() === null) continue;
+      const c = await seeCalendar(page, 550);
+      if (c) return c;
+    }
+    return null;
+  }
+  async function seeCalendar(page, ms) {
+    const face = (c) => `${c.y}|${c.m}|${c.years.map((x) => x.id).join()}|${c.months[0]?.id}|${c.days[0]?.id}|${c.days.length}`;
+    let last = null;
+    for (let t = 0; ; t += 100) {
+      const c = await am(page, "cal");
+      if (c?.fresh && last && face(c) === face(last)) return c;
+      last = c?.fresh ? c : null;
+      if (t >= ms && !last) return null;
+      if (t >= ms + 900) return last;
+      await sleep(100);
+    }
+  }
+  async function closeCalendar(page, id) {
+    await am(page, "leave", id, "Escape");
+    await am(page, "leave", id);
+    await faded(page);
+  }
+  async function faded(page) {
+    for (let i = 0; i < 6; i++) {
+      await sleep(80);
+      if (!(await am(page, "cal"))?.fresh) return;
+    }
+  }
+  async function opensOn(page, id, iso) {
+    const [Y, M, D] = iso.split("-").map(Number);
+    let c = await openCalendar(page, id);
+    for (let i = 0; c && i < 3 && !c.days.length; i++) {
+      const next = c.years.find((x) => x.n === Y) ?? c.months.find((x) => x.n === M);
+      if (!next) break;
+      await tap(page, next.id);
+      c = await seeCalendar(page, 600);
+    }
+    if (c?.days.length) c = await am(page, "cal", true) ?? c;
+    await closeCalendar(page, id);
+    if (!c?.days.length) return false;
+    if (c.chosen) return c.chosen.y === Y && c.chosen.m === M && c.chosen.d === D;
+    const now = /* @__PURE__ */ new Date();
+    return c.y === Y && c.m === M && !(Y === now.getFullYear() && M === now.getMonth() + 1);
+  }
+  async function pickDay(page, id, iso) {
+    const [Y, M, D] = iso.split("-").map(Number);
+    let c = await openCalendar(page, id);
+    if (!c) return "none";
+    const until = Date.now() + 14e3;
+    let zooms = 0;
+    let last = "";
+    let stuck = 0;
+    for (let i = 0; c && i < 60 && Date.now() < until; i++) {
+      const where = `${c.y}|${c.m}|${c.years.map((x) => x.n).join()}|${c.months.length}|${c.days.length}`;
+      stuck = where === last ? stuck + 1 : 0;
+      last = where;
+      if (stuck > 2) break;
+      if (c.years.length) {
+        const hit = c.years.find((x) => x.n === Y);
+        if (hit) await tap(page, hit.id);
+        else {
+          const turnTo = Y < Math.min(...c.years.map((x) => x.n)) ? c.prev ?? c.prevYear : c.next ?? c.nextYear;
+          if (!turnTo) break;
+          await am(page, "turn", turnTo, 1);
+        }
+      } else if (c.months.length && !c.days.length && c.title && c.y && Math.abs(c.y - Y) > 3 && zooms < 3) {
+        zooms++;
+        await tap(page, c.title);
+        await sleep(200);
+      } else if (c.months.length && !c.days.length) {
+        const arrow = !c.y || c.y === Y ? null : c.y > Y ? c.prev ?? c.prevYear : c.next ?? c.nextYear;
+        if (arrow) await am(page, "turn", arrow, Math.abs(c.y - Y));
+        else await tap(page, c.months.find((x) => x.n === M)?.id ?? "");
+      } else if (!c.y || !c.m) break;
+      else if (c.y === Y && c.m === M) {
+        const day = c.days.find((x) => x.n === D);
+        if (!day) break;
+        await tap(page, day.id);
+        await sleep(150);
+        const left = await am(page, "cal");
+        if (left?.done && left.fresh) {
+          await tap(page, left.done);
+          await sleep(150);
+        }
+        await closeCalendar(page, id);
+        return "picked";
+      } else {
+        const months = (c.y - Y) * 12 + (c.m - M);
+        const far = Math.abs(months);
+        if (c.ySel && c.y !== Y && await am(page, "setNative", c.ySel, String(Y))) await sleep(80);
+        else if (c.mSel && c.y === Y && await am(page, "setMonth", c.mSel, M)) await sleep(80);
+        else if (c.yBox && c.y !== Y && !stuck) {
+          await am(page, "type", c.yBox, String(Y));
+          await am(page, "leave", c.yBox, "Enter");
+          await am(page, "leave", c.yBox);
+          await sleep(120);
+        } else if (far > 14 && c.title && zooms < 3 && !(c.prevYear && far < 60)) {
+          zooms++;
+          await tap(page, c.title);
+          await sleep(250);
+        } else if (far >= 12 && c.prevYear && c.nextYear) await am(page, "turn", months > 0 ? c.prevYear : c.nextYear, Math.floor(far / 12));
+        else {
+          const arrow = months > 0 ? c.prev : c.next;
+          if (!arrow) break;
+          await am(page, "turn", arrow, Math.min(far, 150));
+        }
+      }
+      await sleep(60);
+      c = await seeCalendar(page, 600);
+    }
+    await closeCalendar(page, id);
+    return "lost";
+  }
+  async function putParts(page, id, iso) {
+    if (!ISO.test(iso)) return FAILED;
+    const want = { year: iso.slice(0, 4), month: iso.slice(5, 7), day: iso.slice(8, 10) };
+    for (let go = 0; go < 2; go++) {
+      for (const p of await am(page, "partsOf", id) ?? []) if (p.part && Number(p.now) !== Number(want[p.part])) await am(page, "typePart", p.id, want[p.part]);
+      const after = (await am(page, "partsOf", id) ?? []).filter((p) => p.part);
+      if (after.length >= 2 && after.every((p) => Number(p.now || digits(p.text)) === Number(want[p.part]))) return { ok: true, shows: iso };
+    }
+    return FAILED;
+  }
+  async function putPhone(page, id, value) {
+    const p = splitPhone(value);
+    const look = () => am(page, "telLook", id);
+    const t = await look();
+    if (!t) return FAILED;
+    const type = async (text) => {
+      await am(page, "type", id, text);
+      await am(page, "leave", id);
+      await sleep(120);
+      return await am(page, "shows", id) ?? "";
+    };
+    if (!p) {
+      const shows = await type(value);
+      return { ok: digits(shows) === digits(value), shows };
+    }
+    let code = t.code === p.calling;
+    if (t.codeId && !code) {
+      if (t.native) {
+        const re = new RegExp(`\\+?\\s?\\(?\\b${p.calling}\\b`);
+        const i = t.options.findIndex((o, k) => (flat(o).startsWith(flat(p.name)) || t.values[k]?.toUpperCase() === p.iso || flat(o) === flat(p.iso)) && !/^(select|choose)/i.test(o));
+        const j = i >= 0 ? i : t.options.findIndex((o, k) => re.test(o) || digits(t.values[k] ?? "") === p.calling);
+        if (j >= 0) code = !!await am(page, "setNative", t.codeId, t.options[j]);
+      } else {
+        const put = await chooseFrom(page, t.codeId, p.name, { free: false });
+        code = put.ok || (await look())?.code === p.calling;
+      }
+      await sleep(120);
+    }
+    const right = (shows) => {
+      const got = digits(shows);
+      return got === p.calling + p.national || code && (got === p.national || got === `0${p.national}`);
+    };
+    for (const text of code ? [p.national, p.full, `0${p.national}`] : [p.full, p.full.slice(1)]) {
+      const shows = await type(text);
+      if (right(shows)) {
+        const after = await look();
+        if (!after?.code || after.code === p.calling || digits(shows).startsWith(p.calling)) return { ok: true, shows };
+      }
+    }
+    await type("");
+    return FAILED;
+  }
+  async function putRich(page, id, text) {
+    const same = (t) => !!t && flat(t).replace(/ /g, "") === flat(text).replace(/ /g, "");
+    const shows = await am(page, "write", id, text);
+    await sleep(150);
+    const after = await am(page, "shows", id);
+    if (same(after ?? shows)) return { ok: true, shows: after ?? "" };
+    return FAILED;
+  }
+  async function press(page, id) {
+    const was = await am(page, "lookOf", id);
+    await tap(page, id);
+    let t = await am(page, "turned", id, was, 700);
+    if (t?.on || t?.gone) return true;
+    await am(page, "press", id);
+    t = await am(page, "turned", id, was, 700);
+    return !!(t?.on || t?.gone);
+  }
+  async function putChoice(page, id, option) {
+    const hit = await am(page, "chooseIn", id, option);
+    if (!hit) return FAILED;
+    return hit.on || await press(page, hit.id) ? { ok: true, shows: option } : FAILED;
+  }
+  async function putFile(page, field, file) {
+    const fr = frameOf(page);
+    let ok = false;
+    if (field.how === "opener") {
+      ok = !!await fr.uploadTo?.(sel(field.id), file).catch(() => false);
+      if (!ok) ok = await fr.setInputFiles(sel(field.id), file).then(() => true, () => false);
+    } else ok = await fr.setInputFiles(sel(field.id), file).then(() => true, () => false);
+    if (ok) await am(page, "gave", field.id);
+    return ok;
+  }
+  async function unfold(page, state, s2) {
+    const key = (label) => `${s2.url.split(/[?#]/)[0].slice(-80)}|${flat(label).slice(0, 60)}`;
+    const shut = s2.folded?.find((x) => !(state.unfolded ?? []).includes(key(x.label)));
+    if (!shut) return false;
+    state.unfolded = [...state.unfolded ?? [], key(shut.label)].slice(-60);
+    await tap(page, shut.id);
+    await sleep(450);
+    return true;
+  }
+  async function putIn(page, field, f) {
+    if (f.action === "skip" || f.action === "upload") return null;
+    if (f.action === "check") return field.how === "tick" ? { ok: await press(page, field.id) } : null;
+    const want = f.action === "choose" ? f.option : f.value;
+    switch (field.how) {
+      case "choice":
+        return putChoice(page, field.id, f.action === "choose" ? f.option : bestOption(f.value, field.options ?? []) ?? f.value);
+      case "date":
+        return ISO.test(want) ? putDate(page, field, want) : null;
+      case "parts":
+        return putParts(page, field.id, want);
+      case "tel":
+        return /\d{5}/.test(digits(want)) ? putPhone(page, field.id, want) : null;
+      case "rich":
+        return putRich(page, field.id, want);
+      case "datalist": {
+        const text = bestOption(want, field.options ?? []) ?? want;
+        await am(page, "type", field.id, text);
+        await am(page, "leave", field.id);
+        const shows = await am(page, "shows", field.id) ?? "";
+        return { ok: flat(shows) === flat(text), shows };
+      }
+      case "list":
+        return chooseFrom(page, field.id, want);
+      case "lookup": {
+        const put = await putLookup(page, field, want);
+        if (put.ok || put.unfit || field.maxLength && field.maxLength < want.length || !await am(page, "type", field.id, want)) return put;
+        await am(page, "leave", field.id);
+        await sleep(400);
+        const shows = await am(page, "shows", field.id) ?? "";
+        if (flat(shows) === flat(want) && !(await am(page, "dateLook", field.id))?.bad) return { ok: true, shows };
+        await am(page, "type", field.id, "");
+        await am(page, "leave", field.id);
+        return FAILED;
+      }
+      default:
+        if (field.aria || field.combo) return chooseFrom(page, field.id, want);
+        return field.type === "text" && !field.part && want.length > 2 && want.length < 90 && !/\d{4}/.test(want) && SUGGESTS.test(field.label) ? putSuggested(page, field.id, want) : null;
+    }
   }
 
   // src/lib/engine-fill.ts
@@ -7130,7 +7997,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     state.pageFills = void 0;
   }
   async function valueOf(page, id) {
-    return frameOf(page).evaluate((i) => String(window.__am?.byId?.(i)?.value ?? ""), id).catch(() => "");
+    return frameOf(page).evaluate((i) => {
+      const am2 = window.__am;
+      const el = am2?.byId?.(i);
+      return String((el && "value" in el && typeof el.value === "string" ? el.value : am2?.shows?.(i)) ?? "");
+    }, id).catch(() => "");
   }
   async function securityQuestions(page, fields, login) {
     const qs = fields.filter((f) => f.type === "select" && SEC_Q.test(f.label) && (f.options?.length ?? 0) > 1);
@@ -7202,39 +8073,24 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return 0;
   }
   var ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-  var DATE_COMPLAINT = /(does not understand the date|invalid date|not a valid date|enter a valid date|date (is )?(invalid|in the wrong format)|date format)/i;
   function dateRedo(s2, already) {
     if (!DATE_COMPLAINT.test(`${s2.body.slice(0, 4e3)} ${(s2.errors ?? []).join(" ")}`)) return [];
     const have = new Set(already.map((f) => f.id));
     return s2.allFields.filter((f) => f.type === "text" && /\b(date|birth|dob)\b/i.test(f.label) && !have.has(f.id));
   }
-  async function readAriaOptions(page, fields) {
-    for (const f of fields.filter((x) => x.aria && !(x.options ?? []).length).slice(0, 12)) {
-      try {
-        await frameOf(page).click(`[data-am-id="${f.id}"]`, { timeout: 5e3 });
-        await sleep(700);
-        f.options = await frameOf(page).evaluate((i) => window.__am.openOptions(i), f.id).catch(() => []);
-        await page.pressKey?.("Escape").catch(() => {
-        });
-        await sleep(200);
-      } catch {
-      }
-    }
-  }
-  async function chooseAria(page, id, option) {
-    await frameOf(page).click(`[data-am-id="${id}"]`, { timeout: 8e3 });
-    await sleep(700);
-    const picked = await frameOf(page).evaluate((v) => window.__am.pickOption(v), option).catch(() => null);
-    if (!picked) await page.pressKey?.("Escape").catch(() => {
-    });
-    return !!picked;
+  var sameLabel = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().slice(0, 80);
+  var isUnfit = (state, f) => (state.unfit ?? []).includes(sameLabel(cleanLabel(f.label, f.options)));
+  var hasAnswer = (deps2, state, f) => !!deps2.hasValue?.(f.label) && !isUnfit(state, f);
+  function unfit(state, f, choices) {
+    if (choices.length > 1) f.options = choices;
+    state.unfit = [.../* @__PURE__ */ new Set([...state.unfit ?? [], sameLabel(cleanLabel(f.label, f.options))])].slice(-30);
   }
   var DATE_BOX = /\b(date|birth|birthdate|dob|d\.o\.b)\b/i;
   var DATE_VALUE = /^(\d{4}-\d{2}-\d{2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|[A-Za-z]{3,9}\.? \d{1,2},? \d{4}|\d{1,2} [A-Za-z]{3,9}\.? \d{4})$/;
   async function applyFills(page, deps2, fields, state) {
     const safe = fields.filter((f) => !NEVER_FILL.test(`${f.label} ${f.name ?? ""}`));
     if (!safe.length) return 0;
-    await readAriaOptions(page, safe);
+    await readLists(page, safe);
     return applyList(page, deps2, safe, await deps2.map(safe), state);
   }
   async function applyList(page, deps2, safe, fills, state) {
@@ -7250,11 +8106,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         }
       }
     }
-    if (fills.some((f) => f.action === "fill" && ISO_DATE.test(f.value) && safe.find((x) => x.id === f.id)?.type !== "date")) {
+    const plainDate = (f) => {
+      const x = safe.find((y) => y.id === f.id);
+      return f.action === "fill" && ISO_DATE.test(f.value) && x?.type !== "date" && x?.how !== "date" && x?.how !== "parts";
+    };
+    if (fills.some(plainDate)) {
       const hint = await frameOf(page).evaluate((n3) => (document.body?.innerText ?? "").slice(0, n3), 2e4).catch(() => "");
       for (const f of fills) {
         const field = safe.find((x) => x.id === f.id);
-        if (f.action === "fill" && ISO_DATE.test(f.value) && field?.type !== "date") f.value = dateAs(f.value, `${field?.label ?? ""} ${hint} ${await page.url()}`);
+        if (f.action === "fill" && plainDate(f)) f.value = dateAs(f.value, `${field?.label ?? ""} ${hint} ${await page.url()}`);
       }
     }
     for (const kind of ["edu", "work"]) {
@@ -7270,7 +8130,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     for (const f of fills) {
       const field = safe.find((x) => x.id === f.id);
-      if (f.action !== "fill" || !field?.maxLength || f.value.length <= field.maxLength) continue;
+      if (f.action !== "fill" || !field?.maxLength || f.value.length <= field.maxLength || field.how && field.how !== "rich") continue;
       if (f.source.startsWith("essay:")) {
         if (state) state.missingDocs = [.../* @__PURE__ */ new Set([...state.missingDocs ?? [], `a shorter "${cleanLabel(field.label, field.options).slice(0, 50)}" (the box takes ${field.maxLength} characters; yours has ${f.value.length})`])];
         Object.assign(f, { action: "skip", reason: "too long" });
@@ -7302,7 +8162,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           }, f.id).catch(() => ({ accept: "", near: "" }));
           const field2 = safe.find((x) => x.id === f.id);
           const file = await deps2.file(f.file, fileWant(state, { accept: box.accept, text: `${field2?.label ?? ""} ${box.near}` }));
-          await frameOf(page).setInputFiles(`[data-am-id="${f.id}"]`, { ...file, name: safeFileName(file.name) });
+          if (!await putFile(page, field2 ?? { id: f.id, label: "", type: "file" }, { ...file, name: safeFileName(file.name) })) continue;
           uploaded(state, f.file);
           n2++;
           await sleep(1500);
@@ -7310,19 +8170,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           continue;
         }
         const field = safe.find((x) => x.id === f.id);
-        if (field?.aria && (f.action === "choose" || f.action === "fill")) {
-          if (await chooseAria(page, f.id, f.action === "choose" ? f.option : f.value)) {
+        const put = field ? await putIn(page, field, f) : null;
+        if (put) {
+          if (put.ok) {
             n2++;
             await settle2(page);
-          }
-          continue;
-        }
-        if (field?.combo && f.action === "fill") {
-          const sel = `[data-am-id="${f.id}"]`;
-          await frameOf(page).fill(sel, f.value, { timeout: 8e3 });
-          await sleep(900);
-          const picked = await frameOf(page).evaluate((v) => window.__am.pickOption(v), f.value).catch(() => null);
-          if (picked) n2++;
+          } else if (put.unfit && state) unfit(state, field, put.unfit);
           continue;
         }
         const fr = frameOf(page);
@@ -7344,13 +8197,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
             await fr.typeKeys(`[data-am-id="${f.id}"]`, f.value).catch(() => {
             });
           }
+          if (want && !got) {
+            await fr.typeKeys(`[data-am-id="${f.id}"]`, f.value).catch(() => {
+            });
+            if (!(await valueOf(page, f.id)).trim() && !(fr.byHand && await fr.byHand(`[data-am-id="${f.id}"]`, f.value).catch(() => false))) n2--;
+          }
         }
         if (ok && (f.action === "choose" || f.action === "check")) await settle2(page);
       } catch {
       } finally {
         if (n2 > n0 && state && f.action === "fill") {
           const fd = safe.find((x) => x.id === f.id);
-          if (fd && ["text", "email", "tel", "textarea", "number", "url"].includes(fd.type) && !fd.combo) {
+          if (fd && ["text", "email", "tel", "textarea", "number", "url"].includes(fd.type) && !fd.combo && !fd.how) {
             const key = `${await page.url()}`;
             const cur = state.pageFills?.page === key ? state.pageFills.items : [];
             state.pageFills = { page: key, items: [...cur.filter((x) => x.id !== f.id), { id: f.id, label: cleanLabel(fd.label, fd.options).slice(0, 80), type: fd.type, value: f.value }].slice(-60) };
@@ -7625,6 +8483,43 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return true;
   }
   var NAV_BUDGET = 30;
+  async function askForEnglish(page, s2, state, deps2) {
+    if (state.englishFrom) {
+      const from = state.englishFrom;
+      state.englishFrom = void 0;
+      if (!s2.allFields.length && !isBlockPage(s2)) {
+        await page.goto(from, { timeout: 45e3 }).catch(() => {
+        });
+        return true;
+      }
+    }
+    if (!s2.allFields.length || (state.formPages?.length ?? 0) > 0 || !foreignPage(`${s2.title} ${s2.body}`, s2.lang)) return false;
+    let site = "";
+    try {
+      site = new URL(s2.url).hostname;
+    } catch {
+      return false;
+    }
+    if (!site || (state.englishTried ?? []).includes(site)) return false;
+    state.englishTried = [...state.englishTried ?? [], site].slice(-12);
+    let way = s2.buttons.find((b) => isEnglishWay(b.label, b.link));
+    const menu = way ? void 0 : s2.buttons.find((b) => isLanguageMenu(b.label));
+    if (menu) {
+      await click(page, menu.id);
+      await sleep(700);
+      way = (await snap(page)).buttons.find((b) => isEnglishWay(b.label, b.link));
+    }
+    if (!way) {
+      const picked = await frameOf(page).evaluate(() => window.__am?.tongue?.() ?? false, void 0).catch(() => false);
+      if (!picked && !menu) return false;
+    }
+    state.englishFrom = s2.url;
+    state.navHistory = [...state.navHistory ?? [], "asked for the site in English"].slice(-12);
+    await deps2.progress("opening the form in English");
+    if (way) await click(page, way.id);
+    await sleep(1200);
+    return true;
+  }
   var NEW_APP = /\b(start|create|begin) (a )?new application\b|\bnew application\b/i;
   async function navStep(page, deps2, s2, state, why, fallback) {
     if (!deps2.navigate || (state.navCalls ?? 0) >= NAV_BUDGET) return fallback;
@@ -7940,6 +8835,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         }
         if (!isBlank(s2)) state.navHistory = [...state.navHistory ?? [], "waited for the page to draw itself"].slice(-12);
       }
+      if (await askForEnglish(page, s2, state, deps2)) continue;
       const lookTitle = [s2.title, (s2.fingerprint ?? "").split("|")[0]].find((t) => /^\s*look ?up\s+\S/i.test(t ?? "")) ?? "";
       if (lookTitle && (state.lookups ?? 0) < 6 && deps2.fillFromKey) {
         state.lookups = (state.lookups ?? 0) + 1;
@@ -7993,7 +8889,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           state.roundsAsked = [...state.roundsAsked ?? [], mark].slice(-6);
           state.ring = [];
           const left = round.flatMap((k) => state.ringFields?.[k] ?? []).filter((f) => !/\boptional\b|facultati/i.test(f.label));
-          const unknown2 = left.filter((f) => !deps2.hasValue?.(f.label) && !notAQuestion(state, f));
+          const unknown2 = left.filter((f) => !hasAnswer(deps2, state, f) && !notAQuestion(state, f));
           if (unknown2.length) {
             for (const f of unknown2) ask(state, f);
             state.navHistory = [...state.navHistory ?? [], `went round ${round.length} pages: asking about ${unknown2.length} box${unknown2.length === 1 ? "" : "es"}`].slice(-12);
@@ -8089,7 +8985,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
             continue;
           }
         }
-        const notTaken = stillEmpty.filter((f) => deps2.hasValue?.(f.label));
+        const notTaken = stillEmpty.filter((f) => hasAnswer(deps2, state, f));
         stillEmpty = stillEmpty.filter((f) => !notTaken.includes(f));
         if (notTaken.length && !stillEmpty.length && state.samePageCount < 6) {
           const o3 = await stuckStep(page, deps2, s2, state, `these fields have the applicant's details but the page didn't keep them (they may be locked until an earlier section is finished, or need a different control): ${notTaken.map((f) => cleanLabel(f.label, f.options).slice(0, 40)).join("; ")}`, { kind: "needs_you", reason: "stuck", note: `the portal won't take ${notTaken.map((f) => cleanLabel(f.label, f.options).slice(0, 30)).slice(0, 3).join(", ")} yet; it may need an earlier section finished first` });
@@ -8420,11 +9316,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         if (fresh.length) filled += await applyFills(page, deps2, fresh, state);
       }
       let now = await snap(page);
+      for (let i = 0; i < 12 && (s2.fields.length || insideApplication(state)) && await unfold(page, state, now); i++) {
+        const before = new Set(now.fields.map((f) => f.id));
+        now = await snap(page);
+        const shown = now.fields.filter((f) => !before.has(f.id));
+        if (!shown.length) continue;
+        filled += await applyFills(page, deps2, shown, state);
+        now = await snap(page);
+      }
       if (now.fields.some((f) => f.required)) {
         const h = await fillHard(page, deps2, state);
         filled += h.filled;
         if (h.outcome) return { outcome: h.outcome, state, filled };
-        const unknown2 = h.empty.filter((f) => !deps2.hasValue?.(f.label) && !notAQuestion(state, f));
+        const unknown2 = h.empty.filter((f) => !hasAnswer(deps2, state, f) && !notAQuestion(state, f));
         if (unknown2.length) {
           for (const f of unknown2) ask(state, f);
           return { outcome: { kind: "needs_you", reason: "question", note: questionNote(state).slice(0, 290) }, state, filled };
@@ -8494,7 +9398,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         continue;
       }
       const known = deps2.knownStep?.(pageKey(now.url, now.title));
-      const knownBtn = known ? now.buttons.find((b) => clean2(b.label).toLowerCase() === known.toLowerCase() && !DANGEROUS.test(b.label) && !FINAL.test(clean2(b.label))) : void 0;
+      const knownBtn = known ? now.buttons.find((b) => clean2(b.label).toLowerCase() === known.toLowerCase() && !risky(b.label) && !FINAL.test(clean2(b.label))) : void 0;
       const knownMark = `route|${pageKey(now.url, now.title)}`;
       if (knownBtn && !(state.pressedAsked ?? []).includes(knownMark)) {
         state.pressedAsked = [...state.pressedAsked ?? [], knownMark].slice(-30);
@@ -8537,7 +9441,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (r?.error) throw new Error(String(r.error?.message ?? r.error));
     return r?.result;
   }
-  function pageClick(sel) {
+  function pageClick(sel2) {
     const deep = (q) => {
       const rs = [document];
       for (let i = 0; i < rs.length && rs.length < 400; i++) {
@@ -8547,8 +9451,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       }
       return null;
     };
-    const el = deep(sel);
-    if (!el) throw new Error("element gone: " + sel);
+    const el = deep(sel2);
+    if (!el) throw new Error("element gone: " + sel2);
     el.scrollIntoView({ block: "center", inline: "center" });
     const r = el.getBoundingClientRect();
     const o = { bubbles: true, cancelable: true, view: window, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, button: 0 };
@@ -8581,7 +9485,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     el.dispatchEvent(new FocusEvent("blur", { bubbles: true }));
     return true;
   }
-  function pageEnter(sel) {
+  function pageEnter(sel2) {
     const deep = (q) => {
       const rs = [document];
       for (let i = 0; i < rs.length && rs.length < 400; i++) {
@@ -8591,7 +9495,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       }
       return null;
     };
-    const el = sel ? deep(sel) : document.activeElement;
+    const el = sel2 ? deep(sel2) : document.activeElement;
     if (!el) return false;
     el.focus();
     const o = { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true, cancelable: true };
@@ -8622,10 +9526,55 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     for (let i = 0; i < bin.length; i++) bytes2[i] = bin.charCodeAt(i);
     const dt = new DataTransfer();
     dt.items.add(new File([bytes2], a.name, { type: a.mime }));
+    if (!(el instanceof HTMLInputElement) || el.type !== "file") {
+      for (const t of ["dragenter", "dragover", "drop"]) el.dispatchEvent(new DragEvent(t, { bubbles: true, cancelable: true, composed: true, dataTransfer: dt }));
+      return true;
+    }
     el.files = dt.files;
     el.dispatchEvent(new Event("input", { bubbles: true }));
     el.dispatchEvent(new Event("change", { bubbles: true }));
     return true;
+  }
+  function catchPicker(a) {
+    const w = window;
+    const proto = HTMLInputElement.prototype;
+    if (!a.on) {
+      if (w.__ivPicker) {
+        proto.click = w.__ivPicker.click;
+        if (w.__ivPicker.show) proto.showPicker = w.__ivPicker.show;
+        delete w.__ivPicker;
+      }
+      return true;
+    }
+    document.querySelectorAll("[" + a.mark + "]").forEach((e) => e.removeAttribute(a.mark));
+    if (w.__ivPicker) return true;
+    const real = { click: proto.click, show: proto.showPicker };
+    w.__ivPicker = real;
+    const take = (el) => {
+      if (!el.isConnected) {
+        el.style.display = "none";
+        document.body.appendChild(el);
+      }
+      el.setAttribute(a.mark, "1");
+    };
+    proto.click = function() {
+      if (this.type === "file") take(this);
+      else real.click.call(this);
+    };
+    if (real.show)
+      proto.showPicker = function() {
+        if (this.type === "file") take(this);
+        else real.show.call(this);
+      };
+    return true;
+  }
+  function pickerCaught(mark) {
+    const rs = [document];
+    for (let i = 0; i < rs.length && rs.length < 400; i++) {
+      if (rs[i].querySelector("[" + mark + "]")) return true;
+      for (const e of rs[i].querySelectorAll("*")) if (e.shadowRoot) rs.push(e.shadowRoot);
+    }
+    return false;
   }
   function ptClick(a) {
     const el = document.elementFromPoint(a.x, a.y);
@@ -8786,23 +9735,42 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         await chrome.scripting.executeScript({ target: { tabId, frameIds: [frameId] }, files: ["dom-helper.js"] });
       },
       evaluate: (fn, arg) => run(tabId, frameId, fn, arg),
-      click: async (sel) => {
-        await run(tabId, frameId, pageClick, sel);
+      click: async (sel2) => {
+        await run(tabId, frameId, pageClick, sel2);
       },
-      fill: async (sel, value) => {
-        await run(tabId, frameId, pageFill, { sel, value });
+      fill: async (sel2, value) => {
+        await run(tabId, frameId, pageFill, { sel: sel2, value });
       },
-      press: async (sel) => {
-        await run(tabId, frameId, pageEnter, sel);
+      press: async (sel2) => {
+        await run(tabId, frameId, pageEnter, sel2);
       },
-      typeKeys: async (sel, text) => {
-        await run(tabId, frameId, pageClick, sel);
-        await run(tabId, frameId, pageFill, { sel, value: "" });
+      typeKeys: async (sel2, text) => {
+        await run(tabId, frameId, pageClick, sel2);
+        await run(tabId, frameId, pageFill, { sel: sel2, value: "" });
         await run(tabId, frameId, ptType, text);
         await run(tabId, frameId, ptKey, "Tab");
       },
-      setInputFiles: async (sel, file) => {
-        await run(tabId, frameId, pageFiles, { sel, b64: b64(file.buffer), name: file.name, mime: file.mime });
+      setInputFiles: async (sel2, file) => {
+        await run(tabId, frameId, pageFiles, { sel: sel2, b64: b64(file.buffer), name: file.name, mime: file.mime });
+      },
+      uploadTo: async (sel2, file) => {
+        const mark = "data-am-file";
+        const picker = (on) => chrome.scripting.executeScript({ target: { tabId, frameIds: [frameId] }, world: "MAIN", func: catchPicker, args: [{ mark, on }] });
+        await picker(true);
+        try {
+          await run(tabId, frameId, pageClick, sel2);
+          for (let i = 0; i < 12; i++) {
+            if (await run(tabId, frameId, pickerCaught, mark)) {
+              await run(tabId, frameId, pageFiles, { sel: `[${mark}]`, b64: b64(file.buffer), name: file.name, mime: file.mime });
+              return true;
+            }
+            await sleep2(150);
+          }
+          return false;
+        } finally {
+          await picker(false).catch(() => {
+          });
+        }
       }
     });
     const waitLoad = async (timeout, settle3) => {

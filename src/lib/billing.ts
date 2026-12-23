@@ -10,6 +10,7 @@ import { holdForSubmit, holdRequest, lowCreditNotice, settleApplication, settleR
 import { alert } from "@/lib/alerts";
 import { caught, noteFailure } from "@/lib/caught";
 import { planOf } from "@/lib/plans";
+import type { RunnerState } from "@/lib/runner-state";
 import { submissionAmounts } from "@/lib/fx";
 
 // who pays what, and recording it when they do. everything is paid in credits from the wallet (lib/wallet, prices
@@ -252,7 +253,7 @@ const uuid = (v: string | undefined) => (v && UUID.test(v) ? v : null);
 
 // the payment and what it buys, in one database step (supabase/migrations/0054). throws when it couldn't be recorded,
 // so the webhook answers 500 and Bachs sends it again: a payment is never dropped quietly
-async function record(p: { ref: string; userId: string; kind: string; app?: string; msg?: string; amount: number; currency: string | null; raw: unknown; credits?: number; source?: "pack" | "pro"; expires?: Date; proUntil?: Date; customer?: string | null; sub?: string | null }): Promise<"new" | "already" | "healed"> {
+export async function recordPayment(p: { ref: string; userId: string; kind: string; app?: string; msg?: string; amount: number; currency: string | null; raw: unknown; credits?: number; source?: "pack" | "pro"; expires?: Date; proUntil?: Date; customer?: string | null; sub?: string | null }): Promise<"new" | "already" | "healed"> {
   const { data, error } = await admin().rpc("record_payment", {
     ref: p.ref,
     uid: p.userId,
@@ -300,7 +301,7 @@ export async function applyCheckout(c: Checkout): Promise<{ applied: boolean; re
   const sub = typeof c.subscription === "string" ? c.subscription : (c.subscription?.id ?? c.subscription?.subscription_id ?? null);
   const month = c.subscription && typeof c.subscription === "object" && c.subscription.current_period_end ? new Date(c.subscription.current_period_end) : addMonths(new Date(), 1);
   const proUntil = new Date(month.getTime() + 3 * 86_400_000);
-  const state = await record({
+  const state = await recordPayment({
     ref: reference,
     userId,
     kind,
@@ -316,8 +317,14 @@ export async function applyCheckout(c: Checkout): Promise<{ applied: boolean; re
   });
   if (state === "already") return { applied: false, recorded: true, kind };
 
-  // the money and the credits are in. everything below tidies up and gets the work moving: a step that fails is
-  // counted and reported (lib/caught), and never undoes or hides the payment
+  await afterPayment({ userId, kind, amount: amt, currency: c.currency ?? null, applicationId: meta.application_id, messageId: meta.message_id, healed: state === "healed" });
+  return { applied: true, recorded: true, kind };
+}
+
+// the money and the credits are in. everything here tidies up and gets the work moving: a step that fails is
+// counted and reported (lib/caught), and never undoes or hides the payment. the same after Bachs and after the App Store
+export async function afterPayment(p: { userId: string; kind: "pack" | "submission" | "pro" | "request"; amount: number; currency: string | null; applicationId?: string; messageId?: string; healed?: boolean }): Promise<void> {
+  const { userId, kind } = p;
   const step = async (f: () => Promise<unknown>) => {
     await f().catch((e) => noteFailure("payments", e));
   };
@@ -328,33 +335,32 @@ export async function applyCheckout(c: Checkout): Promise<{ applied: boolean; re
   await step(async () => {
     const { data: w } = kind === "pack" || kind === "pro" ? await admin().rpc("credit_balance", { uid: userId }) : { data: null };
     const action = { pack: "billing.pack_paid", request: "billing.request_paid", submission: "billing.submission_paid", pro: "billing.pro_started" }[kind];
-    await logEvent({ userId, actor: "user", action, applicationId: kind === "request" ? undefined : (uuid(meta.application_id) ?? undefined), context: { amount: amt, currency: c.currency, ...(kind === "pack" ? { credits: CREDITS.pack, balance: Number(w ?? 0) } : {}), ...(kind === "pro" ? { credits: CREDITS.pro } : {}), ...(meta.message_id ? { messageId: meta.message_id } : {}), ...(state === "healed" ? { healed: true } : {}) } });
+    await logEvent({ userId, actor: "user", action, applicationId: kind === "request" ? undefined : (uuid(p.applicationId) ?? undefined), context: { amount: p.amount, currency: p.currency, ...(kind === "pack" ? { credits: CREDITS.pack, balance: Number(w ?? 0) } : {}), ...(kind === "pro" ? { credits: CREDITS.pro } : {}), ...(p.messageId ? { messageId: p.messageId } : {}), ...(p.healed ? { healed: true } : {}) } });
   });
   // the free tier: paying unlocks the agents (lib/free-tier). after the credits land, so the tier reads as paid
   await step(async () => (await import("@/lib/free-tier")).unlockAgents(userId, "paid"));
   // whatever was waiting on payment goes now: the one it was bought from first, then the rest
-  if (meta.message_id && (kind === "pack" || kind === "request")) {
-    await step(() => resolve(userId, `payreq:${meta.message_id}`));
+  if (p.messageId && (kind === "pack" || kind === "request")) {
+    await step(() => resolve(userId, `payreq:${p.messageId}`));
     // they paid from the send button: send it now (with the usual undo window)
-    await step(async () => (await import("@/lib/outbox")).schedule(userId, meta.message_id!, "user"));
+    await step(async () => (await import("@/lib/outbox")).schedule(userId, p.messageId!, "user"));
   }
   const db = admin();
   const waiting = async (): Promise<string[]> => {
     if (kind === "pack") {
       const { data } = await db.from("applications").select("id").eq("user_id", userId).eq("status", "packet_approved").is("paid_at", null).eq("runner_status", "needs_you");
-      return [...new Set([meta.application_id, ...(data ?? []).map((a) => a.id as string)].filter(Boolean))].slice(0, applicationsFor(CREDITS.pack)) as string[];
+      return [...new Set([p.applicationId, ...(data ?? []).map((a) => a.id as string)].filter(Boolean))].slice(0, applicationsFor(CREDITS.pack)) as string[];
     }
     if (kind === "pro") {
       const { data } = await db.from("applications").select("id").eq("user_id", userId).eq("runner_status", "needs_you").ilike("runner_note", "%subscribe%");
       return (data ?? []).map((a) => a.id as string);
     }
-    return kind === "submission" && meta.application_id ? [meta.application_id] : [];
+    return kind === "submission" && p.applicationId ? [p.applicationId] : [];
   };
   await step(async () => {
     for (const id of await waiting()) await step(() => resumeAfterPayment(userId, id));
   });
   if (kind === "pro") await step(async () => void (await db.from("jobs").update({ run_at: new Date().toISOString() }).eq("user_id", userId).eq("status", "queued").or('last_error.like."budget:%",last_error.like."hold:%"')));
-  return { applied: true, recorded: true, kind };
 }
 
 // a monthly renewal: push the paid-up date forward
@@ -371,7 +377,7 @@ export async function applyInvoice(inv: { id?: string; subscription?: string | {
   if (e2) throw new Error(`renewal ${inv.id}: couldn't check the first payment: ${e2.message}`);
   const first = !!justPaid?.length;
   // the new month and its credits, lasting until it ends
-  const state = await record({ ref: inv.id, userId: prof.id, kind: "renewal", amount: Number(inv.amount_paid ?? 0), currency: "USD", raw: inv, ...(first ? {} : { credits: CREDITS.pro, source: "pro" as const, expires: until }), proUntil: until });
+  const state = await recordPayment({ ref: inv.id, userId: prof.id, kind: "renewal", amount: Number(inv.amount_paid ?? 0), currency: "USD", raw: inv, ...(first ? {} : { credits: CREDITS.pro, source: "pro" as const, expires: until }), proUntil: until });
   return { applied: state !== "already" };
 }
 
@@ -426,6 +432,10 @@ async function resumeAfterPayment(userId: string, applicationId: string) {
     .from("applications")
     .update({ runner_status: "ready", runner_note: held ? "paid: it submits when you resume the agents on your dashboard" : "paid: submitting now", runner_state: { ...((app.runner_state as object) ?? {}), samePageCount: 0, rechecks: 0, reason: null, stuckRepeats: 0, stopFingerprint: null, hangs: 0 }, runner_updated_at: new Date().toISOString() })
     .eq("id", applicationId);
+  if (app.runner_mode === "phone") {
+    const { waitForPhone } = await import("@/lib/phone");
+    return waitForPhone(userId, applicationId, { ...((app.runner_state ?? {}) as RunnerState), samePageCount: 0 }, "paid: ready to submit in the app on your phone");
+  }
   if (app.runner_mode !== "extension") await enqueue({ userId, agent: "runner", task: "run", payload: { applicationId } });
 }
 

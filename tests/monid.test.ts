@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MonidError, inputSchemaFrom, monidFailure, settleRun, toUsd } from "@/lib/monid";
-import { carLinks, eventLinks, flightLinks, plusDays, stayLinks } from "@/lib/travel-links";
+import { carLinks, eventLinks, flightLinks, plusDays, stayLinks, wallClock } from "@/lib/travel-links";
 
 describe("Monid's answers", () => {
   it("reads costs in any unit it reports", () => {
@@ -51,5 +51,14 @@ describe("search links for booking yourself", () => {
     expect(stayLinks({ city: "Toronto", checkin: "2027-09-01", checkout: "2027-08-28" })).toEqual([]);
     expect(carLinks({ airport: "BOS", from: "2027-08-28", to: "2027-09-04" })[0].url).toBe("https://www.kayak.com/cars/BOS/2027-08-28/2027-09-04");
     expect(eventLinks({ city: "Toronto", field: "Data science" })).toHaveLength(2);
+  });
+});
+
+describe("a flight's times", () => {
+  it("stay on the airport's own clock", () => {
+    expect(wallClock("2027-08-26T13:40:00+01:00")).toBe("2027-08-26T13:40:00.000Z");
+    expect(wallClock("2027-08-26 13:40")).toBe("2027-08-26T13:40:00.000Z");
+    expect(wallClock("2027-08-27T07:45:00Z")).toBe("2027-08-27T07:45:00.000Z");
+    for (const s of ["", "tomorrow", "2027-08-26", "2027-13-40T99:99"]) expect(wallClock(s)).toBeNull();
   });
 });

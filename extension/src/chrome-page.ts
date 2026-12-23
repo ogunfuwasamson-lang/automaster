@@ -21,7 +21,7 @@ async function run<R>(tabId: number, frameId: number, func: (arg: never) => R, a
 }
 
 // --- in-page actions (self-contained) ---
-function pageClick(sel: string) {
+export function pageClick(sel: string) {
   // fields inside web components (shadow roots) too
   const deep = (q: string): Element | null => { const rs: (Document | ShadowRoot)[] = [document]; for (let i = 0; i < rs.length && rs.length < 400; i++) { const hit = rs[i].querySelector(q); if (hit) return hit; for (const e of rs[i].querySelectorAll("*")) if ((e as HTMLElement).shadowRoot) rs.push((e as HTMLElement).shadowRoot!); } return null; };
   const el = deep(sel) as HTMLElement | null;
@@ -37,7 +37,7 @@ function pageClick(sel: string) {
   return true;
 }
 
-function pageFill(a: { sel: string; value: string }) {
+export function pageFill(a: { sel: string; value: string }) {
   const deep = (q: string): Element | null => { const rs: (Document | ShadowRoot)[] = [document]; for (let i = 0; i < rs.length && rs.length < 400; i++) { const hit = rs[i].querySelector(q); if (hit) return hit; for (const e of rs[i].querySelectorAll("*")) if ((e as HTMLElement).shadowRoot) rs.push((e as HTMLElement).shadowRoot!); } return null; };
   const el = deep(a.sel) as HTMLInputElement | HTMLTextAreaElement | null;
   if (!el) throw new Error("field gone: " + a.sel);
@@ -52,7 +52,7 @@ function pageFill(a: { sel: string; value: string }) {
   return true;
 }
 
-function pageEnter(sel: string | null) {
+export function pageEnter(sel: string | null) {
   const deep = (q: string): Element | null => { const rs: (Document | ShadowRoot)[] = [document]; for (let i = 0; i < rs.length && rs.length < 400; i++) { const hit = rs[i].querySelector(q); if (hit) return hit; for (const e of rs[i].querySelectorAll("*")) if ((e as HTMLElement).shadowRoot) rs.push((e as HTMLElement).shadowRoot!); } return null; };
   const el = (sel ? deep(sel) : document.activeElement) as HTMLInputElement | null;
   if (!el) return false;
@@ -70,7 +70,7 @@ function pageEnter(sel: string | null) {
   return true;
 }
 
-function pageFiles(a: { sel: string; b64: string; name: string; mime: string }) {
+export function pageFiles(a: { sel: string; b64: string; name: string; mime: string }) {
   const deep = (q: string): Element | null => { const rs: (Document | ShadowRoot)[] = [document]; for (let i = 0; i < rs.length && rs.length < 400; i++) { const hit = rs[i].querySelector(q); if (hit) return hit; for (const e of rs[i].querySelectorAll("*")) if ((e as HTMLElement).shadowRoot) rs.push((e as HTMLElement).shadowRoot!); } return null; };
   const el = deep(a.sel) as HTMLInputElement | null;
   if (!el) throw new Error("upload box gone");
@@ -79,10 +79,61 @@ function pageFiles(a: { sel: string; b64: string; name: string; mime: string }) 
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   const dt = new DataTransfer();
   dt.items.add(new File([bytes], a.name, { type: a.mime }));
+  if (!(el instanceof HTMLInputElement) || el.type !== "file") {
+    // not a file box: somewhere to drop one
+    for (const t of ["dragenter", "dragover", "drop"]) (el as Element).dispatchEvent(new DragEvent(t, { bubbles: true, cancelable: true, composed: true, dataTransfer: dt }));
+    return true;
+  }
   el.files = dt.files;
   el.dispatchEvent(new Event("input", { bubbles: true }));
   el.dispatchEvent(new Event("change", { bubbles: true }));
   return true;
+}
+
+// a styled button that opens a hidden (sometimes detached) file box: while this is on, the box it opens is marked
+// instead of a picker appearing. runs in the site's own world, where its buttons call .click(); nothing of the
+// applicant's is passed there
+export function catchPicker(a: { mark: string; on: boolean }) {
+  const w = window as unknown as { __ivPicker?: { click: () => void; show?: () => void } };
+  const proto = HTMLInputElement.prototype as HTMLInputElement & { showPicker?: () => void };
+  if (!a.on) {
+    if (w.__ivPicker) {
+      proto.click = w.__ivPicker.click;
+      if (w.__ivPicker.show) proto.showPicker = w.__ivPicker.show;
+      delete w.__ivPicker;
+    }
+    return true;
+  }
+  document.querySelectorAll("[" + a.mark + "]").forEach((e) => e.removeAttribute(a.mark));
+  if (w.__ivPicker) return true;
+  const real = { click: proto.click, show: proto.showPicker };
+  w.__ivPicker = real;
+  const take = (el: HTMLInputElement) => {
+    if (!el.isConnected) {
+      el.style.display = "none";
+      document.body.appendChild(el);
+    }
+    el.setAttribute(a.mark, "1");
+  };
+  proto.click = function (this: HTMLInputElement) {
+    if (this.type === "file") take(this);
+    else real.click.call(this);
+  };
+  if (real.show)
+    proto.showPicker = function (this: HTMLInputElement) {
+      if (this.type === "file") take(this);
+      else real.show!.call(this);
+    };
+  return true;
+}
+// has a box been marked, here or in a component's own insides
+export function pickerCaught(mark: string) {
+  const rs: (Document | ShadowRoot)[] = [document];
+  for (let i = 0; i < rs.length && rs.length < 400; i++) {
+    if (rs[i].querySelector("[" + mark + "]")) return true;
+    for (const e of rs[i].querySelectorAll("*")) if ((e as HTMLElement).shadowRoot) rs.push((e as HTMLElement).shadowRoot!);
+  }
+  return false;
 }
 
 // --- screen-coordinate actions, for the screenshot steps (self-contained) ---
@@ -181,7 +232,7 @@ export function ptScroll(a: { dy: number; x?: number; y?: number }) {
   return true;
 }
 
-function ptUpload(a: { x: number; y: number; b64: string; name: string; mime: string }) {
+export function ptUpload(a: { x: number; y: number; b64: string; name: string; mime: string }) {
   const el = document.elementFromPoint(a.x, a.y);
   const box = (el instanceof HTMLInputElement && el.type === "file" ? el : null) ?? el?.closest("label")?.querySelector('input[type="file"]') ?? (el?.closest("label") as HTMLLabelElement | null)?.control ?? el?.closest("div,section,form,li")?.querySelector('input[type="file"]') ?? null;
   if (!(box instanceof HTMLInputElement) || box.type !== "file") return false;
@@ -275,6 +326,24 @@ export function chromePage(tabId: number): EnginePage {
     },
     setInputFiles: async (sel, file: EngineFile) => {
       await run(tabId, frameId, pageFiles as (a: never) => boolean, { sel, b64: b64(file.buffer), name: file.name, mime: file.mime });
+    },
+    uploadTo: async (sel, file: EngineFile) => {
+      const mark = "data-am-file";
+      const picker = (on: boolean) => chrome.scripting.executeScript({ target: { tabId, frameIds: [frameId] }, world: "MAIN", func: catchPicker, args: [{ mark, on }] });
+      await picker(true);
+      try {
+        await run(tabId, frameId, pageClick as (a: never) => boolean, sel);
+        for (let i = 0; i < 12; i++) {
+          if (await run(tabId, frameId, pickerCaught as (a: never) => boolean, mark)) {
+            await run(tabId, frameId, pageFiles as (a: never) => boolean, { sel: `[${mark}]`, b64: b64(file.buffer), name: file.name, mime: file.mime });
+            return true;
+          }
+          await sleep(150);
+        }
+        return false;
+      } finally {
+        await picker(false).catch(() => {});
+      }
     },
   });
 

@@ -5,6 +5,7 @@ import { isOutage } from "@/lib/ai-health";
 import { labelKey } from "@/lib/school-memory";
 import * as z from "zod/v4";
 import type { NextRequest } from "next/server";
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { admin } from "@/lib/supabase/admin";
 import { sha256 } from "@/lib/crypto";
 import { getProfile } from "@/lib/profile-store";
@@ -17,10 +18,19 @@ import { changedSinceSigning } from "@/lib/signed";
 import { textPdf } from "@/lib/pdf";
 import { fitFile, type Want } from "@/lib/file-fit";
 import { keyExpired } from "@/lib/key-age";
+import { bearerOf } from "@/lib/bearer";
 import { caught } from "@/lib/caught";
 
-// the extension authenticates with a personal key (Authorization: Bearer amr_...). we keep only its hash.
+// the extension authenticates with a personal key (Authorization: Bearer amr_...). we keep only its hash. the phone apps
+// send the applicant's own sign-in the same way (lib/bearer)
 export async function runnerUser(req: NextRequest): Promise<string | null> {
+  const session = bearerOf(req.headers);
+  if (session) {
+    const { data, error } = await admin().auth.getUser(session);
+    // no answer from the sign-in service isn't "signed out": the app tries again, and the form keeps its place
+    if (error && isAuthRetryableFetchError(error)) throw new Error(`sign-in check unavailable: ${error.message}`);
+    return error ? null : (data.user?.id ?? null);
+  }
   const token = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "").trim() ?? "";
   if (!/^amr_[\w-]{20,}$/.test(token)) return null;
   const db = admin();
@@ -48,16 +58,26 @@ export async function loadApp(userId: string, applicationId: string) {
 }
 
 export async function loadSheet(userId: string, applicationId: string): Promise<FillSheet | null> {
-  const db = admin();
   const app = await loadApp(userId, applicationId);
-  if (!app || !app.packet_approved_at) return null;
+  return app?.packet_approved_at ? sheetOf(userId, applicationId, app, false) : null;
+}
+
+// the same sheet before it's signed, for the applicant to read: essays as they stand now, approved or not. nothing is
+// ever sent from this one
+export async function previewSheet(userId: string, applicationId: string): Promise<FillSheet | null> {
+  const app = await loadApp(userId, applicationId);
+  return app ? sheetOf(userId, applicationId, app, true) : null;
+}
+
+async function sheetOf(userId: string, applicationId: string, app: NonNullable<Awaited<ReturnType<typeof loadApp>>>, drafts: boolean): Promise<FillSheet> {
+  const db = admin();
   const p = app.programs as unknown as { name: string; degree: string | null; url: string | null; deadlines: { round?: string; date?: string; notes?: string; intake?: string }[] | null; schools: { name: string; country: string | null } };
   type Art = { id: string; kind: string; title: string; prompt: string | null; current_version: number; artifact_versions: { version: number; content: string; user_approved_at: string | null }[] };
-  // only the exact versions the applicant approved
+  // what goes to a school is only ever the exact versions the applicant approved
   const essays: SheetEssay[] = ((app.artifacts ?? []) as unknown as Art[])
     .filter((a) => !NON_ESSAY.has(a.kind))
     .flatMap((a) => {
-      const v = a.artifact_versions.find((x) => x.version === a.current_version && x.user_approved_at);
+      const v = a.artifact_versions.find((x) => x.version === a.current_version && (drafts || x.user_approved_at));
       return v ? [{ artifact_id: a.id, title: a.title, prompt: a.prompt, kind: a.kind, text: v.content }] : [];
     });
   const [profile, { data: prof }, { data: recs }, { data: docs }, { data: user }, { data: mail }, { data: termAnswers }] = await Promise.all([

@@ -22,7 +22,7 @@ export async function instructions(applicationId: string): Promise<Instruction[]
   return [...live.values()].slice(-MAX_INSTRUCTIONS);
 }
 
-export async function addInstruction(userId: string, applicationId: string, text: string, via: "web" | "chrome") {
+export async function addInstruction(userId: string, applicationId: string, text: string, via: "web" | "chrome" | "app") {
   const t = cleanInstruction(text);
   if (t.length < 3) throw new Error("say a little more");
   if ((await instructions(applicationId)).length >= MAX_INSTRUCTIONS) throw new Error(`at most ${MAX_INSTRUCTIONS} instructions per application: remove one first`);

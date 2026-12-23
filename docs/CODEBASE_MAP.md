@@ -15,9 +15,10 @@ audit's fixes, migrations to 0058).
 | `src/components/` | React components, grouped by area |
 | `src/content/` | Written library content (guides, university notes, glossary) |
 | `src/middleware.ts` | Sign-in gate; lists the public paths |
-| `supabase/migrations/` | Database schema, numbered (`0001_init.sql` to `0058`: 59 files, as 0013 was never used and 0043 and 0044 have two files each); `cron.sql` schedules the worker from `pg_cron` (a backup to Agent37's scheduler) |
+| `supabase/migrations/` | Database schema, numbered (`0001_init.sql` to `0059`: 60 files, as 0013 was never used and 0043 and 0044 have two files each); `cron.sql` schedules the worker from `pg_cron` (a backup to Agent37's scheduler) |
 | `supabase/functions/` | Edge functions that load the institution registries into `hed_institutions` (`import-hed`, `import-ipeds`, `import-ofs`) |
 | `extension/` | The Chrome extension (built from source by `scripts/build-extension.mjs`, `npm run build:extension`) |
+| `phone/` | The form engine for the phone apps (built by `scripts/build-phone.mjs`, `npm run build:phone`), and the made-up school people can watch it fill in (`phone/demo/`) |
 | `deploy/agent37/` | Production deploy: `deploy.sh`, `Dockerfile`, `cron.mjs` (hits `/api/worker` every 60s), `front.mjs`, `start.sh`, `healthy.sh` (is a server up, and does it stay up), `clean-key.sh` and `try-key.sh` (a new Supabase key without what was pasted along with it, and does it work), `env.example` (every setting's name) |
 | `deploy/cloudflare/` | `worker.js`: forwards tryivyward.com to the Agent37 instance with the visitor's domain and country |
 | `.github/workflows/` | `ci.yml` (types, lint, tests on every push and pull request), `deploy-agent37.yml` (deploys once `ci.yml` has passed on `main`), `fetch-registries.yml`, `load-funding.yml` (the funding catalog into Supabase), `refresh-funding.yml` (its quarterly re-collection), `apply-seed.yml` (where ~500 schools' applications start), `facebook-video.yml` (posts one video to the Facebook Page) |
@@ -160,6 +161,39 @@ The part most fixes touch. Read in this order:
 | `app/api/runner/*` | Endpoints the Chrome extension calls (tasks, engine, map, check; `panel` for questions, run history, corrections, tab facts and status checks) |
 | `extension/` | The Chrome extension that runs the same engine in the applicant's browser (see below) |
 | `app/(app)/applications/[id]/run-history.tsx` | Portal history on the application page: pages filled (labels), pictures, status checks |
+
+## Every portal's own style
+
+Schools buy their forms from dozens of companies, so nothing here knows one school's page. A page is read the way a
+person reads it; what the rules can't settle goes to the model, then to a numbered screenshot, then to one tap by the
+applicant with the answer ready.
+
+| File | Role |
+|---|---|
+| `lib/runner-controls.ts` | The part of the page reader that knows controls: finds what a person would take for a question and its answer box, whatever it's built from. Injected into the page as text, so no backticks and no `${` inside |
+| `lib/engine-controls.ts` | Working the controls that aren't plain boxes: lists that open when pressed, boxes that search as you type, calendars, a date in three parts, phone numbers with a country beside them. Never leaves a wrong answer: one that didn't take is cleared and said |
+| `lib/other-languages.ts` | What buttons and pages mean in about twenty languages, and where a site's English version is |
+| `lib/dial-codes.ts` | Every country's calling code |
+| `scripts/dom-helper.mjs` | Joins the page reader's parts into the one script the extension and the phone apps inject |
+
+## The phone apps
+
+The iPhone app has its own repository; what it reads and sends is in `docs/APP_API.md`. The server's side:
+
+| File | Role |
+|---|---|
+| `app/api/app/v1/*` | The app's own routes: one answer per screen (GET), and the few things only an app sends (sign-in, alerts, purchases, a programme they found). Everything else it changes goes through the website's routes |
+| `lib/bearer.ts`, `lib/supabase/server.ts` | The app sends the same Supabase session as `Authorization: Bearer`; only something shaped like a session token counts, never the extension's keys |
+| `lib/app/` | The answers: `home.ts`, `applications.ts`, `explore.ts`, `inbox.ts`, `move.ts`, `you.ts`, `start.ts`; `http.ts` (reads, with an empty 304 when nothing changed), `write.ts`, `answers.ts` (what a form is filled from, in words), `agent-lines.ts` (what the agents are doing this minute), `looks.ts` (each school's landmark and colour), `connect.ts` (Gmail and Calendar from the app), `shared.ts` |
+| `lib/app/contract.ts`, `scripts/app-models.mjs`, `tests/app-samples.ts` | The shape of every answer, written out as the app's own Swift types, and made-up answers the app's previews and tests run on. Change a view, run both, and the app won't build until it handles the change |
+| `lib/phone.ts` | A form that needs the applicant's own device: the app on their phone by default, Chrome when they have no app, the site refuses phones, or they chose it (`ownBrowser()`) |
+| `phone/src/` | The third home of the form engine: `phone-page.ts` (the page, driven through the app), `hands.ts` (the only code that runs in the school's page), `run.ts` (one run), `main.ts` (the calls between app and engine), `mask.ts` (private numbers never leave the phone) |
+| `lib/push.ts`, `lib/push-rules.ts` | Alerts and the live card on the Lock Screen, sent once a minute from the notices we already raise; which go, how they're worded and when they wait for the morning |
+| `lib/apple-keys.ts`, `lib/apple-account.ts`, `lib/apple-store.ts` | Signed notes to and from Apple; Sign in with Apple, given back when an account is deleted; credits and Pro bought in the app, refunds and renewals (`app/api/billing/apple`) |
+| `lib/connected.ts` | What follows once Gmail or Calendar is connected, for the website and the app alike |
+| `lib/app-store.ts`, `app/(app)/get-app/` | Where the website offers the app first, once `APP_STORE_URL` is set |
+| `app/api/auth/email-code/route.ts` | Signing in with an emailed code; Apple's reviewer signs in with a password (`APP_REVIEW_EMAIL`) |
+| `0059_phone_apps.sql` | Installs and their alert addresses, live cards, store purchases, Apple's sign-in keys, alert choices, the yes to AI reading their details |
 
 ## The Chrome extension (`extension/`)
 
@@ -360,7 +394,7 @@ the search term people type (llms.txt, structured data keywords) or a school's o
 ## The signed-in app (`src/app/(app)/`)
 
 `dashboard`, `applications` (and `[id]` with the runner panel), `shortlist`, `documents`, `interview`, `profile`,
-`messages`, `logins`, `reports`, `settings` (Gmail, Chrome, controls), `connect-chrome`, `move` and `practice` (after an
+`messages`, `logins`, `reports`, `settings` (Gmail, Chrome, controls), `connect-chrome`, `get-app`, `move` and `practice` (after an
 admission). The shortlist's Funding tab (`?view=scholarships`) lists matched awards soonest deadline first, filters by
 level and destination, and lets the student mark each one (applying, applied, awarded with the amount, not awarded,
 not for me: `lib/funding-status.ts`, `api/funding/[id]`). Onboarding is `app/onboarding/`;
@@ -422,6 +456,10 @@ accounts are listed in `lib/team.ts`. Staff verdicts on catalog records are save
 | `file-copies.test.ts` | What the hourly sweep sends and drops, and when it refuses to drop anything |
 | `kick.test.ts` | Which machine background work runs on, and what happens when the second one is down |
 | `cloudflare-worker.test.ts`, `unsubscribe.test.ts`, `staff-and-health.test.ts` | What Cloudflare may keep and who may frame us; stop links that ask first; the staff check in front of every staff route, the health check |
+| `form-controls.test.ts`, `portal-styles.test.ts`, `other-languages.test.ts` | The engine on every kind of control, on seven application systems' page styles, and on forms in other languages |
+| `phone-engine.test.ts`, `phone-server.test.ts` | A whole form through the phone engine in a real browser; where a form goes (phone first), what the server lets a phone do |
+| `app-api.test.ts`, `profile-app.test.ts`, `own-programme.test.ts` | Every answer the app reads, against a real database; goals and details; a programme they found themselves |
+| `apple.test.ts`, `push.test.ts` | Purchases, refunds, renewals and forged notes; which notices become alerts, their words, quiet hours |
 | `import-loops.test.ts` | No two files need each other to load |
 | `docs.test.ts` | These docs: every module is on this map, every file they name exists, the newest migration is mentioned |
 | `worker-schedule.test.ts`, `caught.test.ts`, `mail-batch.test.ts`, `admin-rollup.test.ts` | The worker's clock, failed passes, mail batches, the console's rollup |

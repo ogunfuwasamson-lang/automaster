@@ -6,7 +6,7 @@ import { enqueue, otherRunActive, otherRunOnPortal } from "@/lib/queue";
 import { logEvent } from "@/lib/events";
 import { research } from "@/lib/research";
 import { runStructured } from "@/lib/llm";
-import { platformOf } from "@/lib/portal-platforms";
+import { platformOf, SHARED } from "@/lib/portal-platforms";
 import { levelOf, wrongAudience } from "@/lib/portal-check";
 import { alert } from "@/lib/alerts";
 import { ourSide } from "@/lib/portal-progress";
@@ -27,7 +27,9 @@ import { looksLikePortal, normalizeUrl } from "@/lib/portal-url";
 import { checkPortal, crawlForApply } from "@/lib/apply-crawl";
 import { hostRoot as rootOf } from "@/lib/site-trust";
 import { notify } from "@/lib/notify";
-import { extensionPaired } from "@/lib/extension-paired";
+import { ownDeviceAsk } from "@/lib/app-store";
+import { handOff, waitForPhone } from "@/lib/phone";
+import { onTheirDevice } from "@/lib/portal-progress";
 import { askToPay, paymentNeeded } from "@/lib/billing";
 import { ensureAiWorks, isOutage, tripAi } from "@/lib/ai-health";
 import { askToFill, ELSEWHERE, type FollowupRow, type FormOk, say, WAITING } from "@/lib/followups";
@@ -36,7 +38,7 @@ import { hostOfUrl, mayFillAt, siteOf } from "@/lib/site-trust";
 import { caught, counted } from "@/lib/caught";
 import { agentsHeld, effortToday, liveActive, movingAgain, type RunnerState, RUNS_PER_DAY, setRunner, stallAlert, userHalted } from "@/lib/runner-state";
 import { serverDeps } from "@/lib/runner-deps";
-import { BLOCKED_REASONS, carryOver, handOffToChrome, markSubmitted } from "@/lib/runner-after";
+import { BLOCKED_REASONS, carryOver, markSubmitted } from "@/lib/runner-after";
 const sentenceCase = (t: string) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);
 
 // the cloud runner: finds the portal, creates the applicant's account, fills, uploads and submits
@@ -325,7 +327,7 @@ export const runner: Record<string, Handler> = {
     const GENERIC = /^(university|universite|universidad|school|business|college|management|institute|graduate|faculty|of|the|and|de|des|du)$/i;
     const tokens = p.schools.name.toLowerCase().normalize("NFKD").replace(/[^a-z\s]/g, " ").split(/\s+/).filter((w) => w.length >= 4 && !GENERIC.test(w));
     const ours = (u: string) => (schoolRoot ? rootOf(new URL(u).hostname) === schoolRoot : false) || tokens.some((t) => new URL(u).hostname.toLowerCase().includes(t.slice(0, 6)));
-    const shared = (u: string) => !!platformOf(u) && ["liaison_cas", "studielink", "uni_assist", "ucas", "dreamapply", "kira"].includes(platformOf(u) as string);
+    const shared = (u: string) => SHARED.some((x) => x === platformOf(u));
     const links = [output.portal_url, ...found.sources, ...(found.text.match(/https?:\/\/[^\s)"'<>\]]+/g) ?? [])]
       .map((u) => normalizeUrl(u))
       .filter((u): u is string => !!u && !avoided(u))
@@ -368,8 +370,8 @@ export const runner: Record<string, Handler> = {
       await enqueue({ userId: job.user_id, agent: "runner", task: "run", payload: { applicationId }, runAt: new Date(Date.now() + 5 * 60_000) });
       return { skipped: "another of this applicant's applications is using the same portal; trying again in 5 minutes" };
     }
-    // the applicant's chrome has this one, or they're driving it in the live browser
-    if (row0?.runner_mode === "extension") return { skipped: "running in the applicant's chrome" };
+    // the applicant's chrome or phone has this one, or they're driving it in the live browser
+    if (onTheirDevice(row0?.runner_mode as string)) return { skipped: `running in the applicant's ${row0?.runner_mode === "phone" ? "phone" : "chrome"}` };
     if (await liveActive(applicationId)) return { skipped: "live browser open" };
     const portal = normalizeUrl(app.portal_url);
     const checked = (job.payload as { portalChecked?: boolean }).portalChecked;
@@ -420,20 +422,20 @@ export const runner: Record<string, Handler> = {
     const schoolId = (app.programs as unknown as { school_id: string }).school_id;
     const portalHost = hostOf(normalizeUrl(state.last_url) ?? portal);
 
-    // other applicants found this portal blocks automated sign-ups or cloud browsers: go straight to their chrome
+    // other applicants found this portal blocks automated sign-ups or cloud browsers: go straight to their own browser
+    // (Chrome, or the app on their phone)
     if (!state.signedIn && !state.totalSteps) {
       const why = await portalNeedsChrome(schoolId, portalHost).catch(counted("schoolMemory", null));
-      if (why && (await extensionPaired(job.user_id))) {
-        await handOffToChrome(job.user_id, applicationId, state, why);
-        return { outcome: "moved_to_chrome", why: "school memory" };
-      }
+      const moved = why ? await handOff(job.user_id, applicationId, state, why, /sign-ups/.test(why) ? "account" : "blocked") : null;
+      if (moved) return { outcome: moved, why: "school memory" };
       // known to refuse cloud browsers and no Chrome connected: a cloud attempt only burns a run and ends at the
       // same wall. say so now, with the one thing that gets it through
       if (why) {
-        const note = "this school's application site only lets your own browser in. Add Ivyward to Chrome on a computer (free, about two minutes) and the agents finish it there";
+        const ask = ownDeviceAsk(sheet.school, { id: applicationId, phoneRefused: state.phoneRefused });
+        const note = ask.note;
         await setRunner(applicationId, { runner_status: "needs_you", runner_note: note, runner_state: { ...state, reason: "blocked" } });
         await logEvent({ userId: job.user_id, actor: "agent:runner", action: "runner.needs_you", applicationId, channel: "portal", context: { reason: "blocked", note, via: "school memory" } });
-        await notify({ userId: job.user_id, key: "chrome:connect", kind: "setup", urgent: true, email: true, title: `Add Ivyward to Chrome to finish ${sheet.school}`, body: `${sheet.school}'s application site doesn't let cloud browsers in, so the agents finish it in your own Chrome. The extension is free on the Chrome Web Store and takes about two minutes on a computer.`, href: `/connect-chrome?then=${applicationId}`, actionLabel: "Add to Chrome" }).catch(counted("sending", undefined));
+        await notify({ userId: job.user_id, key: "chrome:connect", kind: "setup", urgent: true, email: true, title: ask.title, body: ask.body, href: ask.href, actionLabel: ask.action }).catch(counted("sending", undefined));
         return { outcome: "needs_you", reason: "blocked" };
       }
     }
@@ -625,10 +627,10 @@ export const runner: Record<string, Handler> = {
         return { outcome: outcome.kind, note: outcome.note, filled };
       }
 
-      if (outcome.kind === "needs_you" && BLOCKED_REASONS.has(outcome.reason) && (await extensionPaired(job.user_id))) {
-        // the portal won't take a cloud browser: the applicant's own chrome takes over from here
-        await handOffToChrome(job.user_id, applicationId, saved, outcome.note);
-        return { outcome: "moved_to_chrome", reason: outcome.reason, filled };
+      if (outcome.kind === "needs_you" && BLOCKED_REASONS.has(outcome.reason)) {
+        // the portal won't take a cloud browser: the applicant's own chrome or phone takes over from here
+        const moved = await handOff(job.user_id, applicationId, saved, outcome.note, outcome.reason);
+        if (moved) return { outcome: moved, reason: outcome.reason, filled };
       }
 
       // every page filled and the submit button in reach, waiting on payment: say so once, and wait for it
@@ -646,9 +648,10 @@ export const runner: Record<string, Handler> = {
       if (outcome.kind === "needs_you" && outcome.reason === "question") await recordQuestions(job.user_id, applicationId, next.questions).catch(counted("formFilling", 0));
       // a portal that blocks cloud browsers and no Chrome connected yet: say how to fix it once
       if (outcome.kind === "needs_you" && BLOCKED_REASONS.has(outcome.reason)) {
-        // emailed too: most applicants are on their phone when this happens, and the extension needs a computer
-        if (!(await extensionPaired(job.user_id).catch(counted("formFilling", false))))
-          await notify({ userId: job.user_id, key: "connect-chrome", kind: "setup", urgent: true, email: true, title: `Add Ivyward to Chrome to finish ${sheet.school}`, body: `${sheet.school}'s application site blocks cloud browsers. With the free Ivyward extension in your Chrome, the agents finish sites like this one there, on their own. About two minutes on a computer.`, href: `/connect-chrome?then=${applicationId}`, actionLabel: "Add to Chrome" }).catch(counted("sending", undefined));
+        // emailed too: most applicants are on their phone when this happens, and the extension needs a computer. (with
+        // Chrome connected or the phone app installed, handOff above has already taken it)
+        const ask = ownDeviceAsk(sheet.school, { id: applicationId, phoneRefused: saved.phoneRefused });
+        await notify({ userId: job.user_id, key: "connect-chrome", kind: "setup", urgent: true, email: true, title: ask.title, body: ask.body, href: ask.href, actionLabel: ask.action }).catch(counted("sending", undefined));
       }
 
       if (outcome.kind === "needs_you") {
@@ -671,7 +674,7 @@ export const runner: Record<string, Handler> = {
         if (!liveView) {
           const login = await getLogin(job.user_id, new URL(page.url()).hostname, applicationId).catch(counted("formFilling", null));
           const signIn = login ? " sign in with the login shown below," : "";
-          if (outcome.reason === "captcha" || outcome.reason === "blocked") outcome.note = "this portal blocks cloud browsers. Open the live browser to get past the check yourself, or let it run in your Chrome";
+          if (outcome.reason === "captcha" || outcome.reason === "blocked") outcome.note = "this portal blocks cloud browsers. Finish it on your own device, or open the live browser to get past the check yourself";
           if (outcome.reason === "payment") outcome.note = `payment page: open the portal,${signIn} and pay the fee. the agents check back and confirm the submission`;
           if (outcome.reason === "verification") outcome.note = outcome.note.replace("open the live view and enter it", "enter it on the portal");
           outcome.note = outcome.note.replace(/open the live view and /g, "open the portal and ");
@@ -724,18 +727,17 @@ export const runner: Record<string, Handler> = {
       // way, 6 dec 2026): the same as a site that blocks cloud browsers, not a failure. the applicant's Chrome takes
       // it when it's connected; otherwise they're asked to connect it, and WhatsApp says so (lib/whatsapp-server)
       if (/net::ERR_(CONNECTION_REFUSED|CONNECTION_RESET|CONNECTION_CLOSED|EMPTY_RESPONSE)/.test(String((e as Error)?.message ?? e))) {
-        const why = "this portal refuses cloud browsers: it closed the connection before the page loaded. It carries on in your own Chrome with the Ivyward extension";
+        const why = "this portal refuses cloud browsers: it closed the connection before the page loaded. It carries on on your own device";
         const { data: rowE } = await db.from("applications").select("runner_state").eq("id", applicationId).maybeSingle();
         const stE = (rowE?.runner_state ?? {}) as RunnerState;
         const schoolE = app ? (app.programs as unknown as { schools: { name: string } }).schools.name : "this school";
         await logEvent({ userId: job.user_id, actor: "agent:runner", action: "runner.error", applicationId, channel: "portal", context: { error: String((e as Error)?.message ?? e).slice(0, 600), handled: "blocked" } }).catch(() => {});
-        if (await extensionPaired(job.user_id).catch(counted("formFilling", false))) {
-          await handOffToChrome(job.user_id, applicationId, { ...stE, reason: "blocked" }, why);
-          return { outcome: "moved_to_chrome", reason: "blocked" };
-        }
+        const moved = await handOff(job.user_id, applicationId, { ...stE, reason: "blocked" }, why, "blocked").catch(counted("formFilling", null));
+        if (moved) return { outcome: moved, reason: "blocked" };
         await db.from("applications").update({ runner_state: { ...stE, reason: "blocked" }, runner_session_id: null, runner_status: "needs_you", runner_note: why, runner_updated_at: new Date().toISOString() }).eq("id", applicationId);
         await logEvent({ userId: job.user_id, actor: "agent:runner", action: "runner.needs_you", applicationId, channel: "portal", context: { reason: "blocked", note: why } }).catch(() => {});
-        await notify({ userId: job.user_id, key: "connect-chrome", kind: "setup", urgent: true, email: true, title: `Add Ivyward to Chrome to finish ${schoolE}`, body: `${schoolE}'s application site blocks cloud browsers. With the free Ivyward extension in your Chrome, the agents finish sites like this one there, on their own. About two minutes on a computer.`, href: `/connect-chrome?then=${applicationId}`, actionLabel: "Add to Chrome" }).catch(counted("sending", undefined));
+        const ask = ownDeviceAsk(schoolE, { id: applicationId, phoneRefused: stE.phoneRefused });
+        await notify({ userId: job.user_id, key: "connect-chrome", kind: "setup", urgent: true, email: true, title: ask.title, body: ask.body, href: ask.href, actionLabel: ask.action }).catch(counted("sending", undefined));
         return { outcome: "needs_you", reason: "blocked" };
       }
       // there's no site at this address, or it isn't one the browser may open: the link is wrong, not the run. look for the
@@ -770,6 +772,8 @@ export async function queueRunner(userId: string, applicationId: string, opts: {
   const { data } = await db.from("applications").select("runner_state, runner_mode").eq("id", applicationId).maybeSingle();
   const st = carryOver((data?.runner_state ?? {}) as RunnerState, opts.fresh);
   const extension = data?.runner_mode === "extension";
+  // the form is on their phone: nothing here can run it, so it goes back to being their turn (lib/phone)
+  if (data?.runner_mode === "phone") return waitForPhone(userId, applicationId, st, opts.note ?? "ready to carry on in the app on your phone");
   // everything paused from the dashboard: it waits, and says so (mcgill sat five days at "submitting now")
   const { data: cords } = await db.from("ripcords").select("scope_kind").eq("user_id", userId).eq("active", true);
   const held = (cords ?? []).some((c) => c.scope_kind === "all" || c.scope_kind === "agent");

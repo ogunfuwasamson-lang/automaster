@@ -11,6 +11,7 @@ import type { Fill, PageField } from "@/lib/runner-map";
 export interface Snapshot {
   url: string;
   title: string;
+  lang?: string; // the language the page says it's in
   body: string;
   captcha: boolean;
   payment: boolean;
@@ -20,9 +21,15 @@ export interface Snapshot {
   allFields: { id: string; label: string; type: string; name?: string; autocomplete?: string; required?: boolean }[];
   buttons: { id: string; label: string; link: boolean; href?: string; row?: string }[];
   errors?: string[];
+  // sections folded shut with empty questions inside
+  folded?: { id: string; label: string }[];
 }
 
 export interface EngineState {
+  // questions whose list was read and has no choice matching the applicant's answer: theirs to settle, from the choices
+  unfit?: string[];
+  // folded sections opened already (page|heading), so one that won't stay open isn't pressed for ever
+  unfolded?: string[];
   steps: number;
   // what was typed on the page in view (key: the page), read back before leaving it
   pageFills?: { page: string; items: { id: string; label: string; type: string; value: string }[] };
@@ -74,6 +81,8 @@ export interface EngineState {
   createNext?: boolean; // back on the portal's front page to press "Create account" (the saved login never worked)
   wentBackToCreate?: boolean; // went back for that once already
   accountExists?: boolean; // the sign-up page said this email already has an account
+  englishTried?: string[]; // sites whose English version was asked for, once each
+  englishFrom?: string; // the page that was open when it was
   lookups?: number; // peoplesoft "Look Up …" searches done on this run
   newAppBlocked?: string; // a "Start a new application" the once-per-portal rule held back
   newAppAllowedUsed?: boolean; // the applicant said yes to a new one, and it was started
