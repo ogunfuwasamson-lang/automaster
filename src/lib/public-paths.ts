@@ -77,7 +77,7 @@ export const PUBLIC = [
 
 // the pages behind the sign-in, by their first part. An address that's in neither list doesn't exist, and gets "Page not
 // found" instead of the sign-in page. tests/public-paths.test.ts reads src/app and fails when a new page is in neither
-export const SIGNED_IN = ["admin", "applications", "connect-chrome", "creator", "credits", "dashboard", "documents", "interview", "logins", "messages", "move", "onboarding", "practice", "profile", "reports", "settings", "shortlist", "unlock"];
+export const SIGNED_IN = ["admin", "applications", "connect-chrome", "creator", "credits", "dashboard", "documents", "get-app", "interview", "logins", "messages", "move", "onboarding", "practice", "profile", "reports", "settings", "shortlist", "unlock"];
 export const isAppPath = (path: string) => SIGNED_IN.includes(path.split("/")[1] ?? "");
 
 export function isPublicPath(path: string): boolean {

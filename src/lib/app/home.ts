@@ -1,6 +1,7 @@
 import "server-only";
 import type { Auth } from "@/lib/app/http";
 import { agentLines, type AgentLine, type Work } from "@/lib/app/agent-lines";
+import { decisionOf, inOrder, type DecisionRow } from "@/lib/app/decide";
 import { daysLeft, essayCount, firstNameOf, initialsOf, schoolBook, todayIso, type ArtRow, type Book, type School } from "@/lib/app/shared";
 import { aiStatus } from "@/lib/ai-health";
 import { billingState } from "@/lib/billing";
@@ -18,7 +19,7 @@ import { describe, actorLabel } from "@/lib/activity";
 export type HomeState = "paused" | "setup" | "first_night" | "busy" | "quiet" | "offers" | "move";
 export type Ask = {
   key: string;
-  // sign | approve | draft | ask | run | setup | cv | basics | transcript | doc | sharpen | story | gmail | chapter
+  // decide | sign | approve | draft | ask | run | setup | cv | basics | transcript | doc | sharpen | story | gmail | chapter
   kind: string;
   title: string;
   body: string | null;
@@ -46,6 +47,7 @@ type HomeApp = {
 };
 const MINUTES: Record<string, number> = { sign: 10, approve: 10, draft: 5, ask: 1, run: 3, setup: 2 };
 const OPEN = ["shortlisted", "preparing", "ready_for_review", "packet_approved"];
+const SHOWN = 12;
 
 // jobs running or due now: not work parked for a later day
 export async function workingNow(sb: Auth["sb"]): Promise<{ rows: Work[]; count: number }> {
@@ -84,35 +86,6 @@ export async function workingNow(sb: Auth["sb"]): Promise<{ rows: Work[]; count:
 export const workApps = (apps: Pick<HomeApp, "id" | "runner_state" | "runner_status" | "programs">[], book: Book) =>
   apps.map((a) => ({ id: a.id, school: book.of(a.programs.schools), at: a.runner_state?.stepOf?.at ?? null, of: a.runner_state?.stepOf?.of ?? null, uploads: a.runner_state?.uploads?.length ?? 0, live: a.runner_status === "running" }));
 
-export type Decision = { id: string; kind: string; title: string; body: string | null; options: { value: string; label: string }[]; yes: string; no: string; link: string | null; due: string | null; free: boolean };
-const VERBS: Record<string, [string, string]> = {
-  record_decision: ["Record it", "Not right"],
-  school_action: ["Done", "Dismiss"],
-  destination_advice: ["Add them to my search", "Keep my choices"],
-  us_visa_suspension: ["Drop my US applications", "Keep them for now"],
-  confirm_acceptance: ["Yes, I accepted", "Not yet"],
-  decline_others: ["Draft the emails", "Not now"],
-  find_more: ["Find more programmes", "Not now"],
-};
-
-export function decisionOf(d: { id: string; kind: string; title: string; summary: string | null; payload: { options?: string[]; ids?: string[]; link?: string; due?: string } | null }): Decision {
-  const [yes, no] = VERBS[d.kind] ?? ["Approve", "Decline"];
-  const p = d.payload ?? {};
-  return {
-    id: d.id,
-    kind: d.kind,
-    title: d.title,
-    body: d.summary || null,
-    // what each option sends back as `choice` (POST /api/approvals/{id})
-    options: ["fact_confirm", "decision_check"].includes(d.kind) ? (p.options ?? []).map((o, i) => ({ value: d.kind === "decision_check" ? (p.ids?.[i] ?? o) : o, label: o })) : [],
-    yes,
-    no,
-    link: p.link ?? null,
-    due: p.due ?? null,
-    free: d.kind === "fact_confirm", // none of these is right: they can type what is
-  };
-}
-
 export async function homeView({ sb, user }: Auth) {
   const uid = user.id;
   const now = new Date();
@@ -121,7 +94,7 @@ export async function homeView({ sb, user }: Auth) {
   const [prof, docs, approvals, appsQ, draftsQ, cords, setupQ, unread, notes, weekly, work, book, todayData, ai, asks, bill, freshApps, freshAwards, later, run] = await Promise.all([
     sb.from("profiles").select("profile, portal_details, full_name").single(),
     sb.from("documents").select("id", { count: "exact", head: true }),
-    sb.from("approvals").select("id, title, kind, summary, payload").eq("status", "pending").order("urgency", { ascending: false }).limit(12),
+    sb.from("approvals").select("id, title, kind, summary, payload, urgency, application_id").eq("status", "pending").order("urgency", { ascending: false }).limit(40),
     sb
       .from("applications")
       .select("id, status, target_deadline, attested_at, runner_status, runner_note, runner_state, programs(name, degree, app_fee_usd, schools(id, name, city, country)), artifacts(kind, current_version, artifact_versions(version, critique, user_approved_at))")
@@ -195,6 +168,11 @@ export async function homeView({ sb, user }: Auth) {
   };
   const first = lead.task ? askOf(lead.task) : lead.rest.length ? askOf(lead.rest[0]) : null;
   const rest = (lead.task ? lead.rest : lead.rest.slice(1)).filter((w) => w.key !== first?.key);
+  const decisions = ((approvals.data ?? []) as DecisionRow[]).map((d) => {
+    const a = byId.get(d.application_id ?? "");
+    return decisionOf(d, a ? book.of(a.programs.schools) : null);
+  });
+  const asking = inOrder(first, rest.map(askOf), decisions, today);
 
   const places = [...new Set(run?.places ?? [])];
   const lines: AgentLine[] = agentLines(work.rows, workApps(apps, book), places);
@@ -213,7 +191,7 @@ export async function homeView({ sb, user }: Auth) {
           ? "offers"
           : !started && (run || !freshApps.data?.length)
             ? "first_night"
-            : first
+            : asking.length
               ? "busy"
               : "quiet";
 
@@ -222,10 +200,10 @@ export async function homeView({ sb, user }: Auth) {
     name,
     initials: initialsOf(profile.identity.full_name ?? prof.data?.full_name, user.email),
     state,
-    lead: first,
-    next: rest.slice(0, 6).map(askOf),
-    more: Math.max(0, rest.length - 6),
-    decisions: ((approvals.data ?? []) as Parameters<typeof decisionOf>[0][]).map(decisionOf),
+    lead: (asking[0] ?? null) as Ask | null,
+    next: asking.slice(1, 1 + SHOWN),
+    more: Math.max(0, asking.length - 1 - SHOWN),
+    decisions,
     agents: { count: lines.length, tasks: work.count, paused, down: ai.down, lines: lines.slice(0, 4) },
     finding: run,
     fresh: {

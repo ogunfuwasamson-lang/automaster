@@ -10,6 +10,7 @@ import { notify } from "@/lib/notify";
 import { sendInvite } from "@/lib/calendar";
 import { htmlToText } from "@/lib/mail-text";
 import { landing } from "@/lib/net-guard";
+import { decideAt } from "@/lib/decision-words";
 import { hostOfUrl, mayFillAt, siteOf } from "@/lib/site-trust";
 import { schoolSites } from "@/lib/school-sites";
 
@@ -155,24 +156,26 @@ export const ELSEWHERE = "opens on ";
 export const WAITING = "waiting for your yes";
 
 // ask before filling in a form from an email: what it is, whose it is, and the address it opens on
-export async function askToFill(userId: string, f: FollowupRow): Promise<void> {
+export async function askToFill(userId: string, f: FollowupRow): Promise<string | null> {
   const db = admin();
   const site = siteOf(hostOfUrl(f.url));
-  if (!f.url || !site) return;
+  if (!f.url || !site) return null;
   const { data: open } = await db.from("approvals").select("id, payload").eq("user_id", userId).eq("kind", KIND).eq("status", "pending");
-  if ((open ?? []).some((a) => (a.payload as { followupId?: string; site?: string }).followupId === f.id && (a.payload as { site?: string }).site === site)) return;
+  const asked = (open ?? []).find((a) => (a.payload as { followupId?: string }).followupId === f.id && (a.payload as { site?: string }).site === site);
+  if (asked) return asked.id as string;
   const school = f.school ?? "a school";
   const asks = f.kind === "register_event" ? "Register you for" : f.kind === "claim_fee_waiver" ? "Fill in the fee waiver form" : f.kind === "book_interview" ? "Book your slot for" : "Fill in this form for you";
-  await db.from("approvals").insert({
+  const { data } = await db.from("approvals").insert({
     user_id: userId,
     kind: KIND,
     title: `${asks}: ${f.title}?`.slice(0, 200),
     summary: `From an email by ${school}. It opens on ${hostOfUrl(f.url)}. If you say yes, the agents fill it in there with your name and contact details and, if it asks, your studies and documents.${f.why ? ` ${f.why}` : ""}`.slice(0, 600),
-    payload: { followupId: f.id, site, link: f.url, linkLabel: "Look at the form first" },
+    payload: { followupId: f.id, site, link: f.url, linkLabel: "Look at the form first", what: f.kind, name: f.title, why: f.why || null },
     application_id: f.application_id,
     urgency: f.kind === "claim_fee_waiver" || f.kind === "book_interview" ? 9 : 7,
     created_by: "agent:inbox",
-  });
+  }).select("id").single();
+  return (data?.id as string | undefined) ?? null;
 }
 
 // the applicant's answer
@@ -239,7 +242,7 @@ export async function createFollowup(userId: string, f: NewFollowup): Promise<bo
   }
 
   // the doing waits for the applicant's yes, with the site's address in front of them
-  if (may) await askToFill(userId, { id, application_id: f.applicationId, kind: f.kind, title: f.title, url, school: f.school, why: f.why });
+  const question = may ? await askToFill(userId, { id, application_id: f.applicationId, kind: f.kind, title: f.title, url, school: f.school, why: f.why }) : null;
 
   const school = f.school ?? "A school";
   const doing = !f.act ? "" : may ? `Say yes on your dashboard and I'll ${f.kind === "register_event" ? "register you" : f.kind === "claim_fee_waiver" ? "fill in the waiver form" : f.kind === "book_interview" ? "book a slot" : "fill it in"} on ${where}` : `It opens on ${where || "another site"}, which isn't the school's own site, so that one is yours: open it from the email if you were expecting it`;
@@ -260,8 +263,9 @@ export async function createFollowup(userId: string, f: NewFollowup): Promise<bo
     kind: "followup",
     urgent: may || f.unlocks === "fee_waiver" || f.unlocks === "interview",
     title: `${school}: ${f.title}`.slice(0, 160),
-    body: [f.why, doing ? `${doing}.` : "", calendar ? "Added to your calendar." : ""].filter(Boolean).join(" "),
-    href: may ? "/dashboard" : f.applicationId ? `/applications/${f.applicationId}` : "/messages",
+    // the address first: it's what a yes is for, and a phone shows only the first lines
+    body: (may ? [`${doing.replace(" on your dashboard", "")}.`, f.why] : [f.why, doing ? `${doing}.` : ""]).concat(calendar ? "Added to your calendar." : "").filter(Boolean).join(" "),
+    href: may ? (question ? decideAt(question) : "/dashboard") : f.applicationId ? `/applications/${f.applicationId}` : "/messages",
     actionLabel: may ? "Answer" : "See it",
   });
   await logEvent({ userId, actor: "agent:inbox", action: "followup.found", applicationId: f.applicationId, context: { kind: f.kind, title: f.title, act: f.act, site: where, asked: may, start: f.start?.toISOString() ?? null, unlocks: f.unlocks } });

@@ -1,6 +1,7 @@
 import "server-only";
 import { connect, type ClientHttp2Session } from "node:http2";
-import { shortName } from "@/lib/app/shared";
+import { appsBehind, bookOf, shortName } from "@/lib/app/shared";
+import type { Look } from "@/lib/app/looks";
 import { BUNDLE, pem, signNote, TEAM } from "@/lib/apple-keys";
 import { onTheirDevice, ourSide, portalSentence, portalStages, yourTurn, type PortalInput, type RunView } from "@/lib/portal-progress";
 import { alertsFor, pushPrefs, quietNow, type Alert, type Notice } from "@/lib/push-rules";
@@ -77,11 +78,24 @@ export class Apns {
   }
 }
 
-const alertBody = (a: Alert, badge: number) => ({
+const alertBody = (a: Alert, badge: number, look?: Look) => ({
   aps: { alert: { title: a.title, ...(a.body ? { body: a.body } : {}) }, sound: "default", badge, "thread-id": a.thread, category: a.category, "interruption-level": a.urgent ? "time-sensitive" : "active", "mutable-content": 1 },
   href: a.href,
   ids: a.ids,
+  ...(look ? { look } : {}), // the school's landmark: the app puts its picture on the alert (Notices/Service.swift)
 });
+
+// whose each alert is, as the landmark that school has in this person's app
+async function looksOf(userId: string, hrefs: string[]): Promise<Map<string, Look>> {
+  const db = admin();
+  const about = await appsBehind(db, userId, hrefs);
+  if (!about.size) return new Map();
+  const { data } = await db.from("applications").select("id, created_at, programs(schools(id, name))").eq("user_id", userId).order("created_at").limit(1000);
+  const mine = ((data ?? []) as unknown as { id: string; created_at: string; programs: { schools: { id: string; name: string } | null } | null }[]).flatMap((a) => (a.programs?.schools ? [{ app: a.id, at: a.created_at, ...a.programs.schools }] : []));
+  const book = bookOf(mine);
+  const look = new Map(mine.map((s) => [s.app, book.of(s).look]));
+  return new Map([...about].flatMap(([href, app]) => (look.has(app) ? [[href, look.get(app)!] as const] : [])));
+}
 
 type Install = { install_id: string; user_id: string; push_token: string; push_env: Env };
 const HOURS = 14; // a notice older than this is no longer news: it stays in the app's updates
@@ -117,9 +131,11 @@ export async function pushDue(now = new Date(), apns = new Apns()): Promise<numb
       if (quietNow(prefs, (who.get(u)?.timezone as string | null) ?? null, now)) continue; // it goes in the morning, together
       const { send, drop } = alertsFor(by.get(u)!, prefs);
       seen.push(...drop);
+      if (!send.length) continue;
+      const looks = await looksOf(u, send.map((a) => a.href)).catch(() => new Map<string, Look>());
       const { count } = await db.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", u).is("resolved_at", null).is("read_at", null);
       for (const a of send) {
-        const out = await Promise.all(mine.map((i) => apns.send({ env: i.push_env, to: i.push_token, body: alertBody(a, count ?? 0), type: "alert", urgent: a.urgent || a.kind === "yours", collapse: a.collapse }).then((r) => ({ i, r }))));
+        const out = await Promise.all(mine.map((i) => apns.send({ env: i.push_env, to: i.push_token, body: alertBody(a, count ?? 0, looks.get(a.href)), type: "alert", urgent: a.urgent || a.kind === "yours", collapse: a.collapse }).then((r) => ({ i, r }))));
         for (const { i, r } of out) if (r.gone) await db.from("app_installs").update({ push_token: null }).eq("install_id", i.install_id).eq("push_token", i.push_token);
         // sent, or refused for good. a line that dropped is tried again next minute
         if (out.some((x) => x.r.ok) || out.every((x) => x.r.status >= 400 && x.r.status < 500)) {

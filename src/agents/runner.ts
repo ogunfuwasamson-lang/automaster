@@ -32,6 +32,7 @@ import { handOff, waitForPhone } from "@/lib/phone";
 import { onTheirDevice } from "@/lib/portal-progress";
 import { askToPay, paymentNeeded } from "@/lib/billing";
 import { ensureAiWorks, isOutage, tripAi } from "@/lib/ai-health";
+import { decideAt } from "@/lib/decision-words";
 import { askToFill, ELSEWHERE, type FollowupRow, type FormOk, say, WAITING } from "@/lib/followups";
 import { schoolSites } from "@/lib/school-sites";
 import { hostOfUrl, mayFillAt, siteOf } from "@/lib/site-trust";
@@ -198,7 +199,8 @@ export const runner: Record<string, Handler> = {
         const rest = { ...next, ok: undefined, last_url: undefined, storage_enc: undefined, runs: (st.runs ?? 0) + 1 };
         await db.from("followups").update({ status: "needs_you", ...(may ? { url: clean } : {}), result_note: may ? WAITING : `${ELSEWHERE}${hostOfUrl(moved)}, not the school's own site: yours to fill in`, state: rest, updated_at: new Date().toISOString() }).eq("id", followupId);
         await logEvent({ userId: job.user_id, actor: "agent:runner", action: "followup.moved", applicationId: f.application_id, context: { from: site, to: hostOfUrl(moved), asked: may } });
-        if (may) await askToFill(job.user_id, { ...(f as FollowupRow), url: clean });
+        const question = may ? await askToFill(job.user_id, { ...(f as FollowupRow), url: clean }) : null;
+        if (may) await notify({ userId: job.user_id, key: `followup:${followupId}`, kind: "followup", urgent: true, title: `${school}: ${f.title}`.slice(0, 160), body: `Say yes and I'll fill it in on ${hostOfUrl(moved)}, where the link led.${f.why ? ` ${f.why}` : ""}`, href: question ? decideAt(question) : "/dashboard", actionLabel: "Answer" });
         else await notify({ userId: job.user_id, key: `followup-moved:${followupId}`, kind: "followup", urgent: true, title: `${school}: ${f.title} opens on another site`, body: `The link led to ${hostOfUrl(moved)}, which isn't ${school}'s own site, so your agents filled nothing in there. If you were expecting it, open it from the email.`, href: "/messages", actionLabel: "See the email" });
         return { moved: hostOfUrl(moved) };
       }

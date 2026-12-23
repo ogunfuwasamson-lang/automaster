@@ -91,6 +91,12 @@ So the trip carries a sealed note of who started it, and the app keeps a secret 
 Whoever picks up the link on the way back can't finish without that secret and the same account. It comes back to
 `/auth/app/connected`, which opens `ivyward://connected`.
 
+**What the agents ask.** `home` and `messages/{id}` carry the questions waiting for an answer (`approvals` on the server): what a
+school decided, whether a form from an email may be filled in, which of two papers is right. Each is worded once, in
+`src/lib/app/decide.ts`, and opens by its own address, `/dashboard?decide={id}`. The answer is
+`POST /api/approvals/{id} {decision: "approve" | "reject", choice?}`. `choice` is one of the question's `options`, or their own
+words when it's `free`. A `409` means it was answered somewhere else first.
+
 **Documents** go straight to Supabase storage, to `documents/{user}/{document}/{file}`, then `POST /api/documents` says what
 they are. Ten megabytes at most, as on the website.
 
@@ -113,12 +119,17 @@ they are. Ten megabytes at most, as on the website.
     "interruption-level": "time-sensitive", "mutable-content": 1
   },
   "href": "/messages?t=…",
-  "ids": ["<notification id>"]
+  "ids": ["<notification id>"],
+  "look": "dome"
 }
 ```
 
-`category` is the set of buttons: `SIGN`, `ANSWER`, `DRAFT`, `OPEN`. The app swaps in the times to pick from when an alert
-is an invitation. An address Apple says is dead is forgotten.
+`category` is the set of buttons: `SIGN`, `ANSWER`, `DRAFT`, `FORM` (fill in a form from an email, or look first), `OPEN`. `look`
+is the school's landmark, for the picture on it. The app swaps in the times to pick from when an alert is an invitation. An
+address Apple says is dead is forgotten.
+
+When a school writes, `src/lib/reply-notice.ts` words the notice. It says who wrote and never what: a decision reads the same
+whether it's a yes or a no, because it shows on a locked phone.
 
 **The Lock Screen card.** The app starts it when a form is on its way, and sends its address to `activities`. `pushActivities()`
 keeps it current: `{state: working | yours | waiting | sent | ended, line, at, of, page}`.
@@ -160,6 +171,8 @@ What it will never do:
 - read or send anything from a page that asks for a card.
 - solve a check that asks if they're human, hide what it is, or go round a block. A person's step is the person's.
 - carry on while they're touching the page. Their hands win, and what they changed is read back.
+- type anything into a site it can't place. A page outside the school's own site stops the run. The app asks this server if the
+  site is the school's (`school_site`), and only then the applicant.
 
 A step that needed the phone once, such as a sign-in, goes back to the cloud afterwards (`to_cloud`), so the phone can be put
 down.

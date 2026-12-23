@@ -1,6 +1,8 @@
 import "server-only";
 import type { Auth } from "@/lib/app/http";
-import { schoolBook, sentence, type School, isId } from "@/lib/app/shared";
+import { askAbout, decisionOf, type DecisionRow } from "@/lib/app/decide";
+import { appsBehind, schoolBook, sentence, type School, isId } from "@/lib/app/shared";
+import { ELSEWHERE, WAITING } from "@/lib/followups";
 import { admin } from "@/lib/supabase/admin";
 import { gmailConfigured } from "@/lib/gmail";
 import { billingState, FUNDING_PURPOSES } from "@/lib/billing";
@@ -124,19 +126,32 @@ const letter = (m: Msg, mine: boolean) => ({
   error: m.status === "failed" ? "This one didn't go. Send it again." : null,
 });
 
+type Followup = { id: string; title: string; status: string; event_start: string | null; result_note: string | null };
+// where something an email asked for stands. a form that isn't on the school's own site is named by its address, never linked
+function noteOn(u: Followup): string | null {
+  if (["queued", "working"].includes(u.status)) return "Your agents are on it";
+  if (u.status === "skipped") return "You said no";
+  if (u.status !== "needs_you") return null;
+  if (u.result_note === WAITING) return "Waits for your yes";
+  return u.result_note?.startsWith(ELSEWHERE) ? `Opens on ${u.result_note.slice(ELSEWHERE.length).split(",")[0]}, not the school's own site. Look before you use it` : "Yours to finish, from their email";
+}
+
 // one conversation, by any of its threads
 export async function threadView(auth: Auth, id: string) {
   if (!isId(id)) return null;
   const [all, acct] = await Promise.all([talks(auth), admin().from("mail_accounts").select("status").eq("user_id", auth.user.id).maybeSingle()]);
   const t = all.find((x) => x.threads.includes(id));
   if (!t) return null;
-  const [app, ups, done] = t.applicationId
+  const [app, ups, done, open] = t.applicationId
     ? await Promise.all([
         auth.sb.from("applications").select("id, status, target_deadline, programs(name)").eq("id", t.applicationId).maybeSingle(),
-        auth.sb.from("followups").select("title, kind, status, event_start").eq("application_id", t.applicationId).order("created_at", { ascending: false }).limit(5),
+        auth.sb.from("followups").select("id, title, status, event_start, result_note").eq("application_id", t.applicationId).order("created_at", { ascending: false }).limit(5),
         auth.sb.from("events").select("id, action, created_at").eq("application_id", t.applicationId).in("action", ["runner.submitted", "fee_waiver.granted", "fee_waiver.denied", "application.admitted", "application.rejected"]).order("created_at", { ascending: false }).limit(5),
+        auth.sb.from("approvals").select("id, title, kind, summary, payload, urgency, application_id").eq("application_id", t.applicationId).eq("status", "pending").order("urgency", { ascending: false }).limit(12),
       ])
-    : [null, null, null];
+    : [null, null, null, null];
+  // what the agents ask about these emails: is this really what they decided, may we fill in this form
+  const questions = ((open?.data ?? []) as DecisionRow[]).filter((d) => (d.payload?.thread ? t.threads.includes(d.payload.thread) : d.kind === "fill_form"));
   const DID: Record<string, string> = { "runner.submitted": "Finished the form and sent it", "fee_waiver.granted": "Noted the waived fee on your application", "fee_waiver.denied": "Noted that the fee stays", "application.admitted": "Added the offer to your list", "application.rejected": "Closed the application" };
   return {
     id: t.threads[0],
@@ -148,7 +163,8 @@ export async function threadView(auth: Auth, id: string) {
     application: app?.data ? { id: app.data.id as string, status: app.data.status as string, programme: (app.data.programs as unknown as { name: string }).name.split(" (")[0], deadline: app.data.target_deadline as string | null } : null,
     canSend: gmailConfigured() && acct.data?.status === "active",
     messages: t.messages.map((m) => letter(m, m.direction === "out")),
-    dates: ((ups?.data ?? []) as { title: string; kind: string | null; status: string; event_start: string | null }[]).map((u) => ({ title: u.title, at: u.event_start, done: u.status === "done" })),
+    dates: ((ups?.data ?? []) as Followup[]).map((u) => ({ title: u.title, at: u.event_start, done: u.status === "done", note: noteOn(u) })),
+    asks: questions.map((d) => askAbout(decisionOf(d, t.school))),
     did: ((done?.data ?? []) as { id: string; action: string; created_at: string }[]).map((e) => ({ id: String(e.id), text: DID[e.action], at: e.created_at })),
   };
 }
@@ -166,13 +182,14 @@ export async function draftView(auth: Auth, id: string) {
 }
 
 // what's new, newest first
-export async function updatesView({ sb }: Auth) {
+export async function updatesView({ sb, user }: Auth) {
   const [book, rows, apps] = await Promise.all([
     schoolBook(sb),
     sb.from("notifications").select("id, kind, title, body, href, action_label, urgent, created_at, read_at").is("resolved_at", null).order("created_at", { ascending: false }).limit(60),
     sb.from("applications").select("id, programs(schools(id, name, city, country))").limit(300),
   ]);
   const schools = new Map(((apps.data ?? []) as unknown as { id: string; programs: { schools: { id: string; name: string; city: string | null; country: string | null } } | null }[]).flatMap((a) => (a.programs ? [[a.id, book.of(a.programs.schools)] as const] : [])));
+  const about = await appsBehind(sb, user.id, (rows.data ?? []).map((n) => n.href as string | null));
   return {
     items: (rows.data ?? []).map((n) => ({
       id: n.id as string,
@@ -184,7 +201,7 @@ export async function updatesView({ sb }: Auth) {
       urgent: !!n.urgent,
       at: n.created_at as string,
       read: !!n.read_at,
-      school: schools.get(/\/applications\/([0-9a-f-]{36})/.exec((n.href as string | null) ?? "")?.[1] ?? "") ?? null,
+      school: schools.get(about.get((n.href as string | null) ?? "") ?? "") ?? null,
     })),
   };
 }

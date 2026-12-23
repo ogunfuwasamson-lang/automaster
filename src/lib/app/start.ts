@@ -29,7 +29,7 @@ export function configView() {
     auth: { url: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "", key: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "" },
     signIn: { apple: appleReady(), google: !!process.env.APP_GOOGLE_SIGNIN, email: true },
     products: productIds(),
-    pages: { privacy: `${SITE.url}/privacy`, terms: `${SITE.url}/terms`, help: `${SITE.url}/guides` },
+    pages: { privacy: `${SITE.url}/privacy`, terms: `${SITE.url}/terms`, help: `${SITE.url}/guides`, ai: `${SITE.url}/guides/is-it-allowed-to-use-ai-for-university-applications` },
     // where a person answers. none until the founder sets it: the app then hides "Write to a person"
     write: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? null,
   };

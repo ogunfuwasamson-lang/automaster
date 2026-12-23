@@ -1,9 +1,14 @@
 // one made-up applicant, for looking at the phone apps without an account: Ada, who applies from Lagos on 22 December.
 // typed by the server's own answers, so a sample can't show a screen something the server would never send.
 //   node tests/app-samples.ts <folder>      writes each answer as a file, named by its path under /api/app/v1
-// "name@scene" is the same answer at another moment: the first evening, a quiet day, after the offers, after a yes
+// "name@scene" is the same answer at another moment: the first evening, a quiet day, after the offers, with questions to
+// answer, after a yes
 import { mkdirSync, writeFileSync } from "node:fs";
 import type * as T from "../src/lib/app/contract.ts";
+// @ts-expect-error node runs this file as it is, and needs the whole name
+import { ATTESTATION } from "../src/lib/attest.ts";
+// @ts-expect-error the same
+import { CAPABILITY_LABEL, PHONE_LABEL, PHONE_MODE, USER_SETTABLE } from "../src/lib/dial.ts";
 
 type School = NonNullable<T.Ask["school"]>;
 type Pass = T.Applications["items"][number];
@@ -78,11 +83,7 @@ const homeQuiet: T.Home = {
   ...home,
   state: "quiet",
   lead: null,
-  next: [
-    ask({ key: "practice:eastmere", kind: "practice", title: "Practise for Eastmere", body: "Seven questions, one at a time", action: "Practise", href: "/practice?application=eastmere", minutes: 15, school: ea, applicationId: "eastmere" }),
-    ask({ key: "setup:profile", kind: "profile", title: "Finish your profile", body: "Three questions left", action: "Answer", href: "/profile", minutes: 3 }),
-    ask({ key: "report:w51", kind: "report", title: "Read your week", body: "Two sent, three replies", action: "Read", href: "/reports/w51", minutes: 2 }),
-  ],
+  next: [], // nothing waits, so nothing counts on the app's icon: what it offers instead is the page's own
   unread: { messages: 0, updates: 0 },
 };
 const homeFirst: T.Home = {
@@ -329,7 +330,7 @@ const packet: T.Packet = {
   referees: [{ id: "femi", name: "Femi Adeyemi" }, { id: "bello", name: "Dr Bello" }],
   missing: [],
   basics: [],
-  attestation: "I have read every piece in this packet. It is my own work, and every fact in it and in my profile is true and complete. I authorize Ivyward's agents to create my account on the school's application portal with my email, accept the portal's terms of use, enter this information, tick the portal's certification on my behalf with this same statement, and submit the application.",
+  attestation: ATTESTATION,
   name: "Ada Okafor",
   left: 0,
   saves: null,
@@ -441,13 +442,13 @@ const messages: T.Messages = {
   paused: false,
 };
 const letter = (o: Partial<T.Letter> & Pick<T.Letter, "id" | "body" | "at">): T.Letter => ({ mine: false, from: null, email: null, subject: null, meaning: null, status: "received", sendsAt: null, purpose: null, action: null, error: null, ...o });
-const talkOf = (school: School, o: Partial<T.Talk>): T.Talk => ({ id: school.id, replyTo: school.id, threads: [school.id], school, name: school.name, contact: `${school.short} admissions`, application: { id: school.id, status: "submitted", programme: "MBA", deadline: null }, canSend: true, messages: [], dates: [], did: [], ...o });
+const talkOf = (school: School, o: Partial<T.Talk>): T.Talk => ({ id: school.id, replyTo: school.id, threads: [school.id], school, name: school.name, contact: `${school.short} admissions`, application: { id: school.id, status: "submitted", programme: "MBA", deadline: null }, canSend: true, messages: [], dates: [], asks: [], did: [], ...o });
 const talks: T.Talk[] = [
   talkOf(ea, {
     contact: "Maria Alvarez",
     application: { id: "eastmere", status: "interview", programme: "MBA", deadline: null },
     messages: [letter({ id: "l-ea", from: "Maria Alvarez", email: "admissions@eastmere.example", subject: "Your MBA interview", body: "Dear Ada,\n\nWe enjoyed reading your application and would like to meet you by video for thirty minutes.\n\nCould you do Thursday 7 January at 15:00, Friday 8 January at 14:00 or Tuesday 12 January at 16:00, Lagos time?\n\nBest wishes,\nMaria Alvarez\nMBA admissions", meaning: "Thirty minutes by video with Maria Alvarez, from admissions. Which time suits you?", at: at("07:12"), action: { text: "Pick a time", due: "2027-01-05" } })],
-    dates: [{ title: "Interview, 30 minutes", at: at("14:00", "2027-01-07"), done: false }, { title: "Interview, 30 minutes", at: at("13:00", "2027-01-08"), done: false }, { title: "Interview, 30 minutes", at: at("15:00", "2027-01-12"), done: false }],
+    dates: [["14:00", "2027-01-07"], ["13:00", "2027-01-08"], ["15:00", "2027-01-12"]].map(([time, day]) => ({ title: "Interview, 30 minutes", at: at(time, day), done: false, note: null })),
   }),
   talkOf(no, {
     messages: [
@@ -578,7 +579,7 @@ const profile: T.Profile = {
   ],
   chapters: cards,
   gaps: [{ key: "failure", ask: "A time something went wrong, and what you learned" }, { key: "three_words", ask: "How would your closest friend describe you, in three words?" }, { key: "unfinished", ask: "Have you ever left a degree unfinished?" }],
-  conflicts: [{ id: "year", title: "Which year did you finish?", body: "Your CV and transcript disagree", options: ["2016", "2017"] }],
+  conflicts: [{ id: "year", title: "Which year did you finish?", name: null, body: "Your CV and transcript disagree", options: ["2016", "2017"], paper: { kind: "degree_certificate", label: "Scan your certificate" } }],
   regions,
   learned: [
     { id: "ls-1", about: "essays", text: "You cut long openings. Essays now start inside the story." },
@@ -628,23 +629,13 @@ const credits: T.Credits = {
   invite: { url: "https://tryivyward.com/i/ada", joined: 3, finished: 3, groupSize: 5 },
   paused: false,
 };
-const grant = (id: string, name: string, help: string, mode: T.GrantMode, undo: number | null, choices: [T.GrantMode, string][]): T.Settings["agents"][number] => ({ id, name, help, mode, undo, choices: choices.map(([c, label]) => ({ id: c, label })) });
+// how Ada has set her agents: schools are hers to add, and an email to a new school waits ten minutes before it goes
+const dial: Record<string, T.GrantMode> = { research: "auto", draft: "auto", prefill: "auto", "school.add_drop": "approve", "email.follow_up": "auto_undo", "email.new_contact": "auto_undo", submit: "auto", "spend.app_fee": "approve" };
 const settings: T.Settings = {
   email: "ada@example.com",
   timezone: "Africa/Lagos",
-  agents: [
-    grant("research", "Research schools", "And funding, every night", "auto", null, [["auto", "On their own"], ["approve", "Ask me first"]]),
-    grant("forms", "Fill in forms", "From your profile", "auto", null, [["auto", "On their own"], ["approve", "Ask me first"]]),
-    grant("essays", "Draft essays", "You read every one", "auto", null, [["auto", "On their own"], ["approve", "Ask me first"]]),
-    grant("shortlist", "Add or drop schools", "As new facts come in", "approve", null, [["auto", "On their own"], ["approve", "Ask me first"]]),
-    grant("email", "Email schools", "10 minutes to undo", "auto_undo", 10, [["auto_undo", "With undo"], ["approve", "Ask me first"], ["deny", "Never"]]),
-    grant("submit", "Send applications", "Only after you sign", "auto", null, [["auto", "On their own"], ["approve", "Ask me first"]]),
-  ],
-  always: [
-    { id: "sign", name: "Signing", help: "Every application" },
-    { id: "claims", name: "Any new claim about you", help: "You confirm it first" },
-    { id: "offers", name: "An answer to an offer", help: "Yes or no" },
-  ] as T.Settings["always"],
+  agents: Object.entries(USER_SETTABLE).map(([id, modes]) => ({ id, ...PHONE_LABEL[id], mode: dial[id], undo: dial[id] === "auto_undo" ? 600 : null, choices: modes.map((m) => ({ id: m, label: PHONE_MODE[m] })) })),
+  always: Object.entries(CAPABILITY_LABEL).filter(([id]) => !(id in USER_SETTABLE)).map(([id, l]) => ({ id, name: l.name, help: l.help })),
   feeLimit: 0,
   mail: { email: "ada@example.com", on: true },
   mailVia: "composio",
@@ -757,7 +748,7 @@ const config: T.Config = {
   auth: { url: "https://auth.example", key: "sample" },
   signIn: { apple: true, google: true, email: true },
   products: ["com.ivyward.app.credits.60", "com.ivyward.app.pro.monthly"],
-  pages: { privacy: "https://tryivyward.com/privacy", terms: "https://tryivyward.com/terms", help: "https://tryivyward.com/guides" },
+  pages: { privacy: "https://tryivyward.com/privacy", terms: "https://tryivyward.com/terms", help: "https://tryivyward.com/guides", ai: "https://tryivyward.com/guides/is-it-allowed-to-use-ai-for-university-applications" },
   write: "hello@example.com",
 };
 const session: T.Session = { user: { id: "00000000-0000-4000-8000-00000000ada0", email: "ada@example.com", name: "Ada Okafor", firstName: "Ada", initials: "AO" }, isNew: false, needsSetup: false, agreed: true };
@@ -781,6 +772,94 @@ const homeOffers: T.Home = {
   ],
   deadlines: [],
 };
+// what the agents ask her that morning: what Eastmere's email says, whether they may fill in a form, and whether Halden
+// has written. app-questions.test.ts checks that these are what the server makes of the same rows
+export const questions: T.Decision[] = [
+  {
+    id: "q-eastmere",
+    kind: "record_decision",
+    title: "Eastmere said yes",
+    body: "They'd love to have you this September, with $15,000 a year towards your fees.",
+    todo: "Say yes or no in your account",
+    options: [],
+    free: false,
+    yes: "That's right",
+    no: "Not right",
+    said: "Noted. Your agents plan what's next",
+    link: "/messages?t=eastmere",
+    linkLabel: "Open the email",
+    site: null,
+    name: null,
+    paper: null,
+    due: "2027-05-01",
+    outcome: "admitted",
+    doubt: false,
+    urgency: 9,
+    school: ea,
+    applicationId: "eastmere",
+  },
+  {
+    id: "q-form",
+    kind: "fill_form",
+    title: "Register you for this event?",
+    body: "It's online, on 14 April at 18:00, and you can ask about aid. Your agents fill it in with your name and contact details and, if it asks, your studies and documents.",
+    todo: null,
+    options: [],
+    free: false,
+    yes: "Yes, fill it in",
+    no: "No",
+    said: "Your agents are on it",
+    link: "https://events.northfield.example/offer-holders",
+    linkLabel: "Look at the form first",
+    site: "events.northfield.example",
+    name: "Offer-holder evening",
+    paper: null,
+    due: null,
+    outcome: null,
+    doubt: false,
+    urgency: 7,
+    school: no,
+    applicationId: "northfield",
+  },
+  {
+    id: "q-heard",
+    kind: "decision_check",
+    title: "Heard from Halden?",
+    body: "They usually write by the end of March. Tell your agents what they said and they'll plan the next step.",
+    todo: null,
+    options: [{ value: "admitted", label: "Admitted" }, { value: "waitlisted", label: "Waitlisted" }, { value: "rejected", label: "Not admitted" }, { value: "not_yet", label: "Not yet" }],
+    free: false,
+    yes: "Approve",
+    no: "Decline",
+    said: "Approved",
+    link: null,
+    linkLabel: null,
+    site: null,
+    name: null,
+    paper: null,
+    due: null,
+    outcome: null,
+    doubt: false,
+    urgency: 3,
+    school: ht,
+    applicationId: "halden",
+  },
+];
+const [saidYes, mayWe, heard] = questions;
+const asked = (d: T.Decision, body: string, action: string, urgent = false) => ask({ key: `decide:${d.id}`, kind: "decide", title: d.title, body, action, href: `/dashboard?decide=${d.id}`, minutes: 1, urgent, school: d.school, applicationId: d.applicationId });
+const homeAsked: T.Home = {
+  ...homeOffers,
+  lead: asked(saidYes, "Open it, then your agents plan what's next", "Open it", true),
+  next: [...[homeOffers.lead].filter((x) => x !== null), asked(mayWe, "Offer-holder evening", "Answer"), ...homeOffers.next, asked(heard, "Tell your agents what they said", "Answer")],
+  decisions: questions,
+  unread: { messages: 1, updates: 1 },
+};
+const talkAsked = talkOf(ea, {
+  contact: "Maria Alvarez",
+  application: { id: "eastmere", status: "under_review", programme: "MBA", deadline: null },
+  messages: [letter({ id: "l-ea2", from: "Maria Alvarez", email: "admissions@eastmere.example", subject: "Your place on the Eastmere MBA", body: "Dear Ada,\n\nIt gives me great pleasure to offer you a place on the Eastmere MBA this September, with a scholarship of $15,000 a year towards your fees.\n\nPlease say yes or no in your account by 1 May. If you'd like to talk it through first, I'd be glad to.\n\nWarmest congratulations,\nMaria Alvarez\nMBA admissions", meaning: "They'd love to have you this September, with $15,000 a year towards your fees.", at: at("07:12", spring) })],
+  asks: [asked(saidYes, "Open it, then your agents plan what's next", "Open it", true)],
+});
 const applicationsSpring: T.Applications = {
   today: spring,
   paused: false,
@@ -949,14 +1028,14 @@ const homeMove: T.Home = {
 };
 
 export const samples: Record<string, object> = {
-  home, "home@quiet": homeQuiet, "home@first": homeFirst, "home@paused": homePaused, "home@spring": homeOffers, "home@june": homeMove,
+  home, "home@quiet": homeQuiet, "home@first": homeFirst, "home@paused": homePaused, "home@spring": homeOffers, "home@asked": homeAsked, "home@june": homeMove,
   agents, "agents@paused": { ...agents, paused: true, now: [] } satisfies T.Agents, journey, updates, applications, "applications@spring": applicationsSpring, "applications@first": { ...applications, items: [], counts: { all: 0, you: 0, agents: 0, school: 0, done: 0 } } satisfies T.Applications,
   ...Object.fromEntries(apps.map((a) => [`applications/${a.id}`, a])), "applications/kingsbridge@sending": sending, "applications/kingsbridge@sent": sent,
   ...Object.fromEntries(springApps.map((a) => [`applications/${a.id}@spring`, a])),
   "applications/kingsbridge/packet": packet, "applications/kingsbridge/plan": plan, "applications/northfield/record": receipt,
   "essays/kb-why": essay, "essays/kb-goals": essayGoals,
   shortlist, "shortlist@first": { ...shortlist, programmes: [], awards: [], finding: homeFirst.finding } satisfies T.Shortlist, "programmes/harbourview": programme, "scholarships/aldermere": scholarship,
-  messages, ...Object.fromEntries(talks.map((t) => [`messages/${t.id}`, t])), ...Object.fromEntries(drafts.map((d) => [`drafts/${d.id}`, d])),
+  messages, ...Object.fromEntries(talks.map((t) => [`messages/${t.id}`, t])), "messages/eastmere@asked": talkAsked, ...Object.fromEntries(drafts.map((d) => [`drafts/${d.id}`, d])),
   documents, "documents/transcript": transcript, profile, ...Object.fromEntries(chapters.map((c) => [`profile/chapters/${c.id}`, c])),
   credits, settings, logins, reports, "reports/w51": report, practice, move: offers, "move@june": move, onboarding, "onboarding/first": first, widget, config, session,
 };

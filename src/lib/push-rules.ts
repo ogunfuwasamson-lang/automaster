@@ -1,4 +1,5 @@
 import { localHour } from "@/lib/activity";
+import { decidesIn } from "@/lib/decision-words";
 
 // which of our notices go to someone's phone, how they're worded there, and when they wait for the morning. pure, so
 // every rule is tested (tests/push.test.ts)
@@ -23,7 +24,8 @@ const KINDS: [RegExp, PushKind | null][] = [
   [/^(paynudge|payreq|pack|unlock|creator|referral|group):/, null],
   [/^(payment|credits|refund):/, "money"],
   [/^(submitted|form-mail|status):/, "sent"],
-  [/^(reply|answer|admission-letter|decision|interview|sponsor-reply|waiver|followup|followup-done):/, "replies"],
+  [/^(followup-help|send|draft):/, "yours"],
+  [/^(reply|decide|answer|admission-letter|decision|interview|sponsor-reply|waiver|followup|followup-done):/, "replies"],
   [/^(shortlist|shortlist-ready|funding-recheck|fare|fare-drop|city-week|sponsor-ideas|trip-options):/, "matches"],
   [/^(deadline|remind|signed-due|review-due|redate):/, "deadlines"],
   [/^weekly:/, "sent"],
@@ -65,11 +67,13 @@ export function alertsFor(notices: Notice[], p: PushPrefs): { send: Alert[]; dro
   return { drop, send: [{ title: `${rows.length} updates from your agents`, body: clip([first, ...rows.map((r) => r.n).filter((n) => n !== first)].slice(0, 3).map((n) => n.title).join(". "), 180), href: "/dashboard", ids: rows.map((r) => r.n.id), kind: "yours", urgent: urgent.length > 0, thread: "updates", category: "OPEN", collapse: "updates" }] };
 }
 
-// the buttons under an alert. the app defines each set; anything that signs or sends opens the app and asks for Face ID
+// the buttons under an alert. the app defines each set. anything that signs or sends opens the app and asks for Face ID;
+// FORM takes a yes or a no there and then, because the alert names the site the form is on
 export function categoryOf(n: Pick<Notice, "dedupe_key" | "href">): string {
   if (/^(sign|review-due|review-waiting):/.test(n.dedupe_key)) return "SIGN";
   if (/^(answer|questions|run|phone):/.test(n.dedupe_key)) return "ANSWER";
-  if (/^(draft|followup|waiver|sponsor):/.test(n.dedupe_key)) return "DRAFT";
+  if (/^(draft|send):/.test(n.dedupe_key)) return "DRAFT";
+  if (/^followup:/.test(n.dedupe_key) && decidesIn(n.href)) return "FORM";
   return "OPEN";
 }
 

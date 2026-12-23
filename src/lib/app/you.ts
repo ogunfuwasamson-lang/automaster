@@ -5,11 +5,12 @@ import { logEvent } from "@/lib/events";
 import { basicField } from "@/lib/form-basics";
 import { updateProfile } from "@/lib/profile-store";
 import { regionName } from "@/lib/app/home";
+import { factOf } from "@/lib/app/decide";
 import { admin } from "@/lib/supabase/admin";
 import { aiStatus } from "@/lib/ai-health";
 import { billingState } from "@/lib/billing";
 import { applicationsFor, CREDITS } from "@/lib/credit-prices";
-import { CAPABILITY_LABEL, MODE_LABEL, USER_SETTABLE } from "@/lib/dial";
+import { CAPABILITY_LABEL, PHONE_LABEL, PHONE_MODE, USER_SETTABLE } from "@/lib/dial";
 import { appNeeds, heldDocs } from "@/lib/doc-data";
 import { docChecklist, docCount } from "@/lib/doc-checklist";
 import { DOC_KINDS, DOC_KIND_WHY } from "@/lib/doc-kinds";
@@ -201,7 +202,7 @@ export async function profileView({ sb, user }: Auth) {
     chapters: chapterStates(d, level).map((s) => ({ id: s.chapter.id, title: s.chapter.title, blurb: s.chapter.blurb, style: s.chapter.style, done: s.done, total: s.total })),
     gaps: profileGaps(p, d).slice(0, 6).map((g) => ({ key: g.key, ask: g.ask })),
     // two sources that disagree: they say which is right
-    conflicts: (asks.data ?? []).map((a) => ({ id: a.id as string, title: a.title as string, body: (a.summary as string | null) ?? null, options: ((a.payload as { options?: string[] } | null)?.options ?? []).filter(Boolean) })),
+    conflicts: (asks.data ?? []).map((a) => ({ id: a.id as string, ...factOf(a.title as string), body: (a.summary as string | null) ?? null, options: ((a.payload as { options?: string[] } | null)?.options ?? []).filter(Boolean) })),
     regions: Object.keys(REGIONS).map((id) => ({ id, name: regionName(id) })),
     learned: (lessons.data ?? []).map((l) => ({ id: l.id as string, about: (l.agent === "writer" ? "essays" : l.agent === "recon" ? "shortlist" : "other") as "essays" | "shortlist" | "other", text: l.text as string })),
   };
@@ -279,7 +280,7 @@ export async function settingsView({ sb, user }: Auth) {
     email: user.email ?? null,
     timezone: (prof.data?.timezone as string | null) ?? null,
     // how much the agents do on their own
-    agents: Object.entries(USER_SETTABLE).map(([id, modes]) => ({ id, name: CAPABILITY_LABEL[id]?.name ?? id, help: CAPABILITY_LABEL[id]?.help ?? null, mode: mode.get(id)?.mode ?? modes[modes.length - 1], undo: mode.get(id)?.undo_seconds ?? null, choices: modes.map((m) => ({ id: m, label: MODE_LABEL[m] })) })),
+    agents: Object.entries(USER_SETTABLE).map(([id, modes]) => ({ id, name: (PHONE_LABEL[id] ?? CAPABILITY_LABEL[id])?.name ?? id, help: (PHONE_LABEL[id] ?? CAPABILITY_LABEL[id])?.help ?? null, mode: mode.get(id)?.mode ?? modes[modes.length - 1], undo: mode.get(id)?.undo_seconds ?? null, choices: modes.map((m) => ({ id: m, label: PHONE_MODE[m] })) })),
     always: Object.entries(CAPABILITY_LABEL).filter(([id]) => !(id in USER_SETTABLE)).map(([id, l]) => ({ id, name: l.name, help: l.help })),
     feeLimit: Math.round(((prof.data?.fee_envelope_cents as number | null) ?? 0) / 100),
     mail: acct.data ? { email: acct.data.email as string, on: acct.data.status === "active" } : null,

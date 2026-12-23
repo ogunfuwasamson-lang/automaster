@@ -57,6 +57,7 @@ vi.mock("@/lib/supabase/admin", () => ({
         in: (k: string, v: unknown[]) => keep((r) => v.includes(r[k])),
         lt: (k: string, v: string) => keep((r) => String(r[k]) < v),
         gte: (k: string, v: string) => keep((r) => String(r[k]) >= v),
+        ilike: (k: string, v: string) => keep((r) => String(r[k] ?? "").includes(v.replaceAll("%", ""))),
         contains: (k: string, v: Row) => keep((r) => Object.entries(v).every(([a, b]) => (r[k] as Row)?.[a] === b)),
         order: () => q,
         limit: () => q,
@@ -203,6 +204,18 @@ describe("one browser on a form at a time", () => {
     session = { user: ME };
     tables.applications = [app({ status: "ready_for_review" })];
     expect(String((await call({ op: "start", claim: true, on: "phone" })).json.stop)).toMatch(/isn't approved/);
+  });
+  it("whether a page is the school's own: another school's counts, a look-alike never does", async () => {
+    tables.app_installs = [install()];
+    (tables.applications[0].programs as { schools: Row }).schools.website = "halden.example";
+    tables.schools = [{ website: "https://rivenhall.example" }];
+    const ours = async (url: string) => (await call({ op: "school_site", url })).json.ours;
+    expect(await ours("https://forms.halden.example/apply/2")).toBe(true);
+    expect(await ours("https://www.rivenhall.example/joint-programme")).toBe(true);
+    expect(await ours("https://halden.example.evil.com/apply")).toBe(false);
+    expect(await ours("https://halden-example.com/apply")).toBe(false);
+    expect(await ours("https://someone.github.io/halden.example")).toBe(false);
+    expect(await ours("not an address")).toBe(false);
   });
   it("a sign-in service that doesn't answer isn't the applicant signing out", async () => {
     session = { user: null, down: true };

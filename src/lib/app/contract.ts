@@ -7,6 +7,7 @@ import type { configView, firstMatchesView, onboardingView, startSession, widget
 import type { chapterView, creditsView, documentView, documentsView, loginsView, practiceView, profileView, reportView, reportsView, settingsView } from "./you";
 
 export type { Ask } from "@/lib/app/home";
+export type { Decision, Outcome } from "@/lib/app/decide";
 export type { AgentLine } from "@/lib/app/agent-lines";
 export type { AnswerGroup } from "@/lib/app/answers";
 export type { Match } from "@/lib/app/explore";

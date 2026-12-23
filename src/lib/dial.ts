@@ -35,3 +35,16 @@ export const MODE_LABEL: Record<GrantMode, string> = {
   approve: "Ask me first",
   deny: "Never",
 };
+
+// the same settings on a phone (lib/app/you): one row each, with its menu at the end, so a few words
+export const PHONE_LABEL: Record<string, { name: string; help: string }> = {
+  research: { name: "Research schools", help: "And funding, every night" },
+  draft: { name: "Draft essays and emails", help: "You read every essay" },
+  prefill: { name: "Fill in forms", help: "From your profile" },
+  "school.add_drop": { name: "Add or drop schools", help: "As new facts come in" },
+  "email.follow_up": { name: "Follow up by email", help: "With schools you've written to" },
+  "email.new_contact": { name: "Write to schools first", help: "Fee waivers, funding, supervisors" },
+  submit: { name: "Send applications", help: "Only after you sign" },
+  "spend.app_fee": { name: "Pay application fees", help: "Within the limit below" },
+};
+export const PHONE_MODE: Record<GrantMode, string> = { auto: "On their own", auto_undo: "With undo", approve: "Ask me first", deny: "Never" };

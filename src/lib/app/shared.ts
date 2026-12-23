@@ -1,6 +1,7 @@
 import "server-only";
 import { looksFor, lookOf, type Look } from "@/lib/app/looks";
 import { daysTo } from "@/lib/deadline";
+import { decidesIn } from "@/lib/decision-words";
 import type { Auth } from "@/lib/app/http";
 
 // what every screen of the apps shares. dates leave here as "2027-01-31" or an ISO time and the phone words them in
@@ -41,6 +42,29 @@ export function bookOf(mine: { id: string; name: string; at: string }[]): Book {
       look: looks.get(idOf(s)) ?? lookOf(idOf(s)),
     }),
   };
+}
+
+// which application each of these addresses is about: its own page, a question from the agents, or a conversation
+export async function appsBehind(sb: Pick<Auth["sb"], "from">, userId: string, hrefs: (string | null | undefined)[]): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  const asks = new Map<string, string>();
+  const talks = new Map<string, string>();
+  for (const h of hrefs) {
+    if (!h) continue;
+    const app = /^\/applications\/([\w-]{1,80})/.exec(h)?.[1];
+    const ask = decidesIn(h);
+    const talk = /^\/messages\?t=([\w-]{1,80})/.exec(h)?.[1];
+    if (app) out.set(h, app);
+    else if (ask) asks.set(ask, h);
+    else if (talk) talks.set(talk, h);
+  }
+  const [q, t] = await Promise.all([
+    asks.size ? sb.from("approvals").select("id, application_id").eq("user_id", userId).in("id", [...asks.keys()].slice(0, 100)) : null,
+    talks.size ? sb.from("threads").select("id, application_id").eq("user_id", userId).in("id", [...talks.keys()].slice(0, 100)) : null,
+  ]);
+  for (const r of q?.data ?? []) if (r.application_id) out.set(asks.get(r.id as string)!, r.application_id as string);
+  for (const r of t?.data ?? []) if (r.application_id) out.set(talks.get(r.id as string)!, r.application_id as string);
+  return out;
 }
 
 // a row's id from the address: anything else isn't worth asking the database about

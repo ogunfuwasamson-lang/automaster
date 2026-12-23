@@ -184,7 +184,7 @@ The iPhone app has its own repository; what it reads and sends is in `docs/APP_A
 |---|---|
 | `app/api/app/v1/*` | The app's own routes: one answer per screen (GET), and the few things only an app sends (sign-in, alerts, purchases, a programme they found). Everything else it changes goes through the website's routes |
 | `lib/bearer.ts`, `lib/supabase/server.ts` | The app sends the same Supabase session as `Authorization: Bearer`; only something shaped like a session token counts, never the extension's keys |
-| `lib/app/` | The answers: `home.ts`, `applications.ts`, `explore.ts`, `inbox.ts`, `move.ts`, `you.ts`, `start.ts`; `http.ts` (reads, with an empty 304 when nothing changed), `write.ts`, `answers.ts` (what a form is filled from, in words), `agent-lines.ts` (what the agents are doing this minute), `looks.ts` (each school's landmark and colour), `connect.ts` (Gmail and Calendar from the app), `shared.ts` |
+| `lib/app/` | The answers: `home.ts`, `applications.ts`, `explore.ts`, `inbox.ts`, `move.ts`, `you.ts`, `start.ts`; `decide.ts` (each question the agents ask, in words, and what it needs back); `http.ts` (reads, with an empty 304 when nothing changed), `write.ts`, `answers.ts` (what a form is filled from, in words), `agent-lines.ts` (what the agents are doing this minute), `looks.ts` (each school's landmark and colour), `connect.ts` (Gmail and Calendar from the app), `shared.ts` |
 | `lib/app/contract.ts`, `scripts/app-models.mjs`, `tests/app-samples.ts` | The shape of every answer, written out as the app's own Swift types, and made-up answers the app's previews and tests run on. Change a view, run both, and the app won't build until it handles the change |
 | `lib/phone.ts` | A form that needs the applicant's own device: the app on their phone by default, Chrome when they have no app, the site refuses phones, or they chose it (`ownBrowser()`) |
 | `phone/src/` | The third home of the form engine: `phone-page.ts` (the page, driven through the app), `hands.ts` (the only code that runs in the school's page), `run.ts` (one run), `main.ts` (the calls between app and engine), `mask.ts` (private numbers never leave the phone) |
@@ -234,6 +234,7 @@ The engine hooks the extension uses: `onFilled` (each answer put in), `beforeNex
 | `app/api/mail/*` | Gmail connect and callback |
 | `lib/inbox.ts`, `lib/mail-text.ts` | Reads school emails and classifies them; an email as readable plain text |
 | `lib/inbox-cadence.ts`, `lib/gmail-push.ts`, `lib/gmail-push-rules.ts` | How often each inbox is read; Gmail push (Pub/Sub) with polling as the fallback (`docs/GMAIL_PUSH.md`, `0044_gmail_push.sql`) |
+| `lib/reply-notice.ts` | What the bell and the phone say when a school has written: who, never what. Pure, tested |
 | `lib/followups.ts` | What a school email asks for: dates on the calendar, and forms the agents fill in once the applicant has said yes (`fill_form` in `approvals`) |
 | `lib/mail-trust.ts` | Did this email come from who it says: shared mail services, and what Google confirmed about the sender |
 | `lib/outbox.ts`, `lib/mime.ts` | Outgoing mail: the agents' drafts wait for the applicant's yes (one notice per application), then an undo window |
@@ -294,6 +295,7 @@ Questions and documents:
 | `lib/programme-name.ts` | Programme and school names tidied, and placeholders ("Not stated") refused before they're saved |
 | `lib/review-ready.ts`, `lib/instructions.ts` | "Ready for you" when the writers finish, with reminders; what the applicant told the agents about one application, kept as events |
 | `lib/decisions.ts`, `lib/admission-rules.ts`, `lib/admission-state.ts` | Recording a school's decision; whether a letter or email backs an admission |
+| `lib/decision-words.ts` | The buttons under each question the agents ask, the same on the website and in the app, and the address that opens one question |
 | `lib/scholarships.ts`, `lib/scholarship-kind.ts` | Applying for a scholarship as an application whose programme is the award |
 | `lib/fit.ts`, `lib/match-rules.ts`, `lib/matches.ts`, `lib/kickoff.ts` | Shortlist rules the model can't override; instant matches from the checked library (no model call); a new applicant's first shortlist jumps the queue |
 | `lib/library-targets.ts` | Which searches grow the checked programme list most usefully (`agents/library`) |
@@ -458,6 +460,7 @@ accounts are listed in `lib/team.ts`. Staff verdicts on catalog records are save
 | `cloudflare-worker.test.ts`, `unsubscribe.test.ts`, `staff-and-health.test.ts` | What Cloudflare may keep and who may frame us; stop links that ask first; the staff check in front of every staff route, the health check |
 | `form-controls.test.ts`, `portal-styles.test.ts`, `other-languages.test.ts` | The engine on every kind of control, on seven application systems' page styles, and on forms in other languages |
 | `phone-engine.test.ts`, `phone-server.test.ts` | A whole form through the phone engine in a real browser; where a form goes (phone first), what the server lets a phone do |
+| `app-questions.test.ts` | What the agents ask, in the app's words; what a school's email becomes on the bell and the phone |
 | `app-api.test.ts`, `profile-app.test.ts`, `own-programme.test.ts` | Every answer the app reads, against a real database; goals and details; a programme they found themselves |
 | `apple.test.ts`, `push.test.ts` | Purchases, refunds, renewals and forged notes; which notices become alerts, their words, quiet hours |
 | `import-loops.test.ts` | No two files need each other to load |

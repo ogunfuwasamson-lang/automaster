@@ -5,6 +5,7 @@ import { ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
+import { wordsFor } from "@/lib/decision-words";
 
 export interface Decision {
   id: string;
@@ -13,20 +14,6 @@ export interface Decision {
   summary: string | null;
   payload: { topic?: string; options?: string[]; ids?: string[]; link?: string | null; linkLabel?: string; due?: string | null };
 }
-
-const VERBS: Record<string, [string, string, string]> = {
-  // kind: [approve label, decline label, toast after approve]
-  record_decision: ["Record it", "Not right", "Recorded"],
-  school_action: ["Done", "Dismiss", "Marked done"],
-  // a form from an email (lib/followups askToFill)
-  fill_form: ["Yes, fill it in", "No", "Your agents are on it"],
-  destination_advice: ["Add them to my search", "Keep my choices", "Added. Your agents are searching there"],
-  us_visa_suspension: ["Drop my US applications", "Keep them for now", "Dropped. Your agents carry on with your other schools"],
-  // after an admission (0041)
-  confirm_acceptance: ["Yes, I accepted", "Not yet", "Your move has started"],
-  decline_others: ["Draft the emails", "Not now", "Drafting them: you'll read and send each one"],
-  find_more: ["Find more programmes", "Not now", "Searching for programmes that are still open"],
-};
 
 // one-tap items in the applicant's queue. source conflicts get their options as buttons plus "neither".
 export function Decisions({ items }: { items: Decision[] }) {
@@ -48,7 +35,7 @@ export function Decisions({ items }: { items: Decision[] }) {
   return (
     <ul className="grid gap-2">
       {items.map((d) => {
-        const [yes, no, done] = VERBS[d.kind] ?? ["Approve", "Decline", "Approved"];
+        const [yes, no, done] = wordsFor(d.kind);
         return (
           <li key={d.id} className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 sm:flex-row sm:items-start">
             <span className="mt-1.5 hidden size-2 shrink-0 rounded-full bg-signal sm:block" aria-hidden />
