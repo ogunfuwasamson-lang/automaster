@@ -94,9 +94,9 @@ Ivyward's own WhatsApp number (Meta's Cloud API; webhook at `/api/whatsapp/webho
 
 - **start in the chat**: someone says hi, confirms their email with a code, answers the same setup questions as the web
   (as buttons and lists), sends their CV, and gets their shortlist in the chat (`lib/whatsapp-onboard.ts`).
-- **web setup's WhatsApp step**: required for accounts made since 26 nov 2026, except where WhatsApp is blocked (China,
-  North Korea, Russia, Turkmenistan) and for anyone it can't reach. Ivyward messages the number they type (Connect);
-  if the message doesn't arrive, or they say they don't use WhatsApp, they carry on with email (`lib/setup-steps.ts`).
+- **web setup's WhatsApp step**: can be skipped (founder, 23 dec 2026; it was required from 26 nov). Ivyward messages
+  the number they type (Connect), and whoever skips the step is emailed instead and can link WhatsApp later in Settings
+  (`lib/setup-steps.ts`).
 - **updates**: a message when something needs the applicant, about that one thing, at most one Ivyward starts a day,
   never while they're using the site (`lib/whatsapp-rules.ts`). STOP turns them off.
 - **signing**: a written application arrives as a PDF with a Sign button (`lib/whatsapp-sign.ts`). the button signs the

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { SETUP_ACTIONS, setupAction, setupFunnel } from "@/lib/setup-funnel";
 import { SETUP } from "@/lib/setup-steps";
 
-// review P5/G7: where people stop in setup, the required WhatsApp step included
+// review P5/G7: where people stop in setup, the WhatsApp step included
 describe("setup, screen by screen", () => {
   it("names each screen's event, and nothing else", () => {
     expect([1, 2, SETUP.matches, SETUP.whatsapp, SETUP.connect].map(setupAction)).toEqual(["setup.what", "setup.where", "setup.matches", "setup.whatsapp", "setup.connect"]);

@@ -32,11 +32,11 @@ const TERMS = ["Fall 2027", "Spring 2028", "Fall 2028"];
 // chapters) is asked for when a form needs it (lib/kickoff): six screens of asks before anything to look at lost
 // most people (nov 2026). gmail and the calendar come last, after the matches, and either can be skipped: without
 // gmail an application waits whenever a portal emails a code (founder's call, 24 nov 2026: ask for both in setup).
-// WhatsApp comes after the matches and can't be skipped (founder's call, 26 nov 2026: most people never came back to
-// the dashboard or opened the emails; WhatsApp is how the agents reach them)
+// WhatsApp comes after the matches, and can be skipped like the rest (founder, 23 dec 2026; required from 26 nov until
+// then). whoever skips it is emailed
 const STEPS = ["What you're applying for", "Where to study", "Your first matches", "WhatsApp", "Gmail and calendar"];
 const STEP_ICON = [GraduationCap, Globe2, Sparkles, MessageCircle, Mail];
-const STEP_HINT = ["Level, fields and start date", "Regions the agents search", "Programmes that fit, and your documents", "Where your agents reach you", "So the agents can act for you"];
+const STEP_HINT = ["Level, fields and start date", "Regions the agents search", "Programmes that fit, and your documents", "Messages from your agents. Optional", "So the agents can act for you"];
 const { matches: MATCHES, whatsapp: WHATSAPP, connect: CONNECT } = SETUP;
 const LAST = STEPS.length;
 
@@ -102,20 +102,14 @@ export function Onboarding(props: {
   gmail: { available: boolean; email: string | null; active: boolean; composio: boolean; notice: string | null };
   calendar: { available: boolean; connected: boolean; notice: string | null };
   whatsapp: WaState;
-  // the country, where WhatsApp is blocked there (lib/setup-steps): the step is optional and email stands in
+  // the country, where WhatsApp is blocked there (lib/setup-steps): the step says so
   whatsappBlocked: string | null;
 }) {
   const router = useRouter();
   const reduce = useReducedMotion();
   const [wa, setWa] = useState<WaState>(props.whatsapp);
   const linked = isLinked(wa);
-  const optional = !!props.whatsappBlocked;
-  // past the WhatsApp step: linked, blocked where they are, or they can't use WhatsApp and chose email (founder, 10
-  // dec 2026)
-  const through = linked || optional || !!wa.emailChosen;
-  const [emailBusy, setEmailBusy] = useState(false);
-  // nothing after the WhatsApp step opens until their number is linked (or they've chosen email)
-  const [step, setStep] = useState(Math.min(Math.max(props.initialStep, 1), isLinked(props.whatsapp) || props.whatsappBlocked || props.whatsapp.emailChosen ? LAST : WHATSAPP));
+  const [step, setStep] = useState(Math.min(Math.max(props.initialStep, 1), LAST));
   const [busy, setBusy] = useState(false);
   const [level, setLevel] = useState(props.level ?? "");
   const [fields, setFields] = useState<string[]>(props.fields);
@@ -228,15 +222,10 @@ export function Onboarding(props: {
           <ThemeButton />
           <a
             href="/dashboard"
-            onClick={(e) => {
+            onClick={() => {
               // leaving setup early still starts the agents on what they have
               void fetch("/api/onboarding/kickoff", { method: "POST", keepalive: true }).catch(() => null);
-              // except WhatsApp: the one step that can't be skipped
-              if (!through) {
-                e.preventDefault();
-                setStep(WHATSAPP);
-                toast("Link your WhatsApp to finish. It's the one step you can't skip.");
-              } else mark("skipped");
+              mark("skipped");
             }}
             className="rounded-xl px-3 py-2 text-sm font-semibold text-muted hover:text-foreground"
           >
@@ -536,56 +525,30 @@ export function Onboarding(props: {
                 </div>
                 <div className="space-y-3">
                   <div className="flex flex-wrap gap-3">
-                    {linked || wa.emailChosen ? (
+                    {linked ? (
                       <Button size="lg" onClick={() => setStep(CONNECT)}>
                         Continue
                       </Button>
-                    ) : !optional && wa.emailOk ? (
+                    ) : (
                       <Button
                         size="lg"
-                        variant={wa.sent?.failed ? "primary" : "secondary"}
-                        disabled={emailBusy}
-                        onClick={async () => {
-                          setEmailBusy(true);
-                          try {
-                            const res = await fetch("/api/whatsapp", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "email_instead" }) });
-                            const json = await res.json().catch(() => ({}));
-                            if (!res.ok) throw new Error(json.error ?? "Something went wrong");
-                            setWa(json as WaState);
-                            setStep(CONNECT);
-                          } catch (err) {
-                            toast.error((err as Error).message);
-                          } finally {
-                            setEmailBusy(false);
-                          }
-                        }}
-                      >
-                        I don&apos;t use WhatsApp, continue with email
-                      </Button>
-                    ) : optional ? (
-                      <Button
-                        size="lg"
-                        variant="secondary"
+                        variant={wa.sent?.failed || props.whatsappBlocked ? "primary" : "secondary"}
                         onClick={() => {
-                          // counted, to see how many people this applies to
-                          void fetch("/api/whatsapp", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "email_instead" }) }).catch(() => null);
+                          // written down, so nobody asks them again by email (lib/broadcast)
+                          void fetch("/api/whatsapp", { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "email_instead" }) }).catch(() => null);
                           setStep(CONNECT);
                         }}
                       >
-                        Use email instead
+                        Skip for now
                       </Button>
-                    ) : null}
+                    )}
                     <Button size="lg" variant="ghost" onClick={() => setStep(MATCHES)}>Back</Button>
                   </div>
-                  {!linked && optional ? (
-                    <p className="max-w-xl text-[13px] text-muted">WhatsApp is blocked in {props.whatsappBlocked}, so this step is optional for you. Without it, your agents email you when an application needs you.</p>
-                  ) : !linked && wa.emailChosen ? (
-                    <p className="max-w-xl text-[13px] text-muted">You&apos;re on email: your agents email you when an application needs you. You can still link WhatsApp here, or later in Settings.</p>
-                  ) : !linked && wa.emailOk ? (
-                    <p className="max-w-xl text-[13px] text-muted">No WhatsApp? Carry on with email: your agents email you when an application needs you. You can link WhatsApp later in Settings.</p>
-                  ) : !linked ? (
-                    <p className="max-w-xl text-[13px] text-muted">This step is how your agents reach you when an application can&apos;t move without you. No WhatsApp? Type your number above anyway: if WhatsApp can&apos;t reach it, you can carry on with email.</p>
-                  ) : null}
+                  {linked ? null : (
+                    <p className="max-w-xl text-[13px] text-muted">
+                      {props.whatsappBlocked ? `WhatsApp is blocked in ${props.whatsappBlocked}. ` : ""}If you skip this, your agents email you when an application needs you. You can link WhatsApp later in Settings.
+                    </p>
+                  )}
                 </div>
               </div>
             )}

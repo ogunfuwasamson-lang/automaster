@@ -233,7 +233,7 @@ export async function GrowthView({ range: r, everyone }: { range: Range; everyon
             </Table>
             {setup.accounts > 0 && (
               <p className="border-t border-line/70 px-4 py-3 text-[12.5px] text-muted">
-                WhatsApp is required in setup (except where it&apos;s blocked). {waScreen?.stoppedHere ?? 0} of the {waScreen?.saw ?? 0} who reached its screen went no further.
+                WhatsApp can be skipped in setup since 23 December 2026. {waScreen?.stoppedHere ?? 0} of the {waScreen?.saw ?? 0} who reached its screen went no further.
                 {setup.skipped ? ` ${setup.skipped} pressed Skip setup.` : ""}
               </p>
             )}

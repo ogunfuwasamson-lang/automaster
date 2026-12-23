@@ -14,7 +14,6 @@ import { emailHtml } from "@/lib/email-layout";
 import { sendSystem, systemMailReady } from "@/lib/mailer";
 import { ensureAiWorks, isOutage } from "@/lib/ai-health";
 import { yourTurn } from "@/lib/portal-progress";
-import { mayUseEmail } from "@/lib/setup-steps";
 import { counted } from "@/lib/caught";
 
 // WhatsApp for applicants: turning it on in Settings and linking their number, every message coming in (new numbers
@@ -35,10 +34,6 @@ export type WhatsAppState = {
   linked?: boolean;
   canMessage?: boolean;
   sent?: { to: string; at: string; failed?: string };
-  // emailOk: Ivyward has tried a number they typed, so "I don't use WhatsApp" is open to them; emailChosen: they took
-  // it (lib/setup-steps mayUseEmail, founder 10 dec 2026)
-  emailOk?: boolean;
-  emailChosen?: boolean;
 };
 
 export async function whatsappState(userId: string): Promise<WhatsAppState> {
@@ -52,23 +47,8 @@ export async function whatsappState(userId: string): Promise<WhatsAppState> {
   }
   const base: WhatsAppState = { status: data.status as WhatsAppState["status"], code: data.code as string, link: linkUrl(data.code as string), ...(data.phone ? { phone: masked(data.phone as string) } : {}), linked: !!data.linked_at };
   if (data.status !== "pending") return base;
-  const [live, sent, choice] = await Promise.all([whatsappReady() ? approvedTemplates().catch(() => new Set<string>()) : Promise.resolve(new Set<string>()), lastConnect(userId), emailChoice(userId)]);
-  return { ...base, canMessage: CONNECT_BY_MESSAGE && live.has(TEMPLATES.connect), ...(sent ? { sent } : {}), emailOk: mayUseEmail({ blocked: null, tried: choice.tried }), emailChosen: choice.chosen };
-}
-
-// whether Ivyward ever messaged a number they typed, and whether they chose email instead of WhatsApp
-async function emailChoice(userId: string): Promise<{ tried: boolean; chosen: boolean }> {
-  const has = async (action: string) => {
-    const { count } = await db().from("events").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("action", action);
-    return (count ?? 0) > 0;
-  };
-  const [tried, chosen] = await Promise.all([has("whatsapp.connect_sent"), has("whatsapp.email_instead")]);
-  return { tried, chosen };
-}
-
-// the app's gate (app/(app)/layout): someone who chose email isn't sent back to the WhatsApp step
-export async function choseEmail(userId: string): Promise<boolean> {
-  return (await emailChoice(userId)).chosen;
+  const [live, sent] = await Promise.all([whatsappReady() ? approvedTemplates().catch(() => new Set<string>()) : Promise.resolve(new Set<string>()), lastConnect(userId)]);
+  return { ...base, canMessage: CONNECT_BY_MESSAGE && live.has(TEMPLATES.connect), ...(sent ? { sent } : {}) };
 }
 
 // ---- linking by their number: Ivyward messages them first, they tap Connect (the template's button carries their
