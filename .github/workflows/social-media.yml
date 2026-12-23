@@ -3,7 +3,7 @@ name: Publish social media files
 # Uploads everything under media/ on this branch to the public Supabase Storage bucket "social", so Buffer (and the
 # networks behind it) can fetch the videos, images and LinkedIn carousel PDFs by URL:
 #   https://xrgxnhaharzibuesjkix.supabase.co/storage/v1/object/public/social/<path under media/>
-# The bucket is public for reading only; uploading needs the service key, taken from the AGENT37_ENV secret.
+# The bucket is public for reading only; uploading needs the service key, the SUPABASE_SERVICE_ROLE_KEY secret.
 on:
   push:
     branches: [social-media]
@@ -26,10 +26,12 @@ jobs:
       - name: Upload to the "social" bucket
         env:
           ENV_FILE: ${{ secrets.AGENT37_ENV }}
+          SB_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
           get() { printf '%s\n' "$ENV_FILE" | grep -E "^$1=" | head -1 | cut -d= -f2- | tr -d '"\r'; }
-          key=$(get SUPABASE_SERVICE_ROLE_KEY)
-          test -n "$key" || { echo "::error::SUPABASE_SERVICE_ROLE_KEY isn't in the AGENT37_ENV secret"; exit 1; }
+          # the separately saved key first (it was pasted with a line break in it); the one in AGENT37_ENV is the older kind
+          key=$(printf '%s' "$SB_KEY" | tr -d '[:space:]'); [ -n "$key" ] || key=$(get SUPABASE_SERVICE_ROLE_KEY)
+          test -n "$key" || { echo "::error::no SUPABASE_SERVICE_ROLE_KEY secret, and none in AGENT37_ENV"; exit 1; }
           echo "::add-mask::$key"
           url=$(get NEXT_PUBLIC_SUPABASE_URL); url=${url:-https://xrgxnhaharzibuesjkix.supabase.co}
           # the bucket, once: public read, mp4 / png / jpeg / pdf, 50 MB a file
