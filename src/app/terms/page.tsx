@@ -8,7 +8,7 @@ export const metadata = {
 
 export default function Terms() {
   return (
-    <LegalPage title="Terms of use" updated="25 October 2026">
+    <LegalPage title="Terms of use" updated="23 December 2026">
       <section>
         <p>These terms cover your use of Ivyward. By creating an account, you agree to them.</p>
       </section>

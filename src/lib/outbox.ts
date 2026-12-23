@@ -4,7 +4,8 @@ import { guard } from "@/lib/guard";
 import { logEvent, recordOutcome } from "@/lib/events";
 import { MailAuthError, gmailConfigured, mailAccount, sendAs } from "@/lib/gmail";
 import { isEmail } from "@/lib/mime";
-import { settleBeforeRequest, type PaymentNeed } from "@/lib/billing";
+import { chargeRequestSent, coverRequest, type PaymentNeed } from "@/lib/billing";
+import { releaseRequest } from "@/lib/wallet";
 import { notify, resolve } from "@/lib/notify";
 import { learnSent } from "@/lib/school-memory";
 import { alert } from "@/lib/alerts";
@@ -102,7 +103,8 @@ export async function schedule(userId: string, messageId: string, by: "user" | "
     }
     undo = v.kind === "allow_with_undo" ? v.undoSeconds : 0;
   }
-  const pay = await settleBeforeRequest(userId, messageId).catch(caught("payments", null));
+  // a funding request's credit is set aside now, spent once the email has gone, and comes back if it never does
+  const pay = await coverRequest(userId, messageId).catch(caught("payments", null));
   if (pay) {
     if (by === "agent")
       await notify({ userId, key: `payreq:${messageId}`, kind: "setup", title: pay.kind === "pack" ? `A funding request is ready: buy ${pay.label} to send it` : pay.kind === "request" ? `A funding request is ready: pay ${pay.label} to send it` : "A funding request is ready: subscribe to send it", body: `"${m.subject ?? "Funding request"}" is drafted and checked. It goes out as soon as it's paid for.`, href: `/messages?m=${messageId}`, actionLabel: pay.kind === "pack" ? "Buy a pack" : pay.kind === "request" ? `Pay ${pay.label}` : "Subscribe" }).catch(counted("sending", null));
@@ -116,8 +118,12 @@ export async function schedule(userId: string, messageId: string, by: "user" | "
     .eq("id", messageId)
     .in("status", ["draft", "failed"])
     .select("id");
-  if (error) return { ok: false, reason: error.message };
-  if (!data?.length) return { ok: false, reason: "message changed; refresh" };
+  if (error || !data?.length) {
+    // not scheduled after all. If another click scheduled it, that one's credit stays
+    const { data: now } = await admin().from("messages").select("status").eq("id", messageId).maybeSingle();
+    if (now && !["scheduled", "sent"].includes(now.status as string)) await releaseRequest(userId, messageId);
+    return { ok: false, reason: error?.message ?? "message changed; refresh" };
+  }
   if (by === "user") await sentOrGone(userId, m.applicationId, m.purpose as string | null).catch(counted("sending", undefined));
   await logEvent({ userId, actor: by === "user" ? "user" : "agent:closer", action: "email.scheduled", applicationId: m.applicationId, channel: "email", context: { messageId, to, sendAt, purpose: m.purpose } });
   return { ok: true, sendAt };
@@ -132,6 +138,7 @@ export async function cancel(userId: string, messageId: string) {
     .eq("status", "scheduled")
     .select("id");
   if (!data?.length) return false;
+  await releaseRequest(userId, messageId);
   await logEvent({ userId, actor: "user", action: "email.cancelled", channel: "email", context: { messageId } });
   return true;
 }
@@ -168,6 +175,7 @@ async function sendOne(userId: string, messageId: string, attempt: number) {
   const held = !m.approved_by_user_at && (cords ?? []).some((c) => c.scope_kind === "all" || (c.scope_kind === "capability" && c.scope_value?.startsWith("email")) || (c.scope_kind === "agent" && c.scope_value === "closer") || (c.scope_kind === "school" && c.scope_value === m.schoolId));
   if (held) {
     await db.from("messages").update({ status: "draft", send_after: null, last_error: "held: agents are paused" }).eq("id", messageId);
+    await releaseRequest(userId, messageId);
     return { id: messageId, ok: false, error: "held by ripcord" };
   }
 
@@ -184,6 +192,7 @@ async function sendOne(userId: string, messageId: string, attempt: number) {
       .from("messages")
       .update(final ? { status: e instanceof MailAuthError ? "draft" : "failed", send_after: null, attempts: attempt, last_error: msg } : { attempts: attempt, last_error: msg, send_after: new Date(Date.now() + attempt * 5 * 60_000).toISOString() })
       .eq("id", messageId);
+    if (final) await releaseRequest(userId, messageId);
     if (final) await logEvent({ userId, actor: "system", action: "email.failed", applicationId: m.applicationId, channel: "email", context: { messageId, error: msg } });
     return { id: messageId, ok: false, error: msg };
   }
@@ -192,6 +201,7 @@ async function sendOne(userId: string, messageId: string, attempt: number) {
   // hiccup after Gmail accepted an email to a school put it back in the queue and it went out again, up to three times
   await markSent(messageId, { sent_at: new Date().toISOString(), gmail_message_id: sent.id, attempts: attempt });
   try {
+    await chargeRequestSent(userId, messageId).catch(counted("payments", undefined));
     await db.from("threads").update({ status: "open", gmail_thread_id: sent.threadId }).eq("id", m.thread_id);
     const personal = PERSONAL_PURPOSES.includes(m.purpose as string);
     await db.from("contacts").upsert(

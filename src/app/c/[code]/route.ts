@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { serverClient } from "@/lib/supabase/server";
 import { CODE, isBot } from "@/lib/creator-terms";
 import { CREATOR_COOKIE, VISITOR_COOKIE, recordVisit } from "@/lib/creators";
+import { cookieFree } from "@/lib/visits";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,7 +29,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ code
   const res = NextResponse.redirect(home);
   // readable by the sign-in page, which carries them in the sign-in link (app/login): neither is a secret
   const opts = { path: "/", sameSite: "lax" as const, secure: true };
-  res.cookies.set(VISITOR_COOKIE, visitor, { ...opts, maxAge: 365 * 86400 });
+  if (!cookieFree(req.headers.get("cf-ipcountry") ?? req.headers.get("x-vercel-ip-country"))) res.cookies.set(VISITOR_COOKIE, visitor, { ...opts, maxAge: 365 * 86400 });
   res.cookies.set(CREATOR_COOKIE, code, { ...opts, maxAge: 30 * 86400 });
   res.headers.set("cache-control", "no-store");
   return res;

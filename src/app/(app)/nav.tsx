@@ -62,7 +62,7 @@ export function UserMenu({ name, email, paused, needsYou = 0 }: { name: string; 
   ];
   return (
     <Menu.Root>
-      <Menu.Trigger className="group flex items-center gap-2 rounded-lg p-1 pr-2 outline-none transition-colors hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-focus data-[state=open]:bg-neutral-100 dark:hover:bg-neutral-800 dark:data-[state=open]:bg-neutral-800" aria-label="Account menu">
+      <Menu.Trigger className="group flex items-center gap-2 rounded-lg p-1 pr-2 outline-none transition-colors hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-focus data-[state=open]:bg-neutral-100 dark:hover:bg-neutral-800 dark:data-[state=open]:bg-neutral-800" aria-label={`${initials}, account menu`}>
         <span className="relative grid size-8 place-items-center rounded-full bg-hero-gradient text-[12px] font-semibold text-white">
           {initials}
           {paused && <span className="absolute -right-0.5 -top-0.5 size-3 rounded-full bg-stop ring-2 ring-surface" aria-hidden />}

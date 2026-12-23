@@ -399,7 +399,7 @@ export function Compare() {
               </th>
               <th scope="col" className="rounded-t-2xl bg-ink px-[18px] pb-4 pt-[18px] text-left font-semibold text-on-ink">
                 <span className="flex items-center gap-2">
-                  <MiniMark className="size-[18px] text-[#f0a3bd] dark:text-brand" /> Ivyward
+                  <MiniMark className="size-[18px] text-[#f0a3bd] dark:text-[#9b2c4e]" /> Ivyward
                 </span>
               </th>
             </tr>
@@ -422,7 +422,7 @@ export function Compare() {
             <li key={label} className="overflow-hidden rounded-2xl border border-line bg-surface">
               <div className="bg-ink px-4 pb-4 pt-3.5 text-on-ink">
                 <p className="flex items-center justify-between gap-2.5">
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#f0a3bd] dark:text-brand">{label}</span>
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#f0a3bd] dark:text-[#9b2c4e]">{label}</span>
                   <span className="flex items-center gap-1.5 text-[12px] text-on-ink/60">
                     <MiniMark className="size-[13px]" /> Ivyward
                   </span>
@@ -521,7 +521,7 @@ export function Pricing({ prices }: { prices: HomePrices }) {
             <h3 className="font-sans text-[16px] font-semibold">{paid.title}</h3>
             {prices.where && (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-on-ink/10 py-1 pl-2 pr-[11px] text-[12.5px] text-on-ink/85">
-                <MapPin className="size-[13px] text-[#f0a3bd] dark:text-brand" strokeWidth={2.2} aria-hidden /> {prices.where}
+                <MapPin className="size-[13px] text-[#f0a3bd] dark:text-[#9b2c4e]" strokeWidth={2.2} aria-hidden /> {prices.where}
               </span>
             )}
           </div>

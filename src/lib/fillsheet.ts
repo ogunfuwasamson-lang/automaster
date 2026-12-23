@@ -6,6 +6,7 @@ import { levelOf, LEVEL_LABEL } from "@/lib/profile";
 
 import { PORTAL_DETAIL_FIELDS, type PortalDetails, type RecommenderRow } from "@/lib/portal-fields";
 import { termForDate, isTermAnswer, termLabel } from "@/lib/intake";
+import { countryIso, needsVisa, sameCountry } from "@/lib/visa-need";
 export { PORTAL_DETAIL_FIELDS, type PortalDetails, type RecommenderRow } from "@/lib/portal-fields";
 
 export interface SheetEssay {
@@ -48,13 +49,7 @@ function splitName(full: string | null | undefined) {
 
 // the study permit or visa a student holds in each country, as portals list it
 function studentStatus(country: string): string {
-  const c = norm(country);
-  if (c.startsWith("canada")) return "Study Permit";
-  if (c.startsWith("unitedstates") || c === "usa" || c === "us") return "F-1 student visa";
-  if (c.startsWith("unitedkingdom") || c === "uk") return "Student visa";
-  if (c.startsWith("australia")) return "Student visa (subclass 500)";
-  if (c.startsWith("ireland")) return "Student visa (Stamp 2)";
-  return "Student visa";
+  return ({ CA: "Study Permit", US: "F-1 student visa", GB: "Student visa", AU: "Student visa (subclass 500)", IE: "Student visa (Stamp 2)" } as Record<string, string>)[countryIso(country) ?? ""] ?? "Student visa";
 }
 
 const year = (d: string | null) => (d ? d.slice(0, 4) : "");
@@ -170,8 +165,8 @@ export function buildSheet(a: {
     set("entry_year", intake.term.year);
   }
   set("field_of_interest", p.goals.fields?.join(", "));
-  // answers most portals ask up front. applying through an agent is never the case here: the applicant applies.
-  set("applying_as", "myself");
+  // "are you applying yourself or using an agent?" is theirs to answer (applying_as, in their details): schools don't
+  // agree on whether help like Ivyward's counts
   // one address on file: "is your mailing address different from your permanent one?" is No, "the same?" is Yes
   set("mailing_differs", "No");
   set("mailing_same", "Yes");
@@ -183,17 +178,16 @@ export function buildSheet(a: {
   // "application type" / "admit type": graduate or undergraduate, from the level they're applying at
   set("application_type", levelOf(p) === "undergraduate" ? "Undergraduate" : "Graduate");
   set("study_mode", /part.?time|online|executive/i.test(`${a.program} ${a.degree ?? ""}`) ? (/online/i.test(a.program) ? "Online" : "Part-time") : "Full-time");
-  if (p.identity.citizenship && a.schoolCountry) {
-    const same = norm(p.identity.citizenship).startsWith(norm(a.schoolCountry).slice(0, 5)) || norm(a.schoolCountry).startsWith(norm(p.identity.citizenship).slice(0, 5));
-    set("visa_required", same ? "No" : "Yes");
+  // a student visa: "Yes" or "No" only when it's certain (lib/visa-need), otherwise they're asked
+  const visa = needsVisa({ citizenship: citizen, otherCitizenship: p.identity.other_citizenship, residence: p.identity.country_of_residence }, a.schoolCountry);
+  if (visa) set("visa_required", visa);
+  if (visa === "Yes" && a.schoolCountry) {
     // "what immigration document will you study on?": the student permit of the country, for someone who is neither
     // its citizen nor living there (someone already there may hold another status: they're asked)
-    const lives = p.identity.country_of_residence ?? "";
-    const there = lives && (norm(lives).startsWith(norm(a.schoolCountry).slice(0, 5)) || norm(a.schoolCountry).startsWith(norm(lives).slice(0, 5)));
-    if (!same && !there) set("immigration_status", studentStatus(a.schoolCountry));
+    set("immigration_status", studentStatus(a.schoolCountry));
     // uk fee status: "will you be ordinarily resident in the uk for three years before the course begins?" (stirling,
     // and every uk portal). someone who neither holds the country's citizenship nor lives there is not
-    if (!same && !there) set("ordinarily_resident_3y", "No");
+    if (sameCountry(p.identity.country_of_residence, a.schoolCountry) === false) set("ordinarily_resident_3y", "No");
   }
   if (intake.term) set("entry_start", `${({ Fall: "September", Spring: "January", Winter: "January", Summer: "May" } as Record<string, string>)[intake.term.season]} ${intake.term.year}`);
   // parents (quebec's permanent code needs both names, at every level): first and last from the full names given
@@ -233,7 +227,7 @@ export function buildSheet(a: {
     set(`edu${n}_end_month`, month(e.end));
     set(`edu${n}_grade`, e.grade);
     // "was this course taken in the uk or overseas?": overseas when it was in another country than the school's
-    if (e.country && a.schoolCountry && !norm(e.country).startsWith(norm(a.schoolCountry).slice(0, 5)) && !norm(a.schoolCountry).startsWith(norm(e.country).slice(0, 5))) set(`edu${n}_abroad`, "Overseas");
+    if (sameCountry(e.country, a.schoolCountry) === false) set(`edu${n}_abroad`, "Overseas");
     // "not finished yet?" / "currently studying here": only when the course hasn't ended
     set(`edu${n}_in_progress`, !e.end || e.end > new Date().toISOString().slice(0, 10) ? "Yes" : "No");
     set(`edu${n}_gpa`, e.gpa);
@@ -476,6 +470,9 @@ const TEXT_ONLY_KEY = /^(address_line[12]|city|state|postal_code|country|phone|p
 
 // fields the runner must never fill, whatever the label matching says
 export { NEVER_FILL } from "@/lib/never-fill";
+
+// a statement about AI, or about who helped or wrote it: theirs to read and answer, never ticked for them
+export const ABOUT_HELP = /\bartificial intelligence\b|\bA\.?I\.?(?![\w-])(?=.*\b(tool|generat|us(e|ed|ing)|assist|help|writ|content|software|work)|\W*$)|\bchat ?gpt\b|\bgenerative\b|\blanguage models?\b|\bghost.?writ|\bwithout (any |the )?(outside |external )?(help|assistance|aid)\b|\b(help|assistance|aid) (from|of) (another|any other|a third|anyone)|\b(consultant|education agent|third.?party)\b/i;
 
 // the certification box on a submit page
 export const CERTIFY = /\b(certify|attest|i\s*confirm|i\s*declare|i\s*affirm|i\s*agree\s*that\s*(the|all)\s*information|true\s*and\s*(complete|accurate)|my\s*own\s*work)\b/i;

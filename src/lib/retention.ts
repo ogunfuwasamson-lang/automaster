@@ -48,6 +48,12 @@ export async function sweepRetention(now = new Date(), batches = 20): Promise<{ 
     if (data.length < 1000) break;
   }
 
+  // the live browser: its pictures and keystrokes go when a session closes; this clears what one that was cut off left
+  const { error: keys } = await db.from("live_inputs").delete().lt("created_at", c.live);
+  if (keys) throw new Error(`live_inputs: ${keys.message}`);
+  const { error: frames } = await db.from("live_sessions").update({ frame: null, status: "ended" }).lt("updated_at", c.live).not("frame", "is", null);
+  if (frames) throw new Error(`live_sessions: ${frames.message}`);
+
   // counts of failed scheduled passes (lib/caught, review R6) older than 90 days: a few rows an hour at most. Before
   // migration 0045 runs the table isn't there, which isn't this sweep's failure
   const { error: old } = await db.from("task_failures").delete().lt("hour", c.jobs);

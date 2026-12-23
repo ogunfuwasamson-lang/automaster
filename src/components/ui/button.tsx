@@ -12,7 +12,7 @@ const variants: Record<Variant, string> = {
   // the one action a page is about: ink, like primary
   accent: "bg-ink text-on-ink shadow-[0_1px_2px_rgb(9_9_11/0.12)] hover:opacity-90",
   // warm: an action that unblocks the applicant's agents
-  signal: "bg-signal text-white shadow-[0_1px_2px_rgb(9_9_11/0.12)] hover:opacity-90",
+  signal: "bg-signal text-white dark:text-neutral-950 shadow-[0_1px_2px_rgb(9_9_11/0.12)] hover:opacity-90",
   secondary: "border border-line bg-surface text-foreground shadow-[0_1px_2px_rgb(9_9_11/0.04)] hover:bg-neutral-50 dark:hover:bg-neutral-900",
   ghost: "text-muted hover:bg-neutral-100 hover:text-foreground dark:hover:bg-neutral-800",
   danger: "border border-stop/30 bg-surface text-stop hover:bg-stop/8",

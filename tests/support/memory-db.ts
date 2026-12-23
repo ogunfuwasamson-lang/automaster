@@ -3,7 +3,10 @@
 type Row = Record<string, unknown>;
 const get = (r: Row, path: string) => path.split(/->>?|\./).reduce<unknown>((v, k) => (v as Row | null | undefined)?.[k], r);
 
-export function memoryDb(tables: Record<string, Row[]>) {
+const cmp = (a: unknown, b: unknown) => (typeof a === "number" && typeof b === "number" ? a - b : String(a) < String(b) ? -1 : String(a) === String(b) ? 0 : 1);
+
+// serial: tables whose ids count up as numbers
+export function memoryDb(tables: Record<string, Row[]>, serial: string[] = []) {
   let n = 0;
   const from = (t: string) => {
     const rows = (tables[t] ??= []);
@@ -13,14 +16,14 @@ export function memoryDb(tables: Record<string, Row[]>) {
     let sort: { k: string; up: boolean } | null = null;
     const run = () => {
       if (op.kind === "insert" || op.kind === "upsert") {
-        const made = [op.data!].flat().map((r) => ({ id: `${t}-${++n}`, created_at: new Date(1766500000000 + n * 1000).toISOString(), ...r }));
+        const made = [op.data!].flat().map((r) => ({ id: serial.includes(t) ? ++n : `${t}-${++n}`, created_at: new Date(1766500000000 + n * 1000).toISOString(), ...r }));
         rows.push(...made);
         return made;
       }
       let hit = rows.filter((r) => tests.every((f) => f(r)));
       if (op.kind === "update") hit.forEach((r) => Object.assign(r, op.data));
       if (op.kind === "delete") for (const r of hit) rows.splice(rows.indexOf(r), 1);
-      if (sort) hit = [...hit].sort((a, b) => (String(get(a, sort!.k)) < String(get(b, sort!.k)) ? -1 : 1) * (sort!.up ? 1 : -1));
+      if (sort) hit = [...hit].sort((a, b) => cmp(get(a, sort!.k), get(b, sort!.k)) * (sort!.up ? 1 : -1));
       return hit.slice(0, max);
     };
     const q = {
@@ -34,8 +37,10 @@ export function memoryDb(tables: Record<string, Row[]>) {
       in: (k: string, v: unknown[]) => (tests.push((r) => v.includes(get(r, k))), q),
       is: (k: string, v: unknown) => (tests.push((r) => (get(r, k) ?? null) === v), q),
       not: (k: string, o: string, v: unknown) => (tests.push((r) => (o === "is" ? (get(r, k) ?? null) !== v : true)), q),
-      gte: (k: string, v: string) => (tests.push((r) => String(get(r, k)) >= v), q),
-      lte: (k: string, v: string) => (tests.push((r) => String(get(r, k)) <= v), q),
+      gt: (k: string, v: unknown) => (tests.push((r) => cmp(get(r, k), v) > 0), q),
+      gte: (k: string, v: unknown) => (tests.push((r) => cmp(get(r, k), v) >= 0), q),
+      lt: (k: string, v: unknown) => (tests.push((r) => cmp(get(r, k), v) < 0), q),
+      lte: (k: string, v: unknown) => (tests.push((r) => cmp(get(r, k), v) <= 0), q),
       ilike: (k: string, v: string) => (tests.push((r) => new RegExp(`^${v.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/%/g, ".*")}$`, "i").test(String(get(r, k) ?? ""))), q),
       or: () => q,
       order: (k: string, o?: { ascending?: boolean }) => ((sort = { k, up: o?.ascending !== false }), q),

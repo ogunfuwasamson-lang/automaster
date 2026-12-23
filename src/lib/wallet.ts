@@ -93,6 +93,9 @@ export async function holdApplication(userId: string, applicationId: string): Pr
   return `starting an application uses ${CREDITS.application} credits and you have ${left}. Buy a pack, or invite a friend: when they finish setup you both get ${CREDITS.invite}. tryivyward.com/credits`;
 }
 
+// the agents are at the submit button: its credits are set aside if they weren't yet (spent once the school has it)
+export const holdForSubmit = (userId: string, applicationId: string) => spend(userId, "application", applicationId, CREDITS.application, true);
+
 // the application went in: spend what was set aside, or charge it now if nothing was
 export async function settleApplication(userId: string, applicationId: string): Promise<UseResult> {
   const { data, error } = await admin().rpc("settle_credits", { uid: userId, k: "application", r: applicationId });
@@ -109,8 +112,11 @@ export async function settleHold(userId: string, applicationId: string): Promise
   await admin().rpc("settle_credits", { uid: userId, k: "application", r: applicationId });
 }
 
-// dropped (or deleted) before it went in: what was set aside comes back
+// dropped (or about to be deleted) before it went in: what was set aside comes back, and so does a free submission kept
+// for it (supabase/migrations/0058)
 export async function releaseApplication(userId: string, applicationId: string): Promise<number> {
+  const { data: free } = await admin().rpc("release_free_submission", { uid: userId, app: applicationId });
+  if (free === true) await logEvent({ userId, actor: "system", action: "credits.released", applicationId, context: { free: 1 } }).catch(() => {});
   const { data, error } = await admin().rpc("release_credits", { uid: userId, k: "application", r: applicationId });
   if (error) return 0;
   const back = Number(data ?? 0);
@@ -119,7 +125,19 @@ export async function releaseApplication(userId: string, applicationId: string):
 }
 
 export const chargeCheck = (userId: string, jobId: string) => spend(userId, "check", jobId, CREDITS.check, false);
-export const chargeRequest = (userId: string, messageId: string) => spend(userId, "request", messageId, CREDITS.request, false);
+
+// a funding request: its credit is set aside when it's scheduled, spent when the email has gone, and comes back when
+// it's cancelled, thrown away or can't be sent
+export const holdRequest = (userId: string, messageId: string) => spend(userId, "request", messageId, CREDITS.request, true);
+export async function settleRequest(userId: string, messageId: string): Promise<boolean> {
+  const { data, error } = await admin().rpc("settle_credits", { uid: userId, k: "request", r: messageId });
+  if (error) throw new Error(`settle request: ${error.message}`);
+  return data === "ok";
+}
+export async function releaseRequest(userId: string, messageId: string): Promise<number> {
+  const { data, error } = await admin().rpc("release_credits", { uid: userId, k: "request", r: messageId });
+  return error ? 0 : Number(data ?? 0);
+}
 
 // one heads-up when an account can't start another application. never for an account that hasn't paid: its credits
 // are the free ones, and a "credits left" countdown on day one read like a paywall before anyone had seen a single

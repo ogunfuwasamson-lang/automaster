@@ -121,6 +121,21 @@ Existing controls verified to work (by reading the code and, where marked, by te
     run by default (`RUNNER_SITE_GUARD`).
   - **Emails the agents write** to a school, a supervisor or a referee wait for the applicant's yes
     (`0057_ask_before_first_emails.sql`); an account that chose otherwise keeps its choice.
+  - **What applicants share.** An application link, an office's address or a waiver form that one applicant brought goes to
+    others only when it's on the school's own site, on a system only schools can use, or checked by Ivyward
+    (`lib/school-memory.ts`). One person's link never takes the place of a working one.
+  - **The live browser** closes at a page that asks for a card, refuses a card number typed anywhere, and keeps what's
+    typed encrypted for the moment before it's used (`lib/live.ts`, `lib/live-rules.ts`).
+  - **Public endpoints.** `/mcp` takes at most ten messages in a request and 600 lookups in ten minutes from one network;
+    the matcher takes 200 searches.
+  - **Private addresses** written as IPv6 are recognised in every form (`lib/net-guard.ts`).
+  - **Sign-in links** aren't used up by being opened: the page sends itself on, which mail scanners and chat previews
+    don't do (`app/auth/confirm`). Signing out takes a POST.
+  - **Deploys** wait for CI, and the deploy tool is pinned to one version.
+  - **Deleting an account** ends a Pro subscription first, and deletes nothing if that fails (`lib/delete-account.ts`).
+  - **Visits from the EU, the EEA, the UK and Switzerland** are counted without a cookie (`lib/visits.ts`).
+  - **Statements about AI or outside help** on a form are never ticked for the applicant, and what they sign says AI helped
+    (`lib/attest.ts`, `ABOUT_HELP` in `lib/fillsheet.ts`).
 - **Email** goes out through whichever of Unosend, Amazon SES, Resend and Brevo have keys set, in turn (`lib/mailer.ts`).
 - **Applicants' files** have a second copy in Cloudflare R2 that the app can write and list but not read
   (`docs/BACKUPS.md`).

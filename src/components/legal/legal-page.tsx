@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 import { Wordmark } from "@/components/wordmark";
 import { ThemeButton } from "@/components/theme";
 
-export const CONTACT = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "";
+// Ivyward's own inbox, the address its emails come from. never empty: these pages must say how to reach us
+export const CONTACT = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hello@tryivyward.com";
 
 // how legal text is set: serif section headings, roomy paragraphs and bulleted lists (also used inside the creator
 // application's terms box)
@@ -41,7 +42,7 @@ export function LegalPage({ title, updated, children }: { title: string; updated
 }
 
 export function Contact() {
-  return CONTACT ? (
+  return (
     <>
       Write to{" "}
       <a href={`mailto:${CONTACT}`} className="text-brand hover:underline">
@@ -49,7 +50,5 @@ export function Contact() {
       </a>
       .
     </>
-  ) : (
-    <>Write to us from the email address on your account.</>
   );
 }

@@ -1,4 +1,4 @@
-# deploy to Agent37 on every push to main, once the repository has these secrets
+# deploy to Agent37 once CI has passed on main (or by hand), and once the repository has these secrets
 # (Settings > Secrets and variables > Actions):
 #   AGENT37_API_KEY      Agent37 workspace API key
 #   AGENT37_ENV          the whole env.production file (KEY=value lines)
@@ -20,7 +20,10 @@
 #                        places for admitted applicants' moves. without it they get search links instead
 name: Deploy to Agent37
 on:
-  push:
+  # after CI, never beside it: code whose tests failed doesn't reach the site
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
     inputs:
@@ -33,18 +36,31 @@ on:
         type: boolean
         default: false
 concurrency: { group: agent37-deploy, cancel-in-progress: false }
-permissions: { contents: read }
+permissions: { contents: read, actions: read }
 jobs:
   deploy:
+    # a push to this repository's main whose checks passed: never a pull request, or a fork's branch called main
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
       - name: Check secrets
         id: ready
-        env: { KEY: "${{ secrets.AGENT37_API_KEY }}" }
-        run: if [ -n "$KEY" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "AGENT37_API_KEY not set; skipping"; fi
+        env:
+          KEY: "${{ secrets.AGENT37_API_KEY }}"
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          if [ -z "$KEY" ]; then echo "AGENT37_API_KEY not set; skipping"; exit 0; fi
+          # an older commit whose checks took longer never replaces a newer one: that one deploys after its own checks
+          if [ -n "$SHA" ]; then
+            newest=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&per_page=1" --jq '.workflow_runs[0].head_sha' || true)
+            if [ -n "$newest" ] && [ "$newest" != "$SHA" ]; then echo "a newer commit is being checked ($newest); it deploys instead"; exit 0; fi
+          fi
+          echo "ok=1" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         if: steps.ready.outputs.ok == '1'
+        with: { ref: "${{ github.event.workflow_run.head_sha || github.sha }}" } # the commit that was checked
       - uses: actions/setup-node@v4
         if: steps.ready.outputs.ok == '1'
         with: { node-version: 22 }

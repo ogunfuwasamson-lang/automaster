@@ -28,7 +28,7 @@ export function WhatsAppChannel({ variant = "card", className = "" }: { variant?
           Follow Global Scholarship by Ivyward AI: 5 scholarship and funding opportunities a day for study in the US, UK, Canada, Germany and more, each with its deadline.
         </p>
       </div>
-      <a href={CHANNELS.whatsapp} target="_blank" rel="noopener" className="inline-flex shrink-0 items-center justify-center rounded-lg bg-[#128C7E] px-4 py-2.5 text-[14px] font-semibold text-white hover:bg-[#0f7a6e]">
+      <a href={CHANNELS.whatsapp} target="_blank" rel="noopener" className="inline-flex shrink-0 items-center justify-center rounded-lg bg-[#0f766e] px-4 py-2.5 text-[14px] font-semibold text-white hover:bg-[#0f7a6e]">
         Follow the channel
       </a>
     </section>

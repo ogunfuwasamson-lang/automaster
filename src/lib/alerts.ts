@@ -3,10 +3,10 @@ import { admin } from "@/lib/supabase/admin";
 import { sendSystem, systemMailReady } from "@/lib/mailer";
 import { emailHtml } from "@/lib/email-layout";
 import { redact } from "@/lib/redact";
+import { operatorEmail } from "@/lib/operator";
 
 // tell the operator when something breaks: a job that failed for good, a server error. one email per kind of
-// failure per hour (the rest are counted), to ADMIN_ALERT_EMAIL.
-const TO = () => process.env.ADMIN_ALERT_EMAIL || "emailolaoluwa@gmail.com";
+// failure per hour (the rest are counted), to ADMIN_ALERT_EMAIL (lib/operator).
 const WINDOW = 3600_000;
 
 export async function alert(key: string, subject: string, details: Record<string, unknown>): Promise<boolean> {
@@ -24,11 +24,12 @@ export async function alert(key: string, subject: string, details: Record<string
     }
     const since = data?.count && data.count > 1 ? data.count - 1 : 0;
     await db.from("ops_alerts").upsert({ key: k, last_at: new Date().toISOString(), count: 1 });
-    if (!systemMailReady()) return false;
+    const to = await operatorEmail();
+    if (!to || !systemMailReady()) return false;
     const lines = Object.entries(details).map(([a, b]) => `**${a}**: ${redact(String(typeof b === "string" ? b : JSON.stringify(b))).slice(0, 600)}`);
     if (since) lines.push(`**also**: ${since} more like this in the last hour`);
     await sendSystem({
-      to: TO(),
+      to,
       subject: `Ivyward alert: ${subject}`.slice(0, 160),
       text: `${subject}\n\n${lines.join("\n").replace(/\*\*/g, "")}`,
       html: emailHtml({ kicker: "Operator alert", headline: subject, blocks: [...lines.map((l) => ({ t: "p" as const, text: l })), { t: "button", label: "Open the admin page", href: "https://tryivyward.com/admin" }] }),

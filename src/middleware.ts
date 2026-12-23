@@ -2,11 +2,14 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { CSP_CARRIER, cspHeader, newNonce, scriptPolicy, themeHash } from "@/lib/csp";
-import { isPublicPath } from "@/lib/public-paths";
+import { isAppPath, isPublicPath } from "@/lib/public-paths";
+import { cookieFree } from "@/lib/visits";
 
 // shown when the sign-in check couldn't reach the database (overloaded or restarting): reloads itself after 20s
 const BUSY_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="20"><title>Ivyward is busy</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fafafa;color:#09090b;font:16px/1.5 system-ui,sans-serif}main{max-width:26rem;padding:24px}h1{font-size:22px;margin:0 0 8px}p{margin:0 0 16px;color:#52525b}a{color:#9b2c4e}@media (prefers-color-scheme:dark){body{background:#09090b;color:#fafafa}p{color:#a1a1aa}a{color:#e8a0b4}}</style></head><body><main><h1>Ivyward is busy right now</h1><p>We couldn't check your sign-in just now. You're still signed in, and your agents keep their place. This page tries again by itself in 20 seconds.</p><a href="">Try again now</a></main></body></html>`;
 
+// an address that isn't a page, for someone who isn't signed in (signed in, Next's own not-found page answers)
+const GONE_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page not found | Ivyward</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fafafa;color:#09090b;font:16px/1.6 system-ui,sans-serif}main{max-width:26rem;padding:24px}h1{font-size:26px;margin:0 0 8px}p{margin:0 0 16px;color:#52525b}a{color:#9b2c4e}li{margin:6px 0}ul{padding-left:20px;margin:0}@media (prefers-color-scheme:dark){body{background:#09090b;color:#fafafa}p{color:#a1a1aa}a{color:#e8a0b4}}</style></head><body><main><h1>Page not found</h1><p>There's no page at this address. It may have moved, or the link may have a typing mistake.</p><ul><li><a href="/">Ivyward's home page</a></li><li><a href="/scholarships">Scholarships</a></li><li><a href="/guides">Guides</a></li><li><a href="/login">Sign in</a></li></ul></main></body></html>`;
 
 export async function middleware(req: NextRequest) {
   const path = req.nextUrl.pathname;
@@ -56,6 +59,7 @@ export async function middleware(req: NextRequest) {
   if (!data.user && !isPublic) {
     // an api call gets a clear 401 rather than a login page it can't use
     if (path.startsWith("/api/")) return NextResponse.json({ error: "sign in first" }, { status: 401 });
+    if (!isAppPath(path)) return new NextResponse(GONE_PAGE, { status: 404, headers: { "content-type": "text/html; charset=utf-8" } });
     const to = req.nextUrl.clone();
     to.pathname = "/login";
     to.search = "";
@@ -77,6 +81,11 @@ function withAttribution(req: NextRequest, res: NextResponse) {
   const ref = q.get("ref");
   const opts = { path: "/", maxAge: 60 * 86400, sameSite: "lax" as const, secure: true };
   if (ref && /^[a-z0-9]{4,16}$/i.test(ref)) res.cookies.set("iv_ref", ref.toLowerCase(), opts);
+  // where the law asks for consent first, no id and no record of the way here is put in the browser (lib/visits)
+  if (cookieFree(req.headers.get("cf-ipcountry") ?? req.headers.get("x-vercel-ip-country"))) {
+    for (const c of ["iv_vid", "iv_sid", "iv_src"]) if (req.cookies.get(c)) res.cookies.set(c, "", { path: "/", maxAge: 0 });
+    return res;
+  }
   // an anonymous id for this browser, so visits (lib/visits) and the sign-up they lead to can be counted together
   if (!req.cookies.get("iv_vid")) res.cookies.set("iv_vid", newVisitorId(), { ...opts, maxAge: 365 * 86400 });
   if (!req.cookies.get("iv_src")) {

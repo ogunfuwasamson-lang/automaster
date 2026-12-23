@@ -305,7 +305,7 @@ export function signOfferText(o: { school: string; program: string; pieces: numb
   const due = o.deadline ? `\nDeadline: ${o.deadline}${o.daysLeft != null && o.daysLeft >= 0 ? ` (${o.daysLeft === 0 ? "today" : `${o.daysLeft} day${o.daysLeft === 1 ? "" : "s"} left`})` : ""}.` : "";
   return (
     `Your ${clean(o.school)} application is written and fact-checked: ${o.pieces} piece${o.pieces === 1 ? "" : "s"}, ${o.words.toLocaleString("en")} words, in the PDF above.${due}\n\n` +
-    `Read it first. *Sign* means it's your own work, every fact in it is true, and the agents may create your account on the school's application form, fill it in and submit it.\n\n` +
+    `Read it first. *Sign* means it says what you want to say, every fact in it is true, you know AI helped write it and you've checked this school's rule on that, and the agents may create your account on the school's application form, fill it in and submit it.\n\n` +
     `Something to change? Tap *Change something* and tell me.`
   );
 }

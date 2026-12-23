@@ -28,6 +28,7 @@ vi.mock("@/lib/supabase/admin", () => ({
 }));
 vi.mock("@/lib/gmail", () => ({ disconnect: async () => {} }));
 vi.mock("@/lib/gcal", () => ({ disconnectCalendar: async () => {} }));
+vi.mock("@/lib/billing", () => ({ endSubscription: async () => {} })); // tests/pay-when-sent.test.ts
 
 const { deleteAccount } = await import("@/lib/delete-account");
 

@@ -1,6 +1,8 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { admin } from "@/lib/supabase/admin";
+import { applicationPlatform, hostOfUrl, onOneOf, samePlace } from "@/lib/site-trust";
+import { registeredSite } from "@/lib/school-sites";
 
 // what the agents learn about each school, shared across applicants (see 0019_school_knowledge.sql).
 // facts about the school only. every fact carries how many separate applicants it held for and when it was
@@ -45,8 +47,40 @@ export const labelKey = (label: string) =>
     .trim()
     .slice(0, 120);
 
-// record that a fact held (ok) or didn't. merges the value; a different applicant adds a contributor.
 type Value = Record<string, unknown>;
+
+// a link or an address that came from one applicant (their email, a link they gave) goes to the next one only when it's
+// the school's own: on its site, on a system only schools can use, or checked by Ivyward (contributors "seed-…" for the
+// school pages read in November, "staff:…"). However many applicants bring anything else, it stays theirs
+type Brought = Pick<Fact, "kind" | "key" | "value" | "contributors">;
+const CHECKED = /^(seed-|staff:)/;
+
+export function addressIn(f: Pick<Fact, "kind" | "key" | "value">): string | null {
+  const mail = (s: string) => (s.includes("@") ? `https://${s.split("@").at(-1)}` : "");
+  if (f.kind === "apply_url") return typeof f.value.url === "string" ? f.value.url : "";
+  if (f.kind === "contact") return mail(f.key);
+  if (f.kind === "waiver") return f.key.startsWith("link:") ? `https://${f.key.slice(5)}` : mail(f.key);
+  return null; // nothing in it leads anywhere
+}
+
+export async function shareable(schoolId: string, facts: Brought[]): Promise<boolean[]> {
+  const needs = facts.some((f) => addressIn(f) !== null && !f.contributors.some((c) => CHECKED.test(c)));
+  const site = needs ? ((await admin().from("schools").select("website").eq("id", schoolId).maybeSingle()).data?.website as string | null | undefined) : null;
+  const sites = site ? [/^https?:/i.test(site) ? site : `https://${site}`] : [];
+  return Promise.all(
+    facts.map(async (f) => {
+      const url = addressIn(f);
+      if (url === null || f.contributors.some((c) => CHECKED.test(c))) return true;
+      return !!url && (onOneOf(url, sites) || (f.kind !== "contact" && applicationPlatform(hostOfUrl(url))) || (await registeredSite(url)));
+    }),
+  );
+}
+const forOthers = async (schoolId: string, facts: Fact[]) => {
+  const ok = await shareable(schoolId, facts);
+  return facts.filter((_, i) => ok[i]);
+};
+
+// record that a fact held (ok) or didn't. merges the value; a different applicant adds a contributor.
 export async function learn(userId: string, schoolId: string | null | undefined, kind: Kind, key: string, value: Value | ((prev: Value) => Value) = {}, ok = true) {
   if (!schoolId || !key) return;
   const db = admin();
@@ -61,6 +95,18 @@ export async function learn(userId: string, schoolId: string | null | undefined,
     return;
   }
   const contributors = (row.contributors as string[]) ?? [];
+  // another link for the same form, on another site: the one on file stays while it works and is the school's own, and
+  // the other is noted beside it. It's replaced only by one that is the school's own, and starts again from there
+  const had = (row.value as Value | null)?.url;
+  const got = ok && kind === "apply_url" ? next((row.value as Value) ?? {}).url : undefined;
+  if (typeof had === "string" && typeof got === "string" && had !== got && !samePlace(had, got)) {
+    const [hadOk, gotOk] = await shareable(schoolId, [{ kind, key: k, value: { url: had }, contributors }, { kind, key: k, value: { url: got }, contributors: [me] }]);
+    if ((hadOk && row.confirmations > row.failures) || !gotOk) {
+      const others = (((row.value as Value).others as { url: string; by: string }[] | undefined) ?? []).filter((o) => !(o.url === got && o.by === me));
+      await db.from("school_knowledge").update({ value: { ...(row.value as Value), others: [...others, { url: got, by: me, at: now }].slice(-10) } }).eq("id", row.id);
+    } else await db.from("school_knowledge").update({ value: next({}), confirmations: 1, failures: 0, contributors: [me], last_seen: now }).eq("id", row.id);
+    return;
+  }
   await db
     .from("school_knowledge")
     .update({
@@ -92,18 +138,12 @@ export const host = (u: string) => {
 
 // --- what each agent asks ---
 
-// a known application link for this program (or the school's only one)
-export async function knownApplyUrl(schoolId: string | null | undefined, programId: string): Promise<string | null> {
-  const facts = (await recall(schoolId, ["apply_url"])).filter((f) => trusted(f));
-  const mine = facts.find((f) => f.key === programId) ?? (facts.length === 1 && facts[0].key === "school" ? facts[0] : null);
-  return (mine?.value.url as string) ?? null;
-}
-
 // every known way into this program's application, best first: the program's own link, then the system the school
 // runs for this level (school:master), then an older school-wide one
 export async function knownApplyUrls(schoolId: string | null | undefined, programId: string, level: string): Promise<string[]> {
-  const facts = (await recall(schoolId, ["apply_url"])).filter((f) => trusted(f) && typeof f.value.url === "string");
+  if (!schoolId) return [];
   const order = [programId, `school:${level}`, "school"];
+  const facts = await forOthers(schoolId, (await recall(schoolId, ["apply_url"])).filter((f) => trusted(f) && typeof f.value.url === "string" && order.includes(f.key)));
   return [...new Set(order.flatMap((k) => facts.filter((f) => f.key === k).map((f) => f.value.url as string)))];
 }
 
@@ -161,7 +201,7 @@ export async function knownPrompts(schoolId: string | null | undefined, programI
 // a short, plain summary for the writing and outreach agents: what has worked at this school before
 export async function schoolBrief(schoolId: string | null | undefined): Promise<string> {
   if (!schoolId) return "";
-  const facts = await recall(schoolId, ["contact", "waiver", "portal"]);
+  const facts = await forOthers(schoolId, await recall(schoolId, ["contact", "waiver", "portal"]));
   const { data: pb } = await admin().from("playbooks").select("content, created_at").eq("school_id", schoolId).order("version", { ascending: false }).limit(1).maybeSingle();
   return briefText(facts, (pb?.content as Record<string, unknown> | undefined) ?? null);
 }

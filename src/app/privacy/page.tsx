@@ -8,7 +8,7 @@ export const metadata = {
 
 export default function Privacy() {
   return (
-    <LegalPage title="Privacy policy" updated="7 December 2026">
+    <LegalPage title="Privacy policy" updated="23 December 2026">
       <section>
         <p>Ivyward runs university applications for you with AI agents. This page explains what we collect, why, and what control you have. We don&apos;t sell your data, and we don&apos;t use it to advertise to you.</p>
       </section>
@@ -31,6 +31,7 @@ export default function Privacy() {
           <li>Page visits (which pages were opened, from where, on what kind of device): 13 months.</li>
           <li>The full text of each request to our AI models and of its reply: 90 days. After that we keep only which model was used, how much it was used and what it cost.</li>
           <li>Records of the background work the agents did (each step they queued and how it ended): 90 days after it finished.</li>
+          <li>The live browser&apos;s pictures and what you type in it: deleted when the session closes, and within a day if a session is cut off.</li>
         </ul>
       </section>
       <section>
@@ -46,7 +47,7 @@ export default function Privacy() {
         <h2>How the agents use your data</h2>
         <p>Your profile, documents and messages are sent to our AI provider (Anthropic) to research programs, draft essays, fill application forms and read school replies. The provider processes this data to answer our requests and does not use it to train its models.</p>
         <p>
-          When the agents submit an application, they enter your answers on the school&apos;s own portal. When you open the live browser, screenshots of the portal are stored briefly to show them to you and deleted when the session ends. What you type there goes to the portal and isn&apos;t kept. The Chrome extension, if you install it, acts only on application portals and on Ivyward itself.
+          When the agents submit an application, they enter your answers on the school&apos;s own portal. When you open the live browser, screenshots of the portal are stored briefly to show them to you and deleted when the session ends. What you type there goes to the portal and isn&apos;t kept. It never takes card details: at a payment page it closes, and you pay on the school&apos;s own site in your own browser. The Chrome extension, if you install it, acts only on application portals and on Ivyward itself.
         </p>
         <p>
           The agents also learn how each school works and use it for everyone applying there: the link an application starts from, whether its portal lets accounts be created automatically, which form label takes which kind of answer, which school office addresses reply and how quickly, which fee-waiver routes worked, and the official essay prompts. These are facts about the school, stored without your name or email. Your answers, essays, emails, documents and passwords are never shared with other applicants.
@@ -59,16 +60,16 @@ export default function Privacy() {
         <h2>What we never take</h2>
         <ul>
           <li>Card or bank details: you pay application fees on the school&apos;s site yourself, and Ivyward&apos;s own fees are paid on Bachs&apos;s checkout page, which keeps the card details.</li>
-          <li>Government ID numbers: the agents never fill passport or national ID fields.</li>
+          <li>Government ID numbers: the agents never fill passport or national ID fields on an application form. A passport number you enter for a travel booking is passed on for that booking and never stored.</li>
         </ul>
       </section>
       <section id="visits">
         <h2>Counting visits</h2>
-        <p>To see which pages and links bring people to Ivyward, we count visits to the site, including from people who don&apos;t sign up. Your browser gets a random id in a cookie, and for each page we record the page, the campaign tag in the link, the referring site, your country (from Cloudflare, not your IP address, which we don&apos;t keep), whether it&apos;s a phone or a computer, and which app&apos;s browser opened it. No names, and nothing you type. If you make an account, its visits are linked to it. Cloudflare Web Analytics also counts visits, without cookies.</p>
+        <p>To see which pages and links bring people to Ivyward, we count visits to the site, including from people who don&apos;t sign up. Your browser gets a random id in a cookie, kept for a year, except in the EU, the EEA, the UK and Switzerland, where we set no such cookie and count the day&apos;s pages by a scrambled mark that can&apos;t be turned back into an address. For each page we record the page, the campaign tag in the link, the referring site, your country (from Cloudflare, not your IP address, which we don&apos;t keep), whether it&apos;s a phone or a computer, and which app&apos;s browser opened it. No names, and nothing you type. If you come through a friend&apos;s or a creator&apos;s link, a cookie remembers that link for up to 60 days so they get credit when you join. If you make an account, its visits are linked to it. Cloudflare Web Analytics also counts visits, without cookies.</p>
       </section>
       <section>
         <h2>Where it&apos;s stored</h2>
-        <p>Data is stored with our hosting and database providers (Agent37 and Supabase) and is encrypted in transit. Cloudflare keeps a second copy of the files you upload, so they aren&apos;t lost if something goes wrong with the first; nobody can open that copy through the site. Our email providers handle only the messages they carry: Resend, Brevo and Amazon SES send Ivyward&apos;s own emails (including sign-in links and calendar invites), and Composio carries the Gmail connection. Bachs processes payments. Cloudflare Turnstile checks that sign-ins come from a person, not a bot. UserJot hosts feedback and support: when you use it, it receives your name and email so your messages reach us with your account. Portal passwords are additionally encrypted with our own keys.</p>
+        <p>Data is stored with our hosting and database providers (Agent37 and Supabase) and is encrypted in transit. Cloudflare keeps a second copy of the files you upload, so they aren&apos;t lost if something goes wrong with the first; nobody can open that copy through the site. Our email providers handle only the messages they carry: Unosend, Resend, Brevo and Amazon SES send Ivyward&apos;s own emails (including sign-in links and calendar invites), and Composio carries the Gmail and Google Calendar connections. If you link WhatsApp, your number and the messages and files you exchange with your agents there pass through WhatsApp (Meta). When the agents look up flights, places to stay or events for your move, the search (places, dates, number of travellers) goes to Monid, a search service, without your name. If you ask them to prepare a booking, the traveller details you enter for it go to Monid too, and through it to the travel provider. Bachs processes payments. Cloudflare Turnstile checks that sign-ins come from a person, not a bot. UserJot hosts feedback and support: when you use it, it receives your name and email so your messages reach us with your account. Portal passwords are additionally encrypted with our own keys.</p>
       </section>
       <section id="ai-assistants">
         <h2>Ivyward in ChatGPT, Claude and other AI assistants</h2>

@@ -221,6 +221,7 @@ export const DETAIL_GROUPS: { id: string; title: string; why: string; fields: De
     why: "The yes/no and housekeeping questions near the end of most forms.",
     fields: [
       { key: "how_heard", label: "How you heard about the schools", kind: "select", options: ["Search engine", "School website", "Social media", "Friend or family", "Alumni", "Education fair", "Rankings", "Employer"] },
+      { key: "applying_as", label: "Applying yourself, or through an education agent?", kind: "select", options: ["Myself", "Using an education agent"], hint: "Some forms ask. Ivyward is software that fills in forms for you, and some schools count help like that as an agent: check the form's wording" },
       { key: "funding_source", label: "How you'll pay for your studies", kind: "select", options: ["Scholarship or funding", "Family", "Personal savings", "Employer sponsorship", "Loan", "A mix of these"] },
       { key: "employer_sponsored", label: "Is an employer sponsoring you?", kind: "yes_no", options: ["Yes", "No"] },
       { key: "previously_applied", label: "Applied to any of these schools before?", hint: "Which, and when" },

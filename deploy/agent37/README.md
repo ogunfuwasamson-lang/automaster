@@ -23,8 +23,11 @@ needs $100 of top-ups first.
 
 ## How a change goes live
 
-Every push to `main` runs two workflows: **CI** (types, lint, tests) and **Deploy to Agent37**
-(`.github/workflows/deploy-agent37.yml`). The deploy builds the app, writes `env.production` from the `AGENT37_ENV`
+Every push to `main` runs **CI** (types, lint, tests). When it passes, **Deploy to Agent37**
+(`.github/workflows/deploy-agent37.yml`) starts with the commit that was checked; when it fails, nothing goes live. An
+older commit whose checks finish late is skipped, so it can't replace a newer one. To deploy without waiting, run the
+workflow by hand (Actions > Deploy to Agent37 > Run workflow). The build tool is pinned in `deploy.sh`
+(`agent37@0.4.1`): it holds the key to the servers, so read a new version's notes before changing it. The deploy builds the app, writes `env.production` from the `AGENT37_ENV`
 secret, and updates the instance named by `AGENT37_INSTANCE_ID`. Deploys queue one at a time; when a newer commit
 lands first, the older deploy can be cancelled and the newer one (which contains it) goes out instead.
 

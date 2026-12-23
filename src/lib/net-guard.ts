@@ -9,14 +9,34 @@ import { clickCounter } from "@/lib/site-trust";
 // service share the network with the browser, so this matters more there than on serverless.
 
 function privateV4(ip: string): boolean {
-  const [a, b] = ip.split(".").map(Number);
-  return a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || a >= 224;
+  const [a, b, c] = ip.split(".").map(Number);
+  return a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 192 && b === 0 && c === 0) || (a === 198 && (b === 18 || b === 19)) || (a === 100 && b >= 64 && b <= 127) || a >= 224;
+}
+// the eight 16-bit groups of an IPv6 address, however it's written ("::ffff:127.0.0.1" and "::ffff:7f00:1" are one)
+function groups(ip: string): number[] | null {
+  let x = ip.toLowerCase().split("%")[0];
+  const v4 = x.match(/^(.*:)(\d+)\.(\d+)\.(\d+)\.(\d+)$/);
+  if (v4) x = `${v4[1]}${((+v4[2] << 8) | +v4[3]).toString(16)}:${((+v4[4] << 8) | +v4[5]).toString(16)}`;
+  const [head, tail, more] = x.split("::");
+  if (more !== undefined) return null;
+  const part = (s: string | undefined) => (s ? s.split(":").map((g) => parseInt(g, 16)) : []);
+  const [h, t] = [part(head), part(tail)];
+  const g = tail === undefined ? h : [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill(0), ...t];
+  return g.length === 8 && g.every((n) => n >= 0 && n <= 0xffff) ? g : null;
 }
 function privateV6(ip: string): boolean {
-  const x = ip.toLowerCase();
-  if (x === "::" || x === "::1") return true;
-  if (x.startsWith("::ffff:")) return privateV4(x.slice(7));
-  return /^(fc|fd|fe8|fe9|fea|feb|ff)/.test(x);
+  const g = groups(ip);
+  if (!g) return true; // can't read it: not somewhere to go
+  const v4 = (hi: number, lo: number) => privateV4([hi >> 8, hi & 255, lo >> 8, lo & 255].join("."));
+  const zero = (n: number) => g.slice(0, n).every((x) => x === 0);
+  // an IPv4 address inside an IPv6 one: mapped (::ffff:), translated (64:ff9b::), 6to4 (2002:), or the old ::a.b.c.d,
+  // which covers :: and ::1
+  if (zero(5) && g[5] === 0xffff) return v4(g[6], g[7]);
+  if (zero(6)) return true;
+  if (g[0] === 0x64 && g[1] === 0xff9b) return g[2] !== 0 || v4(g[6], g[7]);
+  if (g[0] === 0x2002) return v4(g[1], g[2]);
+  // unique local, link-local, site-local, multicast, discard-only, Teredo and documentation
+  return (g[0] & 0xfe00) === 0xfc00 || (g[0] & 0xffc0) === 0xfe80 || (g[0] & 0xffc0) === 0xfec0 || (g[0] & 0xff00) === 0xff00 || g[0] === 0x100 || (g[0] === 0x2001 && (g[1] === 0 || g[1] === 0xdb8));
 }
 export const isPrivateIp = (ip: string) => (isIP(ip) === 4 ? privateV4(ip) : isIP(ip) === 6 ? privateV6(ip) : false);
 

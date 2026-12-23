@@ -25,7 +25,7 @@ file you need. This page is the rules.
 
 ## How things work here
 
-- **A push to `main` deploys** (CI, then `Deploy to Agent37`, about 6 minutes each). Migrations are not applied by the
+- **A push to `main` deploys** once CI has passed (CI about 9 minutes, then `Deploy to Agent37` about 6). Migrations are not applied by the
   deploy: apply each new file in `supabase/migrations/` by hand, before the code that needs it goes live.
 - **Lists stop at 1,000 rows** in Supabase. Read long ones with `every()` and split long id lists with `chunks()`, both in
   `src/lib/paging.ts`.
