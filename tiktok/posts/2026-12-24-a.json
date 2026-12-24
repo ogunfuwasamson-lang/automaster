@@ -1,0 +1,83 @@
+{
+  "id": "2026-12-24-a",
+  "format": "tips",
+  "modelled_on": "ReelFarm library: \"8 BRUTALLY honest premed tips that no advisor will tell you\" (10.9M views, 790K saves)",
+  "accent": "#7fb8ff",
+  "title": "7 honest tips for Erasmus Mundus",
+  "caption": "erasmus mundus joint master's scholarships are fully funded, for any nationality. there's no central application: you apply to each programme directly, and most deadlines fall between october and february for a september start 🇪🇺 details from the official erasmus mundus catalogue and ivyward's scholarship guide. rules and dates can change, so check each programme's page before you apply\n\n#erasmusmundus #fullyfundedscholarship #studyineurope #scholarships #mastersabroad #internationalstudents #studytok",
+  "facts": "Ivyward find_scholarships (Europe, Master's) and scholarship_deadlines, 24 Dec 2026: Erasmus Mundus Joint Master's Scholarships, status open, fully funded, master's, any nationality admitted to an EM joint master's, deadline set by each programme mostly October to February for an autumn start, official page eacea.ec.europa.eu Erasmus Mundus catalogue. Site guide src/content/scholarships.ts (updated 31 Oct 2026): taught by groups of universities in at least two European countries; covers tuition, library and insurance, a monthly allowance of EUR 1,400 for the programme, a contribution to travel and installation costs; no central application, apply to each consortium; up to three programmes a year; each one a separate competition; a different motivation letter for each consortium tied to its mobility track; only one EM scholarship can be held. features.ts funding (agents find scholarships that match your profile; fee waivers asked for before you pay; you approve every request).",
+  "photos": "Unsplash (Unsplash License): Pascal Bullan, synek, Yen Vu, Alexander Bagno, Markus Spiske, Fiona Murray-deGraaff, Noha Badawi",
+  "alt": [
+    "A European Union flag flying against a blue sky, with the text: 7 honest tips for Erasmus Mundus, fully funded master's in two or more European countries.",
+    "Tip 1: there's no central application. You apply to each programme's consortium on its own website, and find them in the Erasmus Mundus Catalogue on the EACEA site. Photo of an EU flag on a flagpole.",
+    "Tip 2: you can apply to up to three programmes a year. Each one is a separate competition. Photo of a desk with a laptop and papers at night.",
+    "Tip 3: you study in at least two countries. Each programme is taught by universities in at least two European countries. Photo of a passenger on a train.",
+    "Tip 4: what it covers: tuition, library and insurance, a monthly allowance of 1,400 euros, and a contribution to travel and installation costs, for the whole programme. Photo of euro banknotes.",
+    "Tip 5: each programme sets its own deadline. Most fall between October and February for a September start, and some have passed already. Photo of a notepad on a laptop.",
+    "Tip 6: let Ivyward look for funding, with Ivyward's Erasmus Mundus page on a phone.",
+    "Tip 7: one letter per programme. Write a different motivation letter for each consortium, tied to its mobility track. Any nationality can apply, but you can hold only one Erasmus Mundus scholarship. Photo of a desk with a notebook and a pen."
+  ],
+  "slides": [
+    {
+      "type": "hook",
+      "text": "7 *honest* tips for erasmus mundus",
+      "sub": "fully funded master's in 2+ european countries.",
+      "image": "https://images.unsplash.com/photo-1726307771333-a5386f6638c9?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "1. there's no central application",
+      "body": "you apply to each programme's consortium, on its own website.\nfind them all in the erasmus mundus catalogue on the EACEA site.",
+      "image": "https://images.unsplash.com/photo-1785405440322-272a9026b2eb?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "2. you can apply to three",
+      "body": "up to three programmes a year.\neach one is a separate competition, so don't put all your hope on one.",
+      "image": "https://images.unsplash.com/photo-1764096534662-a194a348c4a0?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "3. at least two countries",
+      "body": "each programme is taught by universities in at least two european countries.\nlook at where each one sends you before you apply.",
+      "image": "https://images.unsplash.com/photo-1630651765021-520511179057?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "4. what it covers",
+      "body": "tuition, library and insurance.\na monthly allowance of €1,400.\na contribution to travel and installation costs.\nfor the whole programme.",
+      "image": "https://images.unsplash.com/photo-1579846704347-39fcfab0994d?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "5. each programme sets its date",
+      "body": "most fall between october and february, for a september start.\nsome have passed already. check each one's date this week.",
+      "image": "https://images.unsplash.com/photo-1683921045461-b8dc5ad37740?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "app",
+      "heading": "6. let ivyward look for funding",
+      "labels": [
+        "agents find scholarships that match your profile",
+        "fee waivers asked for before you pay",
+        "you approve every request"
+      ],
+      "image": {
+        "shot": {
+          "url": "https://tryivyward.com/scholarships/erasmus-mundus",
+          "width": 390,
+          "height": 693,
+          "scale": 3,
+          "scrollY": 0,
+          "wait": 1500
+        }
+      }
+    },
+    {
+      "type": "tip",
+      "heading": "7. one letter per programme",
+      "body": "write a different motivation letter for each consortium, tied to its mobility track.\nany nationality can apply, but you can hold only one erasmus mundus scholarship.",
+      "image": "https://images.unsplash.com/photo-1775129667571-7fa3f51c05e3?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "id": "2026-12-24-b",
+  "format": "grid",
+  "modelled_on": "ReelFarm library: \"How to study smart...\" (807.9K views), 2x2 photo grid hook, then clean cards with arrow bullets",
+  "title": "Psychology masters closing between 18 January and 22 March",
+  "caption": "psychology masters with deadlines between 18 january and 22 march 🧠 dates from each programme's official page, checked by ivyward between 12 and 28 november 2026. dates can move, so check the page before you apply\n\n#psychology #psychologystudent #mastersabroad #studyineurope #studyincanada #internationalstudents #studytok",
+  "facts": "Ivyward find_programmes (psychology, master's), 24 Dec 2026: OISE University of Toronto MEd in Counselling Psychology, Counselling & Psychotherapy field, 18 Jan 2027, GRE not required, full funding rare (checked 12 Nov); Vrije Universiteit Amsterdam Work and Organisational Psychology track, 1 Feb 2027 (26 Nov); UCL Developmental Psychology and Clinical Practice MSc, 2 Feb 2027, GRE not required, full funding rare (28 Nov); LMU Munich NCP (Neurocognitive Psychology) M.Sc., 16 Feb 2027, GRE not required (26 Nov); LMU MSc Psychology: Learning Sciences and Human Development, 1 Mar 2027 (28 Nov); KU Leuven Master of Psychology: Theory and Research, 1 Mar 2027 (12 Nov); UCL Education MA - Psychology, 22 Mar 2027, GRE not required, full funding rare (28 Nov). CUHK left out (degree unknown). features.ts finding-programs (free shortlist).",
+  "photos": "Unsplash (Unsplash License): The New York Public Library, Elsa Tonkinwise, Marek Piwnicki, Ryunosuke Kikuno",
+  "alt": [
+    "Four photos: an old anatomical drawing of the human brain, an armchair by a window with a plant, an anatomical model of a head with the brain showing, and a notebook with a blue pen, with the text: psychology masters closing january to march",
+    "Canada, OISE at the University of Toronto: MEd in Counselling Psychology, counselling and psychotherapy field, closes 18 January 2027. The GRE isn't required. Full funding is rare.",
+    "Netherlands and the UK: VU Amsterdam's work and organisational psychology track closes 1 February 2027. UCL's MSc Developmental Psychology and Clinical Practice closes 2 February 2027, GRE not required, full funding rare.",
+    "Germany, LMU Munich: Neurocognitive Psychology closes 16 February 2027, GRE not required. MSc Psychology: Learning Sciences and Human Development closes 1 March 2027.",
+    "Belgium and the UK: KU Leuven's Master of Psychology: Theory and Research closes 1 March 2027. UCL's MA Education, Psychology closes 22 March 2027, GRE not required.",
+    "Do this now: open each official page, check the deadline for your start date, check the GRE and English rules, and ask about funding before you pay a fee."
+  ],
+  "slides": [
+    {
+      "type": "hook",
+      "text": "psychology masters closing *january to march*",
+      "images": [
+        "https://images.unsplash.com/photo-1725399633864-ae5493e9f1bb?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600",
+        "https://images.unsplash.com/photo-1754037783933-c25ff9f68f87?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600",
+        "https://images.unsplash.com/photo-1767378262839-9d615a266ad3?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600",
+        "https://images.unsplash.com/photo-1679119790850-161688b0417e?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+      ]
+    },
+    {
+      "type": "card",
+      "title": "canada: OISE, U of toronto",
+      "kicker": "MEd in counselling psychology, counselling and psychotherapy field",
+      "items": [
+        "closes *18 january 2027*",
+        "the GRE isn't required",
+        "full funding is rare"
+      ],
+      "note": "the soonest one on this list",
+      "bodySize": 46
+    },
+    {
+      "type": "card",
+      "title": "netherlands and the UK",
+      "kicker": "two at the start of february",
+      "items": [
+        "VU amsterdam, work and organisational psychology: *1 february*",
+        "UCL, MSc developmental psychology and clinical practice: *2 february*, no GRE needed"
+      ],
+      "note": "all 2027 deadlines",
+      "bodySize": 44
+    },
+    {
+      "type": "card",
+      "title": "germany: LMU munich",
+      "kicker": "two master's in munich",
+      "items": [
+        "neurocognitive psychology: *16 february*, no GRE needed",
+        "MSc psychology, learning sciences and human development: *1 march*"
+      ],
+      "note": "all 2027 deadlines",
+      "bodySize": 44
+    },
+    {
+      "type": "card",
+      "title": "belgium and the UK",
+      "kicker": "a little later",
+      "items": [
+        "KU leuven, master of psychology, theory and research: *1 march*",
+        "UCL, MA education, psychology: *22 march*, no GRE needed"
+      ],
+      "note": "all 2027 deadlines",
+      "bodySize": 44
+    },
+    {
+      "type": "card",
+      "title": "do this now",
+      "kicker": "before you apply anywhere",
+      "items": [
+        "open each programme's official page",
+        "check the deadline for *your* start date",
+        "check the GRE and english rules",
+        "ask about funding before you pay a fee"
+      ],
+      "note": "a free shortlist of programmes on tryivyward.com",
+      "bodySize": 44
+    }
+  ]
+}
