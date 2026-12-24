@@ -29,7 +29,7 @@ import { turnOf, type Turn } from "@/lib/who-next";
 
 type RawSchool = { id: string; name: string; city: string | null; country: string | null; state?: string | null; region?: string | null };
 type Program = { id: string; name: string; degree: string | null; url: string | null; app_fee_usd: number | null; deadlines: Round[] | null; schools: RawSchool };
-type State = RunView & { reason?: string | null; paused?: boolean; last_url?: string; phoneBack?: boolean };
+type State = RunView & { reason?: string | null; paused?: boolean; last_url?: string; phoneBack?: boolean; confirmed?: string };
 
 export type Action = { label: string; href: string };
 export type Pass = {
@@ -420,20 +420,30 @@ export function quotedIn(essay: string, note: string): string | null {
   return null;
 }
 
+// what they asked for before a version was written, in their own words: the last request since the version before it
+export function askedFor(wishes: { context: { notes?: string } | null; created_at: string }[], versions: { version: number; created_at: string }[], v: { version: number; created_at: string }): string | null {
+  const before = versions.filter((o) => o.version < v.version).reduce((m, o) => (o.created_at > m ? o.created_at : m), "");
+  const w = wishes.filter((x) => x.created_at > before && x.created_at <= v.created_at).at(-1);
+  const said = w?.context?.notes?.replace(/^Only this part: \u201C[^\u201D]*\u201D\.\s*/, "").replace(/\s+/g, " ").trim();
+  return said ? (said.length > 90 ? `${said.slice(0, 88).trimEnd()}…` : said) : null;
+}
+
 // one essay to read, with what the check found and the versions before it
 export async function essayView({ sb, user }: Auth, artifactId: string) {
   if (!isId(artifactId)) return null;
   const { data } = await sb.from("artifacts").select("id, kind, title, prompt, word_limit, current_version, application_id, artifact_versions(id, version, content, author, critique, user_approved_at, created_at)").eq("id", artifactId).maybeSingle();
   if (!data) return null;
   const e = data as unknown as Art & { application_id: string };
-  const [book, app, jobs] = await Promise.all([
+  const [book, app, jobs, asks] = await Promise.all([
     schoolBook(sb),
     sb.from("applications").select("id, status, programs(name, degree, schools(id, name, city, country)), artifacts(id, kind, title, current_version, artifact_versions(version, user_approved_at))").eq("id", e.application_id).maybeSingle(),
     sb.from("jobs").select("payload").in("agent", ["writer", "redteam", "closer"]).in("status", ["queued", "running"]).eq("user_id", user.id).limit(200),
+    sb.from("events").select("context, created_at").eq("application_id", e.application_id).eq("action", "artifact.revision_requested").order("created_at").limit(60),
   ]);
   if (!app.data) return null;
   const x = app.data as unknown as { id: string; status: string; programs: { name: string; degree: string | null; schools: RawSchool }; artifacts: (ArtRow & { id: string; title: string })[] };
   const o = essayOf(e, (jobs.data ?? []) as never);
+  const wishes = ((asks.data ?? []) as { context: { title?: string; notes?: string } | null; created_at: string }[]).filter((w) => w.context?.title === e.title && w.context?.notes);
   const all = x.artifacts.filter((y) => !NOT_ESSAYS.includes(y.kind)).sort((p, q) => p.title.localeCompare(q.title));
   const done = (y: ArtRow) => !!y.artifact_versions.find((v) => v.version === y.current_version)?.user_approved_at;
   const at = all.findIndex((y) => y.id === e.id);
@@ -463,7 +473,7 @@ export async function essayView({ sb, user }: Auth, artifactId: string) {
           suggestions: (o.critique.issues ?? []).filter((i) => i.fix || i.issue).slice(0, 4).map((i) => ({ text: (i.fix || i.issue)!, serious: ["critical", "major", "high"].includes(i.severity ?? ""), about: quotedIn(o.text, `${i.issue ?? ""} ${i.fix ?? ""}`) })),
         }
       : null,
-    versions: [...e.artifact_versions].sort((p, q) => q.version - p.version).slice(0, 20).map((v) => ({ version: v.version, by: v.author === "user" ? "you" : "agents", at: v.created_at, words: words(v.content), text: v.content, approved: !!v.user_approved_at })),
+    versions: [...e.artifact_versions].sort((p, q) => q.version - p.version).slice(0, 20).map((v) => ({ version: v.version, by: v.author === "user" ? "you" : "agents", at: v.created_at, words: words(v.content), text: v.content, approved: !!v.user_approved_at, asked: askedFor(wishes, e.artifact_versions, v) })),
     next: next ? { id: next.id, title: next.title } : null,
     last: all.every((y) => y.id === e.id || done(y)),
   };
@@ -522,6 +532,7 @@ export async function recordView(auth: Auth, id: string) {
     essays: a.artifacts.filter((x) => !NOT_ESSAYS.includes(x.kind)).sort((x, y) => x.title.localeCompare(y.title)).map((e) => essayOf(e, busy)).map((e) => ({ id: e.id, title: e.title, words: e.words, limit: e.limit })),
     files: sheetFiles.map((f) => ({ label: sentence(f.label), name: f.filename, id: ((files.data ?? []).find((d) => f.url.includes(d.id as string))?.id as string | undefined) ?? null })),
     fee: { usd: a.programs.app_fee_usd, waiver: a.fee_waiver_status, waived: a.fee_waived_usd },
+    number: st.confirmed ?? null,
     history: (events.data ?? []).map((e) => {
       const c = (e.context ?? {}) as { text?: string; checks?: string[]; via?: string };
       return { id: String(e.id), at: e.created_at as string, text: HAPPENED[e.action as string], detail: e.action === "runner.instruction" ? (c.text ?? null) : e.action === "runner.answers_changed" ? (c.checks ?? []).join(". ") || null : null };

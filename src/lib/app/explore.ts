@@ -177,13 +177,20 @@ export async function shortlistView({ sb }: Auth) {
   };
 }
 
+async function fromLibrary(programId: string): Promise<Raw | null> {
+  const { data } = await admin().from("programs").select(`${PROGRAM}, funding_opportunities(name, kind, amount_note, intl_eligible, url)`).eq("id", programId).not("verified_at", "is", null).maybeSingle();
+  if (!data) return null;
+  return { id: programId, status: "library", tier: null, fit_score: null, fit_reasoning: null, angle: null, target_deadline: null, portal_url: null, created_at: "", programs: data } as unknown as Raw;
+}
+
 // one programme, before they start it
 export async function programmeView(auth: Auth, applicationId: string) {
   const { sb, user } = auth;
   if (!isId(applicationId)) return null;
   const { data } = await sb.from("applications").select(`id, status, tier, fit_score, fit_reasoning, angle, target_deadline, portal_url, created_at, programs(${PROGRAM}, funding_opportunities(name, kind, amount_note, intl_eligible, url))`).eq("id", applicationId).maybeSingle();
-  if (!data) return null;
-  const r = data as unknown as Raw;
+  // one the library holds that isn't on their list yet (a first match, during setup): the same page, with nothing to start
+  const r = (data as unknown as Raw | null) ?? (await fromLibrary(applicationId));
+  if (!r) return null;
   const p = r.programs;
   const today = todayIso();
   const [book, prof, docs, bill, locked, code] = await Promise.all([

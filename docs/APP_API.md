@@ -54,7 +54,7 @@ empty `304`.
 | `shortlist`, `programmes/{id}`, `scholarships/{id}` | what fits, and why |
 | `move` | offers first; then money, visa, travel, the city |
 | `practice` | practice interviews: all, or `?application=` one |
-| `profile`, `profile/chapters/{id}`, `documents`, `documents/{id}` | what every form gets filled in from |
+| `profile`, `profile/chapters/{id}`, `cvs`, `documents`, `documents/{id}` | what every form gets filled in from; `cvs` is the CV made for each school |
 | `credits`, `logins`, `settings`, `reports`, `reports/{id}` | the rest of their own things. `credits` has no prices: on a phone those are the store's |
 | `onboarding`, `onboarding/first` | setting up, and the first matches |
 | `widget` | the Home Screen widget |

@@ -178,6 +178,19 @@ export function classify(s: Snapshot): "confirmation" | "captcha" | "payment" | 
 // reached, or its last page was read for the final check. "a button called Submit was there" isn't enough: hkust's
 // forgot-password form has one too, and the next page with a thank-you on it would have been recorded as a submission
 export const couldBeSubmitted = (state: Pick<EngineState, "submitClicked" | "paymentAt" | "reviewHeld" | "signedIn" | "accountAt" | "formPages">) => !!state.submitClicked || (insideApplication(state) && !!(state.paymentAt || state.reviewHeld));
+// the number a school gives an application, read from the page that says it's in. never guessed: only what stands right
+// after "confirmation number", "your reference is" and the like, with a digit in it, and never a date, a time or a price
+const GIVEN = /\b(?:(?:confirmation|reference|application|submission|tracking|applicant|candidate|receipt|registration)\s*(?:number|no\b\.?|id\b|code|ref\b\.?|#)|(?:reference|ref))\s*(?:is\b)?\s*[:#=]?\s*([A-Z0-9](?:[A-Z0-9]|[-_/.](?=[A-Z0-9])){3,27})(?![A-Z0-9])/gi;
+export function confirmationNumber(body: string): string | null {
+  for (const m of body.matchAll(GIVEN)) {
+    const n = m[1];
+    const after = body.slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 4);
+    if (!/\d/.test(n) || /^[a-z]+$/.test(n)) continue;
+    if (/^\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}$/.test(n) || /^\s*(am|pm|%)\b/i.test(after) || /^(19|20)\d\d$/.test(n)) continue;
+    return n;
+  }
+  return null;
+}
 // identity providers: their sign-in and recovery pages are never part of a school application here
 export const IDP_HOST = /(^|\.)(login\.microsoftonline\.com|login\.live\.com|account\.live\.com|account\.microsoft\.com|accounts\.google\.com|myaccount\.google\.com|appleid\.apple\.com|idmsa\.apple\.com|login\.yahoo\.com|facebook\.com|linkedin\.com|okta\.com|auth0\.com)$/i;
 

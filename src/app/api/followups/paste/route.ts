@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import * as z from "zod/v4";
 import { requireUser } from "@/lib/supabase/server";
 import { admin } from "@/lib/supabase/admin";
-import { findFollowups } from "@/lib/followups";
+import { followupsIn } from "@/lib/followups";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -29,8 +29,8 @@ export async function POST(req: NextRequest) {
   await admin().from("pasted_mail").insert({ user_id: auth.user.id, application_id: applicationId ?? null, from_addr: (text.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/) ?? [])[0] ?? null, subject, body: text });
   await resumeAfterMailConnected(auth.user.id).catch(() => 0);
   try {
-    const n = await findFollowups(auth.user.id, { from: school ?? "a school (pasted)", subject, text, html: "", at: Date.now() }, { applicationId: applicationId ?? null, school, messageId: null });
-    return NextResponse.json({ found: n });
+    const items = await followupsIn(auth.user.id, { from: school ?? "a school (pasted)", subject, text, html: "", at: Date.now() }, { applicationId: applicationId ?? null, school, messageId: null });
+    return NextResponse.json({ found: items.length, items });
   } catch (e) {
     return NextResponse.json({ error: /budget:/.test(String(e)) ? "you've used this month's agent allowance" : "couldn't read that email just now" }, { status: 500 });
   }

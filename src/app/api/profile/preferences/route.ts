@@ -19,6 +19,8 @@ const Body = z.object({
   degree_types: z.array(z.string().trim().min(1).max(40)).max(12).optional(),
   fields: z.array(z.string().trim().min(1).max(60)).max(8).optional(),
   target_term: z.string().trim().max(40).optional(),
+  // what they would rather not have: places, kinds of course, anything the shortlist should leave out
+  avoid: z.array(z.string().trim().min(1).max(80)).max(12).optional(),
   // the browser's own time zone, so the morning email and the morning's new matches arrive in their morning
   timezone: z.string().trim().max(64).optional(),
 });
@@ -37,7 +39,7 @@ export async function POST(req: NextRequest) {
   if (!auth) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "bad request" }, { status: 400 });
-  const { regions, degree_types, study_level, fields, target_term, timezone } = parsed.data;
+  const { regions, degree_types, study_level, fields, target_term, timezone, avoid } = parsed.data;
   if (timezone && validZone(timezone)) await admin().from("profiles").update({ timezone }).eq("id", auth.user.id);
   const cleanRegions = regions?.filter((r) => REGIONS[r]);
   const { plan } = await userPlan(auth.user.id);
@@ -46,7 +48,7 @@ export async function POST(req: NextRequest) {
   }
   await updateProfile(auth.user.id, (p) => ({
     ...p,
-    preferences: cleanRegions ? { ...p.preferences, regions: cleanRegions } : p.preferences,
+    preferences: { ...p.preferences, ...(cleanRegions ? { regions: cleanRegions } : {}), ...(avoid ? { avoid } : {}) },
     goals: { ...p.goals, ...(degree_types ? { degree_types } : {}), ...(study_level ? { study_level } : {}), ...(fields ? { fields } : {}), ...(target_term ? { target_term } : {}) },
   }));
   await logEvent({ userId: auth.user.id, actor: "user", action: "preferences.updated", context: { regions: cleanRegions, degree_types, study_level } });

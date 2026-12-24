@@ -96,7 +96,7 @@ export async function loadMove(userId: string, now = new Date()): Promise<MoveDa
     db.from("documents").select("kind").eq("user_id", userId),
     db.from("events").select("context").eq("user_id", userId).eq("action", "journey.step").eq("application_id", id).order("created_at", { ascending: true }).limit(1000),
     db.from("sponsor_contacts").select("id, name, email, relationship, organization, role, ask, status, message_id, reply_summary, pledge_usd, pledge_note, last_contacted_at").eq("user_id", userId).order("created_at"),
-    db.from("trip_options").select("id, kind, source, title, detail, price, currency, starts_at, ends_at, url, offer_ref, chosen_at, created_at").eq("application_id", id).order("created_at", { ascending: false }).limit(60),
+    db.from("trip_options").select("id, kind, source, title, detail, price, currency, starts_at, ends_at, url, offer_ref, raw, chosen_at, created_at").eq("application_id", id).order("created_at", { ascending: false }).limit(60),
     db.from("trip_bookings").select("id, provider, status, pay_url, price, currency, note, created_at").eq("application_id", id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
     db.from("price_watch").select("day, low, currency").eq("application_id", id).gte("day", since).order("day"),
     db.from("practice_turns").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("kind", "visa").eq("role", "applicant"),

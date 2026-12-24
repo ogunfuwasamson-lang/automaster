@@ -484,7 +484,7 @@ export function previewClient() {
     from: (t: string) => new Query(t),
     rpc: async (name: string) => ({ data: RPC[name]?.() ?? null, error: null }),
     auth: { getUser: async () => ({ data: { user: PREVIEW_USER }, error: null }) },
-    storage: { from: () => ({ createSignedUrl: async () => ({ data: null, error: null }) }) },
+    storage: { from: () => ({ createSignedUrl: async () => ({ data: null, error: null }), list: async () => ({ data: [], error: null }) }) },
   };
 }
 

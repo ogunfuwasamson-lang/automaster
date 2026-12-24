@@ -36,6 +36,7 @@ export type Decision = {
   todo: string | null; // what the school asks them to do, as its email says it
   // what each option sends back as `choice`
   options: { value: string; label: string }[];
+  from: (string | null)[]; // for two papers that disagree: which paper says each one, when that's clear
   free: boolean; // none of these is right: they can type what is
   yes: string;
   no: string;
@@ -64,6 +65,28 @@ const PAPERS: [RegExp, Paper][] = [
 export function factOf(topic: string): { title: string; name: string | null; paper: Paper | null } {
   const asks = /\?\s*$/.test(topic);
   return { title: asks ? sentence(topic.trim()) : "Which one is right?", name: asks ? null : sentence(topic.trim()), paper: PAPERS.find(([re]) => re.test(topic))?.[1] ?? null };
+}
+
+// "Your CV says 2016 and your transcript says 2017.": which paper says which. nothing when it isn't clear, so the app
+// never puts a version on the wrong paper
+const PAPER_NAMES = /(?<![\p{L}\p{N}])(cv|r[ée]sum[ée]|transcript|degree certificate|certificate|diploma|passport|score report|test report|cover letter|reference letter|admission letter|linkedin|spreadsheet)(?![\p{L}\p{N}])/giu; // \b wouldn't do: to it é isn't a letter
+const PAPER_WORDS: Record<string, string> = { cv: "CV", linkedin: "LinkedIn", resume: "CV", "résumé": "CV", "resumé": "CV" };
+export function sourcesOf(summary: string | null | undefined, options: string[]): (string | null)[] {
+  const text = summary ?? "";
+  const papers = [...text.matchAll(PAPER_NAMES)].map((m) => ({ at: m.index, name: `Your ${PAPER_WORDS[m[1].toLowerCase()] ?? m[1].toLowerCase()}` }));
+  const said = options.map((o) => {
+    const m = o.trim() ? new RegExp(`(?<![\\p{L}\\p{N}])${o.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "iu").exec(text) : null;
+    return m ? m.index : -1;
+  });
+  if (!papers.length || said.some((x) => x < 0)) return options.map(() => null);
+  const first = Math.min(...said);
+  const before = papers[0].at < first; // "your CV says 2016", or "2016 on your CV"
+  const out = said.map((p) => {
+    const edge = before ? Math.max(-1, ...said.filter((x) => x < p)) : Math.min(Infinity, ...said.filter((x) => x > p));
+    const near = before ? papers.filter((x) => x.at < p && x.at > edge).at(-1) : papers.find((x) => x.at > p && x.at < edge);
+    return near?.name ?? null;
+  });
+  return out.some((x, i) => x === null || out.indexOf(x) !== i) ? options.map(() => null) : out;
 }
 
 const OUTCOMES: Record<Outcome, (s: string) => string> = {
@@ -105,6 +128,7 @@ export function decisionOf(d: DecisionRow, school: School | null = null): Decisi
     body: body || null,
     todo,
     options: ["fact_confirm", "decision_check"].includes(d.kind) ? (p.options ?? []).map((o, i) => ({ value: d.kind === "decision_check" ? (p.ids?.[i] ?? o) : o, label: o })) : [],
+    from: d.kind === "fact_confirm" ? sourcesOf(d.summary, p.options ?? []) : [],
     free: d.kind === "fact_confirm",
     yes,
     no,

@@ -17,7 +17,7 @@ import { SITE } from "@/lib/site";
 // wording are the website's own (lib/move-data, lib/move-plan); this gives each school its look and leaves the
 // drawing to the phone
 
-const DRAFTS = [...new Set(["sponsor_request", "sponsor_followup", "offer_decline", "deferral_request", "deposit_waiver", "loci", ...FUNDING_PURPOSES])];
+const DRAFTS = [...new Set(["sponsor_request", "sponsor_followup", "offer_decline", "deferral_request", "deposit_waiver", "payment_plan", "loci", ...FUNDING_PURPOSES])];
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export async function moveView({ sb, user }: Auth) {
@@ -87,7 +87,8 @@ export async function moveView({ sb, user }: Auth) {
   const granted = p.tasks.find((t) => t.key === "visa.granted")?.state === "done";
   const fly = m.trips.flights.find((f) => f.chosen_at && f.starts_at)?.starts_at ?? null;
   const decision = p.visa.expected ?? p.visa.decisionBy;
-  const trip = (o: TripOption) => ({ id: o.id, kind: o.kind, title: o.title, detail: o.detail, price: o.price, currency: o.currency, starts: o.starts_at, ends: o.ends_at, url: o.url, chosen: !!o.chosen_at, source: o.source });
+  const trip = (o: TripOption) => ({ id: o.id, kind: o.kind, title: o.title, detail: o.detail, price: o.price, currency: o.currency, starts: o.starts_at, ends: o.ends_at, url: o.url, chosen: !!o.chosen_at, source: o.source,
+    via: (o.raw?.via ?? []).map((v) => ({ city: v.city, code: v.code, lands: v.arrive_at || null, leaves: v.depart_at || null })), takes: o.raw?.takes ?? null, bags: o.raw?.bags ?? null, change: o.raw?.change ?? null, cancel: o.raw?.cancel ?? null });
   const pick = (c: CityPick) => ({ id: c.id, kind: c.kind, title: c.title, starts: c.starts_at, venue: c.venue, url: c.url, price: c.price_note });
   const visaDue = p.tasks.find((t) => t.key === "visa.apply" || t.key === "visa.form")?.due ?? p.visa.applyBy;
   return {

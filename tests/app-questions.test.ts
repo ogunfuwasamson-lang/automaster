@@ -94,7 +94,7 @@ describe("a question on a phone", () => {
 describe("Ada's questions, which the app is drawn and tested with", () => {
   // the rows lib/inbox, lib/followups and lib/decision-watch-server would write
   const rows: DecisionRow[] = [
-    row("record_decision", { id: "q-eastmere", title: "Eastmere University: you were admitted", urgency: 9, application_id: "eastmere", summary: "They'd love to have you this September, with $15,000 a year towards your fees. · to do: Say yes or no in your account · by 2027-05-01", payload: { decision: "admitted", due: "2027-05-01", thread: "eastmere", proved: true } }),
+    row("record_decision", { id: "q-eastmere", title: "Eastmere University: you were admitted", urgency: 9, application_id: "eastmere", summary: "They'd love to have you this September, with $15,000 a year towards your fees. · by 2027-05-01", payload: { decision: "admitted", due: "2027-05-01", thread: "eastmere", proved: true } }),
     row("fill_form", { id: "q-form", title: "Register you for: Offer-holder evening?", urgency: 7, application_id: "northfield", summary: "From an email by Northfield.", payload: { link: "https://events.northfield.example/offer-holders", linkLabel: "Look at the form first", what: "register_event", name: "Offer-holder evening", why: "It's online, on 14 April at 18:00, and you can ask about aid." } }),
     row("decision_check", { id: "q-heard", title: "Heard from Halden University of Technology?", urgency: 3, application_id: "halden", summary: "They usually write by the end of March. Tell your agents what they said and they'll plan the next step.", payload: { options: HEARD_OPTIONS.map((o) => o.label), ids: HEARD_OPTIONS.map((o) => o.id) } }),
   ];

@@ -93,7 +93,12 @@ export function zonedToUtc(local: string, tz: string): Date | null {
   }
 }
 
-export async function findFollowups(userId: string, mail: Mail, ctx: { applicationId: string | null; school: string | null; messageId: string | null; sites?: string[] }, jobId?: string): Promise<number> {
+type Whose = { applicationId: string | null; school: string | null; messageId: string | null; sites?: string[] };
+// how many things to do an email had in it
+export const findFollowups = async (userId: string, mail: Mail, ctx: Whose, jobId?: string): Promise<number> => (await followupsIn(userId, mail, ctx, jobId)).length;
+
+// the same, each with what will be done about it: for whoever handed the email over and is waiting to hear
+export async function followupsIn(userId: string, mail: Mail, ctx: Whose, jobId?: string): Promise<Made[]> {
   const links = mailLinks(mail);
   const body = mail.html ? htmlToText(mail.html) : mail.text;
   const { output } = await runStructured({
@@ -107,11 +112,11 @@ export async function findFollowups(userId: string, mail: Mail, ctx: { applicati
     schema: Found,
     maxTokens: 1200,
   });
-  let n = 0;
+  const made: Made[] = [];
   for (const a of output.actions.slice(0, 5)) {
     const url = a.link >= 0 && a.link < links.length ? links[a.link].url : null;
     const start = a.event_start ? zonedToUtc(a.event_start, a.timezone) : null;
-    const ok = await createFollowup(userId, {
+    const one = await createFollowup(userId, {
       kind: a.kind,
       title: a.title.slice(0, 200),
       url,
@@ -125,10 +130,10 @@ export async function findFollowups(userId: string, mail: Mail, ctx: { applicati
       applicationId: ctx.applicationId,
       messageId: ctx.messageId,
       sites: ctx.sites,
-    }).catch(() => false);
-    if (ok) n++;
+    }).catch(() => null);
+    if (one) made.push(one);
   }
-  return n;
+  return made;
 }
 
 export interface NewFollowup {
@@ -146,6 +151,21 @@ export interface NewFollowup {
   messageId: string | null;
   sites?: string[]; // the school's own sites known from elsewhere: the domain a confirmed email came from
 }
+
+// one thing an email asked for, once it's written down
+export type Made = {
+  id: string;
+  kind: (typeof FOLLOWUP_KINDS)[number];
+  title: string;
+  why: string;
+  start: string | null; // when it happens
+  minutes: number;
+  deadline: string | null;
+  site: string | null; // where its form opens
+  ask: string | null; // the question waiting for a yes: the agents do it the moment it's given
+  url: string | null; // for them to open themselves, on the school's own site only
+  calendar: boolean; // an invitation is already on its way to their calendar
+};
 
 export type FollowupRow = { id: string; user_id?: string; application_id: string | null; kind: string; title: string; url: string | null; school: string | null; why: string | null };
 // what the applicant said yes to, kept with the follow-up: the site, and when
@@ -197,12 +217,13 @@ export async function answerFill(userId: string, payload: { followupId?: string;
 
 // record one follow-up and set everything in motion: the browser job, the calendar invite, the reminders, the
 // notice, and a line from Ivyward AI in the chat
-export async function createFollowup(userId: string, f: NewFollowup): Promise<boolean> {
+export async function createFollowup(userId: string, f: NewFollowup): Promise<Made | null> {
   const db = admin();
   // a form the agents could do: where the link really leads, and whether that's a site they may fill in on
   const url = f.act && f.url ? await landing(f.url).catch(() => f.url) : f.url;
   const where = hostOfUrl(url);
-  const may = f.act && !!url && mayFillAt(url, [...(await schoolSites(userId, f.applicationId)), ...(f.sites ?? [])]);
+  const own = !!url && mayFillAt(url, [...(await schoolSites(userId, f.applicationId)), ...(f.sites ?? [])]);
+  const may = f.act && own;
   const { data: row, error } = await db
     .from("followups")
     .insert({
@@ -223,7 +244,7 @@ export async function createFollowup(userId: string, f: NewFollowup): Promise<bo
     })
     .select("id")
     .single();
-  if (error || !row) return false; // already recorded (same link and time), or the table isn't there yet
+  if (error || !row) return null; // already recorded (same link and time), or the table isn't there yet
   const id = row.id as string;
 
   // the calendar and the reminders
@@ -269,7 +290,8 @@ export async function createFollowup(userId: string, f: NewFollowup): Promise<bo
     actionLabel: may ? "Answer" : "See it",
   });
   await logEvent({ userId, actor: "agent:inbox", action: "followup.found", applicationId: f.applicationId, context: { kind: f.kind, title: f.title, act: f.act, site: where, asked: may, start: f.start?.toISOString() ?? null, unlocks: f.unlocks } });
-  return true;
+  // a link that isn't the school's own is never handed on, here or in any message of ours
+  return { id, kind: f.kind, title: f.title, why: f.why, start: f.start?.toISOString() ?? null, minutes: f.minutes, deadline: f.deadline, site: where || null, ask: question, url: own ? url : null, calendar };
 }
 
 // a message from Ivyward AI in the applicant's chat, without them having asked

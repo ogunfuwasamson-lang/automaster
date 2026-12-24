@@ -4,7 +4,7 @@ import type { programmeView, scholarshipView, shortlistView } from "./explore";
 import type { draftView, messagesView, threadView, updatesView } from "./inbox";
 import type { moveView } from "./move";
 import type { configView, firstMatchesView, onboardingView, startSession, widgetView } from "./start";
-import type { chapterView, creditsView, documentView, documentsView, loginsView, practiceView, profileView, reportView, reportsView, settingsView } from "./you";
+import type { chapterView, creditsView, cvsView, documentView, documentsView, loginsView, practiceView, profileView, reportView, reportsView, settingsView } from "./you";
 
 export type { Ask } from "@/lib/app/home";
 export type { Decision, Outcome } from "@/lib/app/decide";
@@ -59,6 +59,7 @@ export type Document = Of<typeof documentView>;
 export type Profile = Of<typeof profileView>;
 export type Chapter = Of<typeof chapterView>;
 export type Credits = Of<typeof creditsView>;
+export type Cvs = Of<typeof cvsView>;
 export type Settings = Of<typeof settingsView>;
 export type Logins = Of<typeof loginsView>;
 export type Reports = Of<typeof reportsView>;

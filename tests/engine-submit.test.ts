@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createRequire } from "node:module";
 import type { Browser, Page } from "playwright-core";
 import { runEngine } from "@/lib/cloud-engine";
-import { asksForCode, asksForIdentity, couldBeSubmitted, handoffReason, saysAlreadySubmitted } from "@/lib/engine-words";
+import { asksForCode, asksForIdentity, confirmationNumber, couldBeSubmitted, handoffReason, saysAlreadySubmitted } from "@/lib/engine-words";
 import { type EngineDeps, type EngineState, type Login } from "@/lib/engine-types";
 import { fromPlaywright } from "@/lib/engine-page";
 import { DOM_HELPER } from "@/lib/runner-dom";
@@ -53,6 +53,18 @@ async function site(page: Page, routes: Routes) {
     return route.fulfill({ status: h ? 200 : 404, contentType: "text/html", body: `<!doctype html><html><head><title>Application</title></head><body>${h ? h(u.searchParams) : "not found"}</body></html>` });
   });
 }
+
+describe("the number a school gives an application", () => {
+  it("is read from the page that says it's in", () => {
+    expect(confirmationNumber("Thank you for applying. Your confirmation number is NF-27-04418. Keep it safe.")).toBe("NF-27-04418");
+    expect(confirmationNumber("Application submitted. Application ID: 100238847 Submitted 21 December 2026")).toBe("100238847");
+    expect(confirmationNumber("Your reference: MBA2027/00412. We'll write to you.")).toBe("MBA2027/00412");
+    expect(confirmationNumber("Submission complete\nReference No. A7731X\nPrint this page")).toBe("A7731X");
+  });
+  it("is never a word, a date, a year, a time or a price", () => {
+    for (const t of ["Your confirmation number will be emailed to you", "Application ID will follow", "Reference: 21/12/2026", "Application code 2027", "Thank you. Reference letters are due on 5 January", "Your application is complete. Fee paid: 75.00"]) expect(confirmationNumber(t)).toBeNull();
+  });
+});
 
 describe("could a page saying 'submitted' be about this application", () => {
   it("only after its Submit, its payment page or its last check", () => {

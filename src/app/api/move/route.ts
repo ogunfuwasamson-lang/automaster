@@ -39,7 +39,7 @@ const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("scam_shield"), on: z.boolean() }),
   z.object({ action: z.literal("save_event"), pickId: z.uuid() }),
   z.object({ action: z.literal("progress_link"), make: z.boolean() }),
-  z.object({ action: z.literal("draft"), kind: z.enum(["deposit_waiver", "deferral"]), reason: z.string().max(300).optional() }),
+  z.object({ action: z.literal("draft"), kind: z.enum(["deposit_waiver", "payment_plan", "deferral"]), reason: z.string().max(300).optional() }),
   z.object({ action: z.literal("passport"), expiry: DATE }),
 ]);
 

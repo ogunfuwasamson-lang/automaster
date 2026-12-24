@@ -39,6 +39,7 @@ const lines: Line[] = [
 ];
 const agents: T.Agents = {
   paused: false,
+  pausedAt: null,
   down: false,
   tasks: 3,
   now: lines,
@@ -67,7 +68,7 @@ const home: T.Home = {
   next,
   more: 0,
   decisions: [],
-  agents: { count: 3, tasks: 3, paused: false, down: false, lines },
+  agents: { count: 3, tasks: 3, paused: false, pausedAt: null, down: false, lines },
   finding: null,
   fresh: { programmes: [{ id: "harbourview", school: hb, programme: "Management in Analytics", fit: 8, deadline: "2027-02-15" }], awards: [{ id: "aldermere", name: "Aldermere Scholarship", amount: "Full costs", deadline: "2027-01-06" }], upcoming: 3 },
   deadlines: [due(ht, "2026-12-29", "packet_approved"), due(kb, "2026-12-31", "ready_for_review"), due(co, "2027-01-03", "preparing"), due(as, "2027-01-11", "preparing"), due(ri, "2027-01-22", "packet_approved")],
@@ -91,7 +92,7 @@ const homeFirst: T.Home = {
   state: "first_night",
   lead: null,
   next: [ask({ key: "setup:transcript", kind: "document", title: "Add your transcript", body: "It sharpens every match", action: "Add it", href: "/documents", minutes: 2 })],
-  agents: { count: 1, tasks: 4, paused: false, down: false, lines: [{ key: "discover", kind: "search", title: "Reading programme pages", detail: "Canada, the UK, the US and Europe", school: null, href: "/shortlist", watch: null }] },
+  agents: { count: 1, tasks: 4, paused: false, pausedAt: null, down: false, lines: [{ key: "discover", kind: "search", title: "Reading programme pages", detail: "Canada, the UK, the US and Europe", school: null, href: "/shortlist", watch: null }] },
   finding: { planning: false, places: ["Canada", "the UK", "the US", "Europe"], regions: 4, regionsLeft: 3, programmes: 26, programmesDone: 9 },
   fresh: { programmes: [], awards: [], upcoming: 0 },
   deadlines: [],
@@ -101,7 +102,7 @@ const homeFirst: T.Home = {
   unread: { messages: 0, updates: 0 },
   counts: { applications: 0, stopped: 0 },
 };
-const homePaused: T.Home = { ...home, state: "paused", agents: { count: 0, tasks: 0, paused: true, down: false, lines: [] }, counts: { applications: 7, stopped: 5 } };
+const homePaused: T.Home = { ...home, state: "paused", agents: { count: 0, tasks: 0, paused: true, pausedAt: at("20:40", "2026-12-21"), down: false, lines: [] }, counts: { applications: 7, stopped: 5 } };
 
 const journey: T.Journey = {
   done: 3,
@@ -158,7 +159,7 @@ const essays: T.Application["essays"] = [
   { id: "kb-why", title: "Why this programme", kind: "essay", words: 412, limit: 500, opening: "In 2021 a trader in Yaba market lost a day's sales", state: "ready" },
 ];
 const docRow = (id: string, label: string, state: T.DocRow["state"], detail?: string, kind: string | undefined = id): T.DocRow => ({ id, label, unlocks: "", state, detail, kind });
-const rows: T.DocRow[] = [docRow("cv", "CV", "done", "okafor-cv.pdf"), docRow("transcript", "Transcript", "done", "eastgate-transcript.pdf"), docRow("reference_letter", "One reference", "done", "From Femi Adeyemi"), docRow("degree_certificate", "Degree certificate", "missing", "Scan it"), docRow("reference_two", "Dr Bello's reference", "agents", "Asked on Friday", "reference_letter")];
+const rows: T.DocRow[] = [docRow("cv", "CV", "done", "okafor-cv.pdf"), docRow("transcript", "Transcript", "done", "eastgate-transcript.pdf"), docRow("reference_letter", "One reference", "done", "From Femi Adeyemi"), docRow("degree_certificate", "Degree certificate", "missing", "Scan it"), { ...docRow("reference_two", "Dr Bello's reference", "agents", "Asked on Friday", "reference_letter"), alt: { label: "Remind", href: "/messages?m=m-bello" } }];
 const step = (key: string, label: string, who: T.PlanStep["who"], state: T.PlanStep["state"], detail?: string): T.PlanStep => ({ key, label, who, state, detail });
 const steps = (n: number): T.PlanStep[] => [step("plan", "Your angle", "agents", "done"), step("essays", "Two essays", "agents", "done"), step("read", "You read them", "you", "now", "One left"), step("sign", "You sign", "you", "next"), step("form", "Agents fill in the form", "agents", "next"), step("sent", "It's in", "school", "next")].map((x, i) => ({ ...x, state: i < n ? "done" : i === n ? "now" : "next" }) as T.PlanStep);
 const application: T.Application = {
@@ -193,7 +194,7 @@ const application: T.Application = {
   basics: [],
   steps: steps(2),
   told: [],
-  mail: null,
+  mail: { thread: "kingsbridge", sent: 1, replies: 1, unread: 0, toRead: 0 },
   letter: null,
   admission: null,
   calendar: true,
@@ -224,7 +225,7 @@ const form = (o: Partial<NonNullable<T.Application["form"]>>): NonNullable<T.App
   mail: true,
   ...o,
 });
-const app = (school: School, programme: string, status: string, o: Partial<T.Application>): T.Application => ({ ...application, id: school.id, school, programme, status, degree: programme, plan: { angle: null, ready: true }, url: `https://${school.id}.example`, action: null, ...o });
+const app = (school: School, programme: string, status: string, o: Partial<T.Application>): T.Application => ({ ...application, id: school.id, school, programme, status, degree: programme, plan: { angle: null, ready: true }, url: `https://${school.id}.example`, action: null, mail: null, ...o });
 const signedEssays = essays.map((e) => ({ ...e, id: `${e.id}-x`, state: "approved" as const }));
 const apps: T.Application[] = [
   application,
@@ -250,7 +251,7 @@ const apps: T.Application[] = [
 ];
 // after "Seal it": the same application on its way, and in
 const sending: T.Application = { ...application, status: "packet_approved", who: "agents", headline: "On its way to Kingsbridge", line: "About 4 minutes. You can close the app: we'll tell you when it's in.", action: null, lock: "signed", signedAt: at("07:40"), essays: signedEssays, form: form({}), steps: steps(4) };
-const sent: T.Application = { ...application, status: "submitted", who: "school", headline: "Kingsbridge has it", line: "They decide by 15 March.", action: null, lock: "sent", sentAt: at("07:49"), signedAt: at("07:40"), essays: signedEssays, form: form({ state: "submitted", page: null, stages: form({}).stages.map((x) => ({ ...x, state: "done" })) }), steps: steps(6) };
+const sent: T.Application = { ...application, status: "submitted", who: "school", headline: "Kingsbridge has it", line: "They decide by 15 March.", action: null, lock: "sent", decision: { from: "2027-03-15", to: "2027-03-15" }, sentAt: at("07:49"), signedAt: at("07:40"), essays: signedEssays, form: form({ state: "submitted", page: null, stages: form({}).stages.map((x) => ({ ...x, state: "done" })) }), steps: steps(6) };
 
 const essayText = `In 2021 a trader in Yaba market lost a day's sales because her card machine went quiet for six hours. I ran partnerships at the company behind it.
 
@@ -284,13 +285,23 @@ const essay: T.Essay = {
     suggestions: [{ text: "Name a product choice you'd make differently today.", serious: false, about: "decide which product deserves them" }],
   },
   versions: [
-    { version: 3, by: "agents", at: at("06:10"), words: 412, text: essayText, approved: false },
-    { version: 2, by: "agents", at: at("19:40", "2026-12-21"), words: 421, text: essayText.replace("In 2021 a trader in Yaba market lost a day's sales because her card machine went quiet for six hours. I ran partnerships at the company behind it.", "For six hours in 2021, a trader in Yaba market couldn't sell a thing. My company's card machine had gone quiet."), approved: false },
-    { version: 1, by: "agents", at: at("12:05", "2026-12-20"), words: 498, text: essayText, approved: false },
+    { version: 3, by: "agents", at: at("06:10"), words: 412, text: essayText, approved: false, asked: null },
+    { version: 2, by: "agents", at: at("19:40", "2026-12-21"), words: 421, text: essayText.replace("In 2021 a trader in Yaba market lost a day's sales because her card machine went quiet for six hours. I ran partnerships at the company behind it.", "For six hours in 2021, a trader in Yaba market couldn't sell a thing. My company's card machine had gone quiet."), approved: false, asked: null },
+    { version: 1, by: "agents", at: at("12:05", "2026-12-20"), words: 498, text: essayText, approved: false, asked: null },
   ],
   next: null,
   last: true,
 };
+// the same one after "a shorter opening"
+const essayShort: T.Essay = {
+  ...essay,
+  id: "kb-short",
+  version: 4,
+  words: 403,
+  text: essayText.replace("In 2021 a trader in Yaba market lost a day's sales because her card machine went quiet for six hours. I ran partnerships at the company behind it.", "For six hours in 2021, a trader in Yaba market couldn't sell a thing. My company's card machine had gone quiet."),
+  versions: [{ ...essay.versions[0], version: 4, at: at("07:42"), words: 403, text: "", asked: "a shorter opening" }, ...essay.versions],
+};
+essayShort.versions[0].text = essayShort.text;
 const essayGoals: T.Essay = {
   ...essay,
   id: "kb-goals",
@@ -358,6 +369,7 @@ const receipt: T.Receipt = {
   essays: [{ id: "no-why", title: "Why Northfield?", words: 498, limit: 500 }, { id: "no-back", title: "A decision you'd take back", words: 391, limit: 400 }],
   files: [{ label: "CV", name: "okafor-cv.pdf", id: "cv" }, { label: "Transcript", name: "eastgate-transcript.pdf", id: "transcript" }, { label: "Reference", name: "From Femi Adeyemi", id: null }],
   fee: { usd: 75, waiver: "granted", waived: 75 },
+  number: "NF-27-04418",
   history: [
     { id: "h1", at: at("16:05", "2026-12-21"), text: "Sent, with your signature", detail: null },
     { id: "h2", at: at("15:52", "2026-12-21"), text: "Essays and documents went in", detail: null },
@@ -461,17 +473,19 @@ const talks: T.Talk[] = [
   talkOf(ri, { messages: [letter({ id: "l-ri", from: "Rivenhall admissions", email: "apply@rivenhall.example", subject: "English language requirement", body: "Dear Ada,\n\nA letter from your university saying your degree was taught in English is fine in place of IELTS.\n\nRivenhall admissions", meaning: "A letter works in place of IELTS", at: at("09:32", "2026-12-17") })] }),
   talkOf(as, { messages: [letter({ id: "m-ashby", mine: true, from: "Ada Okafor", email: "admissions@ashby.example", subject: "Application fee waiver, Ada Okafor", body: "Dear admissions team,\n\nI'm applying to your MBA for September 2027. The $120 fee is more than a week of my pay in Lagos. Would you consider waiving it?\n\nI can send my payslip or a letter from my employer if that helps.\n\nThank you,\nAda Okafor", at: at("07:44"), status: "scheduled", sendsAt: at("07:54"), purpose: "fee_waiver" })] }),
 ];
-const draftOf = (id: string, school: School | null, name: string, to: string, subject: string, body: string, purpose: string, o: Partial<T.Draft> = {}): T.Draft => ({ ...letter({ id, mine: true, email: to, subject, body, at: at("07:30"), status: "draft", purpose }), thread: school?.id ?? id, school, name, applicationId: school?.id ?? null, editable: true, canSend: true, credits: ["fee_waiver", "aid_reconsideration", "sponsor_request"].includes(purpose) ? 1 : 0, ...o });
+const draftOf = (id: string, school: School | null, name: string, to: string, subject: string, body: string, purpose: string, o: Partial<T.Draft> = {}): T.Draft => ({ ...letter({ id, mine: true, email: to, subject, body, at: at("07:30"), status: "draft", purpose }), thread: school?.id ?? id, school, name, applicationId: school?.id ?? null, editable: true, canSend: true, credits: ["fee_waiver", "aid_reconsideration", "sponsor_request"].includes(purpose) ? 1 : 0, official: !!school, about: null, byAgents: false, waits: null, ...o });
 const drafts: T.Draft[] = [
   draftOf("m-kingsbridge", kb, "Kingsbridge admissions", "mba@kingsbridge.example", "Application fee waiver, Ada Okafor", "Dear admissions team,\n\nI'm applying to your MBA for September 2027. The $90 fee is close to a week of my pay in Lagos. Would you consider waiving it?\n\nI can send my payslip or a letter from my employer if that helps.\n\nThank you,\nAda Okafor", "fee_waiver"),
-  draftOf("m-ashby", as, "Ashby admissions", "admissions@ashby.example", "Application fee waiver, Ada Okafor", "Dear admissions team,\n\nI'm applying to your MBA for September 2027. The $120 fee is more than a week of my pay in Lagos. Would you consider waiving it?\n\nI can send my payslip or a letter from my employer if that helps.\n\nThank you,\nAda Okafor", "fee_waiver", { status: "scheduled", sendsAt: at("07:54") }),
+  draftOf("m-ashby", as, "Ashby admissions", "admissions@ashby.example", "Application fee waiver, Ada Okafor", "Dear admissions team,\n\nI'm applying to your MBA for September 2027. The $120 fee is more than a week of my pay in Lagos. Would you consider waiving it?\n\nI can send my payslip or a letter from my employer if that helps.\n\nThank you,\nAda Okafor", "fee_waiver", { status: "scheduled", sendsAt: at("07:54"), editable: false, credits: 0, byAgents: true, waits: 600 }),
   draftOf("m-proof", null, "Eastgate University registry", "registry@eastgate.example", "A letter about my degree", "Dear Registrar,\n\nI hold a BSc in Economics from Eastgate. Could you send me a short letter saying the whole degree was taught in English?\n\nRivenhall Institute takes it in place of a language test. Their deadline is 22 January, so I'd be grateful to have it by the 15th.\n\nMy transcript is attached. Thank you,\nAda Chiamaka Okafor", "english_letter"),
-  draftOf("m-bello", null, "Dr Bello", "bello@eastgate.example", "Your letter for me", "Dear Dr Bello,\n\nI hope you're well, and thank you again for writing for me.\n\nFour schools are waiting for your letter, and the first closes on 29 December. The link they emailed you takes about ten minutes.\n\nIf it helps, I can send you my CV and the grades from your class.\n\nWith thanks,\nAda", "reference_request"),
+  draftOf("m-bello", null, "Dr Bello", "bello@eastgate.example", "Your letter for me", "Dear Dr Bello,\n\nI hope you're well, and thank you again for writing for me.\n\nFour schools are waiting for your letter, and the first closes on 29 December. The link they emailed you takes about ten minutes.\n\nIf it helps, I can send you my CV and the grades from your class.\n\nWith thanks,\nAda", "reference_request", { about: "Taught you economics" }),
   draftOf("m-aid", kb, "Kingsbridge financial aid", "aid@kingsbridge.example", "A question about my aid", "Dear Kingsbridge team,\n\nThank you for my offer and for the $12,000. Kingsbridge is my first choice.\n\nAnother school has offered me $18,000 a year. With my savings counted, I'm still $27,000 short for my first year with you. Could you look at my aid again?\n\nI can send their letter, and I'd love to say yes by 15 April.\n\nThank you,\nAda Okafor", "aid_reconsideration"),
   draftOf("m-decline", no, "Northfield admissions", "admissions@northfield.example", "My decision, with thanks", "Dear admissions team,\n\nThank you for offering me a place, and for the $18,000 in aid. I've decided to study somewhere else this autumn.\n\nI hope my place can go to someone on your waitlist.\n\nKind regards,\nAda Okafor", "offer_decline"),
   draftOf("m-stay", as, "Ashby admissions", "admissions@ashby.example", "Still hoping to join you", "Dear admissions team,\n\nThank you for keeping my application open. If a place comes up, I'd still take it.\n\nSince I applied I've sat the GMAT. My score is 655, and the report is attached.\n\nLearning to choose what gets built is still why I want to come to Ashby.\n\nThank you,\nAda Okafor", "loci"),
   draftOf("m-why", ri, "Rivenhall admissions", "apply@rivenhall.example", "A question about my application", "Dear admissions team,\n\nThank you for reading my application. I was sorry not to get a place, and I understand.\n\nIf you're able to share it, what would have made it stronger? I may apply again next year.\n\nKind regards,\nAda Okafor", "feedback_request"),
-  draftOf("m-femi", null, "Femi Adeyemi", "femi@marketlane.example", "Kingsbridge, and a question", "Dear Femi,\n\nKingsbridge has offered me a place on its MBA, and I'd like to come back to payments afterwards.\n\nCould our learning budget cover part of the first year? I have $20,000 saved and $12,000 in aid, and I'm $27,000 short.\n\nThank you again for the letter you wrote me. Could we talk this week?\n\nAda", "sponsor_request"),
+  draftOf("m-femi", null, "Femi Adeyemi", "femi@marketlane.example", "Kingsbridge, and a question", "Dear Femi,\n\nKingsbridge has offered me a place on its MBA, and I'd like to come back to payments afterwards.\n\nCould our learning budget cover part of the first year? I have $20,000 saved and $12,000 in aid, and I'm $27,000 short.\n\nThank you again for the letter you wrote me. Could we talk this week?\n\nAda", "sponsor_request", { about: "Your manager at Marketlane" }),
+  draftOf("m-time", kb, "Kingsbridge admissions", "mba@kingsbridge.example", "Paying my first tuition in two parts", "Dear admissions team,\n\nI've accepted my place on your MBA, and thank you again for the aid.\n\nThe first tuition payment of $13,000 is due on 31 August. Could I pay half then, and the rest on 31 October? I'm waiting on two awards that are decided in September.\n\nThank you,\nAda Okafor", "payment_plan"),
+  draftOf("m-january", kb, "Kingsbridge admissions", "mba@kingsbridge.example", "Starting in January instead", "Dear admissions team,\n\nI've accepted my place on your MBA, and thank you again for the aid.\n\nI'm still putting the money together for my first year. Could I start in January 2028 instead, and keep my place and my aid?\n\nThank you,\nAda Okafor", "deferral_request"),
 ];
 
 // ---- you ----
@@ -505,6 +519,22 @@ const transcript: T.Document = {
   ...documents.documents[1],
   url: null,
   facts: [{ label: "Degree", value: "BSc Economics" }, { label: "Average", value: "4.21 out of 5" }, { label: "Finished", value: "2017" }],
+  found: ["BSc Economics", "4.21 out of 5"],
+  issues: [],
+};
+const cv: T.Document = {
+  ...documents.documents[0],
+  url: null,
+  facts: [
+    { label: "Work", value: "Partnerships Lead, 2019 to now" },
+    { label: "Before that", value: "Partnerships Associate, 2017 to 2019" },
+    { label: "Degree", value: "BSc Economics" },
+    { label: "Average", value: "4.21 out of 5" },
+    { label: "Finished", value: "2016" },
+    { label: "Skills", value: "Negotiation, pricing, SQL, French" },
+  ],
+  found: ["Nine years in payments", "340 merchants signed in nine months", "Economics degree, 4.21 out of 5"],
+  issues: [],
 };
 const cards: T.ChapterCard[] = (
   [
@@ -533,7 +563,7 @@ const profile: T.Profile = {
   citizenship: "Nigeria",
   ready: 94,
   complete: 94,
-  goals: { level: "masters", levelName: "Master's", fields: ["Product management", "Payments"], degrees: ["MBA"], term: "Fall 2027", regions, places: [], need: "partial", budget: 20_000, tests: "will_take", next: "Product manager in payments", later: "Run a payments company across West Africa", why: "I sell what others choose to build. I'd like to choose.", most: null },
+  goals: { level: "masters", levelName: "Master's", fields: ["Product management", "Payments"], degrees: ["MBA", "MSc"], term: "Fall 2027", regions, places: [], avoid: ["Small towns"], need: "partial", budget: 20_000, tests: "will_take", next: "Product manager in payments", later: "Run a payments company across West Africa", why: "I sell what others choose to build. I'd like to choose.", most: null },
   work: [
     { company: "Marketlane", role: "Partnerships Lead", start: "2019", end: null, location: "Lagos", highlights: ["340 merchants on a backup line in nine months", "Leads a team of six"] },
     { company: "Marketlane", role: "Partnerships Associate", start: "2017", end: "2019", location: "Lagos", highlights: ["Bank partners across four states"] },
@@ -543,7 +573,7 @@ const profile: T.Profile = {
   english: "waiver",
   skills: ["Negotiation", "Pricing", "SQL", "French", "Leading a team"],
   stories: [
-    { title: "The day the card machines went quiet", summary: "A trader in Yaba market lost a day's sales because our card machines had gone quiet for six hours. You sat with her, counted the 31 customers who walked away, and found her a backup line. By the next rainy season 340 merchants had one.", metrics: ["six hours", "31 customers", "340 merchants"], told: [toldAt("kb-why", "kingsbridge", "Why this programme"), toldAt("hl-1", "halden", "A problem you solved"), toldAt("as-2", "ashby", "A change you made")] },
+    { title: "The day the card machines went quiet", summary: "It was a Saturday in 2021. A trader in Yaba market called me because her card machine had gone quiet. It stayed quiet for six hours, on her best day of the week.\nI ran partnerships at the company behind that machine, so I went and sat with her. She'd written down every customer who walked away. There were 31.\nOn Monday I asked a second bank for a backup line. They said no twice. By the next rainy season 340 merchants had one.", metrics: ["six hours", "There were 31.", "340 merchants"], told: [toldAt("kb-why", "kingsbridge", "Why this programme"), toldAt("ha-1", "halden", "A problem you solved"), toldAt("as-1", "ashby", "Being written now")] },
     { title: "340 merchants in nine months", summary: "Door to door through one rainy season, with a team of six.", metrics: ["340 merchants", "team of six"], told: [toldAt("co-1", "corran", "Leading people"), toldAt("kb-goals", "kingsbridge", "Your goals")] },
     { title: "The product you couldn't stop", summary: "You argued against a launch, and you were right. You had no vote.", metrics: [], told: [toldAt("rv-1", "rivenhall", "A time you disagreed")] },
   ],
@@ -579,7 +609,7 @@ const profile: T.Profile = {
   ],
   chapters: cards,
   gaps: [{ key: "failure", ask: "A time something went wrong, and what you learned" }, { key: "three_words", ask: "How would your closest friend describe you, in three words?" }, { key: "unfinished", ask: "Have you ever left a degree unfinished?" }],
-  conflicts: [{ id: "year", title: "Which year did you finish?", name: null, body: "Your CV and transcript disagree", options: ["2016", "2017"], paper: { kind: "degree_certificate", label: "Scan your certificate" } }],
+  conflicts: [{ id: "year", title: "Which year did you finish?", name: null, body: "Your CV says 2016 and your transcript says 2017.", options: ["2016", "2017"], from: ["Your CV", "Your transcript"], paper: { kind: "degree_certificate", label: "Scan your certificate" } }],
   regions,
   learned: [
     { id: "ls-1", about: "essays", text: "You cut long openings. Essays now start inside the story." },
@@ -614,13 +644,13 @@ const credits: T.Credits = {
   packs: { pack: 60, pro: 160 },
   history: [
     move60("21", "Two programmes checked", "Harbourview and Norrvik", -2),
-    move60("20", "Kemi joined", "From your invite", 10),
+    move60("20", "A friend you invited finished setup", "You both got 10", 10),
     move60("18", "Fee waiver asked for", "Northfield, it saved you $75", -1),
     move60("14", "Two applications started", "Ashby and Rivenhall", -20, { status: "held" }),
-    move60("12", "Tobi joined", "From your invite", 10),
+    move60("12", "A friend you invited finished setup", "You both got 10", 10),
     move60("10", "Three applications started", "Kingsbridge, Halden and Corran", -30, { status: "held" }),
     move60("09", "Aid asked for", "Eastmere", -1),
-    move60("06", "Zainab joined", "From your invite", 10),
+    move60("06", "A friend you invited finished setup", "You both got 10", 10),
     move60("04", "60 credits bought", "On the website", 60),
     move60("03", "Two applications started", "Eastmere and Northfield", -20),
     move60("02", "Six programmes checked", "Your first matches", -6),
@@ -680,7 +710,9 @@ const reports: T.Reports = {
 const turn = (role: "them" | "you", text: string, o: Partial<T.Practice["sessions"][number]["turns"][number]> = {}) => ({ role, text, good: null, improve: null, risk: null, ...o });
 const practice: T.Practice = {
   today,
-  interview: { title: "Interview, 30 minutes", at: at("14:00", "2027-01-08") },
+  interview: { title: "Interview, 30 minutes", at: at("13:00", "2027-01-08") },
+  host: { name: "Maria Alvarez", role: "MBA admissions" },
+  asks: ["Why Eastmere, and why now?", "Tell me about a deal that went wrong.", "What would you change about your company?"],
   school: ea,
   programme: "MBA",
   questions: 7,
@@ -780,8 +812,9 @@ export const questions: T.Decision[] = [
     kind: "record_decision",
     title: "Eastmere said yes",
     body: "They'd love to have you this September, with $15,000 a year towards your fees.",
-    todo: "Say yes or no in your account",
+    todo: null,
     options: [],
+    from: [],
     free: false,
     yes: "That's right",
     no: "Not right",
@@ -805,6 +838,7 @@ export const questions: T.Decision[] = [
     body: "It's online, on 14 April at 18:00, and you can ask about aid. Your agents fill it in with your name and contact details and, if it asks, your studies and documents.",
     todo: null,
     options: [],
+    from: [],
     free: false,
     yes: "Yes, fill it in",
     no: "No",
@@ -828,6 +862,7 @@ export const questions: T.Decision[] = [
     body: "They usually write by the end of March. Tell your agents what they said and they'll plan the next step.",
     todo: null,
     options: [{ value: "admitted", label: "Admitted" }, { value: "waitlisted", label: "Waitlisted" }, { value: "rejected", label: "Not admitted" }, { value: "not_yet", label: "Not yet" }],
+    from: [],
     free: false,
     yes: "Approve",
     no: "Decline",
@@ -896,7 +931,16 @@ const road: T.MoveStep[] = [
   mstep("tuition", "First tuition payment, $13,000", "2027-08-31", "you", "todo", "funding"),
   mstep("orientation", "Orientation", "2027-09-01", "you", "todo", "settle"),
 ];
-const trip = (id: string, kind: T.TripPick["kind"], title: string, detail: string, price: number, starts: string | null, ends: string | null, o: Partial<T.TripPick> = {}): T.TripPick => ({ id, kind, title, detail, price, currency: "USD", starts, ends, url: "https://example.org/book", chosen: false, source: "sample", ...o });
+const trip = (id: string, kind: T.TripPick["kind"], title: string, detail: string, price: number, starts: string | null, ends: string | null, o: Partial<T.TripPick> = {}): T.TripPick => ({ id, kind, title, detail, price, currency: "USD", starts, ends, url: "https://example.org/book", chosen: false, source: "sample", via: [], takes: null, bags: null, change: null, cancel: null, ...o });
+const cvs: T.Cvs = {
+  items: [
+    { id: "kingsbridge", school: kb, ready: true, opens: "Opens with the 340 merchants" },
+    { id: "halden", school: ht, ready: true, opens: "Opens with pricing and SQL" },
+    { id: "corran", school: co, ready: true, opens: "Opens with your team" },
+    { id: "ashby", school: as, ready: false, opens: null },
+    { id: "rivenhall", school: ri, ready: false, opens: null },
+  ],
+};
 const event = (id: string, title: string, detail: string, starts: string | null, kind: T.CityEvent["kind"] = "event"): T.CityEvent => ({ id, kind, title, starts, venue: detail, url: "https://example.org", price: null });
 const move = {
   today: june,
@@ -986,7 +1030,9 @@ const move = {
     from: "LOS",
     to: "YYZ",
     mode: "links",
-    flights: [trip("et", "flight", "Ethiopian", "1 stop, 23 h 5 min, 2 bags", 768, "2027-08-26T13:40:00+01:00", "2027-08-27T07:45:00-04:00"), trip("ac", "flight", "Air Canada", "1 stop, 20 h 40 min, 2 bags", 812, "2027-08-26T22:10:00+01:00", "2027-08-27T13:50:00-04:00")],
+    flights: [trip("et", "flight", "Ethiopian", "1 stop, 23 h 5 min, 2 bags", 768, "2027-08-26T13:40:00+01:00", "2027-08-27T07:45:00-04:00", { source: "monid:jinko", via: [{ city: "Addis Ababa", code: "ADD", lands: "2027-08-26T20:45:00+03:00", leaves: "2027-08-26T23:10:00+03:00" }], takes: "23 h 5 min", bags: "2 of 23 kg", change: 75, cancel: 200 }), trip("ac", "flight", "Air Canada", "1 stop, 20 h 40 min, 2 bags", 812, "2027-08-26T22:10:00+01:00", "2027-08-27T13:50:00-04:00", { via: [{ city: "Frankfurt", code: "FRA", lands: "2027-08-27T05:55:00+02:00", leaves: "2027-08-27T10:40:00+02:00" }], takes: "20 h 40 min", bags: "2 of 23 kg", change: 0, cancel: null }),
+      trip("qr", "flight", "Qatar Airways", "1 stop, 24 h 10 min, 2 bags", 829, "2027-08-26T15:20:00+01:00", "2027-08-27T10:30:00-04:00"), trip("lh", "flight", "Lufthansa", "1 stop, 21 h 30 min, 1 bag", 846, "2027-08-26T23:05:00+01:00", "2027-08-27T15:35:00-04:00"),
+      trip("tk", "flight", "Turkish Airlines", "1 stop, 25 h, 2 bags", 851, "2027-08-27T21:30:00+01:00", "2027-08-28T17:30:00-04:00"), trip("ba", "flight", "British Airways", "1 stop, 22 h 15 min, 1 bag", 902, "2027-08-26T22:45:00+01:00", "2027-08-27T16:00:00-04:00")],
     stays: [trip("st1", "stay", "Annex Guest House", "10 minutes from campus", 54, "2027-08-27", "2027-09-01"), trip("st2", "stay", "College Street Rooms", "5 minutes from campus", 61, "2027-08-27", "2027-09-01")],
     cars: [],
     booking: null,
@@ -1000,7 +1046,13 @@ const move = {
   },
   city: {
     name: "Toronto",
-    events: [event("e1", "Payments meetup", "Free, in your field", at("22:00", "2027-09-08")), event("e2", "Nigerian students' dinner", "On campus, $5", at("22:30", "2027-09-10"), "community"), event("e3", "Business careers fair", "Bring your CV, 40 employers", at("14:00", "2027-09-14"), "career")],
+    events: [event("e1", "Payments meetup", "Free, in your field", at("22:00", "2027-09-08")), event("e2", "Nigerian students' dinner", "On campus, $5", at("22:30", "2027-09-10"), "community"), event("e3", "Business careers fair", "Bring your CV, 40 employers", at("14:00", "2027-09-14"), "career"),
+      event("e4", "Welcome week fair", "Kingsbridge main hall, free", at("15:00", "2027-09-15")), event("e5", "Product people of Toronto", "Free, talks and pizza", at("22:00", "2027-09-16"), "community"),
+      event("e6", "Afrobeats night", "On the waterfront, $10", at("23:30", "2027-09-17")), event("e7", "Writing a Canadian CV", "Careers office, free", at("17:00", "2027-09-20"), "career"),
+      event("e8", "Fintech founders' breakfast", "Free, book a place", at("12:30", "2027-09-22"), "career"), event("e9", "Second-hand furniture day", "Student union, bring a friend", at("14:00", "2027-09-25")),
+      event("e10", "West African cooking class", "On campus, $12", at("21:00", "2027-09-28"), "community"), event("e11", "Open data evening", "Free, bring a laptop", at("22:00", "2027-09-30"), "career"),
+      event("e12", "Autumn film festival", "Student tickets, $8", at("23:00", "2027-10-02")), event("e13", "Campus five-a-side", "Every Sunday, free", at("15:00", "2027-10-03"), "community"),
+      event("e14", "Bank recruiting evening", "MBA students only", at("21:30", "2027-10-06"), "career")],
     places: [event("c1", "Open a bank account", "Day 1", null, "place"), event("c2", "Get a local SIM", "Day 1, from $25", null, "place"), event("c3", "Student travel card", "Day 2", null, "place")],
     guide: null,
     career: null,
@@ -1011,7 +1063,7 @@ const move = {
     after: "Up to three years after an MBA",
     health: "Kingsbridge's own plan covers you from your first day",
   },
-  drafts: [{ id: "m-time", subject: "Paying my first tuition in two parts", purpose: "payment_plan", opening: "I've accepted my place on your MBA" }],
+  drafts: [{ id: "m-femi", subject: "Kingsbridge, and a question", purpose: "sponsor_request", opening: "Kingsbridge has offered me a place on its MBA, and I'd like to come back to payments afterwards. Could our learning budget cover part of the first year?" }, { id: "m-time", subject: "Paying my first tuition in two parts", purpose: "payment_plan", opening: "I've accepted my place on your MBA" }, { id: "m-january", subject: "Starting in January instead", purpose: "deferral_request", opening: "I've accepted my place on your MBA" }],
   scamShield: { on: true, mail: true },
   family: { url: "https://tryivyward.com/p/ada" },
 } satisfies Moving;
@@ -1029,14 +1081,14 @@ const homeMove: T.Home = {
 
 export const samples: Record<string, object> = {
   home, "home@quiet": homeQuiet, "home@first": homeFirst, "home@paused": homePaused, "home@spring": homeOffers, "home@asked": homeAsked, "home@june": homeMove,
-  agents, "agents@paused": { ...agents, paused: true, now: [] } satisfies T.Agents, journey, updates, applications, "applications@spring": applicationsSpring, "applications@first": { ...applications, items: [], counts: { all: 0, you: 0, agents: 0, school: 0, done: 0 } } satisfies T.Applications,
+  agents, "agents@paused": { ...agents, paused: true, pausedAt: at("20:40", "2026-12-21"), now: [] } satisfies T.Agents, journey, updates, applications, "applications@spring": applicationsSpring, "applications@first": { ...applications, items: [], counts: { all: 0, you: 0, agents: 0, school: 0, done: 0 } } satisfies T.Applications,
   ...Object.fromEntries(apps.map((a) => [`applications/${a.id}`, a])), "applications/kingsbridge@sending": sending, "applications/kingsbridge@sent": sent,
   ...Object.fromEntries(springApps.map((a) => [`applications/${a.id}@spring`, a])),
   "applications/kingsbridge/packet": packet, "applications/kingsbridge/plan": plan, "applications/northfield/record": receipt,
-  "essays/kb-why": essay, "essays/kb-goals": essayGoals,
+  "essays/kb-why": essay, "essays/kb-short": essayShort, "essays/kb-goals": essayGoals,
   shortlist, "shortlist@first": { ...shortlist, programmes: [], awards: [], finding: homeFirst.finding } satisfies T.Shortlist, "programmes/harbourview": programme, "scholarships/aldermere": scholarship,
-  messages, ...Object.fromEntries(talks.map((t) => [`messages/${t.id}`, t])), "messages/eastmere@asked": talkAsked, ...Object.fromEntries(drafts.map((d) => [`drafts/${d.id}`, d])),
-  documents, "documents/transcript": transcript, profile, ...Object.fromEntries(chapters.map((c) => [`profile/chapters/${c.id}`, c])),
+  cvs, messages, ...Object.fromEntries(talks.map((t) => [`messages/${t.id}`, t])), "messages/eastmere@asked": talkAsked, ...Object.fromEntries(drafts.map((d) => [`drafts/${d.id}`, d])),
+  documents, "documents/transcript": transcript, "documents/cv": cv, profile, ...Object.fromEntries(chapters.map((c) => [`profile/chapters/${c.id}`, c])),
   credits, settings, logins, reports, "reports/w51": report, practice, move: offers, "move@june": move, onboarding, "onboarding/first": first, widget, config, session,
 };
 

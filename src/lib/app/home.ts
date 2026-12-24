@@ -101,7 +101,7 @@ export async function homeView({ sb, user }: Auth) {
       .not("status", "in", "(researching,dropped,withdrawn)")
       .order("target_deadline", { ascending: true, nullsFirst: false }),
     sb.from("events").select("id, application_id, context, created_at").eq("action", "artifact.ready_for_user").order("created_at", { ascending: false }).limit(4),
-    sb.from("ripcords").select("id").eq("active", true).eq("scope_kind", "all").limit(1),
+    sb.from("ripcords").select("id, created_at").eq("active", true).eq("scope_kind", "all").order("created_at", { ascending: false }).limit(1),
     sb.from("notifications").select("id, title, body, href, action_label, urgent, dedupe_key").eq("kind", "setup").is("resolved_at", null).order("urgent", { ascending: false }).limit(6),
     sb.from("messages").select("id", { count: "exact", head: true }).eq("direction", "in").is("read_at", null),
     sb.from("notifications").select("id", { count: "exact", head: true }).is("read_at", null).is("resolved_at", null),
@@ -204,7 +204,7 @@ export async function homeView({ sb, user }: Auth) {
     next: asking.slice(1, 1 + SHOWN),
     more: Math.max(0, asking.length - 1 - SHOWN),
     decisions,
-    agents: { count: lines.length, tasks: work.count, paused, down: ai.down, lines: lines.slice(0, 4) },
+    agents: { count: lines.length, tasks: work.count, paused, pausedAt: (cords.data?.[0]?.created_at as string | undefined) ?? null, down: ai.down, lines: lines.slice(0, 4) },
     finding: run,
     fresh: {
       programmes: ((freshApps.data ?? []) as unknown as { id: string; fit_score: number | null; target_deadline: string | null; programs: { name: string; degree: string | null; tuition_usd: number | null; schools: Parameters<Book["of"]>[0] } | null }[])
@@ -274,7 +274,7 @@ export async function agentsView({ sb }: Auth) {
     schoolBook(sb),
     sb.from("applications").select("id, runner_status, runner_state, programs(name, degree, app_fee_usd, schools(id, name, city, country))").not("status", "in", "(dropped,withdrawn)").limit(300),
     sb.from("events").select("id, actor, action, created_at, context, application_id").gte("created_at", since).not("action", "like", "guard.%").order("created_at", { ascending: false }).limit(120),
-    sb.from("ripcords").select("id").eq("active", true).eq("scope_kind", "all").limit(1),
+    sb.from("ripcords").select("id, created_at").eq("active", true).eq("scope_kind", "all").order("created_at", { ascending: false }).limit(1),
     aiStatus().catch(() => ({ down: false, since: null })),
     shortlistRun(sb),
     sb.from("messages").select("id, subject, to_email, send_after, thread_id").eq("status", "scheduled").order("send_after").limit(20),
@@ -284,6 +284,7 @@ export async function agentsView({ sb }: Auth) {
   const lines = agentLines(work.rows, workApps(apps, book), run?.places ?? []);
   return {
     paused: !!cords.data?.length,
+    pausedAt: (cords.data?.[0]?.created_at as string | undefined) ?? null,
     down: ai.down,
     tasks: work.count,
     now: lines,

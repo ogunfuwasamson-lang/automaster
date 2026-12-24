@@ -33,7 +33,7 @@ label,legend{display:block;margin:18px 0 6px;font-size:15px;font-weight:700;padd
 input:not([type=radio]):not([type=checkbox]):not([type=hidden]),select,textarea{font:inherit;width:100%;height:44px;padding:0 11px;border:1px solid #9a9a9a;border-radius:3px;background:#fff;color:#222}
 input:focus,select:focus{outline:2px solid #b23402;outline-offset:-1px;background:#fff6f1}.three{display:flex;gap:8px}input[type=file]{height:auto;padding:10px}
 button,.btn{display:inline-block;font:inherit;font-weight:700;color:#fff;background:#b23402;border:0;border-radius:4px;padding:12px 22px;margin:26px 8px 0 0;text-decoration:none;cursor:pointer}.up{background:#fff;color:#3b1505;border:1px solid #3b1505;margin:4px 10px 0 0;font-weight:700}
-.err{color:#b00020;font-weight:700}.human{display:flex;align-items:center;width:302px;height:76px;border:1px solid #c9c9c9;border-radius:3px;background:#fafafa;padding:0 16px;margin-top:18px}.human button{margin:0;padding:12px 18px;background:#fff;color:#222;border:2px solid #b0b0b0;border-radius:3px}
+.err{color:#b00020;font-weight:700}.human{width:302px;height:76px;margin:20px 0 18px}.human button{display:flex;align-items:center;gap:14px;width:302px;height:76px;margin:0;padding:0 16px;border:1px solid #c9c9c9;border-radius:3px;background:#fafafa;color:#222;font-weight:400}.human i{width:28px;height:28px;border:2px solid #b0b0b0;border-radius:3px;background:#fff}
 dl{margin:18px 0}dt{color:#666;font-size:13px;margin-top:12px}dd{margin:0}`;
 const page = (title: string, body: string) =>
   `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${title}</title><style>${STYLE}</style></head><body><div class="bar"><a href="/">Halden Technical University</a><a class="r" href="/help">Help</a></div><main>${body}</main></body></html>`;
@@ -150,7 +150,7 @@ export function demoSchool({ fee = true }: { fee?: boolean } = {}): School {
     }
     if (p === "/apply/check") {
       if (r.method === "POST") return (human = true), go("/apply/pay");
-      return html(page("One quick check", `<h1>One quick check</h1><div class="g-recaptcha" data-sitekey="demo"><div class="human"><form method="post" action="/apply/check"><button id="human">I'm not a robot</button></form></div></div><p>The school only wants to know a person is here.</p>`));
+      return html(page("One quick check", `<h1>One quick check</h1><form method="post" action="/apply/check"><div class="g-recaptcha human" data-sitekey="demo"><button id="human"><i></i>I'm not a robot</button></div></form><p>The school only wants to know a person is here.</p>`));
     }
     if (p === "/apply/pay") {
       if (r.method === "POST") return (paid = true), go("/apply/form/5");

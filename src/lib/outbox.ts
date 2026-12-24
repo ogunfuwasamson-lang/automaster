@@ -15,7 +15,7 @@ import { caught, counted, noteFailure } from "@/lib/caught";
 // user-approved sends get a short undo window; ones the agents wrote wait for the applicant's yes (askToSend), unless the
 // applicant chose to let them go out by themselves (the dial: email.new_contact).
 
-const USER_UNDO_SECONDS = 60;
+export const USER_UNDO_SECONDS = 60;
 
 // emails that only ever go out on the applicant's own tap, whatever the dial says: to people they know personally
 // (a manager, a former boss), and ones that decide or state something for them (turning an offer down, asking to
@@ -129,6 +129,23 @@ export async function schedule(userId: string, messageId: string, by: "user" | "
   return { ok: true, sendAt };
 }
 
+// a letter waiting out its few minutes goes now, on the applicant's own tap. never one that's already being sent
+// (sendDue counts the try as it takes a letter): its send_after is a lease then, and moving it would send it twice
+export async function sendNow(userId: string, messageId: string): Promise<boolean> {
+  const now = new Date().toISOString();
+  const { data } = await admin()
+    .from("messages")
+    .update({ send_after: now, approved_by_user_at: now })
+    .eq("id", messageId)
+    .eq("user_id", userId)
+    .eq("status", "scheduled")
+    .eq("attempts", 0)
+    .select("id");
+  if (!data?.length) return false;
+  await logEvent({ userId, actor: "user", action: "email.scheduled", channel: "email", context: { messageId, sendAt: now, hurried: true } });
+  return true;
+}
+
 export async function cancel(userId: string, messageId: string) {
   const { data } = await admin()
     .from("messages")
@@ -147,20 +164,21 @@ export async function cancel(userId: string, messageId: string) {
 export async function sendDue(limit = 20) {
   const db = admin();
   const now = new Date().toISOString();
-  const { data: due } = await db.from("messages").select("id, user_id").eq("status", "scheduled").lte("send_after", now).order("send_after").limit(limit);
+  const { data: due } = await db.from("messages").select("id, user_id, attempts").eq("status", "scheduled").lte("send_after", now).order("send_after").limit(limit);
   const results: { id: string; ok: boolean; error?: string }[] = [];
   for (const d of due ?? []) {
-    // lease: push send_after forward so a parallel worker skips it
+    // lease: push send_after forward so a parallel worker skips it, and count the try (sendNow leaves it alone then)
+    const attempt = ((d.attempts as number | null) ?? 0) + 1;
     const { data: leased } = await db
       .from("messages")
-      .update({ send_after: new Date(Date.now() + 5 * 60_000).toISOString() })
+      .update({ send_after: new Date(Date.now() + 5 * 60_000).toISOString(), attempts: attempt })
       .eq("id", d.id)
       .eq("status", "scheduled")
       .lte("send_after", now)
-      .select("id, attempts")
+      .select("id")
       .maybeSingle();
     if (!leased) continue;
-    results.push(await sendOne(d.user_id, d.id, (leased.attempts as number) + 1));
+    results.push(await sendOne(d.user_id, d.id, attempt));
   }
   return results;
 }

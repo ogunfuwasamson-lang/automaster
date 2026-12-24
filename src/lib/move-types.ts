@@ -76,9 +76,12 @@ export type TripOption = {
   ends_at: string | null;
   url: string | null;
   offer_ref: string | null;
+  // what the fare says about itself: the stops between, how long, bags, and what changing or cancelling costs
+  raw?: FareBits | null;
   chosen_at: string | null;
   created_at: string;
 };
+export type FareBits = { via?: { city: string; code: string; arrive_at: string; depart_at: string }[]; takes?: string | null; bags?: string | null; change?: number | null; cancel?: number | null };
 
 export type TripBooking = { id: string; provider: string; status: string; pay_url: string | null; price: number | null; currency: string | null; note: string | null; created_at: string };
 

@@ -1,10 +1,10 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import * as z from "zod/v4";
 import { requireUser } from "@/lib/supabase/server";
 import { releaseRequest } from "@/lib/wallet";
 import { admin } from "@/lib/supabase/admin";
 import { logEvent, recordOutcome } from "@/lib/events";
-import { cancel, schedule, sentOrGone } from "@/lib/outbox";
+import { cancel, schedule, sendDue, sendNow, sentOrGone } from "@/lib/outbox";
 import { learnWaiver } from "@/lib/school-memory";
 
 // outreach drafts: the applicant edits, then sends through their connected gmail (with a short undo),
@@ -13,6 +13,7 @@ const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("save"), subject: z.string().trim().min(1).max(300), body: z.string().trim().min(1).max(8000), to_email: z.string().trim().max(200) }),
   z.object({ action: z.literal("mark_sent") }),
   z.object({ action: z.literal("send") }),
+  z.object({ action: z.literal("send_now") }),
   z.object({ action: z.literal("cancel") }),
   z.object({ action: z.literal("discard") }),
   z.object({ action: z.literal("log_reply"), outcome: z.enum(["replied", "waived", "aid_increased", "declined", "no_reply"]) }),
@@ -39,6 +40,12 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   if (b.action === "send") {
     const r = await schedule(uid, id, "user");
     return r.ok ? NextResponse.json({ ok: true, sendAt: r.sendAt }) : NextResponse.json({ error: r.reason, payment: r.payment ?? null }, { status: r.payment ? 402 : 400 });
+  }
+  // one the agents are about to send, sent at once instead
+  if (b.action === "send_now") {
+    if (!(await sendNow(uid, id))) return NextResponse.json({ error: "it's already on its way" }, { status: 409 });
+    after(() => sendDue(5).catch(() => {}));
+    return NextResponse.json({ ok: true });
   }
   if (b.action === "cancel") {
     return (await cancel(uid, id)) ? NextResponse.json({ ok: true }) : NextResponse.json({ error: "too late: it already went out" }, { status: 409 });

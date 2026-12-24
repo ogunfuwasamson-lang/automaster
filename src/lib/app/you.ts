@@ -5,12 +5,13 @@ import { logEvent } from "@/lib/events";
 import { basicField } from "@/lib/form-basics";
 import { updateProfile } from "@/lib/profile-store";
 import { regionName } from "@/lib/app/home";
-import { factOf } from "@/lib/app/decide";
+import { factOf, sourcesOf } from "@/lib/app/decide";
 import { admin } from "@/lib/supabase/admin";
 import { aiStatus } from "@/lib/ai-health";
 import { billingState } from "@/lib/billing";
 import { applicationsFor, CREDITS } from "@/lib/credit-prices";
 import { CAPABILITY_LABEL, PHONE_LABEL, PHONE_MODE, USER_SETTABLE } from "@/lib/dial";
+import type { DocFact } from "@/lib/doc-facts";
 import { appNeeds, heldDocs } from "@/lib/doc-data";
 import { docChecklist, docCount } from "@/lib/doc-checklist";
 import { DOC_KINDS, DOC_KIND_WHY } from "@/lib/doc-kinds";
@@ -24,6 +25,7 @@ import { pushPrefs } from "@/lib/push-rules";
 import { GROUP_SIZE, inviteUrl, referralCode, referralStats } from "@/lib/referrals";
 import { creditHistory } from "@/lib/wallet";
 import { whatsappState } from "@/lib/whatsapp-server";
+import { loadTailoredCv } from "@/lib/tailored-cv";
 
 // the applicant's own things: documents, profile, credits, settings, saved logins, weekly reports
 
@@ -61,7 +63,19 @@ export async function documentView({ sb }: Auth, id: string) {
   const { data } = await sb.from("documents").select("id, kind, filename, storage_path, status, mime_type, extracted, created_at").eq("id", id).maybeSingle();
   if (!data) return null;
   const { data: link } = await admin().storage.from("documents").createSignedUrl(data.storage_path as string, 600);
-  return { id: data.id as string, kind: data.kind as string, label: kindName(data.kind as string), name: data.filename as string, state: docState(data.status as string), at: data.created_at as string, type: (data.mime_type as string | null) ?? null, url: link?.signedUrl ?? null, facts: factsOf(data.extracted) };
+  return { id: data.id as string, kind: data.kind as string, label: kindName(data.kind as string), name: data.filename as string, state: docState(data.status as string), at: data.created_at as string, type: (data.mime_type as string | null) ?? null, url: link?.signedUrl ?? null, ...readOf(data.extracted) };
+}
+
+// what was read in a document, for its page: the facts (lib/doc-facts), what stood out, and what's worth a check
+export function readOf(x: unknown): { facts: DocFact[]; found: string[]; issues: string[] } {
+  const d = (x ?? {}) as { summary?: unknown; issues?: unknown; found?: unknown; read?: unknown; error?: unknown };
+  const lines = (v: unknown) => (Array.isArray(v) ? v.filter((s): s is string => typeof s === "string" && !!s.trim()) : []);
+  if (d.error) return { facts: [], found: [], issues: [] }; // why it failed is told with its state
+  if (Array.isArray(d.read)) return { facts: (d.read as DocFact[]).filter((f) => f?.label && f.value), found: lines(d.found), issues: lines(d.issues) };
+  // read before the facts were kept with it: the agent's own line about it, or for a letter or a receipt what its reader stored
+  const { summary, issues, ...rest } = d as Record<string, unknown>;
+  const facts = factsOf(Object.fromEntries(Object.entries(rest).filter(([k]) => k !== "kind" && k !== "found")));
+  return { facts: typeof summary === "string" && summary.trim() ? [{ label: "In short", value: summary.trim() }, ...facts] : facts, found: [], issues: lines(issues) };
 }
 
 // a document's reading, as plain lines. what the reader stored varies by kind; lists become a line each
@@ -175,6 +189,7 @@ export async function profileView({ sb, user }: Auth) {
       term: p.goals.target_term ?? (prof.data?.target_term as string | null) ?? null,
       regions: (p.preferences.regions ?? []).map((id) => ({ id, name: regionName(id) })),
       places: p.preferences.locations ?? [],
+      avoid: p.preferences.avoid ?? [],
       need: p.funding.need,
       budget: p.funding.annual_budget_usd,
       tests: p.goals.gmat_gre_plan,
@@ -202,7 +217,10 @@ export async function profileView({ sb, user }: Auth) {
     chapters: chapterStates(d, level).map((s) => ({ id: s.chapter.id, title: s.chapter.title, blurb: s.chapter.blurb, style: s.chapter.style, done: s.done, total: s.total })),
     gaps: profileGaps(p, d).slice(0, 6).map((g) => ({ key: g.key, ask: g.ask })),
     // two sources that disagree: they say which is right
-    conflicts: (asks.data ?? []).map((a) => ({ id: a.id as string, ...factOf(a.title as string), body: (a.summary as string | null) ?? null, options: ((a.payload as { options?: string[] } | null)?.options ?? []).filter(Boolean) })),
+    conflicts: (asks.data ?? []).map((a) => {
+      const options = ((a.payload as { options?: string[] } | null)?.options ?? []).filter(Boolean);
+      return { id: a.id as string, ...factOf(a.title as string), body: (a.summary as string | null) ?? null, options, from: sourcesOf(a.summary as string | null, options) };
+    }),
     regions: Object.keys(REGIONS).map((id) => ({ id, name: regionName(id) })),
     learned: (lessons.data ?? []).map((l) => ({ id: l.id as string, about: (l.agent === "writer" ? "essays" : l.agent === "recon" ? "shortlist" : "other") as "essays" | "shortlist" | "other", text: l.text as string })),
   };
@@ -339,21 +357,58 @@ export function turnsOf(rows: PracticeRow[]) {
   return out;
 }
 
+// who they'll meet: the person who wrote about it, with the role they sign with ("Maria Alvarez", "MBA admissions")
+export function signedAs(body: string, name: string): string | null {
+  const lines = body.split("\n").map((l) => l.trim().replace(/[,.]$/, "")).filter(Boolean);
+  const next = lines[lines.map((l) => l.toLowerCase()).lastIndexOf(name.trim().toLowerCase()) + 1] ?? "";
+  return next && next !== lines[0] && next.length <= 48 && !/[@\d]|https?:|www\./i.test(next) ? next : null;
+}
+// what interviewers tend to ask: what their coach asked last time, or what's usual for this kind of degree
+export function likelyAsks(school: string, degree: string | null, practised: string[]): string[] {
+  const real = [...new Set(practised.map((q) => q.trim()).filter((q) => q.length > 8 && q.length <= 90))];
+  if (real.length >= 3) return real.slice(0, 5);
+  const d = degree ?? "";
+  if (/ph\.?d|doctor/i.test(d)) return [`Why ${school}, and who would you want to work with?`, "What question do you want to answer?", "What went wrong in your last project, and what did you change?"];
+  if (/^b\.?[a-z]|bachelor/i.test(d)) return [`Why ${school}?`, "What do you read or make when nobody asks you to?", "Tell me about something you found hard."];
+  return [`Why ${school}, and why now?`, "Tell me about something that went wrong, and what you did.", /mba/i.test(d) ? "What would you change about your company?" : "What do you want to be doing in five years?"];
+}
+
 export async function practiceView({ sb, user }: Auth, applicationId: string | null) {
   const { data } = await admin().from("practice_turns").select("session_id, kind, application_id, role, content, feedback, created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(300);
   const rows = (data ?? []) as { session_id: string; kind: string; application_id: string | null; role: string; content: string; feedback: { good?: string; improve?: string; risk?: string } | null; created_at: string }[];
   const by = new Map<string, typeof rows>();
   for (const r of rows) if (!applicationId || r.application_id === applicationId) by.set(r.session_id, [r, ...(by.get(r.session_id) ?? [])]);
-  const { data: app } = applicationId ? await sb.from("applications").select("id, programs(name, schools(id, name, city, country))").eq("id", applicationId).maybeSingle() : { data: null };
-  const p = app?.programs as unknown as { name: string; schools: { id: string; name: string; city: string | null; country: string | null } } | null;
+  const { data: app } = applicationId ? await sb.from("applications").select("id, programs(name, degree, schools(id, name, city, country))").eq("id", applicationId).maybeSingle() : { data: null };
+  const p = app?.programs as unknown as { name: string; degree: string | null; schools: { id: string; name: string; city: string | null; country: string | null } } | null;
   // the interview itself, when a time is set (their agents put it on the plan)
   const { data: next } = applicationId ? await sb.from("followups").select("title, event_start").eq("application_id", applicationId).ilike("title", "%interview%").gte("event_start", new Date().toISOString()).order("event_start").limit(1).maybeSingle() : { data: null };
+  const { data: mail } = next ? await sb.from("messages").select("from_name, body, created_at, threads!inner(application_id)").eq("threads.application_id", applicationId!).eq("direction", "in").not("from_name", "is", null).order("created_at", { ascending: false }).limit(1).maybeSingle() : { data: null };
+  const school = p ? (await schoolBook(sb)).of(p.schools) : null;
+  const before = [...by.values()].find((t) => t[0].kind === "school") ?? [];
   return {
     today: todayIso(),
     interview: next?.event_start ? { title: next.title as string, at: next.event_start as string } : null,
-    school: p ? (await schoolBook(sb)).of(p.schools) : null,
+    host: mail ? { name: mail.from_name as string, role: signedAs((mail.body as string | null) ?? "", mail.from_name as string) } : null,
+    asks: school ? likelyAsks(school.short, p!.degree, before.filter((x) => x.role === "interviewer").map((x) => x.content)) : [],
+    school,
     programme: p?.name.split(" (")[0] ?? null,
     questions: 7,
     sessions: [...by.entries()].slice(0, 20).map(([id, t]) => ({ id, kind: t[0].kind, at: t[0].created_at, asked: t.filter((x) => x.role === "interviewer" && !x.content.startsWith("(end of")).length, turns: turnsOf(t) })),
   };
+}
+
+// a CV for each school they're still applying to: made or not, and the line it opens with
+export async function cvsView({ sb, user }: Auth) {
+  const [book, apps] = await Promise.all([schoolBook(sb), sb.from("applications").select("id, status, programs(schools(id, name, city, country))").not("status", "in", "(submitted,under_review,interview,admitted,waitlisted,rejected,declined,dropped,accepted,enrolled)").order("target_deadline", { ascending: true, nullsFirst: false }).limit(20)]);
+  const rows = ((apps.data ?? []) as unknown as { id: string; programs: { schools: { id: string; name: string; city: string | null; country: string | null } } | null }[]).filter((a) => a.programs);
+  const { data: files } = await admin().storage.from("documents").list(`${user.id}/generated`, { limit: 100 });
+  const made = new Set((files ?? []).map((f) => f.name));
+  const items = await Promise.all(
+    rows.map(async (a) => {
+      const ready = made.has(`${a.id}-cv.json`);
+      const cv = ready ? await loadTailoredCv(user.id, a.id).catch(() => null) : null;
+      return { id: a.id, school: book.of(a.programs!.schools), ready, opens: cv?.headline?.trim() || null };
+    }),
+  );
+  return { items };
 }

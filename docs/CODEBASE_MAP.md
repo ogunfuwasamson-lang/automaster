@@ -237,6 +237,7 @@ The engine hooks the extension uses: `onFilled` (each answer put in), `beforeNex
 | `lib/inbox.ts`, `lib/mail-text.ts` | Reads school emails and classifies them; an email as readable plain text |
 | `lib/inbox-cadence.ts`, `lib/gmail-push.ts`, `lib/gmail-push-rules.ts` | How often each inbox is read; Gmail push (Pub/Sub) with polling as the fallback (`docs/GMAIL_PUSH.md`, `0044_gmail_push.sql`) |
 | `lib/reply-notice.ts` | What the bell and the phone say when a school has written: who, never what. Pure, tested |
+| `lib/doc-facts.ts` | What was read in a document, as short lines for its page: the degree, the average, the dates |
 | `lib/followups.ts` | What a school email asks for: dates on the calendar, and forms the agents fill in once the applicant has said yes (`fill_form` in `approvals`) |
 | `lib/mail-trust.ts` | Did this email come from who it says: shared mail services, and what Google confirmed about the sender |
 | `lib/outbox.ts`, `lib/mime.ts` | Outgoing mail: the agents' drafts wait for the applicant's yes (one notice per application), then an undo window |
@@ -312,6 +313,7 @@ Questions and documents:
 | `lib/waiting.ts` | One list of what's waiting on the applicant, each with one button; `firstThing()` picks the one the home screen opens with |
 | `lib/who-next.ts`, `components/ui/turn.tsx` | Whose turn it is on an application (you, the agents, the school), in one line |
 | `lib/journey-map.ts`, `lib/journey-steps.ts` | The whole journey from profile to first day in school, as a map; the steps after an admission by destination |
+| `lib/ask-cards.ts` | The cards under an answer from Ivyward AI in the apps: the applications it's about, or the letter that's waiting |
 | `lib/assistant.ts`, `lib/chat-routing.ts` | Ivyward AI's view of the season and the actions it hands to the agents; which model a chat turn goes to |
 | `components/home/`, `components/chat/` | The dashboard's cards (today, deadlines, journey map, weekly report, new for you) and the chat dock (on a phone it opens from the tab bar's "Ask") |
 | `components/billing/after-paying.tsx` | What the credits page says after a payment, and that the agents are paused when they are |

@@ -51,6 +51,7 @@ export interface EngineState {
   questions?: PortalQuestion[];
   reachedSubmit?: boolean;
   submitClicked?: boolean;
+  confirmed?: string; // the number the school's own page gave the application once it was in
   reviewFails?: number; // times the page before Submit couldn't be read against the signed packet (the AI call failed)
   codeAskedAt?: number; // when "Send verification code" was pressed beside an email box
   codeTries?: number; // codes asked for that way on this run

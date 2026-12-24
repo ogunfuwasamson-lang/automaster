@@ -42,6 +42,14 @@ describe("a form from an email", () => {
     expect(f.status).toBe("queued");
     expect(S.jobs).toHaveLength(1);
   });
+  it("tells whoever handed the email over what will be done, and which question to answer", async () => {
+    const at = new Date(Date.now() + 5 * 86_400_000);
+    const made = await createFollowup("u1", { ...form("https://click.yale.edu/1"), kind: "register_event", title: "Open day", start: at });
+    expect(made).toMatchObject({ kind: "register_event", title: "Open day", start: at.toISOString(), minutes: 60, site: "gsas.yale.edu", url: "https://gsas.yale.edu/waiver", ask: S.db.tables.approvals[0].id, calendar: true });
+    // somewhere else: they hear which site, and don't get its link from us
+    expect(await createFollowup("u1", form("https://yale-waiver.com/register/", ["yale.edu"]))).toMatchObject({ site: "yale-waiver.com", url: null, ask: null });
+    expect(await createFollowup("u1", { ...form("https://yale-files.com/drop"), act: false, kind: "upload_document" })).toMatchObject({ site: "yale-files.com", url: null, ask: null });
+  });
   it("says where it opens in the first line, and the notice opens the question itself", async () => {
     await createFollowup("u1", form("https://click.yale.edu/1"));
     const [a] = S.db.tables.approvals, n = S.notes.at(-1)!;

@@ -7,6 +7,8 @@ import { admin } from "@/lib/supabase/admin";
 import { gmailConfigured } from "@/lib/gmail";
 import { billingState, FUNDING_PURPOSES } from "@/lib/billing";
 import { CREDITS } from "@/lib/credit-prices";
+import { applicationPlatform, hostOfUrl, openHosting, sameSite } from "@/lib/site-trust";
+import { USER_UNDO_SECONDS } from "@/lib/outbox";
 
 // every email with a school, one conversation per school, and the updates list. a draft never goes until they send it
 
@@ -169,23 +171,66 @@ export async function threadView(auth: Auth, id: string) {
   };
 }
 
+// is this address on the school's own site? only then does a letter say "their official address"
+export function officialAt(email: string | null | undefined, website: string | null | undefined): boolean {
+  const host = (email ?? "").trim().toLowerCase().split("@")[1] ?? "";
+  return !!host && !openHosting(host) && !applicationPlatform(host) && sameSite(host, hostOfUrl(website ?? ""));
+}
+
+const like = (s: string) => s.replace(/[\\%_]/g, "\\$&"); // an address as it is, whatever its capitals
+type Person = { name: string; relationship: string | null; title?: string | null; role?: string | null; organization: string | null };
+const RELATION: Record<string, string> = { manager: "Your manager", employer: "Your employer", former_boss: "A former boss", mentor: "Your mentor" };
+// who somebody they know is to them, in a line: "Your manager at Marketlane"
+export function whoTheyAre(p: Person | null): string | null {
+  if (!p) return null;
+  if (p.relationship && RELATION[p.relationship]) return p.organization ? `${RELATION[p.relationship]} at ${p.organization}` : RELATION[p.relationship];
+  const said = p.relationship && p.relationship !== "other" ? sentence(p.relationship) : null;
+  return said ?? ([p.title ?? p.role, p.organization].filter(Boolean).join(", ") || null);
+}
+
 // one letter waiting to be read and sent
 export async function draftView(auth: Auth, id: string) {
   if (!isId(id)) return null;
-  const { data } = await auth.sb.from("messages").select("id, thread_id, direction, subject, body, summary, status, to_email, purpose, send_after, sent_at, created_at, last_error, paid_at").eq("id", id).maybeSingle();
+  const { data } = await auth.sb.from("messages").select("id, thread_id, direction, subject, body, summary, status, to_email, purpose, send_after, sent_at, created_at, last_error, paid_at, approved_by_user_at").eq("id", id).maybeSingle();
   if (!data || data.direction !== "out") return null;
+  const to = ((data.to_email as string | null) ?? "").trim().toLowerCase();
+  const purpose = (data.purpose as string | null) ?? "";
+  // sent by the agents on a wait the applicant set, or on the applicant's own tap a moment ago
+  const going = data.status === "scheduled", byAgents = going && !data.approved_by_user_at;
+  const none = Promise.resolve({ data: null });
   // asking for money uses a credit, once: said before it's sent, not after
   const asks = DRAFT.includes(data.status as string) && FUNDING_PURPOSES.includes(data.purpose as string) && !data.paid_at;
-  const [all, acct, bill] = await Promise.all([talks(auth), admin().from("mail_accounts").select("status").eq("user_id", auth.user.id).maybeSingle(), asks ? billingState(auth.user.id) : null]);
+  const [all, acct, bill, at, known, wait] = await Promise.all([
+    talks(auth),
+    admin().from("mail_accounts").select("status").eq("user_id", auth.user.id).maybeSingle(),
+    asks ? billingState(auth.user.id) : null,
+    auth.sb.from("threads").select("applications(programs(schools(website)))").eq("id", data.thread_id).maybeSingle(),
+    !to ? none : purpose === "reference_request" ? auth.sb.from("recommenders").select("name, relationship, title, organization").ilike("email", like(to)).limit(1).maybeSingle() : purpose.startsWith("sponsor_") ? admin().from("sponsor_contacts").select("name, relationship, role, organization").eq("user_id", auth.user.id).ilike("email", like(to)).limit(1).maybeSingle() : none,
+    byAgents ? auth.sb.from("grants").select("undo_seconds").eq("capability", "email.new_contact").maybeSingle() : none,
+  ]);
+  const site = (at.data as unknown as { applications: { programs: { schools: { website: string | null } | null } | null } | null } | null)?.applications?.programs?.schools?.website;
   const t = all.find((x) => x.threads.includes(data.thread_id as string)) ?? null;
-  return { ...letter(data as unknown as Msg, true), thread: data.thread_id as string, school: t?.school ?? null, name: t?.school?.name ?? t?.name ?? null, applicationId: t?.applicationId ?? null, editable: DRAFT.includes(data.status as string), canSend: gmailConfigured() && acct.data?.status === "active", credits: bill && !bill.exempt && bill.bonusRequests < 1 ? CREDITS.request : 0 };
+  return { ...letter(data as unknown as Msg, true), thread: data.thread_id as string, school: t?.school ?? null, name: t?.school?.name ?? t?.name ?? null, applicationId: t?.applicationId ?? null, editable: DRAFT.includes(data.status as string), canSend: gmailConfigured() && acct.data?.status === "active", credits: bill && !bill.exempt && bill.bonusRequests < 1 ? CREDITS.request : 0, official: officialAt(to, site), about: whoTheyAre(known.data as Person | null), byAgents, waits: going ? (byAgents ? ((wait.data as { undo_seconds: number | null } | null)?.undo_seconds ?? 600) : USER_UNDO_SECONDS) : null };
 }
 
 // what's new, newest first
+// what a notice is about, for its picture. the table only keeps a broad kind (setup, reminder, info): its key says more
+const ABOUT: [RegExp, string][] = [
+  [/^waiver:/, "waiver"],
+  [/^(payment|pay|payreq|paynudge|credits|refund|unlock|trip-pay):/, "payment"],
+  [/^(doc|proof|pack|visa-doc|visa-pack|admission-letter):/, "document"],
+  [/^weekly:/, "report"],
+  [/^(shortlist|shortlist-ready|funding-recheck|sponsor-ideas|admit-awards):/, "shortlist"],
+  [/^(visa-|us-visa:|trip-|fare|move:|moving:|city-|career:|offer-accepted:)/, "move"],
+  [/^(referral|group):/, "invite"],
+  [/^(reply|decision|decide|answer|draft|send|sponsor-reply|followup|followup-done|followup-help):/, "reply"],
+];
+export const aboutNotice = (key: string | null | undefined, kind: string): string => ABOUT.find(([re]) => re.test(`${key ?? ""}:`))?.[1] ?? kind;
+
 export async function updatesView({ sb, user }: Auth) {
   const [book, rows, apps] = await Promise.all([
     schoolBook(sb),
-    sb.from("notifications").select("id, kind, title, body, href, action_label, urgent, created_at, read_at").is("resolved_at", null).order("created_at", { ascending: false }).limit(60),
+    sb.from("notifications").select("id, kind, dedupe_key, title, body, href, action_label, urgent, created_at, read_at").is("resolved_at", null).order("created_at", { ascending: false }).limit(60),
     sb.from("applications").select("id, programs(schools(id, name, city, country))").limit(300),
   ]);
   const schools = new Map(((apps.data ?? []) as unknown as { id: string; programs: { schools: { id: string; name: string; city: string | null; country: string | null } } | null }[]).flatMap((a) => (a.programs ? [[a.id, book.of(a.programs.schools)] as const] : [])));
@@ -193,7 +238,7 @@ export async function updatesView({ sb, user }: Auth) {
   return {
     items: (rows.data ?? []).map((n) => ({
       id: n.id as string,
-      kind: n.kind as string,
+      kind: aboutNotice(n.dedupe_key as string | null, n.kind as string),
       title: n.title as string,
       body: (n.body as string | null) || null,
       href: (n.href as string | null) ?? null,

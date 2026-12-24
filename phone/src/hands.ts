@@ -167,8 +167,24 @@ function inside(url: string) {
   return f ? { x: f.r.left, y: f.r.top, w: f.r.width, h: f.r.height } : null;
 }
 
-// the part of the page a step of the student's is about: the check, the card form, the sign-in. only its place is read
-function spot(what: "check" | "payment" | "signin") {
+// the part of the page a step of the student's is about: the check, the card form, the sign-in. only its place is read.
+// "form": the column its questions are in, side to side, which is what a reader brings close
+function spot(what: "check" | "payment" | "signin" | "form") {
+  if (what === "form") {
+    const boxes = Array.from(document.querySelectorAll<HTMLElement>('input:not([type="hidden"]), select, textarea, [role="combobox"], [contenteditable="true"], iframe')).flatMap((e) => {
+      const r = e.getBoundingClientRect();
+      if (r.width < 12 || r.height < 12 || r.right < 0 || getComputedStyle(e).visibility === "hidden") return [];
+      const l = (e as HTMLInputElement).labels?.[0]?.getBoundingClientRect();
+      return [{ home: e.closest("form, [role=form], main, [role=main]") ?? document.body, left: Math.min(r.left, l && l.width > 0 && l.left >= 0 ? l.left : r.left), right: r.right }];
+    });
+    // a page has other boxes too, a search at the top, a newsletter at the foot: the form is where most of them are
+    const homes = new Map<Element, typeof boxes>();
+    for (const b of boxes) homes.set(b.home, [...(homes.get(b.home) ?? []), b]);
+    const most = Array.from(homes.values()).sort((a, b) => b.length - a.length)[0];
+    if (!most) return null;
+    const x = Math.max(0, Math.min(...most.map((b) => b.left)));
+    return { x, y: 0, w: Math.max(...most.map((b) => b.right)) - x, h: 1 };
+  }
   const find = {
     check: '.cf-turnstile, .g-recaptcha, .h-captcha, iframe[src*="captcha" i], iframe[src*="challenges.cloudflare" i], iframe[title*="captcha" i], [id*="captcha" i], [class*="captcha" i]',
     payment: 'input[autocomplete^="cc-"], input[name*="card" i], iframe[src*="stripe" i], iframe[src*="pay" i], iframe[name*="card" i]',
@@ -177,7 +193,9 @@ function spot(what: "check" | "payment" | "signin") {
   for (const e of Array.from(document.querySelectorAll<HTMLElement>(find))) {
     const seen = e.getBoundingClientRect();
     if (seen.width < 20 || seen.height < 10) continue;
-    const whole = what === "check" ? e : (e.closest<HTMLElement>("form, fieldset, [role=form]") ?? e);
+    // the check itself, not the row it stands in
+    let whole = what === "check" ? (e.querySelector<HTMLElement>("iframe") ?? e) : (e.closest<HTMLElement>("form, fieldset, [role=form]") ?? e);
+    while (what === "check" && whole.tagName !== "IFRAME" && whole.children.length === 1 && whole.children[0].getBoundingClientRect().width > 120 && whole.children[0].getBoundingClientRect().height > 40) whole = whole.children[0] as HTMLElement;
     whole.scrollIntoView({ block: "center", inline: "nearest" });
     const r = whole.getBoundingClientRect();
     return { x: r.left, y: r.top, w: r.width, h: r.height };

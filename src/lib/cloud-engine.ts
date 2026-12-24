@@ -9,7 +9,7 @@ import { cleanLabel } from "@/lib/labels";
 import { nextLimit, TOO_LARGE } from "@/lib/upload-limits";
 import { NEVER_FILL } from "@/lib/never-fill";
 import { type EngineDeps, type EngineState, type Outcome, type Snapshot } from "@/lib/engine-types";
-import { ADD_ANOTHER, APPLY_STRONG, bestApply, CHANGE_PW, classify, clean, CLOSED, couldBeSubmitted, CREATE, CREATE_LOOSE, CREATE_SUBMIT, DEAD_END, DOWN, EMAIL_EXISTS, FINAL, FORGOT, goesSomewhere, goingRound, here, IDP_HOST, insideApplication, insideForm, isBlank, isBlockPage, isCodeBox, isSignIn, LEAD_PAGE, LOCKED, lockMinutes, LOGIN_LINK, LOGIN_REFUSED, missingNote, namedButton, NEXT, nextSection, offSite, onApplicationSite, PDF_ONLY, realFields, REGISTER_PAGE, risky, saysAlreadySubmitted, SEC_A, SEC_Q, SECURITY_QA, SIGNIN, START, stepOf, USERNAME_TAKEN, VERIFY_BTN, withNumber, WRONG_PROGRAM } from "@/lib/engine-words";
+import { ADD_ANOTHER, APPLY_STRONG, bestApply, CHANGE_PW, classify, clean, CLOSED, confirmationNumber, couldBeSubmitted, CREATE, CREATE_LOOSE, CREATE_SUBMIT, DEAD_END, DOWN, EMAIL_EXISTS, FINAL, FORGOT, goesSomewhere, goingRound, here, IDP_HOST, insideApplication, insideForm, isBlank, isBlockPage, isCodeBox, isSignIn, LEAD_PAGE, LOCKED, lockMinutes, LOGIN_LINK, LOGIN_REFUSED, missingNote, namedButton, NEXT, nextSection, offSite, onApplicationSite, PDF_ONLY, realFields, REGISTER_PAGE, risky, saysAlreadySubmitted, SEC_A, SEC_Q, SECURITY_QA, SIGNIN, START, stepOf, USERNAME_TAKEN, VERIFY_BTN, withNumber, WRONG_PROGRAM } from "@/lib/engine-words";
 import { click, fillText, frameOf, lookUp, recentDialogs, Redrawn, sleep, snap } from "@/lib/engine-acts";
 import { hasAnswer, acceptTerms, applyFills, applyList, ask, checkBeforeNext, dateRedo, securityQuestions, uploadByType, valueOf } from "@/lib/engine-fill";
 import { unfold } from "@/lib/engine-controls";
@@ -422,6 +422,7 @@ async function runPass(page: Page, deps: EngineDeps, state: EngineState, budgetM
       }
     }
 
+    if (s.confirmation && couldBeSubmitted(state)) state.confirmed = confirmationNumber(s.body) ?? state.confirmed;
     if (deps.isDone?.(s) && (state.submitClicked || (deps.goal && state.reachedSubmit))) return { outcome: { kind: "submitted", note: "done: the page confirmed it" }, state, filled };
 
     const kind = classify(s);
