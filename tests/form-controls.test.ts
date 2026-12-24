@@ -13,6 +13,22 @@ const d = canRun ? describe.concurrent : describe.skip;
 afterAll(shutBrowser);
 
 d("working every kind of form control", () => {
+  // the part of a list on the page has Niger, and Nigeria isn't there at all: near is never enough
+  it("leaves a list alone when the answer isn't on it, however near one comes", async () => {
+    const names = ["Nicaragua", "Niger", "Norway"];
+    const ask = (all: string[]) =>
+      answer(
+        `<div class="q"><label id="l1">Country of citizenship *</label><div class="box" id="a" role="combobox" tabindex="0" aria-haspopup="listbox" aria-labelledby="l1">Select…</div></div>
+         <div class="q"><label for="b">Country of birth</label><select id="b"><option value="">Select a country</option>${all.map((n) => `<option>${n}</option>`).join("")}</select></div>`,
+        `const a = $("#a"); a.addEventListener("click", () => { if (a.menu?.isConnected) return; const m = (a.menu = menuAt(a)); m.setAttribute("role", "listbox");
+           for (const t of ${JSON.stringify(all)}) { const o = document.createElement("div"); o.setAttribute("role", "option"); o.textContent = t; o.onclick = () => { a.textContent = t; saved.a = t; m.remove(); }; m.append(o); } });
+         $("#b").addEventListener("change", (e) => { saved.b = e.target.value; });`,
+        [[/citizenship/i, "Nigeria"], [/birth/i, "Nigeria"]],
+      );
+    expect((await ask(names)).saved).toEqual({});
+    // and when both are there, it's the right one
+    expect((await ask(["Niger", "Nigeria"])).saved).toEqual({ a: "Nigeria", b: "Nigeria" });
+  }, 60_000);
   it("chooses from lists that only exist once pressed, with or without a word of help from the page", async () => {
     const { saved, first } = await answer(
       `<div class="q"><label id="l1">Country of citizenship *</label><div class="box" id="a" role="button" tabindex="0" aria-haspopup="listbox" aria-labelledby="l1">Select…</div></div>
