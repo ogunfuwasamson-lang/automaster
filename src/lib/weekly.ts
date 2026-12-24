@@ -1,4 +1,5 @@
 import "server-only";
+import { calledFrom } from "@/lib/names";
 import { ourSide } from "@/lib/portal-progress";
 import * as z from "zod/v4";
 import { admin } from "@/lib/supabase/admin";
@@ -92,7 +93,8 @@ export async function buildWeekly(userId: string, now = new Date()): Promise<Wee
   const submittedWeek = count(/^runner\.submitted$/);
   const submittedAll = list.filter((a) => ["submitted", "under_review", "interview", "waitlisted", "admitted", "accepted", "rejected"].includes(a.status)).length;
   const toReview = list.filter((a) => a.status === "ready_for_review").length;
-  const name = ((prof?.portal_details as { preferred_name?: string } | null)?.preferred_name || (prof?.profile as { identity?: { full_name?: string } } | null)?.identity?.full_name || prof?.full_name || "").split(" ")[0];
+  const me = (prof?.profile as { identity?: { full_name?: string; citizenship?: string } } | null)?.identity;
+  const name = calledFrom(prof?.portal_details, me?.full_name || prof?.full_name, me?.citizenship) ?? "";
   const hour = localHour(prof?.timezone ?? "Africa/Lagos", now);
   const tod = hour < 12 ? "Morning" : hour < 17 ? "Afternoon" : "Evening";
 

@@ -1,4 +1,5 @@
 import "server-only";
+import { calledFrom } from "@/lib/names";
 import { admin } from "@/lib/supabase/admin";
 import { teamIds } from "@/lib/team";
 import { keyedHash, keyedHashes } from "@/lib/crypto";
@@ -56,12 +57,9 @@ export const isOptedOut = async (userId: string) => (await optedOut()).has(userI
 export const unsubscribeUrl = (userId: string) => `${SITE.url}/api/email/news?u=${userId}&t=${keyedHash(`news:${userId}`, "links").slice(0, 24)}`;
 export const validUnsubscribe = (userId: string, t: string) => !!t && [...keyedHashes(`news:${userId}`, "links"), ...keyedHashes(`news:${userId}`)].some((h) => h.slice(0, 24) === t);
 
-type Who = { id: string; email: string | null; full_name: string | null; billing_country: string | null; created_at: string; identity: { full_name?: string } | null; first: string | null; preferred: string | null };
-// what they like to be called: the preferred name, else the first name on their papers, else their full name's first
-const firstOf = (p: Who) => {
-  const n = (p.preferred || p.first || (p.identity?.full_name || p.full_name || "").trim().split(/\s+/)[0] || "").trim();
-  return n ? n[0].toUpperCase() + n.slice(1) : null;
-};
+type Who = { id: string; email: string | null; full_name: string | null; billing_country: string | null; created_at: string; identity: { full_name?: string; citizenship?: string } | null; first: string | null; preferred: string | null };
+// what they like to be called: the preferred name, else the first name on their papers, else what their full name says
+const firstOf = (p: Who) => calledFrom({ preferred_name: p.preferred ?? undefined, legal_first_name: p.first ?? undefined }, p.identity?.full_name || p.full_name, p.identity?.citizenship);
 
 export async function lastSignIns(): Promise<{ last: Map<string, string>; banned: Set<string> }> {
   const last = new Map<string, string>();

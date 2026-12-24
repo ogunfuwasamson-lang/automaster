@@ -244,6 +244,7 @@ The engine hooks the extension uses: `onFilled` (each answer put in), `beforeNex
 | `lib/mailer.ts`, `lib/ses.ts` | Ivyward's own email through up to four providers (Unosend, Resend, Brevo, SES), the next tried when one refuses |
 | `lib/email-layout.ts`, `lib/digest.ts`, `lib/weekly.ts`, `lib/activity.ts`, `lib/email-journey.ts`, `lib/mail-batch.ts` | The morning digest and Monday email: layout, the activity lines, the journey strip, sending in batches. An event shows in the feed or the digest only if `LABELS` in `lib/activity.ts` has words for it; while the AI is down the digest says the agents are paused |
 | `lib/notify.ts` | A notice to the applicant, once (keyed), with email only when asked for |
+| `lib/names.ts` | What to call someone, and their given and family names, worked out from a full name written in any country's order; says nothing when it can't tell |
 | `lib/alerts.ts`, `lib/redact.ts`, `lib/operator.ts` | The operator's alert emails (one per kind of failure an hour), with personal details taken out; where they go (`ADMIN_ALERT_EMAIL`, or the first staff account) |
 | `lib/gcal.ts`, `lib/calendar.ts` | Calendar invites |
 | `lib/calendar-sync.ts`, `lib/calendar-plan.ts` | Keeps a connected Google Calendar in step: deadlines and the dates schools emailed about, with reminders |

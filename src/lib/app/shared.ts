@@ -1,3 +1,4 @@
+import { calledFrom } from "@/lib/names";
 import "server-only";
 import { looksFor, lookOf, type Look } from "@/lib/app/looks";
 import { daysTo } from "@/lib/deadline";
@@ -82,10 +83,8 @@ export function essayCount(arts: ArtRow[] | null | undefined): { total: number; 
   return { total: essays.length, done, ready: essays.filter((x) => !cur(x)?.user_approved_at && cur(x)?.critique?.status === "ready").length };
 }
 
-// the first name they want to be called: what they told the forms, else the first word of their name
-export function firstNameOf(portal: unknown, fullName: string | null | undefined): string | null {
-  return ((portal as { preferred_name?: string } | null)?.preferred_name || fullName?.trim().split(/\s+/)[0] || "").trim() || null;
-}
+// what to call them: what they told the forms, else what their full name says (lib/names), else nothing
+export const firstNameOf = calledFrom;
 export const initialsOf = (name: string | null | undefined, email?: string | null) =>
   (name ?? "").trim().split(/\s+/).filter(Boolean).filter((_, i, a) => i === 0 || i === a.length - 1).map((w) => w[0]!.toUpperCase()).join("") || (email?.[0] ?? "I").toUpperCase();
 

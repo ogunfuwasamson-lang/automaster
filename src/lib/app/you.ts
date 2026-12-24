@@ -173,7 +173,7 @@ export async function profileView({ sb, user }: Auth) {
   const held = (letters.data ?? []).map((x) => JSON.stringify(x.extracted ?? ""));
   return {
     name,
-    firstName: firstNameOf(d, name),
+    firstName: firstNameOf(d, name, p.identity.citizenship),
     initials: initialsOf(name, user.email),
     email: user.email ?? null,
     joined: (prof.data?.created_at as string | null) ?? null,

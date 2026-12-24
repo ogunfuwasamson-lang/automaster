@@ -118,7 +118,7 @@ export async function homeView({ sb, user }: Auth) {
     shortlistRun(sb, now),
   ]);
   const profile = loadProfile(prof.data?.profile);
-  const name = firstNameOf(prof.data?.portal_details, profile.identity.full_name ?? prof.data?.full_name);
+  const name = firstNameOf(prof.data?.portal_details, profile.identity.full_name ?? prof.data?.full_name, profile.identity.citizenship);
   const apps = (appsQ.data ?? []) as unknown as HomeApp[];
   const paused = !!cords.data?.length;
 

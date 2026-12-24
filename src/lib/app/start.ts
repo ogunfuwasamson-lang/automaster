@@ -54,7 +54,7 @@ export async function startSession({ user }: Auth, o: { ref?: string; creator?: 
   if (Object.keys(patch).length) await db.from("profiles").update(patch).eq("id", user.id);
   const p = loadProfile(prof?.profile);
   const name = p.identity.full_name ?? (prof?.full_name as string | null) ?? o.name ?? null;
-  return { user: { id: user.id, email: user.email ?? null, name, firstName: firstNameOf(prof?.portal_details, name), initials: initialsOf(name, user.email) }, isNew: fresh && !setUp(p), needsSetup: !setUp(p), agreed: !!prof?.ai_agreed_at };
+  return { user: { id: user.id, email: user.email ?? null, name, firstName: firstNameOf(prof?.portal_details, name, p.identity.citizenship), initials: initialsOf(name, user.email) }, isNew: fresh && !setUp(p), needsSetup: !setUp(p), agreed: !!prof?.ai_agreed_at };
 }
 
 // their yes to AI reading what they add, asked once, before anything is sent to it

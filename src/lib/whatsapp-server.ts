@@ -1,4 +1,5 @@
 import "server-only";
+import { calledFrom } from "@/lib/names";
 import { createHash, randomUUID } from "node:crypto";
 import { admin } from "@/lib/supabase/admin";
 import { logEvent } from "@/lib/events";
@@ -141,9 +142,8 @@ export async function turnOff(userId: string): Promise<WhatsAppState> {
 
 async function firstName(userId: string): Promise<string> {
   const { data } = await db().from("profiles").select("full_name, profile, portal_details").eq("id", userId).maybeSingle();
-  const d = (data?.portal_details ?? {}) as Record<string, string | undefined>;
-  const full = d.preferred_name || d.legal_first_name || (data?.profile as { identity?: { full_name?: string } } | null)?.identity?.full_name || (data?.full_name as string | null) || "";
-  return full.trim().split(/\s+/)[0] ?? "";
+  const me = (data?.profile as { identity?: { full_name?: string; citizenship?: string } } | null)?.identity;
+  return calledFrom(data?.portal_details, me?.full_name || (data?.full_name as string | null), me?.citizenship) ?? "";
 }
 
 // ---- messages coming in (api/whatsapp/webhook) ----

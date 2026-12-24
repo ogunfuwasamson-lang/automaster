@@ -1,4 +1,5 @@
 import "server-only";
+import { nameParts, type NameParts } from "@/lib/names";
 import type { Auth } from "@/lib/app/http";
 import { answersOf, countAnswers, lookAgain } from "@/lib/app/answers";
 import { daysLeft, essayCount, NOT_ESSAYS, schoolBook, sentence, todayIso, type ArtRow, type School, isId } from "@/lib/app/shared";
@@ -226,7 +227,7 @@ export async function applicationView(auth: Auth, id: string) {
   const turn = turnOf({ status: a.status, runnerStatus: a.runner_status, reason: st.reason ?? null, note: a.runner_note, paused, essaysTotal: essays.length, essaysApproved: approved, essaysReady: essays.filter((e) => e.state === "ready").length, closed: before && (!!closed || (days !== null && days < 0)) });
   const who = questions.length && turn.who === "agents" ? "you" : turn.who;
   const details = (prof.data?.portal_details ?? {}) as PortalDetails;
-  const names = (me?.identity.full_name ?? "").trim().split(/\s+/).filter(Boolean);
+  const names = nameParts(me?.identity.full_name, me?.identity.citizenship);
   const groups = sheet ? answersOf(sheet) : [];
   const heard = decisionWindow({ status: ["submitted", "under_review", "interview", "waitlisted"].includes(a.status) ? a.status : "submitted", level: me ? levelOf(me) : "masters", submittedAt: a.submitted_at ?? (before ? today : null), deadline: a.target_deadline });
   const msgs = ((threads.data ?? []) as unknown as { id: string; messages: { id: string; direction: string; status: string; read_at: string | null; purpose: string | null; created_at: string }[] }[]).flatMap((t) => t.messages.filter((m) => m.status !== "cancelled").map((m) => ({ ...m, thread: t.id })));
@@ -301,8 +302,9 @@ export async function applicationView(auth: Auth, id: string) {
   };
 }
 
-function basicsFor(d: PortalDetails, names: string[], lives: string | null) {
-  const start: Record<string, string | null> = { legal_first_name: names[0] ?? null, legal_last_name: names.length > 1 ? names[names.length - 1] : null, country: lives };
+function basicsFor(d: PortalDetails, names: NameParts, lives: string | null) {
+  // a wrong guess at a legal name is worse than an empty box, so one that can't be told apart is left for them to type
+  const start: Record<string, string | null> = { legal_first_name: names.given, legal_last_name: names.family, country: lives };
   return basicsToAsk(d).map((key) => {
     const f = basicField(key);
     return { key, label: f?.label ?? key, kind: f?.kind ?? "text", options: f?.options ?? [], hint: f?.hint ?? null, needed: !!BASICS.find((b) => b.key === key)?.needed, start: start[key] ?? null };
@@ -361,7 +363,7 @@ export async function packetView(auth: Auth, id: string) {
   ]);
   const groups = sheet ? answersOf(sheet) : [];
   const essays = a.artifacts.filter((x) => !NOT_ESSAYS.includes(x.kind)).sort((x, y) => x.title.localeCompare(y.title)).map((e) => essayOf(e, busy));
-  const names = (me?.identity.full_name ?? "").trim().split(/\s+/).filter(Boolean);
+  const names = nameParts(me?.identity.full_name, me?.identity.citizenship);
   const d = (prof.data?.portal_details ?? {}) as PortalDetails;
   const legal = [d.legal_first_name, d.legal_middle_name, d.legal_last_name].filter(Boolean).join(" ") || me?.identity.full_name || null;
   return {

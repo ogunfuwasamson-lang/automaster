@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { calledFrom } from "@/lib/names";
 import { redirect } from "next/navigation";
 import {
   ArrowRight,
@@ -218,7 +219,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   if (!p.goals.study_level && !docCount && !apps?.length) redirect("/onboarding");
 
   // the name they asked to be called on forms wins; otherwise the first word of their name
-  const first = ((prof?.portal_details as { preferred_name?: string } | null)?.preferred_name || p.identity.full_name?.split(" ")[0] || "").trim();
+  const first = calledFrom(prof?.portal_details, p.identity.full_name, p.identity.citizenship) ?? "";
   const paused = !!cords?.length;
   // work waiting: for a submission credit (free accounts), for next month's research, for a check by the team (one
   // application past its ceiling), or on the monthly backstop (lib/credit-rules)
