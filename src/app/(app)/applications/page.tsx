@@ -7,6 +7,7 @@ import { TurnLine } from "@/components/ui/turn";
 import { turnOf } from "@/lib/who-next";
 import { ButtonLink } from "@/components/ui/button";
 import { BlockedBanner } from "@/components/runner/blocked-banner";
+import { appStoreUrl } from "@/lib/app-store";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Applications" };
@@ -58,7 +59,7 @@ export default async function Applications() {
         description="Soonest deadline first."
         actions={<ButtonLink href="/shortlist" variant="secondary">Add from shortlist</ButtonLink>}
       />
-      <BlockedBanner count={blocked} />
+      <BlockedBanner count={blocked} appUrl={appStoreUrl()} />
       {rows.length ? (
         <div className="space-y-8">
           {GROUPS.map(([title, statuses]) => {

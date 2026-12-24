@@ -9,6 +9,7 @@ import { scheduleConsolidate } from "@/agents/curator";
 import { drain } from "@/lib/jobs";
 import { recordDecision, type Decision } from "@/lib/decisions";
 import { kick } from "@/lib/kick";
+import { resolve } from "@/lib/notify";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -35,7 +36,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     .eq("user_id", uid)
     .maybeSingle();
   if (!a) return NextResponse.json({ error: "not found" }, { status: 404 });
-  if (a.status !== "pending") return NextResponse.json({ error: "already decided" }, { status: 409 });
+  if (a.status !== "pending") return NextResponse.json({ error: "That's already been answered." }, { status: 409 });
 
   const { decision, choice } = parsed.data;
 
@@ -52,7 +53,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     const { answerFill } = await import("@/lib/followups");
     const done = await answerFill(uid, a.payload as { followupId?: string; site?: string }, decision === "approve");
     if (decision === "approve") {
-      if (!done) return NextResponse.json({ error: "that form was already dealt with" }, { status: 409 });
+      if (!done) return NextResponse.json({ error: "That form has already been dealt with." }, { status: 409 });
       after(() => kick("/api/runner/work"));
     }
   }
@@ -69,7 +70,6 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     await dropUsApplications(uid, ((a.payload as { applicationIds?: string[] }).applicationIds ?? []).slice(0, 200));
   }
   if (a.kind === "us_visa_suspension" && decision === "reject") {
-    const { resolve } = await import("@/lib/notify");
     await resolve(uid, new RegExp(`^us-visa:${uid}$`)).catch(() => {});
   }
   // the decision watch's question ("Heard from UCL?"): their tap records the decision, or "not yet" backs off
@@ -117,7 +117,11 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     .eq("id", id)
     .eq("status", "pending")
     .select("id");
-  if (!upd?.length) return NextResponse.json({ error: "already decided" }, { status: 409 });
+  if (!upd?.length) return NextResponse.json({ error: "That's already been answered." }, { status: 409 });
+
+  // answered: its line in the bell goes
+  const form = a.kind === "fill_form" ? (a.payload as { followupId?: string }).followupId : null;
+  await Promise.all([resolve(uid, `decide:${id}`), form ? resolve(uid, `followup:${form}`) : null]).catch(() => {});
 
   await logEvent({
     userId: uid,

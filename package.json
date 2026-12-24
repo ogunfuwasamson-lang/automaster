@@ -10,7 +10,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "pack:extension": "python3 scripts/pack-extension.py",
-    "build:extension": "node scripts/build-extension.mjs"
+    "build:extension": "node scripts/build-extension.mjs",
+    "build:phone": "node scripts/build-phone.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.24.0",

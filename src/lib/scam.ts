@@ -42,3 +42,22 @@ export function scamSignals(o: { text: string; from?: string | null; subject?: s
 
 // what the inbox's scam pass searches Gmail for (beyond the applicant's schools): money words near the words scams use
 export const SCAM_QUERY = `newer_than:3d -in:trash -in:spam (scholarship OR admission OR "offer letter" OR visa OR accommodation OR apartment) ("processing fee" OR "western union" OR moneygram OR bitcoin OR "gift card" OR "release fee" OR "clearance fee" OR guaranteed OR "pay the deposit")`;
+
+export type Reason = { words: string; title: string; body: string };
+const flat = (s: string) => s.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\s+/g, " ").trim().toLowerCase();
+
+// the reasons worth showing: each one points at words that really are in the message, once, the clearest first
+export function realReasons(text: string, reasons: Reason[], most = 4): Reason[] {
+  const all = flat(text);
+  const seen: string[] = [];
+  const out: Reason[] = [];
+  for (const r of reasons) {
+    const words = r.words.trim().replace(/^["'\u201c\u2018]+|["'\u201d\u2019.,;:]+$/g, "");
+    const w = flat(words);
+    if (w.length < 3 || !r.title.trim() || !all.includes(w) || seen.some((x) => x.includes(w) || w.includes(x))) continue;
+    seen.push(w);
+    out.push({ words, title: r.title.trim().replace(/\.$/, ""), body: r.body.trim().replace(/\.$/, "") });
+    if (out.length === most) break;
+  }
+  return out;
+}

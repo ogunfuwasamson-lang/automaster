@@ -8,6 +8,13 @@ const IATA = /^[A-Z]{3}$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const ok = (from: string, to: string, date: string) => IATA.test(from) && IATA.test(to) && DATE.test(date);
 
+// a flight's times are the airports' own clocks: 13:40 in Lagos stays 13:40, whatever offset a provider adds. kept as if
+// they were UTC, which is how the plan and the apps read them back
+export function wallClock(s: string): string | null {
+  const m = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})/.exec((s ?? "").trim());
+  return m && !Number.isNaN(Date.parse(`${m[1]}T${m[2]}:00Z`)) ? `${m[1]}T${m[2]}:00.000Z` : null;
+}
+
 export function flightLinks(o: { from: string; to: string; date: string; adults?: number }): TripLink[] {
   const from = o.from.toUpperCase();
   const to = o.to.toUpperCase();

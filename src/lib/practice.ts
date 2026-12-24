@@ -39,7 +39,17 @@ as the coach (after each answer): feedback_good: what worked; feedback_improve: 
 never suggest saying anything untrue.
 after ${QUESTIONS_PER_SESSION} questions set done true and write summary: three short points and two stories from their profile worth preparing. until then done false and summary "".`;
 
-export async function practiceTurn(userId: string, o: { sessionId?: string | null; kind: PracticeKind; applicationId?: string | null; answer?: string | null }) {
+// "again": the questions they want another go at. A round of only those, as many as there are
+export const roundOf = (again?: string[]) => (again?.length ? Math.min(again.length, QUESTIONS_PER_SESSION) : QUESTIONS_PER_SESSION);
+export const roundNote = (again: string[] | undefined, asked: number) => {
+  const most = roundOf(again);
+  return [
+    again?.length ? `this is a short round of ${most}: they want another go at these questions, so ask only these, in this order, one at a time and nothing else:\n${again.slice(0, most).map((q, i) => `${i + 1}. ${q}`).join("\n")}` : "",
+    asked >= most ? "that was the last question: set done true and write the summary." : "",
+  ].filter(Boolean).join("\n");
+};
+
+export async function practiceTurn(userId: string, o: { sessionId?: string | null; kind: PracticeKind; applicationId?: string | null; answer?: string | null; again?: string[] }) {
   const db = admin();
   const sessionId = o.sessionId ?? randomUUID();
   const { data: turns } = await db.from("practice_turns").select("role, content").eq("user_id", userId).eq("session_id", sessionId).order("created_at").limit(40);
@@ -65,12 +75,12 @@ export async function practiceTurn(userId: string, o: { sessionId?: string | nul
     promptVersion: `practice-${o.kind}-v1`,
     system: o.kind === "visa" ? VISA_COACH : SCHOOL_COACH,
     cachePrefix: `the applicant (${LEVEL_LABEL[levelOf(profile)]}), from their profile:\n${JSON.stringify(await safeFactSheet(userId, profile))}`,
-    prompt: `${context || "(no programme given)"}\nquestions asked so far: ${asked}\n\n${transcript || "(the interview is starting: greet them in a sentence and ask the first question; feedback fields empty)"}`,
+    prompt: `${context || "(no programme given)"}\nquestions asked so far: ${asked}\n${roundNote(o.again, asked)}\n\n${transcript || "(the interview is starting: greet them in a sentence and ask the first question; feedback fields empty)"}`,
     schema: Turn,
     maxTokens: 1500,
   });
   const feedback = o.answer?.trim() ? { good: output.feedback_good, improve: output.feedback_improve, risk: output.feedback_risk } : null;
-  const done = output.done || asked >= QUESTIONS_PER_SESSION;
+  const done = output.done || asked >= roundOf(o.again);
   if (!done && output.next_question) await db.from("practice_turns").insert({ user_id: userId, session_id: sessionId, kind: o.kind, application_id: o.applicationId ?? null, role: "interviewer", content: output.next_question.slice(0, 1000), feedback });
   else if (feedback) await db.from("practice_turns").insert({ user_id: userId, session_id: sessionId, kind: o.kind, application_id: o.applicationId ?? null, role: "interviewer", content: "(end of the interview)", feedback });
   if (done) {

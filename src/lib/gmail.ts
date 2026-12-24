@@ -92,10 +92,11 @@ export function appUrl(): string {
 
 const redirectUri = () => `${appUrl()}/api/mail/callback`;
 
-export function authUrl(state: string): string {
+// back: where google returns to. the phone apps come back to a page of their own (lib/app/connect)
+export function authUrl(state: string, back = redirectUri()): string {
   const q = new URLSearchParams({
     client_id: process.env.GOOGLE_CLIENT_ID!,
-    redirect_uri: redirectUri(),
+    redirect_uri: back,
     response_type: "code",
     scope: GMAIL_SCOPES.join(" "),
     access_type: "offline",
@@ -117,8 +118,8 @@ async function tokenCall(body: Record<string, string>) {
   return json;
 }
 
-export async function connect(userId: string, code: string) {
-  const t = await tokenCall({ code, grant_type: "authorization_code", redirect_uri: redirectUri() });
+export async function connect(userId: string, code: string, back = redirectUri()) {
+  const t = await tokenCall({ code, grant_type: "authorization_code", redirect_uri: back });
   if (!t.refresh_token) throw new Error("google didn't return offline access; remove Ivyward from your google account permissions and connect again");
   if (!(t.scope ?? "").includes("gmail.send")) throw new Error("gmail send permission wasn't granted. tick the box on google's consent screen.");
   const claims = JSON.parse(Buffer.from((t.id_token ?? "..").split(".")[1] ?? "", "base64url").toString() || "{}") as { email?: string };

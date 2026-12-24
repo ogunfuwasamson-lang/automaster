@@ -9,7 +9,7 @@ import { dayLabel, shift } from "@/lib/move-plan";
 import { moveOn } from "@/lib/move-switches";
 import { monidReady } from "@/lib/monid";
 import { callTool } from "@/lib/monid-agent";
-import { carLinks, flightLinks, plusDays, stayLinks } from "@/lib/travel-links";
+import { carLinks, flightLinks, plusDays, stayLinks, wallClock } from "@/lib/travel-links";
 import type { TripOption } from "@/lib/move-types";
 
 // travel for an admitted applicant: flights that land a few days before orientation, somewhere to stay the first
@@ -20,7 +20,11 @@ import type { TripOption } from "@/lib/move-types";
 // numbers are passed through to the provider without being stored.
 
 const Flights = z.object({
-  offers: z.array(z.object({ airline: z.string(), price: z.number(), currency: z.string(), depart_at: z.string(), arrive_at: z.string(), stops: z.number(), duration: z.string(), baggage: z.string(), offer_id: z.string(), url: z.string() })),
+  offers: z.array(z.object({ airline: z.string(), price: z.number(), currency: z.string(), depart_at: z.string(), arrive_at: z.string(), stops: z.number(), duration: z.string(), baggage: z.string(), offer_id: z.string(), url: z.string(),
+    // the airports between, in order. [] when it's direct or the results don't name them
+    via: z.array(z.object({ city: z.string(), code: z.string(), arrive_at: z.string(), depart_at: z.string() })),
+    // what the fare rules say it costs, in the same currency. "" when the results don't say, "0" when it's free
+    change_fee: z.string(), cancel_fee: z.string() })),
 });
 const Stays = z.object({
   stays: z.array(z.object({ name: z.string(), price_total: z.number(), price_night: z.number(), currency: z.string(), area: z.string(), rating: z.string(), offer_id: z.string(), url: z.string() })),
@@ -32,6 +36,8 @@ const Status = z.object({ status: z.enum(["awaiting_payment", "paid", "booked", 
 
 const ISO = (s: string) => (s && !Number.isNaN(Date.parse(s)) ? new Date(s).toISOString() : null);
 const http = (u: string) => (/^https?:\/\/\S+$/i.test(u.trim()) ? u.trim() : null);
+// a fee the fare rules name: 0 is free, null is not known
+const fee = (s: string) => (/\d/.test(s) ? Math.round(Number(s.replace(/[^\d.]/g, ""))) : null);
 const money = (n: number, c: string) => `${c || "USD"} ${Math.round(n).toLocaleString("en-US")}`;
 
 type Search = { userId: string; jobId: string; appId: string; home: string; dest: string; depart: string; arrive: string; city: string; school: string };
@@ -49,7 +55,7 @@ async function searchFlights(s: Search, live: boolean): Promise<{ low: { price: 
   let low: { price: number; currency: string } | null = null;
   if (live) {
     const request = `one-way flight for 1 adult in economy from ${s.home} to ${s.dest}, departing ${s.depart} (arriving by ${s.arrive}), prices in USD`;
-    const read = { schema: Flights, promptVersion: "flights-read-v1", instruction: "list up to 8 flight offers, cheapest first: airline(s), total price and currency, departure and arrival as ISO date-times, number of stops, total duration, checked baggage included, the provider's offer id (exactly as given) and a booking link if the data has one." };
+    const read = { schema: Flights, promptVersion: "flights-read-v2", instruction: "list up to 8 flight offers, cheapest first: airline(s), total price and currency, departure and arrival as ISO date-times, number of stops, total duration, checked baggage included, the provider's offer id (exactly as given) and a booking link if the data has one. name each airport between with its local arrival and departure times when the results give them. change_fee and cancel_fee only from the fare rules shown, left empty when they are not there" };
     // Jinko gives bookable offers (option b); Google Flights through SerpApi is the fallback, for prices and links only
     let provider = "jinko";
     let r = await callTool({ userId: s.userId, agent: "travel", jobId: s.jobId, provider: "jinko", endpoint: "/flights/search", request, ttlHours: 6, read }).catch(() => null);
@@ -59,7 +65,7 @@ async function searchFlights(s: Search, live: boolean): Promise<{ low: { price: 
     }
     const offers = (r?.data.offers ?? []).filter((o) => o.price > 0).sort((a, b) => a.price - b.price).slice(0, 6);
     for (const o of offers)
-      rows.push({ kind: "flight", source: `monid:${provider}`, title: `${o.airline || "Flight"}: ${s.home} to ${s.dest}`, detail: [o.stops === 0 ? "direct" : `${o.stops} stop${o.stops === 1 ? "" : "s"}`, o.duration, o.baggage].filter(Boolean).join(" · "), price: o.price, currency: o.currency || "USD", starts_at: ISO(o.depart_at), ends_at: ISO(o.arrive_at), url: http(o.url), offer_ref: provider === "jinko" ? o.offer_id || null : null });
+      rows.push({ kind: "flight", source: `monid:${provider}`, title: `${o.airline || "Flight"}: ${s.home} to ${s.dest}`, detail: [o.stops === 0 ? "direct" : `${o.stops} stop${o.stops === 1 ? "" : "s"}`, o.duration, o.baggage].filter(Boolean).join(" · "), price: o.price, currency: o.currency || "USD", starts_at: wallClock(o.depart_at), ends_at: wallClock(o.arrive_at), url: http(o.url), offer_ref: provider === "jinko" ? o.offer_id || null : null, raw: { via: o.via.filter((v) => v.city || v.code).slice(0, 4).map((v) => ({ ...v, arrive_at: wallClock(v.arrive_at) ?? "", depart_at: wallClock(v.depart_at) ?? "" })), takes: o.duration || null, bags: o.baggage || null, change: fee(o.change_fee), cancel: fee(o.cancel_fee) } });
     if (offers[0]) low = { price: offers[0].price, currency: offers[0].currency || "USD" };
   }
   for (const l of links) rows.push({ kind: "flight", source: "links", title: `Search on ${l.label}`, detail: `${s.home} to ${s.dest}, ${dayLabel(s.depart)}`, price: null, currency: null, starts_at: null, ends_at: null, url: l.url, offer_ref: null });

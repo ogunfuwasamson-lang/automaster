@@ -15,9 +15,10 @@ audit's fixes, migrations to 0058).
 | `src/components/` | React components, grouped by area |
 | `src/content/` | Written library content (guides, university notes, glossary) |
 | `src/middleware.ts` | Sign-in gate; lists the public paths |
-| `supabase/migrations/` | Database schema, numbered (`0001_init.sql` to `0058`: 59 files, as 0013 was never used and 0043 and 0044 have two files each); `cron.sql` schedules the worker from `pg_cron` (a backup to Agent37's scheduler) |
+| `supabase/migrations/` | Database schema, numbered (`0001_init.sql` to `0059`: 60 files, as 0013 was never used and 0043 and 0044 have two files each); `cron.sql` schedules the worker from `pg_cron` (a backup to Agent37's scheduler) |
 | `supabase/functions/` | Edge functions that load the institution registries into `hed_institutions` (`import-hed`, `import-ipeds`, `import-ofs`) |
 | `extension/` | The Chrome extension (built from source by `scripts/build-extension.mjs`, `npm run build:extension`) |
+| `phone/` | The form engine for the phone apps (built by `scripts/build-phone.mjs`, `npm run build:phone`), and the made-up school people can watch it fill in (`phone/demo/`) |
 | `deploy/agent37/` | Production deploy: `deploy.sh`, `Dockerfile`, `cron.mjs` (hits `/api/worker` every 60s), `front.mjs`, `start.sh`, `healthy.sh` (is a server up, and does it stay up), `clean-key.sh` and `try-key.sh` (a new Supabase key without what was pasted along with it, and does it work), `env.example` (every setting's name) |
 | `deploy/cloudflare/` | `worker.js`: forwards tryivyward.com to the Agent37 instance with the visitor's domain and country |
 | `.github/workflows/` | `ci.yml` (types, lint, tests on every push and pull request), `deploy-agent37.yml` (deploys once `ci.yml` has passed on `main`), `fetch-registries.yml`, `load-funding.yml` (the funding catalog into Supabase), `refresh-funding.yml` (its quarterly re-collection), `apply-seed.yml` (where ~500 schools' applications start), `facebook-video.yml` (posts one video to the Facebook Page) |
@@ -126,7 +127,7 @@ The part most fixes touch. Read in this order:
 | `lib/engine-types.ts` | The engine's shapes: a page as read, what is remembered between pages, how a run can end |
 | `lib/engine-words.ts` | What the words on a page mean: which kind of page, which button, what a refusal says. Pure, so a new rule starts here with a test |
 | `lib/engine-acts.ts` | Reading the page in the browser and the single acts on it: look, find, click, type |
-| `lib/engine-fill.ts` | Putting the answers on the page (text, lists, dates, tick boxes, files) and checking what it then shows |
+| `lib/engine-fill.ts` | Putting the answers on the page (text, lists, dates, tick boxes, files) and checking what it then shows. A form drawn again after an answer (PeopleSoft, .NET) is waited for, and its questions found again by name |
 | `lib/engine-look.ts` | Steps chosen from a screenshot when the page can't be read as text, and the check before anything is submitted |
 | `lib/engine-nav.ts` | Getting to the application: the way in, an emailed code, a forgotten password, what to do when stuck |
 | `lib/runner-dom.ts` | Injected into every portal page: reads fields and buttons (including inside shadow DOM and Salesforce components), applies fills, picks options; says whether the page is a bot check waiting to be answered, a page to pay on, or a real "submitted" |
@@ -134,7 +135,6 @@ The part most fixes touch. Read in this order:
 | `lib/fillsheet.ts` | Every answer a portal may ask, built from the applicant's profile; label → key rules |
 | `lib/visa-need.ts` | "Do you need a visa?": yes or no only when it's certain, by country code; otherwise the applicant is asked |
 | `lib/runner-map.ts` | Maps a page's fields to fill-sheet keys (rules first, the model picks keys, never values) |
-| `lib/same-answer.ts` | Which choice on a form is the applicant's answer: words compared whole, a country or a university by which one it is. When none of them is, there's no answer, however near one comes (Niger isn't Nigeria) |
 | `lib/runner.ts` | Model-backed field mapping and decisions for fields the rules don't cover |
 | `lib/runner-guard.ts` | Stops a run that keeps failing on the same page; rechecks back off; after three runs in a day a run gets a smaller budget (`leanRun()`) |
 | `lib/requeue.ts` | When a stopped application restarts by itself (profile change, Gmail connected, sweeps, left "running" with no job) |
@@ -150,7 +150,9 @@ The part most fixes touch. Read in this order:
 | `lib/profile-answers.ts`, `lib/question-filter.ts` | Whether the profile already answers a form's question before it goes to the applicant; questions never put to them (security answers, placeholders) |
 | `lib/net-errors.ts` | The reason a site's server gave for refusing a save, when the page hides it |
 | `lib/upload-limits.ts`, `lib/file-fit.ts`, `lib/doc-pdf.ts`, `lib/pdf.ts` | What an upload box takes; a document made to fit it (photo to JPG, Word to PDF); essays as text PDFs |
-| `lib/labels.ts`, `lib/country-codes.ts` | Label clean-up (bundled into the extension); country names to ISO codes for boxes that take one |
+| `lib/labels.ts` | Label clean-up (bundled into the extension) |
+| `lib/same-answer.ts` | Which choice on a school's list is the applicant's answer. The answer itself or nothing: Niger is never Nigeria. What isn't there goes to the agent, then to the applicant. It also turns down a look-alike the agent picks |
+| `lib/country-codes.ts` | Every country by its codes, its names in about 24 languages and its people ("Nigerian"), and languages by name |
 | `lib/portal-progress.ts` | What the applicant sees of a run: milestones and one plain sentence |
 | `lib/plain-note.ts` | The agents' notes in the app's words ("the school's site", not "the portal"), changed where a person reads them |
 | `lib/stops.ts`, `lib/restart.ts` | Every way agent work stops, sorted by what restarts it; the operator's restart buttons (with a dry run) |
@@ -161,6 +163,39 @@ The part most fixes touch. Read in this order:
 | `app/api/runner/*` | Endpoints the Chrome extension calls (tasks, engine, map, check; `panel` for questions, run history, corrections, tab facts and status checks) |
 | `extension/` | The Chrome extension that runs the same engine in the applicant's browser (see below) |
 | `app/(app)/applications/[id]/run-history.tsx` | Portal history on the application page: pages filled (labels), pictures, status checks |
+
+## Every portal's own style
+
+Schools buy their forms from dozens of companies, so nothing here knows one school's page. A page is read the way a
+person reads it; what the rules can't settle goes to the model, then to a numbered screenshot, then to one tap by the
+applicant with the answer ready.
+
+| File | Role |
+|---|---|
+| `lib/runner-controls.ts` | The part of the page reader that knows controls: finds what a person would take for a question and its answer box, whatever it's built from. Injected into the page as text, so no backticks and no `${` inside |
+| `lib/engine-controls.ts` | Working the controls that aren't plain boxes: lists that open when pressed, boxes that search as you type, calendars, a date in three parts, phone numbers with a country beside them. Never leaves a wrong answer: one that didn't take is cleared and said |
+| `lib/other-languages.ts` | What buttons and pages mean in about twenty languages, and where a site's English version is |
+| `lib/dial-codes.ts` | Every country's calling code |
+| `scripts/dom-helper.mjs` | Joins the page reader's parts into the one script the extension and the phone apps inject |
+
+## The phone apps
+
+The iPhone app has its own repository; what it reads and sends is in `docs/APP_API.md`. The server's side:
+
+| File | Role |
+|---|---|
+| `app/api/app/v1/*` | The app's own routes: one answer per screen (GET), and the few things only an app sends (sign-in, alerts, purchases, a programme they found). Everything else it changes goes through the website's routes |
+| `lib/bearer.ts`, `lib/supabase/server.ts` | The app sends the same Supabase session as `Authorization: Bearer`; only something shaped like a session token counts, never the extension's keys |
+| `lib/app/` | The answers: `home.ts`, `applications.ts`, `explore.ts`, `inbox.ts`, `move.ts`, `you.ts`, `start.ts`; `decide.ts` (each question the agents ask, in words, and what it needs back); `http.ts` (reads, with an empty 304 when nothing changed), `write.ts`, `answers.ts` (what a form is filled from, in words), `agent-lines.ts` (what the agents are doing this minute), `looks.ts` (each school's landmark and colour), `connect.ts` (Gmail and Calendar from the app), `shared.ts` |
+| `lib/app/contract.ts`, `scripts/app-models.mjs`, `tests/app-samples.ts` | The shape of every answer, written out as the app's own Swift types, and made-up answers the app's previews and tests run on. Change a view, run both, and the app won't build until it handles the change |
+| `lib/phone.ts` | A form that needs the applicant's own device: the app on their phone by default, Chrome when they have no app, the site refuses phones, or they chose it (`ownBrowser()`) |
+| `phone/src/` | The third home of the form engine: `phone-page.ts` (the page, driven through the app), `hands.ts` (the only code that runs in the school's page), `run.ts` (one run), `main.ts` (the calls between app and engine), `mask.ts` (private numbers never leave the phone) |
+| `lib/push.ts`, `lib/push-rules.ts` | Alerts and the live card on the Lock Screen, sent once a minute from the notices we already raise; which go, how they're worded and when they wait for the morning |
+| `lib/apple-keys.ts`, `lib/apple-account.ts`, `lib/apple-store.ts` | Signed notes to and from Apple; Sign in with Apple, given back when an account is deleted; credits and Pro bought in the app, refunds and renewals (`app/api/billing/apple`) |
+| `lib/connected.ts` | What follows once Gmail or Calendar is connected, for the website and the app alike |
+| `lib/app-store.ts`, `app/(app)/get-app/` | Where the website offers the app first, once `APP_STORE_URL` is set |
+| `app/api/auth/email-code/route.ts` | Signing in with an emailed code; Apple's reviewer signs in with a password (`APP_REVIEW_EMAIL`) |
+| `0059_phone_apps.sql` | Installs and their alert addresses, live cards, store purchases, Apple's sign-in keys, alert choices, the yes to AI reading their details |
 
 ## The Chrome extension (`extension/`)
 
@@ -201,12 +236,15 @@ The engine hooks the extension uses: `onFilled` (each answer put in), `beforeNex
 | `app/api/mail/*` | Gmail connect and callback |
 | `lib/inbox.ts`, `lib/mail-text.ts` | Reads school emails and classifies them; an email as readable plain text |
 | `lib/inbox-cadence.ts`, `lib/gmail-push.ts`, `lib/gmail-push-rules.ts` | How often each inbox is read; Gmail push (Pub/Sub) with polling as the fallback (`docs/GMAIL_PUSH.md`, `0044_gmail_push.sql`) |
+| `lib/reply-notice.ts` | What the bell and the phone say when a school has written: who, never what. Pure, tested |
+| `lib/doc-facts.ts` | What was read in a document, as short lines for its page: the degree, the average, the dates |
 | `lib/followups.ts` | What a school email asks for: dates on the calendar, and forms the agents fill in once the applicant has said yes (`fill_form` in `approvals`) |
 | `lib/mail-trust.ts` | Did this email come from who it says: shared mail services, and what Google confirmed about the sender |
 | `lib/outbox.ts`, `lib/mime.ts` | Outgoing mail: the agents' drafts wait for the applicant's yes (one notice per application), then an undo window |
 | `lib/mailer.ts`, `lib/ses.ts` | Ivyward's own email through up to four providers (Unosend, Resend, Brevo, SES), the next tried when one refuses |
 | `lib/email-layout.ts`, `lib/digest.ts`, `lib/weekly.ts`, `lib/activity.ts`, `lib/email-journey.ts`, `lib/mail-batch.ts` | The morning digest and Monday email: layout, the activity lines, the journey strip, sending in batches. An event shows in the feed or the digest only if `LABELS` in `lib/activity.ts` has words for it; while the AI is down the digest says the agents are paused |
 | `lib/notify.ts` | A notice to the applicant, once (keyed), with email only when asked for |
+| `lib/names.ts` | What to call someone, and their given and family names, worked out from a full name written in any country's order; says nothing when it can't tell |
 | `lib/alerts.ts`, `lib/redact.ts`, `lib/operator.ts` | The operator's alert emails (one per kind of failure an hour), with personal details taken out; where they go (`ADMIN_ALERT_EMAIL`, or the first staff account) |
 | `lib/gcal.ts`, `lib/calendar.ts` | Calendar invites |
 | `lib/calendar-sync.ts`, `lib/calendar-plan.ts` | Keeps a connected Google Calendar in step: deadlines and the dates schools emailed about, with reminders |
@@ -261,6 +299,7 @@ Questions and documents:
 | `lib/programme-name.ts` | Programme and school names tidied, and placeholders ("Not stated") refused before they're saved |
 | `lib/review-ready.ts`, `lib/instructions.ts` | "Ready for you" when the writers finish, with reminders; what the applicant told the agents about one application, kept as events |
 | `lib/decisions.ts`, `lib/admission-rules.ts`, `lib/admission-state.ts` | Recording a school's decision; whether a letter or email backs an admission |
+| `lib/decision-words.ts` | The buttons under each question the agents ask, the same on the website and in the app, and the address that opens one question |
 | `lib/scholarships.ts`, `lib/scholarship-kind.ts` | Applying for a scholarship as an application whose programme is the award |
 | `lib/fit.ts`, `lib/match-rules.ts`, `lib/matches.ts`, `lib/kickoff.ts` | Shortlist rules the model can't override; instant matches from the checked library (no model call); a new applicant's first shortlist jumps the queue |
 | `lib/library-targets.ts` | Which searches grow the checked programme list most usefully (`agents/library`) |
@@ -275,6 +314,7 @@ Questions and documents:
 | `lib/waiting.ts` | One list of what's waiting on the applicant, each with one button; `firstThing()` picks the one the home screen opens with |
 | `lib/who-next.ts`, `components/ui/turn.tsx` | Whose turn it is on an application (you, the agents, the school), in one line |
 | `lib/journey-map.ts`, `lib/journey-steps.ts` | The whole journey from profile to first day in school, as a map; the steps after an admission by destination |
+| `lib/ask-cards.ts` | The cards under an answer from Ivyward AI in the apps: the applications it's about, or the letter that's waiting |
 | `lib/assistant.ts`, `lib/chat-routing.ts` | Ivyward AI's view of the season and the actions it hands to the agents; which model a chat turn goes to |
 | `components/home/`, `components/chat/` | The dashboard's cards (today, deadlines, journey map, weekly report, new for you) and the chat dock (on a phone it opens from the tab bar's "Ask") |
 | `components/billing/after-paying.tsx` | What the credits page says after a payment, and that the agents are paused when they are |
@@ -361,7 +401,7 @@ the search term people type (llms.txt, structured data keywords) or a school's o
 ## The signed-in app (`src/app/(app)/`)
 
 `dashboard`, `applications` (and `[id]` with the runner panel), `shortlist`, `documents`, `interview`, `profile`,
-`messages`, `logins`, `reports`, `settings` (Gmail, Chrome, controls), `connect-chrome`, `move` and `practice` (after an
+`messages`, `logins`, `reports`, `settings` (Gmail, Chrome, controls), `connect-chrome`, `get-app`, `move` and `practice` (after an
 admission). The shortlist's Funding tab (`?view=scholarships`) lists matched awards soonest deadline first, filters by
 level and destination, and lets the student mark each one (applying, applied, awarded with the amount, not awarded,
 not for me: `lib/funding-status.ts`, `api/funding/[id]`). Onboarding is `app/onboarding/`;
@@ -401,7 +441,6 @@ accounts are listed in `lib/team.ts`. Staff verdicts on catalog records are save
 |---|---|
 | `engine-e2e.test.ts` | The runner against fake portals in a real browser (sign-up, sign-in, Slate, PeopleSoft, Salesforce, uploads…) |
 | `runner-guard.test.ts`, `school-id.test.ts`, `issued-login.test.ts` | Runner rules, label mapping, email parsing |
-| `same-answer.test.ts` | Which choice on a form is the answer, and that a look-alike never is |
 | `ai-health.test.ts`, `pricing.test.ts` | Outages, enum repair, cost |
 | `policy.test.ts`, `security.test.ts` | The dial and security guards |
 | `db.test.ts` | Database rules, and every column the code reads exists (needs `TEST_DATABASE_URL`) |
@@ -424,6 +463,11 @@ accounts are listed in `lib/team.ts`. Staff verdicts on catalog records are save
 | `file-copies.test.ts` | What the hourly sweep sends and drops, and when it refuses to drop anything |
 | `kick.test.ts` | Which machine background work runs on, and what happens when the second one is down |
 | `cloudflare-worker.test.ts`, `unsubscribe.test.ts`, `staff-and-health.test.ts` | What Cloudflare may keep and who may frame us; stop links that ask first; the staff check in front of every staff route, the health check |
+| `form-controls.test.ts`, `portal-styles.test.ts`, `other-languages.test.ts` | The engine on every kind of control, on seven application systems' page styles, and on forms in other languages |
+| `phone-engine.test.ts`, `phone-server.test.ts` | A whole form through the phone engine in a real browser; where a form goes (phone first), what the server lets a phone do |
+| `app-questions.test.ts` | What the agents ask, in the app's words; what a school's email becomes on the bell and the phone |
+| `app-api.test.ts`, `profile-app.test.ts`, `own-programme.test.ts` | Every answer the app reads, against a real database; goals and details; a programme they found themselves |
+| `apple.test.ts`, `push.test.ts` | Purchases, refunds, renewals and forged notes; which notices become alerts, their words, quiet hours |
 | `import-loops.test.ts` | No two files need each other to load |
 | `docs.test.ts` | These docs: every module is on this map, every file they name exists, the newest migration is mentioned |
 | `worker-schedule.test.ts`, `caught.test.ts`, `mail-batch.test.ts`, `admin-rollup.test.ts` | The worker's clock, failed passes, mail batches, the console's rollup |

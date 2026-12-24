@@ -3,6 +3,7 @@ import { isTermAnswer } from "@/lib/intake";
 import { admin } from "@/lib/supabase/admin";
 import { getProfile, updateProfile } from "@/lib/profile-store";
 import { answerFor } from "@/lib/runner-map";
+import { sameOption } from "@/lib/same-answer";
 import type { FillSheet } from "@/lib/fillsheet";
 import { confirmFact } from "@/lib/profile";
 import { PORTAL_DETAIL_FIELDS, detailFor } from "@/lib/portal-fields";
@@ -34,14 +35,9 @@ const detailKey = (k?: string) => (!k ? null : k.startsWith("dob_") ? "date_of_b
 
 export type OpenQuestion = { id: string; question: string; options: string[]; field_type: string | null; sheet_key: string | null; school: string | null; application_id: string | null };
 
-const nrm = (x: string) => x.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-
 // the option on this form that says the same as an earlier answer ("English" -> "English (Anglais)")
 export function matchOption(value: string, options: string[]): string | null {
-  const v = nrm(value);
-  if (!v) return null;
-  const opts = options.filter((o) => o && !/^(select|choose|please|--)/i.test(o.trim()));
-  return opts.find((o) => nrm(o) === v) ?? opts.find((o) => nrm(o).length >= 3 && v.length >= 3 && (nrm(o).startsWith(v) || v.startsWith(nrm(o)) || nrm(o).split(" ").includes(v))) ?? null;
+  return sameOption(value, options.filter(Boolean));
 }
 
 // called when an agent stops on a form: one open question per distinct question, whichever school asked first.

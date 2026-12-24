@@ -43,8 +43,21 @@ export async function recordDecision(
       }
     } else await enqueue({ userId, agent: "admission", task: "check", payload: { applicationId }, idempotencyKey: `admission-check:${applicationId}:${Date.now()}` });
   }
+  if (source === "user") await answered(userId, applicationId, decision).catch(() => {});
   await afterDecision(userId, applicationId, decision).catch(() => {});
   return { ok: true };
+}
+
+// they told us themselves: a question still waiting about the same thing ("Heard from UCL?", or the school's own email
+// with the same answer) isn't one any more
+async function answered(userId: string, applicationId: string, decision: Decision) {
+  const db = admin();
+  const { data } = await db.from("approvals").select("id, kind, payload").eq("user_id", userId).eq("application_id", applicationId).eq("status", "pending").in("kind", ["decision_check", "record_decision"]);
+  const ids = (data ?? []).filter((a) => a.kind === "decision_check" || (a.payload as { decision?: string } | null)?.decision === decision).map((a) => a.id as string);
+  if (!ids.length) return;
+  await db.from("approvals").update({ status: "cancelled", decided_at: new Date().toISOString() }).in("id", ids);
+  const { resolve } = await import("@/lib/notify");
+  for (const id of ids) await resolve(userId, `decide:${id}`);
 }
 
 // the agents' next move on each decision, whoever recorded it (founder, 4 dec 2026: proactive, not waiting):

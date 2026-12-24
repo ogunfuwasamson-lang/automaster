@@ -1,5 +1,6 @@
 // the dashboard's one list of what's waiting on the applicant: each thing once, each with one button. stops on our
 // side (a portal page the agents can't get past) aren't on it: the operator has those. pure.
+import { ownDeviceAsk } from "@/lib/app-store";
 import { yourTurn } from "@/lib/portal-progress";
 import type { Task } from "@/lib/today";
 
@@ -17,11 +18,19 @@ export type WaitApp = {
   attested: boolean;
   fee?: number | null;
   questions?: number;
+  phoneRefused?: boolean; // the school's site turns phones away as well
 };
 
 export type WaitSetup = { id: string; title: string; body?: string | null; href?: string | null; action_label?: string | null; urgent?: boolean | null };
 
 const ESSAY = (n: number) => `${n} ${n === 1 ? "piece" : "pieces"}`;
+
+// the phone first, and Chrome on a computer when that's what is left (lib/app-store)
+function ownDevice(a: WaitApp) {
+  const ask = ownDeviceAsk(a.school, { id: a.id, phoneRefused: a.phoneRefused });
+  const phone = ask.href.startsWith("/get-app");
+  return { title: ask.title, body: phone ? "This school's application site only trusts your own device. Your agents fill in the form in the app." : "This school's application site only lets your own browser in. Free, about two minutes on a computer.", href: ask.href, action: ask.action };
+}
 
 export function appWaiting(a: WaitApp): WaitItem | null {
   const at = `/applications/${a.id}`;
@@ -47,7 +56,9 @@ export function appWaiting(a: WaitApp): WaitItem | null {
       return { ...base, title: `Pay ${a.school}'s ${a.fee ? `$${a.fee} ` : ""}application fee`, body: "Everything else is filled in.", href: `${at}?pay=1#pay`, action: "Pay" };
     case "captcha":
     case "blocked":
-      return { ...base, title: `Add Ivyward to Chrome to finish ${a.school}`, body: "This school's application site only lets your own browser in. Free, about two minutes on a computer.", href: `/connect-chrome?then=${a.id}`, action: "Add to Chrome" };
+      return { ...base, ...ownDevice(a) };
+    case "phone":
+      return { ...base, title: `Carry on with ${a.school}'s form on your phone`, body: "Open the Ivyward app. Your agents fill it in there, and you press Submit.", href: `${at}#form`, action: "Carry on" };
     case "credits":
       return { ...base, title: `Add credits to carry on with ${a.school}`, body: "The agents stopped where they were and start again as soon as you have credits.", href: "/credits", action: "Add credits" };
     case "question":
@@ -69,9 +80,9 @@ export function appWaiting(a: WaitApp): WaitItem | null {
 // the whole list: applications first (most urgent first), then setup asks the applications don't already cover
 export function waitingList(apps: WaitApp[], setup: WaitSetup[] = []): WaitItem[] {
   const items = apps.map(appWaiting).filter((x): x is WaitItem => !!x);
-  const chrome = items.some((i) => i.href.startsWith("/connect-chrome"));
+  const device = items.some((i) => /^\/(connect-chrome|get-app)/.test(i.href));
   for (const n of setup) {
-    if (chrome && /chrome/i.test(`${n.title} ${n.href ?? ""}`)) continue;
+    if (device && /chrome|\/get-app/i.test(`${n.title} ${n.href ?? ""}`)) continue;
     items.push({ key: `setup:${n.id}`, title: n.title, body: n.body ?? undefined, href: n.href ?? "/dashboard", action: n.action_label ?? "Open", urgent: !!n.urgent });
   }
   return items.sort((a, b) => Number(!!b.urgent) - Number(!!a.urgent));

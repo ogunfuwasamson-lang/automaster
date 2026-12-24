@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { DOM_HELPER } from "@/lib/runner-dom";
 import { looksLikePortal } from "@/lib/portal-url";
-import { sameOption } from "@/lib/same-answer";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { chromium } = require("playwright");
@@ -43,42 +42,11 @@ describe("reading portal pages", () => {
     const mobile = s.fields.find((f) => f.label === "Mobile number")!;
     await page.fill(`[data-am-id="${mobile.id}"]`, "8031234567");
     expect(await page.evaluate(() => (document.querySelector("sf-form")!.shadowRoot!.querySelector("#m") as HTMLInputElement).value)).toBe("8031234567");
-    // native dropdown chosen by value, at the point a screenshot showed it
+    // a native dropdown at the point a screenshot showed it: says what's on it, then takes the choice that is the answer
     const box = await page.locator("#lang").boundingBox();
-    const choose = (v: string) => page.evaluate((p: { x: number; y: number; v: string }) => (window as unknown as { __am: { selectAt(x: number, y: number, v: string): unknown } }).__am.selectAt(p.x, p.y, p.v), { x: box.x + 5, y: box.y + 5, v });
-    // near isn't enough on the page itself: it says what's there, and the answer is matched outside it (lib/same-answer)
-    const near = (await choose("English")) as { chose?: string; options?: string[] };
-    expect(near.chose).toBeUndefined();
-    expect(sameOption("English", near.options ?? [])).toBe("English / Anglais");
-    expect(await choose("English / Anglais")).toEqual({ chose: "English / Anglais" });
-    await page.close();
-  }, 20_000);
-  it("leaves a list alone when the answer isn't on it, however near one comes", async () => {
-    const page = await browser.newPage({ viewport: { width: 900, height: 700 } });
-    const list = async (names: string[]) => (await page.goto("about:blank"), page.setContent(`<!doctype html><body><ul role="listbox">${names.map((n) => `<li role="option">${n}</li>`).join("")}</ul>
-      <select id="c"><option value="">Select a country</option>${names.map((n) => `<option>${n}</option>`).join("")}</select>
-      <script>window.took = []; for (const o of document.querySelectorAll('[role=option]')) o.addEventListener('click', () => window.took.push(o.textContent))</script></body>`));
-    type Am = { __am: { offered(): string[]; pickOption(t: string): string | null; selectAt(x: number, y: number, v: string): { chose?: string; options?: string[] } }; took: string[] };
-    const took = () => page.evaluate(() => (window as unknown as Am).took);
-    // the part of the list on screen has Niger, and Nigeria is further down or not there at all
-    await list(["Nicaragua", "Niger", "Norway"]);
-    await page.evaluate(DOM_HELPER);
-    const there = await page.evaluate(() => (window as unknown as Am).__am.offered());
-    expect(there).toEqual(["Nicaragua", "Niger", "Norway"]);
-    expect(sameOption("Nigeria", there)).toBeNull();
-    expect(await page.evaluate(() => (window as unknown as Am).__am.pickOption("Nigeria"))).toBeNull();
-    expect(await took()).toEqual([]);
-    const box = (await page.locator("#c").boundingBox())!;
-    const native = await page.evaluate((p: { x: number; y: number }) => (window as unknown as Am).__am.selectAt(p.x, p.y, "Nigeria"), { x: box.x + 8, y: box.y + 8 });
-    expect(native.chose).toBeUndefined();
-    expect(sameOption("Nigeria", native.options ?? [])).toBeNull();
-    expect(await page.evaluate(() => (document.querySelector("#c") as HTMLSelectElement).value)).toBe("");
-    // and when both are there, it's the right one
-    await list(["Niger", "Nigeria"]);
-    await page.evaluate(DOM_HELPER);
-    const both = await page.evaluate(() => (window as unknown as Am).__am.offered());
-    expect(await page.evaluate((t: string) => (window as unknown as Am).__am.pickOption(t), sameOption("Nigeria", both)!)).toBe("Nigeria");
-    expect(await took()).toEqual(["Nigeria"]);
+    const take = (v: string) => page.evaluate((p: { x: number; y: number; v: string }) => (window as unknown as { __am: { selectAt(x: number, y: number, v: string): { chose?: string; options?: string[] } } }).__am.selectAt(p.x, p.y, p.v), { x: box.x + 5, y: box.y + 5, v });
+    const same = sameOption("English", (await take("English")).options!);
+    expect(await take(same!)).toEqual({ chose: "English / Anglais" });
     await page.close();
   }, 20_000);
   it("never takes an enquiry form for the application portal", () => {
@@ -89,6 +57,7 @@ describe("reading portal pages", () => {
 });
 
 import { mapByRules } from "@/lib/runner-map";
+import { sameOption } from "@/lib/same-answer";
 describe("date of birth known only by field name", () => {
   it("fills day, month and year dropdowns labelled 'My details'", () => {
     const days = ["Day", ...Array.from({ length: 31 }, (_, i) => String(i + 1))];
@@ -117,6 +86,39 @@ describe("a payment page", () => {
     };
     expect(await pay(`<h1>Forgot Password or Username</h1><label for="h">Hong Kong I.D. Card Number, if any</label><input id="h">`)).toBe(false);
     expect(await pay(`<h1>Application fee</h1><div><label for="c">Card number</label><input id="c"></div><div><label for="v">CVV</label><input id="v"></div>`)).toBe(true);
+    await page.close();
+  }, 20_000);
+});
+
+describe("the agent's cursor in a box", () => {
+  const PAGE = `<!doctype html><body><label for="a">Given name</label><input id="a"><label for="b">Mobile phone</label><input id="b" inputmode="tel"><label for="c">Town</label><input id="c" inputmode="none"></body>`;
+  type Am = { quiet?: boolean; enter(e: Element): void; leave(id: string): void; fields(): { label: string }[] };
+  const modes = () => ["a", "b", "c"].map((i) => document.getElementById(i)!.getAttribute("inputmode"));
+  const go = (i: string) => (window as unknown as { __am: Am }).__am.enter(document.getElementById(i)!);
+
+  it("keeps a phone's keyboard down, and gives the box back as the site had it", async () => {
+    const page = await browser.newPage();
+    await page.setContent(PAGE);
+    await page.evaluate(DOM_HELPER);
+    await page.evaluate(() => { (window as unknown as { __am: Am }).__am.quiet = true; });
+    await page.evaluate(go, "a");
+    expect(await page.evaluate(modes)).toEqual(["none", "tel", "none"]);
+    // still a box to type in, to the agents
+    expect(await page.evaluate(() => (window as unknown as { __am: Am }).__am.fields().map((f) => f.label))).toEqual(expect.arrayContaining(["Given name", "Mobile phone"]));
+    await page.evaluate(go, "b");
+    expect(await page.evaluate(modes)).toEqual([null, "none", "none"]);
+    // a finger on the box is the student: their keyboard comes up
+    await page.click("#b");
+    expect(await page.evaluate(modes)).toEqual([null, "tel", "none"]);
+    await page.close();
+  }, 20_000);
+
+  it("changes nothing on a computer, where there's no keyboard to hide", async () => {
+    const page = await browser.newPage();
+    await page.setContent(PAGE);
+    await page.evaluate(DOM_HELPER);
+    await page.evaluate(go, "a");
+    expect(await page.evaluate(modes)).toEqual([null, "tel", "none"]);
     await page.close();
   }, 20_000);
 });

@@ -136,6 +136,21 @@ Existing controls verified to work (by reading the code and, where marked, by te
   - **Visits from the EU, the EEA, the UK and Switzerland** are counted without a cookie (`lib/visits.ts`).
   - **Statements about AI or outside help** on a form are never ticked for the applicant, and what they sign says AI helped
     (`lib/attest.ts`, `ABOUT_HELP` in `lib/fillsheet.ts`).
+- **23 Dec 2026, the phone apps' side of the server** (`docs/APP_API.md`):
+  - **Signing in.** The apps send a Supabase session as a bearer key, checked with Supabase on every request exactly like
+    the website's cookie (`lib/bearer.ts`). The Chrome extension's keys never count as one. Codes by email share the
+    website's limits, and the answer is the same whether or not the address has an account.
+  - **Whose is it.** Every read goes through the applicant's own database rules; the new tables (`app_installs`,
+    `app_activities`, `store_purchases`, `apple_accounts`) can't be written from a browser or a phone at all
+    (`0059_phone_apps.sql`).
+  - **Private numbers.** A passport or ID number is typed into the school's page by the phone and never sent here. Boxes that
+    look private are left out of what the agents learn, and the app masks the kept numbers in everything it does send.
+  - **Buying.** A purchase counts only with Apple's signature, for this app, bought by this account, once
+    (`lib/apple-store.ts`).
+  - **Connecting Gmail or a calendar from the app** needs a secret that never leaves the phone, so a stolen redirect is
+    useless; a trip lasts 15 minutes (`lib/app/connect.ts`).
+  - **Deleting an account** tells Apple they're gone too (`lib/apple-account.ts`).
+  - **AI.** The app names who reads what people add, and goes no further without a clear yes (`profiles.ai_agreed_at`).
 - **Email** goes out through whichever of Unosend, Amazon SES, Resend and Brevo have keys set, in turn (`lib/mailer.ts`).
 - **Applicants' files** have a second copy in Cloudflare R2 that the app can write and list but not read
   (`docs/BACKUPS.md`).

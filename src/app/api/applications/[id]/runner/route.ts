@@ -7,6 +7,8 @@ import { queueRunner } from "@/agents/runner";
 import { enqueue } from "@/lib/queue";
 import { after } from "next/server";
 import { kick } from "@/lib/kick";
+import { waitForPhone } from "@/lib/phone";
+import type { RunnerState } from "@/lib/runner-state";
 
 export const runtime = "nodejs";
 
@@ -52,6 +54,12 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     if (app.status !== "packet_approved") return NextResponse.json({ error: "approve the packet first" }, { status: 400 });
     const { data: cur } = await db.from("applications").select("runner_state, runner_mode").eq("id", id).single();
     const st = (cur?.runner_state ?? {}) as Record<string, unknown>;
+    // on their phone: the app is already open on it, or they open it there when they're ready (lib/phone)
+    if (cur?.runner_mode === "phone") {
+      await waitForPhone(auth.user.id, id, { ...st, paused: false } as RunnerState, "ready to carry on in the app on your phone", { quiet: true });
+      await logEvent({ userId: auth.user.id, actor: "user", action: "runner.resumed", applicationId: id });
+      return NextResponse.json({ ok: true, mode: "phone" });
+    }
     await db
       .from("applications")
       .update({ runner_status: "ready", runner_note: "resuming where it stopped", runner_state: { ...st, paused: false, samePageCount: 0, rechecks: 0 }, runner_updated_at: new Date().toISOString() })
@@ -70,7 +78,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     const st = (cur?.runner_state ?? {}) as Record<string, unknown>;
     await db
       .from("applications")
-      .update({ runner_mode: "extension", runner_status: "ready", runner_note: "queued for your Chrome", runner_state: { ...st, reason: null, rechecks: 0, samePageCount: 0, resume_at: null }, runner_live_url: null, runner_session_id: null, runner_updated_at: new Date().toISOString() })
+      .update({ runner_mode: "extension", runner_status: "ready", runner_note: "queued for your Chrome", runner_state: { ...st, wantsChrome: true, reason: null, rechecks: 0, samePageCount: 0, resume_at: null }, runner_live_url: null, runner_session_id: null, runner_updated_at: new Date().toISOString() })
       .eq("id", id);
     await db.from("jobs").update({ status: "cancelled", last_error: "moved to the applicant's chrome" }).eq("user_id", auth.user.id).eq("agent", "runner").eq("status", "queued").contains("payload", { applicationId: id });
     await logEvent({ userId: auth.user.id, actor: "user", action: "runner.moved_to_chrome", applicationId: id });

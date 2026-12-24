@@ -1,7 +1,8 @@
 import "server-only";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
-import { isAuthRetryableFetchError } from "@supabase/supabase-js";
+import { createClient, isAuthRetryableFetchError } from "@supabase/supabase-js";
+import { bearerOf } from "@/lib/bearer";
 import { previewMode, previewClient, PREVIEW_USER } from "./preview";
 
 // user-scoped client for server components and route handlers. RLS applies.
@@ -25,10 +26,19 @@ export async function serverClient() {
   );
 }
 
+// the same client for the phone apps, which send their session as a bearer token (lib/bearer). RLS applies just the same
+function bearerClient(token: string) {
+  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+    global: { headers: { Authorization: `Bearer ${token}` } },
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  }) as unknown as Awaited<ReturnType<typeof serverClient>>;
+}
+
 export async function requireUser() {
   if (previewMode()) return { sb: previewClient() as unknown as Awaited<ReturnType<typeof serverClient>>, user: PREVIEW_USER };
-  const sb = await serverClient();
-  const { data, error } = await sb.auth.getUser();
+  const token = bearerOf(await headers());
+  const sb = token ? bearerClient(token) : await serverClient();
+  const { data, error } = await (token ? sb.auth.getUser(token) : sb.auth.getUser());
   // auth didn't answer (an overloaded or restarting database): that's an outage, not "signed out". the page shows its
   // error with Try again, instead of a 404 for the operator's own console (2 dec 2026)
   if (error && isAuthRetryableFetchError(error)) throw new Error(`sign-in check unavailable: ${error.message}`);

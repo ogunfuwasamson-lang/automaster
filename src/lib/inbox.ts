@@ -17,6 +17,8 @@ import { baseSubject, mailText, parseFrom } from "@/lib/mail-text";
 import { findFollowups } from "@/lib/followups";
 import { destinationFor } from "@/lib/destinations";
 import { admitQuery } from "@/lib/admission-rules";
+import { decideAt } from "@/lib/decision-words";
+import { replyNotice, type Reply } from "@/lib/reply-notice";
 
 // the inbox watcher: reads new emails from the applicant's schools, works out what each one means,
 // and puts anything that needs the applicant in their queue. read-only on gmail: nothing is changed there.
@@ -220,8 +222,9 @@ export async function checkInbox(userId: string, jobId?: string) {
     // before the inbox migration runs, the extra columns don't exist: keep the summary as the body
     if (insErr) await db.from("messages").insert({ ...base, body: c.summary });
     // anything in it the agents can act on (register, claim a waiver, fill a form) or put in the calendar
+    let found = 0;
     if (proved && match.who !== "sponsor" && !["account_or_verification", "submission_receipt", "decision_reject", "sponsor_reply", "visa_refused"].includes(c.kind)) {
-      await findFollowups(userId, m, { applicationId: match.applicationId, school: match.school ?? fromDomain, messageId: (ins?.id as string) ?? null, sites: sharedMail(fromDomain) ? [] : [fromDomain] }, jobId).catch(() => 0);
+      found = await findFollowups(userId, m, { applicationId: match.applicationId, school: match.school ?? fromDomain, messageId: (ins?.id as string) ?? null, sites: sharedMail(fromDomain) ? [] : [fromDomain] }, jobId).catch(() => 0);
     }
     await logEvent({ userId, actor: "agent:inbox", action: `inbox.${c.kind}`, applicationId: match.applicationId, channel: "email", context: { subject: m.subject, summary: c.summary, from: fromDomain, ...(proved ? {} : { unproved: true }) } });
     added++;
@@ -239,35 +242,58 @@ export async function checkInbox(userId: string, jobId?: string) {
 
     const link = acct?.email ? `https://mail.google.com/mail/u/?authuser=${encodeURIComponent(acct.email)}#all/${id}` : null;
     const school = match.school ?? fromDomain;
+    let question: string | null = null;
     if (ACT[c.kind] && match.applicationId) {
       // a decision: one tap to record it (an admit then starts the funding agent)
-      await db.from("approvals").insert({
+      const { data: q } = await db.from("approvals").insert({
         user_id: userId,
         kind: "record_decision",
         title: `${school}: ${c.kind === "decision_admit" ? "you were admitted" : c.kind === "decision_reject" ? "decision: not admitted" : c.kind === "decision_waitlist" ? "you're on the waitlist" : "interview invitation"}`,
         summary: `${c.summary}${c.action_needed ? ` · to do: ${c.action_needed}` : ""}${c.due_date ? ` · by ${c.due_date}` : ""}${doubt}`,
-        payload: { decision: ACT[c.kind], aid_amount_usd: c.aid_amount_usd || 0, link, due: c.due_date || null },
+        payload: { decision: ACT[c.kind], aid_amount_usd: c.aid_amount_usd || 0, link, due: c.due_date || null, thread: threadId, proved },
         application_id: match.applicationId,
         urgency: c.kind === "decision_admit" || c.kind === "interview_invite" ? 9 : 5,
         created_by: "agent:inbox",
-      });
+      }).select("id").single();
+      question = (q?.id as string | undefined) ?? null;
     } else if (["document_request", "action_required", "aid_offer", "fee_waiver_reply"].includes(c.kind) && (c.action_needed || c.kind === "aid_offer")) {
-      await db.from("approvals").insert({
+      const { data: q } = await db.from("approvals").insert({
         user_id: userId,
         kind: "school_action",
         title: `${school}: ${c.action_needed || c.summary}`.slice(0, 200),
         summary: `${c.summary}${c.due_date ? ` · by ${c.due_date}` : ""}${doubt}`,
-        payload: { kind: c.kind, link, due: c.due_date || null },
+        payload: { kind: c.kind, link, due: c.due_date || null, thread: threadId, proved },
         application_id: match.applicationId,
         urgency: c.due_date ? 8 : 6,
         created_by: "agent:inbox",
-      });
+      }).select("id").single();
+      question = (q?.id as string | undefined) ?? null;
     }
-    if (proved && (match.applicationId || match.who === "sponsor")) await afterAdmissionMail(userId, c, match, link).catch(() => {});
+    if (proved && (match.applicationId || match.who === "sponsor")) question = (await afterAdmissionMail(userId, c, match, link, threadId).catch(() => null)) ?? question;
+    // one email, one notice: a form found in it has said so already, unless the school has decided
+    if (match.who === "school" && (!found || c.kind.startsWith("decision_"))) await tellReply(userId, c, school, { proved, question, thread: threadId! });
   }
   // scam shield (opt-in): emails beyond the applicant's schools that look like the scams aimed at applicants
   await import("@/lib/scam-server").then((x) => x.scamPass(userId, [...domains.keys()], jobId)).catch(() => 0);
   return { read: mails.length, added };
+}
+
+// the bell, and their phone within a minute: a school has written (lib/reply-notice has the words)
+async function tellReply(userId: string, c: Reply, school: string, at: { proved: boolean; question: string | null; thread: string | null }) {
+  // they said yes to the offer already, or are being asked about it: nothing new
+  if (c.kind === "offer_accepted" && at.proved && !at.question) return;
+  const n = replyNotice(c, school, at.proved);
+  if (!n) return;
+  await notify({
+    userId,
+    key: at.question ? `decide:${at.question}` : `reply:${at.thread}:${c.kind}`,
+    kind: "followup",
+    title: n.title,
+    body: n.body,
+    href: at.question ? decideAt(at.question) : at.thread ? `/messages?t=${at.thread}` : "/messages",
+    actionLabel: n.action,
+    urgent: n.urgent,
+  }).catch(() => {});
 }
 
 // a mark on the move plan (lib/move-plan), by what an email showed: the same event the applicant's own tick writes
@@ -276,23 +302,26 @@ async function markMove(userId: string, applicationId: string, step: string) {
 }
 
 // the emails that matter after an admission: an acceptance the school confirmed, the visa document, the visa's
-// progress, housing, and replies from sponsors. each moves the plan on by itself or asks the applicant one thing
-async function afterAdmissionMail(userId: string, c: Classified, match: Who, link: string | null) {
+// progress, housing, and replies from sponsors. each moves the plan on by itself or asks the applicant one thing: then
+// the question's id comes back
+async function afterAdmissionMail(userId: string, c: Classified, match: Who, link: string | null, thread: string | null): Promise<string | null> {
   const db = admin();
   const appId = match.applicationId;
   if (c.kind === "offer_accepted" && appId) {
     const { data: app } = await db.from("applications").select("status").eq("id", appId).maybeSingle();
     if (app?.status === "admitted") {
       const { count } = await db.from("approvals").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("kind", "confirm_acceptance").eq("application_id", appId).eq("status", "pending");
-      if (!count)
-        await db.from("approvals").insert({ user_id: userId, kind: "confirm_acceptance", title: `${match.school ?? "Your school"} says you accepted their offer. Is that right?`, summary: `${c.summary} Confirm it and your agents start planning your move.`, payload: { link }, application_id: appId, urgency: 9, created_by: "agent:inbox" });
+      if (!count) {
+        const { data: q } = await db.from("approvals").insert({ user_id: userId, kind: "confirm_acceptance", title: `${match.school ?? "Your school"} says you accepted their offer. Is that right?`, summary: `${c.summary} Confirm it and your agents start planning your move.`, payload: { link, thread }, application_id: appId, urgency: 9, created_by: "agent:inbox" }).select("id").single();
+        return (q?.id as string | undefined) ?? null;
+      }
     } else if (app?.status === "accepted") await markMove(userId, appId, "fees.deposit");
-    return;
+    return null;
   }
   if (c.kind === "visa_document" && appId) {
     await markMove(userId, appId, "visa.docissued");
     await notify({ userId, key: `visa-doc:${appId}`, kind: "info", title: "Your visa document has arrived", body: `${c.summary} Your visa steps are next on your plan.`, href: "/move#visa", actionLabel: "Open your plan", email: true }).catch(() => {});
-    return;
+    return null;
   }
   if (c.kind === "visa_update" && appId) {
     const step = { appointment: "visa.booked", fee_paid: "visa.fee", biometrics: "visa.bio", granted: "visa.granted" }[c.visa_event as string];
@@ -301,22 +330,23 @@ async function afterAdmissionMail(userId: string, c: Classified, match: Who, lin
       await notify({ userId, key: `visa-granted:${appId}`, kind: "info", title: "Your visa is granted", body: "Congratulations. Your agents move on to your flight and your first nights.", href: "/move#travel", actionLabel: "See your travel", email: true }).catch(() => {});
       await enqueue({ userId, agent: "travel", task: "search", payload: { applicationId: appId }, idempotencyKey: `travel-search:${appId}:granted` });
     }
-    return;
+    return null;
   }
   if (c.kind === "visa_refused" && appId) {
     await enqueue({ userId, agent: "visa", task: "refusal", payload: { applicationId: appId, text: c.summary }, idempotencyKey: `visa-refusal:${appId}:${new Date().toISOString().slice(0, 10)}` });
-    return;
+    return null;
   }
   if (c.kind === "housing" && appId && /^\d{4}-\d{2}-\d{2}$/.test(c.due_date)) {
     const { data: app } = await db.from("applications").select("offer_facts").eq("id", appId).maybeSingle();
     const f = (app?.offer_facts ?? {}) as Record<string, unknown>;
     if (!f.housing_deadline) await db.from("applications").update({ offer_facts: { ...f, housing_deadline: c.due_date } }).eq("id", appId);
-    return;
+    return null;
   }
   if (c.kind === "sponsor_reply" && match.contactId) {
     const { recordReply } = await import("@/lib/sponsors");
     await recordReply(userId, match.contactId, { answer: c.sponsor_answer, pledgeUsd: c.pledge_usd, summary: c.summary });
   }
+  return null;
 }
 
 // a deeper look for one application's decision (the watcher reads the last three days; the decision watch asks
@@ -341,7 +371,7 @@ export async function findDecisionMail(userId: string, applicationId: string, jo
     const { count } = await db.from("approvals").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("kind", "record_decision").eq("application_id", applicationId).eq("status", "pending");
     if (count) return true;
     const acct = await mailAccount(userId);
-    await db.from("approvals").insert({
+    const { data: q } = await db.from("approvals").insert({
       user_id: userId,
       kind: "record_decision",
       title: `${p.schools.name}: ${c.kind === "decision_admit" ? "you were admitted" : c.kind === "decision_reject" ? "decision: not admitted" : "you're on the waitlist"}`,
@@ -350,7 +380,8 @@ export async function findDecisionMail(userId: string, applicationId: string, jo
       application_id: applicationId,
       urgency: 9,
       created_by: "agent:inbox",
-    });
+    }).select("id").single();
+    await tellReply(userId, c, p.schools.name, { proved: true, question: (q?.id as string | undefined) ?? null, thread: null });
     await logEvent({ userId, actor: "agent:inbox", action: "decision.found", applicationId, context: { kind: c.kind } });
     return true;
   }

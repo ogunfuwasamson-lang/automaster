@@ -3,7 +3,7 @@ import { TellAgents } from "./tell-agents";
 import { useState, type ComponentProps, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Check, CircleCheck, Copy, ExternalLink, Eye, Info, KeyRound, Laptop, Mail, MessageSquare, MonitorPlay, Pause, Play, Send } from "lucide-react";
+import { Check, CircleCheck, Copy, ExternalLink, Eye, Info, KeyRound, Laptop, Mail, MessageSquare, MonitorPlay, Pause, Play, Send, Smartphone } from "lucide-react";
 import { toast } from "sonner";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
@@ -109,6 +109,7 @@ export function RunnerPanel(props: {
   sentence: string;
   ours: boolean;
   resting?: boolean;
+  appUrl?: string | null; // the iPhone app, once it is in the App Store (lib/app-store)
   isAdmin?: boolean;
 }) {
   const { id, status, runnerStatus, note, portalUrl, liveUrl, fee, attested, hasLogin, missing, reason = null, mode = "cloud", school, paused = false, pausedAll = false, questions = [], mailConnected = true, pageSaid = [], stages, ours, resting = false, isAdmin = false } = props;
@@ -223,7 +224,7 @@ export function RunnerPanel(props: {
   const lead = stopped ? props.sentence : yours && reason === "account" ?`${school}'s site needs you to make the account yourself. Use exactly this email and password, then the agents sign in and finish the application.` : yours && (reason === "captcha" || reason === "blocked") ? `${school}'s site turns away automated browsers. Open it in your own browser and the agents carry on from there.` : props.sentence;
   const browserStep = yours && (reason === "captcha" || reason === "blocked") && attested;
   const doneLabel = reason === "account" ? "I've made the account" : reason === "review" ? "I've checked it, carry on" : "I've done it, carry on";
-  const canSayDone = yours && !["question", "missing", "unpaid", "closed", "credits"].includes(reason ?? "");
+  const canSayDone = yours && !["question", "missing", "unpaid", "closed", "credits", "phone"].includes(reason ?? "");
   const hasNotes = (props.told ?? []).length > 0;
 
   // the Gmail ask sits under the step that is actually blocking, unless the block is about an email or a code
@@ -310,6 +311,40 @@ export function RunnerPanel(props: {
         <StepBox signal>
           {reason === "account" ? (
             <AccountSteps school={school} signupUrl={props.signupUrl ?? portalUrl} email={props.loginEmail ?? null} login={login} reveal={reveal} copy={copy} hasLogin={hasLogin} />
+          ) : reason === "phone" ? (
+            <>
+              <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+                <ButtonLink href={`ivyward://applications/${id}/form`} external variant="signal" className="h-12 sm:hidden">
+                  <Smartphone className="size-4" aria-hidden />
+                  Open it in the app
+                </ButtonLink>
+                <Button variant="secondary" className="h-11 max-sm:hidden" disabled={busy} onClick={runInChrome}>
+                  <Laptop className="size-4" aria-hidden />
+                  Use Chrome on this computer instead
+                </Button>
+              </div>
+              <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+                Open Ivyward on your phone: {school}&apos;s form is the first thing on Home. The agents fill it in while you watch, you check every answer, and you press Submit.
+              </p>
+            </>
+          ) : browserStep && props.appUrl ? (
+            <>
+              <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+                <ButtonLink href={`/get-app?then=${id}`} variant="signal" className="h-12 sm:h-11">
+                  <Smartphone className="size-4" aria-hidden />
+                  Finish it on your phone
+                </ButtonLink>
+                <Button variant="secondary" className="h-11 max-sm:hidden" disabled={busy} onClick={runInChrome}>
+                  <Laptop className="size-4" aria-hidden />
+                  {checked && !ext.paired ? "Use Chrome instead" : "Continue in my Chrome"}
+                </Button>
+                <Button variant="secondary" className="h-11" disabled={busy} onClick={() => setLiveOpen(true)}>
+                  <MonitorPlay className="size-4" aria-hidden />
+                  Use the live browser
+                </Button>
+              </div>
+              <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">In the free Ivyward app the agents fill in the form on your own phone, which this site trusts. You press Submit.</p>
+            </>
           ) : browserStep ? (
             <>
               <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
@@ -547,7 +582,7 @@ export function RunnerPanel(props: {
             <span className="truncate">
               {runnerStatus}
               {reason ? ` (${reason})` : ""}
-              {mode === "extension" ? ", in Chrome" : ""}
+              {mode === "extension" ? ", in Chrome" : mode === "phone" ? ", on their phone" : ""}
             </span>
           </summary>
           <dl className="mb-3 grid grid-cols-[6rem_minmax(0,1fr)] gap-x-3 gap-y-1.5">

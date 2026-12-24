@@ -40,6 +40,7 @@ import { Milestones } from "./milestones";
 import { admissionState } from "@/lib/admission-state";
 import { admin } from "@/lib/supabase/admin";
 import { RunnerPanel } from "./runner-panel";
+import { appStoreUrl } from "@/lib/app-store";
 import { RunHistory } from "./run-history";
 import { DeleteApplication } from "./delete-application";
 import { PayToSubmit } from "@/components/billing/pay";
@@ -572,6 +573,7 @@ export default async function ApplicationPage({
       {["packet_approved", "submitted"].includes(app.status) && (
         <div id="portal" className="scroll-mt-24">
           <RunnerPanel
+            appUrl={rs.phoneRefused ? null : appStoreUrl()}
             told={told}
             id={id}
             status={app.status}

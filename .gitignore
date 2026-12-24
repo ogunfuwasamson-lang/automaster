@@ -20,6 +20,9 @@
 # production
 /build
 
+# the phone apps' form engine: npm run build:phone makes it, and the apps' own repositories keep a copy
+/phone/dist/
+
 # misc
 .DS_Store
 *.pem

@@ -2,7 +2,6 @@
 // engine runs on vercel against browserbase and in tests against a local chromium.
 import type { EnginePage as Page } from "@/lib/engine-page";
 import type { Fill, PageField } from "@/lib/runner-map";
-import { sameOption } from "@/lib/same-answer";
 import { cleanLabel } from "@/lib/labels";
 import { NEVER_FILL } from "@/lib/never-fill";
 import { parseTerm, termLabel } from "@/lib/intake";
@@ -10,6 +9,7 @@ import { type EngineDeps, type EngineState, type Mark, type Outcome, type Snapsh
 import { clean, DANGEROUS, fileWant, FINAL, goesSomewhere, handoffReason, insideApplication, NEXT, otherTerm, pressedBefore } from "@/lib/engine-words";
 import { click, sleep, snap } from "@/lib/engine-acts";
 import { applyList } from "@/lib/engine-fill";
+import { sameOption } from "@/lib/same-answer";
 
 // when the page can't be read as text: steps chosen from a screenshot. And the check before anything is submitted
 
@@ -170,9 +170,9 @@ export async function visionLoop(page: Page, deps: EngineDeps, state: EngineStat
         }
         // a native dropdown: pick the matching option directly (its list never appears in a screenshot)
         if (/select/i.test(m?.type ?? "") || under?.tag === "select") {
-          const take = async (t: string) => (await main.evaluate((p: { x: number; y: number; v: string }) => (window as unknown as AM).__am.selectAt(p.x, p.y, p.v), { x, y, v: t }).catch(() => null)) as { chose?: string; options?: string[] } | null;
+          const take = (words: string) => main.evaluate((p: { x: number; y: number; v: string }) => (window as unknown as AM).__am.selectAt(p.x, p.y, p.v), { x, y, v: words }).catch(() => null) as Promise<{ chose?: string; options?: string[] } | null>;
           let r = await take(v!);
-          const same = r && !r.chose ? sameOption(v!, r.options ?? []) : null;
+          const same = r?.options ? sameOption(v!, r.options) : null;
           if (same) r = await take(same);
           if (r?.chose) {
             log(`chose "${r.chose.slice(0, 40)}" for ${a.sheet_key} in ${what}`);

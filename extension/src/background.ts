@@ -23,6 +23,7 @@ import { DEFAULT_API, safeApi, root, backoff } from "./pure";
 import { pageKey } from "@/lib/portal-platforms";
 import { netError } from "@/lib/net-errors";
 import { keyForLabel } from "@/lib/fillsheet";
+import { toSend } from "@/lib/runner-map";
 import { cleanLabel } from "@/lib/labels";
 import type { Level } from "@/lib/portal-check";
 import { plainNote } from "@/lib/plain-note";
@@ -325,7 +326,7 @@ function deps(taskId: string, start: { canReadMail: boolean; accountEmail: strin
       return !!c?.stop;
     },
     map: async (fields) =>
-      (await apiJson("/api/runner/map", { method: "POST", body: JSON.stringify({ application: taskId, host: await host().catch(() => undefined), fields: fields.slice(0, 150).map((f) => ({ id: f.id, label: f.label.slice(0, 400), type: f.type, name: f.name?.slice(0, 200), options: f.options?.slice(0, 300).map((o) => o.slice(0, 200)), required: f.required })) }) })).fills,
+      (await apiJson("/api/runner/map", { method: "POST", body: JSON.stringify({ application: taskId, host: await host().catch(() => undefined), fields: fields.slice(0, 150).map(toSend) }) })).fills,
     file: async (key, want) => {
       if (!sheets.has(taskId)) sheets.set(taskId, await apiJson(`/api/runner/sheet?application=${taskId}`));
       const f = sheets.get(taskId)!.files.find((x) => x.key === key);
@@ -356,10 +357,10 @@ function deps(taskId: string, start: { canReadMail: boolean; accountEmail: strin
     canReadMail: start.canReadMail,
     verification: async (since) => (await eng(taskId, "verification", { host: await host(), since })).found,
     navigate: async (input) => (await eng(taskId, "navigate", { host: await host(), input: { ...input, snapshot: { ...input.snapshot, body: input.snapshot.body.slice(0, 4000) } } })).action,
-    fillFromKey: async (field, key) => (await eng(taskId, "fill_key", { field: { id: field.id, label: field.label.slice(0, 400), type: field.type, name: field.name, options: field.options?.slice(0, 300), required: field.required }, key })).fill,
+    fillFromKey: async (field, key) => (await eng(taskId, "fill_key", { field: toSend(field), key })).fill,
     loginFromMail: start.canReadMail ? async (since) => (await eng(taskId, "login_mail", { host: await host(), since })).login : undefined,
     decide: async (fields, page) =>
-      (await eng(taskId, "decide", { fields: fields.slice(0, 60).map((f) => ({ id: f.id, label: f.label.slice(0, 400), type: f.type, name: f.name?.slice(0, 200), options: f.options?.slice(0, 300).map((o) => o.slice(0, 200)), required: f.required })), page: { url: page.url.slice(0, 2000), title: page.title.slice(0, 300), body: page.body.slice(0, 4000), errors: (page.errors ?? []).slice(0, 20).map((e) => e.slice(0, 300)) } })).fills ?? [],
+      (await eng(taskId, "decide", { fields: fields.slice(0, 60).map(toSend), page: { url: page.url.slice(0, 2000), title: page.title.slice(0, 300), body: page.body.slice(0, 4000), errors: (page.errors ?? []).slice(0, 20).map((e) => e.slice(0, 300)) } })).fills ?? [],
     knownStep: (k) => (start.routes ?? {})[k] ?? null,
     netErrors: () => readNet(tabId),
     // opus reads the page before Submit against the signed packet (on Ivyward's side)

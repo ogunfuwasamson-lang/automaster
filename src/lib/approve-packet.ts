@@ -4,7 +4,8 @@ import { logEvent } from "@/lib/events";
 import { notify, resolve } from "@/lib/notify";
 import { ATTESTATION } from "@/lib/attest";
 import { queueRunner } from "@/agents/runner";
-import { extensionPaired } from "@/lib/extension-paired";
+import { appStoreUrl, ownDeviceAsk } from "@/lib/app-store";
+import { ownBrowser } from "@/lib/phone";
 import { host as hostOf, portalNeedsChrome } from "@/lib/school-memory";
 import { closedNow, type Closed } from "@/lib/deadline-check";
 import { BASICS, basicsMissing } from "@/lib/form-basics";
@@ -92,22 +93,25 @@ export async function missingBasics(uid: string): Promise<string[]> {
 // the moment Chrome matters: a signed application is about to meet its portal, and some portals only let the
 // applicant's own browser in. asked once, here, rather than as one of the setup steps
 export async function askForChrome(userId: string, applicationId: string) {
-  if (await extensionPaired(userId)) return;
+  if (await ownBrowser(userId)) return; // the phone app or Chrome: either gets the form through
   const { data } = await admin().from("applications").select("portal_url, programs(url, school_id, schools(name))").eq("id", applicationId).maybeSingle();
   const p = data?.programs as unknown as { url: string | null; school_id: string; schools: { name: string } } | null;
   const host = hostOf(data?.portal_url ?? p?.url ?? "");
   const blocks = host && p ? await portalNeedsChrome(p.school_id, host).catch(counted("signing", null)) : null;
+  const ask = ownDeviceAsk(p?.schools.name ?? "this school");
   await notify({
     userId,
     key: "chrome:connect",
     kind: "setup",
     urgent: !!blocks,
     email: true,
-    title: blocks ? `Add Ivyward to Chrome to finish ${p?.schools.name ?? "this school"}` : "Signed. One step so no school's site can stop it",
+    title: blocks ? ask.title : "Signed. One step so no school's site can stop it",
     body: blocks
-      ? `${p?.schools.name ?? "This school"}'s application site doesn't let cloud browsers in, so the agents finish it in your own Chrome. The extension is free on the Chrome Web Store and takes about two minutes on a computer.`
-      : "The agents take your signed application to the school's site now. A few sites only let your own browser in; with the free Ivyward extension in your Chrome they finish those too instead of stopping. About two minutes on a computer.",
-    href: "/connect-chrome",
-    actionLabel: "Add to Chrome",
+      ? ask.body
+      : appStoreUrl()
+        ? "The agents take your signed application to the school's site now. A few sites only trust your own device; with the free Ivyward app they finish those on your phone instead of stopping."
+        : "The agents take your signed application to the school's site now. A few sites only let your own browser in; with the free Ivyward extension in your Chrome they finish those too instead of stopping. About two minutes on a computer.",
+    href: ask.href,
+    actionLabel: ask.action,
   });
 }

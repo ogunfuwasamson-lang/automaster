@@ -16,6 +16,7 @@ import { CHAPTERS, chapterStates, detailAsk, fieldFor, formReadiness, type Level
 import { saveDetail } from "@/lib/detail-answers";
 import { lightTurn } from "@/lib/chat-routing";
 import { whatsappWaiting } from "@/lib/whatsapp-flow";
+import { cardsFor } from "@/lib/ask-cards";
 
 export const ACTIONS = ["find_programs", "prepare_application", "start_portal", "remind", "calendar", "follow_link", "add_region"] as const;
 
@@ -32,6 +33,9 @@ export const TurnOut = z.object({
   choices: z.array(z.string()),
   // a web lookup to do before answering (current facts: deadlines, fees, requirements, rankings). "" when not needed
   lookup: z.string(),
+  // the applications this reply is about, by id, in the order it says them: the app shows each as a card under the
+  // words. [] when it isn't about any of theirs
+  about: z.array(z.string()),
   // things to set in motion for them, by handing work to the other agents
   actions: z.array(
     z.object({
@@ -76,6 +80,7 @@ hard rules:
 - when they name recommenders, set recommenders.count_lined_up and put names and roles in recommenders.notes.
 - never ask what the profile, the profile details or the documents already answer, in any wording: before every question, check all three. if something conflicts, confirm it once.
 - never ask for passport numbers, ID numbers, bank details, or passwords.
+- put the id of every application the reply is about in about, most pressing first: the app shows those as cards they can tap, so the reply needn't list what each one needs.
 - action ids and urls come only from the lists below or from what they pasted. times in UTC; convert from the time zone they or the school state.
 
 the patch:
@@ -251,8 +256,11 @@ ${userText ? `they just said: ${userText}` : transcript.length ? "they came back
     if (k?.missing.includes("details")) next = "/profile?tab=details&setup=1";
   }
 
+  const cards = channel === "app" ? await cardsFor(userId, output.about ?? []).catch(() => ({ about: [], letter: null })) : { about: [], letter: null };
+
   return {
     reply,
+    ...cards,
     actions: done,
     wrapUp: output.mode === "wrap_up",
     next,

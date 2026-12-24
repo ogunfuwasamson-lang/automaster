@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 export const maxDuration = 120;
 
 // one turn of a mock interview (lib/practice): their answer in, the coach's notes and the next question out
-const Body = z.object({ sessionId: z.uuid().nullable().optional(), kind: z.enum(["visa", "school"]), applicationId: z.uuid().nullable().optional(), answer: z.string().max(4000).nullable().optional() });
+const Body = z.object({ sessionId: z.uuid().nullable().optional(), kind: z.enum(["visa", "school"]), applicationId: z.uuid().nullable().optional(), answer: z.string().max(4000).nullable().optional(), again: z.array(z.string().trim().min(1).max(600)).max(7).optional() });
 
 export async function POST(req: NextRequest) {
   const auth = await requireUser();

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { calledFrom } from "@/lib/names";
 import { notFound } from "next/navigation";
 import { Check } from "lucide-react";
 import { admin } from "@/lib/supabase/admin";
@@ -19,7 +20,8 @@ export default async function Progress({ params }: { params: Promise<{ token: st
   if (!link) notFound();
   const uid = link.user_id as string;
   const [m, { data: prof }] = await Promise.all([loadMove(uid), db.from("profiles").select("profile, portal_details").eq("id", uid).maybeSingle()]);
-  const first = ((prof?.portal_details as { preferred_name?: string } | null)?.preferred_name || loadProfile(prof?.profile).identity.full_name?.split(" ")[0] || "Your student").trim();
+  const me = loadProfile(prof?.profile).identity;
+  const first = calledFrom(prof?.portal_details, me.full_name, me.citizenship) ?? "Your student";
   const d = m.destination;
   const p = m.plan;
   const milestones = p ? p.tasks.filter((t) => ["funding.accept", "visa.doc", "visa.granted", "travel.flight", "travel.housing", "arrival.register", "arrival.first"].includes(t.key)) : [];

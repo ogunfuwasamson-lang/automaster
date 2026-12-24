@@ -1,6 +1,7 @@
 import "server-only";
 import { DOC_KIND_IDS } from "@/lib/doc-kinds";
 import { refreshDocAsks } from "@/lib/doc-data";
+import { foundIn, readIn } from "@/lib/doc-facts";
 import * as z from "zod/v4";
 import mammoth from "mammoth";
 import type { ContentBlockParam } from "@anthropic-ai/sdk/resources/messages/messages";
@@ -21,6 +22,7 @@ export const MAX_DOC_BYTES = 10 * 1024 * 1024;
 export const ExtractOut = z.object({
   detected_kind: z.enum(DOC_KIND_IDS),
   summary: z.string(), // one or two lines for the documents list
+  found: z.array(z.string()), // up to three short lines the applicant sees the moment it's read
   patch: WirePatch,
   issues: z.array(z.string()), // anything unreadable, inconsistent, or worth asking about
 });
@@ -37,6 +39,7 @@ rules:
 - never copy passport numbers, national ID numbers, bank details, or home addresses into the profile.
 - if two parts of the document disagree, or something important is unreadable, say so in issues.
 - summary: one plain line, e.g. "CV, 4 roles 2015-2026, BD and partnerships in fintech".
+- found: the three things in it that help them most, each under seven words, the way a friend would say it: "Nine years in payments", "340 merchants signed in nine months", "Economics degree, 4.21 out of 5". only what the document states or its dates add up to. [] when there's nothing.
 
 ${WIRE_GUIDE}`;
 
@@ -133,7 +136,7 @@ export const intake: Record<string, Handler> = {
         userId: job.user_id,
         agent: "intake",
         jobId: job.id,
-        promptVersion: "extract-v1",
+        promptVersion: "extract-v2",
         system: SYSTEM,
         prompt: [
           ...blocks,
@@ -155,7 +158,7 @@ extract the facts from the document.`,
         .from("documents")
         .update({
           status: "extracted",
-          extracted: { kind: output.detected_kind, summary: output.summary, issues: output.issues },
+          extracted: { kind: output.detected_kind, summary: output.summary, issues: output.issues, found: foundIn(output.found, output.patch), read: readIn(output.patch) },
           // uploaded without saying what it is ("let the agents work it out"), or an english letter filed under
           // test scores: file it under what the agent found
           ...((doc.kind === "other" && output.detected_kind !== "other") || (doc.kind === "test_score" && output.detected_kind === "english_letter") ? { kind: output.detected_kind } : {}),

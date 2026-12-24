@@ -18,7 +18,7 @@ const strip = (html: string) =>
 
 // application systems that draw their page in the browser: the html a plain fetch gets is an empty shell, so the
 // address has to speak for them
-const APP_HOSTS = /(^|\.)(myliaison\.com|liaisoncas\.com|my\.site\.com|force\.com|studielink\.nl|uni-assist\.de|dreamapply\.com|ucas\.com|applyweb\.com|embark\.com|collegenet\.com|kiratalent\.com|mobility-online\.de|ouac\.on\.ca|campusfrance\.org)$/i;
+const APP_HOSTS = /(^|\.)(myliaison\.com|liaisoncas\.com|my\.site\.com|force\.com|studielink\.nl|uni-assist\.de|dreamapply\.com|ucas\.com|applyweb\.com|embark\.com|collegenet\.com|kiratalent\.com|mobility-online\.de|ouac\.on\.ca|campusfrance\.org|pastel\.diplomatie\.gouv\.fr|opintopolku\.fi|studyinfo\.fi|commonapp\.org|smapply\.(io|org)|myworkdaysite\.com)$/i;
 const SIGNUP = /\b(create (an |your |a new )?account|register (now|here|for an account)?|sign ?up|new (user|applicant)s?|first[- ]time (user|applicant)s?|create (a )?(login|profile)|start (a )?new application|créer (un )?compte|inscription)\b/i;
 const SIGNIN = /\b(log ?in|sign ?in|log on|returning (user|applicant)s?|forgot (your )?password|connexion|se connecter|anmelden)\b/i;
 // a "page not found" served with a normal status (walton.uark.edu/apply/index.php, nov 2026: "Whoops! We couldn't find

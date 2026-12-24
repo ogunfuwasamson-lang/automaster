@@ -11,6 +11,8 @@ export const PUBLIC = [
   "/api/email/news", // the signed "stop these emails" link in news emails (no sign-in)
   "/api/health",
   "/api/auth/email-link", // sends the sign-in link (no session yet, by definition)
+  "/api/auth/email-code", // the same for the phone apps, as a six-digit code
+  "/api/app/v1/config", // what a phone app needs before anyone signs in: public settings only
   "/api/runner/tasks",
   "/api/runner/sheet",
   "/api/runner/map",
@@ -21,6 +23,7 @@ export const PUBLIC = [
   "/api/runner/engine", // the chrome extension's engine calls (extension key, no cookie)
   "/api/runner/panel", // the extension's side panel, history and status checks (extension key, no cookie)
   "/api/billing/webhook", // bachs (signed with our webhook secret, no cookie)
+  "/api/billing/apple", // App Store notifications (signed by Apple; lib/apple-store checks every one)
   "/api/whatsapp/webhook", // Meta's WhatsApp webhook (signed with the app secret, no cookie)
   "/api/mail/push", // Gmail push notifications from Pub/Sub (a secret token in the address, no cookie; lib/gmail-push)
   "/pricing",
@@ -74,7 +77,7 @@ export const PUBLIC = [
 
 // the pages behind the sign-in, by their first part. An address that's in neither list doesn't exist, and gets "Page not
 // found" instead of the sign-in page. tests/public-paths.test.ts reads src/app and fails when a new page is in neither
-export const SIGNED_IN = ["admin", "applications", "connect-chrome", "creator", "credits", "dashboard", "documents", "interview", "logins", "messages", "move", "onboarding", "practice", "profile", "reports", "settings", "shortlist", "unlock"];
+export const SIGNED_IN = ["admin", "applications", "connect-chrome", "creator", "credits", "dashboard", "documents", "get-app", "interview", "logins", "messages", "move", "onboarding", "practice", "profile", "reports", "settings", "shortlist", "unlock"];
 export const isAppPath = (path: string) => SIGNED_IN.includes(path.split("/")[1] ?? "");
 
 export function isPublicPath(path: string): boolean {

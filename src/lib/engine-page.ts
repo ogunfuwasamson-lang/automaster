@@ -23,6 +23,11 @@ export interface EngineFrame {
   // type into a box with real key presses, then Tab out: for widgets that ignore a value set by script
   // (salesforce lightning's date box only commits what was typed)
   typeKeys?(selector: string, text: string): Promise<void>;
+  // press something that opens the file picker, and give the picker this file. false when no picker came up
+  uploadTo?(selector: string, file: EngineFile): Promise<boolean>;
+  // a box that only believes real typing, on the applicant's own phone: they tap it, with the answer ready above the
+  // keyboard. true once the box holds something
+  byHand?(selector: string, text: string): Promise<boolean>;
 }
 
 export interface EnginePage {
@@ -48,6 +53,20 @@ export interface EnginePage {
   dialogs?(): string[];
 }
 
+// a file dropped on part of a page, as if dragged there from the desktop. runs in the page: no outer names
+export function dropOn(a: { sel: string; b64: string; name: string; mime: string }) {
+  const id = a.sel.match(/data-am-id="([^"]+)"/)?.[1] ?? "";
+  const el = (window as unknown as { __am?: { byId?(i: string): Element | null } }).__am?.byId?.(id) ?? document.querySelector(a.sel);
+  if (!el) throw new Error("nowhere to drop the file");
+  const bin = atob(a.b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const dt = new DataTransfer();
+  dt.items.add(new File([bytes], a.name, { type: a.mime }));
+  for (const t of ["dragenter", "dragover", "drop"]) el.dispatchEvent(new DragEvent(t, { bubbles: true, cancelable: true, composed: true, dataTransfer: dt }));
+  return true;
+}
+
 const wrapped = new WeakMap<Frame, EngineFrame>();
 function frame(f: Frame, page: Page): EngineFrame {
   const hit = wrapped.get(f);
@@ -71,7 +90,27 @@ function frame(f: Frame, page: Page): EngineFrame {
       await box.pressSequentially(text, { delay: 25, timeout: 15_000 });
       await box.press("Tab");
     },
-    setInputFiles: (sel, file) => f.setInputFiles(sel, { name: file.name, mimeType: file.mime, buffer: Buffer.from(file.buffer) }),
+    setInputFiles: async (sel, file) => {
+      const payload = { name: file.name, mimeType: file.mime, buffer: Buffer.from(file.buffer) };
+      const isBox = await f.evaluate((q) => { const id = q.match(/data-am-id="([^"]+)"/)?.[1] ?? ""; const el = (window as unknown as { __am?: { byId?(i: string): Element | null } }).__am?.byId?.(id) ?? document.querySelector(q); return !el || (el instanceof HTMLInputElement && el.type === "file"); }, sel).catch(() => true);
+      if (isBox) return f.setInputFiles(sel, payload);
+      // not a file box: somewhere to drop one
+      await f.evaluate(dropOn, { sel, b64: payload.buffer.toString("base64"), name: file.name, mime: file.mime });
+    },
+    uploadTo: async (sel, file) => {
+      const caught = (page as unknown as { __amPickers?: FileChooser[] }).__amPickers ?? [];
+      caught.splice(0, caught.length);
+      await f.click(sel, { timeout: 4_000 });
+      for (let i = 0; i < 20; i++) {
+        const fc = caught.shift();
+        if (fc) {
+          await fc.setFiles({ name: file.name, mimeType: file.mime, buffer: Buffer.from(file.buffer) });
+          return true;
+        }
+        await new Promise((r) => setTimeout(r, 150));
+      }
+      return false;
+    },
   };
   wrapped.set(f, ef);
   return ef;

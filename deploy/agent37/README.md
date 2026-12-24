@@ -49,6 +49,7 @@ The repository's Actions secrets:
 | `AGENT37_INSTANCE_ID` | The instance to update (printed by the first deploy) |
 | `SUPABASE_SERVICE_ROLE_KEY` | The server's Supabase key (a "secret key" from Supabase > Project Settings > API keys). Wins over the line in `AGENT37_ENV`, if it works: the deploy tries it first and keeps the older one if it doesn't (to check a new one in seconds: Run workflow, tick "Only check that the saved keys work"). The line in `AGENT37_ENV` is the older kind of key, switched off on 23 December 2026, so there is nothing to fall back to: a replacement has to work. |
 | `COMPOSIO_API_KEY`, `GOOGLE_PICKER_KEY`, `WHATSAPP_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `BREVO_API_KEY`, `AWS_SES_REGION`, `AWS_SES_ACCESS_KEY_ID`, `AWS_SES_SECRET_ACCESS_KEY`, `EMAIL_PROVIDERS`, `UNOSEND_API_KEY`, `MONID_API_KEY`, `GMAIL_PUSH_TOPIC`, `GMAIL_PUSH_TOKEN` | Optional. Each replaces the same line in `AGENT37_ENV`, so one key can change without pasting the whole file again |
+| `APPLE_SIGNIN_KEY`, `APPLE_PUSH_KEY` | Optional, for the iPhone app: Apple's two `.p8` files, each as one line of base64. Everything else the app needs is a plain line in the env file (`docs/APP_API.md`, "Setting it up") |
 
 A secret's contents can't be read back from GitHub: keep the env file somewhere safe.
 

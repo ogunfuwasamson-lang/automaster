@@ -4,6 +4,7 @@ import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { CSP_CARRIER, cspHeader, newNonce, scriptPolicy, themeHash } from "@/lib/csp";
 import { isAppPath, isPublicPath } from "@/lib/public-paths";
 import { cookieFree } from "@/lib/visits";
+import { bearerOf } from "@/lib/bearer";
 
 // shown when the sign-in check couldn't reach the database (overloaded or restarting): reloads itself after 20s
 const BUSY_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="20"><title>Ivyward is busy</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fafafa;color:#09090b;font:16px/1.5 system-ui,sans-serif}main{max-width:26rem;padding:24px}h1{font-size:22px;margin:0 0 8px}p{margin:0 0 16px;color:#52525b}a{color:#9b2c4e}@media (prefers-color-scheme:dark){body{background:#09090b;color:#fafafa}p{color:#a1a1aa}a{color:#e8a0b4}}</style></head><body><main><h1>Ivyward is busy right now</h1><p>We couldn't check your sign-in just now. You're still signed in, and your agents keep their place. This page tries again by itself in 20 seconds.</p><a href="">Try again now</a></main></body></html>`;
@@ -47,7 +48,9 @@ export async function middleware(req: NextRequest) {
       },
     },
   });
-  const { data, error } = await sb.auth.getUser();
+  // the phone apps call the api with their session in the Authorization header instead of a cookie
+  const token = path.startsWith("/api/") ? bearerOf(req.headers) : null;
+  const { data, error } = await (token ? sb.auth.getUser(token) : sb.auth.getUser());
 
   // auth didn't answer (the database overloaded or restarting): that isn't "signed out". sending signed-in people to the
   // sign-in page had them ask for new sign-in emails, which added to the load (2 dec 2026). say it's busy, and retry

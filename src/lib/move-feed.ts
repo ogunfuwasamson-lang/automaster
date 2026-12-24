@@ -15,6 +15,7 @@ const DRAFTS: Record<string, string> = {
   offer_decline: "Wrote a polite decline to the other school",
   deferral_request: "Wrote a request to start a term later",
   deposit_waiver: "Wrote a request to waive the deposit",
+  payment_plan: "Wrote a request to pay tuition in parts",
   loci: "Wrote a letter of continued interest",
   aid_reconsideration: "Wrote a request for more aid",
   assistantship_inquiry: "Asked about assistantships, in a draft",

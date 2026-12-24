@@ -2,6 +2,7 @@ import { wrongAudience, type Level } from "@/lib/portal-check";
 import { applicationPlatform, hostOfUrl, hostRoot, openHosting, sameSite } from "@/lib/site-trust";
 // no db and no network of its own: everything outside the page comes in through deps, so the same
 // engine runs on vercel against browserbase and in tests against a local chromium.
+import { inEnglish } from "@/lib/other-languages";
 import { imageOnly, sizeLimit } from "@/lib/upload-limits";
 import { termsIn, type Term } from "@/lib/intake";
 import { type EngineState, type FileWant, type Snapshot } from "@/lib/engine-types";
@@ -10,7 +11,7 @@ import { type EngineState, type FileWant, type Snapshot } from "@/lib/engine-typ
 // Pure: page text in, an answer out, so every rule is tested without a browser
 
 // "Step 3 of 7", "Page 2 / 5", "Section 4 of 9": where the portal says the applicant is in the form
-const STEP_OF = /\b(?:step|page|section|part|stage|étape)\s+(\d{1,2})\s*(?:of|\/|sur|de)\s*(\d{1,2})\b/i;
+const STEP_OF = /(?:\b(?:step|page|section|part|stage|schritt|seite|abschnitt|partie|paso|p[aá]gina|secci[oó]n|passo|passaggio|fase|sezione|stap|pagina|steg|sida|trin|side|vaihe|krok|strona)|étape)\s+(\d{1,2})\s*(?:of|\/|von|sur|de|di|van|av|af|z|ze)\s*(\d{1,2})\b/i;
 export function stepOf(body: string): { at: number; of: number } | null {
   const m = body.slice(0, 4000).match(STEP_OF);
   if (!m) return null;
@@ -59,8 +60,8 @@ export function onApplicationSite(url: string, portalUrl: string, state: Pick<En
 
 // the application's checklist of sections (slate, liaison's quadrants, ellucian, dreamapply, the uk portals): the
 // first one the page still marks as not done. a section once opened twice on a run isn't opened again
-const NOT_DONE = /\b(in ?complete|not (yet )?(started|complete[d]?|submitted)|in progress|to do|required|missing|outstanding|0 ?%|action needed|non complété|à compléter)\b/i;
-const DONE_MARK = /(^|\s)(complete[d]?|done|finished|submitted|✓|✔)(\s|$)/i;
+const NOT_DONE = /\b(in ?complete|not (yet )?(started|complete[d]?|submitted)|in progress|to do|required|missing|outstanding|0 ?%|action needed|non complété|à compléter|unvollständig|nicht (begonnen|ausgefüllt|vollständig)|in bearbeitung|ausstehend|incomplet|à faire|en cours|incomplet[oa]|pendiente|sin completar|da completare|pendente|onvolledig|niet (ingevuld|gestart)|ofullständig|ikke (påbegyndt|udfyldt|utfylt)|niekompletne|neúplné)(?![\p{L}])/iu;
+const DONE_MARK = /(^|\s)(complete[d]?|done|finished|submitted|vollständig|erledigt|abgeschlossen|terminée?|complété|complet|completad[oa]|completo|completat[oa]|voltooid|volledig|klar|udfyldt|utfylt|✓|✔)(\s|$)/i;
 const SECTION_SKIP = /\b(pay|payment|submit|sign ?out|log ?out|delete|withdraw|help|faq|contact|recommend(er|ation)s?|referees?|print|download|preview)\b/i;
 export function nextSection(s: Pick<Snapshot, "buttons">, opened: string[] = []): { id: string; label: string } | null {
   for (const b of s.buttons) {
@@ -177,6 +178,19 @@ export function classify(s: Snapshot): "confirmation" | "captcha" | "payment" | 
 // reached, or its last page was read for the final check. "a button called Submit was there" isn't enough: hkust's
 // forgot-password form has one too, and the next page with a thank-you on it would have been recorded as a submission
 export const couldBeSubmitted = (state: Pick<EngineState, "submitClicked" | "paymentAt" | "reviewHeld" | "signedIn" | "accountAt" | "formPages">) => !!state.submitClicked || (insideApplication(state) && !!(state.paymentAt || state.reviewHeld));
+// the number a school gives an application, read from the page that says it's in. never guessed: only what stands right
+// after "confirmation number", "your reference is" and the like, with a digit in it, and never a date, a time or a price
+const GIVEN = /\b(?:(?:confirmation|reference|application|submission|tracking|applicant|candidate|receipt|registration)\s*(?:number|no\b\.?|id\b|code|ref\b\.?|#)|(?:reference|ref))\s*(?:is\b)?\s*[:#=]?\s*([A-Z0-9](?:[A-Z0-9]|[-_/.](?=[A-Z0-9])){3,27})(?![A-Z0-9])/gi;
+export function confirmationNumber(body: string): string | null {
+  for (const m of body.matchAll(GIVEN)) {
+    const n = m[1];
+    const after = body.slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 4);
+    if (!/\d/.test(n) || /^[a-z]+$/.test(n)) continue;
+    if (/^\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}$/.test(n) || /^\s*(am|pm|%)\b/i.test(after) || /^(19|20)\d\d$/.test(n)) continue;
+    return n;
+  }
+  return null;
+}
 // identity providers: their sign-in and recovery pages are never part of a school application here
 export const IDP_HOST = /(^|\.)(login\.microsoftonline\.com|login\.live\.com|account\.live\.com|account\.microsoft\.com|accounts\.google\.com|myaccount\.google\.com|appleid\.apple\.com|idmsa\.apple\.com|login\.yahoo\.com|facebook\.com|linkedin\.com|okta\.com|auth0\.com)$/i;
 
@@ -234,8 +248,10 @@ export function withNumber(name: string, n: number): string {
   return `${name.replace(/\d+$/, "")}${n}`;
 }
 
-// bilingual portals label buttons "Log in / Ouvrez une session": match on the first language
-export const clean = (l: string) => l.replace(/[\u2190-\u21ff\u2794-\u27bf›»<>←→]+/g, " ").split(/\s+\/\s+|\s+\|\s+/)[0].replace(/\s+/g, " ").trim();
+// bilingual portals label buttons "Log in / Ouvrez une session": match on the first language. a button in another
+// language is read as what it means in English ("Weiter" is "next", "Antrag abgeben" is "submit application")
+export const clean = (l: string) => { const t = asWritten(l); return inEnglish(t) ?? t; };
+const asWritten = (l: string) => l.replace(/[\u2190-\u21ff\u2794-\u27bf›»<>←→]+/g, " ").split(/\s+\/\s+|\s+\|\s+/)[0].replace(/\s+/g, " ").trim();
 // a link back to the page we're on ("Apply Now" in the menu of the apply page) goes nowhere: skip it
 export const here = (u: string) => u.replace(/#.*$/, "").replace(/\/$/, "");
 export const goesSomewhere = (s: Snapshot, b: { href?: string }) => !b.href || /^javascript:/i.test(b.href) ? true : here(b.href) !== here(s.url);
@@ -274,10 +290,13 @@ export function namedButton(s: Snapshot, state: EngineState): Snapshot["buttons"
   // application is picked, and "Next" pressed before the pick had used up the one press
   const key = `${(state.lastFingerprint ?? "").slice(0, 60)}#${state.navClicks ?? 0}`;
   const done = new Set(state.pressedAsked ?? []);
-  const b = s.buttons.find((x) => asked.includes(clean(x.label).toLowerCase()) && !done.has(`${key}|${clean(x.label).toLowerCase()}`) && !DANGEROUS.test(x.label) && !FINAL.test(clean(x.label)));
+  const b = s.buttons.find((x) => asked.includes(clean(x.label).toLowerCase()) && !done.has(`${key}|${clean(x.label).toLowerCase()}`) && !risky(x.label) && !FINAL.test(clean(x.label)));
   if (b) state.pressedAsked = [...done, `${key}|${clean(b.label).toLowerCase()}`].slice(-30);
   return b;
 }
+
+// a page saying it couldn't read a date
+export const DATE_COMPLAINT = /(does not understand the date|invalid date|not a valid date|enter a valid date|date (is )?(invalid|in the wrong format)|date format)/i;
 
 export const SEC_Q = /\b(security|secret|memorable|challenge)?\s*question\b/i;
 export const SEC_A = /\b(security|secret|memorable|challenge)?\s*answer\b/i;
@@ -348,3 +367,4 @@ export const isBlank = (s: Pick<Snapshot, "body" | "allFields" | "buttons">) => 
 // a page of the application itself (several real questions), not a landing or "resend my link" page
 export const insideForm = (s: Pick<Snapshot, "fields">) => s.fields.filter((f) => f.type !== "search" && !/\bsearch\b/i.test(f.label)).length >= 3;
 export const DANGEROUS = /\b(pay|payment|checkout|delete|remove|withdraw|cancel (my |the )?application|deactivate|unsubscribe|sign out|log ?out)\b/i;
+export const risky = (label: string) => DANGEROUS.test(label) || DANGEROUS.test(clean(label)); // whatever language it's in

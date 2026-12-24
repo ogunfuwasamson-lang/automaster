@@ -2,10 +2,11 @@
 // extension/background.js, writes the in-page helper to extension/dom-helper.js, then zips it for download.
 // run: node scripts/build-extension.mjs
 import { build } from "esbuild";
-import { readFileSync, writeFileSync, rmSync, existsSync } from "node:fs";
+import { writeFileSync, rmSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { domHelper } from "./dom-helper.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 await build({
@@ -19,9 +20,6 @@ await build({
   legalComments: "none",
   banner: { js: "// Ivyward for Chrome: built from extension/src by scripts/build-extension.mjs. don't edit by hand." },
 });
-const dom = readFileSync(path.join(root, "src/lib/runner-dom.ts"), "utf8");
-const m = dom.match(/String\.raw`([\s\S]*)`;\s*$/);
-if (!m) throw new Error("couldn't find DOM_HELPER");
-writeFileSync(path.join(root, "extension/dom-helper.js"), m[1].trim() + "\n");
+writeFileSync(path.join(root, "extension/dom-helper.js"), await domHelper(root));
 if (existsSync(path.join(root, "extension/runner.js"))) rmSync(path.join(root, "extension/runner.js"));
 execFileSync("python3", [path.join(root, "scripts/pack-extension.py")], { stdio: "inherit" });

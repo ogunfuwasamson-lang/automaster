@@ -16,7 +16,7 @@ vi.mock("@/lib/whatsapp-onboard", () => ({ mirror: async () => true }));
 vi.mock("@/lib/browser", () => ({ openBrowser: async () => (S.opened++, Promise.reject(new Error("no browser in this test"))) }));
 vi.mock("@/lib/net-guard", async (real) => ({ ...(await real<object>()), landing: async (u: string) => u.replace("https://click.yale.edu/1", "https://gsas.yale.edu/waiver") }));
 
-import { answerFill, createFollowup, ELSEWHERE, WAITING } from "@/lib/followups";
+import { answerFill, askToFill, createFollowup, ELSEWHERE, WAITING } from "@/lib/followups";
 import { runner } from "@/agents/runner";
 
 const form = (url: string, sites?: string[]) => ({ kind: "claim_fee_waiver" as const, title: "Fee waiver form", url, act: true, start: null, minutes: 60, deadline: null, why: "It waives the fee.", unlocks: "fee_waiver", school: "Yale", applicationId: "a1", messageId: null, sites });
@@ -41,6 +41,25 @@ describe("a form from an email", () => {
     expect(await answerFill("u1", a.payload as never, true)).toBe(true);
     expect(f.status).toBe("queued");
     expect(S.jobs).toHaveLength(1);
+  });
+  it("tells whoever handed the email over what will be done, and which question to answer", async () => {
+    const at = new Date(Date.now() + 5 * 86_400_000);
+    const made = await createFollowup("u1", { ...form("https://click.yale.edu/1"), kind: "register_event", title: "Open day", start: at });
+    expect(made).toMatchObject({ kind: "register_event", title: "Open day", start: at.toISOString(), minutes: 60, site: "gsas.yale.edu", url: "https://gsas.yale.edu/waiver", ask: S.db.tables.approvals[0].id, calendar: true });
+    // somewhere else: they hear which site, and don't get its link from us
+    expect(await createFollowup("u1", form("https://yale-waiver.com/register/", ["yale.edu"]))).toMatchObject({ site: "yale-waiver.com", url: null, ask: null });
+    expect(await createFollowup("u1", { ...form("https://yale-files.com/drop"), act: false, kind: "upload_document" })).toMatchObject({ site: "yale-files.com", url: null, ask: null });
+  });
+  it("says where it opens in the first line, and the notice opens the question itself", async () => {
+    await createFollowup("u1", form("https://click.yale.edu/1"));
+    const [a] = S.db.tables.approvals, n = S.notes.at(-1)!;
+    expect(n).toMatchObject({ href: `/dashboard?decide=${a.id}`, actionLabel: "Answer", urgent: true });
+    expect(String(n.body)).toMatch(/^Say yes and I'll fill in the waiver form on gsas\.yale\.edu\./);
+    expect(String(n.body)).not.toContain("dashboard"); // it's read on a phone too
+    // asked again, it's the same question
+    a.status = "pending"; // the database's default
+    expect(await askToFill("u1", S.db.tables.followups[0] as never)).toBe(a.id);
+    expect(S.db.tables.approvals).toHaveLength(1);
   });
   it("is never offered on a site that isn't the school's, and its link isn't passed on", async () => {
     await createFollowup("u1", form("https://yale-waiver.com/register/", ["yale.edu"]));

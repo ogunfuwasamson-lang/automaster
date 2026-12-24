@@ -329,6 +329,19 @@ find awards still open in the next 12 months that this student can apply for now
     return { drafted: id };
   },
 
+  // more time to pay the first tuition: in parts, or later. it asks the school, and changes nothing until they agree
+  "planner.payment_plan": async (job) => {
+    if (!(await moveOn("funding"))) return { skipped: "switched off" };
+    const app = await appOf(job.user_id, String((job.payload as { applicationId?: string }).applicationId ?? ""));
+    if (!app || !["admitted", "accepted"].includes(app.status)) return { skipped: "not an admission" };
+    const found = await research({ userId: job.user_id, agent: "planner", jobId: job.id, system: "official university pages only. report when the first tuition payment is due and how much it is, whether tuition can be paid in instalments (dates, any charge for it), and the office that handles student accounts, with its published email.", prompt: `${app.programs.name} at ${app.programs.schools.name}${app.programs.schools.website ? ` (${app.programs.schools.website})` : ""}: tuition payment dates and instalment plans for new international students.`, maxSearches: 2, maxFetches: 3 });
+    const profile = await getProfile(job.user_id);
+    const { output, runId } = await runStructured({ userId: job.user_id, agent: "planner", jobId: job.id, promptVersion: "payment-plan-v1", system: `${DRAFT_SYSTEM}\nalso give to_email: the official address from the research for tuition payment questions, or "".`, cachePrefix: `applicant fact sheet:\n${JSON.stringify(await safeFactSheet(job.user_id, profile))}`, prompt: `school: ${app.programs.schools.name}; programme: ${app.programs.name}\nresearch:\n${found.text}\n\nthey have accepted their place. write to ask whether the first tuition payment can be split in two or paid later. give an amount or a date only if the research states it for this programme, and say only what the fact sheet supports about their funding. if the school has an instalment plan of its own, ask to join it. polite, specific, one ask.`, schema: Draft.extend({ to_email: z.string() }), maxTokens: 1500 });
+    const id = await draftEmail(job.user_id, { applicationId: app.id, to: officialEmail(output.to_email, found.text) || (await schoolAddress(job.user_id, app.id)), subject: output.subject, body: output.body, purpose: "payment_plan", actor: "agent:planner", runId });
+    await draftReady(job.user_id, id, `Ask ${short(app.programs.schools.name)} for more time to pay`, "Your agents wrote the letter. Read it and send it from Messages. Nothing changes until the school agrees.");
+    return { drafted: id };
+  },
+
   // waitlisted: a letter of continued interest, for the applicant to send
   "planner.loci": async (job) => {
     const app = await appOf(job.user_id, String((job.payload as { applicationId?: string }).applicationId ?? ""));

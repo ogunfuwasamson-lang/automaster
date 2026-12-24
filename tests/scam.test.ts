@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { scamSignals } from "@/lib/scam";
+import { realReasons, scamSignals } from "@/lib/scam";
 
 describe("scam shield", () => {
   it("flags the scholarship fee scam", () => {
@@ -29,5 +29,24 @@ describe("scam shield", () => {
 
   it("is wary of a guaranteed visa", () => {
     expect(scamSignals({ text: "Visa guaranteed! Our agent at the embassy will process it, pay the fee to him directly." }).level).toBe("high");
+  });
+});
+
+describe("the reasons it gives", () => {
+  const text = "Your visa is ready. To release it, pay a $180 release fee by bank transfer within 24 hours. Don\u2019t reply to this email.";
+  const why = (words: string, title = "Schools don't ask for this") => ({ words, title, body: "Because." });
+  it("only points at words that are in the message", () => {
+    expect(realReasons(text, [why("$180 release fee"), why("a gift card"), why("within 24 hours.")]).map((r) => r.words)).toEqual(["$180 release fee", "within 24 hours"]);
+    // the quote marks and apostrophes a model puts in don't matter
+    expect(realReasons(text, [why('"Don\'t reply to this email."')]).map((r) => r.words)).toEqual(["Don't reply to this email"]);
+  });
+  it("says each thing once, and four at most", () => {
+    expect(realReasons(text, [why("$180 release fee"), why("pay a $180 release fee"), why("bank transfer")]).map((r) => r.words)).toEqual(["$180 release fee", "bank transfer"]);
+    const many = ["Your visa", "is ready", "To release it", "bank transfer", "within 24 hours"].map((w) => why(w));
+    expect(realReasons(text, many)).toHaveLength(4);
+  });
+  it("needs a title, and trims the full stops the app adds itself", () => {
+    expect(realReasons(text, [why("bank transfer", " ")])).toEqual([]);
+    expect(realReasons(text, [{ words: "bank transfer", title: "It can't be undone.", body: "Real fees go through the school's own site." }])).toEqual([{ words: "bank transfer", title: "It can't be undone", body: "Real fees go through the school's own site" }]);
   });
 });

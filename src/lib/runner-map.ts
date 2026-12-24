@@ -15,6 +15,19 @@ export interface PageField {
   combo?: boolean; // a search-as-you-type box: type the value, then pick it from the list that appears
   aria?: boolean; // a dropdown that is a button opening a list (salesforce lightning): open it, then click the option
   maxLength?: number; // the most characters the box takes
+  // how the box is worked, when it isn't a plain one (runner-controls.ts says, engine-controls.ts works it): a list of
+  // any make, a list to type in, a date or calendar box, a date in little parts, a phone box, an editor, a drawn tick box
+  // or set of choices, a button that opens the file picker, a box answered from a search window of its own
+  how?: "lookup" | "list" | "datalist" | "date" | "parts" | "tel" | "rich" | "tick" | "choice" | "opener";
+  many?: boolean; // the list takes several answers
+  part?: "day" | "month" | "year"; // which part of one date this box holds
+}
+
+// a question as the applicant's own phone or Chrome sends it to Ivyward. a list too long to send goes as a plain box: the
+// answer comes back in the applicant's words, and is looked for on the whole list where the list is (putIn, engine-controls)
+export function toSend(f: PageField): PageField {
+  const long = (f.options?.length ?? 0) > 300;
+  return { id: f.id, label: f.label.slice(0, 400), type: long ? "text" : f.type, name: f.name?.slice(0, 200), options: long ? undefined : f.options?.map((o) => o.slice(0, 200)), required: f.required };
 }
 
 export type Fill =
@@ -23,6 +36,7 @@ export type Fill =
   | { id: string; action: "check"; source: string }
   | { id: string; action: "upload"; file: string; source: string } // file = sheet file key
   | { id: string; action: "skip"; reason: string };
+
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 

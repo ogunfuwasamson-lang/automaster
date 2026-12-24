@@ -27,6 +27,7 @@ const STEP: Record<string, string> = {
   unpaid: "pay the application fee",
   captcha: "finish one step in your own browser",
   blocked: "finish one step in your own browser",
+  phone: "finish the form on your phone",
   credits: "add credits",
   question: "answer a question on the form",
   missing: "add a few details",

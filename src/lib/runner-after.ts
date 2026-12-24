@@ -34,7 +34,8 @@ async function learnFromSubmission(userId: string, applicationId: string, progra
   if (portal && programId) await learn(userId, schoolId, "apply_url", programId, { url: portal });
   const h = hostOf(portal ?? st.last_url ?? "");
   if (!h) return;
-  if (st.accountAt) await learn(userId, schoolId, "portal", `${h}:signup_ok`, {});
+  // an account made on their own phone, because the site turned the cloud away, says nothing about signing up from the cloud
+  if (st.accountAt && !st.phoneFor) await learn(userId, schoolId, "portal", `${h}:signup_ok`, {});
   for (const [label, key] of Object.entries(st.picks ?? {}).slice(0, 150)) await learn(userId, schoolId, "field", `${h}|${label}`, { sheet_key: key });
 }
 

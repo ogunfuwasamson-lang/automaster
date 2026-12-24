@@ -7,7 +7,7 @@ import { notify } from "@/lib/notify";
 
 // where a run stands: what's saved between runs, how many a day, the note to staff when it stops on our side
 
-export type RunnerState = EngineState & GuardState & { oursSince?: number; wrongLinks?: number; autoResumes?: { day: string; n: number }; storage_enc?: string; last_url?: string; rechecks?: number; reason?: string | null; resume_at?: number; paused?: boolean; picks?: Record<string, string>; effort?: { day: string; runs: number; since?: number }; resting?: string | null; refinds?: number; alerted?: string; wait?: { until: string | null; why: string } | null };
+export type RunnerState = EngineState & GuardState & { phoneFor?: string | null; phoneBack?: boolean; phoneRefused?: boolean; wantsChrome?: boolean; oursSince?: number; wrongLinks?: number; autoResumes?: { day: string; n: number }; storage_enc?: string; last_url?: string; rechecks?: number; reason?: string | null; resume_at?: number; paused?: boolean; picks?: Record<string, string>; effort?: { day: string; runs: number; since?: number }; resting?: string | null; refinds?: number; alerted?: string; wait?: { until: string | null; why: string } | null };
 
 // the most cloud runs one application gets in a day. most need under ten; a portal the agents can't get through
 // used to take 80 to 290 a day, burning model calls with nothing to show. past this, it rests until the next morning
