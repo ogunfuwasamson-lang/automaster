@@ -740,7 +740,7 @@
       const combo = roled || (type !== "tel" && (/^(listbox|true)$/.test(pops) || (LISTY.test(near) && !datey(near)) || /^\W*(search|start typing|begin typing|type to (search|find))\b/i.test(el.getAttribute("placeholder") || "") || !!el.closest('[class*="select2" i], [class*="react-select" i], [class*="combobox" i], [class*="autocomplete" i], [class*="typeahead" i]')));
       if (type === "search" && !combo) continue; // the site's own search
       const box = boxFor(el);
-      const locked = el.readOnly || el.getAttribute("aria-readonly") === "true" || el.inputMode === "none";
+      const locked = el.readOnly || el.getAttribute("aria-readonly") === "true" || keysOf(el) === "none";
       // answered from a window of its own (peoplesoft's codes, power pages' records)
       if (!roled && type === "text" && shown(el) && seekerOf(el)) {
         const label = question(el);
@@ -1062,7 +1062,7 @@
   }
   // where to type to search the list: a box that came with it, the box that has the cursor, or the control itself
   function typeBox(el) {
-    const can = (x) => x && x.tagName === "INPUT" && !x.readOnly && !x.disabled && /^(text|search|tel|)$/.test(x.type) && x.getAttribute("inputmode") !== "none" && x.getAttribute("aria-readonly") !== "true" && x.getAttribute("aria-hidden") !== "true";
+    const can = (x) => x && x.tagName === "INPUT" && !x.readOnly && !x.disabled && /^(text|search|tel|)$/.test(x.type) && keysOf(x) !== "none" && x.getAttribute("aria-readonly") !== "true" && x.getAttribute("aria-hidden") !== "true";
     let a = document.activeElement;
     while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement;
     if (can(a) && (a === el || !before.has(a) || within(a, boxFor(el)))) return idOf(a);
@@ -1151,6 +1151,27 @@
   // the cursor goes into a box, or out of one. a browser only tells the page in front where its cursor is, and many controls
   // do nothing until they've heard: to a page that isn't in front (another tab, another screen of the app) it's said here
   let on = null;
+  // the cursor in a box brings a phone's keyboard up, over the page and the app, though nobody is going to type. there
+  // (__am.quiet) the box asks for none while the agent's cursor is in it. what the site itself asked for is put back when
+  // the cursor leaves, and at once when a finger comes down on the box
+  const hushed = new Map();
+  const keysOf = (el) => (hushed.has(el) ? hushed.get(el) : el.getAttribute("inputmode"));
+  function hush(el) {
+    if (!window.__am || !window.__am.quiet || hushed.has(el)) return;
+    hushed.set(el, el.getAttribute("inputmode"));
+    el.setAttribute("inputmode", "none");
+    for (const t of ["blur", "pointerdown"]) el.addEventListener(t, theirs, true);
+  }
+  function theirs(e) { if (e.isTrusted) unhush(e.currentTarget); }
+  function unhush(el) {
+    if (!hushed.has(el)) return;
+    const was = hushed.get(el);
+    hushed.delete(el);
+    for (const t of ["blur", "pointerdown"]) el.removeEventListener(t, theirs, true);
+    if (was === null) el.removeAttribute("inputmode"); else el.setAttribute("inputmode", was);
+  }
+  // the ones the cursor has left without the page being told
+  const settle = () => { const a = deepActive(); for (const x of [...hushed.keys()]) if (x !== a && x.ownerDocument.activeElement !== x) unhush(x); };
   function enter(el) {
     const doc = el.ownerDocument;
     const now = () => (doc === document ? deepActive() : doc.activeElement);
@@ -1158,9 +1179,11 @@
     if (from === el && (on === el || doc.hasFocus())) return;
     let heard = false;
     const ear = () => { heard = true; };
+    hush(el);
     el.addEventListener("focus", ear, true);
     el.focus({ preventScroll: true });
     el.removeEventListener("focus", ear, true);
+    settle();
     if (now() !== el) return;
     if (!heard && !doc.hasFocus()) {
       const left = on && on !== el && on.isConnected ? on : from !== el && from !== doc.body ? from : null;
@@ -1179,6 +1202,7 @@
     t.removeEventListener("blur", ear, true);
     if (!heard && !t.ownerDocument.hasFocus()) tell(t, ["blur", "focusout"], null);
     on = null;
+    settle();
   }
   const tell = (el, kinds, other) => { const W = el.ownerDocument.defaultView || window; for (const k of kinds) el.dispatchEvent(new W.FocusEvent(k, { bubbles: /in|out/.test(k), composed: true, relatedTarget: other || null })); };
   // typing, one key at a time, over whatever is there. stays in the box: the list it searches is still open
@@ -1411,7 +1435,7 @@
     if (wrap !== el) near.push(drawn(wrap, 300));
     const attrs = [];
     for (const n of [el, box, el.parentElement, el.getRootNode().host]) if (n && n.attributes) for (const a of n.attributes) if (/format|mask|pattern/i.test(a.name) && a.value.length < 60) attrs.push(a.value);
-    return { type: el.type || "", readOnly: !!el.readOnly || el.getAttribute("inputmode") === "none", placeholder: el.getAttribute("placeholder") || "", value: "value" in el ? String(el.value || "") : "", near: near.join(" ").slice(0, 600), attrs: attrs.join(" "), lang: document.documentElement.lang || "", maxLength: el.maxLength > 0 ? el.maxLength : 0, bad: el.getAttribute("aria-invalid") === "true" || /(^|[\s_-])(is-invalid|error|invalid)([\s_-]|$)/i.test(clsOf(el) + " " + clsOf(box)) || !!(el.getRootNode().host && el.getRootNode().host.hasAttribute("invalid")) };
+    return { type: el.type || "", readOnly: !!el.readOnly || keysOf(el) === "none", placeholder: el.getAttribute("placeholder") || "", value: "value" in el ? String(el.value || "") : "", near: near.join(" ").slice(0, 600), attrs: attrs.join(" "), lang: document.documentElement.lang || "", maxLength: el.maxLength > 0 ? el.maxLength : 0, bad: el.getAttribute("aria-invalid") === "true" || /(^|[\s_-])(is-invalid|error|invalid)([\s_-]|$)/i.test(clsOf(el) + " " + clsOf(box)) || !!(el.getRootNode().host && el.getRootNode().host.hasAttribute("invalid")) };
   }
   function readDate(t) {
     if (!t) return null;

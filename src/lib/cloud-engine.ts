@@ -452,19 +452,19 @@ async function runPass(page: Page, deps: EngineDeps, state: EngineState, budgetM
         if (create) {
           state.triedCreate = true;
           state.accountAt = Date.now();
-          await deps.progress("creating your portal account");
+          await deps.progress("creating your account");
           await click(page, create.id);
           continue;
         }
       }
       let login = await deps.existingLogin();
-      if (login && deps.signInYourself?.()) return { outcome: { kind: "needs_you", reason: "login", note: "sign in to the portal yourself (your password manager can fill it in); the agents carry on once you're in" }, state, filled };
+      if (login && deps.signInYourself?.()) return { outcome: { kind: "needs_you", reason: "login", note: "sign in on their site yourself (your password manager can fill it in); the agents carry on once you're in" }, state, filled };
       // never create a second account: first look for a login this portal already emailed
       if (!login && deps.loginFromMail) login = await deps.loginFromMail(Date.now() - 60 * 86_400_000);
       if (!login) {
         const create = find(s, CREATE) ?? findCreate(s);
         if (create && !state.triedCreate) {
-          await deps.progress("creating your portal account");
+          await deps.progress("creating your account");
           state.accountAt = Date.now();
           state.triedCreate = true;
           await click(page, create.id);
@@ -521,7 +521,7 @@ async function runPass(page: Page, deps: EngineDeps, state: EngineState, budgetM
           if (create) {
             state.triedCreate = true;
             state.accountAt = Date.now();
-            await deps.progress("creating your portal account");
+            await deps.progress("creating your account");
             await click(page, create.id);
             continue;
           }
@@ -649,7 +649,7 @@ async function runPass(page: Page, deps: EngineDeps, state: EngineState, budgetM
         return { outcome: { kind: "needs_you", reason: "account", note: said ? `the portal didn't create the account. It said: "${said.slice(0, 200)}"` : "the portal didn't create the account and showed no reason. Open the live view to see the sign-up page" }, state, filled };
       }
       state.signupTries = (state.signupTries ?? 0) + 1;
-      await deps.progress("creating your portal account");
+      await deps.progress("creating your account");
       // email (and confirm email) get the applicant's login email; everything else from the fill sheet
       const others = s.fields.filter((f) => f.type !== "password");
       for (const f of others.filter((f) => f.type === "email" || /e-?mail/i.test(f.label))) await fillText(page, f.id, login.login_email);

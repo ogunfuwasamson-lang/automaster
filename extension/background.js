@@ -510,6 +510,17 @@
     return "form";
   }
   var couldBeSubmitted = (state) => !!state.submitClicked || insideApplication(state) && !!(state.paymentAt || state.reviewHeld);
+  var GIVEN = /\b(?:(?:confirmation|reference|application|submission|tracking|applicant|candidate|receipt|registration)\s*(?:number|no\b\.?|id\b|code|ref\b\.?|#)|(?:reference|ref))\s*(?:is\b)?\s*[:#=]?\s*([A-Z0-9](?:[A-Z0-9]|[-_/.](?=[A-Z0-9])){3,27})(?![A-Z0-9])/gi;
+  function confirmationNumber(body) {
+    for (const m of body.matchAll(GIVEN)) {
+      const n2 = m[1];
+      const after = body.slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 4);
+      if (!/\d/.test(n2) || /^[a-z]+$/.test(n2)) continue;
+      if (/^\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}$/.test(n2) || /^\s*(am|pm|%)\b/i.test(after) || /^(19|20)\d\d$/.test(n2)) continue;
+      return n2;
+    }
+    return null;
+  }
   var IDP_HOST = /(^|\.)(login\.microsoftonline\.com|login\.live\.com|account\.live\.com|account\.microsoft\.com|accounts\.google\.com|myaccount\.google\.com|appleid\.apple\.com|idmsa\.apple\.com|login\.yahoo\.com|facebook\.com|linkedin\.com|okta\.com|auth0\.com)$/i;
   var DEAD_END = /an error has occurred that has stopped this transaction|(your |the )?session (has )?(timed out|expired)|has timed out due to inactivity|this page has expired|page (is )?no longer (valid|available)/i;
   var LOGIN_REFUSED = /\b(invalid|incorrect|wrong|not recogni[sz]ed|unrecogni[sz]ed|unknown (user|login|e-?mail|account|username|id)|failed|does not exist|doesn't exist|no account|not match|identifiant (inconnu|invalide)|mot de passe (invalide|incorrect))/i;
@@ -9379,6 +9390,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           continue;
         }
       }
+      if (s2.confirmation && couldBeSubmitted(state)) state.confirmed = confirmationNumber(s2.body) ?? state.confirmed;
       if (deps2.isDone?.(s2) && (state.submitClicked || deps2.goal && state.reachedSubmit)) return { outcome: { kind: "submitted", note: "done: the page confirmed it" }, state, filled };
       const kind = classify(s2);
       if (kind === "confirmation") {
@@ -9401,18 +9413,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           if (create) {
             state.triedCreate = true;
             state.accountAt = Date.now();
-            await deps2.progress("creating your portal account");
+            await deps2.progress("creating your account");
             await click(page, create.id);
             continue;
           }
         }
         let login = await deps2.existingLogin();
-        if (login && deps2.signInYourself?.()) return { outcome: { kind: "needs_you", reason: "login", note: "sign in to the portal yourself (your password manager can fill it in); the agents carry on once you're in" }, state, filled };
+        if (login && deps2.signInYourself?.()) return { outcome: { kind: "needs_you", reason: "login", note: "sign in on their site yourself (your password manager can fill it in); the agents carry on once you're in" }, state, filled };
         if (!login && deps2.loginFromMail) login = await deps2.loginFromMail(Date.now() - 60 * 864e5);
         if (!login) {
           const create = find(s2, CREATE) ?? findCreate(s2);
           if (create && !state.triedCreate) {
-            await deps2.progress("creating your portal account");
+            await deps2.progress("creating your account");
             state.accountAt = Date.now();
             state.triedCreate = true;
             await click(page, create.id);
@@ -9462,7 +9474,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
             if (create) {
               state.triedCreate = true;
               state.accountAt = Date.now();
-              await deps2.progress("creating your portal account");
+              await deps2.progress("creating your account");
               await click(page, create.id);
               continue;
             }
@@ -9563,7 +9575,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           return { outcome: { kind: "needs_you", reason: "account", note: said2 ? `the portal didn't create the account. It said: "${said2.slice(0, 200)}"` : "the portal didn't create the account and showed no reason. Open the live view to see the sign-up page" }, state, filled };
         }
         state.signupTries = (state.signupTries ?? 0) + 1;
-        await deps2.progress("creating your portal account");
+        await deps2.progress("creating your account");
         const others = s2.fields.filter((f) => f.type !== "password");
         for (const f of others.filter((f2) => f2.type === "email" || /e-?mail/i.test(f2.label))) await fillText(page, f.id, login.login_email);
         let rest = [...others.filter((f) => !(f.type === "email" || /e-?mail/i.test(f.label))), ...dateRedo(s2, others)];

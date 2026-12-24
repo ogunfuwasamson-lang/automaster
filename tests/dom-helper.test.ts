@@ -89,3 +89,36 @@ describe("a payment page", () => {
     await page.close();
   }, 20_000);
 });
+
+describe("the agent's cursor in a box", () => {
+  const PAGE = `<!doctype html><body><label for="a">Given name</label><input id="a"><label for="b">Mobile phone</label><input id="b" inputmode="tel"><label for="c">Town</label><input id="c" inputmode="none"></body>`;
+  type Am = { quiet?: boolean; enter(e: Element): void; leave(id: string): void; fields(): { label: string }[] };
+  const modes = () => ["a", "b", "c"].map((i) => document.getElementById(i)!.getAttribute("inputmode"));
+  const go = (i: string) => (window as unknown as { __am: Am }).__am.enter(document.getElementById(i)!);
+
+  it("keeps a phone's keyboard down, and gives the box back as the site had it", async () => {
+    const page = await browser.newPage();
+    await page.setContent(PAGE);
+    await page.evaluate(DOM_HELPER);
+    await page.evaluate(() => { (window as unknown as { __am: Am }).__am.quiet = true; });
+    await page.evaluate(go, "a");
+    expect(await page.evaluate(modes)).toEqual(["none", "tel", "none"]);
+    // still a box to type in, to the agents
+    expect(await page.evaluate(() => (window as unknown as { __am: Am }).__am.fields().map((f) => f.label))).toEqual(expect.arrayContaining(["Given name", "Mobile phone"]));
+    await page.evaluate(go, "b");
+    expect(await page.evaluate(modes)).toEqual([null, "none", "none"]);
+    // a finger on the box is the student: their keyboard comes up
+    await page.click("#b");
+    expect(await page.evaluate(modes)).toEqual([null, "tel", "none"]);
+    await page.close();
+  }, 20_000);
+
+  it("changes nothing on a computer, where there's no keyboard to hide", async () => {
+    const page = await browser.newPage();
+    await page.setContent(PAGE);
+    await page.evaluate(DOM_HELPER);
+    await page.evaluate(go, "a");
+    expect(await page.evaluate(modes)).toEqual([null, "tel", "none"]);
+    await page.close();
+  }, 20_000);
+});

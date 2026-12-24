@@ -31,7 +31,8 @@ const bundle = (entry, out, says) => build({
 });
 const { metafile } = await bundle("phone/src/main.ts", "engine.js", "the form engine for the phone apps");
 await bundle("phone/demo/main.ts", "demo.js", "the practice form in the phone apps");
-writeFileSync(path.join(dist, "hands.js"), await domHelper(root));
+// a phone's keyboard stays down while the agents type (hush in src/lib/runner-controls.ts)
+writeFileSync(path.join(dist, "hands.js"), (await domHelper(root)) + "window.__am.quiet = true;\n");
 const sum = (f) => createHash("sha256").update(readFileSync(path.join(dist, f))).digest("hex");
 const manifest = { engine: sum("engine.js"), hands: sum("hands.js"), demo: sum("demo.js") };
 writeFileSync(path.join(dist, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
