@@ -559,7 +559,7 @@ const profile: T.Profile = {
   initials: "AO",
   email: "ada@example.com",
   joined: "2026-12-01",
-  place: "Partnerships Lead, Lagos",
+  place: "Lagos, Nigeria",
   citizenship: "Nigeria",
   ready: 94,
   complete: 94,
