@@ -512,9 +512,9 @@
   var WRONG_PROGRAM = /\b(is for|for the|belongs to)\b.{0,80}\b(not|rather than|instead of)\b|\b(wrong|different|another|other) (program|programme|degree|course|application|term|intake|cycle|semester|session)\b|\bnot (the|for) (right|correct|same) (program|programme|degree|course|term|intake|cycle)\b/i;
   function otherTerm(body, want) {
     if (!want) return null;
-    const near = termsIn(body.slice(0, 3e4)).filter((t) => Math.abs(t.year - want.year) <= 1);
-    if (!near.length || near.some((t) => t.season === want.season && t.year === want.year)) return null;
-    return near[0];
+    const near2 = termsIn(body.slice(0, 3e4)).filter((t) => Math.abs(t.year - want.year) <= 1);
+    if (!near2.length || near2.some((t) => t.season === want.season && t.year === want.year)) return null;
+    return near2[0];
   }
   var DETAIL = {
     date_of_birth: "date of birth",
@@ -545,7 +545,7 @@
   var insideForm = (s2) => s2.fields.filter((f) => f.type !== "search" && !/\bsearch\b/i.test(f.label)).length >= 3;
   var DANGEROUS = /\b(pay|payment|checkout|delete|remove|withdraw|cancel (my |the )?application|deactivate|unsubscribe|sign out|log ?out)\b/i;
 
-  // node_modules/zod/v4/core/util.js
+  // ../../../../../../home/user/ogunfuwasamson-lang/automaster/node_modules/zod/v4/core/util.js
   var util_exports = {};
   __export(util_exports, {
     BIGINT_FORMAT_RANGES: () => BIGINT_FORMAT_RANGES,
@@ -1401,7 +1401,7 @@
     return fn;
   }
 
-  // node_modules/zod/v4/core/core.js
+  // ../../../../../../home/user/ogunfuwasamson-lang/automaster/node_modules/zod/v4/core/core.js
   var _a;
   var _zodDesc = { value: void 0, enumerable: false };
   var _E = "captureStackTrace" in Error ? Error : null;
@@ -1519,7 +1519,7 @@
     return globalConfig;
   }
 
-  // node_modules/zod/v4/core/errors.js
+  // ../../../../../../home/user/ogunfuwasamson-lang/automaster/node_modules/zod/v4/core/errors.js
   function _getMessage() {
     const internals = this._zod;
     internals.message ?? (internals.message = JSON.stringify(internals.def, jsonStringifyReplacer, 2));
@@ -1634,7 +1634,7 @@
     return fieldErrors;
   }
 
-  // node_modules/zod/v4/core/parse.js
+  // ../../../../../../home/user/ogunfuwasamson-lang/automaster/node_modules/zod/v4/core/parse.js
   function finalizeParams(callee, params) {
     return { callee: params?.callee ?? callee, Err: params?.Err };
   }
@@ -1782,7 +1782,7 @@
     return _safeParseAsync(_Err)(schema, value, _ctx);
   };
 
-  // node_modules/zod/v4/core/regexes.js
+  // ../../../../../../home/user/ogunfuwasamson-lang/automaster/node_modules/zod/v4/core/regexes.js
   var cuid = /^[cC][0-9a-z]{6,}$/;
   var cuid2 = /^[0-9a-z]+$/;
   var ulid = /^[0-7][0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{25}$/;
@@ -1839,7 +1839,7 @@
   var lowercase = /^[^A-Z]*$/;
   var uppercase = /^[^a-z]*$/;
 
-  // node_modules/zod/v4/core/checks.js
+  // ../../../../../../home/user/ogunfuwasamson-lang/automaster/node_modules/zod/v4/core/checks.js
   var $ZodCheck = /* @__PURE__ */ $constructor("$ZodCheck", (inst, def) => {
     var _a3;
     inst._zod ?? (inst._zod = {});
@@ -2159,7 +2159,7 @@
     };
   });
 
-  // node_modules/zod/v4/core/doc.js
+  // ../../../../../../home/user/ogunfuwasamson-lang/automaster/node_modules/zod/v4/core/doc.js
   var Doc = class {
     constructor(args = [], closed = {}) {
       this.content = [];
@@ -2200,14 +2200,14 @@ ${content.join("\n")}
     }
   };
 
-  // node_modules/zod/v4/core/versions.js
+  // ../../../../../../home/user/ogunfuwasamson-lang/automaster/node_modules/zod/v4/core/versions.js
   var version = {
     major: 4,
     minor: 6,
     patch: 7
   };
 
-  // node_modules/zod/v4/core/schemas.js
+  // ../../../../../../home/user/ogunfuwasamson-lang/automaster/node_modules/zod/v4/core/schemas.js
   var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
     var _a3;
     inst ?? (inst = {});
@@ -3594,7 +3594,7 @@ ${content.join("\n")}
     }
   }
 
-  // node_modules/zod/v4/core/memoizer.js
+  // ../../../../../../home/user/ogunfuwasamson-lang/automaster/node_modules/zod/v4/core/memoizer.js
   var $ZodCyclicError = class extends Error {
     constructor() {
       super(`Cannot parse a reference cycle that closes through a transform`);
@@ -3868,7 +3868,7 @@ ${content.join("\n")}
     return backEdges !== void 0 && isRef(value) && backEdges.has(value);
   }
 
-  // node_modules/zod/v4/locales/en.js
+  // ../../../../../../home/user/ogunfuwasamson-lang/automaster/node_modules/zod/v4/locales/en.js
   var error = () => {
     const Sizable = {
       string: { unit: "characters", verb: "to have" },
@@ -3993,7 +3993,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/core/registries.js
+  // ../../../../../../home/user/ogunfuwasamson-lang/automaster/node_modules/zod/v4/core/registries.js
   var _a2;
   var $ZodRegistry = class {
     constructor() {
@@ -4041,7 +4041,7 @@ ${content.join("\n")}
   (_a2 = globalThis).__zod_globalRegistry ?? (_a2.__zod_globalRegistry = registry());
   var globalRegistry = globalThis.__zod_globalRegistry;
 
-  // node_modules/zod/v4/core/api.js
+  // ../../../../../../home/user/ogunfuwasamson-lang/automaster/node_modules/zod/v4/core/api.js
   function snapshotChecks(def) {
     if (def.checks)
       def.checks = [...def.checks];
@@ -4549,7 +4549,7 @@ ${content.join("\n")}
     return ch;
   }
 
-  // node_modules/zod/v4/core/to-json-schema.js
+  // ../../../../../../home/user/ogunfuwasamson-lang/automaster/node_modules/zod/v4/core/to-json-schema.js
   function assignProps(target, ...sources) {
     for (const source of sources) {
       for (const key of Reflect.ownKeys(source)) {
@@ -5079,7 +5079,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return finalize(ctx, schema);
   };
 
-  // node_modules/zod/v4/core/json-schema-processors.js
+  // ../../../../../../home/user/ogunfuwasamson-lang/automaster/node_modules/zod/v4/core/json-schema-processors.js
   var narrowMin = (agg, key, value) => {
     if (agg[key] === void 0 || value > agg[key])
       agg[key] = value;
@@ -5462,7 +5462,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     seen.ref = def.innerType;
   };
 
-  // node_modules/zod/v4/classic/errors.js
+  // ../../../../../../home/user/ogunfuwasamson-lang/automaster/node_modules/zod/v4/classic/errors.js
   var _installedErrorProtos = /* @__PURE__ */ new WeakSet([Object.prototype, Error.prototype]);
   function _lazyMethod(proto, key, make) {
     Object.defineProperty(proto, key, {
@@ -5507,7 +5507,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     Parent: Error
   });
 
-  // node_modules/zod/v4/classic/parse.js
+  // ../../../../../../home/user/ogunfuwasamson-lang/automaster/node_modules/zod/v4/classic/parse.js
   var parse = /* @__PURE__ */ _parse(ZodRealError);
   var parseAsync = /* @__PURE__ */ _parseAsync(ZodRealError);
   var safeParse = /* @__PURE__ */ _safeParse(ZodRealError);
@@ -5521,7 +5521,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   var safeEncodeAsync = /* @__PURE__ */ _safeEncodeAsync(ZodRealError);
   var safeDecodeAsync = /* @__PURE__ */ _safeDecodeAsync(ZodRealError);
 
-  // node_modules/zod/v4/classic/schemas.js
+  // ../../../../../../home/user/ogunfuwasamson-lang/automaster/node_modules/zod/v4/classic/schemas.js
   function _ensureDefaultLocale() {
     if (!globalConfig.localeError)
       config(en_default());
@@ -7078,6 +7078,309 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     });
   }
 
+  // src/lib/country-codes.ts
+  var ROWS = "AF AFG Afghanistan;Afghan|AX ALA \xC5land Islands;Aland|AL ALB Albania;Albanian|DZ DZA Algeria;Algerian;People's Democratic Republic of Algeria|AS ASM American Samoa;Samoa American;American Samoan|AD AND Andorra;Andorran|AO AGO Angola;Angolan|AI AIA Anguilla;Anguillan|AQ ATA Antarctica|AG ATG Antigua and Barbuda;Antigua;Antiguan|AR ARG Argentina;Argentine;Argentinian;Argentinean|AM ARM Armenia;Armenian|AW ABW Aruba;Aruban|AU AUS Australia;Australian|AT AUT Austria;Austrian|AZ AZE Azerbaijan;Azerbaijani;Azeri|BS BHS Bahamas;Bahamian|BH BHR Bahrain;Bahraini|BD BGD Bangladesh;Bangladeshi;People's Republic of Bangladesh|BB BRB Barbados;Barbadian;Bajan|BY BLR Belarus;Belarusian;Belarussian;Byelorussia|BE BEL Belgium;Belgian|BZ BLZ Belize;Belizean|BJ BEN Benin;Beninese;Beninois|BM BMU Bermuda;Bermudian;Bermudan|BT BTN Bhutan;Bhutanese|BO BOL Bolivia;Bolivian;Bolivia Plurinational State;Plurinational State of Bolivia|BQ BES Bonaire, Sint Eustatius and Saba;Bonaire;Caribbean Netherlands|BA BIH Bosnia and Herzegovina;Bosnia;Bosnian|BW BWA Botswana;Motswana;Batswana;Botswanan|BV BVT Bouvet Island|BR BRA Brazil;Brazilian;Brasil|IO IOT British Indian Ocean Territory|BN BRN Brunei;Brunei Darussalam;Bruneian|BG BGR Bulgaria;Bulgarian|BF BFA Burkina Faso;Burkinabe;Burkina|BI BDI Burundi;Burundian|CV CPV Cape Verde;Cabo Verde;Cape Verdean;Cabo Verdean|KH KHM Cambodia;Cambodian|CM CMR Cameroon;Cameroonian|CA CAN Canada;Canadian|KY CYM Cayman Islands;Caymanian|CF CAF Central African Republic;Central African|TD TCD Chad;Chadian|CL CHL Chile;Chilean|CN CHN China;Chinese;People's Republic of China;PRC;PR China;Mainland China;China Mainland;China People's Republic|CX CXR Christmas Island|CC CCK Cocos (Keeling) Islands;Cocos Islands;Keeling Islands|CO COL Colombia;Colombian|KM COM Comoros;Comoran;Comorian|CG COG Congo;Republic of the Congo;Congo Republic;Congo Brazzaville;Congo Republic Brazzaville|CD COD Democratic Republic of the Congo;Congo Democratic Republic;Congo Democratic;DR Congo;DRC;Congo DR;Congo DRC;Congo Kinshasa;Congo Democratic Republic Kinshasa;Zaire|CK COK Cook Islands;Cook Islander|CR CRI Costa Rica;Costa Rican|CI CIV C\xF4te d'Ivoire;Ivory Coast;Ivorian;Cote d'Ivoire Ivory Coast;Ivory Coast Cote d'Ivoire|HR HRV Croatia;Croatian;Croat|CU CUB Cuba;Cuban|CW CUW Cura\xE7ao;Curacaoan|CY CYP Cyprus;Cypriot|CZ CZE Czechia;Czech Republic;Czech|DK DNK Denmark;Danish;Dane|DJ DJI Djibouti;Djiboutian|DM DMA Dominica;Commonwealth of Dominica|DO DOM Dominican Republic|EC ECU Ecuador;Ecuadorian;Ecuadorean|EG EGY Egypt;Egyptian;Arab Republic of Egypt;Egypt Arab Republic|SV SLV El Salvador;Salvadoran;Salvadorean;Salvadorian|GQ GNQ Equatorial Guinea;Guinea Equatorial;Equatorial Guinean;Equatoguinean|ER ERI Eritrea;Eritrean|EE EST Estonia;Estonian|SZ SWZ Eswatini;Swaziland;Swazi;Eswatini Swaziland;Swaziland Eswatini|ET ETH Ethiopia;Ethiopian;Federal Democratic Republic of Ethiopia|FK FLK Falkland Islands;Falkland Islands Malvinas;Falklands;Malvinas|FO FRO Faroe Islands;Faeroe Islands;Faroese|FJ FJI Fiji;Fijian|FI FIN Finland;Finnish;Finn|FR FRA France;French;Metropolitan France;France Metropolitan|GF GUF French Guiana;Guiana French|PF PYF French Polynesia;Polynesia French|TF ATF French Southern Territories;French Southern and Antarctic Lands|GA GAB Gabon;Gabonese|GM GMB Gambia;Gambian|GE GEO Georgia;Georgian|DE DEU Germany;German;Deutschland|GH GHA Ghana;Ghanaian;Ghanian|GI GIB Gibraltar;Gibraltarian|GR GRC Greece;Greek;Hellas;Hellenic Republic|GL GRL Greenland;Greenlandic;Greenlander|GD GRD Grenada;Grenadian|GP GLP Guadeloupe;Guadeloupean|GU GUM Guam;Guamanian|GT GTM Guatemala;Guatemalan|GG GGY Guernsey|GN GIN Guinea;Guinean;Guinea Conakry|GW GNB Guinea-Bissau;Bissau Guinean;Guinea Bissauan|GY GUY Guyana;Guyanese|HT HTI Haiti;Haitian|HM HMD Heard Island and McDonald Islands;Heard and McDonald Islands;Heard and Mc Donald Islands|VA VAT Vatican City;Holy See;Vatican;Holy See Vatican City State;Vatican City State;Vatican City Holy See|HN HND Honduras;Honduran|HK HKG Hong Kong;Hong Kong SAR;Hong Kong China;China Hong Kong;Hong Kong SAR China;China Hong Kong SAR;Hong Kong Special Administrative Region;Hong Kong Special Administrative Region of China;Hong Konger|HU HUN Hungary;Hungarian|IS ISL Iceland;Icelandic;Icelander|IN IND India;Indian|ID IDN Indonesia;Indonesian|IR IRN Iran;Iranian;Persia|IQ IRQ Iraq;Iraqi|IE IRL Ireland;Irish;Eire;Irish Republic;Southern Ireland;Ireland Southern|IM IMN Isle of Man;Man Isle;Manx|IL ISR Israel;Israeli|IT ITA Italy;Italian|JM JAM Jamaica;Jamaican|JP JPN Japan;Japanese|JE JEY Jersey|JO JOR Jordan;Jordanian|KZ KAZ Kazakhstan;Kazakh;Kazakhstani;Kazakstan|KE KEN Kenya;Kenyan|KI KIR Kiribati;I Kiribati|KP PRK North Korea;Korea North;Democratic People's Republic of Korea;Korea Democratic People's Republic;Korea Democratic People's;DPRK;DPR Korea;Korea DPR;Korea DPRK;North Korean|KR KOR South Korea;Korea South;Korea;Republic of Korea;Korea Republic;Korea Republic South;South Korean;Korean|XK XKX Kosovo;Kosovar;Kosovan|KW KWT Kuwait;Kuwaiti|KG KGZ Kyrgyzstan;Kyrgyz;Kyrgyzstani;Kirghizia|LA LAO Laos;Lao;Laotian;Lao PDR;Lao People's Democratic Republic;Laos People's Democratic Republic|LV LVA Latvia;Latvian|LB LBN Lebanon;Lebanese|LS LSO Lesotho;Basotho;Mosotho|LR LBR Liberia;Liberian|LY LBY Libya;Libyan;Libyan Arab Jamahiriya;Libyan Arab|LI LIE Liechtenstein;Liechtensteiner|LT LTU Lithuania;Lithuanian|LU LUX Luxembourg;Luxemburg;Luxembourger|MO MAC Macau;Macao;Macau SAR;Macao SAR;Macau China;Macao China;China Macau;China Macao;Macau SAR China;Macao SAR China;China Macao SAR;Macao Special Administrative Region of China;Macanese|MG MDG Madagascar;Malagasy;Madagascan|MW MWI Malawi;Malawian|MY MYS Malaysia;Malaysian|MV MDV Maldives;Maldivian|ML MLI Mali;Malian|MT MLT Malta;Maltese|MH MHL Marshall Islands;Marshallese|MQ MTQ Martinique;Martinican;Martiniquais|MR MRT Mauritania;Mauritanian|MU MUS Mauritius;Mauritian|YT MYT Mayotte;Mahoran|MX MEX Mexico;Mexican;United Mexican States|FM FSM Micronesia;Micronesian;Federated States of Micronesia;Micronesia Federated States|MD MDA Moldova;Moldovan;Moldavia|MC MCO Monaco;Monegasque;Monacan|MN MNG Mongolia;Mongolian|ME MNE Montenegro;Montenegrin|MS MSR Montserrat;Montserratian|MA MAR Morocco;Moroccan|MZ MOZ Mozambique;Mozambican;Mocambique|MM MMR Myanmar;Burma;Burmese;Myanmar Burma;Burma Myanmar|NA NAM Namibia;Namibian|NR NRU Nauru;Nauruan|NP NPL Nepal;Nepalese;Nepali;Federal Democratic Republic of Nepal|NL NLD Netherlands;Dutch;Holland;Netherlands Holland;Holland Netherlands|NC NCL New Caledonia;New Caledonian|NZ NZL New Zealand;New Zealander|NI NIC Nicaragua;Nicaraguan|NE NER Niger;Nigerien|NG NGA Nigeria;Nigerian|NU NIU Niue;Niuean|NF NFK Norfolk Island|MK MKD North Macedonia;Macedonia;Macedonian;FYROM;Macedonia FYROM;Macedonia FYR;FYR Macedonia;Macedonia Former Yugoslav Republic;Former Yugoslav Republic of Macedonia;Macedonia North|MP MNP Northern Mariana Islands|NO NOR Norway;Norwegian|OM OMN Oman;Omani|PK PAK Pakistan;Pakistani|PW PLW Palau;Palauan|PS PSE Palestine;Palestinian;Palestinian Territory;Palestinian Territories;Palestinian Territory Occupied;Palestinian Territories Occupied;Occupied Palestinian Territory;Occupied Palestinian Territories;West Bank and Gaza|PA PAN Panama;Panamanian|PG PNG Papua New Guinea;New Guinea Papua;Papua New Guinean|PY PRY Paraguay;Paraguayan|PE PER Peru;Peruvian|PH PHL Philippines;Filipino;Filipina;Philippine|PN PCN Pitcairn;Pitcairn Islands|PL POL Poland;Polish;Pole|PT PRT Portugal;Portuguese|PR PRI Puerto Rico;Puerto Rican|QA QAT Qatar;Qatari|RE REU R\xE9union;La Reunion|RO ROU Romania;Romanian;Rumania;Roumania|RU RUS Russia;Russian Federation;Russian|RW RWA Rwanda;Rwandan;Rwandese|BL BLM Saint Barth\xE9lemy|SH SHN Saint Helena;Saint Helena, Ascension and Tristan da Cunha|KN KNA Saint Kitts and Nevis;Saint Kitts;Kittitian|LC LCA Saint Lucia;Saint Lucian|MF MAF Saint Martin;Saint Martin French Part;Saint Martin French|PM SPM Saint Pierre and Miquelon|VC VCT Saint Vincent and the Grenadines;Saint Vincent;Vincentian|WS WSM Samoa;Samoan;Western Samoa;Samoa Western|SM SMR San Marino;Sammarinese|ST STP S\xE3o Tom\xE9 and Pr\xEDncipe;Sao Tome;Sao Tomean;Democratic Republic of Sao Tome and Principe|SA SAU Saudi Arabia;Saudi;Saudi Arabian;KSA|SN SEN Senegal;Senegalese|RS SRB Serbia;Serbian;Serb|SC SYC Seychelles;Seychellois|SL SLE Sierra Leone;Sierra Leonean|SG SGP Singapore;Singaporean|SX SXM Sint Maarten;Saint Maarten;Sint Maarten Dutch Part;Saint Martin Dutch Part;Saint Martin Dutch|SK SVK Slovakia;Slovak;Slovakian|SI SVN Slovenia;Slovenian;Slovene|SB SLB Solomon Islands;Solomon Islander|SO SOM Somalia;Somali;Somalian|ZA ZAF South Africa;South African;Africa South;RSA|GS SGS South Georgia and the South Sandwich Islands;South Georgia|SS SSD South Sudan;Sudan South;South Sudanese|ES ESP Spain;Spanish;Spaniard;Espana|LK LKA Sri Lanka;Sri Lankan;Ceylon;Democratic Socialist Republic of Sri Lanka|SD SDN Sudan;Sudanese|SR SUR Suriname;Surinam;Surinamese|SJ SJM Svalbard and Jan Mayen;Svalbard and Jan Mayen Islands|SE SWE Sweden;Swedish;Swede|CH CHE Switzerland;Swiss;Swiss Confederation|SY SYR Syria;Syrian;Syrian Arab Republic|TW TWN Taiwan;Taiwanese;Taiwan Province of China;Taiwan China;China Taiwan;Taiwan ROC;Chinese Taipei;Republic of China|TJ TJK Tajikistan;Tajik;Tajikistani;Tadjikistan|TZ TZA Tanzania;Tanzanian;United Republic of Tanzania;Tanzania United Republic|TH THA Thailand;Thai|TL TLS Timor-Leste;East Timor;Timor East;Timorese;East Timorese;Democratic Republic of Timor-Leste|TG TGO Togo;Togolese|TK TKL Tokelau;Tokelauan|TO TON Tonga;Tongan|TT TTO Trinidad and Tobago;Trinidad;Trinidadian;Trinidadian and Tobagonian|TN TUN Tunisia;Tunisian|TR TUR Turkey;T\xFCrkiye;Turkish;Turk;Turkey Turkiye;Turkiye Turkey|TM TKM Turkmenistan;Turkmen|TC TCA Turks and Caicos Islands;Turks and Caicos|TV TUV Tuvalu;Tuvaluan|UG UGA Uganda;Ugandan|UA UKR Ukraine;Ukrainian|AE ARE United Arab Emirates;UAE;United Arab Emirates UAE;UAE United Arab Emirates;Emirati;Emirates|GB GBR United Kingdom;UK;Great Britain;Britain;British;Briton;GB;United Kingdom UK;UK United Kingdom;United Kingdom Great Britain;Great Britain United Kingdom;Great Britain UK;United Kingdom of Great Britain and Northern Ireland;Great Britain and Northern Ireland|US USA United States;United States of America;USA;US;America;American;United States USA;United States US;USA United States;US United States;United States of America USA;USA United States of America|UM UMI United States Minor Outlying Islands;US Minor Outlying Islands;US Outlying Islands;Minor Outlying Islands|UY URY Uruguay;Uruguayan;Eastern Republic of Uruguay|UZ UZB Uzbekistan;Uzbek;Uzbekistani|VU VUT Vanuatu;Vanuatuan;Ni Vanuatu|VE VEN Venezuela;Venezuelan;Bolivarian Republic of Venezuela;Venezuela Bolivarian Republic|VN VNM Vietnam;Viet Nam;Vietnamese|VG VGB British Virgin Islands;Virgin Islands British;Virgin Islands UK;BVI|VI VIR U.S. Virgin Islands;Virgin Islands US;United States Virgin Islands;Virgin Islands United States;Virgin Islands of the United States;Virgin Islands American;USVI|WF WLF Wallis and Futuna;Wallis and Futuna Islands|EH ESH Western Sahara;Sahara Western;Sahrawi|YE YEM Yemen;Yemeni;Yemenite|ZM ZMB Zambia;Zambian|ZW ZWE Zimbabwe;Zimbabwean";
+  var SHORT = { st: "saint", rep: "republic", dem: "democratic", fed: "federated", is: "islands", isl: "islands", island: "islands", n: "north", s: "south" };
+  var LITTLE = /* @__PURE__ */ new Set(["the", "and", "of"]);
+  var fold = (t) => t.normalize("NFKD").replace(/[\u0300-\u036f'’‘`´]/g, "");
+  function words(t) {
+    const out = [];
+    let letters2 = "";
+    for (const w of [...fold(t).toLowerCase().replace(/&/g, " and ").split(/[^a-z0-9]+/), ""]) {
+      if (w.length === 1 && /[a-z]/.test(w)) {
+        letters2 += w;
+        continue;
+      }
+      if (letters2) out.push(letters2.length > 1 ? letters2 : SHORT[letters2] ?? letters2);
+      letters2 = "";
+      if (w && !LITTLE.has(w)) out.push(SHORT[w] ?? w);
+    }
+    return out;
+  }
+  var NAMES = /* @__PURE__ */ new Map();
+  var ROW = /* @__PURE__ */ new Map();
+  for (const r of ROWS.split("|")) {
+    const [, iso, iso3, all] = r.match(/^(\w\w) (\w{3}) (.+)$/);
+    const names = all.split(";");
+    const row = { iso, iso3, name: names[0] };
+    ROW.set(iso, row);
+    for (const n2 of names) if (!NAMES.has(words(n2).join(" "))) NAMES.set(words(n2).join(" "), row);
+  }
+  var PARTS = { england: "england", scotland: "scotland", scottish: "scotland", wales: "wales", "northern ireland": "northern ireland", "ireland northern": "northern ireland", "northern irish": "northern ireland" };
+  var ELSEWHERE2 = /\b(north|south|east|west|northern|southern|eastern|western|new|minor|outlying|antilles|overseas|territor(y|ies)|other|others|outside|except|excluding|not|non|former|formerly|part|or|democratic|american|british|french|dutch|spanish|portuguese|islands)\b/;
+  var TITLE = /* @__PURE__ */ new Set(["republic", "kingdom", "federal", "federative", "islamic", "state", "sultanate", "hashemite", "bolivarian", "plurinational", "socialist", "principality", "commonwealth", "grand", "duchy", "union", "independent", "cooperative", "co", "operative", "oriental"]);
+  function byName(w) {
+    const k = w.join(" ");
+    if (!k) return null;
+    if (PARTS[k]) return { iso: "GB", part: PARTS[k] };
+    const hit = NAMES.get(k) ?? (w.some((x) => TITLE.has(x)) ? NAMES.get(w.filter((x) => !TITLE.has(x)).join(" ")) : void 0);
+    return hit ? { iso: hit.iso } : null;
+  }
+  function countryOf(text) {
+    const raw = text.trim().slice(0, 160);
+    if (!raw) return null;
+    const all = words(raw);
+    const whole = byName(all);
+    if (whole) return { ...whole, plain: true };
+    const bare = all.filter((w) => !/^\d+$/.test(w));
+    const named2 = bare.length < all.length ? byName(bare) : null;
+    if (named2) return { ...named2, plain: true };
+    for (const [code, rest] of [[bare[0], bare.slice(1)], [bare[bare.length - 1], bare.slice(0, -1)]]) {
+      if (!code || code.length > 3 || !rest.length) continue;
+      const c = byName(rest);
+      if (c && (new RegExp(`(^|[^A-Za-z])${code.toUpperCase()}([^A-Za-z]|$)`).test(raw) || code === c.iso.toLowerCase() || code === ROW.get(c.iso)?.iso3.toLowerCase())) return { ...c, plain: true };
+    }
+    const bits2 = raw.split(/[()[\]{}|/;:,•·]|\s[-–—]\s/).map((b) => words(b).filter((w) => !/^\d+$/.test(w))).filter((b) => b.length);
+    if (bits2.length < 2) return null;
+    const known = bits2.map((b) => byName(b));
+    const found = known.filter((x) => x !== null);
+    if (!found.length || bits2.some((b, i) => !known[i] && ELSEWHERE2.test(b.join(" ")))) return null;
+    const isos = new Set(found.map((x) => x.iso));
+    if (isos.size === 2 && isos.has("CN")) {
+      const own2 = ["HK", "MO", "TW"].find((x) => isos.has(x));
+      return own2 ? { iso: own2, plain: false } : null;
+    }
+    return isos.size === 1 ? { ...found.find((x) => x.part) ?? found[0], plain: found.length === bits2.length } : null;
+  }
+  var TONGUES = ["de", "fr", "es", "it", "pt", "nl", "sv", "da", "nb", "fi", "pl", "cs", "sk", "hu", "tr", "ro", "el", "ru", "uk", "zh-Hans", "zh-Hant", "ja", "ko", "ar"];
+  var letters = (t) => t.toLowerCase().replace(/ß/g, "ss").normalize("NFKD").replace(/[\u0300-\u036f'’‘`´]/g, "").replace(/[^\p{L}]+/gu, " ").trim();
+  var ALSO = "CI Elfenbeink\xFCste|GB Gro\xDFbritannien;Grande-Bretagne;Gran Breta\xF1a;Gran Bretagna;Gr\xE3-Bretanha;Groot-Brittanni\xEB;Vereinigtes K\xF6nigreich Gro\xDFbritannien und Nordirland|US Vereinigte Staaten von Amerika;\xC9tats-Unis d'Am\xE9rique;Estados Unidos de Am\xE9rica;Estados Unidos da Am\xE9rica;Stati Uniti d'America;Verenigde Staten van Amerika|RU Russische F\xF6deration;F\xE9d\xE9ration de Russie;Federaci\xF3n de Rusia;Federazione Russa;Federa\xE7\xE3o Russa|CZ Tschechische Republik;R\xE9publique tch\xE8que;Rep\xFAblica Checa;Repubblica Ceca|SK Slowakische Republik;R\xE9publique slovaque|BY Wei\xDFrussland|MD Moldawien;Moldavie|SZ Swasiland|MM Birma;Birmanie|CD Demokratische Republik Kongo;Kongo, Demokratische Republik;Kongo (Dem. Republik);R\xE9publique d\xE9mocratique du Congo;Congo, R\xE9publique d\xE9mocratique du;Congo (R\xE9publique d\xE9mocratique);RD Congo;Rep\xFAblica Democr\xE1tica del Congo|CG Kongo;Republik Kongo;Kongo, Republik;R\xE9publique du Congo;Rep\xFAblica del Congo|KR Republik Korea;Korea, Republik;R\xE9publique de Cor\xE9e;Cor\xE9e (R\xE9publique de);Rep\xFAblica de Corea|KP Korea, Demokratische Volksrepublik|CN Volksrepublik China;China, Volksrepublik;R\xE9publique populaire de Chine;Rep\xFAblica Popular China|TZ Vereinigte Republik Tansania;Tansania, Vereinigte Republik|CV Kap Verde;Cap-Vert|MK Mazedonien;Mac\xE9doine|IR Iran, Islamische Republik|VN Vi\xEAt Nam";
+  var LANGUAGES = "en fr ar pt es de it nl sw am ha ig yo zu xh af so rw rn ln lg wo ff ti om mg sn ny st tn ts ss ve nr ak tw ee ki kam luo tiv ibb efi bm kr hi ur bn pa ta te ml mr gu kn ne si my km lo zh ja ko vi th id ms fil jv fa ps ku tr az uz kk ky tg tk mn ru uk be pl cs sk hu ro bg sr hr bs sl mk sq el he hy ka sv da nb nn fi et lv lt is ga cy ca eu gl mt lb la ht".split(" ");
+  var told = {};
+  function abroad(kind) {
+    const had = told[kind];
+    if (had) return had;
+    const all = told[kind] = /* @__PURE__ */ new Map();
+    const add = (name, code) => {
+      const n2 = letters(name);
+      if (n2) all.set(n2, all.has(n2) && all.get(n2) !== code ? null : code);
+    };
+    for (const l of kind === "language" ? ["en", ...TONGUES] : TONGUES)
+      try {
+        const names = new Intl.DisplayNames([l], { type: kind, fallback: "none" });
+        for (const code of kind === "language" ? LANGUAGES : ROW.keys()) add(names.of(code) ?? "", code);
+      } catch {
+      }
+    if (kind === "region")
+      for (const r of ALSO.split("|"))
+        for (const n2 of r.slice(3).split(";")) all.set(letters(n2), r.slice(0, 2));
+    return all;
+  }
+  var named = (kind, text) => {
+    if (text.length > 80) return null;
+    const all = abroad(kind);
+    return all.get(letters(text)) ?? all.get(letters(text.replace(/\s*[([].*$/, ""))) ?? null;
+  };
+  var countryAbroad = (text) => named("region", text);
+  var languageOf = (text) => named("language", text);
+  var CODES = new Map([...ROW.values()].flatMap((r) => [[r.iso, r.iso], [r.iso3, r.iso]]));
+  var BY = new Map(ROWS.split("|").map((r) => [r.slice(0, 2), r.slice(7).split(";")]));
+
+  // src/lib/same-answer.ts
+  var flat = (s2) => s2.normalize("NFKD").replace(/[\u0300-\u036f'’‘`´]/g, "").toLowerCase().replace(/ß/g, "ss").replace(/[^a-z0-9]+/g, " ").trim();
+  var ALIASES = {
+    male: ["man", "m", "male m", "mannlich", "homme", "masculin", "masculino", "hombre", "maschio", "maschile", "mannelijk", "mand", "mann", "mies", "mezczyzna", "muz", "ferfi", "erkek"],
+    female: ["woman", "f", "female f", "weiblich", "femme", "feminin", "femenino", "mujer", "femmina", "femminile", "feminino", "vrouwelijk", "vrouw", "kvinna", "kvinde", "kvinne", "nainen", "kobieta", "zena", "kadin"],
+    yes: ["true", "y", "oui", "si", "ja", "sim", "tak", "ano", "igen", "evet", "kylla", "da"],
+    no: ["false", "n", "non", "nein", "nao", "nee", "nej", "nei", "nie", "ne", "nem", "hayir", "ei", "nu"],
+    "prefer not to say": ["prefer not to answer", "decline to answer", "rather not say", "do not wish to disclose", "i prefer not to say", "not disclosed", "decline to state", "prefer not to disclose", "keine angabe"],
+    "non binary": ["nonbinary", "non binary person"],
+    "another gender": ["other gender", "gender not listed", "prefer to self describe", "self describe"],
+    single: ["s", "never married", "unmarried", "ledig", "celibataire", "soltero", "soltera", "solteiro", "solteira", "celibe", "nubile", "ongehuwd"],
+    married: ["m", "verheiratet", "marie", "mariee", "casado", "casada", "sposato", "sposata", "gehuwd", "gift"],
+    divorced: ["d", "geschieden", "divorce", "divorcee", "divorciado", "divorciada", "divorziato", "divorziata", "gescheiden"],
+    widowed: ["w", "widow", "widower", "verwitwet", "veuf", "veuve", "viudo", "viuda", "vedovo", "vedova"],
+    "full time": ["fulltime", "ft"],
+    "part time": ["parttime", "pt"],
+    "search engine": ["internet search", "internet", "google", "web search", "online search", "search engine google", "online"],
+    "school website": ["university website", "website", "university web site", "the university website", "institution website", "web site"],
+    "social media": ["facebook", "instagram", "linkedin", "twitter", "x", "tiktok", "youtube"],
+    "friend or family": ["friend", "family", "friends or family", "word of mouth", "recommendation"],
+    "education fair": ["fair", "exhibition", "recruitment fair", "education exhibition", "event"],
+    rankings: ["league tables", "league table", "ranking", "university rankings"],
+    myself: ["self", "applicant", "i am the applicant", "the applicant", "student", "individual", "me", "for myself", "on my own behalf"]
+  };
+  var aliases = (v) => {
+    const hit = Object.entries(ALIASES).find(([k, al]) => k === v || al.includes(v));
+    return hit ? [hit[0], ...hit[1]] : [];
+  };
+  var MONTHS2 = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+  function monthOf(n2) {
+    const w = n2.split(" ").filter((x) => !/^\d+$/.test(x));
+    return w.length === 1 ? MONTHS2.findIndex((m) => m === w[0] || m.slice(0, 3) === w[0] || m === "september" && w[0] === "sept") : -1;
+  }
+  var SPELT = {
+    autumn: "fall",
+    automne: "fall",
+    otono: "fall",
+    herbst: "fall",
+    sept: "september",
+    jan: "january",
+    printemps: "spring",
+    primavera: "spring",
+    fruhling: "spring",
+    hiver: "winter",
+    invierno: "winter",
+    ete: "summer",
+    verano: "summer",
+    sommer: "summer",
+    masters: "master",
+    bachelors: "bachelor",
+    doctorate: "doctor",
+    doctoral: "doctor",
+    postgraduate: "graduate",
+    postgrad: "graduate",
+    pg: "graduate",
+    ug: "undergraduate",
+    undergrad: "undergraduate",
+    programme: "program",
+    hons: "honours",
+    honors: "honours"
+  };
+  var KIND = {
+    msc: "master",
+    ma: "master",
+    mba: "master",
+    meng: "master",
+    mphil: "master",
+    mres: "master",
+    llm: "master",
+    med: "master",
+    mfa: "master",
+    mph: "master",
+    mpa: "master",
+    mpp: "master",
+    ms: "master",
+    bsc: "bachelor",
+    ba: "bachelor",
+    beng: "bachelor",
+    llb: "bachelor",
+    bba: "bachelor",
+    bed: "bachelor",
+    btech: "bachelor",
+    bs: "bachelor",
+    bfa: "bachelor",
+    phd: "doctor",
+    dphil: "doctor",
+    edd: "doctor",
+    september: "fall",
+    january: "spring"
+  };
+  var LITTLE2 = /* @__PURE__ */ new Set(["the", "a", "an", "of", "and", "or", "for", "in", "to", "with", "s"]);
+  var TERMS = /* @__PURE__ */ new Set(["term", "intake", "session", "semester", "entry", "start", "starting", "year", "time", "quarter", "trimester"]);
+  var PLAIN = /* @__PURE__ */ new Set(["degree", "program", "study", "studie", "language", "level", "state", "province", "region", "country", "county", "city", "district", "statu", "mode", "course", "citizen", "citizenship", "national", "nationality", "equivalent", "honour", "division", "only", "option", "type", "i", "do", "am", "have"]);
+  var TURNS = /^(not|no|non|never|without|none|dont|doesnt|isnt|havent|cannot|cant|neither|nor|outside|except|excluding|other|others|than|former|formerly|previous|previously|ex|pre|anti|half|step|foster|adoptive|law|grand|great|some|partial|incomplete|pending|expected|joint|dual|associate|assistant|vice|deputy|north|south|east|west|northern|southern|eastern|western|new|upper|lower|minor|outlying|greater|inner|central)$/;
+  var stem = (w) => w.length > 4 && /[^sui]s$/.test(w) ? w.slice(0, -1) : w;
+  function seq(t) {
+    const out = [];
+    for (const x of flat(t.replace(/\bfull[\s-]?time\b/gi, "fulltime").replace(/\bpart[\s-]?time\b/gi, "parttime")).split(" ")) {
+      if (!x || LITTLE2.has(x) || TERMS.has(x)) continue;
+      const w = stem(SPELT[x] ?? x);
+      if (w !== out[out.length - 1]) out.push(w);
+    }
+    return out;
+  }
+  var kin = (a, b) => a === b || KIND[a] === b || KIND[b] === a;
+  var same = (a, b) => a.length === b.length && a.every((w, i) => kin(w, b[i]));
+  var within = (a, b) => {
+    for (let i = 0; a.length && i + a.length <= b.length; i++) if (a.every((w, k) => kin(w, b[i + k]))) return i;
+    return -1;
+  };
+  var bits = (t) => t.split(/[()[\]{}|/;:,•·]|\s[-–—]\s/).map((b) => b.trim()).filter((b) => flat(b));
+  var SCHOOL = /\b(universit\w*|universidad\w*|college|institut\w*|polytechnic\w*|politec\w*|academy|hochschule|ecole|seminary|conservatoire)\b/;
+  function sameSchool(value, option) {
+    const a = seq(value);
+    const b = seq(option);
+    if (same(a, b)) return true;
+    const theirs = bits(option);
+    const i = theirs.findIndex((x) => same(a, seq(x)));
+    if (i >= 0 && theirs.every((x, k) => k === i || !SCHOOL.test(flat(x)))) return true;
+    const mine = bits(value);
+    if (mine.length > 1 && SCHOOL.test(flat(mine[0])) && mine.slice(1).every((x) => !SCHOOL.test(flat(x))) && (same(seq(mine[0]), b) || theirs.length > 1 && same(seq(mine[0]), seq(theirs[0])) && mine.slice(1).some((x) => theirs.slice(1).some((y) => same(seq(x), seq(y)))))) return true;
+    return within(a, b) === 0 && !!countryOf(flat(option).split(" ").slice(-(b.length - a.length)).join(" "));
+  }
+  function near(a, value, option) {
+    const NO = { sure: 0, extra: 0 };
+    const b = seq(option);
+    if (!a.length || !b.length) return NO;
+    if (same(a, b) || a.length === b.length && a.every((w) => b.some((x) => kin(w, x))) && b.every((w) => a.some((x) => kin(w, x)))) return { sure: 3, extra: 0 };
+    const v = flat(value);
+    const o = flat(option);
+    if (o.length >= 25 && v.startsWith(o) && /[a-z0-9]{4}$/.test(o) && /^[a-z0-9]/.test(v.slice(o.length)) || v.length >= 190 && o.startsWith(v)) return { sure: 3, extra: 0 };
+    const extra = Math.abs(b.length - a.length) || 1;
+    const over = (long, short) => {
+      const at = within(short, long);
+      return at >= 0 && [...long.slice(0, at), ...long.slice(at + short.length)].every((w) => PLAIN.has(w) || /^\d+$/.test(w));
+    };
+    if (over(b, a) || over(a, b)) return { sure: 2, extra };
+    const theirs = bits(option);
+    const i = theirs.length > 1 ? theirs.findIndex((x) => over(seq(x), a)) : -1;
+    if (i >= 0 && !theirs.slice(0, i).some((x) => seq(x).some((w) => TURNS.test(w)))) return { sure: 2, extra };
+    const mine = value.includes("/") ? [] : bits(value);
+    return mine.length > 1 && same(seq(mine[0]), b) ? { sure: 2, extra } : NO;
+  }
+  function country(c, options) {
+    let at = options.map((o) => ({ o, c: countryOf(o) })).filter((x) => x.c !== null);
+    if (at.length < Math.min(3, options.length)) {
+      const there = options.map((o) => ({ o, c: countryOf(o) ?? (countryAbroad(o) ? { iso: countryAbroad(o), plain: true } : null) })).filter((x) => x.c !== null);
+      if (there.length > at.length) at = there;
+    }
+    if (!at.length) return null;
+    const here2 = at.filter((x) => x.c.iso === c.iso);
+    const own2 = here2.filter((x) => x.c.part === c.part);
+    const left = own2.length || !c.part ? own2 : here2.filter((x) => !x.c.part);
+    const clear = left.length > 1 ? left.filter((x) => x.c.plain) : left;
+    return { hit: clear.length === 1 ? clear[0].o : null };
+  }
+  var PROMPT = /^(select|choose|please|pick|bitte|veuillez|selecciona|seleccione|elija|scegli|selecione)\b|^$/;
+  function sameOption(value, options, sure = 2) {
+    const v = flat(value);
+    if (!value.trim() || !options.length) return null;
+    const opts = options.map((o) => ({ o, n: flat(o) })).filter((x) => !PROMPT.test(x.n));
+    const exact = v && opts.find((x) => x.n === v);
+    if (exact) return exact.o;
+    const c = countryOf(value);
+    const land = c && country(c, options.filter((o) => o.trim()));
+    if (land && (land.hit || !languageOf(value))) return land.hit;
+    if (!v) return null;
+    const other = aliases(v);
+    const also = other.length ? opts.find((x) => other.includes(x.n)) : void 0;
+    if (also) return also.o;
+    if (v === "yes" || v === "no") {
+      const says = new RegExp(`^\\W*${v}\\b\\s*([,;:.!/|(\u2013\u2014-]|(i|we|it|my|the|this|he|she|they|not|thank)\\b)`, "i");
+      const both = (o) => [["yes", "no"], ["y", "n"]].some((p) => p.every((w) => bits(o).some((b) => flat(b) === w)));
+      const hits = opts.filter((x) => (says.test(x.o) || bits(x.o).some((b) => other.includes(flat(b)))) && !both(x.o));
+      return hits.length === 1 ? hits[0].o : null;
+    }
+    const m = /^\d{1,2}$/.test(v) ? Number(v) - 1 : monthOf(v);
+    if (m >= 0 && m < 12) {
+      const months = opts.filter((x) => monthOf(x.n) === m);
+      if (months.length === 1 && opts.filter((x) => monthOf(x.n) >= 0).length > (sure === 3 ? 0 : 1)) return months[0].o;
+      const figure = opts.filter((x) => /^\d{1,2}$/.test(x.n) && Number(x.n) === m + 1);
+      if (figure.length === 1) return figure[0].o;
+    }
+    if (SCHOOL.test(v)) {
+      const schools = opts.filter((x) => sameSchool(value, x.o));
+      return schools.length === 1 ? schools[0].o : null;
+    }
+    const l = languageOf(value);
+    if (l) {
+      const there = opts.length === options.filter((o) => o.trim()).length ? opts.map((x) => x.o) : options;
+      const hits = there.filter((o) => languageOf(o) === l);
+      if (hits.length === 1) return hits[0];
+    }
+    const a = seq(value);
+    const all = opts.map((x) => ({ o: x.o, ...near(a, value, x.o) })).filter((x) => x.sure >= sure);
+    const top = Math.max(0, ...all.map((x) => x.sure));
+    const best = all.filter((x) => x.sure === top).sort((x, y) => x.extra - y.extra);
+    if (best.length === 1 || best.length > 1 && best[0].extra < best[1].extra) return best[0].o;
+    if (sure < 3 && opts.length > 2 && opts.every((x) => /^[a-z]{3,4}$/.test(x.n))) {
+      const hits = opts.filter((x) => v.startsWith(x.n));
+      if (hits.length === 1) return hits[0].o;
+    }
+    return null;
+  }
+
   // src/lib/engine-fill.ts
   var uploaded = (state, key) => {
     if (state && key && !(state.uploads ?? []).includes(key)) state.uploads = [...state.uploads ?? [], key].slice(-30);
@@ -7092,7 +7395,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     else list.push(q);
     state.questions = list.slice(-12);
   }
-  var TERMS = /(i (have read and )?(agree|accept)|i confirm (that )?i have read|accept to continue|terms (of use|and conditions|of service)|privacy (policy|notice)|data protection (statement|policy|notice))/i;
+  var TERMS2 = /(i (have read and )?(agree|accept)|i confirm (that )?i have read|accept to continue|terms (of use|and conditions|of service)|privacy (policy|notice)|data protection (statement|policy|notice))/i;
   function checkFills(items, actual) {
     const out = [];
     const an = (x) => x.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -7224,10 +7527,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   async function chooseAria(page, id, option) {
     await frameOf(page).click(`[data-am-id="${id}"]`, { timeout: 8e3 });
     await sleep(700);
-    const picked = await frameOf(page).evaluate((v) => window.__am.pickOption(v), option).catch(() => null);
+    const picked = await takeOffered(page, option);
     if (!picked) await page.pressKey?.("Escape").catch(() => {
     });
-    return !!picked;
+    return picked;
+  }
+  async function takeOffered(page, value) {
+    const there = await frameOf(page).evaluate((_) => window.__am.offered(), null).catch(() => []);
+    const hit = there.includes(value) ? value : sameOption(value, there);
+    return !!hit && !!await frameOf(page).evaluate((t) => window.__am.pickOption(t), hit).catch(() => null);
   }
   var DATE_BOX = /\b(date|birth|birthdate|dob|d\.o\.b)\b/i;
   var DATE_VALUE = /^(\d{4}-\d{2}-\d{2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|[A-Za-z]{3,9}\.? \d{1,2},? \d{4}|\d{1,2} [A-Za-z]{3,9}\.? \d{4})$/;
@@ -7297,8 +7605,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         if (f.action === "upload") {
           const box = await frameOf(page).evaluate((id) => {
             const el = window.__am?.byId?.(id);
-            const near = el?.closest("fieldset, .form-group, .field, li, tr, div")?.textContent ?? "";
-            return { accept: String(el?.accept ?? ""), near: near.replace(/\s+/g, " ").slice(0, 600) };
+            const near2 = el?.closest("fieldset, .form-group, .field, li, tr, div")?.textContent ?? "";
+            return { accept: String(el?.accept ?? ""), near: near2.replace(/\s+/g, " ").slice(0, 600) };
           }, f.id).catch(() => ({ accept: "", near: "" }));
           const field2 = safe.find((x) => x.id === f.id);
           const file = await deps2.file(f.file, fileWant(state, { accept: box.accept, text: `${field2?.label ?? ""} ${box.near}` }));
@@ -7321,8 +7629,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           const sel = `[data-am-id="${f.id}"]`;
           await frameOf(page).fill(sel, f.value, { timeout: 8e3 });
           await sleep(900);
-          const picked = await frameOf(page).evaluate((v) => window.__am.pickOption(v), f.value).catch(() => null);
-          if (picked) n2++;
+          if (await takeOffered(page, f.value)) n2++;
           continue;
         }
         const fr = frameOf(page);
@@ -7369,7 +7676,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return n2;
   }
   async function acceptTerms(page, s2) {
-    for (const f of s2.fields.filter((x) => x.type === "checkbox" && TERMS.test(x.label) && !ABOUT_HELP.test(x.label))) {
+    for (const f of s2.fields.filter((x) => x.type === "checkbox" && TERMS2.test(x.label) && !ABOUT_HELP.test(x.label))) {
       await frameOf(page).evaluate((id) => window.__am.apply({ id, action: "check" }), f.id).catch(() => {
       });
     }
@@ -7515,7 +7822,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
             continue;
           }
           if (/select/i.test(m?.type ?? "") || under?.tag === "select") {
-            const r = await main.evaluate((p) => window.__am.selectAt(p.x, p.y, p.v), { x, y, v }).catch(() => null);
+            const take = async (t) => await main.evaluate((p) => window.__am.selectAt(p.x, p.y, p.v), { x, y, v: t }).catch(() => null);
+            let r = await take(v);
+            const same2 = r && !r.chose ? sameOption(v, r.options ?? []) : null;
+            if (same2) r = await take(same2);
             if (r?.chose) {
               log(`chose "${r.chose.slice(0, 40)}" for ${a.sheet_key} in ${what}`);
               continue;
@@ -8037,11 +8347,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         continue;
       }
       if (state.samePageCount >= 2) {
-        const named = namedButton(s2, state);
-        if (named) {
-          state.navHistory = [...state.navHistory ?? [], `pressed "${clean2(named.label)}", which the page asked for`].slice(-12);
-          await deps2.progress(`pressing "${clean2(named.label)}", which the portal asks for`);
-          await click(page, named.id);
+        const named2 = namedButton(s2, state);
+        if (named2) {
+          state.navHistory = [...state.navHistory ?? [], `pressed "${clean2(named2.label)}", which the page asked for`].slice(-12);
+          await deps2.progress(`pressing "${clean2(named2.label)}", which the portal asks for`);
+          await click(page, named2.id);
           state.samePageCount = 0;
           state.lastFingerprint = void 0;
           continue;
@@ -9217,8 +9527,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         const q = [want?.pdf ? "pdf=1" : "", want?.image ? "image=1" : "", want?.maxBytes ? `max=${Math.round(want.maxBytes)}` : ""].filter(Boolean).join("&");
         const res = await api(q && f.url.includes("document=") ? `${f.url}${f.url.includes("?") ? "&" : "?"}${q}` : f.url);
         if (!res.ok) throw new Error("couldn't fetch " + f.label);
-        const named = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1];
-        return { name: named || f.filename, mime: res.headers.get("content-type") || "application/octet-stream", buffer: new Uint8Array(await res.arrayBuffer()) };
+        const named2 = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1];
+        return { name: named2 || f.filename, mime: res.headers.get("content-type") || "application/octet-stream", buffer: new Uint8Array(await res.arrayBuffer()) };
       },
       // the server checks the packet is signed and paid for; then the applicant sees every answer and says submit.
       // nothing is submitted from this browser without that yes

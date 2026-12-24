@@ -246,19 +246,17 @@ export const DOM_HELPER = String.raw`
     const out = (t + (marks ? " [" + marks + "]" : "")).slice(0, 220);
     return t.length <= 160 ? out : undefined;
   }
-  // after typing into a search-as-you-type box, the list of matches: click the one that fits the value
-  function pickOption(value) {
-    const norm = (t) => t.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-    const want = norm(value);
-    const opts = [...all('[role="option"], [role="listbox"] li, .select2-results__option, .ui-menu-item, [class*="option" i][id*="option" i], datalist option')].filter(visible);
-    if (!opts.length) return null;
-    const scored = opts.map((o) => ({ o, t: norm(textOf(o)) })).filter((x) => x.t && !/^(no (results|matches|options)|loading|searching)/.test(x.t));
-    const hit = scored.find((x) => x.t === want) || scored.find((x) => x.t.startsWith(want)) || scored.find((x) => x.t.includes(want)) || (scored.length === 1 ? scored[0] : null);
+  // the choices an open list shows, after typing into a search-as-you-type box or opening a button-dropdown
+  const showing = () => [...all('[role="option"], [role="listbox"] li, .select2-results__option, .ui-menu-item, [class*="option" i][id*="option" i], datalist option')].filter((o) => visible(o) && textOf(o).trim() && !/^(no (results|matches|options)|loading|searching)/i.test(textOf(o).trim()));
+  const offered = () => [...new Set(showing().map((o) => textOf(o).trim()))].slice(0, 1000);
+  // click the choice with exactly these words. which choice is the answer is decided outside the page (same-answer.ts)
+  function pickOption(text) {
+    const hit = showing().find((o) => textOf(o).trim() === text);
     if (!hit) return null;
-    hit.o.scrollIntoView({ block: "nearest" });
-    hit.o.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
-    hit.o.click();
-    return textOf(hit.o).slice(0, 120);
+    hit.scrollIntoView({ block: "nearest" });
+    hit.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+    hit.click();
+    return text.slice(0, 120);
   }
   // what sits at a point on screen, for checking a click chosen from a screenshot before making it
   function at(x, y) {
@@ -267,18 +265,16 @@ export const DOM_HELPER = String.raw`
     const c = el.closest(CLICKABLE) || el;
     return { tag: c.tagName.toLowerCase(), label: ((c.tagName === "INPUT" ? c.value : textOf(c)) || c.getAttribute("aria-label") || "").slice(0, 80), href: c.tagName === "A" ? c.href : null };
   }
-  // a native dropdown at a point on screen (its open list never shows in a screenshot): choose the option that
-  // matches the value, the way a person reading the list would ("English" -> "English / Anglais")
+  // a native dropdown at a point on screen (its open list never shows in a screenshot): take the choice with these words,
+  // or say what the choices are, so the one that is the answer can be picked outside the page (same-answer.ts)
   function selectAt(x, y, value) {
     let el = document.elementFromPoint(x, y);
     while (el && el.shadowRoot) { const inner = el.shadowRoot.elementFromPoint(x, y); if (!inner || inner === el) break; el = inner; }
     const sel = el && (el.tagName === "SELECT" ? el : el.closest("label, div, td, li") && el.closest("label, div, td, li").querySelector("select"));
     if (!sel || sel.tagName !== "SELECT") return null;
-    const norm = (t) => (t || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-    const v = norm(value);
-    const opts = [...sel.options].filter((o) => norm(o.text) && !/^(select|choose|please|--)/.test(norm(o.text)));
-    const hit = opts.find((o) => norm(o.text) === v || norm(o.value) === v) || opts.find((o) => norm(o.text).startsWith(v) || v.startsWith(norm(o.text))) || opts.find((o) => norm(o.text).split(" ").includes(v));
-    if (!hit) return { options: opts.slice(0, 40).map((o) => o.text.trim()) };
+    const opts = [...sel.options].filter((o) => o.text.trim() && !o.disabled);
+    const hit = opts.find((o) => o.text.trim() === value);
+    if (!hit) return { options: opts.slice(0, 1000).map((o) => o.text.trim()) };
     sel.value = hit.value;
     sel.dispatchEvent(new Event("input", { bubbles: true }));
     sel.dispatchEvent(new Event("change", { bubbles: true }));
@@ -440,6 +436,6 @@ export const DOM_HELPER = String.raw`
     return location.href + "|" + (document.body ? document.body.innerText.length : 0) + "|" + all("input,select,textarea").length + "|" + h + "|" + (a ? a.tagName + (a.getAttribute("data-am-mark") || "") : "") + "|" + scrollY;
   }
   const byId = (id) => one('[data-am-id="' + id + '"]');
-  window.__am = { paying: () => { elCache = null; rootCache = null; return payPage((roots().length > 1 ? deepText() : textOf(document.body)).slice(0, 20000)); }, snapshot, apply, fields, pickOption, at, selectAt, marks, clearMarks, sig, byId, openOptions };
+  window.__am = { paying: () => { elCache = null; rootCache = null; return payPage((roots().length > 1 ? deepText() : textOf(document.body)).slice(0, 20000)); }, snapshot, apply, fields, offered, pickOption, at, selectAt, marks, clearMarks, sig, byId, openOptions };
 })();
 `;

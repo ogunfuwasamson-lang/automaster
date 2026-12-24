@@ -134,6 +134,7 @@ The part most fixes touch. Read in this order:
 | `lib/fillsheet.ts` | Every answer a portal may ask, built from the applicant's profile; label → key rules |
 | `lib/visa-need.ts` | "Do you need a visa?": yes or no only when it's certain, by country code; otherwise the applicant is asked |
 | `lib/runner-map.ts` | Maps a page's fields to fill-sheet keys (rules first, the model picks keys, never values) |
+| `lib/same-answer.ts` | Which choice on a form is the applicant's answer: words compared whole, a country or a university by which one it is. When none of them is, there's no answer, however near one comes (Niger isn't Nigeria) |
 | `lib/runner.ts` | Model-backed field mapping and decisions for fields the rules don't cover |
 | `lib/runner-guard.ts` | Stops a run that keeps failing on the same page; rechecks back off; after three runs in a day a run gets a smaller budget (`leanRun()`) |
 | `lib/requeue.ts` | When a stopped application restarts by itself (profile change, Gmail connected, sweeps, left "running" with no job) |
@@ -400,6 +401,7 @@ accounts are listed in `lib/team.ts`. Staff verdicts on catalog records are save
 |---|---|
 | `engine-e2e.test.ts` | The runner against fake portals in a real browser (sign-up, sign-in, Slate, PeopleSoft, Salesforce, uploads…) |
 | `runner-guard.test.ts`, `school-id.test.ts`, `issued-login.test.ts` | Runner rules, label mapping, email parsing |
+| `same-answer.test.ts` | Which choice on a form is the answer, and that a look-alike never is |
 | `ai-health.test.ts`, `pricing.test.ts` | Outages, enum repair, cost |
 | `policy.test.ts`, `security.test.ts` | The dial and security guards |
 | `db.test.ts` | Database rules, and every column the code reads exists (needs `TEST_DATABASE_URL`) |
