@@ -1,7 +1,7 @@
 // one page of an application form, drawn the way each of the big systems draws theirs. schools buy these systems and
 // dress them differently, so nothing here is a school: it's the way the boxes are built that has to be read and worked
 import { describe, it, expect, afterAll } from "vitest";
-import { answerAt, canRun, COUNTRIES, page, shutBrowser } from "./form-page";
+import { answer, answerAt, canRun, COUNTRIES, page, shutBrowser } from "./form-page";
 
 const d = canRun ? describe.concurrent : describe.skip;
 afterAll(shutBrowser);
@@ -31,10 +31,86 @@ d("application systems, each in its own style", () => {
       "/psp/admissions",
       [[/first name/i, "Ada"], [/citizenship/i, "Nigeria"], [/date of birth/i, "1994-03-14"], [/gender/i, "Female"]],
       undefined,
-      3,
+      2,
     );
     expect(first.fields.map((f) => f.label.replace(/^\*/, ""))).toEqual(["First Name", "Country of Citizenship", expect.stringContaining("Date of Birth"), "Gender"]);
     expect(saved).toEqual({ NAME_FIRST: "Ada", COUNTRY: "NIG", BIRTHDATE: "03/14/1994", SEX: "F" });
+  }, 60_000);
+
+  it.each([["on a page of its own", "/"], ["in a frame", "/shell"]])(".net, %s: every answer goes back to a slow server, and the form comes back without what was typed meanwhile", async (_, url) => {
+    const { saved, first } = await answerAt(
+      {
+        "/shell": () => `<!doctype html><title>Apply</title><h1>Apply</h1><iframe src="/" style="width:900px;height:800px;border:0"></iframe>`,
+        "/": (q) => {
+          const v = Object.fromEntries(q);
+          const at = (id: string) => `id="ctl00_${id}" name="ctl00$${id}"`;
+          const back = (id: string) => `javascript:setTimeout('__doPostBack(\\'ctl00$${id}\\',\\'\\')', 0)`;
+          const list = (id: string, says: string, all: string[]) => `<p><label for="ctl00_${id}">${says} *</label><select ${at(id)} onchange="${back(id)}"><option value="">Please select</option>${all.map((x) => `<option${v[id] === x ? " selected" : ""}>${x}</option>`).join("")}</select></p>`;
+          const box = (id: string, says: string, more = "") => `<p><label for="ctl00_${id}">${says} *</label><input type="text" ${at(id)} value="${v[id] ?? ""}" ${more}></p>`;
+          return `<!doctype html><title>Your details</title><h1>Your details</h1><form id="aspnetForm" onsubmit="return false">
+            ${list("country", "Country of birth", ["Ghana", "Kenya", "Niger", "Nigeria"])}
+            ${v.country ? list("state", "State or region of birth", v.country === "Nigeria" ? ["Abia", "Enugu", "Lagos"] : ["Ashanti", "Volta"]) : ""}
+            ${box("family", "Family name")}${box("given", "Given names", `onchange="${back("given")}"`)}
+            <fieldset><legend>Have you applied to us before? *</legend>${["Yes", "No"].map((x, i) => `<input type="radio" id="b${i}" name="ctl00$before" value="${x}"${v.before === x ? " checked" : ""} onclick="${back("before")}"><label for="b${i}">${x}</label>`).join("")}</fieldset>
+            ${box("town", "Town of birth")}${list("level", "Level of study", ["Undergraduate", "Postgraduate taught"])}${box("found", "How did you hear about us?")}</form>
+            <script>const held = () => Object.fromEntries([...document.querySelectorAll("input, select")].filter((e) => e.type !== "radio" || e.checked).map((e) => [e.name.slice(6), e.value]).filter((x) => x[1]));
+              window.saved = held(); document.addEventListener("change", () => { window.saved = held(); });
+              window.__doPostBack = () => { const now = new URLSearchParams(held()); setTimeout(() => location.assign("/?" + now), 700); };</script>`;
+        },
+      },
+      url,
+      [[/country of birth/i, "Nigeria"], [/state or region/i, "Enugu"], [/family name/i, "Okafor"], [/given names/i, "Ada"], [/applied to us before/i, "No"], [/town of birth/i, "Nsukka"], [/level of study/i, "Postgraduate taught"], [/hear about us/i, "A friend"]],
+    );
+    expect(first.fields).toHaveLength(7);
+    // all on one look at the page, but for the question that only came with the country
+    expect(saved).toEqual({ country: "Nigeria", family: "Okafor", given: "Ada", before: "No", town: "Nsukka", level: "Postgraduate taught", found: "A friend" });
+  }, 60_000);
+
+  it.each([
+    ["a new page", (now: string) => `location.assign("/?" + ${now})`],
+    ["the form, drawn again under a turning wheel", (now: string) => `const w = document.createElement("div"); w.className = "spinner"; w.textContent = "Processing"; document.body.prepend(w); const k = ${now}; setTimeout(() => { w.remove(); draw(k); }, 5200)`],
+  ])("a server that takes its time to send %s", async (_, go) => {
+    const { saved } = await answerAt(
+      {
+        "/": async (q) => {
+          if (q.size) await new Promise((r) => setTimeout(r, 5200));
+          return `<!doctype html><title>Details</title><h1>Details</h1><form id="f" onsubmit="return false"></form><script>
+            const held = () => Object.fromEntries([...document.querySelectorAll("#f [name]")].map((e) => [e.name, e.value]).filter((x) => x[1]));
+            const draw = (v) => { document.querySelector("#f").innerHTML = '<p><label for="c">Country of birth *</label><select id="c" name="country" onchange="submitAction_win0(this.form)"><option value="">Select</option>' + ["Ghana", "Nigeria"].map((x) => "<option" + (v.country === x ? " selected" : "") + ">" + x + "</option>").join("") + '</select></p>' + [["town", "Town of birth"], ["family", "Family name"]].map(([n, l]) => '<p><label for="' + n + '">' + l + ' *</label><input id="' + n + '" name="' + n + '" value="' + (v[n] || "") + '"></p>').join(""); window.saved = held(); };
+            draw(Object.fromEntries(new URLSearchParams(location.search))); document.addEventListener("change", () => { window.saved = held(); });
+            window.submitAction_win0 = () => { ${go(_.startsWith("a new") ? "new URLSearchParams(held())" : "held()")} };</script>`;
+        },
+      },
+      "/",
+      [[/country/i, "Nigeria"], [/town/i, "Nsukka"], [/family/i, "Okafor"]],
+    );
+    expect(saved).toEqual({ country: "Nigeria", town: "Nsukka", family: "Okafor" });
+  }, 60_000);
+
+  it("a question that comes in between, on a form that numbers its boxes", async () => {
+    const { saved } = await answer(
+      `<div id="all"></div>`,
+      `const v = {}; const draw = () => { const qs = ["Nationality", ...(v["Nationality"] ? ["Second nationality"] : []), "Family name", "Given names"];
+         $("#all").innerHTML = qs.map((q, i) => '<p><label for="q' + i + '">' + q + ' *</label><input name="q' + i + '" id="q' + i + '" value="' + (v[q] || "") + '"></p>').join("");
+         document.querySelectorAll("#all input").forEach((e, i) => e.addEventListener("change", () => { v[qs[i]] = e.value; Object.assign(saved, v); setTimeout(draw, 150); })); };
+       draw();`,
+      [[/^nationality/i, "Nigerian"], [/family/i, "Okafor"], [/given/i, "Ada"]],
+    );
+    expect(saved).toEqual({ Nationality: "Nigerian", "Family name": "Okafor", "Given names": "Ada" });
+  }, 60_000);
+
+  it("a form drawn again by its own script after every answer, with the same question asked twice", async () => {
+    const { saved } = await answer(
+      `<div id="all"></div>`,
+      `const names = ["family", "given", "town", "street", "school0", "school1", "phone"], says = { family: "Family name", given: "Given names", town: "Town", street: "Street", school0: "Name of school", school1: "Name of school", phone: "Phone number" }, v = {};
+       const draw = () => { $("#all").innerHTML = names.map((n) => '<p><label for="' + n + '">' + says[n] + ' *</label><input name="' + n + '" id="' + n + '" value="' + (v[n] || "") + '"></p>').join("");
+         for (const e of document.querySelectorAll("#all input")) e.addEventListener("change", () => { v[e.name] = e.value; Object.assign(saved, v); setTimeout(draw, 150); }); };
+       draw();`,
+      [[/family/i, "Okafor"], [/given/i, "Ada"], [/town/i, "Enugu"], [/street/i, "12 Ogui Road"], [/name of school/i, "Queen's School"], [/phone/i, "+234 803 555 0142"]],
+      undefined,
+      2,
+    );
+    expect(saved).toEqual({ family: "Okafor", given: "Ada", town: "Enugu", street: "12 Ogui Road", school0: "Queen's School", school1: "Queen's School", phone: "+2348035550142" });
   }, 60_000);
 
   it("power pages: a locked box with a window of records to tick, and a date that wants no leading noughts", async () => {

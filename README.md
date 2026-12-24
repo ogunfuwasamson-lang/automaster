@@ -124,7 +124,9 @@ the app has a repository of its own. everything it reads, sends and needs from t
   and for anyone who chooses it.
 - **every portal's own style.** the engine reads a page the way a person does (`lib/runner-controls.ts`,
   `lib/engine-controls.ts`), in about twenty languages (`lib/other-languages.ts`), with hints for 24 application
-  systems (`lib/portal-platforms.ts`). nothing in it knows one school's page.
+  systems (`lib/portal-platforms.ts`). nothing in it knows one school's page. a choice on a list is the applicant's
+  answer or it isn't taken (`lib/same-answer.ts`): "Niger" is never "Nigeria", and what isn't there is asked about. a
+  form that goes back to the school's server after every answer is waited for, and its questions are found again.
 - **alerts** go to the phone from the notices we already raise (`lib/push.ts`), quietly at night, and carry no private
   details.
 - **credits and Pro** are bought through Apple in the app (`lib/apple-store.ts`). Apple doesn't allow bought credits to

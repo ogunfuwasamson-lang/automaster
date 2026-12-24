@@ -1,4 +1,5 @@
 import { countryCode } from "@/lib/country-codes";
+import { sameOption } from "@/lib/same-answer";
 // turns a portal page's fields into values from the fill sheet. pure; the model only ever picks a sheet KEY,
 // never writes a value, so it can't invent facts about the applicant.
 import { ABOUT_HELP, ABOUT_SELF, CERTIFY, NEVER_FILL, OTHER_PERSON, keyForLabel, type FillSheet } from "@/lib/fillsheet";
@@ -22,6 +23,13 @@ export interface PageField {
   part?: "day" | "month" | "year"; // which part of one date this box holds
 }
 
+// a question as the applicant's own phone or Chrome sends it to Ivyward. a list too long to send goes as a plain box: the
+// answer comes back in the applicant's words, and is looked for on the whole list where the list is (putIn, engine-controls)
+export function toSend(f: PageField): PageField {
+  const long = (f.options?.length ?? 0) > 300;
+  return { id: f.id, label: f.label.slice(0, 400), type: long ? "text" : f.type, name: f.name?.slice(0, 200), options: long ? undefined : f.options?.map((o) => o.slice(0, 200)), required: f.required };
+}
+
 export type Fill =
   | { id: string; action: "fill"; value: string; source: string }
   | { id: string; action: "choose"; option: string; source: string }
@@ -29,96 +37,10 @@ export type Fill =
   | { id: string; action: "upload"; file: string; source: string } // file = sheet file key
   | { id: string; action: "skip"; reason: string };
 
+
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
-const ALIASES: Record<string, string[]> = {
-  nigeria: ["nigerian", "ng", "nga", "federal republic of nigeria"],
-  "united states": ["usa", "us", "united states of america", "american"],
-  "united kingdom": ["uk", "great britain", "british", "england"],
-  male: ["man", "m", "male m", "mannlich", "homme", "masculin", "masculino", "hombre", "maschio", "maschile", "mannelijk", "mand", "mann", "mies", "mezczyzna", "muz", "ferfi", "erkek"],
-  female: ["woman", "f", "female f", "weiblich", "femme", "feminin", "femenino", "mujer", "femmina", "femminile", "feminino", "vrouwelijk", "vrouw", "kvinna", "kvinde", "kvinne", "nainen", "kobieta", "zena", "kadin"],
-  yes: ["true", "y", "oui", "si", "ja", "sim", "tak", "ano", "igen", "evet", "kylla", "da"],
-  no: ["false", "n", "non", "nein", "nao", "nee", "nej", "nei", "nie", "ne", "nem", "hayir", "ei", "nu"],
-  "prefer not to say": ["prefer not to answer", "decline to answer", "rather not say", "do not wish to disclose", "i prefer not to say", "not disclosed", "decline to state", "prefer not to disclose"],
-  "non binary": ["nonbinary", "non binary person"],
-  "another gender": ["other gender", "gender not listed", "prefer to self describe", "self describe"],
-  english: ["anglais", "ingles", "englisch"],
-  french: ["francais", "frances"],
-  "full time": ["full-time", "fulltime", "ft"],
-  "part time": ["part-time", "parttime", "pt"],
-  "search engine": ["internet search", "internet", "google", "web search", "online search", "search engine google", "online"],
-  "school website": ["university website", "website", "university web site", "the university website", "institution website", "web site"],
-  "social media": ["facebook", "instagram", "linkedin", "twitter", "x", "tiktok", "youtube"],
-  "friend or family": ["friend", "family", "friends or family", "word of mouth", "recommendation"],
-  "education fair": ["fair", "exhibition", "recruitment fair", "education exhibition", "event"],
-  rankings: ["league tables", "league table", "ranking", "university rankings"],
-  myself: ["self", "applicant", "i am the applicant", "the applicant", "student", "individual", "me", "for myself", "on my own behalf"],
-};
-
-// words that mean the same thing on forms, often bilingual ("Fall / Automne 2027"): mapped to one spelling
-const SYNONYM: Record<string, string> = {
-  autumn: "fall", automne: "fall", otono: "fall", herbst: "fall", sept: "fall", september: "fall",
-  printemps: "spring", primavera: "spring", fruhling: "spring", january: "spring", jan: "spring",
-  hiver: "winter", invierno: "winter",
-  ete: "summer", verano: "summer", sommer: "summer",
-  masters: "master", msc: "master", ma: "master", mba: "master", meng: "master", graduate: "graduate", postgraduate: "graduate", pg: "graduate",
-  bachelors: "bachelor", undergraduate: "undergraduate", ug: "undergraduate",
-  fulltime: "full", parttime: "part",
-};
-const STOP = new Set(["the", "a", "an", "of", "and", "or", "for", "in", "to", "term", "intake", "session", "semester", "entry", "start", "year", "time"]);
 const fold = (s: string) => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
-const tokens = (s: string) =>
-  norm(fold(s).replace(/full[\s-]?time/gi, "fulltime").replace(/part[\s-]?time/gi, "parttime"))
-    .split(" ")
-    .filter((w) => w && !STOP.has(w))
-    .map((w) => SYNONYM[w] ?? w);
-
-// the other names the same thing goes by, to search a long list with ("United Kingdom": "uk", "great britain"…)
-export function namesFor(value: string): string[] {
-  const v = norm(fold(value));
-  const hit = Object.entries(ALIASES).find(([k, al]) => k === v || al.includes(v));
-  return hit ? [hit[0], ...hit[1]].filter((x) => x !== v && x.length > 1) : [];
-}
-
-// pick the option that best matches a sheet value ("Nigeria" -> "Nigeria (NG)", "fall 2027" -> "Fall / Automne 2027")
-export function bestOption(value: string, options: string[]): string | null {
-  const v = norm(fold(value));
-  if (!v || !options.length) return null;
-  const opts = options.map((o) => ({ o, n: norm(fold(o)) })).filter((x) => x.n && !/^(select|choose|please|--)/.test(x.n));
-  const exact = opts.find((x) => x.n === v);
-  if (exact) return exact.o;
-  const alias = Object.entries(ALIASES).find(([k, al]) => k === v || al.includes(v));
-  if (alias) {
-    const names = [alias[0], ...alias[1]];
-    const hit = opts.find((x) => names.includes(x.n) || names.some((n) => x.n.split(" ").join(" ") === n));
-    if (hit) return hit.o;
-  }
-  const starts = opts.filter((x) => x.n.startsWith(v) || v.startsWith(x.n));
-  if (starts.length === 1) return starts[0].o;
-  const contains = opts.filter((x) => x.n.includes(v));
-  if (contains.length === 1) return contains[0].o;
-  // month numbers to names
-  if (/^\d{1,2}$/.test(v)) {
-    const months = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
-    const name = months[Number(v) - 1];
-    const m = name && opts.find((x) => x.n === name || x.n === name.slice(0, 3) || x.n === String(Number(v)) || x.n === v.padStart(2, "0"));
-    if (m) return m.o;
-  }
-  // every word of the value appears in the option (after synonyms), on either side of a bilingual "/":
-  // "Fall 2027" -> "Fall / Automne 2027", "Full-time" -> "Full time study". the closest fit wins, only if it's clear.
-  const want = [...new Set(tokens(value))];
-  if (!want.length) return null;
-  const scored = opts
-    .map((x) => {
-      const have = new Set(tokens(x.o));
-      const all = want.every((w) => have.has(w));
-      return { o: x.o, all, extra: have.size - want.filter((w) => have.has(w)).length };
-    })
-    .filter((x) => x.all)
-    .sort((a, b) => a.extra - b.extra);
-  if (scored.length === 1 || (scored.length > 1 && scored[0].extra < scored[1].extra)) return scored[0].o;
-  return null;
-}
 
 function essayFor(label: string, sheet: FillSheet) {
   const l = norm(label);
@@ -352,15 +274,15 @@ export function resolve(f: PageField, key: string, sheet: FillSheet): Fill | nul
     // "Postdoctoral ... Graduate Research Trainee"): the term decides it. matching "Graduate" against the words
     // picked the postdoc option
     if (key === "application_type" && termList(f.options ?? []) && sheet.fields.entry_term) {
-      const t = bestOption(sheet.fields.entry_term.replace(/-/g, " "), f.options ?? []);
+      const t = sameOption(sheet.fields.entry_term.replace(/-/g, " "), f.options ?? []);
       return t ? { id: f.id, action: "choose", option: t, source: "entry_term" } : null;
     }
-    const opt = bestOption(value, f.options ?? []);
+    const opt = sameOption(value, f.options ?? []);
     if (opt) return { id: f.id, action: "choose", option: opt, source: key };
     // the label pointed at one key but the options speak about another: "Application type" whose options are
     // terms ("Fall / Automne 2027"), an "intake" list of degree levels. try the keys these questions get confused with.
     for (const k of RELATED[key] ?? []) {
-      const alt = sheet.fields[k] ? bestOption(sheet.fields[k], f.options ?? []) : null;
+      const alt = sheet.fields[k] ? sameOption(sheet.fields[k], f.options ?? []) : null;
       if (alt) return { id: f.id, action: "choose", option: alt, source: k };
     }
     // a language the list doesn't name ("Yoruba" against English / Français / Other): the list's "Other"

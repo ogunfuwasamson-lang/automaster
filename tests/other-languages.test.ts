@@ -3,7 +3,7 @@ import { clean, CREATE, CREATE_SUBMIT, FINAL, FORGOT, NEXT, risky, SIGNIN, stepO
 import { NEVER_FILL } from "@/lib/never-fill";
 import { foreignPage, inEnglish, isEnglishWay, isLanguageMenu } from "@/lib/other-languages";
 import { platformOf } from "@/lib/portal-platforms";
-import { bestOption } from "@/lib/runner-map";
+import { sameOption } from "@/lib/same-answer";
 import { PRIVATE } from "../phone/src/run";
 
 describe("application forms in other languages", () => {
@@ -64,10 +64,10 @@ describe("application forms in other languages", () => {
   });
 
   it("answers yes and no, and reads which step it's on", () => {
-    expect(bestOption("Yes", ["Ja", "Nein"])).toBe("Ja");
-    expect(bestOption("No", ["Oui", "Non"])).toBe("Non");
-    expect(bestOption("No", ["Sí", "No"])).toBe("No");
-    expect(bestOption("Female", ["männlich", "weiblich", "divers"])).toBe("weiblich");
+    expect(sameOption("Yes", ["Ja", "Nein"])).toBe("Ja");
+    expect(sameOption("No", ["Oui", "Non"])).toBe("Non");
+    expect(sameOption("No", ["Sí", "No"])).toBe("No");
+    expect(sameOption("Female", ["männlich", "weiblich", "divers"])).toBe("weiblich");
     expect(stepOf("Schritt 2 von 7 Kontaktdaten")).toEqual({ at: 2, of: 7 });
     expect(stepOf("Étape 3 sur 5")).toEqual({ at: 3, of: 5 });
   });

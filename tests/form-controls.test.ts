@@ -6,7 +6,7 @@ import { describe, it, expect, afterAll } from "vitest";
 import { sameDate, writtenAs } from "@/lib/engine-controls";
 import { isUnfit } from "@/lib/engine-fill";
 import { splitPhone } from "@/lib/dial-codes";
-import { namesFor } from "@/lib/runner-map";
+import { namesFor } from "@/lib/same-answer";
 import { answer, canRun, shutBrowser } from "./form-page";
 
 const d = canRun ? describe.concurrent : describe.skip;
@@ -48,6 +48,54 @@ d("working every kind of form control", () => {
       [[/country of birth/i, "Zimbabwe"]],
     );
     expect(saved.birth).toBe("Zimbabwe");
+  }, 30_000);
+
+  it("works a list that only listens to whoever has the cursor and only redraws once it's still, in a page that isn't in front", async () => {
+    const { saved } = await answer(
+      `<div class="q"><label for="n">Nationality *</label><input id="n" role="combobox" aria-expanded="false" autocomplete="off" placeholder="Search"></div>`,
+      `document.hasFocus = () => false; for (const k of ["focus", "blur", "focusin", "focusout"]) addEventListener(k, (e) => { if (e.isTrusted) e.stopImmediatePropagation(); }, true);
+       const n = $("#n"); let has = false, still; n.addEventListener("focusin", () => { has = true; if (!n.menu?.isConnected) open(COUNTRIES); }); n.addEventListener("focusout", () => { has = false; if (!saved.nationality) n.value = ""; });
+       n.addEventListener("input", () => { if (!has) n.value = ""; }); // it hears the typing, and shows the same list whatever is typed
+       const open = (items) => { const m = (n.menu = menuAt(n)); m.setAttribute("role", "listbox"); n.setAttribute("aria-expanded", "true"); const tall = document.createElement("div"); tall.style.cssText = "position:relative;padding:0;height:" + items.length * 32 + "px"; m.append(tall);
+         const draw = () => { tall.textContent = ""; const from = Math.floor(m.scrollTop / 32); items.slice(from, from + 8).forEach((c, i) => { const o = document.createElement("div"); o.setAttribute("role", "option"); o.textContent = c; o.style.cssText = "position:absolute;left:0;right:0;top:" + (from + i) * 32 + "px"; o.onmousedown = () => { saved.nationality = n.value = c; m.remove(); }; tall.append(o); }); };
+         m.addEventListener("scroll", () => { clearTimeout(still); still = setTimeout(draw, 120); }); draw(); };`,
+      [[/nationality/i, "Nigeria"]],
+    );
+    expect(saved.nationality).toBe("Nigeria");
+  }, 30_000);
+
+  it("finds the answer in a list of thousands, and never the one beside it when it isn't there", async () => {
+    const many = `const many = (el, own) => { for (const t of ["Select a university", ...Array.from({ length: 900 }, (_, i) => "Academy " + i), "Lagos State University", ...Array.from({ length: 900 }, (_, i) => "Trade school " + i), ...own, "Not listed"]) el.append(new Option(t, t === "Select a university" ? "" : t)); el.onchange = () => { saved[el.id] = el.value; }; };`;
+    const { saved, last, state } = await answer(
+      `<div class="q"><label for="first">University you attended *</label><select id="first" required></select></div><div class="q"><label for="second">Other college you attended *</label><select id="second" required></select></div>`,
+      `${many} many($("#first"), ["University of Lagos", "University of Leeds"]); many($("#second"), ["University of Leeds"]);`,
+      [[/university you attended/i, "University of Lagos"], [/college you attended/i, "University of Lagos"]],
+    );
+    expect(saved).toEqual({ first: "University of Lagos" });
+    const left = last.fields.find((f) => /college/i.test(f.label))!;
+    expect(isUnfit(state, left)).toBe(true);
+  }, 30_000);
+
+  it("takes a choice as long as a paragraph, and neither of two that can't be told apart by their start", async () => {
+    const long = "A national of a country outside the European Economic Area who has lived in the country for the three years before the first day of the first academic year of the course, and who wasn't there mainly to be in full-time education";
+    const radios = (name: string, all: string[]) => `<fieldset class="q"><legend>${name} *</legend>${all.map((t, i) => `<p><input type="radio" name="${name}" id="${name}${i}" value="${i}"><label for="${name}${i}">${t}</label></p>`).join("")}</fieldset>`;
+    const { saved } = await answer(
+      `${radios("Residence", ["A national of the country", `${long}.`])}${radios("Status", [`${long}, with leave to remain.`, `${long}, without it.`])}${radios("Fees", [`${long}, at the home rate.`, `${long}, at the overseas rate.`])}`,
+      `document.addEventListener("change", (e) => { saved[e.target.name] = e.target.value; });`,
+      // the last one as the agent gives it back: only as much of the choice as it was sent
+      [[/residence/i, `${long}.`], [/status/i, `${long}, without it.`], [/fees/i, long.slice(0, 200)]],
+    );
+    expect(saved).toEqual({ Residence: "1", Status: "1" });
+  }, 30_000);
+
+  it("never types words into a radio button or a tick box", async () => {
+    const { saved, last } = await answer(
+      `<fieldset class="q"><legend>Mode of study *</legend>${["Full-time", "Part-time"].map((t, i) => `<p><input type="radio" name="mode" id="m${i}" value="${i}"><label for="m${i}">${t}</label></p>`).join("")}</fieldset><div class="q"><input type="checkbox" id="k" value="1"><label for="k">Scholarship</label></div>`,
+      `document.addEventListener("change", (e) => { saved[e.target.name || e.target.id] = e.target.value; }); setTimeout(() => { saved.values = [...document.querySelectorAll("input")].map((x) => x.value).join(); }, 0); addEventListener("input", () => { saved.values = [...document.querySelectorAll("input")].map((x) => x.value).join(); }, true);`,
+      [[/mode of study/i, "Distance learning"], [/scholarship/i, "The Ada Prize"]],
+    );
+    expect(saved).toEqual({ values: "0,1,1" });
+    expect(last.fields.map((f) => f.label).join()).toMatch(/mode of study/i);
   }, 30_000);
 
   const CALENDAR = `const M = ["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -165,6 +213,6 @@ describe("dates and phone numbers, as forms want them", () => {
     expect(splitPhone("+1 416 555 0123")).toMatchObject({ iso: "CA", calling: "1", national: "4165550123" });
     expect(splitPhone("+44 (0)20 7946 0958")).toMatchObject({ iso: "GB", national: "2079460958" });
     expect(splitPhone("0803 123 4567")).toBeNull();
-    expect(namesFor("United Kingdom")).toContain("great britain");
+    expect(namesFor("United Kingdom")).toContain("Great Britain");
   });
 });

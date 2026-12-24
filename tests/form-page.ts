@@ -5,7 +5,8 @@ import { fromPlaywright } from "@/lib/engine-page";
 import { snap } from "@/lib/engine-acts";
 import { unfold } from "@/lib/engine-controls";
 import { applyFills } from "@/lib/engine-fill";
-import { bestOption, type Fill, type PageField } from "@/lib/runner-map";
+import { toSend, type Fill, type PageField } from "@/lib/runner-map";
+import { sameOption } from "@/lib/same-answer";
 import type { EngineDeps, EngineState } from "@/lib/engine-types";
 
 const req = createRequire(import.meta.url);
@@ -26,7 +27,7 @@ export const page = (body: string, script: string) => `<!doctype html><html lang
   ${COUNTRIES} ${script}</script></body></html>`;
 
 export type Answers = [RegExp, string | true][];
-type Routes = Record<string, (q: URLSearchParams) => string>;
+type Routes = Record<string, (q: URLSearchParams) => string | Promise<string>>;
 let browser: Promise<Browser> | null = null;
 export const canRun = !!chromium;
 export const shutBrowser = async () => void (await (await browser)?.close());
@@ -35,27 +36,28 @@ export const shutBrowser = async () => void (await (await browser)?.close());
 // answers, and return what the page itself kept
 export async function answerAt(routes: Routes, url: string, answers: Answers, state: EngineState = {} as EngineState, goes = 1) {
   const p = await (await (browser ??= chromium!.launch())).newPage({ viewport: { width: 1000, height: 900 } });
-  await p.route("https://portal.test/**", (r) => {
+  await p.route("https://portal.test/**", async (r) => {
     const u = new URL(r.request().url());
     const h = routes[u.pathname] as Routes[string] | undefined;
-    return r.fulfill({ status: h ? 200 : 404, contentType: "text/html; charset=utf-8", body: h ? h(u.searchParams) : "" });
+    return r.fulfill({ status: h ? 200 : 404, contentType: "text/html; charset=utf-8", body: h ? await h(u.searchParams) : "" });
   });
   await p.goto(`https://portal.test${url}`);
   const e = fromPlaywright(p);
   const deps = {
     map: async (fields: PageField[]) =>
-      fields.map((f): Fill => {
+      fields.map(toSend).map((f, i): Fill => {
         const v = answers.find(([re]) => re.test(f.label))?.[1];
         if (v === undefined) return { id: f.id, action: "skip", reason: "not known" };
         if (f.type === "file") return { id: f.id, action: "upload", file: String(v), source: "x" };
         if (v === true) return { id: f.id, action: "check", source: "x" };
-        if (f.part && /^\d{4}-\d{2}-\d{2}$/.test(v)) {
-          const n = String(Number(v.split("-")[{ year: 0, month: 1, day: 2 }[f.part]]));
-          const o = f.options?.length ? bestOption(n, f.options) : null;
+        const { part } = fields[i];
+        if (part && /^\d{4}-\d{2}-\d{2}$/.test(v)) {
+          const n = String(Number(v.split("-")[{ year: 0, month: 1, day: 2 }[part]]));
+          const o = f.options?.length ? sameOption(n, f.options) : null;
           return o ? { id: f.id, action: "choose", option: o, source: "x" } : { id: f.id, action: "fill", value: n.padStart(2, "0"), source: "x" };
         }
         if ((f.type === "select" || f.type === "radio") && f.options?.length) {
-          const o = bestOption(v, f.options);
+          const o = sameOption(v, f.options);
           return o ? { id: f.id, action: "choose", option: o, source: "x" } : { id: f.id, action: "fill", value: v, source: "x" };
         }
         return { id: f.id, action: "fill", value: v, source: "x" };
@@ -69,8 +71,9 @@ export async function answerAt(routes: Routes, url: string, answers: Answers, st
   const s = await snap(e);
   if (await unfold(e, state, s)) await applyFills(e, deps, (await snap(e)).fields as PageField[], state);
   const last = await snap(e);
-  const saved = await p.evaluate(() => (window as unknown as { saved: Record<string, unknown> }).saved);
+  // what the page kept, or the page in its frame
+  const saved = await p.evaluate(() => (window as unknown as { saved?: Record<string, unknown> }).saved ?? (window.frames[0] as unknown as { saved: Record<string, unknown> }).saved);
   await p.close();
   return { saved, first, last, state };
 }
-export const answer = (body: string, script: string, answers: Answers, state?: EngineState) => answerAt({ "/": () => page(body, script) }, "/", answers, state);
+export const answer = (body: string, script: string, answers: Answers, state?: EngineState, goes?: number) => answerAt({ "/": () => page(body, script) }, "/", answers, state, goes);

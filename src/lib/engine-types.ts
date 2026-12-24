@@ -43,6 +43,7 @@ export interface EngineState {
   navCalls?: number;
   totalSteps?: number; // across every run on this application
   navHistory?: string[];
+  redraws?: boolean; // this school's forms are drawn again after an answer
   triedMailLogin?: boolean;
   signedIn?: boolean; // a sign-in with the stored login has worked at least once
   missing?: string[]; // fill-sheet keys a portal asked for that the profile doesn't have

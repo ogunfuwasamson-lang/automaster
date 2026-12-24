@@ -174,6 +174,9 @@ What it will never do:
 - type anything into a site it can't place. A page outside the school's own site stops the run. The app asks this server if the
   site is the school's (`school_site`), and only then the applicant.
 
+The questions go to this server, never the page. A list of more than 300 choices goes as a plain question, and the answer is
+looked for on the phone, in the whole list (`toSend` in `src/lib/runner-map.ts`, `sameOption` in `src/lib/same-answer.ts`).
+
 A step that needed the phone once, such as a sign-in, goes back to the cloud afterwards (`to_cloud`), so the phone can be put
 down.
 

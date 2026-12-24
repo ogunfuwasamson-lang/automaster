@@ -132,6 +132,15 @@ export class Redrawn extends Error {
   }
 }
 
+// an answer went back to the school's server: wait for what it sends, the form drawn again or a whole new page. ms: how
+// long that may take to start
+export async function reply(page: Page, ms: number) {
+  await frameOf(page)
+    .evaluate((n: number) => (window as unknown as { __am?: { reply?(n: number): Promise<boolean> } }).__am?.reply?.(n) ?? true, ms)
+    .catch(() => {}); // the page went, and this with it
+  await page.waitForLoadState("domcontentloaded").catch(() => {});
+}
+
 // wait until the page stops changing: no DOM changes for 700ms (5s at most). a form that posts back on every
 // choice redraws itself a moment later, and typing before that is lost
 export async function settle(page: Page) {

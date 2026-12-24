@@ -1078,17 +1078,27 @@
     return null;
   }
   const longer = (o) => { const s = o && scroller(o); return !!s && s.scrollTop + s.clientHeight < s.scrollHeight - 4; };
-  // further down a list that only draws what's in view, or loads more as it is scrolled
-  async function more(id, optId) {
+  // further down a list that only draws what's in view, or loads more as it is scrolled. some redraw only once the list
+  // has been still for a moment, so it waits to see other choices. null: that was all of it. top: back up to its start
+  async function more(id, optId, top) {
     const o = byId(optId);
     const s = o && scroller(o);
     if (!s) return null;
-    const at = s.scrollTop;
-    s.scrollTop = at + Math.max(40, s.clientHeight * 0.85);
+    let c = choices(id);
+    const says = (x) => x.opts.map((y) => y.text).join("|");
+    const was = says(c);
+    if (top && !s.scrollTop) return c;
+    // the last one drawn comes to the top, so none is stepped over
+    const last = c.opts.length && byId(c.opts[c.opts.length - 1].id);
+    const step = last ? last.getBoundingClientRect().top - s.getBoundingClientRect().top - 4 : 0;
+    s.scrollTop = top ? 0 : s.scrollTop + Math.max(40, s.clientHeight * 0.85, step);
     s.dispatchEvent(new Event("scroll"));
-    await wait(70);
-    if (s.scrollTop <= at + 1) { await wait(400); if (s.scrollTop + s.clientHeight >= s.scrollHeight - 4) return null; }
-    return choices(id);
+    for (const t0 = Date.now(); Date.now() - t0 < (c.busy ? 4000 : 480);) {
+      await wait(45);
+      c = choices(id);
+      if (c.opts.length && says(c) !== was) return c;
+    }
+    return top ? c : null;
   }
   // every option of a list too long to draw at once, top to bottom
   async function readAll(id, ms) {
@@ -1124,8 +1134,8 @@
     if (go) {
       let f = t;
       while (f && !(f.matches && f.matches('input, textarea, select, button, a[href], [tabindex], [contenteditable="true"]'))) f = outOf(f);
-      if (f && f.focus) f.focus({ preventScroll: true });
-      else if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+      if (f && f.focus) enter(f);
+      else quit();
     }
     t.dispatchEvent(new PointerEvent("pointerup", o));
     t.dispatchEvent(new MouseEvent("mouseup", o));
@@ -1138,11 +1148,44 @@
   }
   const putRaw = (el, v) => Object.getOwnPropertyDescriptor(el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype, "value").set.call(el, v);
   const deepActive = () => { let a = document.activeElement; while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement; return a; };
+  // the cursor goes into a box, or out of one. a browser only tells the page in front where its cursor is, and many controls
+  // do nothing until they've heard: to a page that isn't in front (another tab, another screen of the app) it's said here
+  let on = null;
+  function enter(el) {
+    const doc = el.ownerDocument;
+    const now = () => (doc === document ? deepActive() : doc.activeElement);
+    const from = now();
+    if (from === el && (on === el || doc.hasFocus())) return;
+    let heard = false;
+    const ear = () => { heard = true; };
+    el.addEventListener("focus", ear, true);
+    el.focus({ preventScroll: true });
+    el.removeEventListener("focus", ear, true);
+    if (now() !== el) return;
+    if (!heard && !doc.hasFocus()) {
+      const left = on && on !== el && on.isConnected ? on : from !== el && from !== doc.body ? from : null;
+      if (left) tell(left, ["blur", "focusout"], el);
+      tell(el, ["focus", "focusin"], left);
+    }
+    on = el;
+  }
+  function quit(el) {
+    const t = el || deepActive();
+    if (!t || t === document.body || !t.blur) return;
+    let heard = false;
+    const ear = () => { heard = true; };
+    t.addEventListener("blur", ear, true);
+    t.blur();
+    t.removeEventListener("blur", ear, true);
+    if (!heard && !t.ownerDocument.hasFocus()) tell(t, ["blur", "focusout"], null);
+    on = null;
+  }
+  const tell = (el, kinds, other) => { const W = el.ownerDocument.defaultView || window; for (const k of kinds) el.dispatchEvent(new W.FocusEvent(k, { bubbles: /in|out/.test(k), composed: true, relatedTarget: other || null })); };
   // typing, one key at a time, over whatever is there. stays in the box: the list it searches is still open
   async function type(id, text, keep) {
     const el = byId(id);
     if (!el) return false;
-    if (deepActive() !== el) el.focus({ preventScroll: true });
+    enter(el);
     if (el.isContentEditable) { write(id, text); return true; }
     if (!keep) {
       try { el.select(); } catch (e) {}
@@ -1177,8 +1220,42 @@
     const t = a && a !== document.body ? a : el;
     if (!t) return false;
     if (how) { key(t, how); key(t, how, "keyup"); }
-    if (how !== "Enter" && how !== "ArrowDown") { if ("value" in t) t.dispatchEvent(new Event("change", { bubbles: true })); if (t.blur) t.blur(); }
+    if (how !== "Enter" && how !== "ArrowDown") { if ("value" in t) t.dispatchEvent(new Event("change", { bubbles: true })); quit(t); }
     return true;
+  }
+  // some forms go back to the school's server after an answer, which draws them again or sends a whole new page:
+  // peoplesoft's submitAction, .net's __doPostBack, java's ajax, oracle's apex
+  const SENDS = /submitAction|__doPostBack|\.submit\s*\(|\b(mojarra|myfaces|jsf|faces|PrimeFaces|RichFaces|A4J|Wicket|apex)\b[\w.]*\s*\(/;
+  // "processing…", a turning wheel: the server is still at work
+  const signs = () => all('[aria-busy="true"], [id^="WAIT_"], [id*="updateprogress" i], [class*="loading" i], [class*="spinner" i], [class*="processing" i]').filter((x) => visible(x) && getComputedStyle(x).visibility !== "hidden");
+  let watch = null; // what has happened to the page since the answer
+  addEventListener("beforeunload", () => { if (watch) watch.going = Date.now(); });
+  function eye() {
+    if (watch) watch.mo.disconnect();
+    const w = { last: 0, going: 0, signs: new Set(signs()), mo: new MutationObserver(() => { w.last = Date.now(); }) };
+    w.mo.observe(document.documentElement, { subtree: true, childList: true });
+    return (watch = w);
+  }
+  // is this box still on the page, and does its answer go to the server? then the page is watched from before it's given
+  function standing(id) {
+    const el = byId(id);
+    if (!el || !el.isConnected) return "gone";
+    const says = (x) => ["onchange", "onclick", "onblur"].map((a) => x.getAttribute(a) || "").join(" ");
+    if (!(el.type === "radio" && el.name ? radioGroup(el) : [el]).some((x) => SENDS.test(says(x)))) return "here";
+    eye();
+    return "sends";
+  }
+  // until the form has been drawn again, or the page goes and this with it. ms: how long that may take to start
+  function reply(ms) {
+    const w = watch || eye(), start = Date.now();
+    return new Promise((done) => {
+      const t = setInterval(() => {
+        const now = Date.now(), over = now - start > ms + 5000;
+        if (w.going) { if (now - w.going < 20000) return; }
+        else if (!over && ((w.last ? now - w.last < 500 : now - start < ms) || signs().some((x) => !w.signs.has(x)))) return;
+        clearInterval(t); w.mo.disconnect(); if (watch === w) watch = null; done(true);
+      }, 60);
+    });
   }
   function setNative(id, text) {
     const el = byId(id);
@@ -1194,13 +1271,17 @@
   async function took(id, text, was, ms) {
     const end = Date.now() + ms;
     const want = flat(text);
-    let s = "";
+    let s = "", near = 0;
     for (;;) {
       const el = byId(id);
       if (!el) return { ok: false, shows: "", gone: true };
       s = shows(el);
       const f = flat(s);
-      if (f && (f === want || (" " + f + " ").includes(" " + want + " ") || (f.length > 2 && want.startsWith(f)))) return { ok: true, shows: s };
+      if (f && f === want) return { ok: true, shows: s };
+      // its words with others round them, the start of them ("Nigeria" for "Nigeria (NG)") or as many as fit, once it has
+      // settled. never "Niger" for "Nigeria"
+      const close = f && s !== was && ((" " + f + " ").includes(" " + want + " ") || (f.length > 2 && (want.startsWith(f + " ") || (/(\u2026|\.\.\.)\s*$/.test(s) && want.startsWith(f)))));
+      if (!close) near = 0; else if (!near) near = Date.now(); else if (Date.now() - near > 170) return { ok: true, shows: s };
       if (el.tagName === "SELECT" && [...el.selectedOptions].some((o) => flat(o.text) === want)) return { ok: true, shows: s || text };
       if (Date.now() > end) return { ok: false, shows: s, changed: !!f && s !== was };
       await wait(60);
@@ -1294,7 +1375,7 @@
     const win = doc.defaultView || window;
     const same = () => flat(el.innerText).replace(/ /g, "") === flat(text).replace(/ /g, "");
     const paras = String(text).split(/\n+/).filter((p) => p.trim());
-    el.focus();
+    enter(el);
     const whole = () => { const s = doc.getSelection(); const r = doc.createRange(); r.selectNodeContents(el); s.removeAllRanges(); s.addRange(r); };
     whole();
     if ((el.innerText || "").trim()) doc.execCommand("delete");
@@ -1313,7 +1394,7 @@
     el.dispatchEvent(new win.InputEvent("input", { bubbles: true, composed: true, inputType: "insertText" }));
     el.dispatchEvent(new win.KeyboardEvent("keyup", { key: "End", bubbles: true, composed: true }));
     el.dispatchEvent(new win.Event("change", { bubbles: true }));
-    el.blur();
+    quit(el);
     return (el.innerText || "").trim();
   }
 
@@ -1512,11 +1593,11 @@
   async function typePart(id, digits) {
     const el = byId(id);
     if (!el) return "";
-    el.focus();
+    enter(el);
     await wait(20);
     try { const s = document.getSelection(); const r = document.createRange(); r.selectNodeContents(el); s.removeAllRanges(); s.addRange(r); } catch (e) {}
     for (const ch of digits) {
-      if (deepActive() !== el) el.focus();
+      enter(el);
       if (key(el, ch)) {
         const went = el.dispatchEvent(new InputEvent("beforeinput", { bubbles: true, cancelable: true, composed: true, data: ch, inputType: "insertText" }));
         if (went && el.isContentEditable) document.execCommand("insertText", false, ch);
@@ -1619,20 +1700,6 @@
     const out = (t + (marks ? " [" + marks + "]" : "")).slice(0, 220);
     return t.length <= 160 ? out : undefined;
   }
-  // after typing into a search-as-you-type box, the list of matches: click the one that fits the value
-  function pickOption(value) {
-    const norm = (t) => t.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-    const want = norm(value);
-    const opts = [...all('[role="option"], [role="listbox"] li, .select2-results__option, .ui-menu-item, [class*="option" i][id*="option" i], datalist option')].filter(visible);
-    if (!opts.length) return null;
-    const scored = opts.map((o) => ({ o, t: norm(textOf(o)) })).filter((x) => x.t && !/^(no (results|matches|options)|loading|searching)/.test(x.t));
-    const hit = scored.find((x) => x.t === want) || scored.find((x) => x.t.startsWith(want)) || scored.find((x) => x.t.includes(want)) || (scored.length === 1 ? scored[0] : null);
-    if (!hit) return null;
-    hit.o.scrollIntoView({ block: "nearest" });
-    hit.o.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
-    hit.o.click();
-    return textOf(hit.o).slice(0, 120);
-  }
   // what sits at a point on screen, for checking a click chosen from a screenshot before making it
   function at(x, y) {
     const el = document.elementFromPoint(x, y);
@@ -1640,18 +1707,16 @@
     const c = el.closest(CLICKABLE) || el;
     return { tag: c.tagName.toLowerCase(), label: ((c.tagName === "INPUT" ? c.value : textOf(c)) || c.getAttribute("aria-label") || "").slice(0, 80), href: c.tagName === "A" ? c.href : null };
   }
-  // a native dropdown at a point on screen (its open list never shows in a screenshot): choose the option that
-  // matches the value, the way a person reading the list would ("English" -> "English / Anglais")
+  // a native dropdown at a point on screen (its open list never shows in a screenshot): takes the choice with these words,
+  // or says what the choices are, for the engine to tell which one is the answer
   function selectAt(x, y, value) {
     let el = document.elementFromPoint(x, y);
     while (el && el.shadowRoot) { const inner = el.shadowRoot.elementFromPoint(x, y); if (!inner || inner === el) break; el = inner; }
     const sel = el && (el.tagName === "SELECT" ? el : el.closest("label, div, td, li") && el.closest("label, div, td, li").querySelector("select"));
     if (!sel || sel.tagName !== "SELECT") return null;
-    const norm = (t) => (t || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-    const v = norm(value);
-    const opts = [...sel.options].filter((o) => norm(o.text) && !/^(select|choose|please|--)/.test(norm(o.text)));
-    const hit = opts.find((o) => norm(o.text) === v || norm(o.value) === v) || opts.find((o) => norm(o.text).startsWith(v) || v.startsWith(norm(o.text))) || opts.find((o) => norm(o.text).split(" ").includes(v));
-    if (!hit) return { options: opts.slice(0, 40).map((o) => o.text.trim()) };
+    const opts = [...sel.options].filter((o) => o.text.trim() && !o.disabled);
+    const hit = opts.find((o) => o.text.trim() === value) || opts.find((o) => flat(o.text) === flat(value));
+    if (!hit) return { options: opts.slice(0, 1000).map((o) => o.text.trim()) };
     sel.value = hit.value;
     sel.dispatchEvent(new Event("input", { bubbles: true }));
     sel.dispatchEvent(new Event("change", { bubbles: true }));
@@ -1668,7 +1733,11 @@
   function apply(f) {
     const el = one('[data-am-id="' + f.id + '"]');
     if (!el) return false;
-    if (f.action === "fill") { if (el.maxLength > 0 && f.value.length > el.maxLength) return false; setValue(el, f.value); return true; }
+    if (f.action === "fill") {
+      // words never go into a button's or a tick box's hidden value: the school would be sent them as if they were a choice
+      if (/^(radio|checkbox|file|button|submit|image|reset)$/.test(el.type) || (el.maxLength > 0 && f.value.length > el.maxLength)) return false;
+      setValue(el, f.value); return true;
+    }
     if (f.action === "choose") {
       // already showing that answer: leave it. re-choosing fires change, and peoplesoft reloads the page on every change
       if (el.tagName === "SELECT") { const o = [...el.options].find((x) => x.text.trim() === f.option); if (!o) return false; if (el.value === o.value && el.selectedIndex === o.index) return true; el.value = o.value; el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); return true; }
@@ -1828,9 +1897,9 @@
   }
   window.__am = {
     paying: () => { elCache = null; rootCache = null; return payPage((roots().length > 1 ? deepText() : textOf(document.body)).slice(0, 20000)); },
-    snapshot, apply, fields, pickOption, at, selectAt, marks, clearMarks, sig, byId, openOptions,
+    snapshot, apply, fields, at, selectAt, marks, clearMarks, sig, byId, openOptions,
     // controls of any make (runner-controls.ts)
-    begin, look, choices, more, readAll, press, type, leave, setNative, took, keep, isOpen, opener, chooseIn, lookOf, turned,
+    begin, look, choices, more, readAll, press, enter, type, leave, standing, reply, setNative, took, keep, isOpen, opener, chooseIn, lookOf, turned,
     write, shows: (id) => shows(byId(id)), showsNamed: (name) => { elCache = null; return shows(all("input, select, textarea").find((e) => e.name === name)); },
     tongue,
     searchy: (id) => { const e = byId(id); return !!e && (e.type === "search" || /search|go/.test(e.getAttribute("enterkeyhint") || "") || /search|find/i.test((e.placeholder || "") + " " + e.id + " " + e.name + " " + [...e.attributes].filter((a) => /^data-/.test(a.name)).map((a) => a.value).join(" "))); }, dateLook, cal, turn, setMonth, shut, calButton, partsOf, typePart, telLook, folded, gave, seeker, seek,

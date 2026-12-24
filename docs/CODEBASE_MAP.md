@@ -127,7 +127,7 @@ The part most fixes touch. Read in this order:
 | `lib/engine-types.ts` | The engine's shapes: a page as read, what is remembered between pages, how a run can end |
 | `lib/engine-words.ts` | What the words on a page mean: which kind of page, which button, what a refusal says. Pure, so a new rule starts here with a test |
 | `lib/engine-acts.ts` | Reading the page in the browser and the single acts on it: look, find, click, type |
-| `lib/engine-fill.ts` | Putting the answers on the page (text, lists, dates, tick boxes, files) and checking what it then shows |
+| `lib/engine-fill.ts` | Putting the answers on the page (text, lists, dates, tick boxes, files) and checking what it then shows. A form drawn again after an answer (PeopleSoft, .NET) is waited for, and its questions found again by name |
 | `lib/engine-look.ts` | Steps chosen from a screenshot when the page can't be read as text, and the check before anything is submitted |
 | `lib/engine-nav.ts` | Getting to the application: the way in, an emailed code, a forgotten password, what to do when stuck |
 | `lib/runner-dom.ts` | Injected into every portal page: reads fields and buttons (including inside shadow DOM and Salesforce components), applies fills, picks options; says whether the page is a bot check waiting to be answered, a page to pay on, or a real "submitted" |
@@ -150,7 +150,9 @@ The part most fixes touch. Read in this order:
 | `lib/profile-answers.ts`, `lib/question-filter.ts` | Whether the profile already answers a form's question before it goes to the applicant; questions never put to them (security answers, placeholders) |
 | `lib/net-errors.ts` | The reason a site's server gave for refusing a save, when the page hides it |
 | `lib/upload-limits.ts`, `lib/file-fit.ts`, `lib/doc-pdf.ts`, `lib/pdf.ts` | What an upload box takes; a document made to fit it (photo to JPG, Word to PDF); essays as text PDFs |
-| `lib/labels.ts`, `lib/country-codes.ts` | Label clean-up (bundled into the extension); country names to ISO codes for boxes that take one |
+| `lib/labels.ts` | Label clean-up (bundled into the extension) |
+| `lib/same-answer.ts` | Which choice on a school's list is the applicant's answer. The answer itself or nothing: Niger is never Nigeria. What isn't there goes to the agent, then to the applicant. It also turns down a look-alike the agent picks |
+| `lib/country-codes.ts` | Every country by its codes, its names in about 24 languages and its people ("Nigerian"), and languages by name |
 | `lib/portal-progress.ts` | What the applicant sees of a run: milestones and one plain sentence |
 | `lib/plain-note.ts` | The agents' notes in the app's words ("the school's site", not "the portal"), changed where a person reads them |
 | `lib/stops.ts`, `lib/restart.ts` | Every way agent work stops, sorted by what restarts it; the operator's restart buttons (with a dry run) |

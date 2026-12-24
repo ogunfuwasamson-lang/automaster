@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Ivyward for Chrome",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Finishes your approved university applications in your own Chrome. Shows every answer and asks before submitting.",
   "permissions": [
     "storage",

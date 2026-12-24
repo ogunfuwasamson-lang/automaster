@@ -6,7 +6,8 @@
 // pair of eyes: an empty box gets asked about, a wrong answer goes to a university
 import type { EngineFile, EngineFrame, EnginePage as Page } from "@/lib/engine-page";
 import type { EngineState } from "@/lib/engine-types";
-import { bestOption, namesFor, type Fill, type PageField } from "@/lib/runner-map";
+import type { Fill, PageField } from "@/lib/runner-map";
+import { namesFor, nearest, sameOption, shownAs } from "@/lib/same-answer";
 import { frameOf, sleep } from "@/lib/engine-acts";
 import { splitPhone } from "@/lib/dial-codes";
 import { DATE_COMPLAINT, dateAs } from "@/lib/engine-words";
@@ -46,20 +47,21 @@ const tap = (page: Page, id: string) =>
     .then(() => true, () => am<boolean>(page, "press", id));
 
 // ---- lists
-// the choice that is this answer, among those on offer
-function fit(want: string, opts: Opt[]): Opt | null {
+// the choice that is this answer, among those on offer. sure: 3 for a list that hasn't all been seen, where the answer
+// itself may still be to come. a choice that's only the nearest is never taken here: the agent looks at those, or the applicant
+function fit(want: string, opts: Opt[], sure: 2 | 3 = 2): Opt | null {
   const live = opts.filter((o) => !o.off);
   const w = flat(want);
   const exact = live.find((o) => flat(o.text) === w);
   if (exact) return exact;
-  const best = bestOption(want, live.map((o) => o.text));
+  const best = sameOption(want, live.map((o) => o.text), sure);
   if (best) return live.find((o) => o.text === best) ?? null;
   // lists that take what isn't on them say so with the words themselves: Add "University of Lagos"
   return live.find((o) => /^\W*(add|create|use|enter|other)\b/i.test(o.text) && flat(o.text).includes(w) && o.text.length < want.length + 24) ?? null;
 }
 // what to type to find it: all of it, its other names, its most telling word, its first letters
 function searches(want: string): string[] {
-  const words = want.split(/[\s,/()-]+/).filter((w) => w.length > 3 && !/^(university|college|institute|school|state|republic|with|from|degree)$/i.test(w));
+  const words = want.split(/[\s,/()-]+/).filter((w) => w.length > 3 && !/^(university|college|institute|school|state|states|republic|democratic|people'?s|federal|kingdom|united|north|south|east|west|northern|southern|eastern|western|with|from|degree)$/i.test(w));
   const telling = [...words].sort((a, b) => b.length - a.length)[0];
   return [...new Set([want, ...namesFor(want).slice(0, 2), telling ?? "", want.slice(0, 4).trim()])].filter((x) => x.length > 1);
 }
@@ -118,12 +120,6 @@ export async function readLists(page: Page, fields: PageField[], budgetMs = 25_0
     }
   }
 }
-// what the control shows is this choice: its words, the start of them, or a short code for it ("NG")
-const shownAs = (shows: string, text: string) => {
-  const s = flat(shows);
-  const t = flat(text);
-  return !!s && (s === t || ` ${s} `.includes(` ${t} `) || (s.length > 2 && t.startsWith(s)) || (s.length <= 3 && /^[A-Z]{2,3}$/.test(shows.trim())));
-};
 async function pressChoice(page: Page, id: string, hit: Opt, was: string): Promise<string | null> {
   const ok = (t: { ok: boolean; shows: string; changed?: boolean } | null) => !!t && (t.ok || (!!t.changed && shownAs(t.shows, hit.text)));
   await tap(page, hit.id);
@@ -148,16 +144,50 @@ export async function chooseFrom(page: Page, id: string, want: string, opts: { f
   if (!opened) return FAILED;
   const { at } = opened;
   let list = opened.list;
-  if (at.shows && flat(at.shows) === flat(want)) {
+  if (at.shows && (flat(at.shows) === flat(want) || sameOption(want, [at.shows], 3))) {
     await am(page, "shut", id);
     return { ok: true, shows: at.shows };
   }
-  const offered = new Map(list.opts.map((o) => [o.text, o]));
+  const offered = new Set<string>();
+  const see = (l: List) => {
+    list = l;
+    for (const o of l.opts) offered.add(o.text);
+  };
+  // down a list that's drawn a screenful at a time until the answer itself comes past. when all of it has gone by and it
+  // hasn't, the answer with a note beside it ("Lagos (Nigeria)") will do: back up to that one
+  const down = async (from: List, ms: number): Promise<Opt | null> => {
+    const texts = new Set(from.opts.map((o) => o.text));
+    let now: List | null = from;
+    let all = !from.partial;
+    for (const end = Date.now() + ms; !all && Date.now() < end; ) {
+      const next: List | null = await am<List>(page, "more", id, now.opts[0]?.id);
+      if (!next?.opts.length) {
+        all = true;
+        break;
+      }
+      now = next;
+      see({ ...next, sig: list.sig });
+      for (const o of next.opts) texts.add(o.text);
+      const hit = fit(want, next.opts, 3);
+      if (hit) return hit;
+    }
+    const near = all ? sameOption(want, [...texts]) : null;
+    if (!near) return null;
+    now = from.partial ? await am<List>(page, "more", id, now.opts[0]?.id, true) : now;
+    for (const end = Date.now() + ms; now?.opts.length && Date.now() < end; now = await am<List>(page, "more", id, now.opts[0].id)) {
+      const hit = now.opts.find((o) => o.text === near);
+      if (hit) return hit;
+    }
+    return null;
+  };
+  see(list);
   let everListed = list.opts.length > 0 || list.none;
   let typed: string | null = null;
-  let hit = fit(want, list.opts);
+  let hit = fit(want, list.opts, list.partial || list.box ? 3 : 2);
   // a box to search in: type what's wanted, then less and less of it
+  const found = new Set<string>();
   if (!hit && list.box) {
+    let same = 0;
     for (const words of searches(want)) {
       typed = list.box ?? typed;
       if (!(await am<boolean>(page, "type", typed, words))) break;
@@ -168,27 +198,20 @@ export async function chooseFrom(page: Page, id: string, want: string, opts: { f
         next = await am<List>(page, "look", id, 2_400, list.sig);
       }
       if (!next || next.gone) break;
+      same = next.opts.length && next.sig === list.sig ? same + 1 : 0;
+      if (!same) for (const o of next.opts) found.add(o.text);
       list = next;
       everListed ||= next.opts.length > 0 || next.none;
-      hit = fit(want, next.opts);
-      // nothing ever comes up: a plain box after all, not worth five goes
-      if (hit || !everListed) break;
+      hit = fit(want, next.opts, next.partial ? 3 : 2) ?? (next.partial && !same ? await down(next, 2_500) : null);
+      // nothing ever comes up: a plain box after all, not worth five goes. or it lists the same whatever is typed: down it instead
+      if (hit || !everListed || same > 1) break;
     }
     if (!hit && typed && everListed) {
       await am(page, "type", typed, "");
-      list = (await am<List>(page, "look", id, 700)) ?? list;
-      for (const o of list.opts) offered.set(o.text, o);
+      see((await am<List>(page, "look", id, 700)) ?? list);
     }
   }
-  // a long list drawn a screenful at a time: down it until the answer comes past
-  const until = Date.now() + 9_000;
-  for (let i = 0; !hit && list.partial && list.opts.length && i < 150 && Date.now() < until; i++) {
-    const next = await am<List>(page, "more", id, list.opts[0].id);
-    if (!next || !next.opts.length) break;
-    list = { ...next, sig: "" };
-    for (const o of next.opts) offered.set(o.text, o);
-    hit = fit(want, next.opts);
-  }
+  if (!hit && list.opts.length) hit = fit(want, list.opts, list.partial ? 3 : 2) ?? (list.partial ? await down(list, 9_000) : null);
   if (hit) {
     const shows = await pressChoice(page, id, hit, at.shows);
     await am(page, "shut", id);
@@ -205,7 +228,7 @@ export async function chooseFrom(page: Page, id: string, want: string, opts: { f
   if (typed) await am(page, "type", typed, "");
   await am(page, "shut", id);
   await am(page, "leave", id);
-  return { ok: false, ...(hit ? {} : { unfit: [...offered.keys()].slice(0, 60) }) };
+  return { ok: false, ...(hit ? {} : { unfit: nearest([want], [...new Set([...found, ...offered])], 60) }) };
 }
 
 // a plain-looking box that may suggest as it's typed in ("Institution", "City"): typed key by key, and the suggestion that
@@ -266,7 +289,7 @@ async function putLookup(page: Page, field: PageField, want: string): Promise<Pu
     const same = w.rows.find((r) => r.cells.some((c) => names.includes(flat(c))));
     if (same) return same;
     const texts = w.rows.map((r) => [...r.cells].sort((a, b) => b.length - a.length)[0]);
-    const best = bestOption(want, texts);
+    const best = sameOption(want, texts);
     return best ? w.rows[texts.indexOf(best)] : undefined;
   };
   let hit = line(at.w);
@@ -285,7 +308,7 @@ async function putLookup(page: Page, field: PageField, want: string): Promise<Pu
   if (!hit) {
     if (at.w.cancel) await press(at.f, at.w.cancel);
     await sleep(300);
-    return { ok: false, ...(at.w.box ? {} : { unfit: at.w.rows.map((r) => r.cells.join(" · ")).slice(0, 60) }) };
+    return { ok: false, ...(at.w.box ? {} : { unfit: nearest([want], at.w.rows.map((r) => r.cells.join(" · ")), 60) }) };
   }
   await press(at.f, hit.id);
   await sleep(300);
@@ -714,7 +737,7 @@ export async function putIn(page: Page, field: PageField, f: Fill): Promise<Put 
   const want = f.action === "choose" ? f.option : f.value;
   switch (field.how) {
     case "choice":
-      return putChoice(page, field.id, f.action === "choose" ? f.option : (bestOption(f.value, field.options ?? []) ?? f.value));
+      return putChoice(page, field.id, f.action === "choose" ? f.option : (sameOption(f.value, field.options ?? []) ?? f.value));
     case "date":
       return ISO.test(want) ? putDate(page, field, want) : null;
     case "parts":
@@ -724,7 +747,7 @@ export async function putIn(page: Page, field: PageField, f: Fill): Promise<Put 
     case "rich":
       return putRich(page, field.id, want);
     case "datalist": {
-      const text = bestOption(want, field.options ?? []) ?? want;
+      const text = sameOption(want, field.options ?? []) ?? want;
       await am(page, "type", field.id, text);
       await am(page, "leave", field.id);
       const shows = (await am<string>(page, "shows", field.id)) ?? "";
@@ -746,6 +769,13 @@ export async function putIn(page: Page, field: PageField, f: Fill): Promise<Put 
     }
     default:
       if (field.aria || field.combo) return chooseFrom(page, field.id, want);
+      // an ordinary list or row of buttons, given the answer rather than which of its choices that is
+      if ((field.type === "select" || field.type === "radio") && f.action === "fill") {
+        const o = sameOption(want, field.options ?? []);
+        if (!o) return { ok: false, unfit: nearest([want], field.options ?? [], 60) };
+        const ok = field.type === "select" ? await am<boolean>(page, "setNative", field.id, o) : await am<boolean>(page, "apply", { id: field.id, action: "choose", option: o });
+        return { ok: !!ok, shows: o };
+      }
       return field.type === "text" && !field.part && want.length > 2 && want.length < 90 && !/\d{4}/.test(want) && SUGGESTS.test(field.label) ? putSuggested(page, field.id, want) : null;
   }
 }

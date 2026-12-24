@@ -8,7 +8,7 @@ import { OWN_NUMBER, OWN_SECRET } from "@/lib/other-languages";
 import { NEVER_FILL } from "@/lib/never-fill";
 import { runEngine } from "@/lib/cloud-engine";
 import { applyList } from "@/lib/engine-fill";
-import type { Fill, PageField } from "@/lib/runner-map";
+import { toSend, type Fill, type PageField } from "@/lib/runner-map";
 import type { EngineDeps, EngineState, Outcome, Snapshot } from "@/lib/engine-types";
 import type { EnginePage } from "@/lib/engine-page";
 import { classify, isBlockPage, onApplicationSite } from "@/lib/engine-words";
@@ -193,7 +193,7 @@ export function runOnPhone(app: PhoneApp, application: string, options: RunOptio
       const q = x.part ? label(label(x.label).replace(/[\s(,:-]*(day|month|year)\)?$/i, "")) : label(x.label);
       const same = x.part && asked.find((a) => a.fields[0].part && a.box.label === q && !a.fields.some((y) => y.part === x.part));
       if (same) same.fields.push(x);
-      else asked.push({ box: { frame: f.id, id: x.id, label: q, type: x.type, kind: secretKind(x), ...(x.part || !x.options?.length ? {} : { options: x.options.slice(0, 300) }) }, fields: [x] });
+      else asked.push({ box: { frame: f.id, id: x.id, label: q, type: x.type, kind: secretKind(x), ...(x.part || !x.options?.length ? {} : { options: x.options }) }, fields: [x] });
     }
     phase(asked.every((a) => a.box.kind === "number") ? "one for you: it stays on this phone" : "one for you", "yours");
     const got = await app.secret(here, asked.map((a) => a.box));
@@ -258,9 +258,6 @@ export function runOnPhone(app: PhoneApp, application: string, options: RunOptio
   // ---------- what the engine may ask for ----------
   let sheet: { files: { key: string; url: string; filename: string; label: string }[] } | null = null;
   const files = async () => (sheet ??= await api<NonNullable<typeof sheet>>(`/api/runner/sheet?application=${application}`));
-  const field = (f: { id: string; label: string; type: string; name?: string; options?: string[]; required?: boolean }) => ({
-    id: f.id, label: f.label.slice(0, 400), type: f.type, name: f.name?.slice(0, 200), options: f.options?.slice(0, 300).map((o) => o.slice(0, 200)), required: f.required,
-  });
   const typed = new Map<string, string>();
   let lastNote = "";
   let checkedAt = Date.now();
@@ -284,7 +281,7 @@ export function runOnPhone(app: PhoneApp, application: string, options: RunOptio
       if (now.url !== s || !now.boxes.length) await newPage(await title(), s, state.stepOf);
       for (const f of fields) if (!now.boxes.some((b) => b.label === label(f.label) && b.kind === f.type)) now.boxes.push({ id: f.id, label: label(f.label), kind: f.type, value: "", state: "todo" });
       show({ kind: "page", page: now, done: pages.length, answered: answered.size });
-      return (await api<{ fills: never[] }>("/api/runner/map", { application, host: await host(), fields: fields.slice(0, 150).map(field) })).fills;
+      return (await api<{ fills: never[] }>("/api/runner/map", { application, host: await host(), fields: fields.slice(0, 150).map(toSend) })).fills;
     },
     file: async (key, want) => {
       const f = (await files()).files.find((x) => x.key === key);
@@ -329,10 +326,10 @@ export function runOnPhone(app: PhoneApp, application: string, options: RunOptio
       return mine();
     },
     navigate: async (input) => (await eng<{ action: never }>("navigate", { host: await host(), input: { ...input, snapshot: { ...input.snapshot, body: input.snapshot.body.slice(0, 4000) } } })).action,
-    fillFromKey: async (f, key) => (await eng<{ fill: never }>("fill_key", { field: field(f), key })).fill,
+    fillFromKey: async (f, key) => (await eng<{ fill: never }>("fill_key", { field: toSend(f), key })).fill,
     loginFromMail: start.canReadMail ? async (since) => (await eng<{ login: never }>("login_mail", { host: await host(), since })).login : undefined,
     decide: async (fields, p) =>
-      (await eng<{ fills: never[] }>("decide", { fields: fields.slice(0, 60).map(field), page: { url: p.url.slice(0, 2000), title: p.title.slice(0, 300), body: p.body.slice(0, 4000), errors: p.errors?.slice(0, 20).map((e) => e.slice(0, 300)) } })).fills,
+      (await eng<{ fills: never[] }>("decide", { fields: fields.slice(0, 60).map(toSend), page: { url: p.url.slice(0, 2000), title: p.title.slice(0, 300), body: p.body.slice(0, 4000), errors: p.errors?.slice(0, 20).map((e) => e.slice(0, 300)) } })).fills,
     knownStep: (k) => (start.routes ?? {})[k] ?? null,
     netErrors: () => refused(app),
     reviewSubmit: async (p) => (await eng<{ review: never }>("review_submit", { page: { url: p.url.slice(0, 2000), title: p.title.slice(0, 300), body: p.body.slice(0, 12000) } })).review ?? null,

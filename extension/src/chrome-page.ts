@@ -41,7 +41,9 @@ export function pageFill(a: { sel: string; value: string }) {
   const deep = (q: string): Element | null => { const rs: (Document | ShadowRoot)[] = [document]; for (let i = 0; i < rs.length && rs.length < 400; i++) { const hit = rs[i].querySelector(q); if (hit) return hit; for (const e of rs[i].querySelectorAll("*")) if ((e as HTMLElement).shadowRoot) rs.push((e as HTMLElement).shadowRoot!); } return null; };
   const el = deep(a.sel) as HTMLInputElement | HTMLTextAreaElement | null;
   if (!el) throw new Error("field gone: " + a.sel);
-  el.focus();
+  const am = (window as unknown as { __am?: { enter?: (e: Element) => void } }).__am;
+  if (am?.enter) am.enter(el);
+  else el.focus();
   const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
   const setter = Object.getOwnPropertyDescriptor(proto, "value")?.set;
   if (setter) setter.call(el, a.value);
@@ -56,7 +58,9 @@ export function pageEnter(sel: string | null) {
   const deep = (q: string): Element | null => { const rs: (Document | ShadowRoot)[] = [document]; for (let i = 0; i < rs.length && rs.length < 400; i++) { const hit = rs[i].querySelector(q); if (hit) return hit; for (const e of rs[i].querySelectorAll("*")) if ((e as HTMLElement).shadowRoot) rs.push((e as HTMLElement).shadowRoot!); } return null; };
   const el = (sel ? deep(sel) : document.activeElement) as HTMLInputElement | null;
   if (!el) return false;
-  el.focus();
+  const am = (window as unknown as { __am?: { enter?: (e: Element) => void } }).__am;
+  if (am?.enter) am.enter(el);
+  else el.focus();
   const o = { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true, cancelable: true };
   const down = el.dispatchEvent(new KeyboardEvent("keydown", o));
   el.dispatchEvent(new KeyboardEvent("keypress", o));
@@ -151,7 +155,8 @@ export function ptClick(a: { x: number; y: number; double?: boolean; hover?: boo
     el.dispatchEvent(new PointerEvent("pointerdown", { ...o, buttons: 1 }));
     el.dispatchEvent(new MouseEvent("mousedown", { ...o, buttons: 1, detail: i + 1 }));
     const f = el.closest("input,textarea,select,[contenteditable=''],[contenteditable=true],[tabindex],button,a") as HTMLElement | null;
-    if (f && typeof f.focus === "function") f.focus();
+    const am = (window as unknown as { __am?: { enter?: (e: Element) => void } }).__am;
+    if (f && typeof f.focus === "function") (am?.enter ?? ((e: Element) => (e as HTMLElement).focus()))(f);
     el.dispatchEvent(new PointerEvent("pointerup", o));
     el.dispatchEvent(new MouseEvent("mouseup", { ...o, detail: i + 1 }));
     el.click();
@@ -199,7 +204,10 @@ export function ptKey(k: string) {
   if (k === "Tab") {
     const all = Array.from(document.querySelectorAll<HTMLElement>("a[href],button,input,select,textarea,[tabindex]")).filter((e) => e.tabIndex >= 0 && !(e as HTMLButtonElement).disabled && e.offsetParent !== null);
     const i = all.indexOf(el);
-    all[(i + 1) % all.length]?.focus();
+    const next = all[(i + 1) % all.length];
+    const am = (window as unknown as { __am?: { enter?: (e: Element) => void } }).__am;
+    if (next && am?.enter) am.enter(next);
+    else next?.focus();
   } else if (k === "Backspace" && (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) {
     const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
     Object.getOwnPropertyDescriptor(proto, "value")?.set?.call(el, el.value.slice(0, -1));

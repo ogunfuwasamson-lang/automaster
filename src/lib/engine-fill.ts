@@ -7,7 +7,7 @@ import { NEVER_FILL } from "@/lib/never-fill";
 import { ABOUT_HELP } from "@/lib/fillsheet";
 import { type EngineDeps, type EngineState, type Login, type PortalQuestion, type Snapshot } from "@/lib/engine-types";
 import { DATE_COMPLAINT, clean, dateAs, fileWant, isSecAnswer, safeFileName, SEC_Q } from "@/lib/engine-words";
-import { click, fillText, frameOf, settle, sleep, snap } from "@/lib/engine-acts";
+import { click, fillText, frameOf, reply, settle, sleep, snap } from "@/lib/engine-acts";
 import { putFile, putIn, readLists } from "@/lib/engine-controls";
 
 // putting the answers on the page: text, lists, dates, tick boxes and files, then checking what the page shows
@@ -21,7 +21,7 @@ export function ask(state: EngineState, f: PageField, key?: string) {
   if (!label) return;
   const list = state.questions ?? [];
   const i = list.findIndex((q) => q.label.toLowerCase() === label.toLowerCase());
-  const q: PortalQuestion = { label, type: f.type, ...(f.options?.length ? { options: f.options.filter((o) => o && !/^(select|choose|please|--)/i.test(o.trim())).slice(0, 40) } : {}), ...(key ? { key } : {}) };
+  const q: PortalQuestion = { label, type: f.type, ...(f.options?.length ? { options: f.options.filter((o) => o && !/^(select|choose|please|--)/i.test(o.trim())).slice(0, 300) } : {}), ...(key ? { key } : {}) };
   if (i >= 0) list[i] = { ...list[i], ...q, key: key ?? list[i].key };
   else list.push(q);
   state.questions = list.slice(-12);
@@ -193,6 +193,31 @@ export async function applyFills(page: Page, deps: EngineDeps, fields: PageField
   return applyList(page, deps, safe, await deps.map(safe), state);
 }
 
+const standing = (page: Page, id: string): Promise<"gone" | "sends" | "here"> =>
+  frameOf(page)
+    .evaluate((i: string) => {
+      const am = (window as unknown as { __am?: { standing?(x: string): "gone" | "sends" | "here" } }).__am;
+      return !am ? "gone" : am.standing ? am.standing(i) : "here";
+    }, id)
+    .catch(() => "gone" as const);
+
+// the form was drawn again after an answer (peoplesoft, .net), so every box on it is a new one. its questions are found
+// again by their words, and by the box's name where two ask the same (names alone move along when a question comes in
+// between). the rest wait for the next look at the page
+async function findAgain(page: Page, asked: PageField[]): Promise<Map<string, PageField>> {
+  const asks = (f: { label: string; type: string }) => `${f.type}|${cleanLabel(f.label).toLowerCase()}`;
+  const found = new Map<string, PageField>();
+  for (const end = Date.now() + 8_000; !found.size && Date.now() < end; await sleep(found.size ? 0 : 300)) {
+    const s = await snap(page);
+    for (const f of asked) {
+      const all = s.allFields.filter((x) => asks(x) === asks(f));
+      const same = all.length > 1 ? all.filter((x) => x.name && x.name === f.name) : all;
+      if (same.length === 1) found.set(f.id, { ...f, ...s.fields.find((x) => x.id === same[0].id), id: same[0].id });
+    }
+  }
+  return found;
+}
+
 // put a list of decisions on the page. search-as-you-type boxes get typed into, then the match is picked.
 export async function applyList(page: Page, deps: EngineDeps, safe: PageField[], fills: Fill[], state?: EngineState): Promise<number> {
   let n = 0;
@@ -209,6 +234,14 @@ export async function applyList(page: Page, deps: EngineDeps, safe: PageField[],
         if (alt && alt.action === "fill") f.value = alt.value;
       }
     }
+  }
+  // a choice as long as a paragraph: only its start was sent (toSend, runner-map.ts), so only its start comes back. two
+  // that start the same aren't told apart by it, so neither is taken
+  for (const f of fills) {
+    if (f.action !== "choose" || f.option.length < 200) continue;
+    const whole = safe.find((x) => x.id === f.id)?.options?.filter((o) => o.startsWith(f.option)) ?? [];
+    if (whole.length > 1) Object.assign(f, { action: "skip", reason: "two choices start the same" });
+    else if (whole.length) f.option = whole[0];
   }
   // dates are kept as 2000-12-31; a text box on a page that shows its own format gets that format instead
   // (a date box says how it wants its own date: engine-controls.ts reads it there)
@@ -247,9 +280,32 @@ export async function applyList(page: Page, deps: EngineDeps, safe: PageField[],
     const cut = f.value.slice(0, field.maxLength);
     f.value = (cut.lastIndexOf(" ") > field.maxLength * 0.6 ? cut.slice(0, cut.lastIndexOf(" ")) : cut).trim();
   }
-  for (const f of fills) {
+  let redraws = !!state?.redraws;
+  const lost = new Set<string>();
+  for (const [k, f] of fills.entries()) {
     const n0 = n;
+    let sends = false;
     try {
+      if (f.action !== "skip" && !lost.has(f.id)) {
+        let at = await standing(page, f.id);
+        if (at === "gone") {
+          redraws = true;
+          if (state) state.redraws = true;
+          await reply(page, 300);
+          const now = await findAgain(page, safe);
+          safe = safe.map((x) => now.get(x.id) ?? x);
+          for (const x of [...fills.slice(k), ...(state?.pageFills?.items ?? [])]) {
+            const y = now.get(x.id);
+            if (y) x.id = y.id;
+            else lost.add(x.id);
+          }
+          at = await standing(page, f.id);
+        }
+        sends = at === "sends";
+      }
+      if (f.action !== "skip" && lost.has(f.id)) continue;
+      // what's typed while the school's server is answering is lost when the form comes back, so it's waited for
+      const after = () => (sends ? reply(page, 4_000) : settle(page));
       if (f.action === "skip") {
         const field = safe.find((x) => x.id === f.id);
         // a required upload the packet has no file for: a document to add, not a question to answer
@@ -290,7 +346,7 @@ export async function applyList(page: Page, deps: EngineDeps, safe: PageField[],
       if (put) {
         if (put.ok) {
           n++;
-          await settle(page);
+          await after();
         } else if (put.unfit && state) unfit(state, field!, put.unfit);
         continue;
       }
@@ -301,7 +357,7 @@ export async function applyList(page: Page, deps: EngineDeps, safe: PageField[],
         try {
           await fr.typeKeys(`[data-am-id="${f.id}"]`, f.value);
           n++;
-          await settle(page);
+          await after();
           continue;
         } catch {
           /* the usual way below */
@@ -318,14 +374,13 @@ export async function applyList(page: Page, deps: EngineDeps, safe: PageField[],
           await fr.typeKeys(`[data-am-id="${f.id}"]`, f.value).catch(() => {});
         }
         // it lets go of whatever a script puts in it: a hand has to
-        if (want && !got) {
+        if (want && !got && (await standing(page, f.id)) !== "gone") {
           await fr.typeKeys(`[data-am-id="${f.id}"]`, f.value).catch(() => {});
           if (!(await valueOf(page, f.id)).trim() && !(fr.byHand && (await fr.byHand(`[data-am-id="${f.id}"]`, f.value).catch(() => false)))) n--;
         }
       }
-      // a list or tick box that sends the form to the server as soon as it changes (peoplesoft's
-      // submitAction): wait for the reply, or it redraws the form over what gets typed next
-      if (ok && (f.action === "choose" || f.action === "check")) await settle(page);
+      if (ok && (sends || f.action === "choose" || f.action === "check")) await after();
+      else if (ok && redraws) await reply(page, 500);
     } catch {
       /* a field we couldn't set stays empty and is reported as a question */
     } finally {

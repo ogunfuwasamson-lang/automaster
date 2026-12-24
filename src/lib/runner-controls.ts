@@ -917,17 +917,27 @@ export const CONTROLS = String.raw`
     return null;
   }
   const longer = (o) => { const s = o && scroller(o); return !!s && s.scrollTop + s.clientHeight < s.scrollHeight - 4; };
-  // further down a list that only draws what's in view, or loads more as it is scrolled
-  async function more(id, optId) {
+  // further down a list that only draws what's in view, or loads more as it is scrolled. some redraw only once the list
+  // has been still for a moment, so it waits to see other choices. null: that was all of it. top: back up to its start
+  async function more(id, optId, top) {
     const o = byId(optId);
     const s = o && scroller(o);
     if (!s) return null;
-    const at = s.scrollTop;
-    s.scrollTop = at + Math.max(40, s.clientHeight * 0.85);
+    let c = choices(id);
+    const says = (x) => x.opts.map((y) => y.text).join("|");
+    const was = says(c);
+    if (top && !s.scrollTop) return c;
+    // the last one drawn comes to the top, so none is stepped over
+    const last = c.opts.length && byId(c.opts[c.opts.length - 1].id);
+    const step = last ? last.getBoundingClientRect().top - s.getBoundingClientRect().top - 4 : 0;
+    s.scrollTop = top ? 0 : s.scrollTop + Math.max(40, s.clientHeight * 0.85, step);
     s.dispatchEvent(new Event("scroll"));
-    await wait(70);
-    if (s.scrollTop <= at + 1) { await wait(400); if (s.scrollTop + s.clientHeight >= s.scrollHeight - 4) return null; }
-    return choices(id);
+    for (const t0 = Date.now(); Date.now() - t0 < (c.busy ? 4000 : 480);) {
+      await wait(45);
+      c = choices(id);
+      if (c.opts.length && says(c) !== was) return c;
+    }
+    return top ? c : null;
   }
   // every option of a list too long to draw at once, top to bottom
   async function readAll(id, ms) {
@@ -963,8 +973,8 @@ export const CONTROLS = String.raw`
     if (go) {
       let f = t;
       while (f && !(f.matches && f.matches('input, textarea, select, button, a[href], [tabindex], [contenteditable="true"]'))) f = outOf(f);
-      if (f && f.focus) f.focus({ preventScroll: true });
-      else if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+      if (f && f.focus) enter(f);
+      else quit();
     }
     t.dispatchEvent(new PointerEvent("pointerup", o));
     t.dispatchEvent(new MouseEvent("mouseup", o));
@@ -977,11 +987,44 @@ export const CONTROLS = String.raw`
   }
   const putRaw = (el, v) => Object.getOwnPropertyDescriptor(el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype, "value").set.call(el, v);
   const deepActive = () => { let a = document.activeElement; while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement; return a; };
+  // the cursor goes into a box, or out of one. a browser only tells the page in front where its cursor is, and many controls
+  // do nothing until they've heard: to a page that isn't in front (another tab, another screen of the app) it's said here
+  let on = null;
+  function enter(el) {
+    const doc = el.ownerDocument;
+    const now = () => (doc === document ? deepActive() : doc.activeElement);
+    const from = now();
+    if (from === el && (on === el || doc.hasFocus())) return;
+    let heard = false;
+    const ear = () => { heard = true; };
+    el.addEventListener("focus", ear, true);
+    el.focus({ preventScroll: true });
+    el.removeEventListener("focus", ear, true);
+    if (now() !== el) return;
+    if (!heard && !doc.hasFocus()) {
+      const left = on && on !== el && on.isConnected ? on : from !== el && from !== doc.body ? from : null;
+      if (left) tell(left, ["blur", "focusout"], el);
+      tell(el, ["focus", "focusin"], left);
+    }
+    on = el;
+  }
+  function quit(el) {
+    const t = el || deepActive();
+    if (!t || t === document.body || !t.blur) return;
+    let heard = false;
+    const ear = () => { heard = true; };
+    t.addEventListener("blur", ear, true);
+    t.blur();
+    t.removeEventListener("blur", ear, true);
+    if (!heard && !t.ownerDocument.hasFocus()) tell(t, ["blur", "focusout"], null);
+    on = null;
+  }
+  const tell = (el, kinds, other) => { const W = el.ownerDocument.defaultView || window; for (const k of kinds) el.dispatchEvent(new W.FocusEvent(k, { bubbles: /in|out/.test(k), composed: true, relatedTarget: other || null })); };
   // typing, one key at a time, over whatever is there. stays in the box: the list it searches is still open
   async function type(id, text, keep) {
     const el = byId(id);
     if (!el) return false;
-    if (deepActive() !== el) el.focus({ preventScroll: true });
+    enter(el);
     if (el.isContentEditable) { write(id, text); return true; }
     if (!keep) {
       try { el.select(); } catch (e) {}
@@ -1016,8 +1059,42 @@ export const CONTROLS = String.raw`
     const t = a && a !== document.body ? a : el;
     if (!t) return false;
     if (how) { key(t, how); key(t, how, "keyup"); }
-    if (how !== "Enter" && how !== "ArrowDown") { if ("value" in t) t.dispatchEvent(new Event("change", { bubbles: true })); if (t.blur) t.blur(); }
+    if (how !== "Enter" && how !== "ArrowDown") { if ("value" in t) t.dispatchEvent(new Event("change", { bubbles: true })); quit(t); }
     return true;
+  }
+  // some forms go back to the school's server after an answer, which draws them again or sends a whole new page:
+  // peoplesoft's submitAction, .net's __doPostBack, java's ajax, oracle's apex
+  const SENDS = /submitAction|__doPostBack|\.submit\s*\(|\b(mojarra|myfaces|jsf|faces|PrimeFaces|RichFaces|A4J|Wicket|apex)\b[\w.]*\s*\(/;
+  // "processing…", a turning wheel: the server is still at work
+  const signs = () => all('[aria-busy="true"], [id^="WAIT_"], [id*="updateprogress" i], [class*="loading" i], [class*="spinner" i], [class*="processing" i]').filter((x) => visible(x) && getComputedStyle(x).visibility !== "hidden");
+  let watch = null; // what has happened to the page since the answer
+  addEventListener("beforeunload", () => { if (watch) watch.going = Date.now(); });
+  function eye() {
+    if (watch) watch.mo.disconnect();
+    const w = { last: 0, going: 0, signs: new Set(signs()), mo: new MutationObserver(() => { w.last = Date.now(); }) };
+    w.mo.observe(document.documentElement, { subtree: true, childList: true });
+    return (watch = w);
+  }
+  // is this box still on the page, and does its answer go to the server? then the page is watched from before it's given
+  function standing(id) {
+    const el = byId(id);
+    if (!el || !el.isConnected) return "gone";
+    const says = (x) => ["onchange", "onclick", "onblur"].map((a) => x.getAttribute(a) || "").join(" ");
+    if (!(el.type === "radio" && el.name ? radioGroup(el) : [el]).some((x) => SENDS.test(says(x)))) return "here";
+    eye();
+    return "sends";
+  }
+  // until the form has been drawn again, or the page goes and this with it. ms: how long that may take to start
+  function reply(ms) {
+    const w = watch || eye(), start = Date.now();
+    return new Promise((done) => {
+      const t = setInterval(() => {
+        const now = Date.now(), over = now - start > ms + 5000;
+        if (w.going) { if (now - w.going < 20000) return; }
+        else if (!over && ((w.last ? now - w.last < 500 : now - start < ms) || signs().some((x) => !w.signs.has(x)))) return;
+        clearInterval(t); w.mo.disconnect(); if (watch === w) watch = null; done(true);
+      }, 60);
+    });
   }
   function setNative(id, text) {
     const el = byId(id);
@@ -1033,13 +1110,17 @@ export const CONTROLS = String.raw`
   async function took(id, text, was, ms) {
     const end = Date.now() + ms;
     const want = flat(text);
-    let s = "";
+    let s = "", near = 0;
     for (;;) {
       const el = byId(id);
       if (!el) return { ok: false, shows: "", gone: true };
       s = shows(el);
       const f = flat(s);
-      if (f && (f === want || (" " + f + " ").includes(" " + want + " ") || (f.length > 2 && want.startsWith(f)))) return { ok: true, shows: s };
+      if (f && f === want) return { ok: true, shows: s };
+      // its words with others round them, the start of them ("Nigeria" for "Nigeria (NG)") or as many as fit, once it has
+      // settled. never "Niger" for "Nigeria"
+      const close = f && s !== was && ((" " + f + " ").includes(" " + want + " ") || (f.length > 2 && (want.startsWith(f + " ") || (/(\u2026|\.\.\.)\s*$/.test(s) && want.startsWith(f)))));
+      if (!close) near = 0; else if (!near) near = Date.now(); else if (Date.now() - near > 170) return { ok: true, shows: s };
       if (el.tagName === "SELECT" && [...el.selectedOptions].some((o) => flat(o.text) === want)) return { ok: true, shows: s || text };
       if (Date.now() > end) return { ok: false, shows: s, changed: !!f && s !== was };
       await wait(60);
@@ -1133,7 +1214,7 @@ export const CONTROLS = String.raw`
     const win = doc.defaultView || window;
     const same = () => flat(el.innerText).replace(/ /g, "") === flat(text).replace(/ /g, "");
     const paras = String(text).split(/\n+/).filter((p) => p.trim());
-    el.focus();
+    enter(el);
     const whole = () => { const s = doc.getSelection(); const r = doc.createRange(); r.selectNodeContents(el); s.removeAllRanges(); s.addRange(r); };
     whole();
     if ((el.innerText || "").trim()) doc.execCommand("delete");
@@ -1152,7 +1233,7 @@ export const CONTROLS = String.raw`
     el.dispatchEvent(new win.InputEvent("input", { bubbles: true, composed: true, inputType: "insertText" }));
     el.dispatchEvent(new win.KeyboardEvent("keyup", { key: "End", bubbles: true, composed: true }));
     el.dispatchEvent(new win.Event("change", { bubbles: true }));
-    el.blur();
+    quit(el);
     return (el.innerText || "").trim();
   }
 
@@ -1351,11 +1432,11 @@ export const CONTROLS = String.raw`
   async function typePart(id, digits) {
     const el = byId(id);
     if (!el) return "";
-    el.focus();
+    enter(el);
     await wait(20);
     try { const s = document.getSelection(); const r = document.createRange(); r.selectNodeContents(el); s.removeAllRanges(); s.addRange(r); } catch (e) {}
     for (const ch of digits) {
-      if (deepActive() !== el) el.focus();
+      enter(el);
       if (key(el, ch)) {
         const went = el.dispatchEvent(new InputEvent("beforeinput", { bubbles: true, cancelable: true, composed: true, data: ch, inputType: "insertText" }));
         if (went && el.isContentEditable) document.execCommand("insertText", false, ch);

@@ -42,10 +42,11 @@ describe("reading portal pages", () => {
     const mobile = s.fields.find((f) => f.label === "Mobile number")!;
     await page.fill(`[data-am-id="${mobile.id}"]`, "8031234567");
     expect(await page.evaluate(() => (document.querySelector("sf-form")!.shadowRoot!.querySelector("#m") as HTMLInputElement).value)).toBe("8031234567");
-    // native dropdown chosen by value, at the point a screenshot showed it
+    // a native dropdown at the point a screenshot showed it: says what's on it, then takes the choice that is the answer
     const box = await page.locator("#lang").boundingBox();
-    const r = await page.evaluate((p: { x: number; y: number }) => (window as unknown as { __am: { selectAt(x: number, y: number, v: string): unknown } }).__am.selectAt(p.x, p.y, "English"), { x: box.x + 5, y: box.y + 5 });
-    expect(r).toEqual({ chose: "English / Anglais" });
+    const take = (v: string) => page.evaluate((p: { x: number; y: number; v: string }) => (window as unknown as { __am: { selectAt(x: number, y: number, v: string): { chose?: string; options?: string[] } } }).__am.selectAt(p.x, p.y, p.v), { x: box.x + 5, y: box.y + 5, v });
+    const same = sameOption("English", (await take("English")).options!);
+    expect(await take(same!)).toEqual({ chose: "English / Anglais" });
     await page.close();
   }, 20_000);
   it("never takes an enquiry form for the application portal", () => {
@@ -56,6 +57,7 @@ describe("reading portal pages", () => {
 });
 
 import { mapByRules } from "@/lib/runner-map";
+import { sameOption } from "@/lib/same-answer";
 describe("date of birth known only by field name", () => {
   it("fills day, month and year dropdowns labelled 'My details'", () => {
     const days = ["Day", ...Array.from({ length: 31 }, (_, i) => String(i + 1))];
