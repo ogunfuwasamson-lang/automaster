@@ -1,5 +1,6 @@
-// writes the iPhone app's types from the server's own (src/lib/app/contract.ts):
+// writes the apps' types from the server's own (src/lib/app/contract.ts), the iPhone's or Android's by the file's name:
 //   node scripts/app-models.mjs ../ivyward-ios/Packages/IvywardCore/Sources/IvywardCore/API.swift
+//   node scripts/app-models.mjs ../ivyward-android/core/src/main/kotlin/com/ivyward/core/API.kt
 // a text the app doesn't know reads as .unknown, and a field that's gone reads as empty: an older app on someone's
 // phone keeps opening its screens when the server moves on
 import ts from "typescript";
@@ -7,6 +8,7 @@ import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const out = process.argv[2];
+const KOTLIN = /\.kt$/.test(out ?? "");
 const contract = resolve("src/lib/app/contract.ts");
 const config = ts.parseJsonConfigFileContent(ts.readConfigFile("tsconfig.json", ts.sys.readFile).config, ts.sys, ".");
 const program = ts.createProgram([contract], { ...config.options, noEmit: true, incremental: false });
@@ -42,8 +44,15 @@ const own = (t) => {
   return null;
 };
 
+const HARD = new Set("as break class continue do else false for fun if in interface is null object package return super this throw true try typealias typeof val var when while".split(" "));
+const ktName = (s) => (HARD.has(camel(s)) ? `\`${camel(s)}\`` : camel(s));
+const ktType = (t) => t.replace(/^\[String: (.*)\]$/, (_, x) => `Map<String, ${ktType(x)}>`).replace(/^\[(.*)\]$/, (_, x) => `List<${ktType(x)}>`).replace(/^Bool$/, "Boolean").replace(/^Int$/, "Whole").replace(/^Double$/, "Part").replace(/^JSON$/, "JsonElement");
+// what a field reads as when it's gone. a piece of its own has no such thing: the answer isn't one without it
+const ktEmpty = (f) => (f.opt ? " = null" : { text: ' = ""', bool: " = false", int: " = 0", part: " = 0.0", many: " = emptyList()", map: " = emptyMap()", word: ` = ${f.type}.Unknown` }[f.read] ?? "");
+
 function enumText(name, values, pad) {
   const xs = [...new Set(values)].filter((v) => v !== "unknown");
+  if (KOTLIN) return `${pad}@Serializable enum class ${name} { ${xs.map((v) => `@SerialName(${JSON.stringify(v)}) ${cap(caseOf(v).replace(/`/g, ""))}`).join(", ")}, @SerialName("unknown") Unknown }`;
   return [`${pad}public enum ${name}: String, Codable, Hashable, Sendable, CaseIterable, OpenWord {`, `${pad}    case ${xs.map((v) => (caseOf(v).replace(/`/g, "") === v ? caseOf(v) : `${caseOf(v)} = ${JSON.stringify(v)}`)).join(", ")}`, `${pad}    case unknown`, `${pad}    public init(from d: any Decoder) throws { self = Self(rawValue: (try? d.singleValueContainer().decode(String.self)) ?? "") ?? .unknown }`, `${pad}}`].join("\n");
 }
 
@@ -119,6 +128,10 @@ function structText(parts, name, pad) {
     return { key, ...x };
   });
   const id = fields.find((f) => f.key === "id" && f.type === "String" && !f.opt) ? "id" : fields.find((f) => f.key === "key" && f.type === "String" && !f.opt) ? "key" : null;
+  if (KOTLIN) {
+    const own = [...(id === "key" ? [`${pad}    val id get() = key`] : []), ...inner.values()];
+    return [`${pad}@Serializable data class ${name}(`, ...fields.map((f) => `${pad}    ${camel(f.key) === f.key ? "" : `@SerialName(${JSON.stringify(f.key)}) `}val ${ktName(f.key)}: ${ktType(f.type)}${f.opt ? "?" : ""}${ktEmpty(f)},`), own.length ? `${pad}) {` : `${pad})`, ...own, ...(own.length ? [`${pad}}`] : [])].join("\n");
+  }
   const lines = [`${pad}public struct ${name}: Decodable, Hashable, Sendable${id ? ", Identifiable" : ""} {`];
   for (const f of fields) lines.push(`${pad}    public var ${nameOf(f.key)}: ${f.type}${f.opt ? "?" : ""}`);
   if (id === "key") lines.push(`${pad}    public var id: String { key }`);
@@ -154,14 +167,13 @@ all();
 
 // the same type inside several answers is one type: lift it out, so a school's look is a look everywhere
 for (const name of ["Look"]) {
-  const block = new RegExp(`^( {8,})public enum ${name}: [\\s\\S]*?\\n\\1\\}\\n`, "gm");
+  const block = KOTLIN ? new RegExp(`^( {8,})@Serializable enum class ${name} .*\\n`, "gm") : new RegExp(`^( {8,})public enum ${name}: [\\s\\S]*?\\n\\1\\}\\n`, "gm");
   for (const [n, body] of shared) shared.set(n, body.replace(block, (m, pad) => (shared.set(name, m.trimEnd().replace(new RegExp(`^${pad}`, "gm"), "    ")), "")));
 }
 
 const text = `// Written by scripts/app-models.mjs in the server's repository, from the server's own types. Don't change it here:
 // change src/lib/app/contract.ts or a view there, and run the script again.
-
-public enum API {
+${KOTLIN ? '@file:Suppress("unused")\n\npackage com.ivyward.core\n\nimport kotlinx.serialization.SerialName\nimport kotlinx.serialization.Serializable\nimport kotlinx.serialization.json.JsonElement\n\nobject API {' : "\npublic enum API {"}
 ${[...shared].sort(([a], [b]) => a.localeCompare(b)).map(([, s]) => s).join("\n\n")}
 }
 `;
