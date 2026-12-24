@@ -9,7 +9,8 @@ import { admin } from "@/lib/supabase/admin";
 import { sha256 } from "@/lib/crypto";
 import { getProfile } from "@/lib/profile-store";
 import { buildSheet, type FillSheet, type PortalDetails, type RecommenderRow, type SheetEssay } from "@/lib/fillsheet";
-import { mapByRules, resolve, keyMenu, bestOption, type Fill, type PageField } from "@/lib/runner-map";
+import { mapByRules, resolve, keyMenu, type Fill, type PageField } from "@/lib/runner-map";
+import { clashes, nearest, sameOption } from "@/lib/same-answer";
 import { runStructured } from "@/lib/llm";
 import { guard } from "@/lib/guard";
 import { coverSubmit } from "@/lib/billing";
@@ -201,6 +202,7 @@ think like a careful person filling in their own form:
 - yes/no questions that follow plainly from the sheet are answered from it, naming the key that settles it: "will you be ordinarily resident in the UK for three years before the course?" with lives_in Nigeria -> No (lives_in). "is English your first language?" with first_language English -> Yes. "do you require a visa?" from visa_required. "are you currently living at a different address?" -> No, unless the sheet has a separate mailing address.
 for each field choose:
 - "option": for a dropdown or radio, pick the ONE option (copied exactly from its list) that the sheet supports, and name the supporting key. examples: "Application type" with options "Fall / Automne 2027 / Winter 2028" and entry_term "fall-2027" -> the Fall 2027 option, key entry_term. "Program of study" -> the option naming the program. "Degree level" -> from level/degree. "Country" -> from country or citizenship. a dialling-code list -> the option for phone_country_code.
+  a choice that only looks like the answer is not the answer: Niger isn't Nigeria, Lagos State University isn't the University of Lagos, and Computer Science and Business isn't Computer Science. when the list doesn't have the applicant's own, pick its "other" or "not listed" choice and name the key, or "ask" if it has none.
   administrative questions with no fact about the applicant at stake may use key "none": how did you hear about us (pick a neutral web/internet/online option if present, else "other"), preferred contact method (email), campus or delivery mode when only one fits the program, preferred language of correspondence (english, unless the sheet says otherwise).
 - "key": for a text box, the ONE sheet key whose value answers it exactly (phone_number when the form has a separate dialling-code box).
 - "ask": a fact about the applicant the sheet doesn't state and nothing in it settles (criminal record, disciplinary history, disability, health, visa or immigration history, finances, race or ethnicity, religion, family details, prior applications), whether they are applying through an agent or had help (applying_as answers it when the sheet has it), anything about using AI, any legal declaration, or anything you can't support. never guess a personal fact.
@@ -213,13 +215,20 @@ export async function decideFields(userId: string, sheet: FillSheet, fields: Pag
   const values = Object.entries(sheet.fields)
     .map(([k, v]) => `${k}: ${v.length > 160 ? `${v.slice(0, 160)}…` : v}`)
     .join("\n");
+  // a long list is shown as the choices nearest the applicant's own details
+  const theirs = Object.values(sheet.fields).filter((v) => v.length < 90);
+  const choices = (all: string[]) => {
+    const opts = all.filter((o) => o.trim());
+    const some = nearest(theirs, opts, 60);
+    return ` | options${some.length < opts.length ? ` (the ${some.length} nearest the sheet, of ${opts.length})` : ""}: ${some.join(" / ").slice(0, 4000)}`;
+  };
   let picks: z.infer<typeof Decide>["picks"] = [];
   try {
     const { output } = await runStructured({
       userId,
       agent: "runner",
       jobId,
-      promptVersion: "decide-v3",
+      promptVersion: "decide-v4",
       tier: opts.tier ?? "chat",
       // these are the judgement calls (a yes/no that follows from the sheet, the right option among near-misses):
       // a moment's thought here is cheaper than a question to the applicant or a wrong answer on the form
@@ -227,7 +236,7 @@ export async function decideFields(userId: string, sheet: FillSheet, fields: Pag
       system: DECIDE_SYSTEM,
       cachePrefix: `applying to: ${sheet.program} at ${sheet.school}\n\nfill sheet:\n${values}`,
       prompt: `${instructionBlock(opts.instructions ?? [])}page: ${page.title} (${page.url})\n${page.errors?.length ? `the portal is showing these errors: ${page.errors.join("; ").slice(0, 600)}\n` : ""}page text: ${page.body.slice(0, 1500)}\n\nfields still empty:\n${fields
-        .map((f) => `${f.id} | ${f.type} | ${f.label.slice(0, 160)}${f.options?.length ? ` | options: ${f.options.filter((o) => o.trim()).slice(0, 60).join(" / ").slice(0, 1500)}` : ""}`)
+        .map((f) => `${f.id} | ${f.type} | ${f.label.slice(0, 160)}${f.options?.length ? choices(f.options) : ""}`)
         .join("\n")}`,
       schema: Decide,
       maxTokens: 2000,
@@ -242,9 +251,9 @@ export async function decideFields(userId: string, sheet: FillSheet, fields: Pag
     const p = picks.find((x) => x.id === f.id);
     if (!p || p.choice === "ask") continue;
     if (p.choice === "option" && (f.type === "select" || f.type === "radio" || f.combo)) {
-      // the option must really be one of the field's own (allowing for small spelling differences)
-      const opt = (f.options ?? []).find((o) => o.trim() === p.option.trim()) ?? bestOption(p.option, f.options ?? []);
-      const backed = p.key === "none" || !!sheet.fields[p.key];
+      // the option must really be one of the field's own (allowing for how it's written), and not a look-alike
+      const opt = (f.options ?? []).find((o) => o.trim() === p.option.trim()) ?? sameOption(p.option, f.options ?? []);
+      const backed = p.key === "none" || (!!sheet.fields[p.key] && !clashes(sheet.fields[p.key], opt ?? p.option));
       if (opt && backed) out.push(f.combo && !f.options?.length ? { id: f.id, action: "fill", value: p.option, source: `decide:${p.key}` } : { id: f.id, action: "choose", option: opt, source: `decide:${p.key}` });
       else if (f.combo && backed && p.key !== "none") out.push({ id: f.id, action: "fill", value: sheet.fields[p.key], source: `decide:${p.key}` });
       continue;

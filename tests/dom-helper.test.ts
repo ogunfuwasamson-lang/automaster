@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { DOM_HELPER } from "@/lib/runner-dom";
 import { looksLikePortal } from "@/lib/portal-url";
+import { sameOption } from "@/lib/same-answer";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { chromium } = require("playwright");
@@ -44,8 +45,40 @@ describe("reading portal pages", () => {
     expect(await page.evaluate(() => (document.querySelector("sf-form")!.shadowRoot!.querySelector("#m") as HTMLInputElement).value)).toBe("8031234567");
     // native dropdown chosen by value, at the point a screenshot showed it
     const box = await page.locator("#lang").boundingBox();
-    const r = await page.evaluate((p: { x: number; y: number }) => (window as unknown as { __am: { selectAt(x: number, y: number, v: string): unknown } }).__am.selectAt(p.x, p.y, "English"), { x: box.x + 5, y: box.y + 5 });
-    expect(r).toEqual({ chose: "English / Anglais" });
+    const choose = (v: string) => page.evaluate((p: { x: number; y: number; v: string }) => (window as unknown as { __am: { selectAt(x: number, y: number, v: string): unknown } }).__am.selectAt(p.x, p.y, p.v), { x: box.x + 5, y: box.y + 5, v });
+    // near isn't enough on the page itself: it says what's there, and the answer is matched outside it (lib/same-answer)
+    const near = (await choose("English")) as { chose?: string; options?: string[] };
+    expect(near.chose).toBeUndefined();
+    expect(sameOption("English", near.options ?? [])).toBe("English / Anglais");
+    expect(await choose("English / Anglais")).toEqual({ chose: "English / Anglais" });
+    await page.close();
+  }, 20_000);
+  it("leaves a list alone when the answer isn't on it, however near one comes", async () => {
+    const page = await browser.newPage({ viewport: { width: 900, height: 700 } });
+    const list = async (names: string[]) => (await page.goto("about:blank"), page.setContent(`<!doctype html><body><ul role="listbox">${names.map((n) => `<li role="option">${n}</li>`).join("")}</ul>
+      <select id="c"><option value="">Select a country</option>${names.map((n) => `<option>${n}</option>`).join("")}</select>
+      <script>window.took = []; for (const o of document.querySelectorAll('[role=option]')) o.addEventListener('click', () => window.took.push(o.textContent))</script></body>`));
+    type Am = { __am: { offered(): string[]; pickOption(t: string): string | null; selectAt(x: number, y: number, v: string): { chose?: string; options?: string[] } }; took: string[] };
+    const took = () => page.evaluate(() => (window as unknown as Am).took);
+    // the part of the list on screen has Niger, and Nigeria is further down or not there at all
+    await list(["Nicaragua", "Niger", "Norway"]);
+    await page.evaluate(DOM_HELPER);
+    const there = await page.evaluate(() => (window as unknown as Am).__am.offered());
+    expect(there).toEqual(["Nicaragua", "Niger", "Norway"]);
+    expect(sameOption("Nigeria", there)).toBeNull();
+    expect(await page.evaluate(() => (window as unknown as Am).__am.pickOption("Nigeria"))).toBeNull();
+    expect(await took()).toEqual([]);
+    const box = (await page.locator("#c").boundingBox())!;
+    const native = await page.evaluate((p: { x: number; y: number }) => (window as unknown as Am).__am.selectAt(p.x, p.y, "Nigeria"), { x: box.x + 8, y: box.y + 8 });
+    expect(native.chose).toBeUndefined();
+    expect(sameOption("Nigeria", native.options ?? [])).toBeNull();
+    expect(await page.evaluate(() => (document.querySelector("#c") as HTMLSelectElement).value)).toBe("");
+    // and when both are there, it's the right one
+    await list(["Niger", "Nigeria"]);
+    await page.evaluate(DOM_HELPER);
+    const both = await page.evaluate(() => (window as unknown as Am).__am.offered());
+    expect(await page.evaluate((t: string) => (window as unknown as Am).__am.pickOption(t), sameOption("Nigeria", both)!)).toBe("Nigeria");
+    expect(await took()).toEqual(["Nigeria"]);
     await page.close();
   }, 20_000);
   it("never takes an enquiry form for the application portal", () => {

@@ -2,6 +2,7 @@
 // engine runs on vercel against browserbase and in tests against a local chromium.
 import type { EnginePage as Page } from "@/lib/engine-page";
 import type { Fill, PageField } from "@/lib/runner-map";
+import { sameOption } from "@/lib/same-answer";
 import { cleanLabel } from "@/lib/labels";
 import { NEVER_FILL } from "@/lib/never-fill";
 import { ABOUT_HELP } from "@/lib/fillsheet";
@@ -189,11 +190,17 @@ async function readAriaOptions(page: Page, fields: PageField[]) {
 async function chooseAria(page: Page, id: string, option: string): Promise<boolean> {
   await frameOf(page).click(`[data-am-id="${id}"]`, { timeout: 8_000 });
   await sleep(700);
-  const picked = await frameOf(page)
-    .evaluate((v: string) => (window as unknown as { __am: { pickOption(v: string): string | null } }).__am.pickOption(v), option)
-    .catch(() => null);
+  const picked = await takeOffered(page, option);
   if (!picked) await page.pressKey?.("Escape").catch(() => {});
-  return !!picked;
+  return picked;
+}
+
+// an open list: click the choice that is this answer. when none of them is, nothing's clicked, however near one comes
+async function takeOffered(page: Page, value: string): Promise<boolean> {
+  type Lists = { __am: { offered(): string[]; pickOption(t: string): string | null } };
+  const there = await frameOf(page).evaluate((_: null) => (window as unknown as Lists).__am.offered(), null).catch((): string[] => []);
+  const hit = there.includes(value) ? value : sameOption(value, there);
+  return !!hit && !!(await frameOf(page).evaluate((t: string) => (window as unknown as Lists).__am.pickOption(t), hit).catch(() => null));
 }
 
 const DATE_BOX = /\b(date|birth|birthdate|dob|d\.o\.b)\b/i;
@@ -307,8 +314,7 @@ export async function applyList(page: Page, deps: EngineDeps, safe: PageField[],
         const sel = `[data-am-id="${f.id}"]`;
         await frameOf(page).fill(sel, f.value, { timeout: 8_000 });
         await sleep(900);
-        const picked = await frameOf(page).evaluate((v: string) => (window as unknown as { __am: { pickOption(v: string): string | null } }).__am.pickOption(v), f.value).catch(() => null);
-        if (picked) n++;
+        if (await takeOffered(page, f.value)) n++;
         continue;
       }
       // a date in a plain text box: typed key by key and tabbed out of. salesforce lightning's date box ignores a value

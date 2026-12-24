@@ -61,7 +61,8 @@ describe("profile details", () => {
 });
 
 import { keyForLabel } from "@/lib/fillsheet";
-import { bestOption, keyForOptions } from "@/lib/runner-map";
+import { keyForOptions } from "@/lib/runner-map";
+import { sameOption } from "@/lib/same-answer";
 describe("words that mean the same thing on forms", () => {
   it("maps synonyms to the same profile field", () => {
     expect(keyForLabel("Sex *")).toBe("gender");
@@ -84,9 +85,9 @@ describe("words that mean the same thing on forms", () => {
     expect(keyForOptions(["Mr", "Mrs", "Ms", "Dr"])).toBe("title");
   });
   it("matches values worded differently", () => {
-    expect(bestOption("Male", ["M", "F"])).toBe("M");
-    expect(bestOption("Prefer not to say", ["Male", "Female", "I prefer not to say"])).toBe("I prefer not to say");
-    expect(bestOption("+234", ["United Kingdom (+44)", "Nigeria (+234)", "Niger (+227)"])).toBe("Nigeria (+234)");
+    expect(sameOption("Male", ["M", "F"])).toBe("M");
+    expect(sameOption("Prefer not to say", ["Male", "Female", "I prefer not to say"])).toBe("I prefer not to say");
+    expect(sameOption("+234", ["United Kingdom (+44)", "Nigeria (+234)", "Niger (+227)"])).toBe("Nigeria (+234)");
   });
 });
 

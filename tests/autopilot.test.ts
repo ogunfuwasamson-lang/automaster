@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { emptyProfile, type Profile } from "@/lib/profile";
 import { buildSheet, keyForLabel, NEVER_FILL, CERTIFY } from "@/lib/fillsheet";
-import { mapByRules, bestOption, resolve, keyMenu } from "@/lib/runner-map";
+import { mapByRules, resolve, keyMenu } from "@/lib/runner-map";
+import { sameOption } from "@/lib/same-answer";
 import { buildMime, isEmail } from "@/lib/mime";
 import { textPdf, wrap, toAscii } from "@/lib/pdf";
 import { buildDigest, digestText, describe as describeEvent, localHour } from "@/lib/activity";
@@ -151,10 +152,10 @@ describe("runner mapping", () => {
     expect(notSigned.action).toBe("skip");
   });
   it("matches options sensibly", () => {
-    expect(bestOption("Nigeria", ["Niger", "Nigeria (NG)", "Norway"])).toBe("Nigeria (NG)");
-    expect(bestOption("05", ["January", "February", "March", "April", "May", "June"])).toBe("May");
-    expect(bestOption("Fall", ["Spring 2027", "Fall 2027"])).toBe("Fall 2027");
-    expect(bestOption("Atlantis", ["Nigeria", "Ghana"])).toBe(null);
+    expect(sameOption("Nigeria", ["Niger", "Nigeria (NG)", "Norway"])).toBe("Nigeria (NG)");
+    expect(sameOption("05", ["January", "February", "March", "April", "May", "June"])).toBe("May");
+    expect(sameOption("Fall", ["Spring 2027", "Fall 2027"])).toBe("Fall 2027");
+    expect(sameOption("Atlantis", ["Nigeria", "Ghana"])).toBe(null);
   });
   it("model picks are keys only; values come from the sheet", () => {
     const s = sheet();
