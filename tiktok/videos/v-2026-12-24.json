@@ -1,0 +1,32 @@
+{
+  "id": "v-2026-12-24",
+  "kind": "hook-demo",
+  "title": "the global korea scholarship makes you pick one track",
+  "caption": "the global korea scholarship (GKS) has two tracks: through the korean embassy in your country, or straight to a korean university, and you can't apply to both. it's fully funded, for graduate applicants under 40, and applications usually run from february to march. graduate scholars normally do a year of korean language study first 🇰🇷 details from the official page, checked on ivyward\n\n#gks #globalkoreascholarship #studyinkorea #fullyfundedscholarship #scholarships #mastersabroad #internationalstudents #studytok",
+  "ai_people": true,
+  "facts": "Ivyward find_scholarships (South Korea) and scholarship_deadlines, 24 Dec 2026: Global Korea Scholarship (GKS), status soon, fully funded, bachelor's/master's/PhD, international applicants under 40 for graduate study, through a Korean embassy or a Korean university, usually February to March, official page studyinkorea.go.kr. Site guide src/content/scholarships.ts (updated 31 Oct 2026): choose embassy track or university track, you can't apply to both; covers full tuition, monthly living allowance, round-trip airfare, settlement allowance, one year of Korean language training, medical insurance; graduate scholars normally do one year of Korean language study before the degree. Page /scholarships/global-korea-scholarship on tryivyward.com.",
+  "sources": "hook still: MiniMax image-01 (Monid), an AI person reacting to a situation, claims nothing about herself; hook clip: Kling 2.6 i2v 720p 5 s (Monid)",
+  "segments": [
+    {
+      "type": "clip",
+      "seconds": 5,
+      "url": "https://v16-kling-fdl.klingai.com/bs2/upload-ylab-stunt-sgp/muse/926143054183661598/VIDEO/20261224/be65da8b6e12f27d084e94961650b52b-067462a1-8bea-498a-8669-06b6a1f8edd3_c2pa.mp4?cacheKey=ChtzZWN1cml0eS5rbGluZy5tZXRhX2VuY3J5cHQSsAH-iB-QLAtzctRaIz420g3h4rGamRuYnQAsdkJENYxaEsKKN3SDQDAcR-eCivmYrLfv6C7RAYoP6PAfSg29G4AGu7-2UKXEJKfMCxL9ppAbKdR8wEzhLwP9diIk9gE6dACNS8x54haXpDh0Y0kjnV1Br1VVRUb4uKFWkpDt-HoXou21sgnvx5qWH6w8RDIsS7enTQBYF0XC9Zhj5UmaJIF3JD7Wsrj40_paXRBfJOmtPRoSiK-SiyTQu2yvu8rTuMxr8vOaIiAJvUEsoYsX1RQtexuSLLmC9Bt-tscuk8S2J7-P7Mwn8igFMAE&x-kcdn-pid=112781&ksSecret=beaa14ccceccf0fe858e729915044f67&ksTime=6b543eb4",
+      "text": "pov: you find out the global korea scholarship makes you pick one track, the embassy or the university, not both 😭"
+    },
+    {
+      "type": "scroll",
+      "seconds": 9,
+      "url": "https://tryivyward.com/scholarships/global-korea-scholarship",
+      "text": "embassy track or university track: who can apply, what it covers and when",
+      "textPos": "bottom",
+      "from": 0,
+      "speed": 200
+    },
+    {
+      "type": "card",
+      "seconds": 2.5,
+      "text": "Ivyward",
+      "sub": "every scholarship deadline, free, on tryivyward.com"
+    }
+  ]
+}
