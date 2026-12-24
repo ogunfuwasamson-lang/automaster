@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { letterOf, toldIn } from "@/lib/app/you";
+import { letterOf, toRemind, toldIn } from "@/lib/app/you";
 
 describe("the app's profile: where a story is told", () => {
   it("finds the essays whose current draft used it, once each, newest draft first", () => {
@@ -33,5 +33,28 @@ describe("the app's profile: a referee's letter", () => {
   });
   it("says nothing about someone who hasn't been asked", () => {
     expect(letterOf({ name: "Femi Adeyemi", email: null }, [], new Set(["a1"]), [])).toBeNull();
+  });
+});
+
+describe("the app's documents: a referee who's gone quiet", () => {
+  const bello = { id: "r1", name: "Dr Grace Bello", email: "bello@example.com" };
+  const m = (id: string, app: string, status: string, sent_at: string | null) => ({ id, thread_id: `t-${app}`, to_email: "Bello@example.com", status, sent_at, threads: { application_id: app } });
+  const going = new Map<string, string | null>([["a1", "2027-01-20"], ["a2", "2026-12-29"], ["a3", null]]);
+  const now = Date.parse("2026-12-24T12:00:00Z");
+  const asked = [m("m1", "a1", "sent", "2026-12-18T09:00:00Z"), m("m2", "a2", "sent", "2026-12-17T09:00:00Z"), m("m0", "gone", "sent", "2026-11-02T09:00:00Z")];
+  it("says since when, for the schools still open, by the soonest date, and opens the conversation", () => {
+    expect(toRemind([bello], asked, going, [], new Set(), now)).toEqual([
+      { id: "reference-r1", kind: "reference_letter", label: "Reference from Dr Grace Bello", why: "Asked on 18 December", apps: ["a1", "a2"], deadline: "2026-12-29", alt: { label: "Remind", href: "/messages?t=t-a1" } },
+    ]);
+  });
+  it("leaves out a school they've already written back about", () => {
+    expect(toRemind([bello], asked, going, [], new Set(["t-a1"]), now)).toMatchObject([{ apps: ["a2"], alt: { href: "/messages?t=t-a2" } }]);
+    expect(toRemind([bello], asked, going, [], new Set(["t-a1", "t-a2"]), now)).toEqual([]);
+  });
+  it("never nags: not in the first five days, not before they're asked, not once the letter is here", () => {
+    expect(toRemind([bello], [m("m1", "a1", "sent", "2026-12-20T09:00:00Z")], going, [], new Set(), now)).toEqual([]);
+    expect(toRemind([bello], [m("m9", "a1", "draft", null)], going, [], new Set(), now)).toEqual([]); // a first request, not yet sent
+    expect(toRemind([bello], asked, going, ["Letter from Dr Grace Bello, Eastgate University"], new Set(), now)).toEqual([]);
+    expect(toRemind([{ ...bello, email: null }], asked, going, [], new Set(), now)).toEqual([]);
   });
 });

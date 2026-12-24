@@ -30,10 +30,12 @@ import { loadTailoredCv } from "@/lib/tailored-cv";
 // the applicant's own things: documents, profile, credits, settings, saved logins, weekly reports
 
 export async function documentsView({ sb, user }: Auth) {
-  const [book, docsQ, appsQ] = await Promise.all([
+  const [book, docsQ, appsQ, recsQ, askedQ] = await Promise.all([
     schoolBook(sb),
     sb.from("documents").select("id, kind, filename, status, mime_type, extracted, created_at").order("created_at", { ascending: false }).limit(200),
     sb.from("applications").select("id, target_deadline, programs(name, degree, schools(id, name, city, country))").in("status", ["preparing", "ready_for_review", "packet_approved"]).order("target_deadline", { ascending: true, nullsFirst: false }).limit(12),
+    sb.from("recommenders").select("id, name, email").not("email", "is", null).order("created_at"),
+    sb.from("messages").select("id, to_email, status, sent_at, thread_id, threads!inner(application_id)").eq("purpose", "reference_request").eq("direction", "out").order("created_at", { ascending: false }).limit(200),
   ]);
   const docs = (docsQ.data ?? []) as { id: string; kind: string; filename: string; status: string; mime_type: string | null; extracted: Record<string, unknown> | null; created_at: string }[];
   const apps = (appsQ.data ?? []) as unknown as { id: string; target_deadline: string | null; programs: { name: string; schools: { id: string; name: string; city: string | null; country: string | null } } }[];
@@ -46,6 +48,13 @@ export async function documentsView({ sb, user }: Auth) {
       m.schools.push(book.of(a.programs.schools));
       missing.set(r.id, m);
     }
+  // and a referee who was asked and has gone quiet
+  const letters = docs.filter((d) => d.kind === "reference_letter" && d.status === "extracted").map((d) => JSON.stringify(d.extracted ?? ""));
+  const asked = (askedQ.data ?? []) as unknown as Asked[];
+  const talks = [...new Set(asked.filter((m) => m.status === "sent").map((m) => m.thread_id))];
+  const { data: replies } = talks.length ? await sb.from("messages").select("thread_id").eq("direction", "in").in("thread_id", talks).limit(500) : { data: [] };
+  const quiet = toRemind((recsQ.data ?? []) as Referee[], asked, new Map(apps.map((a) => [a.id, a.target_deadline])), letters, new Set((replies ?? []).map((m) => m.thread_id as string)));
+  for (const { id, apps: theirs, ...r } of quiet) missing.set(id, { ...r, schools: apps.filter((a) => theirs.includes(a.id)).map((a) => book.of(a.programs.schools)) });
   return {
     documents: docs.map((d) => ({ id: d.id, kind: d.kind, label: kindName(d.kind), name: d.filename, state: docState(d.status), at: d.created_at, type: d.mime_type })),
     missing: [...missing.entries()].map(([id, m]) => ({ id, ...m, days: daysLeft(m.deadline) })),
@@ -146,6 +155,30 @@ export function letterOf(r: { name: string; email: string | null }, asked: Asked
     talk: (sent[0] ?? mine[0])?.thread_id ?? null,
     draft: mine.find((m) => m.status === "draft")?.id ?? null,
   };
+}
+
+type Referee = { id: string; name: string; email: string | null };
+const QUIET_DAYS = 5; // as on the website: a conversation is worth a nudge after five days without a word
+// referees asked for a letter who've gone quiet, for the applications still open: who, since when, by when, and the conversation
+// to remind them in. "answered" is the conversations they've written back in
+export function toRemind(referees: Referee[], asked: Asked[], going: Map<string, string | null>, letters: string[], answered: Set<string>, now = Date.now()) {
+  return referees.flatMap((r) => {
+    if (!r.email || letterOf(r, asked, new Set(going.keys()), letters)?.in) return [];
+    const mine = asked
+      .filter((m) => m.status === "sent" && m.sent_at && m.to_email?.toLowerCase() === r.email!.toLowerCase() && going.has(m.threads?.application_id ?? "") && !answered.has(m.thread_id))
+      .sort((a, b) => b.sent_at!.localeCompare(a.sent_at!));
+    if (!mine.length || now - Date.parse(mine[0].sent_at!) < QUIET_DAYS * 86_400_000) return [];
+    const theirs = [...new Set(mine.map((m) => m.threads!.application_id!))];
+    return [{
+      id: `reference-${r.id}`,
+      kind: "reference_letter",
+      label: `Reference from ${r.name}`,
+      why: `Asked on ${new Date(mine[0].sent_at!).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" })}`,
+      apps: theirs,
+      deadline: theirs.map((id) => going.get(id)).filter((d): d is string => !!d).sort()[0] ?? null,
+      alt: { label: "Remind", href: `/messages?t=${mine[0].thread_id}` },
+    }];
+  });
 }
 
 export async function profileView({ sb, user }: Auth) {
