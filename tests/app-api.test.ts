@@ -30,7 +30,7 @@ const SECRET = /password|token|secret|_enc$|snapshot|passport_number|card|storag
 const keysOf = (x: unknown): string[] => (x && typeof x === "object" ? Object.entries(x).flatMap(([k, v]) => [...(SECRET.test(k) ? [k] : []), ...keysOf(v)]) : []);
 
 describe("the phone apps' answers", () => {
-  const plain = routes().filter((r) => !r.includes("[id]") && !["config", "session", "devices", "activities", "alerts", "connect", "connect/finish", "purchases/apple", "agree", "programmes", "goals"].includes(r));
+  const plain = routes().filter((r) => !r.includes("[id]") && !["config", "session", "devices", "activities", "alerts", "connect", "connect/finish", "purchases/apple", "purchases/google", "agree", "programmes", "goals"].includes(r));
   it("has one for every screen", () => expect(plain.length).toBeGreaterThanOrEqual(17));
   for (const r of plain)
     it(`${r}: answers, and says nothing new to a phone that already has it`, async () => {

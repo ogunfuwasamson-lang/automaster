@@ -7,6 +7,7 @@ let deleted = false;
 let failRemove = false;
 let order: string[] = []; // what happened, in the order it did
 let bachsDown = false;
+let googleDown = false;
 
 const bucket = {
   list: vi.fn(async (prefix: string, o: { limit: number; offset: number }) => {
@@ -38,6 +39,14 @@ vi.mock("@/lib/billing", () => ({
     order.push("Pro ended");
   },
 }));
+vi.mock("@/lib/google-store", () => ({
+  // and tests/google-store.test.ts has this one
+  cancelGooglePro: async () => {
+    if (googleDown) throw new Error("Google isn't answering");
+    order.push("Google Play told");
+    return 1;
+  },
+}));
 
 const { deleteAccount } = await import("@/lib/delete-account");
 
@@ -47,6 +56,7 @@ beforeEach(() => {
   failRemove = false;
   order = [];
   bachsDown = false;
+  googleDown = false;
 });
 
 // review S9: listings stop at 1,000 entries, so files past them stayed in storage after the account was gone
@@ -68,13 +78,18 @@ describe("deleting an account", () => {
 
   // audit, 23 dec 2026: the account went, and the card kept being charged every month. What counts as a plan that can
   // still renew is in tests/pay-when-sent.test.ts
-  it("ends Pro before anything else, then tells Apple", async () => {
+  it("ends Pro before anything else, wherever it was bought, then tells Apple", async () => {
     expect(await deleteAccount("u1")).toEqual({ ok: true });
-    expect(order).toEqual(["Pro ended", "Apple told", "account deleted"]);
+    expect(order).toEqual(["Pro ended", "Google Play told", "Apple told", "account deleted"]);
   });
   it("deletes nothing while Pro can't be ended, and says so", async () => {
     bachsDown = true;
     expect(await deleteAccount("u1")).toMatchObject({ ok: false, error: expect.stringMatching(/Pro has stopped renewing/) });
     expect([deleted, removed.length, order]).toEqual([false, 0, []]);
+  });
+  it("nor while Google can't be asked to stop one bought in the Android app", async () => {
+    googleDown = true;
+    expect(await deleteAccount("u1")).toMatchObject({ ok: false, error: expect.stringMatching(/Pro has stopped renewing/) });
+    expect([deleted, removed.length, order]).toEqual([false, 0, ["Pro ended"]]);
   });
 });

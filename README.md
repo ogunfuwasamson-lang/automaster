@@ -31,7 +31,7 @@ runbook is [scripts/funding/README.md](scripts/funding/README.md).
 | cloud runner | finds the application form, creates the account, fills, uploads and submits signed packets from our servers | live |
 | chrome extension | the same engine in the applicant's own browser, for people without the app or who prefer a computer; on the Chrome Web Store since 2 nov 2026 | live |
 | dashboard | one task first, then what else is waiting on you; whose turn it is on every application (you, the agents or the school); the journey map, the stop button, morning email. it says so when the agents are paused on our side | live |
-| iPhone app | its own API (`/api/app/v1`), alerts, a live card on the Lock Screen, credits and Pro through Apple, Sign in with Apple, and a school's form filled in on the phone itself; the app is in a repository of its own | server ready (migration 0059); the app isn't in the App Store yet |
+| iPhone and Android apps | their own API (`/api/app/v1`), alerts, a card that follows a form as it's filled in, credits and Pro through Apple and Google Play, Sign in with Apple, and a school's form filled in on the phone itself; each app is in a repository of its own | server ready (migration 0059, then the keys below); neither app is in its store yet |
 | WhatsApp | sign up and set up in the chat, updates when something needs you, sign an application from the phone | live |
 | after an admission | decision watch, offer comparison, the move plan, sponsors, visa, travel (monid), the new city | live (migration 0041) |
 | funding catalog | 318,911 awards, loans and apprenticeships from 23 official sources, rechecked each quarter | live |
@@ -109,10 +109,10 @@ Ivyward's own WhatsApp number (Meta's Cloud API; webhook at `/api/whatsapp/webho
 env: `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_BUSINESS_ACCOUNT_ID`, `WHATSAPP_VERIFY_TOKEN`,
 `WHATSAPP_APP_SECRET` (optional `WHATSAPP_API_VERSION`).
 
-## the iPhone app
+## the phone apps
 
-the app has a repository of its own. everything it reads, sends and needs from this server is in
-[docs/APP_API.md](docs/APP_API.md); this is how it fits:
+the iPhone app and the Android app each have a repository of their own. everything they read, send and need from this
+server is in [docs/APP_API.md](docs/APP_API.md); this is how they fit:
 
 - **one brain.** the app signs in with the same supabase session, sent as a bearer token (`lib/bearer.ts`), so every
   route the website writes through works for the app unchanged. it reads one answer per screen from `/api/app/v1`
@@ -128,13 +128,17 @@ the app has a repository of its own. everything it reads, sends and needs from t
   answer or it isn't taken (`lib/same-answer.ts`): "Niger" is never "Nigeria", and what isn't there is asked about. a
   form that goes back to the school's server after every answer is waited for, and its questions are found again.
 - **alerts** go to the phone from the notices we already raise (`lib/push.ts`), quietly at night, and carry no private
-  details.
-- **credits and Pro** are bought through Apple in the app (`lib/apple-store.ts`). Apple doesn't allow bought credits to
-  expire, so a pack bought in the app has no end date.
+  details: through Apple, through Google (`lib/fcm.ts`), and to an Android phone without Google's services when it asks.
+- **credits and Pro** are bought through Apple or Google Play in the apps (`lib/apple-store.ts`, `lib/google-store.ts`,
+  with what they share in `lib/store-purchases.ts`). bought credits may not expire there, so a pack bought in an app has
+  no end date.
 - **passport and ID numbers stay on the phone**, in its own safe. the server only learns that they were filled in.
 
 env: `APPLE_TEAM_ID`, `APPLE_BUNDLE_ID`, `APPLE_SIGNIN_KEY_ID`, `APPLE_SIGNIN_KEY`, `APPLE_PUSH_KEY_ID`,
-`APPLE_PUSH_KEY`, `APP_REVIEW_EMAIL`, `APP_OLDEST_VERSION`, `APP_GOOGLE_SIGNIN`, `APP_STORE_URL`.
+`APPLE_PUSH_KEY`, `APP_REVIEW_EMAIL`, `APP_OLDEST_VERSION`, `APP_GOOGLE_SIGNIN`, `APP_STORE_URL`. for Android:
+`GOOGLE_APP_ACCOUNT` (one service account, for alerts and purchases), `FIREBASE_APP`, `GOOGLE_PLAY_PUSH_TOKEN`,
+`ANDROID_PACKAGE`, `ANDROID_CERTS`, `PLAY_STORE_URL`. without them the app still works: no alerts through Google, and
+nothing sold through Google Play.
 
 ## deadlines
 

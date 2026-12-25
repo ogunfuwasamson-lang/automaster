@@ -5,6 +5,7 @@ import { disconnect } from "@/lib/gmail";
 import { disconnectCalendar } from "@/lib/gcal";
 import { endSubscription } from "@/lib/billing";
 import { revokeApple } from "@/lib/apple-account";
+import { cancelGooglePro } from "@/lib/google-store";
 
 // delete an account for good: stop a Pro subscription renewing, stop the agents, revoke gmail and calendar, remove uploaded files, then delete the
 // sign-in itself. every table hangs off it with on delete cascade, so the rest goes with it.
@@ -14,6 +15,7 @@ export async function deleteAccount(uid: string): Promise<{ ok: true } | { ok: f
   // first, while everything is still there: a deleted account must never be charged again
   try {
     await endSubscription(uid);
+    await cancelGooglePro(uid); // Google lets us stop one bought in the Android app
   } catch (e) {
     await noteFailure("payments", e);
     return { ok: false, error: "we couldn't make sure that Pro has stopped renewing, so nothing was deleted. Try again in a few minutes." };

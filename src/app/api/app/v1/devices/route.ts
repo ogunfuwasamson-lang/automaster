@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import * as z from "zod/v4";
-import { write } from "@/lib/app/write";
+import { refuse, write } from "@/lib/app/write";
 import { caught } from "@/lib/caught";
 import { bringToPhone } from "@/lib/phone";
 import { admin } from "@/lib/supabase/admin";
@@ -8,14 +8,16 @@ import { admin } from "@/lib/supabase/admin";
 export const runtime = "nodejs";
 
 const Id = z.uuid();
+// Apple's are plain hex; Google's have a colon in the middle and are longer
+const HEX = /^[0-9a-f]{32,400}$/i;
 const Body = z.object({
   install: Id,
   platform: z.enum(["ios", "android"]),
   version: z.string().max(20),
   os: z.string().max(40).optional(),
   fillsForms: z.boolean().optional(),
-  push: z.string().regex(/^[0-9a-f]{32,400}$/i).nullish(),
-  start: z.string().regex(/^[0-9a-f]{32,400}$/i).nullish(),
+  push: z.string().regex(/^[\w:-]{32,4000}$/).nullish(),
+  start: z.string().regex(HEX).nullish(),
   env: z.enum(["production", "sandbox"]).optional(),
 });
 
@@ -23,6 +25,7 @@ const Body = z.object({
 // the agents know that a form can be finished on this phone (lib/phone)
 export const POST = (req: NextRequest) =>
   write(req, Body, async ({ user }, b) => {
+    if (b.push && b.platform === "ios" && !HEX.test(b.push)) return refuse("That isn't an alert address.", 400);
     const db = admin();
     // an alert address belongs to one install: whoever had it before (a restored phone, another account) lets go
     if (b.push) await db.from("app_installs").update({ push_token: null }).eq("push_token", b.push).neq("install_id", b.install);

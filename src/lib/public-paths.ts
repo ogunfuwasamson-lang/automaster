@@ -24,6 +24,7 @@ export const PUBLIC = [
   "/api/runner/panel", // the extension's side panel, history and status checks (extension key, no cookie)
   "/api/billing/webhook", // bachs (signed with our webhook secret, no cookie)
   "/api/billing/apple", // App Store notifications (signed by Apple; lib/apple-store checks every one)
+  "/api/billing/google", // Google Play notifications from Pub/Sub (a secret token in the address; lib/google-store asks Google about every one)
   "/api/whatsapp/webhook", // Meta's WhatsApp webhook (signed with the app secret, no cookie)
   "/api/mail/push", // Gmail push notifications from Pub/Sub (a secret token in the address, no cookie; lib/gmail-push)
   "/pricing",

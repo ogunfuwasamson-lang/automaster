@@ -47,8 +47,19 @@ const own = (t) => {
 const HARD = new Set("as break class continue do else false for fun if in interface is null object package return super this throw true try typealias typeof val var when while".split(" "));
 const ktName = (s) => (HARD.has(camel(s)) ? `\`${camel(s)}\`` : camel(s));
 const ktType = (t) => t.replace(/^\[String: (.*)\]$/, (_, x) => `Map<String, ${ktType(x)}>`).replace(/^\[(.*)\]$/, (_, x) => `List<${ktType(x)}>`).replace(/^Bool$/, "Boolean").replace(/^Int$/, "Whole").replace(/^Double$/, "Part").replace(/^JSON$/, "JsonElement");
-// what a field reads as when it's gone. a piece of its own has no such thing: the answer isn't one without it
-const ktEmpty = (f) => (f.opt ? " = null" : { text: ' = ""', bool: " = false", int: " = 0", part: " = 0.0", many: " = emptyList()", map: " = emptyMap()", word: ` = ${f.type}.Unknown` }[f.read] ?? "");
+// a piece that can say nothing at all (whatever is in it may be missing, or is a list, or a yes or no) reads as that when
+// it's gone: a phone with a newer app than the server still signs in. a school or a price has no such thing: the answer
+// isn't one without it
+const bare = (t) => {
+  const props = checker.getPropertiesOfType(t);
+  return props.length > 0 && props.every((s) => {
+    const x = checker.getTypeOfSymbolAtLocation(s, file);
+    const all = x.isUnion() ? x.types : [x];
+    return !!(s.flags & ts.SymbolFlags.Optional) || all.some((y) => y.flags & (F.Null | F.Undefined)) || all.every((y) => y.flags & F.BooleanLike || checker.isArrayType(y) || checker.isTupleType(y));
+  });
+};
+// what a field reads as when it's gone
+const ktEmpty = (f) => (f.opt ? " = null" : { text: ' = ""', bool: " = false", int: " = 0", part: " = 0.0", many: " = emptyList()", map: " = emptyMap()", word: ` = ${f.type}.Unknown`, bare: ` = ${ktType(f.type)}()` }[f.read] ?? "");
 
 function enumText(name, values, pad) {
   const xs = [...new Set(values)].filter((v) => v !== "unknown");
@@ -90,7 +101,7 @@ function swift(t, prop, inner, pad, optional = false) {
   }
   const index = checker.getIndexInfoOfType(t, ts.IndexKind.String);
   if (index && !checker.getPropertiesOfType(t).length) { const x = swift(index.type, single(prop), inner, pad); return { type: `[String: ${x.type}]`, read: "map", opt: optional }; }
-  if (t.flags & F.Object || t.isIntersection()) return { ...struct([t], prop, inner, pad), opt: optional };
+  if (t.flags & F.Object || t.isIntersection()) return { ...struct([t], prop, inner, pad), ...(bare(t) && !optional ? { read: "bare" } : {}), opt: optional };
   return { type: "JSON", read: "one", opt: true };
 }
 
@@ -136,7 +147,7 @@ function structText(parts, name, pad) {
   for (const f of fields) lines.push(`${pad}    public var ${nameOf(f.key)}: ${f.type}${f.opt ? "?" : ""}`);
   if (id === "key") lines.push(`${pad}    public var id: String { key }`);
   lines.push(`${pad}    public init(from d: any Decoder) throws {`, `${pad}        let c = try d.container(keyedBy: Name.self)`);
-  for (const f of fields) lines.push(`${pad}        ${f.key === "c" || f.key === "d" ? "self." : ""}${nameOf(f.key)} = ${f.opt ? "" : f.read === "one" && !/^(JSON)$/.test(f.type) ? "try " : ""}c.${f.read}${f.opt ? "IfAny" : ""}(${JSON.stringify(f.key)})`);
+  for (const f of fields) lines.push(`${pad}        ${f.key === "c" || f.key === "d" ? "self." : ""}${nameOf(f.key)} = ${f.opt ? "" : f.read === "bare" || (f.read === "one" && f.type !== "JSON") ? "try " : ""}c.${f.opt ? `${f.read.replace("bare", "one")}IfAny` : f.read}(${JSON.stringify(f.key)})`);
   lines.push(`${pad}    }`);
   for (const t of inner.values()) lines.push(t);
   lines.push(`${pad}}`);
