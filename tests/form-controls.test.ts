@@ -42,6 +42,19 @@ d("working every kind of form control", () => {
     expect(saved).toEqual({ citizenship: "Nigeria", degree: "Bachelor's degree" });
   }, 30_000);
 
+  it("reads a question without its answers in it, and keeps every word that only looks like one", async () => {
+    // "No" is inside "Not sure yet" and "None", and "Yes" starts "Yes, more than one": each answer comes out whole or not at all
+    const radios = (name: string, all: string[]) => all.map((t) => `<label><input type="radio" name="${name}" value="${t}" required> ${t}</label>`).join("");
+    const { first } = await answer(
+      `<fieldset><legend>Will you bring children who need childcare? *</legend>${radios("a", ["Yes", "No", "Not sure yet"])}</fieldset>
+       <div class="q"><p>Do you hold a Norwegian diploma? *</p>${radios("b", ["Yes", "Yes, more than one", "No", "None that I know of"])}</div>
+       <div class="q"><p>Is a noted person in your family at Yester House? *</p>${radios("c", ["No", "Yes"])}</div>`,
+      "",
+      [],
+    );
+    expect(first.fields.map((f) => f.label.replace(/\s*\*$/, "").trim())).toEqual(["Will you bring children who need childcare?", "Do you hold a Norwegian diploma?", "Is a noted person in your family at Yester House?"]);
+  }, 30_000);
+
   it("types into a box that searches, waits for its results, and takes one of them", async () => {
     const { saved, last } = await answer(
       `<div class="q"><label for="u">University you attended *</label><input id="u" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off" required placeholder="Start typing"></div>`,

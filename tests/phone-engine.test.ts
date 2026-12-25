@@ -210,6 +210,9 @@ d("a whole application on the phone", () => {
     const all = review.pages.flatMap((p) => p.boxes);
     expect(all.find((b) => /given name/i.test(b.label))?.value).toBe("Ada");
     expect(all.find((b) => /passport/i.test(b.label))).toMatchObject({ state: "yours", value: "" });
+    // a paper is listed by its own file name, and a question without its answers in it
+    expect(all.filter((b) => b.kind === "file").map((b) => b.value).sort()).toEqual(SHEET.files.filter((f) => /cv|transcript/.test(f.key)).map((f) => f.filename).sort());
+    expect(all.find((b) => /childcare/i.test(b.label))?.label).toBe("Will you bring children who need childcare?");
     expect(app.looks).toBeGreaterThan(10);
   }, 120_000);
 

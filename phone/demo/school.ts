@@ -150,7 +150,7 @@ export function demoSchool({ fee = true }: { fee?: boolean } = {}): School {
       return go(next(n));
     }
     if (p === "/apply/check") {
-      if (r.method === "POST") return (human = true), go("/apply/pay");
+      if (r.method === "POST") return (human = true), go(fee ? "/apply/pay" : "/apply/form/5");
       return html(page("One quick check", `<h1>One quick check</h1><form method="post" action="/apply/check"><div class="g-recaptcha human" data-sitekey="demo"><button id="human"><i></i>I'm not a robot</button></div></form><p>The school only wants to know a person is here.</p>`));
     }
     if (p === "/apply/pay") {
