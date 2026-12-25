@@ -1,0 +1,32 @@
+{
+  "id": "v-2026-12-25",
+  "kind": "hook-demo",
+  "title": "the MEXT scholarship you apply for this spring starts in 2028",
+  "caption": "the MEXT scholarship, japan's government scholarship, has two routes: the japanese embassy in your country, or a japanese university. the embassy route usually runs from april to may, about a year before you start, so this spring's round is for a start in 2028. it covers tuition, a monthly allowance and a return flight, and a japanese professor's acceptance is often the deciding step 🇯🇵 details from the official page, checked on ivyward\n\n#mext #monbukagakusho #studyinjapan #fullyfundedscholarship #scholarships #mastersabroad #internationalstudents #studytok",
+  "ai_people": true,
+  "facts": "Ivyward scholarship_deadlines, 25 Dec 2026: MEXT embassy route (Japan), status soon, non-Japanese citizens through the Japanese embassy, usually April to May, for a start in 2028, page /scholarships/mext. Site guide src/content/scholarships.ts (updated 31 Oct 2026): fully funded; two routes, embassy recommendation (usually April or May, about a year before you start) and university recommendation; covers tuition, entrance and examination fees, a monthly allowance and return economy airfare; under 35 for research students; tip: a professor's acceptance is often the deciding step; official page studyinjapan.go.jp.",
+  "sources": "hook still: MiniMax image-01 (Monid), an AI person reacting to a situation, claims nothing about himself; hook clip: Kling 2.6 i2v 720p 5 s (Monid)",
+  "segments": [
+    {
+      "type": "clip",
+      "seconds": 5,
+      "url": "https://v16-kling-fdl.klingai.com/bs2/upload-ylab-stunt-sgp/muse/926143054183661598/VIDEO/20261225/5e4765d23479f7586aa3f6e5a7733258-f3d6f5b5-b29a-43c4-b6d1-4423287e99e6_c2pa.mp4?cacheKey=ChtzZWN1cml0eS5rbGluZy5tZXRhX2VuY3J5cHQSsAGloJtKzPpipPMsh2JhkioN4S3qD9OnlnIJ6sBE__u36btBspHEoeRlCAPAx_J7s7JY2tIjKPcwXYJYAvkKIWaos5jUGsu9ZZvGC_1X6PLxlUoJfGZ8rOg4jAgsI2ahIwdJg6BcuLFf57-zEmvCFcgA7UP8zhm2PgzZmjwH82i2d9ESb7qirzZH35cpLac-otdWMNkMUQhM3O7098FSddFaQMN1qGQUmbdQPUjYPDeVGxoSBJLSFVs3h7NB0bSL9MQcdiMhIiDYTuPmWCpSdIAE59OCGhOsE1gMDy0h-GDWl4KsPv4cIigFMAE&x-kcdn-pid=112781&ksSecret=406b63099cca63f0469bea4607d82590&ksTime=6b559035",
+      "text": "pov: you find out the MEXT scholarship you apply for this spring only starts in 2028 😭"
+    },
+    {
+      "type": "scroll",
+      "seconds": 9,
+      "url": "https://tryivyward.com/scholarships/mext",
+      "text": "embassy route or university route: who can apply, what it covers and when",
+      "textPos": "bottom",
+      "from": 0,
+      "speed": 200
+    },
+    {
+      "type": "card",
+      "seconds": 2.5,
+      "text": "Ivyward",
+      "sub": "every scholarship deadline, free, on tryivyward.com"
+    }
+  ]
+}
