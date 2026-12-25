@@ -5,6 +5,7 @@ import { logEvent, recordOutcome } from "@/lib/events";
 import { MailAuthError, gmailConfigured, mailAccount, sendAs } from "@/lib/gmail";
 import { isEmail } from "@/lib/mime";
 import { chargeRequestSent, coverRequest, type PaymentNeed } from "@/lib/billing";
+import { isShowAccount } from "@/lib/show-account";
 import { releaseRequest } from "@/lib/wallet";
 import { notify, resolve } from "@/lib/notify";
 import { learnSent } from "@/lib/school-memory";
@@ -82,9 +83,11 @@ export async function schedule(userId: string, messageId: string, by: "user" | "
   if (m.status !== "draft" && m.status !== "failed") return { ok: false, reason: `message is ${m.status}` };
   const to = (m.to_email ?? "").trim();
   if (!isEmail(to)) return { ok: false, reason: "add the recipient's official email address first" };
-  if (!gmailConfigured()) return { ok: false, reason: "email sending isn't set up on this server yet" };
-  const acct = await mailAccount(userId);
-  if (!acct || acct.status !== "active") return { ok: false, reason: "connect your gmail to send from here" };
+  if (!(await isShowAccount(userId))) {
+    if (!gmailConfigured()) return { ok: false, reason: "email sending isn't set up on this server yet" };
+    const acct = await mailAccount(userId);
+    if (!acct || acct.status !== "active") return { ok: false, reason: "connect your gmail to send from here" };
+  }
 
   // may the agents send this one by themselves? asked before anything is charged. Personal and deciding emails never
   // leave on the agents' say-so (lib/policy: always the applicant's); the rest wait for a yes too, unless the applicant
@@ -195,6 +198,14 @@ async function sendOne(userId: string, messageId: string, attempt: number) {
     await db.from("messages").update({ status: "draft", send_after: null, last_error: "held: agents are paused" }).eq("id", messageId);
     await releaseRequest(userId, messageId);
     return { id: messageId, ok: false, error: "held by ripcord" };
+  }
+
+  // the stores' reviewers: it's marked as sent, and goes nowhere. nothing is learned from it either
+  if (await isShowAccount(userId)) {
+    await markSent(messageId, { sent_at: new Date().toISOString(), attempts: attempt });
+    await chargeRequestSent(userId, messageId).catch(counted("payments", undefined));
+    await logEvent({ userId, actor: m.approved_by_user_at ? "user" : "agent:closer", action: "email.sent", applicationId: m.applicationId, channel: "email", context: { messageId, to: m.to_email, purpose: m.purpose, via: "nowhere: a test account" } });
+    return { id: messageId, ok: true };
   }
 
   const { data: prof } = await db.from("profiles").select("full_name, profile").eq("id", userId).single();

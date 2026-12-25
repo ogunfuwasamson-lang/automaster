@@ -3,6 +3,7 @@ import * as z from "zod/v4";
 import { emailHtml } from "@/lib/email-layout";
 import { clientIp, linkLimiter } from "@/lib/link-limits";
 import { sendSystem, systemMailReady } from "@/lib/mailer";
+import { showEmail } from "@/lib/show-account";
 import { admin } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
@@ -18,7 +19,7 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
   const email = parsed.data.email.trim().toLowerCase();
   // the store's reviewers can't open our emails: their account (made-up data only) signs in with a password
-  const reviewer = (process.env.APP_REVIEW_EMAIL ?? "").trim().toLowerCase();
+  const reviewer = showEmail();
   if (reviewer && email === reviewer) return NextResponse.json({ ok: true, with: "password" });
 
   const verdict = linkLimiter.take(clientIp(req), email);

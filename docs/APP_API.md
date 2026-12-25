@@ -254,7 +254,9 @@ app that reads it is still out there; raise `APP_OLDEST_VERSION` first.
    Google is offered.
 4. **Google Cloud**: `https://tryivyward.com/auth/app/connected` as an authorised redirect, if Gmail is connected directly.
 5. **App Store Connect**: the two products above; the server address for notices, version 2,
-   `https://tryivyward.com/api/billing/apple`; a review account in `APP_REVIEW_EMAIL`, holding made-up data only.
+   `https://tryivyward.com/api/billing/apple`; a review account in `APP_REVIEW_EMAIL`, holding made-up data only. It signs in
+   with a password, and whatever a reviewer presses, its letters go nowhere and no school's site is opened for it
+   (`lib/show-account.ts`). Google Play's reviewers use the same one.
 6. **the rest**: `NEXT_PUBLIC_CONTACT_EMAIL`, if a person answers somewhere other than hello@tryivyward.com. Both apps' Help,
    `/support` and the legal pages give it.
    The stores' forms want these addresses: `/support`, `/privacy`, `/terms` and, for Google, `/delete-account`.

@@ -18,6 +18,7 @@ export default function Privacy() {
         <ul>
           <li>Your account: your email address and sign-in records.</li>
           <li>Your profile: what you tell Ivyward AI, what we read from documents you upload (CV, transcripts, certificates), and answers you give to portal questions.</li>
+          <li>Background questions some forms ask, such as ethnicity, religion, disability or sexual orientation, only if you choose to answer them. Each has &ldquo;Prefer not to say&rdquo;, and your answer is used only for the forms that ask.</li>
           <li>Your applications: shortlisted programs, essays and drafts, the packets you approve and sign, and a log of everything the agents do for you.</li>
           <li>School logins the agents create for you, encrypted at rest. You can see them under School logins.</li>
           <li>Emails between you and schools, when you connect Gmail, and what the agents did about them (event registrations, waiver requests, reminders).</li>

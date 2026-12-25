@@ -3,6 +3,7 @@ import { afterPayment, recordPayment } from "@/lib/billing";
 import { noteFailure } from "@/lib/caught";
 import { CREDITS } from "@/lib/credit-prices";
 import { logEvent } from "@/lib/events";
+import { showEmail } from "@/lib/show-account";
 import { admin } from "@/lib/supabase/admin";
 
 // credits and Pro bought in the phone apps, whichever store sold them. lib/apple-store and lib/google-store check a
@@ -38,7 +39,7 @@ const DAY = 86_400_000;
 async function mayTest(userId: string): Promise<boolean> {
   const { data } = await admin().from("profiles").select("email, is_admin").eq("id", userId).maybeSingle();
   const email = String(data?.email ?? "").toLowerCase();
-  return !!data?.is_admin || (!!email && email === (process.env.APP_REVIEW_EMAIL ?? "").trim().toLowerCase());
+  return !!data?.is_admin || (!!email && email === showEmail());
 }
 
 // whose purchase it is: the account named with it, or the one an earlier payment of the same subscription went to
