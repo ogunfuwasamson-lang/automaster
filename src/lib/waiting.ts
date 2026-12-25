@@ -73,6 +73,10 @@ export function appWaiting(a: WaitApp): WaitItem | null {
       return { ...base, title: `${a.school} isn't taking applications for this intake`, href: at, action: "See options", urgent: false };
     case "review":
       return { ...base, title: `Check ${a.school}'s application before it goes`, href: `${at}#portal`, action: "Check" };
+    case "byhand":
+      return { ...base, title: `Fill in ${a.school}'s form yourself`, body: "This school asks for no agents on its site. Your answers are ready to copy.", href: `${at}#portal`, action: "Open" };
+    case "test":
+      return { ...base, title: `${a.school}'s form is ready to be filled in`, body: "This is a test account, so nothing is sent to a real school.", href: `${at}#portal`, action: "Open", urgent: false };
   }
   return { ...base, title: `${a.school} needs one step from you`, href: `${at}#portal`, action: "Open" };
 }

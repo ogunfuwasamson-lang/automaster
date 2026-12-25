@@ -50,7 +50,7 @@ export type Pass = {
 };
 
 // what a tap on the pass offers when it's their turn, and where it takes them
-export function actionFor(a: { id: string; status: string; reason: string | null; who: Turn["who"]; ready: number; left: number; asked: number; closed: boolean }): Action | null {
+export function actionFor(a: { id: string; url?: string | null; status: string; reason: string | null; who: Turn["who"]; ready: number; left: number; asked: number; closed: boolean }): Action | null {
   const to = (hash: string, label: string) => ({ label, href: `/applications/${a.id}${hash}` });
   if (a.who !== "you") return a.asked > 0 ? to("#questions", "Answer it") : null;
   if (a.closed) return to("", "Choose what to do");
@@ -78,6 +78,10 @@ export function actionFor(a: { id: string; status: string; reason: string | null
       return to("#form", "Finish it here");
     case "phone":
       return to("#form", "Carry on");
+    case "byhand":
+      return a.url ? { label: "Open their site", href: a.url } : to("#portal", "Fill it in");
+    case "test":
+      return { label: "Watch a form being filled in", href: "/help" };
     default:
       return to("#portal", "Do it now");
   }
@@ -250,7 +254,7 @@ export async function applicationView(auth: Auth, id: string) {
     // the big line, and what comes after it
     headline: headlineFor({ status: a.status, essays: essays.length, left, ready: essays.filter((e) => e.state === "ready").length, questions: questions.length, line: turn.text, school: school.short, planning, closed: !!closed }),
     line: portalOr(a.status, view, turn.text, essays.length, left, school.short),
-    action: actionFor({ id, status: a.status, reason: st.reason ?? null, who, ready: essays.filter((e) => e.state === "ready").length, left, asked: questions.length, closed: !!closed }),
+    action: actionFor({ id, url: a.portal_url ?? p.url, status: a.status, reason: st.reason ?? null, who, ready: essays.filter((e) => e.state === "ready").length, left, asked: questions.length, closed: !!closed }),
     deadline: { date: a.target_deadline, days: before ? days : null, state: a.target_deadline ? "set" : due?.state === "not_out" ? "not_out" : due?.state === "rolling" ? "rolling" : "unknown", like: due?.state === "not_out" ? due.like.date : null },
     closed: closed ? { line: closed.line, next: closed.later ? { date: closed.later.date, start: closed.later.start } : null } : null,
     decision: heard,
