@@ -4,6 +4,7 @@ import * as z from "zod/v4";
 import { admin } from "@/lib/supabase/admin";
 import { loadApp, loadSheet, runnerUser } from "@/lib/runner";
 import { canReadMail } from "@/lib/gmail";
+import { isShowAccount, SHOW_NOTE } from "@/lib/show-account";
 import { getLogin, markLogin } from "@/lib/vault";
 import { logEvent } from "@/lib/events";
 import { normalizeUrl } from "@/lib/portal-url";
@@ -188,6 +189,7 @@ async function handle(req: NextRequest) {
       return NextResponse.json({ stop: "Your agents are filling this form in right now, without your phone. You'll hear when they need you." });
     if (row?.runner_mode !== (onPhone ? "phone" : "extension") && !b.claim) return NextResponse.json({ stop: "the cloud runner has this application" });
     if (!["ready", "running", "needs_you", "failed"].includes(row?.runner_status ?? "")) return NextResponse.json({ stop: "this application is no longer queued" });
+    if (await isShowAccount(uid)) return NextResponse.json({ stop: `${SHOW_NOTE}.` });
     const st = (row?.runner_state ?? {}) as RunnerState;
     try {
       await ensureAiWorks();
