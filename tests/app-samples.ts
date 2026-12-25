@@ -780,6 +780,7 @@ const config: T.Config = {
   auth: { url: "https://auth.example", key: "sample" },
   signIn: { apple: true, google: true, email: true },
   products: ["com.ivyward.app.credits.60", "com.ivyward.app.pro.monthly"],
+  alerts: { android: null },
   pages: { privacy: "https://tryivyward.com/privacy", terms: "https://tryivyward.com/terms", help: "https://tryivyward.com/guides", ai: "https://tryivyward.com/guides/is-it-allowed-to-use-ai-for-university-applications" },
   write: "hello@example.com",
 };
@@ -792,7 +793,7 @@ const offer = (school: School, aid: number, tuition: number, living: number, tot
   applicationId: school.id, school, programme: "MBA", status: "admitted", verified: true, aid, tuition, living, livingFrom: "school", year: tuition - aid + living, total, years, acceptBy, days: days(acceptBy, spring), starts, flags: [],
   work: "Up to 24 hours a week in term", after: school === kb ? "Up to three years after an MBA" : "One year after your degree, three for some fields", afterUrl: "https://example.org/work",
 });
-const offers: T.Move = { today: spring, paused: false, offers: [offer(kb, 12_000, 38_000, 21_000, 62_700, 1.33, "2027-04-15", "2027-09-07"), offer(no, 18_000, 30_000, 17_500, 59_000, 2, "2027-05-01", "2027-08-30")], cheapest: "northfield", line: "Two schools said yes", plan: null } as T.Move;
+const offers: T.Move = { today: spring, paused: false, offers: [offer(kb, 12_000, 38_000, 21_000, 62_700, 1.33, "2027-04-15", "2027-09-07"), offer(no, 18_000, 30_000, 17_500, 59_000, 2, "2027-05-01", "2027-08-30")], cheapest: "northfield", line: "Two schools said yes", plan: null, drafts: drafts.filter((d) => ["m-aid", "m-decline"].includes(d.id)).map((d) => ({ id: d.id, subject: d.subject, purpose: d.purpose, opening: d.body.slice(0, 160) })) } as T.Move;
 const homeOffers: T.Home = {
   ...home,
   today: spring,

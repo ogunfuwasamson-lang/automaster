@@ -1,9 +1,12 @@
-// the Ivyward iPhone app in Apple's App Store. APP_STORE_URL is set once Apple has approved it; until then nobody is sent
-// to it. finishing a form on the phone is the default from then on, and Chrome on a computer is the second choice (founder's
-// rule, 23 dec 2026). pure
+// the Ivyward app in Apple's App Store and on Google Play. APP_STORE_URL and PLAY_STORE_URL are set once each store has
+// approved it; until then nobody is sent there. finishing a form on the phone is the default from then on, and Chrome on a
+// computer is the second choice (founder's rule, 23 dec 2026). pure
+const link = (v: string | undefined, re: RegExp) => (v && re.test(v.trim()) ? v.trim() : null);
+export const appStores = () => ({ apple: link(process.env.APP_STORE_URL, /^https:\/\/apps\.apple\.com\/\S+$/), google: link(process.env.PLAY_STORE_URL, /^https:\/\/play\.google\.com\/store\/apps\/details\?\S+$/) });
+// is there an app to send someone to at all? which store is theirs is settled on /get-app
 export function appStoreUrl(): string | null {
-  const u = process.env.APP_STORE_URL?.trim();
-  return u && /^https:\/\/apps\.apple\.com\/\S+$/.test(u) ? u : null;
+  const s = appStores();
+  return s.apple ?? s.google;
 }
 
 export type DeviceAsk = { title: string; body: string; note: string; href: string; action: string };
@@ -32,6 +35,14 @@ export function ownDeviceAsk(school: string, o: { id?: string | null; phoneRefus
 // a link to one of these opens the app on an iPhone that has it. the applicant's own pages only: the public site, signing
 // in, the operator console and the pages people share stay in the browser
 const OPENS = ["/dashboard", "/applications", "/shortlist", "/messages", "/documents", "/profile", "/interview", "/reports", "/credits", "/logins", "/settings", "/move", "/practice"];
+
+// Google's file that says the Android app is ours, from the fingerprints of the certificates it's signed with (Google Play
+// Console > App integrity). "get_login_creds": a password saved for the site is offered in the app, and the other way round
+export function assetLinks(certs: string | undefined, name: string) {
+  const sha256_cert_fingerprints = (certs ?? "").toUpperCase().split(/[\s,]+/).filter((c) => /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(c));
+  if (!sha256_cert_fingerprints.length) return null;
+  return [{ relation: ["delegate_permission/common.handle_all_urls", "delegate_permission/common.get_login_creds"], target: { namespace: "android_app", package_name: name, sha256_cert_fingerprints } }];
+}
 
 // Apple's own file for that, once the app's team is known. "webcredentials": a password saved for the site is offered in
 // the app, and the other way round

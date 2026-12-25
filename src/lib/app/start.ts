@@ -12,6 +12,7 @@ import { composioMail, gmailConfigured } from "@/lib/gmail";
 import { userPlan } from "@/lib/budget";
 import { LEVEL_LABEL, loadProfile, REGIONS } from "@/lib/profile";
 import { regionName } from "@/lib/app/home";
+import { reach } from "@/lib/google-keys";
 import { instantMatches } from "@/lib/matches";
 import { logEvent } from "@/lib/events";
 import { recordSignup } from "@/lib/referrals";
@@ -29,6 +30,8 @@ export function configView() {
     auth: { url: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "", key: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "" },
     signIn: { apple: appleReady(), google: !!process.env.APP_GOOGLE_SIGNIN, email: true },
     products: productIds(),
+    // how Google reaches an Android phone for alerts. none until Firebase is set up: the app then asks for its alerts itself
+    alerts: { android: reach() },
     pages: { privacy: `${SITE.url}/privacy`, terms: `${SITE.url}/terms`, help: `${SITE.url}/guides`, ai: `${SITE.url}/guides/is-it-allowed-to-use-ai-for-university-applications` },
     // where a person answers. none until the founder sets it: the app then hides "Write to a person"
     write: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? null,
@@ -40,10 +43,10 @@ const setUp = (p: ReturnType<typeof loadProfile>) => !!p.goals.study_level && (p
 
 // the app calls this once after every sign-in: a new account gets its welcome credits and whoever invited them is
 // credited, exactly as when the website signs someone in (lib/auth-landing)
-export async function startSession({ user }: Auth, o: { ref?: string; creator?: string; timezone?: string; name?: string; appleCode?: string }) {
+export async function startSession({ user }: Auth, o: { ref?: string; creator?: string; timezone?: string; name?: string; appleCode?: string; platform?: "ios" | "android" }) {
   const db = admin();
   const fresh = !!user.created_at && Date.now() - Date.parse(user.created_at) < 10 * 60_000;
-  await recordSignup(user.id, user.created_at, o.ref, { via: "ios" } as unknown as Parameters<typeof recordSignup>[3]).catch(() => {});
+  await recordSignup(user.id, user.created_at, o.ref, { via: o.platform ?? "ios" } as unknown as Parameters<typeof recordSignup>[3]).catch(() => {});
   if (o.creator) await attributeSignup(user.id, user.created_at, o.creator, undefined).catch(() => {});
   if (o.appleCode) await keepAppleKey(user.id, o.appleCode).catch(() => false);
   const { data: prof } = await db.from("profiles").select("profile, portal_details, full_name, timezone, ai_agreed_at").eq("id", user.id).maybeSingle();

@@ -1,7 +1,7 @@
 # the app API
 
-What Ivyward's phone apps read from this server, send to it, and need set up around it. The iPhone app lives in a
-repository of its own; the Android app will use the same contract.
+What Ivyward's phone apps read from this server, send to it, and need set up around it. The iPhone and the Android app each
+live in a repository of their own and use the same contract.
 
 The rule behind all of it: **one brain**. The apps hold no rules of their own about deadlines, whose turn it is, credits or
 what may be sent. They ask the same libraries the website asks, and draw the answer.
@@ -12,7 +12,8 @@ what may be sent. They ask the same libraries the website asks, and draw the ans
 | the shape of every answer | `src/lib/app/contract.ts` |
 | signing in without cookies | `src/lib/bearer.ts`, `requireUser()` in `src/lib/supabase/server.ts` |
 | alerts and the Lock Screen card | `src/lib/push.ts`, `src/lib/push-rules.ts` |
-| buying through Apple | `src/lib/apple-store.ts` |
+| buying through Apple and Google | `src/lib/apple-store.ts`, `src/lib/google-store.ts`, and `src/lib/store-purchases.ts` for what a purchase is worth |
+| reaching an Android phone | `src/lib/fcm.ts`, `src/lib/google-keys.ts` |
 | finishing a form on the phone | `phone/`, `src/lib/phone.ts`, `src/app/api/runner/engine/route.ts` |
 | the tables | `supabase/migrations/0059_phone_apps.sql` |
 
@@ -22,15 +23,15 @@ The app talks to Supabase itself and sends its access token on every request: `A
 something shaped like a JWT counts, so a Chrome extension key never passes for one. A route that works for the website
 works for the app with no change.
 
-1. `GET /api/app/v1/config` (no sign-in): where Supabase is, which sign-ins are on, what's for sale, the legal pages, and
-   `oldest`. An app older than `oldest` asks to be updated and does nothing else.
+1. `GET /api/app/v1/config` (no sign-in): where Supabase is, which sign-ins are on, what's for sale, the legal pages, how
+   Google reaches an Android phone (`alerts.android`), and `oldest`. An app older than `oldest` asks to be updated and does nothing else.
 2. one of three ways in:
    - **email**: `POST /api/auth/email-code {email}` sends six digits; the app checks them with Supabase. The answer is the
      same whether or not the address has an account, with the website's limits. The reviewers' address
      (`APP_REVIEW_EMAIL`) gets `{with: "password"}`.
    - **Apple**: the phone's own sheet, then Supabase's `id_token` grant with a nonce.
    - **Google**: the phone's browser sheet with PKCE, back on `ivyward://`. Offered only with `APP_GOOGLE_SIGNIN` set.
-3. `POST /api/app/v1/session {ref?, creator?, timezone?, name?, appleCode?}` once after every sign-in: a new account gets its
+3. `POST /api/app/v1/session {ref?, creator?, timezone?, name?, appleCode?, platform?}` once after every sign-in: a new account gets its
    welcome credits, whoever invited them is credited, and Apple's code is kept (sealed) so the account can be given back to
    Apple when it's deleted. It answers `{user, isNew, needsSetup, agreed}`.
 4. `POST /api/app/v1/agree {ai: true}` when `agreed` is false. Apple wants a clear yes before anything personal goes to an
@@ -82,9 +83,11 @@ Only the apps send these:
 | `POST onboarding/first {pass: [id]}` | the first matches they passed on |
 | `POST connect {what, challenge}`, then `POST connect/finish {trip, verifier, code?}` | Gmail or the calendar. see below |
 | `POST devices`, `DELETE devices` | this copy of the app is signed in, or no longer is |
-| `POST activities {install, application, token, on}` | an application's progress is on this phone's Lock Screen |
+| `POST activities {install, application, token?, on}` | an application's progress is on this phone's Lock Screen. `token` is the iPhone card's own address; an Android phone has none |
 | `PATCH alerts {kinds?, quiet?}` | which alerts, and the quiet hours |
+| `GET alerts?since=&install=` | what's new since then, for an Android phone nobody can send alerts to |
 | `POST purchases/apple {transactions}` | what they bought |
+| `POST purchases/google {purchases: [{product, token}]}` | the same, from Google Play |
 
 **Connecting Gmail or a calendar.** Google's screen opens in the phone's browser sheet, which isn't signed in to Ivyward.
 So the trip carries a sealed note of who started it, and the app keeps a secret and sends only its fingerprint, as in PKCE.
@@ -131,6 +134,12 @@ address Apple says is dead is forgotten.
 When a school writes, `src/lib/reply-notice.ts` words the notice. It says who wrote and never what: a decision reads the same
 whether it's a yes or a no, because it shows on a locked phone.
 
+**Android phones** get the same alerts, by the same rules, through Firebase (`src/lib/fcm.ts`). We never send a finished
+notification, only `what: "alert"` with its words, so the app draws it with the school's picture and the right buttons. A
+form's progress is `what: "progress"`. Some phones have no Google services, and none can be reached until `FIREBASE_APP` is
+set: those ask `GET alerts` themselves every quarter of an hour (`waitingFor()` in `src/lib/push.ts`), which answers the same
+things and stays quiet at night.
+
 **The Lock Screen card.** The app starts it when a form is on its way, and sends its address to `activities`. `pushActivities()`
 keeps it current: `{state: working | yours | waiting | sent | ended, line, at, of, page}`.
 
@@ -147,6 +156,18 @@ and have to match App Store Connect.
 - **a pack bought here never expires**: rule 3.1.1 says bought credits may not. The website's pack lasts 30 days.
 - test purchases count only for the reviewers' account and for staff.
 - Pro bought with Apple can only be cancelled with Apple. Deleting an account says so.
+
+## buying through Google Play
+
+The same two products by the same names, and the same rules (`src/lib/store-purchases.ts`). What's different:
+
+- the phone sends a purchase's token, which proves nothing by itself: `src/lib/google-store.ts` asks Google about it every
+  time. The person's id travels with the purchase as `obfuscatedExternalAccountId`.
+- Google gives the money back after three days if a purchase is never marked as delivered, so the server does that as soon as
+  the credits are in (`consume`, `acknowledge`), and the phone hands in anything that's still unmarked when it opens.
+- `POST /api/billing/google?token=…` hears about renewals and refunds, through Cloud Pub/Sub. The message only says which
+  purchase to ask about; nothing in it is believed.
+- deleting an account stops Pro there and then (`cancelGooglePro`). If Google can't be reached, nothing is deleted yet.
 
 ## finishing a form on the phone
 
@@ -186,7 +207,8 @@ ships it as its practice form, `tests/phone-engine.test.ts` runs it, and Apple's
 ## links that open the app
 
 `/.well-known/apple-app-site-association` lists the pages that open in the app when it's there (`appLinks()` in
-`src/lib/app-store.ts`). It answers `404` until `APPLE_TEAM_ID` is set. An email's links stay ordinary website links: they work
+`src/lib/app-store.ts`). It answers `404` until `APPLE_TEAM_ID` is set. `/.well-known/assetlinks.json` says the same about the
+Android app, once `ANDROID_CERTS` is set; which pages open is in the app's own manifest. An email's links stay ordinary website links: they work
 with or without the app.
 
 ## what the app carries from here
@@ -204,6 +226,9 @@ node tests/app-samples.ts ../ivyward-ios/Packages/IvywardCore/Sources/IvywardCor
 ```bash
 npm run build:phone && cp phone/dist/{engine,hands,demo}.js ../ivyward-ios/FormEngine/
 ```
+
+For Android the same three go to `core/src/main/kotlin/com/ivyward/core/API.kt`, `core/src/main/resources/samples` and
+`app/src/main/assets/form` in its repository.
 
 The first writes the Swift types from `contract.ts`. The second writes a made-up applicant's whole season, through the same
 code that answers a real one: it's what the app shows its reviewers and what its pictures are taken from. The third is the
@@ -228,6 +253,17 @@ app that reads it is still out there; raise `APP_OLDEST_VERSION` first.
 5. **App Store Connect**: the two products above; the server address for notices, version 2,
    `https://tryivyward.com/api/billing/apple`; a review account in `APP_REVIEW_EMAIL`, holding made-up data only.
 6. **the rest**: `NEXT_PUBLIC_CONTACT_EMAIL` if a person answers there (Help hides that row without it).
-7. **once Apple approves the app**: `APP_STORE_URL`. From then on the website offers the app before Chrome.
+7. **Google Play Console**: the two products, `com.ivyward.app.credits.60` (a one-time product) and `com.ivyward.app.pro.monthly`
+   (a subscription with one monthly, auto-renewing plan). Under App integrity, the SHA-256 fingerprints go in `ANDROID_CERTS`.
+8. **Google Cloud and Firebase**, one project for both:
+   - turn on the Google Play Android Developer API and the Firebase Cloud Messaging API; make a service account with the
+     Firebase Cloud Messaging API Admin role. Its JSON key goes in `GOOGLE_APP_ACCOUNT`. In the Play Console, invite its
+     address with "View financial data" and "Manage orders and subscriptions".
+   - in Firebase, add the Android app `com.ivyward.app`; the google-services.json it gives goes in `FIREBASE_APP`.
+   - a Pub/Sub topic that `google-play-developer-notifications@system.gserviceaccount.com` may publish to, with a push
+     subscription to `https://tryivyward.com/api/billing/google?token=<GOOGLE_PLAY_PUSH_TOKEN>`. Name the topic in the Play
+     Console under Monetisation setup, with subscriptions, voided purchases and all one-time products switched on.
+9. **once a store approves the app**: `APP_STORE_URL` or `PLAY_STORE_URL`. From then on the website offers the app before
+   Chrome.
 
-Nothing here changes for people without the app until step 7.
+Nothing here changes for people without the app until step 9.

@@ -47,6 +47,8 @@ nextConfig.rewrites = async () => ({
     { source: "/.well-known/openai-apps-challenge", destination: "/api/public/openai-challenge" },
     // which links open in the iPhone app (api/public/apple-app)
     { source: "/.well-known/apple-app-site-association", destination: "/api/public/apple-app" },
+    // the same for the Android app (api/public/android-app)
+    { source: "/.well-known/assetlinks.json", destination: "/api/public/android-app" },
     { source: "/:kind(guides|scholarships|universities|study-abroad|features)/:slug((?!deadlines$)[a-z0-9-]+)", has: WANTS_MARKDOWN, destination: "/md/:kind/:slug" },
   ],
   afterFiles: [],

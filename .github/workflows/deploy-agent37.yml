@@ -20,6 +20,8 @@
 #                        places for admitted applicants' moves. without it they get search links instead
 #   APPLE_SIGNIN_KEY, APPLE_PUSH_KEY  the iPhone app's two keys from developer.apple.com, each .p8 file as one line of
 #                        base64 (docs/APP_API.md)
+#   GOOGLE_APP_ACCOUNT, GOOGLE_PLAY_PUSH_TOKEN  the Android app: Google's service account file as one line of base64, and
+#                        the word that proves a purchase notice came from Google Play (docs/APP_API.md)
 name: Deploy to Agent37
 on:
   # after CI, never beside it: code whose tests failed doesn't reach the site
@@ -94,11 +96,13 @@ jobs:
           OVERRIDE_GMAIL_PUSH_TOKEN: ${{ secrets.GMAIL_PUSH_TOKEN }}
           OVERRIDE_APPLE_SIGNIN_KEY: ${{ secrets.APPLE_SIGNIN_KEY }}
           OVERRIDE_APPLE_PUSH_KEY: ${{ secrets.APPLE_PUSH_KEY }}
+          OVERRIDE_GOOGLE_APP_ACCOUNT: ${{ secrets.GOOGLE_APP_ACCOUNT }}
+          OVERRIDE_GOOGLE_PLAY_PUSH_TOKEN: ${{ secrets.GOOGLE_PLAY_PUSH_TOKEN }}
         run: |
           umask 077
           printf '%s\n' "$ENV_FILE" > deploy/agent37/env.production
           # a separately saved key wins over the one inside AGENT37_ENV
-          for name in SUPABASE_SERVICE_ROLE_KEY NEXT_PUBLIC_SUPABASE_ANON_KEY COMPOSIO_API_KEY GOOGLE_PICKER_KEY WHATSAPP_TOKEN WHATSAPP_APP_SECRET WHATSAPP_VERIFY_TOKEN BREVO_API_KEY AWS_SES_REGION AWS_SES_ACCESS_KEY_ID AWS_SES_SECRET_ACCESS_KEY EMAIL_PROVIDERS MONID_API_KEY UNOSEND_API_KEY GMAIL_PUSH_TOPIC GMAIL_PUSH_TOKEN APPLE_SIGNIN_KEY APPLE_PUSH_KEY; do
+          for name in SUPABASE_SERVICE_ROLE_KEY NEXT_PUBLIC_SUPABASE_ANON_KEY COMPOSIO_API_KEY GOOGLE_PICKER_KEY WHATSAPP_TOKEN WHATSAPP_APP_SECRET WHATSAPP_VERIFY_TOKEN BREVO_API_KEY AWS_SES_REGION AWS_SES_ACCESS_KEY_ID AWS_SES_SECRET_ACCESS_KEY EMAIL_PROVIDERS MONID_API_KEY UNOSEND_API_KEY GMAIL_PUSH_TOPIC GMAIL_PUSH_TOKEN APPLE_SIGNIN_KEY APPLE_PUSH_KEY GOOGLE_APP_ACCOUNT GOOGLE_PLAY_PUSH_TOKEN; do
             val=$(printenv "OVERRIDE_$name" || true)
             [ -z "$val" ] && continue
             # a wrong Supabase key would take the site down: try it first, and keep the one in AGENT37_ENV if it fails.

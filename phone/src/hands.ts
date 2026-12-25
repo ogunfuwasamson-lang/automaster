@@ -74,13 +74,16 @@ function keep(sel: string) {
   return !!el;
 }
 // before a picture leaves the phone: private boxes as dots. says false when a private number is written anywhere else on
-// the page (a review page repeats answers as text), so no picture is taken at all
-function cover(a: { on: boolean; values: string[] }) {
+// the page (a review page repeats answers as text), so no picture is taken at all. "shapes": a number the phone keeps but
+// can't open without the student's finger is known by its first and last two characters, written as a pattern
+function cover(a: { on: boolean; values: string[]; shapes?: string[] }) {
   const w = window as unknown as { __ivKept?: HTMLElement[] };
   for (const el of w.__ivKept ?? []) if (el.isConnected) el.style.setProperty("-webkit-text-security", a.on ? "disc" : "none", "important");
   const flat = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
   const text = a.on && a.values.length ? flat(document.body?.innerText ?? "") : "";
-  return !a.values.some((v) => flat(v).length >= 5 && text.includes(flat(v)));
+  if (a.values.some((v) => flat(v).length >= 5 && text.includes(flat(v)))) return false;
+  const all = a.on && a.shapes?.length ? (document.body?.innerText ?? "") : "";
+  return !(a.shapes ?? []).some((p) => all && new RegExp(p, "i").test(all));
 }
 
 // first thing in every frame, and again when the page comes back: tells the app the frame is there, when it leaves, and
@@ -90,11 +93,20 @@ function hello() {
   if (w.__ivFrame) return;
   const id = (w.__ivFrame = "f" + Math.random().toString(36).slice(2, 11));
   const main = window === window.top;
+  // held on to from the start: on an older android this runs beside the site's own scripts, and the app takes it away
+  // from them once this has it
+  const app = w.webkit?.messageHandlers?.ivyward ?? w.ivyward;
   const tell = (w.__ivTell = (m: object) => {
-    const s = JSON.stringify({ frame: id, main, ...m });
-    const ios = w.webkit?.messageHandlers?.ivyward;
-    if (ios) ios.postMessage(s);
-    else w.ivyward?.postMessage(s);
+    // an old library (prototype.js) teaches arrays and texts to write themselves out wrongly: not while this does
+    const taught = [Array.prototype, String.prototype, Number.prototype].map((p) => [p, Object.getOwnPropertyDescriptor(p, "toJSON")] as const);
+    for (const [p, had] of taught) if (had) delete (p as { toJSON?: unknown }).toJSON;
+    let s: string;
+    try {
+      s = JSON.stringify({ frame: id, main, ...m });
+    } finally {
+      for (const [p, had] of taught) if (had) Object.defineProperty(p, "toJSON", had);
+    }
+    app?.postMessage(s);
   });
   const here = () => tell({ kind: "here", url: location.href });
   here();

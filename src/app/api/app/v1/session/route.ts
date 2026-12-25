@@ -11,6 +11,7 @@ const Body = z.object({
   timezone: z.string().max(60).optional(),
   name: z.string().trim().min(1).max(120).optional(),
   appleCode: z.string().max(400).optional(),
+  platform: z.enum(["ios", "android"]).optional(), // an iPhone app from before the Android one says nothing
 });
 
 // once after every sign-in

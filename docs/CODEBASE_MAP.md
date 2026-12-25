@@ -190,10 +190,12 @@ The iPhone app has its own repository; what it reads and sends is in `docs/APP_A
 | `lib/app/contract.ts`, `scripts/app-models.mjs`, `tests/app-samples.ts` | The shape of every answer, written out as the app's own Swift types, and made-up answers the app's previews and tests run on. Change a view, run both, and the app won't build until it handles the change |
 | `lib/phone.ts` | A form that needs the applicant's own device: the app on their phone by default, Chrome when they have no app, the site refuses phones, or they chose it (`ownBrowser()`) |
 | `phone/src/` | The third home of the form engine: `phone-page.ts` (the page, driven through the app), `hands.ts` (the only code that runs in the school's page), `run.ts` (one run), `main.ts` (the calls between app and engine), `mask.ts` (private numbers never leave the phone) |
-| `lib/push.ts`, `lib/push-rules.ts` | Alerts and the live card on the Lock Screen, sent once a minute from the notices we already raise; which go, how they're worded and when they wait for the morning |
+| `lib/push.ts`, `lib/push-rules.ts`, `lib/fcm.ts` | Alerts, and the card that follows a form (the Lock Screen on iPhone, the notification shade on Android), sent once a minute from the notices we already raise; which go, how they're worded and when they wait for the morning. Apple's way in is in `push.ts`, Google's in `fcm.ts`; an Android phone without Google's services asks `api/app/v1/alerts` itself |
 | `lib/apple-keys.ts`, `lib/apple-account.ts`, `lib/apple-store.ts` | Signed notes to and from Apple; Sign in with Apple, given back when an account is deleted; credits and Pro bought in the app, refunds and renewals (`app/api/billing/apple`) |
+| `lib/google-keys.ts`, `lib/google-store.ts` | Passes for Google's own services, from one service account; credits and Pro bought through Google Play: each purchase is looked up with Google before anything is granted, refunds and renewals come to `app/api/billing/google` |
+| `lib/store-purchases.ts` | What both stores share: whose purchase it is, granting it once, taking it back on a refund |
 | `lib/connected.ts` | What follows once Gmail or Calendar is connected, for the website and the app alike |
-| `lib/app-store.ts`, `app/(app)/get-app/` | Where the website offers the app first, once `APP_STORE_URL` is set |
+| `lib/app-store.ts`, `app/(app)/get-app/`, `app/api/public/android-app/` | Where the website offers the app first, once `APP_STORE_URL` or `PLAY_STORE_URL` is set; the note that lets our links open in the Android app (`/.well-known/assetlinks.json`, once `ANDROID_CERTS` is set) |
 | `app/api/auth/email-code/route.ts` | Signing in with an emailed code; Apple's reviewer signs in with a password (`APP_REVIEW_EMAIL`) |
 | `0059_phone_apps.sql` | Installs and their alert addresses, live cards, store purchases, Apple's sign-in keys, alert choices, the yes to AI reading their details |
 
