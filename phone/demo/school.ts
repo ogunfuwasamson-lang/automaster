@@ -39,6 +39,14 @@ dl{margin:18px 0}dt{color:#666;font-size:13px;margin-top:12px}dd{margin:0}`;
 const page = (title: string, body: string) =>
   `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${title}</title><style>${STYLE}</style></head><body><div class="bar"><a href="/">Halden Technical University</a><a class="r" href="/help">Help</a></div><main>${body}</main></body></html>`;
 const bare = (title: string, body: string) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${title}</title><style>${STYLE}main{padding:0 2px 20px}</style></head><body><main>${body}</main></body></html>`;
+// the last page lists the answers in the form's own words, with the passport's three lists as one date
+const ASKED: Record<string, string> = { given: "Given name", family: "Family name", dob: "Date of birth", phone: "Mobile phone", citizenship: "Country of citizenship", passport: "Passport number", expiry: "Passport expiry date", issued: "Country that issued your passport", institution: "Name of university or college", degree: "Degree awarded", city: "City you live in", childcare: "Will you bring children who need childcare?", signature: "Electronic signature" };
+const listed = (a: Record<string, string>) => {
+  const { ped, pem, pey, dob, ...rest } = a;
+  const day = (y: string, m: string, d: string) => `${Number(d)} ${MONTHS[Number(m) - 1] ?? m} ${y}`;
+  const all: Record<string, string> = { ...rest, dob: /^\d{4}-\d\d-\d\d$/.test(dob ?? "") ? day(dob.slice(0, 4), dob.slice(5, 7), dob.slice(8)) : dob, expiry: pey ? day(pey, pem, ped) : "" };
+  return Object.entries(ASKED).flatMap(([k, q]) => (all[k] ? [`<dt>${q}</dt><dd>${esc(all[k])}</dd>`] : [])).join("");
+};
 const opts = (xs: string[]) => `<option value="">Select...</option>${xs.map((x) => `<option>${x}</option>`).join("")}`;
 const COUNTRIES = ["Canada", "Ghana", "Kenya", "Niger", "Nigeria", "Norway", "United Kingdom"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -99,7 +107,7 @@ export function demoSchool({ fee = true }: { fee?: boolean } = {}): School {
       <label for="sg">Electronic signature: type your full name *</label><input id="sg" name="signature" required>
       <button type="submit">Save and continue</button></form>
       <script>customElements.define("school-field",class extends HTMLElement{connectedCallback(){const r=this.attachShadow({mode:"open"});r.innerHTML='<label for="x" style="display:block;margin:18px 0 6px;font-weight:700;font-size:15px">'+this.getAttribute("label")+' *</label><input id="x" required style="font:inherit;width:100%;height:44px;padding:0 11px;border:1px solid #9a9a9a;border-radius:3px;box-sizing:border-box">';const h=document.createElement("input");h.type="hidden";h.name=this.getAttribute("name");this.after(h);r.querySelector("input").addEventListener("change",e=>h.value=e.target.value)}})</script>`),
-    5: () => page("Review your application", `<p class="step">Page 5 of 5</p><h1>5. Review your application</h1><p>Check every answer. You can't change them after you submit.</p><dl>${Object.entries(s.answers).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl><p>Files: ${s.files.map((f) => esc(f.replace(/^\w+: | \(\d+ bytes\)$/g, ""))).join(", ")}</p>
+    5: () => page("Review your application", `<p class="step">Page 5 of 5</p><h1>5. Review your application</h1><p>Check every answer. You can't change them after you submit.</p><dl>${listed(s.answers)}</dl><p>Files: ${s.files.map((f) => esc(f.replace(/^\w+: | \(\d+ bytes\)$/g, ""))).join(", ")}</p>
       <form method="post" action="/apply/submit" id="last"><input type="hidden" name="trusted" value="no"><button type="submit">Submit application</button></form>
       <script>document.querySelector("#last button").addEventListener("click",e=>{document.querySelector("#last [name=trusted]").value=e.isTrusted?"yes":"no";if(!confirm("Submit your application now?"))e.preventDefault()})</script>`),
   };

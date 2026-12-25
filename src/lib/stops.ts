@@ -162,7 +162,8 @@ export function stopItems(input: { jobs: StopJob[]; apps: StopApp[]; cords: Stop
   const p = input.platform;
   if (p && p.aiPausedUntil > now)
     out.push({ kind: "ai_paused", userId: null, applicationId: null, jobId: null, label: "AI provider", detail: "Every AI call waits", since: null, until: new Date(p.aiPausedUntil).toISOString() });
-  if (p && p.dueJobs > 0 && (!p.lastPickedUp || now - ms(p.lastPickedUp) > QUEUE_STALL_MS))
+  // while the AI is paused nothing is picked up on purpose (lib/jobs): that's the pause, not a stalled worker
+  if (p && p.aiPausedUntil <= now && p.dueJobs > 0 && (!p.lastPickedUp || now - ms(p.lastPickedUp) > QUEUE_STALL_MS))
     out.push({ kind: "queue_stalled", userId: null, applicationId: null, jobId: null, label: "Job worker", detail: `${p.dueJobs} due${p.lastPickedUp ? "" : ", none ever picked up"}`, since: p.oldestDue, until: null });
   for (const j of input.jobs) {
     const kind = jobStop(j, now);

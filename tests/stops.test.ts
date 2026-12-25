@@ -103,7 +103,10 @@ describe("applications", () => {
 describe("items and groups", () => {
   it("adds the platform's own stops", () => {
     const items = stopItems({ jobs: [], apps: [], cords: [], platform: { aiPausedUntil: NOW + 600_000, lastPickedUp: new Date(NOW - 30 * 60_000).toISOString(), dueJobs: 12, oldestDue: new Date(NOW - 40 * 60_000).toISOString() } }, NOW);
-    expect(items.map((i) => i.kind)).toEqual(["ai_paused", "queue_stalled"]);
+    // nothing is picked up while the AI is paused, on purpose: that isn't a stalled worker
+    expect(items.map((i) => i.kind)).toEqual(["ai_paused"]);
+    const stalled = stopItems({ jobs: [], apps: [], cords: [], platform: { aiPausedUntil: 0, lastPickedUp: new Date(NOW - 30 * 60_000).toISOString(), dueJobs: 12, oldestDue: new Date(NOW - 40 * 60_000).toISOString() } }, NOW);
+    expect(stalled.map((i) => i.kind)).toEqual(["queue_stalled"]);
     const fine = stopItems({ jobs: [], apps: [], cords: [], platform: { aiPausedUntil: 0, lastPickedUp: new Date(NOW - 60_000).toISOString(), dueJobs: 12, oldestDue: null } }, NOW);
     expect(fine).toEqual([]);
   });
