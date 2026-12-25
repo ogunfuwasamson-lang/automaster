@@ -187,7 +187,7 @@ export function Matcher({ regions: allRegions, initial }: { regions: Record<stri
             <section className="rounded-2xl border border-accent/30 bg-accent/[0.04] p-5 sm:p-6">
               <p className="text-[19px] font-bold tracking-[-0.02em]">{matches.length ? "Save these, and get your fit score on each" : "Let your agents search for you"}</p>
               <p className="mt-1.5 max-w-2xl text-[15px] leading-relaxed text-muted">
-                Add your CV and Ivyward AI scores how well you fit each programme, finds scholarships you qualify for, and keeps searching: new matches every morning. When you&apos;re ready, it drafts your essays and fills in the application forms. Nothing goes to a school until you sign.
+                Add your CV and Ivyward AI scores how well you fit each programme, finds scholarships you qualify for, and keeps searching: new matches every morning. When you&apos;re ready, it drafts your essays and fills in the application forms. No application goes to a school until you sign it.
               </p>
               <ButtonLink href={signup} size="lg" className="mt-4">Start for free</ButtonLink>
             </section>

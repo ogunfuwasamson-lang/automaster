@@ -46,6 +46,10 @@ function yourHeading(reason: string | null, school: string, fee: number | null):
       return "Applications aren't open for this intake";
     case "review":
       return "Check one thing before it's submitted";
+    case "byhand":
+      return "Fill in this one yourself";
+    case "test":
+      return "This is a test account";
     default:
       return "One step needs you";
   }
@@ -65,6 +69,8 @@ const CAPTION: Record<string, string> = {
   personal: "Only you",
   closed: "Closed",
   review: "Your check",
+  byhand: "Only you",
+  test: "Test",
 };
 // what the agents are doing, by the stop they're on
 const WORKING: Record<string, string> = {

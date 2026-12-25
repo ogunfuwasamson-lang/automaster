@@ -113,6 +113,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     if (b.action === "mark_submitted") {
       if (status !== "packet_approved") return NextResponse.json({ error: "approve the packet first" }, { status: 400 });
       await move("submitted");
+      await resolve(uid, `byhand:${id}`).catch(() => {});
       // the agents prepared it: the credits set aside for it are spent (lib/wallet)
       await settleHold(uid, id).catch(() => {});
       await logEvent({ userId: uid, actor: "user", action: "application.submitted", applicationId: id, programId: app.program_id, channel: "portal" });

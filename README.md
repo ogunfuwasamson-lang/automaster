@@ -135,7 +135,7 @@ server is in [docs/APP_API.md](docs/APP_API.md); this is how they fit:
 - **passport and ID numbers stay on the phone**, in its own safe. the server only learns that they were filled in.
 
 env: `APPLE_TEAM_ID`, `APPLE_BUNDLE_ID`, `APPLE_SIGNIN_KEY_ID`, `APPLE_SIGNIN_KEY`, `APPLE_PUSH_KEY_ID`,
-`APPLE_PUSH_KEY`, `APP_REVIEW_EMAIL`, `APP_OLDEST_VERSION`, `APP_GOOGLE_SIGNIN`, `APP_STORE_URL`. for Android:
+`APPLE_PUSH_KEY`, `APP_REVIEW_EMAIL`, `LEFT_OUT_SITES`, `APP_OLDEST_VERSION`, `APP_GOOGLE_SIGNIN`, `APP_STORE_URL`. for Android:
 `GOOGLE_APP_ACCOUNT` (one service account, for alerts and purchases), `FIREBASE_APP`, `GOOGLE_PLAY_PUSH_TOKEN`,
 `ANDROID_PACKAGE`, `ANDROID_CERTS`, `PLAY_STORE_URL`. without them the app still works: no alerts through Google, and
 nothing sold through Google Play.

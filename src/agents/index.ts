@@ -1,7 +1,6 @@
 import "server-only";
 import type { Job } from "@/lib/queue";
-import { setRunner } from "@/lib/runner-state";
-import { isShowAccount, SHOW_NOTE } from "@/lib/show-account";
+import { keepAway, keptAway } from "@/lib/kept-away";
 import { system } from "./system";
 import { intake } from "./intake";
 import { curator } from "./curator";
@@ -27,16 +26,18 @@ import { funding } from "./funding";
 
 export type Handler = (job: Job) => Promise<Record<string, unknown> | void>;
 
-// what opens a school's own site: for everyone but the account the stores' reviewers sign in with (lib/show-account)
+// what opens a school's own site: not for the stores' reviewers' account, and not at a university that asked us to stay
+// away (lib/kept-away)
 const onSites = (all: Record<string, Handler>): Record<string, Handler> =>
   Object.fromEntries(
     Object.entries(all).map(([name, run]) => [
       name,
       async (job: Job) => {
-        if (!(await isShowAccount(job.user_id))) return run(job);
         const { applicationId } = job.payload as { applicationId?: string };
-        if (applicationId) await setRunner(applicationId, { runner_status: "needs_you", runner_note: SHOW_NOTE });
-        return { skipped: "a test account: nothing is sent to a real school" };
+        const away = await keptAway(job.user_id, applicationId);
+        if (!away) return run(job);
+        if (applicationId) await keepAway(job.user_id, applicationId, away);
+        return { skipped: away.reason === "test" ? "a test account: nothing is sent to a real school" : "this school asked for no agents on its site" };
       },
     ]),
   );

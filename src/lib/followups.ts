@@ -11,6 +11,7 @@ import { sendInvite } from "@/lib/calendar";
 import { htmlToText } from "@/lib/mail-text";
 import { landing } from "@/lib/net-guard";
 import { decideAt } from "@/lib/decision-words";
+import { leftOut } from "@/lib/left-out";
 import { hostOfUrl, mayFillAt, siteOf } from "@/lib/site-trust";
 import { schoolSites } from "@/lib/school-sites";
 
@@ -222,7 +223,8 @@ export async function createFollowup(userId: string, f: NewFollowup): Promise<Ma
   // a form the agents could do: where the link really leads, and whether that's a site they may fill in on
   const url = f.act && f.url ? await landing(f.url).catch(() => f.url) : f.url;
   const where = hostOfUrl(url);
-  const own = !!url && mayFillAt(url, [...(await schoolSites(userId, f.applicationId)), ...(f.sites ?? [])]);
+  const sites = [...(await schoolSites(userId, f.applicationId)), ...(f.sites ?? [])];
+  const own = !!url && mayFillAt(url, sites) && !leftOut([url, ...sites]);
   const may = f.act && own;
   const { data: row, error } = await db
     .from("followups")

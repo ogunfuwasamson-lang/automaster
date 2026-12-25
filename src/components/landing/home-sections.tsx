@@ -75,7 +75,7 @@ export function Hero({ countries, defaultCountry, invite }: { countries: string[
             <Check className="size-4 text-go" strokeWidth={2.4} aria-hidden /> Free to start, with {CREDITS.welcome} credits
           </li>
           <li className="flex items-center gap-2">
-            <Check className="size-4 text-go" strokeWidth={2.4} aria-hidden /> Nothing goes to a school until you sign
+            <Check className="size-4 text-go" strokeWidth={2.4} aria-hidden /> No application goes to a school until you sign it
           </li>
           <li>
             <a href={whatsappStartUrl(invite)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 font-semibold text-foreground underline decoration-line underline-offset-4 hover:decoration-foreground sm:min-h-0">
@@ -451,7 +451,7 @@ export function Compare() {
 // ---------- you stay in charge ----------
 
 const CONTROL: [LucideIcon, string, string][] = [
-  [PenLine, "You sign every application", "Nothing goes to a school until you’ve read it and signed."],
+  [PenLine, "You sign every application", "No application goes to a school until you’ve read it and signed it."],
   [Check, "Every fact is yours", "Agents use only what’s in your profile. When documents disagree, you pick."],
   [Undo2, "Emails you can take back", "Outgoing emails wait a few minutes, so you can undo them."],
   [Landmark, "Government forms stay yours", "Your visa answers are prepared; you fill in and submit the form."],
@@ -636,7 +636,7 @@ export function Closing({ invite }: { invite: string | null }) {
           {SITE.tagline}
         </h2>
         <p className="mx-auto mt-[18px] max-w-[520px] text-[16.5px] leading-relaxed text-muted lg:mt-[26px] lg:text-[18px]">
-          Upload your CV and watch your shortlist take shape in minutes. Free, and nothing goes to a school until you sign.
+          Upload your CV and watch your shortlist take shape in minutes. Free, and no application goes to a school until you sign it.
         </p>
         <div className="mt-7 flex flex-col gap-2.5 sm:flex-row sm:justify-center sm:gap-3 lg:mt-9">
           <Link href={SIGNUP} className={pill("ink", "lg")}>

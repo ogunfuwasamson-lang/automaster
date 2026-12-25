@@ -2,6 +2,7 @@ import { NextResponse, after, type NextRequest } from "next/server";
 import * as z from "zod/v4";
 import { requireUser } from "@/lib/supabase/server";
 import { admin } from "@/lib/supabase/admin";
+import { keepAway, keptAway } from "@/lib/kept-away";
 import { runLiveSession } from "@/lib/live";
 
 export const runtime = "nodejs";
@@ -17,6 +18,13 @@ export async function POST(req: NextRequest) {
   const { data: app } = await db.from("applications").select("id, status").eq("id", parsed.data.applicationId).eq("user_id", auth.user.id).maybeSingle();
   if (!app) return NextResponse.json({ error: "not found" }, { status: 404 });
   if (app.status !== "packet_approved") return NextResponse.json({ error: "approve and sign the packet first" }, { status: 400 });
+
+  // this opens the school's own site, and agents drive it (lib/kept-away)
+  const away = await keptAway(auth.user.id, app.id);
+  if (away) {
+    await keepAway(auth.user.id, app.id, away);
+    return NextResponse.json({ error: `${away.note}.` }, { status: 409 });
+  }
 
   // one live browser per application: reuse a running one
   const fresh = new Date(Date.now() - 60_000).toISOString();

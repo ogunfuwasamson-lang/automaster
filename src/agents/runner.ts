@@ -35,6 +35,7 @@ import { ensureAiWorks, isOutage, tripAi } from "@/lib/ai-health";
 import { decideAt } from "@/lib/decision-words";
 import { askToFill, ELSEWHERE, type FollowupRow, type FormOk, say, WAITING } from "@/lib/followups";
 import { schoolSites } from "@/lib/school-sites";
+import { anyLeftOut, leftOut } from "@/lib/left-out";
 import { hostOfUrl, mayFillAt, siteOf } from "@/lib/site-trust";
 import { caught, counted } from "@/lib/caught";
 import { agentsHeld, effortToday, liveActive, movingAgain, type RunnerState, RUNS_PER_DAY, setRunner, stallAlert, userHalted } from "@/lib/runner-state";
@@ -131,6 +132,11 @@ export const runner: Record<string, Handler> = {
     if (!f || !f.url || !["queued", "working"].includes(f.status)) return { skipped: "nothing to do" };
     const st = (f.state ?? {}) as RunnerState & { runs?: number; ok?: FormOk };
     const siteAt = (u: string | null | undefined) => siteOf(hostOfUrl(u));
+    // a school that asked us to stay off its site since this was made
+    if (anyLeftOut() && leftOut([f.url, ...(await schoolSites(job.user_id, f.application_id))])) {
+      await db.from("followups").update({ status: "needs_you", result_note: "this school asks applicants to fill in its forms without an agent: yours to fill in", updated_at: new Date().toISOString() }).eq("id", followupId);
+      return { skipped: "this school asked for no agents on its site" };
+    }
     // never on the email's say-so: the applicant was shown the site and said yes to it (lib/followups). One queued
     // before that was asked, or that has since moved, is asked now
     if (!st.ok || st.ok.site !== siteAt(f.url)) {

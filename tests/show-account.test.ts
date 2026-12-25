@@ -13,6 +13,8 @@ vi.mock("@/agents/runner", () => ({ runner: { "runner.run": async (j: { user_id:
 import { HANDLERS } from "@/agents/index";
 import { schedule, sendDue } from "@/lib/outbox";
 import { isShowAccount, SHOW_NOTE } from "@/lib/show-account";
+import { actionFor } from "@/lib/app/applications";
+import { portalSentence } from "@/lib/portal-progress";
 
 const letter = (user: string) => ({ id: `m-${user}`, user_id: user, thread_id: `t-${user}`, status: "draft", attempts: 0, direction: "out", to_email: "admissions@kingsbridge.example", subject: "Fee waiver", body: "Dear team", purpose: "fee_waiver", send_after: null, threads: { application_id: `a-${user}`, applications: null, contacts: null } });
 beforeEach(() => {
@@ -22,7 +24,7 @@ beforeEach(() => {
   S.opened = [];
   S.db = memoryDb({
     profiles: [{ id: "show", email: "reviewer@example.com" }, { id: "ada", email: "ada@example.com" }],
-    applications: [{ id: "a-show", user_id: "show" }, { id: "a-ada", user_id: "ada" }],
+    applications: [{ id: "a-show", user_id: "show", status: "packet_approved", runner_status: "ready" }, { id: "a-ada", user_id: "ada", status: "packet_approved", runner_status: "ready" }],
     threads: [{ id: "t-show" }, { id: "t-ada" }],
     messages: [letter("show"), letter("ada")],
     ripcords: [], contacts: [],
@@ -51,5 +53,11 @@ it("never opens a school's site for it", async () => {
   expect(await HANDLERS["runner.run"](job("ada"))).toEqual({ outcome: "opened" });
   expect(await HANDLERS["runner.run"](job("show"))).toMatchObject({ skipped: expect.stringContaining("test account") });
   expect(S.opened).toEqual(["ada"]);
-  expect(S.db.tables.applications[0]).toMatchObject({ runner_status: "needs_you", runner_note: SHOW_NOTE });
+  expect(S.db.tables.applications[0]).toMatchObject({ runner_status: "needs_you", runner_note: SHOW_NOTE, runner_state: { reason: "test" } });
+});
+it("tells a reviewer why it stopped, and where to see a form being filled in", () => {
+  // without a reason of its own this read "Ivyward is working on it", and a reviewer waited for something that never came
+  const v = { status: "packet_approved", runnerStatus: "needs_you", reason: "test", note: SHOW_NOTE, school: "Kingsbridge" };
+  expect(portalSentence(v)).toContain("This is a test account, so nothing is sent to Kingsbridge.");
+  expect(actionFor({ id: "a", status: "packet_approved", reason: "test", who: "you", ready: 0, left: 0, asked: 0, closed: false })).toEqual({ label: "Watch a form being filled in", href: "/help" });
 });

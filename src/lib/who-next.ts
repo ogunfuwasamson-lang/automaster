@@ -35,6 +35,8 @@ const STEP: Record<string, string> = {
   personal: "fill in your identity details on the form",
   closed: "the school isn't taking applications now",
   review: "check it before it goes",
+  byhand: "fill in this one yourself",
+  test: "a test account: nothing is sent",
 };
 
 export function turnOf(a: TurnApp): Turn {

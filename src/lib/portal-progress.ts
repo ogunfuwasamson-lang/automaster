@@ -8,7 +8,7 @@ export type Stage = { key: StageKey; label: string; state: "done" | "now" | "nex
 
 // the stops where the next step is the applicant's. every other stop (stuck on a page, a run that failed, a hang,
 // a portal we couldn't find) is ours: the operator is told and the applicant isn't asked to debug it
-export const YOURS = new Set(["account", "login", "verification", "payment", "unpaid", "captcha", "blocked", "question", "missing", "documents", "personal", "closed", "review", "credits", "phone"]);
+export const YOURS = new Set(["account", "login", "verification", "payment", "unpaid", "captcha", "blocked", "question", "missing", "documents", "personal", "closed", "review", "credits", "phone", "byhand", "test"]);
 
 // the form is being filled in on the applicant's own device, not in our cloud browser: no cloud job runs it
 export const onTheirDevice = (mode: string | null | undefined) => mode === "extension" || mode === "phone";
@@ -160,6 +160,10 @@ export function portalSentence(v: PortalInput): string {
         return `${school}'s site says applications aren't open for this intake.`;
       case "review":
         return "Check one thing before it's submitted.";
+      case "byhand":
+        return `${school} asks applicants to fill in its form without an agent. Open its site, copy your answers across, then tell us it's sent.`;
+      case "test":
+        return `This is a test account, so nothing is sent to ${school}. To see a form being filled in, open Help, then "Watch agents fill in a form".`;
     }
   }
   if (v.runnerStatus === "ready" || v.runnerStatus === "running") {
