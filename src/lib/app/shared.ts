@@ -3,6 +3,7 @@ import "server-only";
 import { looksFor, lookOf, type Look } from "@/lib/app/looks";
 import { daysTo } from "@/lib/deadline";
 import { decidesIn } from "@/lib/decision-words";
+import { applicationPlatform, hostOfUrl, openHosting, sameSite } from "@/lib/site-trust";
 import type { Auth } from "@/lib/app/http";
 
 // what every screen of the apps shares. dates leave here as "2027-01-31" or an ISO time and the phone words them in
@@ -18,30 +19,37 @@ export function shortName(name: string): string {
   return cut.length >= 3 && !/^(the|state|national|open|new|city|technical)$/i.test(cut) ? cut : base;
 }
 
-export type Book = { of(s: RawSchool): School };
+export type Book = { of(s: RawSchool): School; /** The school an address belongs to, if it's one of theirs. */ at(email: string | null | undefined): School | null };
 const idOf = (s: RawSchool) => s.id ?? s.name; // the design preview's schools have no id
 
 // the applicant's schools with their looks. two that shorten to the same word ("Boston University", "Boston
 // College") both keep their full name
 export async function schoolBook(sb: Auth["sb"]): Promise<Book> {
-  const { data } = await sb.from("applications").select("created_at, programs(schools(id, name))").order("created_at").limit(1000);
-  const mine = ((data ?? []) as unknown as { created_at: string; programs: { schools: { id: string; name: string } | null } | null }[]).flatMap((a) => (a.programs?.schools ? [{ id: idOf(a.programs.schools), name: a.programs.schools.name, at: a.created_at ?? "" }] : []));
+  const { data } = await sb.from("applications").select("created_at, programs(schools(id, name, city, country, website))").order("created_at").limit(1000);
+  const mine = ((data ?? []) as unknown as { created_at: string; programs: { schools: (RawSchool & { website?: string | null }) | null } | null }[]).flatMap((a) => (a.programs?.schools ? [{ ...a.programs.schools, id: idOf(a.programs.schools), at: a.created_at ?? "" }] : []));
   return bookOf(mine);
 }
 
-export function bookOf(mine: { id: string; name: string; at: string }[]): Book {
+export function bookOf(mine: (RawSchool & { at: string; website?: string | null })[]): Book {
   const looks = looksFor(mine);
   const seen = new Map<string, Set<string>>();
   for (const s of mine) seen.set(shortName(s.name), (seen.get(shortName(s.name)) ?? new Set()).add(s.id));
+  const of = (s: RawSchool): School => ({
+    id: idOf(s),
+    name: s.name,
+    short: (seen.get(shortName(s.name))?.size ?? 0) > 1 ? s.name.split(",")[0].trim() : shortName(s.name),
+    city: s.city ?? null,
+    country: s.country ?? null,
+    look: looks.get(idOf(s)) ?? lookOf(idOf(s)),
+  });
   return {
-    of: (s) => ({
-      id: idOf(s),
-      name: s.name,
-      short: (seen.get(shortName(s.name))?.size ?? 0) > 1 ? s.name.split(",")[0].trim() : shortName(s.name),
-      city: s.city ?? null,
-      country: s.country ?? null,
-      look: looks.get(idOf(s)) ?? lookOf(idOf(s)),
-    }),
+    of,
+    at(email) {
+      const host = (email ?? "").trim().toLowerCase().split("@")[1] ?? "";
+      if (!host || openHosting(host) || applicationPlatform(host)) return null;
+      const s = mine.find((x) => sameSite(host, hostOfUrl(x.website ?? "")));
+      return s ? of(s) : null;
+    },
   };
 }
 
@@ -87,5 +95,18 @@ export function essayCount(arts: ArtRow[] | null | undefined): { total: number; 
 export const firstNameOf = calledFrom;
 export const initialsOf = (name: string | null | undefined, email?: string | null) =>
   (name ?? "").trim().split(/\s+/).filter(Boolean).filter((_, i, a) => i === 0 || i === a.length - 1).map((w) => w[0]!.toUpperCase()).join("") || (email?.[0] ?? "I").toUpperCase();
+
+// the start of something longer, as far as it makes sense by itself: its first sentence when that fits a line or two on
+// a phone, else up to its first pause. null when neither does: no line reads better than half of one
+export function brief(text: string | null | undefined, most = 72): string | null {
+  const t = (text ?? "").replace(/\s+/g, " ").trim();
+  const end = /^.{10,}?[^.\s]{2}(?<!\b(?:Dr|Mr|Ms|Mrs|Prof|St|No))([.?!])(?=\s+["“‘']?[A-Z0-9]|$)/.exec(t);
+  const first = (end ? end[0] : t).replace(/[.!]$/, "");
+  if (first.length <= most) return first || null;
+  const start = first.slice(0, most);
+  const at = Math.max(start.lastIndexOf(": "), start.lastIndexOf("; "));
+  const cut = at >= 20 ? at : start.lastIndexOf(", ");
+  return cut >= 20 ? first.slice(0, cut) : null;
+}
 
 export const sentence = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);

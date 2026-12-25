@@ -72,6 +72,8 @@ ${FAQ.map(([q, a]) => `### ${q}\n\n${a}`).join("\n\n")}
 - Every guide, scholarship, university, study-abroad and feature page is also available as markdown at ${SITE.url}/md/<section>/<slug>, or at its own address with \`Accept: text/markdown\`
 - [Privacy](${SITE.url}/privacy): what Ivyward keeps, how Gmail is connected, and your controls
 - [Terms](${SITE.url}/terms)
+- [Help and support](${SITE.url}/support): how to reach a person
+- [Delete your account](${SITE.url}/delete-account): how, what goes and what stays
 - [Sign up](${SITE.url}/login?mode=signup)
 
 ## What the agents do

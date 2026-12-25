@@ -23,6 +23,11 @@ export function isOutage(e: unknown): boolean {
   return (e as { name?: string })?.name === "AiUnavailable" || /AI is paused until/i.test(String((e as { message?: string })?.message ?? e)) || isAccountError(e);
 }
 
+// what someone waiting for an answer reads meanwhile: it's on our side, and not about anything of theirs. never a 402:
+// to the apps that means "you need more credits", and they'd open the page that sells them
+export const RESTING = "Your agents are resting. It's on our side, and nothing is lost. Try again a little later.";
+export const resting = () => Response.json({ error: RESTING, code: "resting" }, { status: 503 });
+
 // is this provider error one that every other call will hit too?
 export function isAccountError(e: unknown) {
   const s = String((e as { message?: string })?.message ?? e);

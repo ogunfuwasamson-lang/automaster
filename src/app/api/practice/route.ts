@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import * as z from "zod/v4";
 import { requireUser } from "@/lib/supabase/server";
+import { isOutage, resting } from "@/lib/ai-health";
 import { practiceTurn } from "@/lib/practice";
 
 export const runtime = "nodejs";
@@ -17,6 +18,7 @@ export async function POST(req: NextRequest) {
   try {
     return NextResponse.json(await practiceTurn(auth.user.id, parsed.data));
   } catch (e) {
+    if (isOutage(e)) return resting();
     return NextResponse.json({ error: /budget:/.test(String(e)) ? "practice is paused until next month" : "couldn't continue the interview: try again" }, { status: 503 });
   }
 }

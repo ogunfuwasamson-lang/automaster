@@ -20,11 +20,22 @@ const bucket = {
     return { data: [], error: null };
   }),
 };
-const chain = () => ({ update: () => chain(), eq: () => chain(), in: async () => ({ error: null }) });
+let failClear = false;
+const touched: string[] = []; // what was asked of each table
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const chain = (table: string, did = ""): any => ({
+  update: (v: object) => chain(table, `cleared ${Object.keys(v).join(",")}`),
+  delete: () => chain(table, "deleted"),
+  select: () => chain(table, "read"),
+  eq: (k: string, v: string) => (touched.push(`${table} ${did} where ${k}=${v}`), chain(table, did)),
+  in: async () => ({ error: null }),
+  maybeSingle: async () => ({ data: { email: "Ada@Example.com" } }),
+  then: (done: (r: { error: { message: string } | null }) => void) => done({ error: failClear && table === "billing_events" ? { message: "the database is busy" } : null }),
+});
 
 vi.mock("@/lib/supabase/admin", () => ({
   admin: () => ({
-    from: () => chain(),
+    from: (table: string) => chain(table),
     storage: { from: () => bucket },
     auth: { admin: { deleteUser: async () => ((deleted = true), order.push("account deleted"), { error: null }) } },
   }),
@@ -57,6 +68,8 @@ beforeEach(() => {
   order = [];
   bachsDown = false;
   googleDown = false;
+  failClear = false;
+  touched.length = 0;
 });
 
 // review S9: listings stop at 1,000 entries, so files past them stayed in storage after the account was gone
@@ -73,6 +86,18 @@ describe("deleting an account", () => {
     failRemove = true;
     const r = await deleteAccount("u1");
     expect(r.ok).toBe(false);
+    expect(deleted).toBe(false);
+  });
+
+  // the privacy page and /delete-account say what stays: a payment's amount, date and reference, and nothing that names them
+  it("takes the payment company's record of who paid, and the address from the deadline emails", async () => {
+    expect(await deleteAccount("u1")).toEqual({ ok: true });
+    expect(touched).toContain("billing_events cleared raw where user_id=u1");
+    expect(touched).toContain("alert_subscribers deleted where email=ada@example.com");
+  });
+  it("keeps the account when that can't be cleared", async () => {
+    failClear = true;
+    expect(await deleteAccount("u1")).toMatchObject({ ok: false, error: expect.stringMatching(/still there/) });
     expect(deleted).toBe(false);
   });
 

@@ -2,7 +2,7 @@ import "server-only";
 import type { Auth } from "@/lib/app/http";
 import { agentLines, type AgentLine, type Work } from "@/lib/app/agent-lines";
 import { decisionOf, inOrder, type DecisionRow } from "@/lib/app/decide";
-import { daysLeft, essayCount, firstNameOf, initialsOf, schoolBook, todayIso, type ArtRow, type Book, type School } from "@/lib/app/shared";
+import { brief, daysLeft, essayCount, firstNameOf, initialsOf, schoolBook, todayIso, type ArtRow, type Book, type School } from "@/lib/app/shared";
 import { aiStatus } from "@/lib/ai-health";
 import { billingState } from "@/lib/billing";
 import { loadToday } from "@/lib/today-data";
@@ -45,6 +45,20 @@ type HomeApp = {
   programs: { name: string; degree: string | null; app_fee_usd: number | null; schools: { id: string; name: string; city: string | null; country: string | null } };
   artifacts: ArtRow[];
 };
+// a task's second line on a phone: one short line, under a title that already says what to do. the website has room for
+// the whole reason (lib/today, lib/waiting)
+const LINES: [RegExp, string][] = [
+  [/^sign:/, "It's written and fact-checked"],
+  [/^cv$/, "Every match is scored from it"],
+  [/^sharpen$/, "They decide your matches and your funding"],
+  [/^doc:/, "Your agents can't submit without it"],
+  [/^basics$/, "Every form asks for them first"],
+  [/^transcript$/, "Almost every school asks for it"],
+  [/^story$/, "Your essays are written from it"],
+  [/^gmail$/, "Your agents read the codes schools send"],
+  [/^chapter:/, "Answered once, used on every form"],
+];
+export const taskLine = (key: string, why?: string | null): string | null => LINES.find(([re]) => re.test(key))?.[1] ?? brief(why);
 const MINUTES: Record<string, number> = { sign: 10, approve: 10, draft: 5, ask: 1, run: 3, setup: 2 };
 const OPEN = ["shortlisted", "preparing", "ready_for_review", "packet_approved"];
 const SHOWN = 12;
@@ -149,12 +163,12 @@ export async function homeView({ sb, user }: Auth) {
     const item = "key" in w ? w : null;
     // the website asks for the app (or Chrome) when a school's site only lets the student's own device in. this is the app
     if (a && !a.runner_state?.phoneRefused && (/^\/(connect-chrome|get-app)/.test(w.href) || a.runner_state?.reason === "phone"))
-      return { key, kind, title: `Finish ${book.of(a.programs.schools).short}'s form with your agents`, body: "Their site only trusts your own device, so your agents fill it in here, in the app. You press Submit.", action: "Start", href: `/applications/${a.id}#form`, minutes: 5, urgent: true, school: book.of(a.programs.schools), applicationId: a.id, deadline: a.target_deadline ?? null, days: daysLeft(a.target_deadline, today), alt: null };
+      return { key, kind, title: `Finish ${book.of(a.programs.schools).short}'s form with your agents`, body: "Their site only lets your own phone in", action: "Start", href: `/applications/${a.id}#form`, minutes: 5, urgent: true, school: book.of(a.programs.schools), applicationId: a.id, deadline: a.target_deadline ?? null, days: daysLeft(a.target_deadline, today), alt: null };
     return {
       key,
       kind,
       title: shorten(w.title, a, book),
-      body: task?.why ?? item?.body ?? null,
+      body: taskLine(key, task?.why ?? item?.body),
       action: task?.cta ?? item?.action ?? "Open",
       href: w.href,
       minutes: task?.minutes ?? MINUTES[kind] ?? 2,

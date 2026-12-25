@@ -42,6 +42,8 @@ export function pageEntries(): MetadataRoute.Sitemap {
     ...SCHOLARSHIPS.map((s) => ({ url: `${SITE.url}/scholarships/${s.slug}`, lastModified: new Date(`${s.updated}T12:00:00Z`), changeFrequency: "monthly" as const, priority: 0.7 })),
     { url: `${SITE.url}/privacy`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${SITE.url}/terms`, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${SITE.url}/support`, changeFrequency: "yearly", priority: 0.4 },
+    { url: `${SITE.url}/delete-account`, changeFrequency: "yearly", priority: 0.2 },
   ];
 }
 

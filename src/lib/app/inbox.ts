@@ -1,13 +1,15 @@
 import "server-only";
 import type { Auth } from "@/lib/app/http";
 import { askAbout, decisionOf, type DecisionRow } from "@/lib/app/decide";
-import { appsBehind, schoolBook, sentence, type School, isId } from "@/lib/app/shared";
+import { appsBehind, brief, schoolBook, sentence, type Book, type School, isId } from "@/lib/app/shared";
+import { lookOf } from "@/lib/app/looks";
+import { sharedMail } from "@/lib/mail-trust";
 import { ELSEWHERE, WAITING } from "@/lib/followups";
 import { admin } from "@/lib/supabase/admin";
 import { gmailConfigured } from "@/lib/gmail";
 import { billingState, FUNDING_PURPOSES } from "@/lib/billing";
 import { CREDITS } from "@/lib/credit-prices";
-import { applicationPlatform, hostOfUrl, openHosting, sameSite } from "@/lib/site-trust";
+import { applicationPlatform, hostOfUrl, openHosting, sameSite, siteOf } from "@/lib/site-trust";
 import { USER_UNDO_SECONDS } from "@/lib/outbox";
 
 // every email with a school, one conversation per school, and the updates list. a draft never goes until they send it
@@ -46,21 +48,49 @@ const DRAFT = ["draft", "pending_approval", "failed"];
 
 type Talk = { key: string; threads: string[]; reply: string; school: School | null; name: string; applicationId: string | null; contact: string | null; messages: Msg[] };
 
-async function talks({ sb }: Auth): Promise<Talk[]> {
+const at = (email: string | null | undefined) => (email ?? "").trim().toLowerCase();
+const hostAt = (email: string | null | undefined) => at(email).split("@")[1] ?? "";
+// a university's own address, in whichever country: utoronto.ca can't be told from a shop's, but .edu and .ac.uk can
+const CAMPUS = /\.(edu|ac)(\.[a-z]{2})?$/;
+const PERSONAL = /^(reference_|sponsor_)/; // letters to somebody they know, whatever address that person writes from
+
+// who a conversation is with. its application says. without one: somebody they told us about, the school of theirs that
+// the address belongs to, the name on the email, and only then the address itself
+export function withWhom(t: { school: School | null; contact: { email: string | null; name: string | null } | null; messages: Pick<Msg, "direction" | "purpose" | "to_email" | "from_email" | "from_name">[] }, book: Pick<Book, "at">, people: Map<string, string>): { school: School | null; name: string } {
+  if (t.school) return { school: t.school, name: t.school.name.split(",")[0].trim() };
+  const last = [...t.messages].reverse().find((m) => m.direction === "in");
+  const email = at(t.contact?.email ?? last?.from_email ?? t.messages.find((m) => m.to_email)?.to_email);
+  const known = people.get(email);
+  if (known) return { school: null, name: known };
+  const school = t.messages.some((m) => PERSONAL.test(m.purpose ?? "")) ? null : book.at(email);
+  if (school) return { school, name: school.name.split(",")[0].trim() };
+  const host = hostAt(email);
+  const said = (t.contact?.name ?? last?.from_name ?? "").replace(/\s+via\s.+$/i, "").replace(/^["'\s]+|["'\s]+$/g, "");
+  const name = said && !said.includes("@") ? said : !host ? "A school" : sharedMail(host) ? email : siteOf(host);
+  return { school: CAMPUS.test(host) && !t.messages.some((m) => PERSONAL.test(m.purpose ?? "")) ? { id: siteOf(host), name, short: name, city: null, country: null, look: lookOf(siteOf(host)) } : null, name };
+}
+
+async function talks({ sb, user }: Auth): Promise<Talk[]> {
   const [book, res] = await Promise.all([schoolBook(sb), sb.from("threads").select(COLS).order("created_at", { ascending: false }).limit(300)]);
+  // the people they told us about, by address: only when some conversation has no application to say who it's with
+  const people = new Map<string, string>();
+  if (((res.data ?? []) as unknown as Raw[]).some((t) => !t.applications?.programs?.schools)) {
+    const [refs, givers] = await Promise.all([sb.from("recommenders").select("name, email").limit(100), admin().from("sponsor_contacts").select("name, email").eq("user_id", user.id).limit(100)]);
+    for (const p of [...(refs.data ?? []), ...(givers.data ?? [])] as { name: string | null; email: string | null }[]) if (p.name?.trim() && p.email) people.set(at(p.email), p.name.trim());
+  }
   const by = new Map<string, Talk>();
   for (const t of (res.data ?? []) as unknown as Raw[]) {
     const messages = (t.messages ?? []).filter((m) => m.status !== "cancelled");
     if (!messages.length) continue;
     const raw = t.applications?.programs?.schools ?? null;
-    const name = raw?.name ?? t.contacts?.name ?? t.contacts?.email?.split("@")[1] ?? messages.find((m) => m.to_email)?.to_email ?? "A school";
-    const key = t.application_id ?? (t.contacts ? name.toLowerCase() : `thread:${t.id}`);
+    const { school, name } = withWhom({ school: raw ? book.of(raw) : null, contact: t.contacts, messages }, book, people);
+    const key = t.application_id ?? (t.contacts ? at(t.contacts.email) || name.toLowerCase() : `thread:${t.id}`);
     const cur = by.get(key);
     if (cur) {
       cur.threads.push(t.id);
       cur.messages.push(...messages);
       cur.contact ??= t.contacts?.email ?? null;
-    } else by.set(key, { key, threads: [t.id], reply: t.id, school: raw ? book.of(raw) : null, name, applicationId: t.application_id, contact: t.contacts?.email ?? null, messages: [...messages] });
+    } else by.set(key, { key, threads: [t.id], reply: t.id, school, name, applicationId: t.application_id, contact: t.contacts?.email ?? null, messages: [...messages] });
   }
   const out = [...by.values()];
   for (const t of out) {
@@ -71,8 +101,38 @@ async function talks({ sb }: Auth): Promise<Talk[]> {
   return out.sort((a, b) => when(b.messages[b.messages.length - 1]).localeCompare(when(a.messages[a.messages.length - 1])));
 }
 
-// the newest thing worth reading on a conversation's line: what the agents said it means, else its subject
-const says = (m: Msg) => sentence((m.summary || m.subject || (m.body ?? "").replace(/\s+/g, " ").slice(0, 120) || "An email").trim());
+// what a letter of theirs is for, when it has no subject to go by
+const LETTER: Record<string, string> = {
+  fee_waiver: "Asking for the fee to be waived",
+  aid_reconsideration: "Asking for more aid",
+  assistantship_inquiry: "Asking about assistantships",
+  scholarship_inquiry: "Asking about scholarships",
+  supervisor_intro: "Introducing you to a supervisor",
+  reference_request: "Asking for a reference",
+  sponsor_request: "Asking for help with the cost",
+  sponsor_followup: "A reminder about helping with the cost",
+  deposit_waiver: "Asking for the deposit to be waived",
+  payment_plan: "Asking to pay in parts",
+  deferral_request: "Asking to start later",
+  loci: "Saying you'd still come",
+  offer_decline: "Saying no, kindly",
+  feedback_request: "Asking what to do better",
+  english_letter: "Asking for a letter about your English",
+  reply: "Your reply",
+};
+const subjectOf = (s: string | null) => (s ?? "").replace(/^\s*((re|fw|fwd|aw|sv|tr)\s*:\s*)+/i, "").trim();
+const HELLO = /^\s*(dear|hi|hello|good (morning|afternoon|evening)|greetings)\b[^\n,:]{0,60}[,:\n]\s*/i;
+
+// the newest thing worth reading on a conversation's line: what the agents said it means, else its subject, else what it
+// opens with once the greeting is past
+export const says = (m: Pick<Msg, "direction" | "summary" | "subject" | "purpose" | "body">): string =>
+  sentence((m.direction === "in" ? m.summary?.trim() : null) || subjectOf(m.subject) || (m.direction === "out" ? LETTER[m.purpose ?? ""] : null) || brief((m.body ?? "").replace(HELLO, "")) || (m.direction === "in" ? "An email" : "Your email"));
+
+// the line under it: what became of it. a draft and one about to go are said by the app itself, next to their buttons
+function became(m: Msg, asks: boolean): string | null {
+  if (m.direction === "in") return asks || !m.summary ? null : "You don't need to do anything";
+  return m.status === "sent" && m.to_email ? `Sent to ${m.to_email.trim()}` : null;
+}
 
 export async function messagesView(auth: Auth) {
   const [all, acct, cords] = await Promise.all([
@@ -90,10 +150,10 @@ export async function messagesView(auth: Auth) {
     return {
       id: t.threads[0],
       school: t.school,
-      name: t.school?.name ?? t.name,
+      name: t.name,
       applicationId: t.applicationId,
       title: says(shown),
-      detail: shown.direction === "in" ? (shown.summary && shown.subject ? shown.subject : null) : shown.to_email,
+      detail: became(shown, !!ask && !answered),
       at: when(shown),
       unread: t.messages.some((m) => m.direction === "in" && !m.read_at),
       count: t.messages.length,
@@ -160,7 +220,7 @@ export async function threadView(auth: Auth, id: string) {
     replyTo: t.reply,
     threads: t.threads,
     school: t.school,
-    name: t.school?.name ?? t.name,
+    name: t.name,
     contact: t.contact ?? [...t.messages].reverse().find((m) => m.direction === "in")?.from_email ?? null,
     application: app?.data ? { id: app.data.id as string, status: app.data.status as string, programme: (app.data.programs as unknown as { name: string }).name.split(" (")[0], deadline: app.data.target_deadline as string | null } : null,
     canSend: gmailConfigured() && acct.data?.status === "active",
@@ -210,7 +270,7 @@ export async function draftView(auth: Auth, id: string) {
   ]);
   const site = (at.data as unknown as { applications: { programs: { schools: { website: string | null } | null } | null } | null } | null)?.applications?.programs?.schools?.website;
   const t = all.find((x) => x.threads.includes(data.thread_id as string)) ?? null;
-  return { ...letter(data as unknown as Msg, true), thread: data.thread_id as string, school: t?.school ?? null, name: t?.school?.name ?? t?.name ?? null, applicationId: t?.applicationId ?? null, editable: DRAFT.includes(data.status as string), canSend: gmailConfigured() && acct.data?.status === "active", credits: bill && !bill.exempt && bill.bonusRequests < 1 ? CREDITS.request : 0, official: officialAt(to, site), about: whoTheyAre(known.data as Person | null), byAgents, waits: going ? (byAgents ? ((wait.data as { undo_seconds: number | null } | null)?.undo_seconds ?? 600) : USER_UNDO_SECONDS) : null };
+  return { ...letter(data as unknown as Msg, true), thread: data.thread_id as string, school: t?.school ?? null, name: t?.name ?? null, applicationId: t?.applicationId ?? null, editable: DRAFT.includes(data.status as string), canSend: gmailConfigured() && acct.data?.status === "active", credits: bill && !bill.exempt && bill.bonusRequests < 1 ? CREDITS.request : 0, official: officialAt(to, site), about: whoTheyAre(known.data as Person | null), byAgents, waits: going ? (byAgents ? ((wait.data as { undo_seconds: number | null } | null)?.undo_seconds ?? 600) : USER_UNDO_SECONDS) : null };
 }
 
 // what's new, newest first

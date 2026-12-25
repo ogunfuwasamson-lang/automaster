@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import * as z from "zod/v4";
 import { requireUser } from "@/lib/supabase/server";
 import { interviewTurn } from "@/agents/interviewer";
+import { isOutage, resting } from "@/lib/ai-health";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -26,19 +27,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ sessionId, ...out });
   } catch (e) {
     console.error("interview turn failed", e);
-    const msg = String(e);
-    // the AI account out of credit or paused: the applicant sees a calm "briefly unavailable", never the reason
-    const billing = /credit balance is too low|AI is paused until|AiUnavailable|insufficient.?credit/i.test(msg);
-    const budget = msg.includes("budget:");
+    if (isOutage(e)) return resting();
+    const budget = String(e).includes("budget:");
     return NextResponse.json(
-      {
-        error: budget
-          ? "you've reached this month's interview limit on your plan. it resets on the 1st."
-          : billing
-            ? "the interviewer is briefly unavailable. try again in a little while."
-            : "the interviewer hit an error. try again.",
-      },
-      { status: budget || billing ? 402 : 500 },
+      { error: budget ? "you've reached this month's interview limit on your plan. it resets on the 1st." : "the interviewer hit an error. try again." },
+      { status: budget ? 402 : 500 },
     );
   }
 }

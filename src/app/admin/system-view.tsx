@@ -12,6 +12,7 @@ import { $, Empty, ErrorList, Panel, Pill, Table, ago, groupErrors, health, k, l
 import { Box, HealthTiles, PageTitle, type Tile } from "./parts";
 import { groupPassFailures, passName, type PassRow } from "@/lib/pass-failures";
 import { REKEY_STATUS_KEY, rekeySummary, type RekeyStatus } from "@/lib/rekey";
+import { answerReport } from "@/lib/answer-reports";
 
 // agents and system (founder's redesign, 7 dec 2026): is everything running, what failed, what's queued, what the
 // AI costs, the switches, and email and WhatsApp, on one screen; Failures and Switches hold the full lists.
@@ -66,7 +67,7 @@ export async function SystemHome({ range: r, everyone }: { range: Range; everyon
   const dayAgo = new Date(Date.now() - DAY).toISOString();
   const since = new Date(new Date(Date.now() - 13 * DAY).toISOString().slice(0, 10) + "T00:00:00.000Z").toISOString();
   const { moveSwitches } = await import("@/lib/move-switches");
-  const [h, tripped, failed, open, lessons, runs, policy, switches, mailFails, wa, waSent, past, passRows, rekeyRow] = await Promise.all([
+  const [h, tripped, failed, open, lessons, runs, policy, switches, mailFails, wa, waSent, past, passRows, rekeyRow, reported] = await Promise.all([
     health(),
     db.from("billing_settings").select("value").eq("key", "ai_tripped_at").maybeSingle(),
     every<{ agent: string; task: string; last_error: string | null; finished_at: string }>((a, b) => db.from("jobs").select("agent, task, last_error, finished_at").eq("status", "failed").gte("finished_at", dayAgo).order("finished_at", { ascending: false }).range(a, b), 5_000),
@@ -83,6 +84,8 @@ export async function SystemHome({ range: r, everyone }: { range: Range; everyon
     db.from("task_failures").select("task, hour, count, last_message, last_at").gte("hour", dayAgo).order("hour", { ascending: false }).limit(1000),
     // the re-key pass's last count (lib/rekey, review S8)
     db.from("billing_settings").select("value").eq("key", REKEY_STATUS_KEY).maybeSingle(),
+    // answers people said were offensive, unsafe or wrong, on the website and in the apps
+    db.from("events").select("id, created_at, user_id, context").eq("action", "answer.reported").gte("created_at", new Date(Date.now() - 90 * DAY).toISOString()).order("created_at", { ascending: false }).limit(20),
   ]);
   const go = (view: string) => href(view, r, everyone);
   const passes = groupPassFailures((passRows.data ?? []) as PassRow[]);
@@ -198,6 +201,27 @@ export async function SystemHome({ range: r, everyone }: { range: Range; everyon
 
           <Box title="Lessons waiting for you" note="application form notes apply at once; these wait for approval" action={<Link href={go("learning")} className={linkCls}>All lessons</Link>}>
             <div className="border-t border-line/70">{lessons.length ? <LessonsWaiting proposed={lessons.slice(0, 3)} /> : <p className="px-4 py-3 text-[13.5px] text-muted">Nothing waiting.</p>}</div>
+          </Box>
+
+          <Box title="Answers people reported" note="last 90 days, newest first">
+            <ul className="max-h-[28rem] overflow-y-auto border-t border-line/70">
+              {(reported.data ?? []).length ? (
+                (reported.data ?? []).map(answerReport).map((x) => (
+                  <li key={x.id} className="border-b border-line/70 px-4 py-3 text-[13.5px] last:border-b-0">
+                    <p className="flex flex-wrap items-baseline justify-between gap-x-3">
+                      <span className="font-medium">{x.why}</span>
+                      <span className="text-[12px] text-muted">
+                        {x.where} · {ago(x.at)} · <Link href={href("user", r, everyone, { id: x.person })} className={linkCls}>Their page</Link>
+                      </span>
+                    </p>
+                    {x.note && <p className="mt-1">They say: {x.note}</p>}
+                    {x.text && <p className="mt-1 whitespace-pre-wrap text-muted">{x.text}</p>}
+                  </li>
+                ))
+              ) : (
+                <li className="px-4 py-3 text-[13.5px] text-muted">None.</li>
+              )}
+            </ul>
           </Box>
         </div>
 

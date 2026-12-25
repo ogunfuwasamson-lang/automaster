@@ -8,6 +8,7 @@ import { AskControls } from "@/components/questions/ask-controls";
 import type { Ask } from "@/lib/ask";
 import { Field, Select } from "@/components/ui/field";
 import { QuickCards } from "@/components/chat/quick-cards";
+import { ReportAnswer } from "@/components/chat/report-answer";
 
 type Turn = { role: "agent" | "user"; content: string; ask?: Ask | null };
 type Phase = "idle" | "listening" | "thinking" | "speaking";
@@ -530,6 +531,7 @@ export function Interview({
                 >
                   {t.content}
                 </p>
+                {t.role === "agent" && <ReportAnswer text={t.content} where="ask" />}
                 {t.role === "agent" && t.ask && i === turns.length - 1 && phase !== "thinking" && (
                   <div className="mt-3">
                     <AskControls ask={t.ask} onAnswer={(v) => void tap(t.ask!, v)} />

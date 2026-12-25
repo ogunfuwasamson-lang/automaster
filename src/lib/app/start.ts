@@ -16,7 +16,7 @@ import { reach } from "@/lib/google-keys";
 import { instantMatches } from "@/lib/matches";
 import { logEvent } from "@/lib/events";
 import { recordSignup } from "@/lib/referrals";
-import { SITE } from "@/lib/site";
+import { CONTACT, SITE } from "@/lib/site";
 import { admin } from "@/lib/supabase/admin";
 import { whatsappState } from "@/lib/whatsapp-server";
 
@@ -33,8 +33,8 @@ export function configView() {
     // how Google reaches an Android phone for alerts. none until Firebase is set up: the app then asks for its alerts itself
     alerts: { android: reach() },
     pages: { privacy: `${SITE.url}/privacy`, terms: `${SITE.url}/terms`, help: `${SITE.url}/guides`, ai: `${SITE.url}/guides/is-it-allowed-to-use-ai-for-university-applications` },
-    // where a person answers. none until the founder sets it: the app then hides "Write to a person"
-    write: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? null,
+    // where a person answers: "Write to a person" in the app's Help, which both stores want an app to have
+    write: CONTACT,
   };
 }
 

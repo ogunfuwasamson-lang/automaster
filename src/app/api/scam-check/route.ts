@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import * as z from "zod/v4";
 import { requireUser } from "@/lib/supabase/server";
 import { admin } from "@/lib/supabase/admin";
+import { isOutage, resting } from "@/lib/ai-health";
 import { logEvent } from "@/lib/events";
 import { assessText } from "@/lib/scam-server";
 
@@ -24,6 +25,7 @@ export async function POST(req: NextRequest) {
     await logEvent({ userId: auth.user.id, actor: "user", action: "scam.checked", context: { kind: parsed.data.kind, verdict: a.verdict } });
     return NextResponse.json(a);
   } catch (e) {
+    if (isOutage(e)) return resting();
     return NextResponse.json({ error: /budget:/.test(String(e)) ? "checks are paused for now: try again later" : "couldn't check it right now" }, { status: 503 });
   }
 }
