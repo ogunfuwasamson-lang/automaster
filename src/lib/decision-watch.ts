@@ -33,7 +33,7 @@ export function decisionWindow(a: Pick<WatchApp, "status" | "level" | "submitted
   // after it closes), else at submission
   const base = sub != null && dl != null ? Math.max(sub, dl) : (sub ?? dl);
   if (base == null) return null;
-  const [lo, hi] = WINDOW[a.level];
+  const [lo, hi] = WINDOW[a.level] ?? WINDOW.masters;
   // an interview means a decision is close: a few weeks from now, whatever the window said
   if (a.status === "interview") return { from: iso(base + 3 * 7 * DAY), to: iso(base + (hi + 2) * 7 * DAY) };
   return { from: iso(base + lo * 7 * DAY), to: iso(base + hi * 7 * DAY) };

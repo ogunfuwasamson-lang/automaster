@@ -21,7 +21,10 @@ import { sourcesOf } from "@/lib/app/decide";
 import { aboutNotice, officialAt, whoTheyAre } from "@/lib/app/inbox";
 import { likelyAsks, signedAs } from "@/lib/app/you";
 import { askedAbout, cardsFor } from "@/lib/ask-cards";
+import { decisionWindow } from "@/lib/decision-watch";
+import { docState } from "@/lib/doc-data";
 import { roundNote, roundOf } from "@/lib/practice";
+import { levelOf } from "@/lib/profile";
 import { GET as talks } from "@/app/api/interview/history/route";
 import { POST as choose } from "@/app/api/profile/preferences/route";
 
@@ -44,6 +47,25 @@ describe("two papers that disagree", () => {
     expect(sourcesOf(null, ["2016", "2017"])).toEqual([null, null]);
     // a year inside a longer number isn't that year
     expect(sourcesOf("Your CV says 20161 and your transcript says 2017.", ["2016", "2017"])).toEqual([null, null]);
+  });
+});
+
+describe("has it been read yet", () => {
+  it("is being read for a minute, and waiting when the agents can't", () => {
+    expect(docState({ status: "extracted", extracted: { summary: "A CV." } }, true)).toBe("read");
+    expect(docState({ status: "failed", extracted: { error: "Password-protected.", unreadable: true } }, false)).toBe("failed");
+    expect(docState({ status: "uploaded", extracted: null }, false)).toBe("reading"); // just added
+    expect(docState({ status: "extracting", extracted: { error: "AI is paused until 9:00" } }, false)).toBe("reading"); // its turn has come
+    expect(docState({ status: "uploaded", extracted: { error: "AI is paused until 9:00" } }, false)).toBe("waiting"); // its turn was missed
+    expect(docState({ status: "uploaded", extracted: null }, true)).toBe("waiting"); // nobody can read right now
+  });
+});
+
+describe("a level nobody expected", () => {
+  it("reads as the usual one", () => {
+    const of = (l: unknown) => levelOf({ goals: { study_level: l as never } });
+    expect([of("phd"), of(null), of("certificate"), of("constructor")]).toEqual(["phd", "masters", "masters", "masters"]);
+    expect(decisionWindow({ status: "submitted", level: "certificate" as never, submittedAt: "2026-12-01", deadline: null })).toEqual({ from: "2027-01-12", to: "2027-02-23" });
   });
 });
 

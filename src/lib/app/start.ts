@@ -40,6 +40,16 @@ export function configView() {
 
 // has setup been done? the level, a field or two, and where they want to study
 const setUp = (p: ReturnType<typeof loadProfile>) => !!p.goals.study_level && (p.preferences.regions ?? []).length > 0;
+// someone with papers or applications is already at work, on the website or by WhatsApp, whatever they skipped on the way:
+// the app opens on their work and never asks them to start again (the website's own home page has the same rule)
+async function atWork(uid: string): Promise<boolean> {
+  const db = admin();
+  const [docs, apps] = await Promise.all([
+    db.from("documents").select("id", { count: "exact", head: true }).eq("user_id", uid),
+    db.from("applications").select("id", { count: "exact", head: true }).eq("user_id", uid),
+  ]);
+  return !!docs.count || !!apps.count;
+}
 
 // the app calls this once after every sign-in: a new account gets its welcome credits and whoever invited them is
 // credited, exactly as when the website signs someone in (lib/auth-landing)
@@ -57,7 +67,8 @@ export async function startSession({ user }: Auth, o: { ref?: string; creator?: 
   if (Object.keys(patch).length) await db.from("profiles").update(patch).eq("id", user.id);
   const p = loadProfile(prof?.profile);
   const name = p.identity.full_name ?? (prof?.full_name as string | null) ?? o.name ?? null;
-  return { user: { id: user.id, email: user.email ?? null, name, firstName: firstNameOf(prof?.portal_details, name, p.identity.citizenship), initials: initialsOf(name, user.email) }, isNew: fresh && !setUp(p), needsSetup: !setUp(p), agreed: !!prof?.ai_agreed_at };
+  const ready = setUp(p) || (await atWork(user.id));
+  return { user: { id: user.id, email: user.email ?? null, name, firstName: firstNameOf(prof?.portal_details, name, p.identity.citizenship), initials: initialsOf(name, user.email) }, isNew: fresh && !ready, needsSetup: !ready, agreed: !!prof?.ai_agreed_at };
 }
 
 // their yes to AI reading what they add, asked once, before anything is sent to it
@@ -162,5 +173,6 @@ export async function passFirst({ user }: Auth, { pass }: { pass: string[] }) {
 // the Home Screen widget and the Lock Screen: the one thing that's theirs, who's at work, and the next date
 export async function widgetView(auth: Auth) {
   const h = await homeView(auth);
-  return { today: h.today, state: h.state, lead: h.lead, next: h.next.slice(0, 3), agents: { count: h.agents.count, line: h.agents.lines?.[0] ?? null }, deadlines: h.deadlines.slice(0, 3), counts: h.counts, move: h.move };
+  const line = (h.agents.lines[0] ?? null) as (typeof h.agents.lines)[number] | null; // nobody's at work in a new account
+  return { today: h.today, state: h.state, lead: h.lead, next: h.next.slice(0, 3), agents: { count: h.agents.count, line }, deadlines: h.deadlines.slice(0, 3), counts: h.counts, move: h.move };
 }

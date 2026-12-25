@@ -7,12 +7,12 @@ import { updateProfile } from "@/lib/profile-store";
 import { regionName } from "@/lib/app/home";
 import { factOf, sourcesOf } from "@/lib/app/decide";
 import { admin } from "@/lib/supabase/admin";
-import { aiStatus } from "@/lib/ai-health";
+import { aiDown, aiStatus } from "@/lib/ai-health";
 import { billingState } from "@/lib/billing";
 import { applicationsFor, CREDITS } from "@/lib/credit-prices";
 import { CAPABILITY_LABEL, PHONE_LABEL, PHONE_MODE, USER_SETTABLE } from "@/lib/dial";
 import type { DocFact } from "@/lib/doc-facts";
-import { appNeeds, heldDocs } from "@/lib/doc-data";
+import { appNeeds, docState, heldDocs } from "@/lib/doc-data";
 import { docChecklist, docCount } from "@/lib/doc-checklist";
 import { DOC_KINDS, DOC_KIND_WHY } from "@/lib/doc-kinds";
 import { gcalReady } from "@/lib/gcal";
@@ -30,8 +30,9 @@ import { loadTailoredCv } from "@/lib/tailored-cv";
 // the applicant's own things: documents, profile, credits, settings, saved logins, weekly reports
 
 export async function documentsView({ sb, user }: Auth) {
-  const [book, docsQ, appsQ, recsQ, askedQ] = await Promise.all([
+  const [book, down, docsQ, appsQ, recsQ, askedQ] = await Promise.all([
     schoolBook(sb),
+    aiDown().catch(() => false),
     sb.from("documents").select("id, kind, filename, status, mime_type, extracted, created_at").order("created_at", { ascending: false }).limit(200),
     sb.from("applications").select("id, target_deadline, programs(name, degree, schools(id, name, city, country))").in("status", ["preparing", "ready_for_review", "packet_approved"]).order("target_deadline", { ascending: true, nullsFirst: false }).limit(12),
     sb.from("recommenders").select("id, name, email").not("email", "is", null).order("created_at"),
@@ -56,7 +57,7 @@ export async function documentsView({ sb, user }: Auth) {
   const quiet = toRemind((recsQ.data ?? []) as Referee[], asked, new Map(apps.map((a) => [a.id, a.target_deadline])), letters, new Set((replies ?? []).map((m) => m.thread_id as string)));
   for (const { id, apps: theirs, ...r } of quiet) missing.set(id, { ...r, schools: apps.filter((a) => theirs.includes(a.id)).map((a) => book.of(a.programs.schools)) });
   return {
-    documents: docs.map((d) => ({ id: d.id, kind: d.kind, label: kindName(d.kind), name: d.filename, state: docState(d.status), at: d.created_at, type: d.mime_type })),
+    documents: docs.map((d) => ({ id: d.id, kind: d.kind, label: kindName(d.kind), name: d.filename, state: docState(d, down), at: d.created_at, type: d.mime_type })),
     missing: [...missing.entries()].map(([id, m]) => ({ id, ...m, days: daysLeft(m.deadline) })),
     schools: needs.map(({ a, rows }) => {
       const c = docCount(rows);
@@ -71,8 +72,8 @@ export async function documentView({ sb }: Auth, id: string) {
   if (!isId(id)) return null;
   const { data } = await sb.from("documents").select("id, kind, filename, storage_path, status, mime_type, extracted, created_at").eq("id", id).maybeSingle();
   if (!data) return null;
-  const { data: link } = await admin().storage.from("documents").createSignedUrl(data.storage_path as string, 600);
-  return { id: data.id as string, kind: data.kind as string, label: kindName(data.kind as string), name: data.filename as string, state: docState(data.status as string), at: data.created_at as string, type: (data.mime_type as string | null) ?? null, url: link?.signedUrl ?? null, ...readOf(data.extracted) };
+  const [{ data: link }, down] = await Promise.all([admin().storage.from("documents").createSignedUrl(data.storage_path as string, 600), data.status === "uploaded" ? aiDown().catch(() => false) : false]);
+  return { id: data.id as string, kind: data.kind as string, label: kindName(data.kind as string), name: data.filename as string, state: docState(data as { status: string; extracted: unknown }, down), at: data.created_at as string, type: (data.mime_type as string | null) ?? null, url: link?.signedUrl ?? null, ...readOf(data.extracted) };
 }
 
 // what was read in a document, for its page: the facts (lib/doc-facts), what stood out, and what's worth a check
@@ -106,9 +107,6 @@ export function factsOf(x: unknown): { label: string; value: string }[] {
 }
 
 const KIND = new Map<string, string>(DOC_KINDS.map(([id, label]) => [id, label]));
-// has it been read yet?
-export type DocState = "read" | "reading" | "failed";
-const docState = (status: string): DocState => (status === "extracted" ? "read" : status === "failed" ? "failed" : "reading");
 
 const kindName = (id: string) => KIND.get(id === "degree_cert" ? "degree_certificate" : id) ?? "Document";
 
@@ -432,7 +430,7 @@ export async function practiceView({ sb, user }: Auth, applicationId: string | n
 
 // a CV for each school they're still applying to: made or not, and the line it opens with
 export async function cvsView({ sb, user }: Auth) {
-  const [book, apps] = await Promise.all([schoolBook(sb), sb.from("applications").select("id, status, programs(schools(id, name, city, country))").not("status", "in", "(submitted,under_review,interview,admitted,waitlisted,rejected,declined,dropped,accepted,enrolled)").order("target_deadline", { ascending: true, nullsFirst: false }).limit(20)]);
+  const [book, apps] = await Promise.all([schoolBook(sb), sb.from("applications").select("id, status, programs(schools(id, name, city, country))").not("status", "in", "(submitted,under_review,interview,admitted,waitlisted,rejected,accepted,declined,withdrawn,dropped)").order("target_deadline", { ascending: true, nullsFirst: false }).limit(20)]);
   const rows = ((apps.data ?? []) as unknown as { id: string; programs: { schools: { id: string; name: string; city: string | null; country: string | null } } | null }[]).filter((a) => a.programs);
   const { data: files } = await admin().storage.from("documents").list(`${user.id}/generated`, { limit: 100 });
   const made = new Set((files ?? []).map((f) => f.name));

@@ -1,4 +1,4 @@
-import { CircleCheck, CircleDashed, FileText, LoaderCircle, TriangleAlert } from "lucide-react";
+import { CircleCheck, CircleDashed, Clock, FileText, LoaderCircle, TriangleAlert } from "lucide-react";
 import { requireUser } from "@/lib/supabase/server";
 import { PageHeader, Section, Empty } from "@/components/ui/page";
 import { Uploader } from "./uploader";
@@ -7,7 +7,8 @@ import { RetryButton } from "./retry-button";
 import { DeleteDoc } from "./delete-button";
 import { AutoRefresh } from "../shortlist/controls";
 import Link from "next/link";
-import { appNeeds, heldDocs } from "@/lib/doc-data";
+import { aiDown } from "@/lib/ai-health";
+import { appNeeds, docState, heldDocs } from "@/lib/doc-data";
 import { docChecklist, docCount, inSentence } from "@/lib/doc-checklist";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +27,9 @@ export default async function Documents() {
   if (!auth) return null;
   const { data: docs } = await auth.sb.from("documents").select("id, kind, filename, status, extracted, created_at").order("created_at", { ascending: false });
   const list = docs ?? [];
-  const reading = list.some((d) => d.status === "uploaded" || d.status === "extracting");
+  const down = list.some((d) => d.status === "uploaded") && (await aiDown().catch(() => false));
+  const reading = list.some((d) => docState(d, down) === "reading");
+  const waiting = list.filter((d) => docState(d, down) === "waiting").length;
   // applications being written: how many of each one's documents are in (lib/doc-checklist)
   const { data: working } = await auth.sb.from("applications").select("id, target_deadline, programs(name, degree, schools(name))").in("status", ["preparing", "ready_for_review", "packet_approved"]).order("target_deadline", { ascending: true, nullsFirst: false }).limit(8);
   const workingList = (working ?? []) as unknown as { id: string; target_deadline: string | null; programs: { name: string; degree: string | null; schools: { name: string } } | null }[];
@@ -47,11 +50,17 @@ export default async function Documents() {
           <Uploader userId={auth.user.id} pickerKey={process.env.GOOGLE_PICKER_KEY ?? process.env.NEXT_PUBLIC_GOOGLE_PICKER_KEY ?? ""} />
 
           <Section title={list.length ? `Your files (${list.length})` : "Your files"}>
+            {waiting > 0 && (
+              <p className="mb-3 text-sm leading-relaxed text-muted">
+                {waiting === 1 ? "One file is in and waiting to be read." : `${waiting} files are in and waiting to be read.`} Your agents are catching up. You don&apos;t need to add {waiting === 1 ? "it" : "them"} again.
+              </p>
+            )}
             {list.length ? (
               <ul className="divide-y divide-line overflow-hidden rounded-3xl border border-line bg-surface shadow-card">
                 {list.map((d) => {
                   const ex = (d.extracted ?? {}) as { summary?: string; issues?: string[]; error?: string; unreadable?: boolean };
-                  const busy = d.status === "uploaded" || d.status === "extracting";
+                  const state = docState(d, down);
+                  const busy = state === "reading";
                   return (
                     <li key={d.id} className="flex gap-3 px-4 py-3.5 text-sm sm:px-5">
                       <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"><FileText className="size-[18px]" aria-hidden /></span>
@@ -62,8 +71,8 @@ export default async function Documents() {
                             <span className="text-xs text-muted">{KIND_LABEL[d.kind] ?? KIND_LABEL[d.kind === "degree_cert" ? "degree_certificate" : "other"]}</span>
                           </span>
                           <span className={`ml-auto inline-flex shrink-0 items-center gap-1 text-xs font-medium ${d.status === "failed" ? "text-stop" : d.status === "extracted" ? "text-go" : "text-muted"}`}>
-                            {busy ? <LoaderCircle className="size-3.5 animate-spin" aria-hidden /> : d.status === "extracted" ? <CircleCheck className="size-3.5" aria-hidden /> : d.status === "failed" ? <TriangleAlert className="size-3.5" aria-hidden /> : null}
-                            {busy ? "Reading" : d.status === "extracted" ? "Read" : d.status === "failed" ? "Couldn't read" : d.status}
+                            {busy ? <LoaderCircle className="size-3.5 animate-spin" aria-hidden /> : d.status === "extracted" ? <CircleCheck className="size-3.5" aria-hidden /> : d.status === "failed" ? <TriangleAlert className="size-3.5" aria-hidden /> : <Clock className="size-3.5" aria-hidden />}
+                            {busy ? "Reading" : d.status === "extracted" ? "Read" : d.status === "failed" ? "Couldn't read" : "Waiting"}
                           </span>
                           <DeleteDoc id={d.id} name={d.filename} />
                         </div>
