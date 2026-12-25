@@ -46,7 +46,7 @@ const own = (t) => {
 
 const HARD = new Set("as break class continue do else false for fun if in interface is null object package return super this throw true try typealias typeof val var when while".split(" "));
 const ktName = (s) => (HARD.has(camel(s)) ? `\`${camel(s)}\`` : camel(s));
-const ktType = (t) => t.replace(/^\[String: (.*)\]$/, (_, x) => `Map<String, ${ktType(x)}>`).replace(/^\[(.*)\]$/, (_, x) => `List<${ktType(x)}>`).replace(/^Bool$/, "Boolean").replace(/^Int$/, "Whole").replace(/^Double$/, "Part").replace(/^JSON$/, "JsonElement");
+const ktType = (t) => /\?$/.test(t) ? `${ktType(t.slice(0, -1))}?` : t.replace(/^\[String: (.*)\]$/, (_, x) => `Map<String, ${ktType(x)}>`).replace(/^\[(.*)\]$/, (_, x) => `List<${ktType(x)}>`).replace(/^Bool$/, "Boolean").replace(/^Int$/, "Whole").replace(/^Double$/, "Part").replace(/^JSON$/, "JsonElement");
 // a piece that can say nothing at all (whatever is in it may be missing, or is a list, or a yes or no) reads as that when
 // it's gone: a phone with a newer app than the server still signs in. a school or a price has no such thing: the answer
 // isn't one without it
@@ -59,7 +59,7 @@ const bare = (t) => {
   });
 };
 // what a field reads as when it's gone
-const ktEmpty = (f) => (f.opt ? " = null" : { text: ' = ""', bool: " = false", int: " = 0", part: " = 0.0", many: " = emptyList()", map: " = emptyMap()", word: ` = ${f.type}.Unknown`, bare: ` = ${ktType(f.type)}()` }[f.read] ?? "");
+const ktEmpty = (f) => (f.opt ? " = null" : { text: ' = ""', bool: " = false", int: " = 0", part: " = 0.0", many: " = emptyList()", holes: " = emptyList()", map: " = emptyMap()", word: ` = ${f.type}.Unknown`, bare: ` = ${ktType(f.type)}()` }[f.read] ?? "");
 
 function enumText(name, values, pad) {
   const xs = [...new Set(values)].filter((v) => v !== "unknown");
@@ -97,7 +97,9 @@ function swift(t, prop, inner, pad, optional = false) {
   if (checker.isArrayType(t) || checker.isTupleType(t)) {
     const [el] = checker.getTypeArguments(t);
     const x = swift(el, single(prop), inner, pad);
-    return { type: `[${x.type}]`, read: "many", opt: optional };
+    // items that can be missing ([null, "Your CV"]) keep their places: left out, everything after them would move up one
+    const holes = x.opt && x.type !== "JSON";
+    return { type: `[${x.type}${holes ? "?" : ""}]`, read: holes ? "holes" : "many", opt: optional };
   }
   const index = checker.getIndexInfoOfType(t, ts.IndexKind.String);
   if (index && !checker.getPropertiesOfType(t).length) { const x = swift(index.type, single(prop), inner, pad); return { type: `[String: ${x.type}]`, read: "map", opt: optional }; }

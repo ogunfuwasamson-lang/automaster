@@ -292,3 +292,56 @@ d("a whole application on the phone", () => {
     expect(end?.how, JSON.stringify(iv.outcome)).toBe("sent");
   }, 180_000);
 });
+
+// the light on a button, and the press that ends it, on pages that don't keep still
+d("the button they press themselves", () => {
+  let browser: Browser;
+  let page: PW;
+  beforeAll(async () => {
+    browser = await chromium!.launch();
+    page = await browser.newPage({ viewport: { width: 390, height: 700 } });
+  });
+  afterAll(() => browser?.close());
+  const on = (fn: keyof typeof HANDS, a: unknown) => page.evaluate(`(${HANDS[fn]})(${JSON.stringify(a)})`) as Promise<Record<string, unknown> & { x: number; y: number; h: number; words: string; typing: boolean }>;
+  const put = (body: string) => page.setContent(`<body style="margin:0;font:16px sans-serif">${body}</body>`);
+
+  it("is found again wherever the page has moved it to, even when only its place was known", async () => {
+    await put('<div id="top" style="height:900px">Your application</div><button id="go">Submit application</button><div style="height:900px"></div>');
+    const first = await on("where", { sel: "#go", scroll: true });
+    expect(first.words).toBe("Submit application");
+    // the page grows above it, and scrolls
+    await page.evaluate("document.getElementById('top').style.height='1300px'; scrollTo(0, 1100)");
+    const now = await on("where", { sel: ".gone", again: true, scroll: false });
+    const real = await page.evaluate("document.getElementById('go').getBoundingClientRect().top");
+    expect([now.words, Math.round(now.y)]).toEqual(["Submit application", Math.round(real as number)]);
+    // it was only looked at: the page stays where they put it
+    expect(await page.evaluate("scrollY")).toBe(1100);
+  });
+
+  it("leaves the light off while they're writing in another box", async () => {
+    await put('<input id="name"><input type="checkbox" id="yes"><button id="go">Submit</button>');
+    await page.focus("#name");
+    expect((await on("where", { sel: "#go" })).typing).toBe(true);
+    await page.focus("#yes");
+    expect((await on("where", { sel: "#go" })).typing).toBe(false); // ticking a box isn't writing
+    await page.focus("#go");
+    expect((await on("where", { sel: "#go" })).typing).toBe(false);
+  });
+
+  it("counts a press on the button that took its place when the page drew itself again", async () => {
+    for (const [label, counts] of [["Submit application", true], ["Save and exit", false]] as const) {
+      await put('<div id="root"><button id="go" value="1" style="padding:20px">Submit application</button></div>');
+      const seen = Promise.race([on("pressed", { sel: "#go" }), new Promise((r) => setTimeout(() => r("nothing"), 700))]);
+      await page.evaluate(`document.getElementById('root').innerHTML = '<button class="new" value="1" style="padding:20px">${label}</button>'`);
+      await page.click(".new");
+      expect(await seen, label).toBe(counts ? true : "nothing");
+    }
+  });
+
+  it("a script's own click is never theirs", async () => {
+    await put('<button id="go">Submit</button>');
+    const seen = Promise.race([on("pressed", { sel: "#go" }), new Promise((r) => setTimeout(() => r("nothing"), 500))]);
+    await page.evaluate("document.getElementById('go').click()");
+    expect(await seen).toBe("nothing");
+  });
+});

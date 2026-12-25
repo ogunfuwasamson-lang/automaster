@@ -59,6 +59,7 @@ describe("the money view", () => {
     expect(parseMoney("US$185")).toEqual({ amount: 185, currency: "USD" });
     expect(parseMoney("AUD 2,000")).toEqual({ amount: 2000, currency: "AUD" });
     expect(parseMoney("free")).toBeNull();
+    expect(parseMoney(undefined)).toBeNull(); // a fee noted without its amount
   });
 });
 

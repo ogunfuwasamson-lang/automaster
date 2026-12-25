@@ -8,14 +8,17 @@ export interface Spot {
   x?: number;
   y?: number;
   scroll?: boolean;
+  again?: boolean; // the thing asked about last time, wherever the page has moved it to
 }
 
 // where a box or button is on the page, for the ring and the camera. scrolls it to the middle first
 function where(a: Spot) {
-  const w = window as unknown as { __am?: { byId?(i: string): Element | null } };
+  const w = window as unknown as { __am?: { byId?(i: string): Element | null }; __ivLit?: HTMLElement | null };
   const id = /data-am-id="([^"]+)"/.exec(a.sel ?? "")?.[1];
-  const el = ((id && w.__am?.byId?.(id)) || (a.sel ? document.querySelector(a.sel) : null) || (a.x != null && a.y != null ? document.elementFromPoint(a.x, a.y) : null)) as HTMLElement | null;
+  const had = a.again && w.__ivLit?.isConnected ? w.__ivLit : null;
+  const el = (had || (id && w.__am?.byId?.(id)) || (a.sel ? document.querySelector(a.sel) : null) || (a.x != null && a.y != null ? document.elementFromPoint(a.x, a.y) : null)) as HTMLElement | null;
   if (!el) return null;
+  w.__ivLit = el;
   // a hidden or tiny box (a styled radio, an upload behind a button): what the eye sees is its label or its frame
   const eye = (() => {
     const r = el.getBoundingClientRect();
@@ -43,19 +46,30 @@ function where(a: Spot) {
   } catch {
     outer = false; // a frame from another site: the app looks its place up from the main page
   }
-  const words = ((el as HTMLInputElement).type === "submit" ? (el as HTMLInputElement).value : el.innerText || el.getAttribute("aria-label") || "").replace(/\s+/g, " ").trim().slice(0, 80);
-  return { x, y, w: r.width, h: r.height, radius: parseFloat(getComputedStyle(eye).borderTopLeftRadius) || 0, words, outer, url: location.href };
+  const words = (el.tagName === "INPUT" ? (el as HTMLInputElement).value : el.innerText || el.getAttribute("aria-label") || "").replace(/\s+/g, " ").trim().slice(0, 80);
+  // they're writing in another box: a light on this one would leave them typing in the dark
+  const at = document.activeElement as HTMLElement | null;
+  const typing = !!at && at !== el && !el.contains(at) && (at.isContentEditable || at.tagName === "TEXTAREA" || at.tagName === "SELECT" || (at.tagName === "INPUT" && !/^(submit|button|image|reset|checkbox|radio|file)$/.test((at as HTMLInputElement).type)));
+  return { x, y, w: r.width, h: r.height, radius: parseFloat(getComputedStyle(eye).borderTopLeftRadius) || 0, words, outer, typing, url: location.href };
 }
 
 // resolves once the student has really pressed this button (a script's click doesn't count)
 function pressed(a: Spot) {
-  const w = window as unknown as { __am?: { byId?(i: string): Element | null } };
+  const w = window as unknown as { __am?: { byId?(i: string): Element | null }; __ivLit?: HTMLElement | null };
   const id = /data-am-id="([^"]+)"/.exec(a.sel ?? "")?.[1];
-  const el = ((id && w.__am?.byId?.(id)) || (a.sel ? document.querySelector(a.sel) : null) || (a.x != null && a.y != null ? document.elementFromPoint(a.x, a.y) : null)) as HTMLElement | null;
+  // a button known only by its place has moved since: the light found it first, and remembers it
+  const el = ((id && w.__am?.byId?.(id)) || (a.sel ? document.querySelector(a.sel) : null) || (w.__ivLit?.isConnected ? w.__ivLit : null) || (a.x != null && a.y != null ? document.elementFromPoint(a.x, a.y) : null)) as HTMLElement | null;
+  // what it says on it. a <button>'s value is for the form ("1", "save"): two different buttons can share one
+  const words = (e: Element | null) => (!e ? "" : e.tagName === "INPUT" ? (e as HTMLInputElement).value : (e as HTMLElement).innerText || e.getAttribute("aria-label") || "").replace(/\s+/g, " ").trim().toLowerCase();
   return new Promise<boolean>((done) => {
     if (!el) return done(false);
+    const said = words(el);
     const on = (e: Event) => {
-      if (!e.isTrusted || !(e.composedPath().includes(el) || el.contains(e.target as Node))) return;
+      if (!e.isTrusted) return;
+      const t = e.target as Element;
+      // a page that draws itself again has a new button in the old one's place, with the same words on it
+      const twin = !el.isConnected && !!said && words(t.closest?.('button, a, input[type="submit"], input[type="button"], [role="button"]') ?? null) === said;
+      if (!(e.composedPath().includes(el) || el.contains(t) || twin)) return;
       document.removeEventListener("click", on, true);
       // said twice: a page that leaves at once takes this answer with it, but a message already sent arrives
       (window as unknown as { __ivTell?(m: object): void }).__ivTell?.({ kind: "pressed" });
@@ -181,7 +195,9 @@ function inside(url: string) {
 
 // the part of the page a step of the student's is about: the check, the card form, the sign-in. only its place is read.
 // "form": the column its questions are in, side to side, which is what a reader brings close
-function spot(what: "check" | "payment" | "signin" | "form") {
+function spot(a: "check" | "payment" | "signin" | "form" | { what: "check" | "payment" | "signin"; scroll?: boolean }) {
+  const what = typeof a === "string" ? a : a.what;
+  const scroll = typeof a === "string" || a.scroll !== false;
   if (what === "form") {
     const boxes = Array.from(document.querySelectorAll<HTMLElement>('input:not([type="hidden"]), select, textarea, [role="combobox"], [contenteditable="true"], iframe')).flatMap((e) => {
       const r = e.getBoundingClientRect();
@@ -208,7 +224,7 @@ function spot(what: "check" | "payment" | "signin" | "form") {
     // the check itself, not the row it stands in
     let whole = what === "check" ? (e.querySelector<HTMLElement>("iframe") ?? e) : (e.closest<HTMLElement>("form, fieldset, [role=form]") ?? e);
     while (what === "check" && whole.tagName !== "IFRAME" && whole.children.length === 1 && whole.children[0].getBoundingClientRect().width > 120 && whole.children[0].getBoundingClientRect().height > 40) whole = whole.children[0] as HTMLElement;
-    whole.scrollIntoView({ block: "center", inline: "nearest" });
+    if (scroll) whole.scrollIntoView({ block: "center", inline: "nearest" });
     const r = whole.getBoundingClientRect();
     return { x: r.left, y: r.top, w: r.width, h: r.height };
   }

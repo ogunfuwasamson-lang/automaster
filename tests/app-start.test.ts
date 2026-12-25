@@ -42,7 +42,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("next/server", async (real) => ({ ...(await real<typeof import("next/server")>()), after: () => undefined }));
 vi.mock("@/lib/supabase/server", () => ({ requireUser: async () => (me ? { user: me, sb: { from: (t: string) => table(t, me!.id) } } : null) }));
 vi.mock("@/lib/supabase/admin", () => ({ admin: () => ({ from: (t: string) => table(t), auth: { admin: { generateLink: async () => ({ data: { properties: { email_otp: "417203" } }, error: null }) } } }) }));
-vi.mock("@/lib/caught", () => ({ caught: (_n: string, or: unknown) => () => or, noteFailure: async (_n: string, e: unknown) => { throw e; } }));
+vi.mock("@/lib/caught", () => ({ caught: (_n: string, or: unknown) => () => or, noteFailure: async (n: string, e: unknown) => { if (typeof e === "string") return void done.push(`${n}: ${e.split("\n")[0]}`); throw e; } }));
 vi.mock("@/lib/events", () => ({ logEvent: async (e: { action: string }) => done.push(e.action) }));
 vi.mock("@/lib/mailer", () => ({ systemMailReady: () => on.mail, sendSystem: async (m: { to: string; subject: string }) => void sent.push(m) }));
 vi.mock("@/lib/phone", () => ({ bringToPhone: async (u: string) => (done.push(`forms to ${u}`), ["a1"]) }));
@@ -61,6 +61,8 @@ vi.mock("@/lib/gmail", () => ({
   connectComposio: async () => { if (on.connect) throw on.connect; return "ada@example.com"; },
   dropComposio: async (a: string) => void done.push(`dropped ${a}`),
 }));
+const home = { agents: { count: 0, lines: [] as { title: string }[] } };
+vi.mock("@/lib/app/home", () => ({ homeView: async () => ({ today: "2026-12-25", state: "new", lead: null, next: [], deadlines: [], counts: {}, move: null, agents: home.agents }) }));
 vi.mock("@/lib/matches", () => ({
   instantMatches: async () => [
     { programId: "p1", program: "Energy Systems", degree: "MSc", deadline: { date: "2027-01-31" }, tuition: 21000, funding: "fully funded option", englishWaiver: true, awards: 2, rankingNote: "Top 50 for engineering" },
@@ -114,6 +116,7 @@ describe("a code by email", () => {
 
 describe("the first call after signing in", () => {
   it("keeps the name Apple says only once, never over one they've given", async () => {
+    tables.applications = []; // a new account
     const r = await send("app/v1/session", { name: "Ada Okafor", timezone: "Africa/Lagos", ref: "femi-22", creator: "studywithbola", appleCode: "c0de" });
     expect(r.json).toMatchObject({ user: { id: ADA, email: "ada@example.com", name: "Ada Okafor", firstName: "Ada" }, isNew: true, needsSetup: true, agreed: false });
     expect(tables.profiles[0]).toMatchObject({ full_name: "Ada Okafor", timezone: "Africa/Lagos" });
@@ -125,6 +128,20 @@ describe("the first call after signing in", () => {
     me = null;
     expect((await send("app/v1/session", {})).status).toBe(401);
   });
+  it("somebody already at work on the website opens on their work, whatever they skipped on the way", async () => {
+    // a paper or an application is enough; the level and the regions are asked for when something needs them
+    expect((await send("app/v1/session", {})).json).toMatchObject({ isNew: false, needsSetup: false });
+    tables.applications = [];
+    expect((await send("app/v1/session", {})).json).toMatchObject({ isNew: true, needsSetup: true });
+    tables.documents = [{ id: "d1", user_id: EVE }];
+    expect((await send("app/v1/session", {})).json).toMatchObject({ needsSetup: true }); // somebody else's paper
+    tables.documents.push({ id: "d2", user_id: ADA });
+    expect((await send("app/v1/session", {})).json).toMatchObject({ isNew: false, needsSetup: false });
+    // or none of it, and set up the usual way
+    tables.documents = [];
+    tables.profiles[0].profile = { goals: { study_level: "masters" }, preferences: { regions: ["canada"] } };
+    expect((await send("app/v1/session", {})).json).toMatchObject({ needsSetup: false });
+  });
   it("a yes to AI is asked for once, and only a yes counts", async () => {
     expect((await send("app/v1/agree", { ai: false })).status).toBe(400);
     expect((await send("app/v1/agree", { ai: true })).json).toEqual({ ok: true });
@@ -133,6 +150,30 @@ describe("the first call after signing in", () => {
     expect((await send("app/v1/session", {})).json).toMatchObject({ agreed: true });
     await send("app/v1/agree", { ai: true });
     expect(tables.profiles[0].ai_agreed_at).toBe(at); // the day they said it stays
+  });
+});
+
+describe("the Home Screen widget", () => {
+  it("says nobody's at work in a new account, instead of leaving it out", async () => {
+    const { widgetView } = await import("@/lib/app/start");
+    const w = async () => (await widgetView({ user: me } as never)).agents;
+    home.agents = { count: 0, lines: [] };
+    expect(await w()).toEqual({ count: 0, line: null });
+    home.agents = { count: 1, lines: [{ title: "Reading 3 programmes" }] };
+    expect(await w()).toEqual({ count: 1, line: { title: "Reading 3 programmes" } });
+  });
+});
+
+describe("a fault on somebody's phone", () => {
+  const fault = { app: "android", version: "1.0-beta", os: "15", phone: "Tecno CK6", kind: "crash", trace: "java.lang.IllegalStateException\n  androidx.compose.Foo.a(Foo.kt:1)\n  com.ivyward.app.features.home.HomeScreenKt.Home(HomeScreen.kt:41)" };
+  it("is counted with where in our code it was, a few times a day at most", async () => {
+    expect((await send("app/v1/faults", fault)).json).toEqual({ ok: true });
+    expect(done).toEqual(["android app: crash at com.ivyward.app.features.home.HomeScreenKt.Home(HomeScreen.kt:41), Tecno CK6, android 15, app 1.0-beta"]);
+    for (let i = 0; i < 11; i++) await send("app/v1/faults", { ...fault, kind: "stuck", trace: "" });
+    expect((await send("app/v1/faults", fault)).status).toBe(429);
+    expect((await send("app/v1/faults", { ...fault, kind: "something else" })).status).toBe(400);
+    me = null;
+    expect((await send("app/v1/faults", fault)).status).toBe(401);
   });
 });
 

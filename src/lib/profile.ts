@@ -9,7 +9,8 @@ import * as z from "zod/v4";
 
 export type StudyLevel = "undergraduate" | "masters" | "phd";
 export const LEVEL_LABEL: Record<StudyLevel, string> = { undergraduate: "bachelor's", masters: "master's", phd: "PhD" };
-export const levelOf = (p: { goals: { study_level: StudyLevel | null } }): StudyLevel => p.goals.study_level ?? "masters";
+// a level this version doesn't know (an account written by another one) reads as the usual one, instead of breaking the page
+export const levelOf = (p: { goals: { study_level: StudyLevel | null } }): StudyLevel => (p.goals.study_level && Object.hasOwn(LEVEL_LABEL, p.goals.study_level) ? p.goals.study_level : "masters");
 export const TESTS_FOR: Record<StudyLevel, string> = { undergraduate: "SAT/ACT", masters: "GRE/GMAT", phd: "GRE" };
 
 // the fields to search: the ones they named, or else the subject of their most recent degree, read from their CV or

@@ -283,7 +283,7 @@ Questions and documents:
 |---|---|
 | `lib/cards.ts`, `lib/card-answer.ts`, `lib/detail-answers.ts`, `lib/ask.ts` | Questions with a fixed form asked as cards (chat panel and profile) and saved straight to the profile with no AI call; the right control for each question |
 | `lib/sharpen.ts`, `lib/open-scholarships.ts` | "Sharpen your matches": the few facts that decide which programmes and scholarships fit; the big scholarships a citizenship opens |
-| `lib/doc-checklist.ts`, `lib/doc-data.ts` | The documents one application needs, which the applicant has, and a way through for the rest |
+| `lib/doc-checklist.ts`, `lib/doc-data.ts` | The documents one application needs, which the applicant has, and a way through for the rest; whether a paper has been read, is being read, or waits for the agents (`docState`) |
 | `lib/readable-file.ts`, `lib/upload-client.ts` | Which files the agents can read, checked before and after upload |
 | `lib/document-register.ts` | Routes an uploaded proof to the agent that reads it (a visa decision to the visa agent, the rest to the planner) |
 | `lib/tailored-cv.ts`, `lib/cv-check.ts` | A CV for one programme from the applicant's own facts; every number and organisation in it must already be in them |
@@ -470,6 +470,7 @@ accounts are listed in `lib/team.ts`. Staff verdicts on catalog records are save
 | `app-questions.test.ts` | What the agents ask, in the app's words; what a school's email becomes on the bell and the phone |
 | `app-api.test.ts`, `profile-app.test.ts`, `own-programme.test.ts` | Every answer the app reads, against a real database; goals and details; a programme they found themselves |
 | `apple.test.ts`, `push.test.ts` | Purchases, refunds, renewals and forged notes; which notices become alerts, their words, quiet hours |
+| `app-start.test.ts`, `app-reads.test.ts`, `status-names.test.ts` | The app opening for new accounts and for people already at work; a paper that waits, odd or old profiles; no question asks the database for a status it doesn't have |
 | `import-loops.test.ts` | No two files need each other to load |
 | `docs.test.ts` | These docs: every module is on this map, every file they name exists, the newest migration is mentioned |
 | `worker-schedule.test.ts`, `caught.test.ts`, `mail-batch.test.ts`, `admin-rollup.test.ts` | The worker's clock, failed passes, mail batches, the console's rollup |

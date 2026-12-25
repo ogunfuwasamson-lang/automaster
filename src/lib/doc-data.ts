@@ -123,3 +123,12 @@ export async function refreshDocAsks(userId: string): Promise<void> {
   const { data: open } = await admin().from("notifications").select("dedupe_key").eq("user_id", userId).like("dedupe_key", "docs:%").is("resolved_at", null);
   for (const n of open ?? []) await askForMissingDocs(userId, String(n.dedupe_key).slice(5)).catch(() => {});
 }
+
+// has it been read yet? a new paper is read in about a minute. one whose turn was missed, or that came in while the agents
+// can't read at all (lib/ai-health), is waiting: "being read now" for three weeks isn't true
+export type DocState = "read" | "reading" | "waiting" | "failed";
+export function docState(d: { status: string; extracted?: unknown }, down: boolean): DocState {
+  if (d.status === "extracted") return "read";
+  if (d.status === "failed") return "failed";
+  return d.status === "uploaded" && (down || !!(d.extracted as { error?: unknown } | null)?.error) ? "waiting" : "reading";
+}

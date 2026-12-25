@@ -55,7 +55,7 @@ empty `304`.
 | `shortlist`, `programmes/{id}`, `scholarships/{id}` | what fits, and why |
 | `move` | offers first; then money, visa, travel, the city |
 | `practice` | practice interviews: all, or `?application=` one |
-| `profile`, `profile/chapters/{id}`, `cvs`, `documents`, `documents/{id}` | what every form gets filled in from; `cvs` is the CV made for each school |
+| `profile`, `profile/chapters/{id}`, `cvs`, `documents`, `documents/{id}` | what every form gets filled in from; `cvs` is the CV made for each school. a paper's `state` is `reading` for its first minute, and `waiting` when its turn was missed or the agents can't read right now |
 | `credits`, `logins`, `settings`, `reports`, `reports/{id}` | the rest of their own things. `credits` has no prices: on a phone those are the store's |
 | `onboarding`, `onboarding/first` | setting up, and the first matches |
 | `widget` | the Home Screen widget |
@@ -88,6 +88,7 @@ Only the apps send these:
 | `GET alerts?since=&install=` | what's new since then, for an Android phone nobody can send alerts to |
 | `POST purchases/apple {transactions}` | what they bought |
 | `POST purchases/google {purchases: [{product, token}]}` | the same, from Google Play |
+| `POST faults {app, version, os, phone, kind, trace}` | where in the code an Android copy handed round as a file broke. The stores report on the copies they give out |
 
 **Connecting Gmail or a calendar.** Google's screen opens in the phone's browser sheet, which isn't signed in to Ivyward.
 So the trip carries a sealed note of who started it, and the app keeps a secret and sends only its fingerprint, as in PKCE.

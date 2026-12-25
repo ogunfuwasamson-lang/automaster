@@ -16,8 +16,8 @@ const money = (amount: number, currency: string) => (currency.toUpperCase() === 
 const SYMBOL: Record<string, string> = { "£": "GBP", "€": "EUR", $: "USD", US$: "USD", A$: "AUD", C$: "CAD", CA$: "CAD", NZ$: "NZD", "₦": "NGN", "¥": "CNY" };
 
 // "CAD 150", "150 CAD", "£524", "US$185", "AUD 2,000": the amount and its currency
-export function parseMoney(s: string): { amount: number; currency: string } | null {
-  const t = s.replace(/,/g, "").trim();
+export function parseMoney(s: string | null | undefined): { amount: number; currency: string } | null {
+  const t = (s ?? "").replace(/,/g, "").trim(); // a fee noted without its amount
   let m = /\b([A-Z]{3})\s?(\d+(?:\.\d+)?)/.exec(t);
   if (m) return { currency: m[1], amount: Number(m[2]) };
   m = /(\d+(?:\.\d+)?)\s?([A-Z]{3})\b/.exec(t);
