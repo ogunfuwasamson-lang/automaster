@@ -300,6 +300,7 @@ Questions and documents:
 | `lib/signed.ts` | A signed application's essays don't change under the signature: editing one reopens it, and it's signed again |
 | `lib/deadline.ts` | The only place that decides which of a programme's dates is the applicant's (open, closed, rolling, not out, unknown). Pure, tested |
 | `lib/deadline-check.ts` | The same against the database: is this round closed now, the nightly re-dating (`redate`), reminders for signed applications not in yet (`signedDue`), moving to the next start, the applicant's own date |
+| `lib/school-name.ts` | What people call a school ("UNC Chapel Hill", "LSE"), for the phone apps' headings and alerts, no two of a student's schools the same |
 | `lib/programme-name.ts` | Programme and school names tidied, and placeholders ("Not stated") refused before they're saved |
 | `lib/review-ready.ts`, `lib/instructions.ts` | "Ready for you" when the writers finish, with reminders; what the applicant told the agents about one application, kept as events |
 | `lib/decisions.ts`, `lib/admission-rules.ts`, `lib/admission-state.ts` | Recording a school's decision; whether a letter or email backs an admission |

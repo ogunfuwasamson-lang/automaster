@@ -3,6 +3,7 @@ import "server-only";
 import { looksFor, lookOf, type Look } from "@/lib/app/looks";
 import { daysTo } from "@/lib/deadline";
 import { decidesIn } from "@/lib/decision-words";
+import { shortName, shortNames } from "@/lib/school-name";
 import { applicationPlatform, hostOfUrl, openHosting, sameSite } from "@/lib/site-trust";
 import type { Auth } from "@/lib/app/http";
 
@@ -12,18 +13,12 @@ import type { Auth } from "@/lib/app/http";
 export type School = { id: string; name: string; short: string; city: string | null; country: string | null; look: Look };
 type RawSchool = { id: string; name: string; city?: string | null; country?: string | null };
 
-// "Kingsbridge University, School of Business" -> "Kingsbridge"
-export function shortName(name: string): string {
-  const base = name.split(",")[0].replace(/\s*\([^)]*\)/g, "").trim();
-  const cut = base.replace(/\s+(University|College|Institute)$/i, "").trim();
-  return cut.length >= 3 && !/^(the|state|national|open|new|city|technical)$/i.test(cut) ? cut : base;
-}
+export { shortName };
 
 export type Book = { of(s: RawSchool): School; /** The school an address belongs to, if it's one of theirs. */ at(email: string | null | undefined): School | null };
 const idOf = (s: RawSchool) => s.id ?? s.name; // the design preview's schools have no id
 
-// the applicant's schools with their looks. two that shorten to the same word ("Boston University", "Boston
-// College") both keep their full name
+// the applicant's schools with their looks, no two of them called the same (lib/school-name)
 export async function schoolBook(sb: Auth["sb"]): Promise<Book> {
   const { data } = await sb.from("applications").select("created_at, programs(schools(id, name, city, country, website))").order("created_at").limit(1000);
   const mine = ((data ?? []) as unknown as { created_at: string; programs: { schools: (RawSchool & { website?: string | null }) | null } | null }[]).flatMap((a) => (a.programs?.schools ? [{ ...a.programs.schools, id: idOf(a.programs.schools), at: a.created_at ?? "" }] : []));
@@ -32,12 +27,11 @@ export async function schoolBook(sb: Auth["sb"]): Promise<Book> {
 
 export function bookOf(mine: (RawSchool & { at: string; website?: string | null })[]): Book {
   const looks = looksFor(mine);
-  const seen = new Map<string, Set<string>>();
-  for (const s of mine) seen.set(shortName(s.name), (seen.get(shortName(s.name)) ?? new Set()).add(s.id));
+  const say = shortNames(mine.map((s) => s.name));
   const of = (s: RawSchool): School => ({
     id: idOf(s),
     name: s.name,
-    short: (seen.get(shortName(s.name))?.size ?? 0) > 1 ? s.name.split(",")[0].trim() : shortName(s.name),
+    short: say.get(s.name) ?? shortName(s.name),
     city: s.city ?? null,
     country: s.country ?? null,
     look: looks.get(idOf(s)) ?? lookOf(idOf(s)),

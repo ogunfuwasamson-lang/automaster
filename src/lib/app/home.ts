@@ -248,8 +248,7 @@ function shorten(title: string, a: HomeApp | null, book: Book): string {
   const full = a.programs.schools.name;
   const short = book.of(a.programs.schools).short;
   return title
-    .split(full).join(short)
-    .split(full.split(",")[0]).join(short)
+    .split(title.includes(full) ? full : full.split(",")[0]).join(short)
     .replace(/^Read and sign your (.+) application$/, "Read and sign $1")
     .replace(/^Sign (.+?)'s application packet$/, "Sign $1")
     .replace(/^Read and approve (\d+) (pieces?) for (.+)$/, "Read $1 $2 for $3");
