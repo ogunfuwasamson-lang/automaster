@@ -147,7 +147,7 @@ function structText(parts, name, pad) {
   for (const f of fields) lines.push(`${pad}    public var ${nameOf(f.key)}: ${f.type}${f.opt ? "?" : ""}`);
   if (id === "key") lines.push(`${pad}    public var id: String { key }`);
   lines.push(`${pad}    public init(from d: any Decoder) throws {`, `${pad}        let c = try d.container(keyedBy: Name.self)`);
-  for (const f of fields) lines.push(`${pad}        ${f.key === "c" || f.key === "d" ? "self." : ""}${nameOf(f.key)} = ${f.opt ? "" : f.read === "one" && !/^(JSON)$/.test(f.type) ? "try " : ""}c.${f.opt ? `${f.read.replace("bare", "one")}IfAny` : f.read}(${JSON.stringify(f.key)})`);
+  for (const f of fields) lines.push(`${pad}        ${f.key === "c" || f.key === "d" ? "self." : ""}${nameOf(f.key)} = ${f.opt ? "" : f.read === "bare" || (f.read === "one" && f.type !== "JSON") ? "try " : ""}c.${f.opt ? `${f.read.replace("bare", "one")}IfAny` : f.read}(${JSON.stringify(f.key)})`);
   lines.push(`${pad}    }`);
   for (const t of inner.values()) lines.push(t);
   lines.push(`${pad}}`);
