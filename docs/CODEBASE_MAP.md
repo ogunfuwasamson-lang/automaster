@@ -37,7 +37,8 @@ audit's fixes, migrations to 0058).
    handler from `src/agents/index.ts`. When more are due, the worker starts up to `WORKER_FANOUT` extra drains
    (`/api/worker/drain`). Morning digests and reminders are `mail` jobs with their own drain
    (`/api/worker/drain?only=mail`, `lib/mail-batch.ts`): 100 a call, 3 sent at a time. No AI writes them, so they keep
-   going while AI is paused; everything else waits. The Monday reports are `report` jobs (`?only=report`): a model
+   going while AI is paused; everything else waits. While the AI provider refuses calls (`aiDown()`), nothing is
+   claimed from the general queue and a job it refused goes back where it was, so nobody loses their place. The Monday reports are `report` jobs (`?only=report`): a model
    writes them, for people with an application in progress or here in the last 14 days (`lib/weekly-recipients.ts`).
    Gmail is read every 5
    minutes for applicants a school or sponsor may write to soon, hourly for the rest (`lib/inbox-cadence.ts`), or
@@ -447,7 +448,7 @@ accounts are listed in `lib/team.ts`. Staff verdicts on catalog records are save
 |---|---|
 | `engine-e2e.test.ts` | The runner against fake portals in a real browser (sign-up, sign-in, Slate, PeopleSoft, Salesforce, uploads…) |
 | `runner-guard.test.ts`, `school-id.test.ts`, `issued-login.test.ts` | Runner rules, label mapping, email parsing |
-| `ai-health.test.ts`, `resting.test.ts`, `pricing.test.ts` | Outages, what people are told during one, enum repair, cost |
+| `ai-health.test.ts`, `resting.test.ts`, `keep-place.test.ts`, `pricing.test.ts` | Outages, what people are told during one, that nobody loses their place in line, enum repair, cost |
 | `answer-report.test.ts`, `delete-account.test.ts` | Reporting an AI answer; deleting an account, and that the public page says the same |
 | `app-words.test.ts` | The sentences the apps' home and inbox say, with real-looking names and subjects |
 | `policy.test.ts`, `security.test.ts` | The dial and security guards |

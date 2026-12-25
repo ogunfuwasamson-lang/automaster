@@ -13,11 +13,16 @@ export type { Job } from "@/lib/queue";
 import type { Job } from "@/lib/queue";
 import { runnerWaitWhy } from "@/lib/portal-progress";
 import { MAIL_AGENT, REPORT_AGENT, pooled } from "@/lib/mail-batch";
+import { aiDown } from "@/lib/ai-health";
 
 
 // claim and run due jobs. backoff on failure: 1m, 5m, 25m.
 export async function drain(worker: string, max = 5, onlyAgent: "runner" | "whatsapp" | "mail" | "report" | null = null, parallel = 0) {
   const db = admin();
+  // while the AI is down nothing is taken from the general queue. every button an applicant presses starts a drain, and
+  // each one tried the oldest job, was refused, and sent it half an hour back: the papers that had waited longest slowly
+  // lost their place (25 dec 2026). a test call that works (ensureAiWorks) opens it again
+  if (!onlyAgent && (await aiDown().catch(() => false))) return [];
   // browser jobs only run where chromium is bundled (/api/runner/work)
   const { data: jobs, error } = await db.rpc("claim_jobs_for", { worker, max_jobs: max, only_agent: onlyAgent });
   if (error) throw new Error(`claim_jobs failed: ${error.message}`);
@@ -25,13 +30,14 @@ export async function drain(worker: string, max = 5, onlyAgent: "runner" | "what
   // run claimed jobs in parallel so one slow agent call doesn't push the rest past the function timeout; a mail
   // drain's hundred go a few at a time (lib/mail-batch)
   const list = (jobs ?? []) as Job[];
-  return parallel > 0 ? pooled(list, parallel, runOne) : Promise.all(list.map((job) => runOne(job)));
+  const run = (job: Job) => runOne(job, !onlyAgent);
+  return parallel > 0 ? pooled(list, parallel, run) : Promise.all(list.map(run));
 }
 
 // the agents that work on one application (planning, essays, reviews, fee waivers, the portal)
 const APPLICATION_AGENTS = new Set(["strategist", "writer", "redteam", "closer", "runner"]);
 
-async function runOne(job: Job): Promise<{ id: string; ok: boolean; error?: string }> {
+async function runOne(job: Job, general: boolean): Promise<{ id: string; ok: boolean; error?: string }> {
   const db = admin();
   const handler = HANDLERS[`${job.agent}.${job.task}`];
   try {
@@ -97,15 +103,18 @@ async function runOne(job: Job): Promise<{ id: string; ok: boolean; error?: stri
       await noteRunnerWait(job, msg, until && Date.parse(until) > Date.now() ? until : new Date(Date.now() + 6 * 3600_000).toISOString()).catch(() => {});
       return { id: job.id, ok: false, error: msg };
     }
-    // out of api credit: not the job's fault. park it for 30 minutes without spending an attempt.
+    // out of api credit: not the job's fault, and no attempt spent. in the general queue it keeps its place, since
+    // nothing more is taken from there until the AI answers again. a queue of its own (WhatsApp) goes on, so there it
+    // waits half an hour rather than hold up the ones behind it
     if (isBillingError(msg)) {
+      const keeps = general && (await aiDown().catch(() => false));
       await db
         .from("jobs")
         .update({
           status: "queued",
           attempts: Math.max(0, job.attempts - 1),
           last_error: msg,
-          run_at: new Date(Date.now() + 30 * 60_000).toISOString(),
+          ...(keeps ? {} : { run_at: new Date(Date.now() + 30 * 60_000).toISOString() }),
           locked_at: null,
           locked_by: null,
         })
