@@ -24,7 +24,7 @@ beforeEach(() => {
   S.opened = [];
   S.db = memoryDb({
     profiles: [{ id: "show", email: "reviewer@example.com" }, { id: "ada", email: "ada@example.com" }],
-    applications: [{ id: "a-show", user_id: "show" }, { id: "a-ada", user_id: "ada" }],
+    applications: [{ id: "a-show", user_id: "show", status: "packet_approved", runner_status: "ready" }, { id: "a-ada", user_id: "ada", status: "packet_approved", runner_status: "ready" }],
     threads: [{ id: "t-show" }, { id: "t-ada" }],
     messages: [letter("show"), letter("ada")],
     ripcords: [], contacts: [],

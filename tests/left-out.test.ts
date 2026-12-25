@@ -6,9 +6,13 @@ const S = vi.hoisted(() => ({ db: null as unknown as ReturnType<typeof import(".
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/supabase/admin", () => ({ admin: () => S.db }));
 vi.mock("@/lib/notify", () => ({ notify: async (n: Record<string, unknown>) => void S.told.push(n), resolve: async () => {} }));
+vi.mock("@/lib/supabase/server", () => ({ requireUser: async () => ({ user: { id: "ada" } }) }));
+vi.mock("@/lib/live", () => ({ runLiveSession: async (id: string) => void S.opened.push(id) }));
+vi.mock("next/server", async (real) => ({ ...(await real<object>()), after: (f: () => unknown) => void f() }));
 vi.mock("@/agents/runner", () => ({ runner: { "runner.run": async (j: { user_id: string }) => (S.opened.push(j.user_id), { outcome: "opened" }) }, queueRunner: async () => {} }));
 
 import { HANDLERS } from "@/agents/index";
+import { POST as openLive } from "@/app/api/live/route";
 import { actionFor } from "@/lib/app/applications";
 import { leftOut } from "@/lib/left-out";
 import { portalSentence, yourTurn } from "@/lib/portal-progress";
@@ -51,8 +55,8 @@ describe("an application to one", () => {
       profiles: [{ id: "ada", email: "ada@example.com" }],
       applications: [
         // its form is on a system it shares; its own site is what was given to us
-        { id: "a1", user_id: "ada", portal_url: "https://applyweb.com/example", runner_state: { signedIn: true, wait: { until: null, why: "x" } }, programs: { url: "https://grad.example.edu/msc", schools: { name: "Example University", website: "example.edu" } } },
-        { id: "a2", user_id: "ada", portal_url: "https://apply.open.edu", runner_state: {}, programs: { url: null, schools: { name: "Open University", website: "https://open.edu" } } },
+        { id: "a1", user_id: "ada", status: "packet_approved", runner_status: "ready", portal_url: "https://applyweb.com/example", runner_state: { signedIn: true, wait: { until: null, why: "x" } }, programs: { url: "https://grad.example.edu/msc", schools: { name: "Example University", website: "example.edu" } } },
+        { id: "a2", user_id: "ada", status: "packet_approved", runner_status: "ready", portal_url: "https://apply.open.edu", runner_state: {}, programs: { url: null, schools: { name: "Open University", website: "https://open.edu" } } },
       ],
     });
   });
@@ -65,6 +69,26 @@ describe("an application to one", () => {
     expect(S.opened).toEqual(["ada"]);
     expect(S.db.tables.applications[0]).toMatchObject({ runner_status: "needs_you", runner_state: { signedIn: true, reason: "byhand", wait: null } });
     expect(S.told).toEqual([expect.objectContaining({ userId: "ada", key: "byhand:a1", title: "Fill in Example University's form yourself", email: true })]);
+  });
+  // a job can come round late. one already sent was marked as waiting for them, with an email to fill the form in
+  it.each([["submitted", "submitted"], ["packet_approved", "idle"], ["withdrawn", "idle"]])("stays as it is once it's %s and %s, and nobody is told", async (status, runner_status) => {
+    process.env.LEFT_OUT_SITES = "example.edu";
+    Object.assign(S.db.tables.applications[0], { status, runner_status });
+    const before = structuredClone(S.db.tables.applications[0]);
+    expect(await HANDLERS["runner.run"](job("a1"))).toMatchObject({ skipped: expect.stringContaining("no agents") });
+    expect(S.db.tables.applications[0]).toEqual(before);
+    expect([S.opened, S.told]).toEqual([[], []]);
+  });
+  it("isn't opened in the live browser either", async () => {
+    process.env.LEFT_OUT_SITES = "example.edu";
+    const [a1, a2] = ["11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222"];
+    S.db.tables.applications.forEach((a, i) => (a.id = [a1, a2][i]));
+    const press = (applicationId: string) => openLive(new Request("https://x/api/live", { method: "POST", body: JSON.stringify({ applicationId }) }) as never);
+    const no = await press(a1);
+    expect([no.status, await no.json()]).toEqual([409, { error: expect.stringContaining("without an agent") }]);
+    expect([S.opened, S.db.tables.live_sessions ?? []]).toEqual([[], []]);
+    expect((await press(a2)).status).toBe(200);
+    expect(S.opened).toHaveLength(1);
   });
   it("is worded as theirs everywhere, with a way to the school's site", () => {
     const v = { status: "packet_approved", runnerStatus: "needs_you", reason: "byhand", note: "x", school: "Example" };

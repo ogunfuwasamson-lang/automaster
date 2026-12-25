@@ -70,7 +70,7 @@ export default async function FeaturePage({ params }: { params: Promise<{ slug: 
               </>
             )}
           </div>
-          <p className="mt-4 text-[13.5px] text-muted">{f.store ? "Free on the Chrome Web Store. Works in Chrome, Edge and Brave." : "Start free. Nothing goes to a school until you sign."}</p>
+          <p className="mt-4 text-[13.5px] text-muted">{f.store ? "Free on the Chrome Web Store. Works in Chrome, Edge and Brave." : "Start free. No application goes to a school until you sign it."}</p>
         </div>
         <FeatureDemo demo={f.demo} />
       </section>
@@ -111,7 +111,7 @@ export default async function FeaturePage({ params }: { params: Promise<{ slug: 
         {f.store ? (
           <Cta title="Add Ivyward to Chrome" body="Free, and only needed when a school's application form only works in your own browser." href={CHROME_STORE_URL} label="Add to Chrome" />
         ) : (
-          <Cta title="Start with a free shortlist" body="Tell Ivyward what you want to study. The agents take it from there, and nothing goes to a school until you sign." />
+          <Cta title="Start with a free shortlist" body="Tell Ivyward what you want to study. The agents take it from there, and no application goes to a school until you sign it." />
         )}
       </div>
 
