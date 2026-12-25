@@ -460,7 +460,7 @@ accounts are listed in `lib/team.ts`. Staff verdicts on catalog records are save
 | `agent37-start.test.ts` | Both machines stay up after starting, and the deploy's health check isn't fooled by one that keeps restarting |
 | `try-key.test.ts` | The deploy tries a new Supabase key before using it (`deploy/agent37/try-key.sh`) |
 | `site-and-sender.test.ts`, `emailed-forms.test.ts`, `ask-before-sending.test.ts` | Whose site and whose email it is; a form from an email waits for a yes and is filled only on the site that was agreed; the agents' emails wait too (`tests/support/memory-db.ts` stands in for the database) |
-| `pay-when-sent.test.ts`, `sign-in-and-out.test.ts`, `deploy-rules.test.ts`, `who-helped.test.ts` | Credits spent when the school has something, and Pro ended before an account goes; sign-in links that survive being opened, sign-out, European visits; what may deploy; what they sign about AI |
+| `pay-when-sent.test.ts`, `sign-in-and-out.test.ts`, `sign-in-once.test.ts`, `deploy-rules.test.ts`, `who-helped.test.ts` | Credits spent when the school has something, and Pro ended before an account goes; sign-in links that survive being opened and are sent only once, sign-out, European visits; what may deploy; what they sign about AI |
 | `shared-links.test.ts`, `visa-need.test.ts`, `live-browser.test.ts` | Which links pass from one applicant to the next; the visa answer on a form; the live browser at a payment page |
 | `file-copies.test.ts` | What the hourly sweep sends and drops, and when it refuses to drop anything |
 | `kick.test.ts` | Which machine background work runs on, and what happens when the second one is down |
