@@ -101,8 +101,10 @@ const FOOTER: { title: string; links: FooterLink[] }[] = [
       { label: "Become an ambassador", href: "/ambassadors" },
       { label: "Creator partnership", href: "/creator", prefetch: false },
       { label: "Sign in", href: "/login" },
+      { label: "Help and support", href: "/support" },
       { label: "Privacy", href: "/privacy" },
       { label: "Terms", href: "/terms" },
+      { label: "Delete your account", href: "/delete-account" },
     ],
   },
 ];

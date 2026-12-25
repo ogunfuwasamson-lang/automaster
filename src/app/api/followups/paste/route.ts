@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import * as z from "zod/v4";
 import { requireUser } from "@/lib/supabase/server";
 import { admin } from "@/lib/supabase/admin";
+import { isOutage, resting } from "@/lib/ai-health";
 import { followupsIn } from "@/lib/followups";
 
 export const runtime = "nodejs";
@@ -32,6 +33,7 @@ export async function POST(req: NextRequest) {
     const items = await followupsIn(auth.user.id, { from: school ?? "a school (pasted)", subject, text, html: "", at: Date.now() }, { applicationId: applicationId ?? null, school, messageId: null });
     return NextResponse.json({ found: items.length, items });
   } catch (e) {
+    if (isOutage(e)) return resting();
     return NextResponse.json({ error: /budget:/.test(String(e)) ? "you've used this month's agent allowance" : "couldn't read that email just now" }, { status: 500 });
   }
 }

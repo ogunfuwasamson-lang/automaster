@@ -50,3 +50,7 @@ export const PLAN_OFFERS = [
   { name: "Pro", price: "20", description: "160 credits a month (outside Africa); an application uses 10. Cancel any time." },
   { name: "60-credit pack (Africa)", price: "7.60", description: "₦10,000 or the local equivalent for 60 credits that last 30 days: an application uses 10, a programme or scholarship check 1. No subscription." },
 ] as const;
+
+// where a person at Ivyward answers: the legal pages, /support and both apps' Help say it. never empty, because both
+// stores want an app that says how to reach the people behind it
+export const CONTACT = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hello@tryivyward.com";

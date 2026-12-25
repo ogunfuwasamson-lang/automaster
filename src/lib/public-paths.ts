@@ -30,6 +30,8 @@ export const PUBLIC = [
   "/pricing",
   "/privacy",
   "/terms",
+  "/support", // how to reach a person: the address both stores show on the app's page
+  "/delete-account", // how to delete an account, and what goes: Google Play asks for an address anyone can open
   // search engines and AI crawlers: the sitemap, robots rules, llms.txt and the share-card images
   "/robots.txt",
   "/sitemap.xml",

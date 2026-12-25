@@ -63,7 +63,8 @@ empty `304`.
 ## when something's wrong
 
 `{error, code?}`. `error` is written for the person and shown as it is. `code` is for the app: `credits` opens the credits
-page, `expired` starts a sign-in again.
+page, `expired` starts a sign-in again, `resting` (with a `503`) means the AI is out on our side: the app says that the
+agents are resting, and never that they should pay.
 
 `400` it doesn't read · `401` sign in again · `402` not enough credits, or a plan's limit · `403` Google wasn't allowed
 enough · `404` not theirs, or gone · `409` already being done · `410` too late · `500`, `502`, `503` ours, or a service we use
@@ -88,6 +89,7 @@ Only the apps send these:
 | `GET alerts?since=&install=` | what's new since then, for an Android phone nobody can send alerts to |
 | `POST purchases/apple {transactions}` | what they bought |
 | `POST purchases/google {purchases: [{product, token}]}` | the same, from Google Play |
+| `POST /api/answers/report {why, where, text?, note?}` | an answer from the AI was `offensive`, `unsafe`, `wrong` or `other`. `where`: `ask`, `practice`, `essay`, `letter`, `other`. Both stores want this in an app that answers with AI. The operator reads them under admin > Agents and system |
 | `POST faults {app, version, os, phone, kind, trace}` | where in the code an Android copy handed round as a file broke. The stores report on the copies they give out |
 
 **Connecting Gmail or a calendar.** Google's screen opens in the phone's browser sheet, which isn't signed in to Ivyward.
@@ -253,7 +255,9 @@ app that reads it is still out there; raise `APP_OLDEST_VERSION` first.
 4. **Google Cloud**: `https://tryivyward.com/auth/app/connected` as an authorised redirect, if Gmail is connected directly.
 5. **App Store Connect**: the two products above; the server address for notices, version 2,
    `https://tryivyward.com/api/billing/apple`; a review account in `APP_REVIEW_EMAIL`, holding made-up data only.
-6. **the rest**: `NEXT_PUBLIC_CONTACT_EMAIL` if a person answers there (Help hides that row without it).
+6. **the rest**: `NEXT_PUBLIC_CONTACT_EMAIL`, if a person answers somewhere other than hello@tryivyward.com. Both apps' Help,
+   `/support` and the legal pages give it.
+   The stores' forms want these addresses: `/support`, `/privacy`, `/terms` and, for Google, `/delete-account`.
 7. **Google Play Console**: the two products, `com.ivyward.app.credits.60` (a one-time product) and `com.ivyward.app.pro.monthly`
    (a subscription with one monthly, auto-renewing plan). Under App integrity, the SHA-256 fingerprints go in `ANDROID_CERTS`.
 8. **Google Cloud and Firebase**, one project for both:

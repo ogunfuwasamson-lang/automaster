@@ -224,7 +224,8 @@ The engine hooks the extension uses: `onFilled` (each answer put in), `beforeNex
 | `lib/budget.ts` | Monthly AI allowance per user (`budgetFor()` is shared with the admin) |
 | `lib/extension.ts` | The latest extension version and `olderThan()` for update notices |
 | `lib/runs.ts` | Reads every `agent_runs` row (pages past Supabase's 1,000-row limit) |
-| `lib/ai-health.ts` | Circuit breaker when the provider account fails; `ensureAiWorks()` test call before work resumes; `aiStatus()` is what the app tells people while it's down |
+| `lib/ai-health.ts` | Circuit breaker when the provider account fails; `ensureAiWorks()` test call before work resumes; `aiStatus()` is what the app tells people while it's down; `resting()` is the answer to someone asking the AI for something right then |
+| `lib/answer-reports.ts` | "Report this answer", on the website and in the apps: the reasons, and how the operator's page reads them. `app/api/answers/report` keeps each one as an event |
 | `lib/credit.ts` | How long a top-up of the AI account lasts, for the "running low" warning |
 | `lib/model-evals.ts` | The model part of the evals (`/admin/evals`): the same questions through each model, with a score |
 | `lib/worker-schedule.ts` (`workerAlive()`), `app/api/health` | For an outside monitor: 200 when the database answers and the every-minute worker is running, 503 when either isn't |
@@ -371,7 +372,7 @@ Questions and documents:
 | `deploy/cloudflare/worker.js` | In front of the site: public pages kept at Cloudflare for five minutes, no other site may frame Ivyward |
 | `lib/rate-limit.ts`, `lib/link-limits.ts`, `lib/email-typo.ts` | Limits on public endpoints (writes, the matcher, `/mcp` lookups) and on sign-in links sent without Turnstile; a mistyped mail domain caught before the link goes nowhere |
 | `lib/retention-rules.ts`, `lib/retention.ts` | How long non-account data is kept (visits 13 months, AI prompts and finished jobs 90 days, leftovers of the live browser a day), applied daily; the privacy page states the same |
-| `lib/delete-account.ts` | Deleting an account: stop the agents, revoke Gmail and Calendar, remove files, then the sign-in |
+| `lib/delete-account.ts` | Deleting an account: end Pro, stop the agents, revoke Gmail and Calendar, remove files, then the sign-in. `app/delete-account` is the public page that says what goes and what stays: change both together |
 | `lib/key-age.ts` | Extension keys unused for 60 days stop working |
 | `lib/paging.ts` | Reads past Supabase's 1,000-row limit, so no list silently stops at 1,000 |
 
@@ -443,7 +444,9 @@ accounts are listed in `lib/team.ts`. Staff verdicts on catalog records are save
 |---|---|
 | `engine-e2e.test.ts` | The runner against fake portals in a real browser (sign-up, sign-in, Slate, PeopleSoft, Salesforce, uploads…) |
 | `runner-guard.test.ts`, `school-id.test.ts`, `issued-login.test.ts` | Runner rules, label mapping, email parsing |
-| `ai-health.test.ts`, `pricing.test.ts` | Outages, enum repair, cost |
+| `ai-health.test.ts`, `resting.test.ts`, `pricing.test.ts` | Outages, what people are told during one, enum repair, cost |
+| `answer-report.test.ts`, `delete-account.test.ts` | Reporting an AI answer; deleting an account, and that the public page says the same |
+| `app-words.test.ts` | The sentences the apps' home and inbox say, with real-looking names and subjects |
 | `policy.test.ts`, `security.test.ts` | The dial and security guards |
 | `db.test.ts` | Database rules, and every column the code reads exists (needs `TEST_DATABASE_URL`) |
 | `move-plan.test.ts`, `after-admission.test.ts`, `move-redesign.test.ts` | The move plan and the visa's clock, the decision watch, offers, WhatsApp after an admission, credits, privacy, the money view, the agents' feed |

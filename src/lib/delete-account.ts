@@ -54,8 +54,21 @@ export async function deleteAccount(uid: string): Promise<{ ok: true } | { ok: f
     return { ok: false, error: `${e instanceof Error ? e.message : String(e)}. The account is still there: try again to finish deleting it.` };
   }
 
+  // a payment's amount, date and reference stay for the books, no longer tied to anyone. the payment company's own record
+  // of it goes: that can name them
+  const { error: named } = await db.from("billing_events").update({ raw: null }).eq("user_id", uid);
+  if (named) return { ok: false, error: `couldn't clear the payment records: ${named.message}. The account is still there: try again to finish deleting it.` };
+
+  // the deadline emails are a list of addresses, not of accounts, so nothing takes this one off it by itself
+  const { data: who } = await db.from("profiles").select("email").eq("id", uid).maybeSingle();
   const { error } = await db.auth.admin.deleteUser(uid);
-  return error ? { ok: false, error: error.message } : { ok: true };
+  if (error) return { ok: false, error: error.message };
+  const email = String(who?.email ?? "").trim().toLowerCase();
+  if (email) {
+    const { error: listed } = await db.from("alert_subscribers").delete().eq("email", email);
+    if (listed) await noteFailure("deadline emails", listed.message);
+  }
+  return { ok: true };
 }
 
 // deactivate: the person can't sign in and the agents stop, but nothing is deleted. reactivating undoes both.

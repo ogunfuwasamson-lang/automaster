@@ -5,6 +5,7 @@ import { admin } from "@/lib/supabase/admin";
 import { schedule } from "@/lib/outbox";
 import { logEvent } from "@/lib/events";
 import { runStructured } from "@/lib/llm";
+import { isOutage, resting } from "@/lib/ai-health";
 import { loadProfile } from "@/lib/profile";
 import { isEmail } from "@/lib/mime";
 
@@ -80,7 +81,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     .slice(-6)
     .map((m) => `[${m.direction === "in" ? "school" : "applicant"}${m.status !== "sent" ? `, ${m.status}` : ""}] ${m.subject ?? ""}\n${m.body.slice(0, 2500)}`)
     .join("\n\n---\n\n");
-  const { output } = await runStructured({
+  const written = await runStructured({
     userId: uid,
     agent: "closer",
     promptVersion: "msg-draft-v1",
@@ -94,6 +95,11 @@ conversation:
 ${convo || "(no messages yet)"}`,
     schema: Draft,
     maxTokens: 700,
+  }).catch((e: unknown) => {
+    if (isOutage(e)) return resting();
+    return NextResponse.json({ error: /budget:/.test(String(e)) ? "you've used this month's agent allowance" : "couldn't write it just now: try again" }, { status: 503 });
   });
+  if (written instanceof Response) return written;
+  const { output } = written;
   return NextResponse.json({ subject: output.subject || (b.intent === "reply" && !/^re:/i.test(subject) ? `Re: ${subject}` : subject), body: output.body, to });
 }
