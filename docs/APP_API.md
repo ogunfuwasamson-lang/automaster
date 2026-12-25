@@ -24,7 +24,11 @@ something shaped like a JWT counts, so a Chrome extension key never passes for o
 works for the app with no change.
 
 1. `GET /api/app/v1/config` (no sign-in): where Supabase is, which sign-ins are on, what's for sale, the legal pages, how
-   Google reaches an Android phone (`alerts.android`), and `oldest`. An app older than `oldest` asks to be updated and does nothing else.
+   Google reaches an Android phone (`alerts.android`), and `oldest`. An app older than `oldest` asks to be updated and does nothing else
+   (`appStore` is where an iPhone goes for that).
+   `youngest` (16, or 18 with `YOUNGEST_AGE=18`) is how old someone must be. Where the law has the App Store or Google Play say
+   someone's age range, the app asks the phone, never the person, and opens only for people that old. The answer stays on the
+   phone: no route takes it and nothing here keeps it.
 2. one of three ways in:
    - **email**: `POST /api/auth/email-code {email}` sends six digits; the app checks them with Supabase. The answer is the
      same whether or not the address has an account, with the website's limits. The reviewers' address

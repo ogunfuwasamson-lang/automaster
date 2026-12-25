@@ -39,6 +39,7 @@ export default function Privacy() {
           <li><strong>Microphone.</strong> Used only while you&apos;re talking to your agents or practising an interview. Your phone turns what you say into words by itself where it can, and with Apple&apos;s or Google&apos;s speech service where it can&apos;t. Ivyward gets the words, not the sound.</li>
           <li><strong>Calendar, contacts and photos.</strong> The app looks at your calendar only if you let it, to see when you&apos;re free, and it does that on your phone. If you choose a person from your contacts, or a picture, only that one reaches Ivyward.</li>
           <li><strong>Payments.</strong> Credits and Pro bought in an app are paid to Apple or Google, under their terms. They tell us what was bought, when and for how much, never your card.</li>
+          <li><strong>Your age range.</strong> In some places the law has the App Store and Google Play say whether someone is old enough for an app. There, the app asks your phone for an age range, such as 16 to 17, only to know whether it can open. It stays on your phone and never reaches Ivyward.</li>
           <li><strong>If the app breaks.</strong> Apple or Google may send us a report of where in the app it happened, if you let them. A test copy of the app sends us that report itself. It has the kind of phone and the place in the app, never what was on the screen.</li>
         </ul>
       </section>

@@ -788,7 +788,7 @@ const first: T.FirstMatches = {
 };
 const widget: T.Widget = { today, state: "busy", lead: home.lead, next: home.next, agents: { count: 3, line: lines[0] }, deadlines: home.deadlines, counts: home.counts, move: null };
 const config: T.Config = {
-  oldest: "1.0",
+  oldest: "1.0", youngest: 16, appStore: null,
   auth: { url: "https://auth.example", key: "sample" },
   signIn: { apple: true, google: true, email: true },
   products: ["com.ivyward.app.credits.60", "com.ivyward.app.pro.monthly"],

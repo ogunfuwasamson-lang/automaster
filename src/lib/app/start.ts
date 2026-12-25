@@ -2,6 +2,7 @@ import "server-only";
 import type { Auth } from "@/lib/app/http";
 import { homeView } from "@/lib/app/home";
 import { bookOf, daysLeft, firstNameOf, initialsOf, schoolBook, type School } from "@/lib/app/shared";
+import { appStores } from "@/lib/app-store";
 import { appleReady, keepAppleKey } from "@/lib/apple-account";
 import { productIds } from "@/lib/apple-store";
 import { attributeSignup } from "@/lib/creators";
@@ -22,11 +23,20 @@ import { whatsappState } from "@/lib/whatsapp-server";
 
 // before the first screen, and the first minutes in the app
 
+// the youngest someone can be to use the apps: 16, or 18 if YOUNGEST_AGE says so. never younger, because below 16 much of
+// Europe wants a parent's yes before an account can hold someone's details
+const youngest = () => (process.env.YOUNGEST_AGE?.trim() === "18" ? 18 : 16);
+
 // what a phone app needs before anyone signs in. public settings only: this answer needs no account
 export function configView() {
   return {
     // below this version the app asks to be updated: it can't work with this server any more
     oldest: process.env.APP_OLDEST_VERSION ?? "1.0",
+    // where the law has the app stores say how old someone is (Texas, Brazil, California from january 2027), the app opens
+    // only for people this old. it asks the store there and nobody anywhere else, and keeps the answer to itself
+    youngest: youngest(),
+    // where an iPhone goes to update. Google Play finds the app by its id
+    appStore: appStores().apple,
     auth: { url: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "", key: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "" },
     signIn: { apple: appleReady(), google: !!process.env.APP_GOOGLE_SIGNIN, email: true },
     products: productIds(),

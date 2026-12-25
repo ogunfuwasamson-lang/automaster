@@ -100,6 +100,12 @@ describe("the phone apps' answers", () => {
     expect(body).not.toContain("do-not-send");
     expect(JSON.parse(body).products).toEqual(["com.ivyward.app.credits.60", "com.ivyward.app.pro.monthly"]);
   });
+  it("is for people of 16, or of 18 when we say so, and never for anyone younger", async () => {
+    const { configView } = await import("@/lib/app/start");
+    const says = (v?: string) => { vi.stubEnv("YOUNGEST_AGE", v); return configView().youngest; };
+    expect([undefined, "", "18", " 18 ", "16", "13", "0", "none"].map(says)).toEqual([16, 16, 18, 18, 16, 16, 16, 16]);
+    vi.unstubAllEnvs();
+  });
 });
 
 describe("what an essay's reader sees", () => {
