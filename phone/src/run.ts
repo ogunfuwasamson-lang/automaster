@@ -259,6 +259,8 @@ export function runOnPhone(app: PhoneApp, application: string, options: RunOptio
   let sheet: { files: { key: string; url: string; filename: string; label: string }[] } | null = null;
   const files = async () => (sheet ??= await api<NonNullable<typeof sheet>>(`/api/runner/sheet?application=${application}`));
   const typed = new Map<string, string>();
+  // what each attached paper is called, as the school sees it: "Ada-Okafor-CV.pdf" says more in their list than "cv"
+  const called = new Map<string, string>();
   let lastNote = "";
   let checkedAt = Date.now();
 
@@ -289,6 +291,7 @@ export function runOnPhone(app: PhoneApp, application: string, options: RunOptio
       // the server makes it fit the box (PDF only, pictures only, a size limit); the app holds it, we hold its name
       const q = [want?.pdf ? "pdf=1" : "", want?.image ? "image=1" : "", want?.maxBytes ? `max=${Math.round(want.maxBytes)}` : ""].filter(Boolean).join("&");
       const got = await app.fetchFile(q && f.url.includes("document=") ? `${f.url}${f.url.includes("?") ? "&" : "?"}${q}` : f.url);
+      called.set(key, got.name || f.filename);
       return { name: got.name || f.filename, mime: got.mime, buffer: new Uint8Array(0), handle: got.handle } as HeldFile;
     },
     canSubmit: async () => {
@@ -359,7 +362,10 @@ export function runOnPhone(app: PhoneApp, application: string, options: RunOptio
       phase(note);
       void eng("progress", { note: note.slice(0, 300) }).catch(() => {});
     },
-    onFilled: (f) => put({ id: f.id, label: label(f.label), kind: now.boxes.find((b) => b.id === f.id)?.kind ?? "text", value: f.value.slice(0, 300), state: "done" }),
+    onFilled: (f) => {
+      const kind = now.boxes.find((b) => b.id === f.id)?.kind ?? "text";
+      put({ id: f.id, label: label(f.label), kind, value: ((kind === "file" && called.get(f.value)) || f.value).slice(0, 300), state: "done" });
+    },
     beforeNext: async (p) => {
       if (options.approval === "page" && now.boxes.length) {
         phase("check this page", "yours");

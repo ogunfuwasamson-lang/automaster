@@ -95,7 +95,7 @@
       const mine = textOf(el);
       let a = el.parentElement;
       for (let i = 0; i < 4 && a && !ctx; i++, a = a.parentElement) {
-        const t = stripErr((mine ? textOf(a).split(mine).join(" ") : textOf(a)).replace(/\s+/g, " ").trim());
+        const t = stripErr((mine ? without(textOf(a), mine) : textOf(a)).replace(/\s+/g, " ").trim());
         if (t && t.length <= 120) ctx = t;
         else if (t.length > 120) break;
       }
@@ -134,17 +134,30 @@
     const sec = sectionOf(el);
     return sec && OTHER_PERSON.test(sec) ? (sec.slice(0, 80) + ": " + label).slice(0, 300) : label;
   };
+  // an answer's words taken out of a longer text, whole words only: "No" isn't in "Not sure yet"
+  const without = (t, words) => {
+    const letter = (c) => !!c && /[\p{L}\p{N}]/u.test(c);
+    let out = "", from = 0;
+    for (let i = t.indexOf(words); words && i >= 0; i = t.indexOf(words, from)) {
+      const end = i + words.length;
+      const inside = (letter(t[i - 1]) && letter(words[0])) || (letter(t[end]) && letter(words[words.length - 1]));
+      out += t.slice(from, i) + (inside ? words : " ");
+      from = end;
+    }
+    return out + t.slice(from);
+  };
   // a radio group's question: the nearest ancestor text once the option labels are taken out
   // (stirling puts several questions in one block; the first ancestor with its own short text is the question)
   const groupLabel = (radio) => {
     const group = radioGroup(radio);
-    const opts = group.map((g) => labelFor(g) || g.value).filter(Boolean);
+    // the longest first: "Yes" comes out of "Yes, more than one" only after that whole answer has gone
+    const opts = group.map((g) => labelFor(g) || g.value).filter(Boolean).sort((a, b) => b.length - a.length);
     const fs = radio.closest("fieldset");
     let p = radio.parentElement;
     for (let i = 0; i < 6 && p; i++, p = p.parentElement) {
       let t = textOf(p);
       const full = t;
-      for (const o of opts) if (o) t = t.split(o).join(" ");
+      for (const o of opts) t = without(t, o);
       t = stripErr(t.replace(/\s+/g, " ").trim());
       // "Part-time or Full-time *" minus its options leaves "or *": keep the whole line instead
       if (t && t.replace(/[^a-z]/gi, "").length < 5 && full.length <= 160) t = full;
