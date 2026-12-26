@@ -153,7 +153,7 @@ export function buildSheet(a: {
   else if (p.english.route === "waiver" && !p.tests.some((t) => /^(TOEFL|IELTS|Duolingo)$/.test(t.name) && t.status !== "not_planned")) set("has_english_test", "No");
   // everything else on the profile details (languages, background, family, activities, the yes/no questions):
   // offered under its own key, so a form question about it is filled without asking
-  for (const fd of PORTAL_DETAIL_FIELDS) if (!(fd.key in f)) set(fd.key, /^(legal_.*_name|preferred_name)$/.test(fd.key) ? okName(d[fd.key]) : d[fd.key]);
+  for (const fd of PORTAL_DETAIL_FIELDS) if (!(fd.key in f) && fd.key !== "date_of_birth") set(fd.key, /^(legal_.*_name|preferred_name)$/.test(fd.key) ? okName(d[fd.key]) : d[fd.key]);
 
   // the application itself
   set("program", a.program);

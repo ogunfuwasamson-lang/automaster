@@ -82,7 +82,7 @@ describe("fill sheet", () => {
       profile: profile(), details: { date_of_birth }, recommenders: [], essays: [], documents: [],
     }).fields;
     expect(born("1994-05-17")).toMatchObject({ date_of_birth: "1994-05-17", dob_year: "1994" });
-    const today = born(new Date().toISOString().slice(0, 10));
+    const today = born(new Date().toISOString().slice(0, 10)); // the loop over every detail put it back
     expect([today.date_of_birth, today.dob_year]).toEqual([undefined, undefined]);
   });
   it("splits the phone for forms with a separate dialling-code box, and fills a Sex field from gender", () => {
