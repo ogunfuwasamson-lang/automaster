@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { ourSide, portalSentence, portalStages, stoppedFor, yourTurn } from "@/lib/portal-progress";
+import { ourSide, portalLines, portalSentence, portalStages, stoppedFor, yourTurn } from "@/lib/portal-progress";
 import { appWaiting, waitingList, type WaitApp } from "@/lib/waiting";
 import { ACCEPT, levelOf, portalVerdict, wrongAudience } from "@/lib/portal-check";
 import { accountUrls, platformOf } from "@/lib/portal-platforms";
@@ -40,6 +40,15 @@ describe("the progress line", () => {
   it("nothing is 'now' before the agents start, and everything is done once submitted", () => {
     expect(portalStages({ ...base, runnerStatus: "idle", st: {} }).every((s) => s.state === "next")).toBe(true);
     expect(portalStages({ ...base, status: "submitted", runnerStatus: "submitted", st: {} }).every((s) => s.state === "done")).toBe(true);
+  });
+  it("in the apps, a step says whether it's done, going on or still to come", () => {
+    const words = (o: { runnerStatus: string } & Partial<Parameters<typeof portalLines>[0]>) => portalLines({ ...base, ...o }).map((x) => x.label);
+    // nothing has been found while they're still looking for it
+    expect(words({ runnerStatus: "running", st: {} })[0]).toBe("Finding their form");
+    expect(words({ runnerStatus: "idle", st: {} })[0]).toBe("Find their form");
+    expect(words({ runnerStatus: "running", st: { portal: { ok: true }, signedIn: true, formPages: ["a"], stepOf: { at: 2, of: 5 } } })).toEqual(["Found their form", "Your account on their site", "Signed in", "Putting your answers in", "Your documents", "Their fee", "Sent, with your signature"]);
+    expect(words({ fee: 0, runnerStatus: "running", st: { reachedSubmit: true } })[5]).toBe("Checking it once more");
+    expect(words({ status: "submitted", runnerStatus: "submitted", st: {} })[6]).toBe("Sent, with your signature");
   });
   it("a free application ends in a final check, not a payment", () => {
     expect(portalStages({ ...base, fee: 0, runnerStatus: "running", st: {} })[5].label).toBe("Final check");

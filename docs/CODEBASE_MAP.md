@@ -154,7 +154,7 @@ The part most fixes touch. Read in this order:
 | `lib/labels.ts` | Label clean-up (bundled into the extension) |
 | `lib/same-answer.ts` | Which choice on a school's list is the applicant's answer. The answer itself or nothing: Niger is never Nigeria. What isn't there goes to the agent, then to the applicant. It also turns down a look-alike the agent picks |
 | `lib/country-codes.ts` | Every country by its codes, its names in about 24 languages and its people ("Nigerian"), and languages by name |
-| `lib/portal-progress.ts` | What the applicant sees of a run: milestones and one plain sentence |
+| `lib/portal-progress.ts` | What the applicant sees of a run: milestones (in words of their own for the phone apps) and one plain sentence |
 | `lib/plain-note.ts` | The agents' notes in the app's words ("the school's site", not "the portal"), changed where a person reads them |
 | `lib/stops.ts`, `lib/restart.ts` | Every way agent work stops, sorted by what restarts it; the operator's restart buttons (with a dry run) |
 | `lib/chrome-first.ts`, `lib/extension-paired.ts` | Schools whose site only opens in the applicant's own Chrome: asked for before the cloud tries; whether their extension is connected |
