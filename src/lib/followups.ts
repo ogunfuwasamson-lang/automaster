@@ -137,6 +137,29 @@ export async function followupsIn(userId: string, mail: Mail, ctx: Whose, jobId?
   return made;
 }
 
+// the school an application is for, by its name
+export async function schoolOf(userId: string, applicationId: string | null | undefined): Promise<string | null> {
+  if (!applicationId) return null;
+  const { data } = await admin().from("applications").select("programs(schools(name))").eq("id", applicationId).eq("user_id", userId).maybeSingle();
+  return (data?.programs as unknown as { schools: { name: string } } | null)?.schools.name ?? null;
+}
+
+// a school's email the applicant handed over themselves, as mail
+export const handedOver = (school: string | null, subject: string, text: string, at: number): Mail => ({ from: school ?? "a school (pasted)", subject, text, html: "", at });
+
+// one that couldn't be read when they handed it over: the agents were out, or the reading failed. it's read now, and
+// they hear either way, because they were told they would
+export async function readPasted(userId: string, mailId: string, jobId?: string): Promise<{ found: number } | { skipped: string }> {
+  const { data: m } = await admin().from("pasted_mail").select("id, subject, body, application_id, created_at").eq("id", mailId).eq("user_id", userId).maybeSingle();
+  if (!m) return { skipped: "the email is gone" };
+  const applicationId = (m.application_id as string | null) ?? null;
+  const school = await schoolOf(userId, applicationId);
+  const made = await followupsIn(userId, handedOver(school, (m.subject as string | null) ?? "", m.body as string, Date.parse(m.created_at as string)), { applicationId, school, messageId: null }, jobId);
+  if (!made.length)
+    await notify({ userId, key: `pasted:${mailId}`, kind: "followup", title: `Nothing to do in ${school ? `${school}'s email` : "the email you shared"}`, body: "Your agents read it. It's kept, in case a form asks for something in it.", href: applicationId ? `/applications/${applicationId}` : "/messages", actionLabel: "See it" });
+  return { found: made.length };
+}
+
 export interface NewFollowup {
   kind: (typeof FOLLOWUP_KINDS)[number];
   title: string;

@@ -6,7 +6,7 @@ import { logEvent } from "@/lib/events";
 import { runDigest } from "@/lib/digest";
 import { checkInbox } from "@/lib/inbox";
 import { admin } from "@/lib/supabase/admin";
-import { remind, say } from "@/lib/followups";
+import { readPasted, remind, say } from "@/lib/followups";
 import { notify } from "@/lib/notify";
 import { runWeekly } from "@/lib/weekly";
 import { staleDigest } from "@/lib/mail-batch";
@@ -52,6 +52,8 @@ export const system: Record<string, Handler> = {
     if (count) return { skipped: "a newer inbox check already ran" };
     return checkInbox(job.user_id, job.id);
   },
+  // a school's email they pasted or shared while the agents were out
+  "system.pasted": async (job) => readPasted(job.user_id, String((job.payload as { mailId?: string }).mailId ?? ""), job.id),
   // the monday report from Ivyward AI
   "system.weekly": async (job) => runWeekly(job.user_id),
   // the mail queue (lib/mail-batch): no AI writes these, so they go out while AI is paused

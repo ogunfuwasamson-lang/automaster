@@ -55,10 +55,10 @@ export function PasteEmail({ schools }: { schools: { id: string; name: string }[
               onClick={async () => {
                 setBusy(true);
                 const r = await fetch("/api/followups/paste", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text, applicationId: app || null }) });
-                const j = (await r.json().catch(() => ({}))) as { found?: number; error?: string };
+                const j = (await r.json().catch(() => ({}))) as { found?: number; later?: boolean; error?: string };
                 setBusy(false);
                 if (!r.ok) return toast.error(j.error ?? "Couldn't read that email");
-                toast.success(j.found ? `Ivyward AI is on ${j.found === 1 ? "it" : `${j.found} things from it`}. Your dashboard shows what needs your yes.` : "Nothing in it to act on. Ask Ivyward AI if you think that's wrong.");
+                toast.success(j.later ? "Kept. Your agents read it as soon as they can, and tell you what it asks for." : j.found ? `Ivyward AI is on ${j.found === 1 ? "it" : `${j.found} things from it`}. Your dashboard shows what needs your yes.` : "Nothing in it to act on. Ask Ivyward AI if you think that's wrong.");
                 setText("");
                 setOpen(false);
                 router.refresh();
