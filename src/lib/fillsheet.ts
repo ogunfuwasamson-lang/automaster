@@ -5,6 +5,7 @@ import type { Profile } from "@/lib/profile";
 import { levelOf, LEVEL_LABEL } from "@/lib/profile";
 
 import { PORTAL_DETAIL_FIELDS, type PortalDetails, type RecommenderRow } from "@/lib/portal-fields";
+import { birthdayProblem } from "@/lib/form-basics";
 import { termForDate, isTermAnswer, termLabel } from "@/lib/intake";
 import { countryIso, needsVisa, sameCountry } from "@/lib/visa-need";
 export { PORTAL_DETAIL_FIELDS, type PortalDetails, type RecommenderRow } from "@/lib/portal-fields";
@@ -115,7 +116,8 @@ export function buildSheet(a: {
     set("phone_number", (pm[1] + pm[2]).slice(cc.length).replace(/^0/, ""));
     set("phone_local", `0${(pm[1] + pm[2]).slice(cc.length).replace(/^0/, "")}`);
   }
-  const dob = d.date_of_birth || fact(/date of birth|birth ?date|\bdob\b/i);
+  // one that can't be right is left out, so the applicant is asked, rather than typed into a school's form
+  const dob = (d.date_of_birth && !birthdayProblem(d.date_of_birth) && d.date_of_birth) || fact(/date of birth|birth ?date|\bdob\b/i);
   set("date_of_birth", dob);
   if (dob && /^\d{4}-\d{2}-\d{2}$/.test(dob)) {
     set("dob_year", dob.slice(0, 4));

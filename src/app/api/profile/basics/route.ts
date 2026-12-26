@@ -4,7 +4,7 @@ import { requireUser } from "@/lib/supabase/server";
 import { admin } from "@/lib/supabase/admin";
 import { logEvent } from "@/lib/events";
 import { DetailsSchema } from "@/lib/details-schema";
-import { BASICS, basicsMissing } from "@/lib/form-basics";
+import { BASICS, basicsMissing, birthdayProblem } from "@/lib/form-basics";
 import type { PortalDetails } from "@/lib/portal-fields";
 import { resumeAfterProfileChange } from "@/lib/requeue";
 
@@ -23,8 +23,8 @@ export async function POST(req: NextRequest) {
   const given = Object.fromEntries(Object.entries(parsed.data.details as Record<string, unknown>).filter(([k, v]) => KEYS.includes(k) && typeof v === "string" && v.trim())) as Record<string, string>;
   const wrongName = ["legal_first_name", "legal_last_name"].find((k) => /\d/.test(given[k] ?? ""));
   if (wrongName) return NextResponse.json({ error: `your ${wrongName.replace(/_/g, " ")} has a number in it: write it exactly as on your passport` }, { status: 400 });
-  const born = given.date_of_birth;
-  if (born && (born > new Date(Date.now() - 12 * 365.25 * 86_400_000).toISOString().slice(0, 10) || born < "1925-01-01")) return NextResponse.json({ error: "check your date of birth" }, { status: 400 });
+  const wrongDate = given.date_of_birth && birthdayProblem(given.date_of_birth);
+  if (wrongDate) return NextResponse.json({ error: wrongDate }, { status: 400 });
   if (given.phone && given.phone.replace(/\D/g, "").length < 7) return NextResponse.json({ error: "write your phone number with its country code, like +234 803 555 0100" }, { status: 400 });
   const uid = auth.user.id;
   const db = admin();

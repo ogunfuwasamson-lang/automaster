@@ -8,6 +8,7 @@ import { productIds } from "@/lib/apple-store";
 import { attributeSignup } from "@/lib/creators";
 import { DOC_KINDS, DOC_KIND_WHY } from "@/lib/doc-kinds";
 import { isLocked } from "@/lib/free-tier";
+import { YOUNGEST } from "@/lib/form-basics";
 import { gcalReady } from "@/lib/gcal";
 import { composioMail, gmailConfigured } from "@/lib/gmail";
 import { userPlan } from "@/lib/budget";
@@ -25,7 +26,7 @@ import { whatsappState } from "@/lib/whatsapp-server";
 
 // the youngest someone can be to use the apps: 16, or 18 if YOUNGEST_AGE says so. never younger, because below 16 much of
 // Europe wants a parent's yes before an account can hold someone's details
-const youngest = () => (process.env.YOUNGEST_AGE?.trim() === "18" ? 18 : 16);
+const youngest = () => (process.env.YOUNGEST_AGE?.trim() === "18" ? 18 : YOUNGEST);
 
 // what a phone app needs before anyone signs in. public settings only: this answer needs no account
 export function configView() {

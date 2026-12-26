@@ -19,7 +19,17 @@ export const BASICS: { key: string; say: string; needed: boolean }[] = [
 
 export const basicField = (key: string): DetailField | undefined => fields.get(key);
 
-const has = (d: PortalDetails, key: string) => typeof d[key] === "string" && !!(d[key] as string).trim();
+// the youngest someone can be to use Ivyward. the terms, the phone apps (lib/app/start) and both stores' forms say the same
+export const YOUNGEST = 16;
+// what's wrong with a date of birth, as its owner reads it. a calendar that opened on today was often saved as it stood, and
+// would have gone onto every school's form (found 26 dec 2026)
+export function birthdayProblem(born: string, now = new Date()): string | null {
+  const latest = `${now.getUTCFullYear() - YOUNGEST}${now.toISOString().slice(4, 10)}`;
+  if (born > latest) return `check the year in your date of birth: Ivyward is for people aged ${YOUNGEST} and over`;
+  return born < "1925-01-01" ? "check the year in your date of birth" : null;
+}
+
+const has = (d: PortalDetails, key: string) => typeof d[key] === "string" && !!(d[key] as string).trim() && !(key === "date_of_birth" && birthdayProblem((d[key] as string).trim()));
 // what stops a signature
 export const basicsMissing = (d: PortalDetails): string[] => BASICS.filter((b) => b.needed && !has(d, b.key)).map((b) => b.key);
 // what the step shows: the needed ones, and gender when it isn't answered either
