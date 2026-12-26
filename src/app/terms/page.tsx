@@ -9,9 +9,13 @@ export const metadata = {
 
 export default function Terms() {
   return (
-    <LegalPage title="Terms of use" updated="25 December 2026">
+    <LegalPage title="Terms of use" updated="26 December 2026">
       <section>
         <p>These terms cover your use of Ivyward, on the website and in the apps for iPhone and Android. By creating an account, you agree to them.</p>
+      </section>
+      <section>
+        <h2>Who can use Ivyward</h2>
+        <p>Ivyward is for people aged 16 and over. If you&apos;re younger than 16, please don&apos;t create an account.</p>
       </section>
       <section>
         <h2>What Ivyward does</h2>

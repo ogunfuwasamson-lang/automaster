@@ -158,7 +158,7 @@ The part most fixes touch. Read in this order:
 | `lib/plain-note.ts` | The agents' notes in the app's words ("the school's site", not "the portal"), changed where a person reads them |
 | `lib/stops.ts`, `lib/restart.ts` | Every way agent work stops, sorted by what restarts it; the operator's restart buttons (with a dry run) |
 | `lib/chrome-first.ts`, `lib/extension-paired.ts` | Schools whose site only opens in the applicant's own Chrome: asked for before the cloud tries; whether their extension is connected |
-| `lib/form-basics.ts`, `api/profile/basics` | The few details every form asks for first, collected before signing |
+| `lib/form-basics.ts`, `api/profile/basics` | The few details every form asks for first, collected before signing. Also how old someone must be (16) and what makes a birthday wrong |
 | `lib/system-deadlines.ts` | Closing dates set by an application system (UCAS) rather than the university |
 | `lib/school-memory.ts`, `lib/lessons.ts` | What the agents learned about each school and in general; a link or address one applicant brought is passed on only when it's the school's own |
 | `app/api/runner/*` | Endpoints the Chrome extension calls (tasks, engine, map, check; `panel` for questions, run history, corrections, tab facts and status checks) |

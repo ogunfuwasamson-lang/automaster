@@ -6,6 +6,7 @@ import { admin } from "@/lib/supabase/admin";
 import { logEvent } from "@/lib/events";
 import { NEVER_FILL } from "@/lib/fillsheet";
 import { DetailsSchema } from "@/lib/details-schema";
+import { birthdayProblem } from "@/lib/form-basics";
 import { kickoff } from "@/lib/kickoff";
 import { enqueue } from "@/lib/queue";
 
@@ -44,6 +45,8 @@ export async function POST(req: NextRequest) {
   // a digit in a legal name is always a typo ("Sams9lon"), and portals reject it after the account is half made
   const badName = NAME_KEYS.find((k) => typeof details[k] === "string" && /\d/.test(details[k] as string));
   if (badName) return NextResponse.json({ error: `your ${badName.replace(/_/g, " ")} has a number in it: check the spelling (exactly as on your passport)` }, { status: 400 });
+  const wrongDate = typeof details.date_of_birth === "string" && birthdayProblem(details.date_of_birth);
+  if (wrongDate) return NextResponse.json({ error: wrongDate }, { status: 400 });
   const { data: cur } = await db.from("profiles").select("portal_details").eq("id", uid).single();
   await db.from("profiles").update({ portal_details: { ...((cur?.portal_details as Record<string, unknown>) ?? {}), ...details } }).eq("id", uid);
   const referees = parsed.data.recommenders;

@@ -76,6 +76,15 @@ describe("fill sheet", () => {
     expect(s.fields.country_of_birth).toBe("Nigeria");
     expect(s.fields.gender).toBe("Male");
   });
+  it("never types a birthday that can't be right: a calendar saved as it opened, on the day itself", () => {
+    const born = (date_of_birth: string) => buildSheet({
+      applicationId: "app1", school: "Test U", program: "MS", degree: "MS", portalUrl: "https://apply.test.edu", attested: true, accountEmail: "a@x.com",
+      profile: profile(), details: { date_of_birth }, recommenders: [], essays: [], documents: [],
+    }).fields;
+    expect(born("1994-05-17")).toMatchObject({ date_of_birth: "1994-05-17", dob_year: "1994" });
+    const today = born(new Date().toISOString().slice(0, 10)); // the loop over every detail put it back
+    expect([today.date_of_birth, today.dob_year]).toEqual([undefined, undefined]);
+  });
   it("splits the phone for forms with a separate dialling-code box, and fills a Sex field from gender", () => {
     const s = sheet();
     expect(s.fields.phone_country_code).toBe("+234");

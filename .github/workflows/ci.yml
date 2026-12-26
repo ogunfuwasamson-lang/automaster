@@ -9,7 +9,9 @@ permissions: { contents: read }
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # 15 to 17 minutes as a rule, and a runner that is slow to fetch the browser adds four. at 20 a change whose tests had all
+    # passed was cancelled, and never went live (26 dec 2026)
+    timeout-minutes: 40
     services:
       postgres:
         image: postgres:16
