@@ -326,6 +326,7 @@ export async function journeyView({ sb, user }: Auth) {
       label: s.label,
       title: s.title,
       summary: s.summary,
+      brief: s.brief,
       state: s.state,
       attention: s.attention,
       href: s.href ?? null,

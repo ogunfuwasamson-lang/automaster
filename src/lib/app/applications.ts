@@ -357,13 +357,15 @@ export async function packetView(auth: Auth, id: string) {
   if (!one) return null;
   const { a, busy } = one;
   const signed = !!a.attested_at;
-  const [book, sheet, docs, prof, me, refs] = await Promise.all([
+  const [book, sheet, docs, prof, me, refs, closed] = await Promise.all([
     schoolBook(auth.sb),
     (signed && a.status === "packet_approved" ? loadSheet(auth.user.id, id) : previewSheet(auth.user.id, id)).catch(() => null),
     checklistFor(auth.user.id, id).catch(() => null),
     auth.sb.from("profiles").select("portal_details").eq("id", auth.user.id).maybeSingle(),
     getProfile(auth.user.id).catch(() => null),
     auth.sb.from("recommenders").select("id, name, email").order("created_at").limit(10),
+    // signing is refused once its round has closed (lib/approve-packet), so the phone says so before it asks for a fingerprint
+    ["preparing", "ready_for_review"].includes(a.status) ? closedNow(id).catch(() => null) : null,
   ]);
   const groups = sheet ? answersOf(sheet) : [];
   const essays = a.artifacts.filter((x) => !NOT_ESSAYS.includes(x.kind)).sort((x, y) => x.title.localeCompare(y.title)).map((e) => essayOf(e, busy));
@@ -388,6 +390,7 @@ export async function packetView(auth: Auth, id: string) {
     name: legal,
     // signing with an essay still unread isn't possible: say how many are left
     left: essays.filter((e) => e.state !== "approved").length,
+    closed: closed ? { line: closed.line, next: closed.later ? { date: closed.later.date, start: closed.later.start } : null } : null,
     saves: signed ? `/api/applications/${id}/record` : null,
   };
 }
