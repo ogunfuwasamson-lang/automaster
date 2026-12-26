@@ -1,0 +1,33 @@
+{
+  "id": "v-2026-12-26",
+  "kind": "hook-demo",
+  "title": "the joint japan/world bank scholarship wants 3 years of work first",
+  "caption": "the joint japan/world bank graduate scholarship funds development-focused master's at partner universities in the US, europe, japan and africa, for professionals from developing countries. you need at least three years of paid, full-time development work after your bachelor's, and an admission to a partner or preferred programme first. it covers tuition, a monthly living allowance, travel and health insurance, and you commit to going home to work in development afterwards. the world bank sets the call each year, so check the official page 🌍 details from ivyward's scholarship guide\n\n#worldbankscholarship #jjwbgsp #fullyfundedscholarship #scholarships #mastersabroad #internationalstudents #studytok",
+  "ai_people": true,
+  "facts": "Site guide src/content/scholarships.ts (updated 31 Oct 2026), joint-japan-world-bank: Joint Japan/World Bank Graduate Scholarship Program, funded by the Government of Japan, master's, fully funded; development-focused master's at partner universities in the US, Europe, Japan and Africa for professionals from developing countries; covers tuition and basic medical insurance, a monthly living allowance, round-trip economy airfare, a travel allowance; eligibility: citizen of a developing World Bank member country, bachelor's earned at least three years before applying, at least three years of paid, full-time development work experience after the degree, admitted to a participating or preferred master's programme; deadline set each year by the World Bank, check the official page for the current call; commit to returning home to work in development. Page tryivyward.com/scholarships/joint-japan-world-bank (200 on 26 Dec 2026).",
+  "sources": "hook still: MiniMax image-01 (Monid), an AI person reacting to a situation, claims nothing about herself; hook clip: Kling 2.6 i2v 720p 5 s (Monid)",
+  "segments": [
+    {
+      "type": "clip",
+      "seconds": 5,
+      "url": "https://v16-kling-fdl.klingai.com/bs2/upload-ylab-stunt-sgp/muse/926143054183661598/VIDEO/20261226/b1663df773368b51bb4f48ce5e2cb19a-e7648dc9-1a6c-4d6b-afc7-61310001524a_c2pa.mp4?cacheKey=ChtzZWN1cml0eS5rbGluZy5tZXRhX2VuY3J5cHQSsAGie9-Cgcbp-cnTnweyXL0wcuLtUBjEtbgxU4y_Amze6zdymjaxA2q7VbNQo31_p6CvZSde7NmLGq9o6HyiPCZgCAepwgSqTNjIVZ7ADy9gfCnHXRYzd_7ZyceVPPd0buy1tj7rhYQd7DGyjkIsgwYJooeXzFngI8eGL6NkW05UESp69TytLfeaYjsw-p7xaCy8zsuRASvlJXbNtzG-fwpxcO14jl9_GDbteA9iPNJE7RoSi9mNAwk6ykvhH5T-Qr88Ouz0IiAH4EbmevxbB1xOlJJw27H71YYzqaVzUkx_k_b2F7OBrygFMAE&x-kcdn-pid=112781&ksSecret=f1cbbd1618055a41ba521d4bee0bb50e&ksTime=6b56e1b6",
+      "text": "pov: you find out the joint japan/world bank scholarship wants 3 years of development work after your degree 😭"
+    },
+    {
+      "type": "scroll",
+      "seconds": 9,
+      "url": "https://tryivyward.com/scholarships/joint-japan-world-bank",
+      "text": "who can apply, what it covers and how the call works",
+      "textPos": "bottom",
+      "from": 0,
+      "speed": 200
+    },
+    {
+      "type": "card",
+      "seconds": 2.5,
+      "text": "Ivyward",
+      "sub": "every scholarship deadline, free, on tryivyward.com"
+    }
+  ],
+  "seconds": 16.52
+}
