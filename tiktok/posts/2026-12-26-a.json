@@ -1,0 +1,83 @@
+{
+  "id": "2026-12-26-a",
+  "format": "tips",
+  "modelled_on": "ReelFarm library: \"8 BRUTALLY honest premed tips that no advisor will tell you\" (10.9M views, 790K saves)",
+  "accent": "#ffd166",
+  "title": "7 honest tips for DAAD scholarships",
+  "caption": "DAAD scholarships fund international graduates for a master's or PhD in germany. the best-known route for applicants from developing countries is EPOS: a monthly stipend, insurance and travel for selected master's courses, and it usually asks for two years of work experience. most EPOS deadlines fall between august and october for a start the following autumn, so now is the time to get ready 🇩🇪 details from the official DAAD page and ivyward's scholarship guide. rules and dates can change, so check the DAAD database before you apply\n\n#daad #daadscholarship #studyingermany #fullyfundedscholarship #scholarships #mastersabroad #internationalstudents #studytok",
+  "facts": "Ivyward find_scholarships (Germany, Master's) and scholarship_deadlines, 26 Dec 2026: DAAD Scholarships for Graduates, status open, fully funded, master's and PhD, international graduates incl. EPOS for professionals from developing countries, deadline set by each programme, for EPOS usually August to October for a start the following autumn, official page daad.de/en/studying-in-germany/scholarships. Site guide src/content/scholarships.ts (updated 31 Oct 2026): EPOS pays a monthly stipend, health insurance and travel for selected master's programmes and usually asks for at least two years' work experience; covers monthly stipend, health/accident/liability insurance, travel allowance, in some programmes a German language course before you start; most German public universities charge little or no tuition so the stipend covers living costs, where a programme charges fees some DAAD awards cover them; EPOS eligibility: citizen of a developing country, at least two years' relevant work experience, degree usually no more than six years old; how to apply: search the DAAD scholarship database, for EPOS apply directly to the participating university programme which forwards strong candidates to DAAD, motivation letter, CV in Europass or similar format, references, proof of work experience; tips: choose an EPOS course that matches your work history, have your employer's letter state your role and dates clearly. features.ts funding (agents find scholarships that match your profile; fee waivers asked for before you pay; you approve every request).",
+  "photos": "Unsplash (Unsplash License): Aleksei Smagin, Martin Katler, Francesco Liotti, Markus Spiske, Julia Taubitz, Kelly Sikkema, Eugene Chystiakov",
+  "alt": [
+    "A leaf-covered path leading to modern buildings on a university campus in Germany in autumn, with the text: 7 honest tips for DAAD scholarships, fully funded master's and PhD in Germany.",
+    "Tip 1: start in the DAAD database. Search the DAAD scholarship database for your country and level. Each programme sets its own rules and date. Photo of a laptop glowing in a dark room.",
+    "Tip 2: EPOS wants work experience. The EPOS route usually asks for at least two years of relevant work, and a degree no more than about six years old. It's for citizens of developing countries. Photo of an empty office desk and chair.",
+    "Tip 3: what it pays: a monthly stipend for living costs, health, accident and liability insurance, a travel allowance, and in some programmes a German course before you start. Photo of euro banknotes.",
+    "Tip 4: tuition is often small. Most German public universities charge little or no tuition, so the stipend is for living costs. Where a programme charges fees, some DAAD awards cover them. Photo of a university building in Bochum, Germany.",
+    "Tip 5: let Ivyward look for funding, with Ivyward's DAAD page on a phone.",
+    "Tip 6: EPOS dates come in autumn. Most EPOS deadlines fall between August and October, for a start the following autumn. Use the months before to get your papers ready. Photo of a notebook and pen on a table.",
+    "Tip 7: the employer letter matters. Pick an EPOS course that matches your work history, and make sure your employer's letter states your role and your dates clearly. You apply to the university programme, which sends strong candidates to DAAD. Photo of a person writing with a pen."
+  ],
+  "slides": [
+    {
+      "type": "hook",
+      "text": "7 *honest* tips for DAAD scholarships",
+      "sub": "fully funded master's and PhD in germany.",
+      "image": "https://images.unsplash.com/photo-1745323193093-763059f1eb8c?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "1. start in the DAAD database",
+      "body": "search the DAAD scholarship database for your country and level.\neach programme sets its own rules and its own date.",
+      "image": "https://images.unsplash.com/photo-1606229365485-93a3b8ee0385?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "2. EPOS wants work experience",
+      "body": "the EPOS route usually asks for at least 2 years of relevant work, and a degree no more than about 6 years old.\nit's for citizens of developing countries.",
+      "image": "https://images.unsplash.com/photo-1704655295066-681e61ecca6b?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "3. what it pays",
+      "body": "a monthly stipend for living costs.\nhealth, accident and liability insurance.\na travel allowance.\nin some programmes, a german course before you start.",
+      "image": "https://images.unsplash.com/photo-1580634240015-a9f56295699f?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "4. tuition is often small",
+      "body": "most german public universities charge little or no tuition, so the stipend is for living.\nwhere a programme charges fees, some DAAD awards cover them.",
+      "image": "https://images.unsplash.com/photo-1769284037904-bce891109d35?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "app",
+      "heading": "5. let ivyward look for funding",
+      "labels": [
+        "agents find scholarships that match your profile",
+        "fee waivers asked for before you pay",
+        "you approve every request"
+      ],
+      "image": {
+        "shot": {
+          "url": "https://tryivyward.com/scholarships/daad",
+          "width": 390,
+          "height": 693,
+          "scale": 3,
+          "scrollY": 0,
+          "wait": 1500
+        }
+      }
+    },
+    {
+      "type": "tip",
+      "heading": "6. EPOS dates come in autumn",
+      "body": "most EPOS deadlines fall between august and october, for a start the following autumn.\nuse the months before to get your papers ready.",
+      "image": "https://images.unsplash.com/photo-1642543492366-a92039433543?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "7. the employer letter matters",
+      "body": "pick an EPOS course that matches your work history.\nyour employer's letter should state your role and your dates clearly.\nyou apply to the university programme, and it sends strong candidates to DAAD.",
+      "image": "https://images.unsplash.com/photo-1587135991058-8816b028691f?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    }
+  ]
+}

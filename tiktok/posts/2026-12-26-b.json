@@ -1,0 +1,76 @@
+{
+  "id": "2026-12-26-b",
+  "format": "grid",
+  "modelled_on": "ReelFarm library: \"How to study smart...\" (807.9K views), 2x2 photo grid hook, then clean cards with arrow bullets",
+  "title": "Computer science masters closing between 1 and 15 January",
+  "caption": "computer science master's with deadlines between 1 and 15 january 💻 dates from each programme's official page, checked by ivyward between 12 and 30 november 2026. dates can move, so check the page before you apply\n\n#computerscience #cs #mastersabroad #studyinfinland #studyingermany #studyinusa #internationalstudents #studytok",
+  "facts": "Ivyward find_programmes (computer science, master's), 26 Dec 2026: University of Iowa MS / MCS in Computer Science, next deadline 1 Jan 2027, GRE required, English-medium letter not accepted, full funding unknown (checked 30 Nov); Aalto University Master's Programme in Computer Science, MSc (Tech), 5 Jan 2027, tuition USD 18,600 a year, full funding possible (28 Nov); Columbia University MS in Computer Science, 15 Jan 2027, full funding rare (12 Nov); University of Stuttgart Computer Science master's, 15 Jan 2027 (28 Nov, DAAD international programmes page). Left out: KAUST, Toronto and UBC (electrical and computer engineering, covered 22 Dec), Swarthmore (degree unknown). features.ts finding-programs (free shortlist).",
+  "photos": "Unsplash (Unsplash License): Safar Safarov, Markus Spiske, AltumCode, Kevin Canlas",
+  "alt": [
+    "Four photos: a monitor and laptop showing code, close-up code on a screen, a laptop glowing in the dark, and a monitor with code over a desk, with the text: computer science masters closing 1 to 15 January",
+    "USA, University of Iowa: MS or MCS in Computer Science, closes 1 January 2027. The GRE is required. An English-medium letter isn't accepted.",
+    "Finland, Aalto University: Master's Programme in Computer Science, MSc (Tech), closes 5 January 2027. Tuition is about 18,600 US dollars a year. Full funding is possible.",
+    "USA and Germany, two on 15 January 2027: Columbia University's MS in Computer Science, where full funding is rare, and the University of Stuttgart's Computer Science master's.",
+    "Do this now: open each official page, check the deadline for your start date, check the GRE and English rules, and ask about funding before you pay a fee."
+  ],
+  "slides": [
+    {
+      "type": "hook",
+      "text": "computer science masters closing *1 to 15 january*",
+      "images": [
+        "https://images.unsplash.com/photo-1614741118887-7a4ee193a5fa?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600",
+        "https://images.unsplash.com/photo-1576836165612-8bc9b07e7778?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600",
+        "https://images.unsplash.com/photo-1627594953927-b6e174ee13cc?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600",
+        "https://images.unsplash.com/photo-1599837565318-67429bde7162?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+      ]
+    },
+    {
+      "type": "card",
+      "title": "USA: university of iowa",
+      "kicker": "MS or MCS in computer science",
+      "items": [
+        "closes *1 january 2027*",
+        "the GRE is required",
+        "an english-medium letter isn't accepted"
+      ],
+      "note": "the soonest one on this list",
+      "bodySize": 46
+    },
+    {
+      "type": "card",
+      "title": "finland: aalto university",
+      "kicker": "master's programme in computer science, MSc (tech)",
+      "items": [
+        "closes *5 january 2027*",
+        "tuition about $18,600 a year",
+        "full funding is possible"
+      ],
+      "note": "check the official page for scholarships",
+      "bodySize": 46
+    },
+    {
+      "type": "card",
+      "title": "USA and germany",
+      "kicker": "two on 15 january",
+      "items": [
+        "columbia, MS in computer science: *15 january*, full funding is rare",
+        "university of stuttgart, computer science master's: *15 january*"
+      ],
+      "note": "all 2027 deadlines",
+      "bodySize": 44
+    },
+    {
+      "type": "card",
+      "title": "do this now",
+      "kicker": "before you apply anywhere",
+      "items": [
+        "open each programme's official page",
+        "check the deadline for *your* start date",
+        "check the GRE and english rules",
+        "ask about funding before you pay a fee"
+      ],
+      "note": "a free shortlist of programmes on tryivyward.com",
+      "bodySize": 44
+    }
+  ]
+}
