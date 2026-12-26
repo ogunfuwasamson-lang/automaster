@@ -48,6 +48,7 @@ import { confirmReturn, paymentNeeded } from "@/lib/billing";
 import { loadSheet } from "@/lib/runner";
 import { applicantOf, pickDeadline } from "@/lib/deadline";
 import { closedNow } from "@/lib/deadline-check";
+import { noEssays } from "@/lib/no-essays";
 import { basicsToAsk } from "@/lib/form-basics";
 import type { PortalDetails } from "@/lib/portal-fields";
 import { CREDITS } from "@/lib/credit-prices";
@@ -328,6 +329,8 @@ export default async function ApplicationPage({
     : null;
 
   const toRead = app.status === "ready_for_review" && essayData.length > 0;
+  // nothing to write for this school, and whether its own pages said so (lib/no-essays)
+  const none = ["preparing", "ready_for_review"].includes(app.status) && !previewMode() ? await noEssays(id).catch(() => null) : null;
   const docsBlock = docs && (
         <DocChecklist
           userId={auth.user.id}
@@ -681,6 +684,8 @@ export default async function ApplicationPage({
         admission={admission}
         closed={!!closed}
         basics={basics}
+        noEssays={none}
+        page={p.url}
         status={app.status}
         essaysTotal={
           essayData.filter((e) => e.kind !== "video_or_interview").length

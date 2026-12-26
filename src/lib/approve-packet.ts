@@ -11,6 +11,7 @@ import { closedNow, type Closed } from "@/lib/deadline-check";
 import { BASICS, basicsMissing } from "@/lib/form-basics";
 import type { PortalDetails } from "@/lib/portal-fields";
 import { counted } from "@/lib/caught";
+import { noEssays } from "@/lib/no-essays";
 
 // signing an application: the applicant's attestation (lib/attest) over every piece as it stands now. the website's
 // "Approve and sign" (api/applications/[id]/status) and WhatsApp's "Sign" button (lib/whatsapp-sign) both land here.
@@ -23,7 +24,7 @@ type Art = { id: string; kind: string; title: string; current_version: number; a
 export async function approvePacket(
   uid: string,
   id: string,
-  opts: { via: "web" | "whatsapp"; approveEssays?: boolean },
+  opts: { via: "web" | "whatsapp"; approveEssays?: boolean; noEssay?: boolean }, // noEssay: they looked, and the school asks for none
 ): Promise<{ ok: true; runner: boolean } | { ok: false; error: string; closed?: Closed; missing?: string[] }> {
   const db = admin();
   const { data: app } = await db
@@ -35,7 +36,12 @@ export async function approvePacket(
   if (!app) return { ok: false, error: "not found" };
   if (!["preparing", "ready_for_review"].includes(app.status as string)) return { ok: false, error: `can't approve a packet that is ${app.status}` };
   const essays = ((app.artifacts ?? []) as unknown as Art[]).filter((a) => !NON_ESSAY.has(a.kind));
-  if (!essays.length) return { ok: false, error: "no essays yet" };
+  // a school that asks for nothing to be written has nothing to approve here (lib/no-essays)
+  if (!essays.length) {
+    const none = await noEssays(id);
+    if (!none) return { ok: false, error: "your agents are still finding out what this school asks for" };
+    if (none === "unsure" && !opts.noEssay) return { ok: false, error: "we couldn't confirm whether this school wants an essay. look at its application page first, then tick the box" };
+  }
   const current = (a: Art) => a.artifact_versions.find((v) => v.version === a.current_version);
   let pending = essays.filter((a) => !current(a)?.user_approved_at);
   // WhatsApp sends the whole packet as one document and one tap signs it: that tap approves each piece as it stands

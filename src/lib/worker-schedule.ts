@@ -39,6 +39,8 @@ export const SCHEDULE = {
   payNudges: { period: "hour", at: 0 },
   // the weekly "applications waiting on you" reminder (its notice key lets it through once a week per applicant)
   nudgeWaiting: { period: "hour", at: 5 },
+  // applications whose school asks for no essays, with nothing left to wait for (lib/no-essays)
+  noEssays: { period: "hour", at: 35 },
   // WhatsApp updates for applicants who have gone quiet
   whatsapp: { period: "hour", at: 20 },
   // the one-time ask to connect a calendar, at 9am the applicant's time

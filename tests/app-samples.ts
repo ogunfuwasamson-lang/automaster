@@ -347,6 +347,7 @@ const packet: T.Packet = {
   attestation: ATTESTATION,
   name: "Ada Okafor",
   left: 0,
+  noEssays: null,
   closed: null,
   saves: null,
 };

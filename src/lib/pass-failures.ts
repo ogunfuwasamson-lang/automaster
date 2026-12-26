@@ -40,6 +40,7 @@ const NAMES: Record<string, string> = {
   indexnow: "IndexNow: new pages",
   nudgeReviews: "Sign-off reminders",
   nudgeWaiting: "Weekly reminders to come back",
+  noEssays: "Handing over applications with no essays",
   redate: "Nightly deadline check",
   signedDue: "Reminders for signed applications",
   visaFacts: "Visa facts check reminder",

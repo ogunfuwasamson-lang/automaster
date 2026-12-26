@@ -21,7 +21,8 @@ export const maxDuration = 300;
 // the applicant's own milestones. none of these are agent actions:
 // approving the packet is their attestation; submitting happens on the school's portal; decisions come from the school.
 const Body = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("approve_packet"), attest: z.literal(true) }),
+  // noEssay: the agents found nothing to write and weren't sure, and they have looked for themselves (lib/no-essays)
+  z.object({ action: z.literal("approve_packet"), attest: z.literal(true), noEssay: z.boolean().optional() }),
   z.object({ action: z.literal("mark_submitted") }),
   // signed, then wants to change an essay: the agents stop and it's signed again after (lib/signed)
   z.object({ action: z.literal("reopen_packet") }),
@@ -67,7 +68,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
 
   try {
     if (b.action === "approve_packet") {
-      const r = await approvePacket(uid, id, { via: "web" });
+      const r = await approvePacket(uid, id, { via: "web", noEssay: b.noEssay });
       if (!r.ok) return NextResponse.json({ error: r.error, closed: !!r.closed, missing: r.missing ?? [] }, { status: 400 });
       // signed: the cloud runner takes it from here (finds the portal, creates the account, fills, submits)
       if (r.runner) after(() => kick("/api/runner/work"));
