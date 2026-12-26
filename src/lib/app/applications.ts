@@ -18,7 +18,7 @@ import { BASICS, basicField, basicsToAsk } from "@/lib/form-basics";
 import { canReadMail } from "@/lib/gmail";
 import { instructions } from "@/lib/instructions";
 import type { PortalDetails } from "@/lib/portal-fields";
-import { onTheirDevice, ourSide, portalSentence, portalStages, yourTurn, type RunView } from "@/lib/portal-progress";
+import { onTheirDevice, ourSide, portalLines, portalSentence, yourTurn, type RunView } from "@/lib/portal-progress";
 import { getProfile } from "@/lib/profile-store";
 import { levelOf } from "@/lib/profile";
 import { loadSheet, previewSheet } from "@/lib/runner";
@@ -273,7 +273,7 @@ export async function applicationView(auth: Auth, id: string) {
       ? {
           state: a.runner_status ?? "idle",
           sentence: portalSentence(view),
-          stages: portalStages(view),
+          stages: portalLines(view),
           page: st.stepOf ?? null,
           ours: ourSide(view),
           yours: yourTurn(view),

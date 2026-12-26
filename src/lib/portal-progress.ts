@@ -107,6 +107,20 @@ export function portalStages(v: PortalInput): Stage[] {
   });
 }
 
+// the same milestones as lines a person reads in the phone apps: [done, going on now, still to come]
+const LINES: Record<StageKey, [string, string, string]> = {
+  portal: ["Found their form", "Finding their form", "Find their form"],
+  account: ["Your account on their site", "Making your account on their site", "Your account on their site"],
+  signin: ["Signed in", "Signing in", "Sign in"],
+  form: ["Your answers are in", "Putting your answers in", "Your answers"],
+  documents: ["Your documents are in", "Adding your documents", "Your documents"],
+  pay: ["Checked once more", "Checking it once more", "A last check"],
+  submitted: ["Sent, with your signature", "Sending it, with your signature", "Sent, with your signature"],
+};
+const FEE: [string, string, string] = ["The fee is settled", "Their fee", "Their fee"];
+export const portalLines = (v: PortalInput): Stage[] =>
+  portalStages(v).map((s) => ({ ...s, label: (s.key === "pay" && v.fee ? FEE : LINES[s.key])[s.state === "done" ? 0 : s.state === "now" ? 1 : 2] }));
+
 const money = (fee: number | null | undefined) => (fee ? `$${fee} ` : "");
 
 // one plain sentence: where this application stands on the portal, and whether anything is the applicant's to do
