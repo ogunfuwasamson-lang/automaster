@@ -354,6 +354,7 @@ const packetShort: T.Packet = {
   basics: [["legal_first_name", "Legal first name", "text", "Exactly as on your passport", "Ada"], ["legal_last_name", "Legal last name (surname)", "text", null, "Okafor"], ["date_of_birth", "Date of birth", "date", null, null], ["phone", "Phone (with country code)", "tel", null, null], ["address_line1", "Address line 1", "text", null, null], ["city", "City", "text", null, null]]
     .map(([key, label, kind, hint, start]) => ({ key: key!, label: label!, kind: kind as T.DetailKind, options: [], hint, needed: true, start })),
 };
+const packetUnread: T.Packet = { ...packet, id: "halden", school: ht, essays: essays.map((e) => ({ ...e, state: "ready" as const })), left: 2 };
 const packetClosed: T.Packet = { ...packet, id: "ashby", school: as, programme: "MBA", closed: { line: "Ashby University's deadline for your start passed on 15 December 2026. Its next start, Spring 2028, takes applications until 1 April 2027.", next: { date: "2027-04-01", start: "Spring 2028" } } };
 const plan: T.Plan = {
   id: "kingsbridge",
@@ -1106,7 +1107,7 @@ export const samples: Record<string, object> = {
   agents, "agents@paused": { ...agents, paused: true, pausedAt: at("20:40", "2026-12-21"), now: [] } satisfies T.Agents, journey, updates, applications, "applications@spring": applicationsSpring, "applications@first": { ...applications, items: [], counts: { all: 0, you: 0, agents: 0, school: 0, done: 0 } } satisfies T.Applications,
   ...Object.fromEntries(apps.map((a) => [`applications/${a.id}`, a])), "applications/kingsbridge@sending": sending, "applications/kingsbridge@sent": sent,
   ...Object.fromEntries(springApps.map((a) => [`applications/${a.id}@spring`, a])),
-  "applications/kingsbridge/packet": packet, "applications/corran/packet": packetShort, "applications/ashby/packet": packetClosed, "applications/kingsbridge/plan": plan, "applications/northfield/record": receipt,
+  "applications/kingsbridge/packet": packet, "applications/corran/packet": packetShort, "applications/ashby/packet": packetClosed, "applications/halden/packet": packetUnread, "applications/kingsbridge/plan": plan, "applications/northfield/record": receipt,
   "essays/kb-why": essay, "essays/kb-short": essayShort, "essays/kb-goals": essayGoals,
   shortlist, "shortlist@first": { ...shortlist, programmes: [], awards: [], finding: homeFirst.finding } satisfies T.Shortlist, "programmes/harbourview": programme, "scholarships/aldermere": scholarship,
   cvs, messages, ...Object.fromEntries(talks.map((t) => [`messages/${t.id}`, t])), "messages/eastmere@asked": talkAsked, ...Object.fromEntries(drafts.map((d) => [`drafts/${d.id}`, d])),
