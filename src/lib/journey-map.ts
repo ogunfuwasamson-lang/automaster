@@ -19,6 +19,7 @@ export type Stage = {
   label: string;
   title: string; // what the stop is about, as a heading
   summary: string; // where they stand at it, in a sentence
+  brief: string; // the same in a few words: the phone apps write it on the map itself, where a paragraph hides the road
   state: StageState;
   items: MapItem[];
   attention: number; // items waiting on the applicant
@@ -158,12 +159,18 @@ export function journeyMap(i: MapInput): JourneyMap {
   const decided = withSchool.filter((x) => x.tone === "muted").length;
   const confirmed = i.apps.filter((a) => a.verified && ["admitted", "accepted"].includes(a.status)).length;
 
-  const raw: Omit<Stage, "state" | "attention">[] = [
+  const sent = i.apps.filter((a) => SENT.includes(a.status)).length;
+  const yours = waitingOnYou(writing);
+
+  // brief is left out where the steps say it: "2 of 5 done"
+  type Raw = Omit<Stage, "state" | "attention" | "brief"> & { brief?: string };
+  const raw: Raw[] = [
     {
       id: "profile",
       label: "Profile",
       title: missing ? "Finish your profile" : "Your profile is ready",
       summary: missing ? `${plural(missing, "thing")} left before the agents can fill in forms without stopping.` : "Everything application forms ask for is on file.",
+      brief: missing ? `Add ${plural(missing, "thing")} first` : "All on file",
       items: profileItems,
       href: missing ? (profileItems.find((x) => x.tone === "signal")?.href ?? "/profile") : "/profile",
       cta: missing ? "Add what's missing" : "Open your profile",
@@ -173,6 +180,7 @@ export function journeyMap(i: MapInput): JourneyMap {
       label: "Shortlist",
       title: "Your shortlist",
       summary: shortlist.length ? `${plural(shortlist.length, "programme")} waiting to be started, each checked on the school's own pages.${usFlag(["researching", "shortlisted"])}` : i.apps.length ? "Everything on your shortlist has been started." : "Your agents haven't shortlisted programmes yet.",
+      brief: shortlist.length ? `${shortlist.length} to start` : i.apps.length ? "All started" : "None yet",
       items: shortlist,
       href: "/shortlist",
       cta: "Open your shortlist",
@@ -182,6 +190,7 @@ export function journeyMap(i: MapInput): JourneyMap {
       label: "Applications",
       title: "Applications in progress",
       summary: writing.length ? `${plural(writing.length, "application")} being written or going in${waitingOnYou(writing) ? `, ${waitingOnYou(writing)} waiting on you` : ""}.${usFlag(WRITING)}` : "None in progress right now. Start one from your shortlist.",
+      brief: yours ? `${yours} ${yours === 1 ? "waits" : "wait"} for you` : writing.length ? `${writing.length} with your agents` : "None right now",
       items: writing,
       href: "/applications",
       cta: "All applications",
@@ -193,6 +202,7 @@ export function journeyMap(i: MapInput): JourneyMap {
       summary: withSchool.length
         ? `${plural(withSchool.length - decided, "application")} waiting for a decision${waitingOnYou(withSchool) ? `, ${waitingOnYou(withSchool)} needing you` : ""}${decided ? `. ${decided} turned down` : ""}. Your agents read school emails for decisions.`
         : "Nothing submitted yet.",
+      brief: !sent ? "None yet" : writing.length ? `${sent} of ${sent + writing.length}` : plural(sent, "application"),
       items: withSchool,
       href: "/applications",
       cta: "All applications",
@@ -204,6 +214,7 @@ export function journeyMap(i: MapInput): JourneyMap {
       summary: offers.length
         ? `${plural(offers.length, "admission")}${confirmed ? `, ${confirmed} confirmed` : ""}${pending ? `. Confirm ${short(pending.school)} with the letter or the school's email so your agents start on funding and your visa` : dest ? `. Next: funding at ${school}` : ""}.`
         : "When a school admits you, confirm it here with the school's email or the letter. Already admitted somewhere? Add the letter.",
+      brief: pending ? `Confirm ${short(pending.school)}` : offers.length ? plural(offers.length, "offer") : withSchool.length > decided ? "Waiting for answers" : "None yet",
       items: offers,
       href: pending ? `/applications/${pending.id}#admission` : dest ? `/applications/${dest.id}` : undefined,
       cta: pending ? "Confirm it" : dest ? "See the offer" : undefined,
@@ -214,16 +225,17 @@ export function journeyMap(i: MapInput): JourneyMap {
       label: "Visa",
       title: visa.name,
       summary: usVisa && us ? usSuspensionNote(us) : dest ? `For ${school}, step by step, with the government's own pages.` : "The student visa for your destination, once an admission is confirmed.",
+      ...(usVisa ? { brief: "New visas suspended" } : {}),
       items: usVisa && us ? [{ id: "us-suspension", title: "New US student visas suspended", sub: `For ${nationalsOf(us)} since 1 January 2026`, status: "Read first", tone: "signal", href: US_SUSPENSION_GUIDE }] : [],
       steps: ticked("visa", visa.steps),
       ...(visa.guide ? { href: `/guides/${visa.guide}`, cta: "Read the full guide" } : {}),
     },
     { id: "fees", label: "School fees", title: "Deposit and tuition", summary: "Paid on the school's own payment page. Keep every receipt: visa officers can ask for them.", items: [], steps: ticked("fees", FEE_STEPS) },
     { id: "travel", label: "Travel", title: "Housing and travel", summary: "Somewhere to live, then the flight once the visa is granted.", items: [], steps: ticked("travel", TRAVEL_STEPS) },
-    { id: "arrival", label: "First day", title: "Your first days", summary: dest ? `Arriving at ${school}.` : "Arriving and registering at your school.", items: [], steps: ticked("arrival", arrivalSteps(dest?.country)) },
+    { id: "arrival", label: "First day", title: "Your first days", summary: dest ? `Arriving at ${school}.` : "Arriving and registering at your school.", brief: dest ? `At ${short(dest.school)}` : "At your new school", items: [], steps: ticked("arrival", arrivalSteps(dest?.country)) },
   ];
 
-  const isDone = (s: Omit<Stage, "state" | "attention">): boolean => {
+  const isDone = (s: Raw): boolean => {
     switch (s.id) {
       case "profile":
         return i.hasCv && i.basicsMissing === 0;
@@ -252,7 +264,8 @@ export function journeyMap(i: MapInput): JourneyMap {
       state = "current";
       seenCurrent = true;
     }
-    return { ...s, state, attention: waitingOnYou(s.items) };
+    const steps = s.steps ?? [];
+    return { ...s, state, attention: waitingOnYou(s.items), brief: s.brief ?? (!dest ? "Opens after a yes" : `${steps.filter((x) => x.done).length} of ${steps.length} done`) };
   });
   return { stages, done: stages.filter((s) => s.state === "done").length, current: stages.find((s) => s.state === "current") ?? null, destination: dest, pendingAdmission: pending };
 }

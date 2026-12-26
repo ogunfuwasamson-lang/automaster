@@ -46,6 +46,25 @@ describe("the journey map", () => {
     expect(journeyMap({ hasCv: true, basicsMissing: 0, apps: [{ ...apps[0], status: "accepted" }, apps[1]], ticks: new Set() }).destination?.id).toBe("a");
   });
 
+  it("says each stop in a few words, for the map itself", () => {
+    const brief = (m: ReturnType<typeof journeyMap>) => Object.fromEntries(m.stages.map((s) => [s.id, s.brief]));
+    const none = brief(journeyMap({ hasCv: false, basicsMissing: 3, apps: [], ticks: new Set() }));
+    expect(none).toMatchObject({ profile: "Add 2 things first", shortlist: "None yet", apply: "None right now", submitted: "None yet", admitted: "None yet", visa: "Opens after a yes", arrival: "At your new school" });
+    const busy = [
+      app({ id: "s1", status: "submitted" }),
+      app({ id: "s2", status: "waitlisted" }),
+      app({ id: "p1", status: "ready_for_review" }),
+      app({ id: "p2", status: "packet_approved", runner: "running" }),
+      app({ id: "l1", status: "shortlisted" }),
+    ];
+    expect(brief(journeyMap({ hasCv: true, basicsMissing: 0, apps: busy, ticks: new Set() }))).toMatchObject({ profile: "All on file", shortlist: "1 to start", apply: "1 waits for you", submitted: "2 of 4", admitted: "Waiting for answers" });
+    expect(brief(journeyMap({ hasCv: true, basicsMissing: 0, apps: [app({ status: "admitted" })], ticks: new Set() })).admitted).toBe("Confirm University of Toronto");
+    const going = brief(journeyMap({ hasCv: true, basicsMissing: 0, apps: [app({ status: "admitted", verified: true, scholarshipsChecked: true })], ticks: new Set() }));
+    expect(going).toMatchObject({ admitted: "1 offer", funding: "1 of 3 done", arrival: "At University of Toronto" });
+    // on the map a line is a few words, or it hides the road
+    for (const b of [...Object.values(none), ...Object.values(going)]) expect(b.length).toBeLessThan(32);
+  });
+
   it("lists the applicant's own schools at each stop, what needs them first", () => {
     const apps = [
       app({ id: "s1", status: "submitted", school: "McGill University" }),

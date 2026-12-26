@@ -111,18 +111,19 @@ const journey: T.Journey = {
   task: { id: "approve:kingsbridge", title: "You're at writing and signing", why: "Kingsbridge is ready to read", minutes: 10, href: "/applications/kingsbridge#essays", cta: "Read it" },
   stages: (
     [
-      ["profile", "Profile", "Your answers", "94% done", "done", 0],
-      ["shortlist", "Shortlist", "Shortlist", "7 chosen from 14", "done", 0],
-      ["apply", "Apply", "Write and sign", "2 wait for you", "current", 2],
-      ["submitted", "Sent", "Sent", "2 of 7", "current", 0],
-      ["admitted", "Offers", "A yes", "First answers in March", "todo", 0],
-      ["funding", "Money", "Money", "Opens after a yes", "todo", 0],
-      ["visa", "Visa", "Visa", "Opens after a yes", "todo", 0],
-      ["fees", "Deposit", "Deposit", "Opens after a yes", "todo", 0],
-      ["travel", "Travel", "Flight and housing", "Opens after a yes", "todo", 0],
-      ["arrival", "Arrival", "First day", "September 2027", "todo", 0],
+      // the sentence is as long as the server's own (lib/journey-map), so a page that would print it on the map shows up here
+      ["profile", "Profile", "Your answers", "Everything application forms ask for is on file.", "94% done", "done", 0],
+      ["shortlist", "Shortlist", "Shortlist", "7 programmes waiting to be started, each checked on the school's own pages.", "7 chosen from 14", "done", 0],
+      ["apply", "Apply", "Write and sign", "5 applications being written or going in, 2 waiting on you. 2 are in the US, where new student visas for nationals of Nigeria are suspended.", "2 wait for you", "current", 2],
+      ["submitted", "Sent", "Sent", "2 applications waiting for a decision. Your agents read school emails for decisions.", "2 of 7", "current", 0],
+      ["admitted", "Offers", "A yes", "When a school admits you, confirm it here with the school's email or the letter. Already admitted somewhere? Add the letter.", "First answers in March", "todo", 0],
+      ["funding", "Money", "Money", "Scholarships, assistantships and a better aid offer, once an admission is confirmed.", "Opens after a yes", "todo", 0],
+      ["visa", "Visa", "Visa", "The student visa for your destination, once an admission is confirmed.", "Opens after a yes", "todo", 0],
+      ["fees", "Deposit", "Deposit", "Paid on the school's own payment page. Keep every receipt: visa officers can ask for them.", "Opens after a yes", "todo", 0],
+      ["travel", "Travel", "Flight and housing", "Somewhere to live, then the flight once the visa is granted.", "Opens after a yes", "todo", 0],
+      ["arrival", "Arrival", "First day", "Arriving and registering at your school.", "September 2027", "todo", 0],
     ] as const
-  ).map(([id, label, title, summary, state, attention]) => ({ id, label, title, summary, state, attention, href: null, cta: null, items: [], steps: [] })),
+  ).map(([id, label, title, summary, brief, state, attention]) => ({ id, label, title, summary, brief, state, attention, href: null, cta: null, items: [], steps: [] })),
 };
 
 const updates: T.Updates = {
@@ -344,8 +345,16 @@ const packet: T.Packet = {
   attestation: ATTESTATION,
   name: "Ada Okafor",
   left: 0,
+  closed: null,
   saves: null,
 };
+// two that can't be signed yet: what every form asks for on its first page isn't in, and a round that has closed
+const packetShort: T.Packet = {
+  ...packet, id: "corran", school: co, programme: "MSc Management", name: null, counts: { essays: 1, answers: 0, documents: 2 },
+  basics: [["legal_first_name", "Legal first name", "text", "Exactly as on your passport", "Ada"], ["legal_last_name", "Legal last name (surname)", "text", null, "Okafor"], ["date_of_birth", "Date of birth", "date", null, null], ["phone", "Phone (with country code)", "tel", null, null], ["address_line1", "Address line 1", "text", null, null], ["city", "City", "text", null, null]]
+    .map(([key, label, kind, hint, start]) => ({ key: key!, label: label!, kind: kind as T.DetailKind, options: [], hint, needed: true, start })),
+};
+const packetClosed: T.Packet = { ...packet, id: "ashby", school: as, programme: "MBA", closed: { line: "Ashby University's deadline for your start passed on 15 December 2026. Its next start, Spring 2028, takes applications until 1 April 2027.", next: { date: "2027-04-01", start: "Spring 2028" } } };
 const plan: T.Plan = {
   id: "kingsbridge",
   school: kb,
@@ -1097,7 +1106,7 @@ export const samples: Record<string, object> = {
   agents, "agents@paused": { ...agents, paused: true, pausedAt: at("20:40", "2026-12-21"), now: [] } satisfies T.Agents, journey, updates, applications, "applications@spring": applicationsSpring, "applications@first": { ...applications, items: [], counts: { all: 0, you: 0, agents: 0, school: 0, done: 0 } } satisfies T.Applications,
   ...Object.fromEntries(apps.map((a) => [`applications/${a.id}`, a])), "applications/kingsbridge@sending": sending, "applications/kingsbridge@sent": sent,
   ...Object.fromEntries(springApps.map((a) => [`applications/${a.id}@spring`, a])),
-  "applications/kingsbridge/packet": packet, "applications/kingsbridge/plan": plan, "applications/northfield/record": receipt,
+  "applications/kingsbridge/packet": packet, "applications/corran/packet": packetShort, "applications/ashby/packet": packetClosed, "applications/kingsbridge/plan": plan, "applications/northfield/record": receipt,
   "essays/kb-why": essay, "essays/kb-short": essayShort, "essays/kb-goals": essayGoals,
   shortlist, "shortlist@first": { ...shortlist, programmes: [], awards: [], finding: homeFirst.finding } satisfies T.Shortlist, "programmes/harbourview": programme, "scholarships/aldermere": scholarship,
   cvs, messages, ...Object.fromEntries(talks.map((t) => [`messages/${t.id}`, t])), "messages/eastmere@asked": talkAsked, ...Object.fromEntries(drafts.map((d) => [`drafts/${d.id}`, d])),
