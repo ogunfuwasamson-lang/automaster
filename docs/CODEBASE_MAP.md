@@ -286,6 +286,7 @@ Questions and documents:
 | File | Role |
 |---|---|
 | `lib/cards.ts`, `lib/card-answer.ts`, `lib/detail-answers.ts`, `lib/ask.ts` | Questions with a fixed form asked as cards (chat panel and profile) and saved straight to the profile with no AI call; the right control for each question |
+| `lib/profile-questions.ts`, `api/profile/answers`, `components/profile/answer-line.tsx`, `lib/study-choices.ts` | The profile's own questions, answered by hand where they stand: one for every gap `lib/profile.ts` finds and for the lines beside them. No AI call, so a profile can be finished while the agents are paused; the degrees and start dates to pick from |
 | `lib/sharpen.ts`, `lib/open-scholarships.ts` | "Sharpen your matches": the few facts that decide which programmes and scholarships fit; the big scholarships a citizenship opens |
 | `lib/doc-checklist.ts`, `lib/doc-data.ts` | The documents one application needs, which the applicant has, and a way through for the rest; whether a paper has been read, is being read, or waits for the agents (`docState`) |
 | `lib/readable-file.ts`, `lib/upload-client.ts` | Which files the agents can read, checked before and after upload |
@@ -477,6 +478,7 @@ accounts are listed in `lib/team.ts`. Staff verdicts on catalog records are save
 | `app-questions.test.ts` | What the agents ask, in the app's words; what a school's email becomes on the bell and the phone |
 | `app-api.test.ts`, `profile-app.test.ts`, `own-programme.test.ts` | Every answer the app reads, against a real database; goals and details; a programme they found themselves |
 | `apple.test.ts`, `push.test.ts` | Purchases, refunds, renewals and forged notes; which notices become alerts, their words, quiet hours |
+| `profile-questions.test.ts` | Every gap on the profile can be answered by hand, at every level; what's on the application form and the referees named aren't gaps |
 | `app-start.test.ts`, `app-reads.test.ts`, `status-names.test.ts` | The app opening for new accounts and for people already at work; a paper that waits, odd or old profiles; no question asks the database for a status it doesn't have |
 | `import-loops.test.ts` | No two files need each other to load |
 | `docs.test.ts` | These docs: every module is on this map, every file they name exists, the newest migration is mentioned |

@@ -24,7 +24,7 @@ runbook is [scripts/funding/README.md](scripts/funding/README.md).
 | part | what | state |
 |---|---|---|
 | core | schema, autonomy policy, job queue, agent runtime, event log, tests | live |
-| intake | doc upload, extraction, the profile interview, one-tap "sharpen your matches" cards | live |
+| intake | doc upload, extraction, the profile interview, one-tap "sharpen your matches" cards, and every profile line answered or changed by hand on the profile page (no AI needed) | live |
 | recon | instant matches from the checked library, then shortlist research; one rule for which deadline is yours, rechecked every night | live |
 | writing | strategist, writer, red team; tailored CVs that can only use the applicant's own facts | live |
 | closer | fee waivers, post-admission funding, outreach; sends through the applicant's Gmail | live |

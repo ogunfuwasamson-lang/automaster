@@ -19,6 +19,7 @@ import { gcalReady } from "@/lib/gcal";
 import { composioMail } from "@/lib/gmail";
 import type { GrantMode } from "@/lib/policy";
 import { completeness, LEVEL_LABEL, loadProfile, profileGaps, REGIONS, sortWork } from "@/lib/profile";
+import { questionFor } from "@/lib/profile-questions";
 import { CHAPTERS, chapterQuestions, chapterStates, formReadiness, skippedKeys, type Level } from "@/lib/profile-chapters";
 import type { DetailField, DetailKind, PortalDetails } from "@/lib/portal-fields";
 import { pushPrefs } from "@/lib/push-rules";
@@ -211,7 +212,7 @@ export async function profileView({ sb, user }: Auth) {
     place: [p.identity.city, p.identity.country_of_residence].filter(Boolean).join(", ") || null,
     citizenship: p.identity.citizenship,
     ready: formReadiness(d, level), // how much of a form fills itself, 0 to 100
-    complete: completeness(p),
+    complete: completeness(p, d, recs.data?.length ?? 0),
     goals: {
       level,
       levelName: level ? LEVEL_LABEL[level] : null,
@@ -246,7 +247,7 @@ export async function profileView({ sb, user }: Auth) {
     details: { you: YOU.map((k) => field(basicField(k)!, d)), reach: REACH.map((k) => field(basicField(k)!, d)) },
     referees: (recs.data ?? []).map((r) => ({ id: r.id as string, name: r.name as string, email: (r.email as string | null) ?? null, title: (r.title as string | null) ?? null, organization: (r.organization as string | null) ?? null, relationship: (r.relationship as string | null) ?? null, phone: (r.phone as string | null) ?? null, letter: letterOf({ name: r.name as string, email: (r.email as string | null) ?? null }, (asked.data ?? []) as unknown as Asked[], open, held) })),
     chapters: chapterStates(d, level).map((s) => ({ id: s.chapter.id, title: s.chapter.title, blurb: s.chapter.blurb, style: s.chapter.style, done: s.done, total: s.total })),
-    gaps: profileGaps(p, d).slice(0, 6).map((g) => ({ key: g.key, ask: g.ask })),
+    gaps: profileGaps(p, d, recs.data?.length ?? 0).slice(0, 6).map((g) => ({ key: g.key, ask: questionFor(g.key, level)?.ask ?? g.ask })),
     // two sources that disagree: they say which is right
     conflicts: (asks.data ?? []).map((a) => {
       const options = ((a.payload as { options?: string[] } | null)?.options ?? []).filter(Boolean);

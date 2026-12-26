@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Award, Check, Plus, Radar, SlidersHorizontal, X } from "lucide-react";
 import { toast } from "sonner";
+import { DEGREES } from "@/lib/study-choices";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { studentStatusOf } from "@/lib/funding-status";
@@ -81,11 +82,6 @@ export function ScholarshipButton({ running }: { running: boolean }) {
   );
 }
 
-const DEGREES: Record<string, string[]> = {
-  undergraduate: ["BA", "BSc", "BEng", "BBA", "Liberal arts", "Foundation year"],
-  masters: ["MS / MSc", "MA", "MBA", "MiM", "MEng", "MPhil (research)", "MRes", "LLM", "MPP / MPA", "MFA", "MPH", "MEd"],
-  phd: ["PhD", "DPhil", "MPhil/MRes route to PhD", "Professional doctorate (EdD, DBA)"],
-};
 const LEVELS: [string, string][] = [
   ["undergraduate", "Bachelor's"],
   ["masters", "Master's"],

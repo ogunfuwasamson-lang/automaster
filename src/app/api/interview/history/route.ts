@@ -22,9 +22,10 @@ export async function GET(req: Request) {
   if (!auth) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const want = new URL(req.url).searchParams.get("session");
   if (want && !/^[0-9a-f-]{36}$/i.test(want)) return NextResponse.json({ error: "not found" }, { status: 404 });
-  const [{ data: newest }, { data: prof }, past] = await Promise.all([
+  const [{ data: newest }, { data: prof }, { count: referees }, past] = await Promise.all([
     auth.sb.from("interview_turns").select("session_id").order("created_at", { ascending: false }).limit(1).maybeSingle(),
-    auth.sb.from("profiles").select("profile").single(),
+    auth.sb.from("profiles").select("profile, portal_details").single(),
+    auth.sb.from("recommenders").select("id", { count: "exact", head: true }),
     recent(auth.sb).catch(() => []),
   ]);
   const last = want ? { session_id: want } : newest;
@@ -34,5 +35,5 @@ export async function GET(req: Request) {
     const res = rich.error ? await auth.sb.from("interview_turns").select("role, content").eq("session_id", last.session_id).order("created_at") : rich;
     turns = ((res.data ?? []) as { role: "agent" | "user"; content: string; meta?: { ask?: unknown } | null }[]).map((t) => ({ role: t.role, content: t.content, ...(t.meta?.ask ? { ask: t.meta.ask } : {}) }));
   }
-  return NextResponse.json({ sessionId: last?.session_id ?? null, turns, completeness: completeness(loadProfile(prof?.profile)), recent: past });
+  return NextResponse.json({ sessionId: last?.session_id ?? null, turns, completeness: completeness(loadProfile(prof?.profile), prof?.portal_details as Record<string, unknown> | null, referees ?? 0), recent: past });
 }

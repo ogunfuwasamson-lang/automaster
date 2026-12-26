@@ -150,7 +150,7 @@ export function ChatDock() {
                   <X className="size-5" />
                 </Dialog.Close>
                 {hist ? (
-                  <Interview embedded kickoff={kickoff} say={say} waiting={questions} onTurn={() => void check(false)} initialSessionId={hist.sessionId} initialTurns={hist.turns} initialCompleteness={hist.completeness} />
+                  <Interview embedded kickoff={kickoff} say={say} waiting={questions} onTurn={() => void check(false)} onLeave={() => setOpen(false)} initialSessionId={hist.sessionId} initialTurns={hist.turns} initialCompleteness={hist.completeness} />
                 ) : (
                   <div className="grid flex-1 place-items-center text-muted">
                     <LoaderCircle className="size-6 animate-spin" aria-label="Loading" />

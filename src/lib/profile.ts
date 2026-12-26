@@ -265,8 +265,9 @@ export interface Gap {
 }
 
 // details: the applicant's form details (quick cards). a gap they already answered there isn't a gap: someone who
-// told a card which passport they hold isn't asked their citizenship again, and their story answers count as stories
-export function profileGaps(p: Profile, details?: Record<string, unknown> | null): Gap[] {
+// told a card which passport they hold isn't asked their citizenship again, and their story answers count as stories.
+// referees: how many they've named (the recommenders table). every screen passes both, so they all show one count
+export function profileGaps(p: Profile, details?: Record<string, unknown> | null, referees = 0): Gap[] {
   const g: Gap[] = [];
   const has = (v: unknown) => v !== null && v !== undefined && v !== "";
   const d = (k: string) => has(details?.[k]) && details?.[k] !== "Prefer not to say";
@@ -289,7 +290,7 @@ export function profileGaps(p: Profile, details?: Record<string, unknown> | null
   if (!has(p.english.route)) g.push({ key: "english.route", ask: "english proof: TOEFL/IELTS/Duolingo, or medium-of-instruction waiver from their university" });
   if (!has(p.goals.short_term_goal)) g.push({ key: "goals.short_term_goal", ask: lvl === "phd" ? "what they want to do after the PhD (academia, industry research, policy...)" : lvl === "undergraduate" ? "what they hope to do after the degree, even roughly" : "what job they want right after the degree, ideally role + company type + where" });
   if (!has(p.goals.why_masters)) g.push({ key: "goals.why_masters", ask: `why a ${L} in this field, and why now` });
-  if (!has(p.recommenders.count_lined_up)) g.push({ key: "recommenders.count_lined_up", ask: "how many recommenders they can count on, and who (role, relationship)" });
+  if (!has(p.recommenders.count_lined_up) && !referees) g.push({ key: "recommenders.count_lined_up", ask: "how many recommenders they can count on, and who (role, relationship)" });
   if (p.preferences.locations === null) g.push({ key: "preferences.locations", ask: "specific countries or cities they want or want to avoid within those regions; cost of living matters" });
   if (!has(p.preferences.max_applications) && !has(p.funding.application_fee_budget_usd)) g.push({ key: "preferences.max_applications", ask: "how many applications they want to send" });
   if (!has(p.funding.application_fee_budget_usd)) g.push({ key: "funding.application_fee_budget_usd", ask: "total budget for application fees" });
@@ -305,9 +306,9 @@ export function profileGaps(p: Profile, details?: Record<string, unknown> | null
   return g.filter((x) => !skipped.has(x.key));
 }
 
-export function completeness(p: Profile): number {
+export function completeness(p: Profile, details?: Record<string, unknown> | null, referees = 0): number {
   const total = profileGaps(emptyProfile()).length + 1; // +1 for the conditional budget gap
-  return Math.max(0, Math.round(100 * (1 - profileGaps(p).length / total)));
+  return Math.max(0, Math.round(100 * (1 - profileGaps(p, details, referees).length / total)));
 }
 
 // ---------------------------------------------------------------------------

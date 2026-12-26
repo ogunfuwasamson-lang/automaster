@@ -16,6 +16,7 @@ const LABELS: Record<string, string> = {
   "profile.consolidated": "cleaned up your profile",
   "preferences.updated": "saved your study preferences",
   "goals.updated": "you updated your goals",
+  "profile.answered": "you answered a profile question",
   "ai.agreed": "you agreed to AI reading what you add",
   "answer.reported": "you reported an answer",
   "interview.turn": "interview answer saved",

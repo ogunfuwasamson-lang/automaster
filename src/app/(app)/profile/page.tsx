@@ -1,17 +1,20 @@
 import Link from "next/link";
 import { SceneInk } from "@/components/landing/page-ink";
-import { BadgeCheck, Briefcase, CircleDashed, GraduationCap, Languages, MapPin, MessagesSquare, SlidersHorizontal, Target, Wallet } from "lucide-react";
+import { BadgeCheck, Briefcase, GraduationCap, Languages, ListChecks, MapPin, MessagesSquare, SlidersHorizontal, Target, Wallet } from "lucide-react";
 import { Clamp } from "@/components/ui/clamp";
 import { ButtonLink } from "@/components/ui/button";
 import { Tag } from "@/components/ui/chip";
 import { requireUser } from "@/lib/supabase/server";
-import { loadProfile, profileGaps, completeness, sortWork, LEVEL_LABEL } from "@/lib/profile";
+import { loadProfile, profileGaps, completeness, sortWork, LEVEL_LABEL, REGIONS } from "@/lib/profile";
 import { Decisions, type Decision } from "@/components/decisions";
 import { CleanupButton } from "@/components/cleanup-button";
 import { PortalDetailsForm } from "./portal-details";
 import type { PortalDetails, RecommenderRow } from "@/lib/portal-fields";
 import { ChapterGrid } from "@/components/profile/chapter-grid";
+import { AnswerLine, MissingAnswers } from "@/components/profile/answer-line";
+import { aiDown } from "@/lib/ai-health";
 import { chapterStates, formReadiness, type Level } from "@/lib/profile-chapters";
+import { answerOf, questionFor } from "@/lib/profile-questions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Profile" };
@@ -57,7 +60,7 @@ function Card({ title, icon: Icon, tone, children, className = "" }: { title: st
         </span>
         {title}
       </h2>
-      <dl className="divide-y divide-line">{children}</dl>
+      <div className="divide-y divide-line">{children}</div>
     </section>
   );
 }
@@ -65,26 +68,32 @@ function Card({ title, icon: Icon, tone, children, className = "" }: { title: st
 function Item({ k, v }: { k: string; v: React.ReactNode }) {
   const empty = v === null || v === undefined || v === "" || (Array.isArray(v) && v.length === 0);
   return (
-    <div className="flex gap-4 py-2.5 text-[13.5px]">
+    <dl className="flex gap-4 py-2.5 text-[13.5px]">
       <dt className="w-32 shrink-0 text-muted">{k}</dt>
       <dd className={`min-w-0 flex-1 ${empty ? "text-muted" : "font-medium leading-relaxed"}`}>{empty ? "Not yet" : Array.isArray(v) ? v.join(", ") : v}</dd>
-    </div>
+    </dl>
   );
 }
 
-export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ tab?: string; setup?: string }> }) {
+export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ tab?: string; setup?: string; fill?: string }> }) {
   const auth = await requireUser();
   if (!auth) return null;
-  const { tab: t, setup } = await searchParams;
+  const { tab: t, setup, fill } = await searchParams;
   const tab = TABS.some(([k]) => k === t) ? t! : "overview";
-  const [{ data }, { data: decisions }, { data: recs }] = await Promise.all([
+  const [{ data }, { data: decisions }, { data: recs }, paused] = await Promise.all([
     auth.sb.from("profiles").select("profile, portal_details").single(),
     auth.sb.from("approvals").select("id, kind, title, summary, payload").eq("kind", "fact_confirm").eq("status", "pending").order("created_at"),
     auth.sb.from("recommenders").select("name, email, title, organization, relationship, phone").order("created_at"),
+    aiDown().catch(() => false),
   ]);
   const p = loadProfile(data?.profile);
-  const gaps = profileGaps(p);
-  const pct = completeness(p);
+  // what they've already said on the application form, and the referees they've named, aren't missing
+  const details = (data?.portal_details ?? {}) as PortalDetails;
+  const level = (p.goals.study_level as Level | null) ?? null;
+  const gaps = profileGaps(p, details, recs?.length ?? 0).flatMap((g) => questionFor(g.key, level) ?? []);
+  const pct = completeness(p, details, recs?.length ?? 0);
+  // a line that opens where it is (lib/profile-questions)
+  const line = (key: string, shown: React.ReactNode) => <AnswerLine key={key} q={questionFor(key, level)!} value={answerOf(p, key)} shown={Array.isArray(shown) ? shown.join(", ") : shown} />;
   const name = p.identity.full_name ?? "Your profile";
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
   const where = [p.identity.city, p.identity.country_of_residence].filter(Boolean).join(", ");
@@ -141,10 +150,17 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
           </nav>
           <div className="flex gap-2">
             <CleanupButton />
-            <ButtonLink href={`/profile?tab=${tab}&chat=open`} variant="accent">
-              <MessagesSquare className="size-4" aria-hidden />
-              {gaps.length ? `Fill ${gaps.length} gap${gaps.length === 1 ? "" : "s"}` : "Ask Ivyward"}
-            </ButtonLink>
+            {gaps.length ? (
+              <ButtonLink href="/profile?tab=overview&fill=1#missing" variant="accent">
+                <ListChecks className="size-4" aria-hidden />
+                {`Fill ${gaps.length} gap${gaps.length === 1 ? "" : "s"}`}
+              </ButtonLink>
+            ) : (
+              <ButtonLink href={`/profile?tab=${tab}&chat=open`} variant="accent">
+                <MessagesSquare className="size-4" aria-hidden />
+                Ask Ivyward
+              </ButtonLink>
+            )}
           </div>
         </div>
       </section>
@@ -160,57 +176,58 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
           ) : null}
 
           {gaps.length > 0 && (
-            <section className="rounded-3xl border border-line bg-surface p-5 shadow-card">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-[15px] font-bold">Still missing</h2>
-                <Link href={`/profile?tab=overview&chat=open`} className="text-[12.5px] font-bold text-brand hover:underline">
-                  Answer these
-                </Link>
+            <section id="missing" className="scroll-mt-20 rounded-3xl border border-line bg-surface p-5 shadow-card">
+              <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <div>
+                  <h2 className="text-[15px] font-bold">Still missing ({gaps.length})</h2>
+                  <p className="mt-0.5 text-[13px] text-muted">
+                    Tap one to answer it. It saves straight to your profile.{paused ? " The chat is paused on our side, but this works." : ""}
+                  </p>
+                </div>
+                {!paused && (
+                  <Link href={`/profile?tab=overview&chat=open`} className="text-[12.5px] font-bold text-brand hover:underline">
+                    Or answer in the chat
+                  </Link>
+                )}
               </div>
-              <ul className="grid gap-2 sm:grid-cols-2">
-                {gaps.map((g) => (
-                  <li key={g.key} className="flex gap-2.5 rounded-2xl bg-neutral-50 px-3.5 py-2.5 text-[13px] leading-snug dark:bg-neutral-900/60">
-                    <CircleDashed className="mt-0.5 size-4 shrink-0 text-signal" aria-hidden />
-                    {cap(g.ask)}
-                  </li>
-                ))}
-              </ul>
+              <MissingAnswers key={fill ? "fill" : "list"} questions={gaps} start={!!fill} />
             </section>
           )}
 
           <div className="grid gap-5 lg:grid-cols-2">
             <Card title="Goals" icon={Target} tone="text-neutral-700 bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300">
-              <Item k="Applying for" v={p.goals.study_level ? cap(LEVEL_LABEL[p.goals.study_level]) : null} />
-              <Item k="Fields" v={p.goals.fields} />
-              {p.goals.research_interests?.length ? <Item k="Research" v={p.goals.research_interests} /> : null}
-              <Item k="Degree types" v={p.goals.degree_types} />
-              <Item k="Start" v={p.goals.target_term} />
-              <Item k="Right after" v={p.goals.short_term_goal} />
-              <Item k="Long term" v={p.goals.long_term_goal} />
-              <Item k="Why this degree" v={p.goals.why_masters ? <Clamp lines={3}>{p.goals.why_masters}</Clamp> : null} />
+              {line("goals.study_level", p.goals.study_level ? cap(LEVEL_LABEL[p.goals.study_level]) : null)}
+              {line("goals.fields", p.goals.fields)}
+              {level === "phd" || p.goals.research_interests?.length ? line("goals.research_interests", p.goals.research_interests) : null}
+              {line("goals.degree_types", p.goals.degree_types)}
+              {line("goals.target_term", p.goals.target_term)}
+              {line("goals.short_term_goal", p.goals.short_term_goal)}
+              {line("goals.long_term_goal", p.goals.long_term_goal)}
+              {line("goals.why_masters", p.goals.why_masters)}
             </Card>
             <div className="space-y-5">
               <Card title="Funding" icon={Wallet} tone="text-neutral-700 bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300">
-                <Item k="Need" v={cap(p.funding.need)} />
-                <Item k="Can cover a year" v={money(p.funding.annual_budget_usd)} />
-                <Item k="Fee budget" v={money(p.funding.application_fee_budget_usd)} />
+                {line("funding.need", cap(p.funding.need))}
+                {line("funding.annual_budget_usd", money(p.funding.annual_budget_usd))}
+                {line("funding.application_fee_budget_usd", money(p.funding.application_fee_budget_usd))}
                 {p.funding.notes ? <Item k="Notes" v={p.funding.notes} /> : null}
               </Card>
               <Card title="Tests and English" icon={Languages} tone="text-neutral-700 bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300">
                 {p.tests.map((x) => (
                   <Item key={x.name} k={x.name} v={[cap(x.status.replace(/_/g, " ")), x.score, x.date].filter(Boolean).join(", ")} />
                 ))}
-                <Item k="Admissions tests" v={cap(p.goals.gmat_gre_plan?.replace(/_/g, " "))} />
-                <Item k="English proof" v={cap(p.english.route)} />
+                {line("goals.gmat_gre_plan", cap(p.goals.gmat_gre_plan?.replace(/_/g, " ")))}
+                {line("english.route", cap(p.english.route))}
               </Card>
             </div>
             <Card title="Preferences" icon={SlidersHorizontal} tone="text-neutral-700 bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300">
-              <Item k="Citizenship" v={p.identity.citizenship} />
-              <Item k="Locations" v={p.preferences.locations === null ? null : p.preferences.locations.length ? p.preferences.locations : "No preference"} />
-              <Item k="Avoid" v={p.preferences.avoid} />
-              <Item k="STEM preferred" v={p.preferences.stem_preferred == null ? null : p.preferences.stem_preferred ? "Yes" : "No"} />
-              <Item k="Applications" v={p.preferences.max_applications} />
-              <Item k="Recommenders" v={p.recommenders.count_lined_up} />
+              {line("identity.citizenship", p.identity.citizenship ?? details.passport_country)}
+              {line("preferences.regions", p.preferences.regions?.map((r) => REGIONS[r] ?? r))}
+              {line("preferences.locations", p.preferences.locations === null ? null : p.preferences.locations.length ? p.preferences.locations : "No preference")}
+              {line("preferences.avoid", p.preferences.avoid === null ? null : p.preferences.avoid.length ? p.preferences.avoid : "Nothing to avoid")}
+              {line("preferences.stem_preferred", p.preferences.stem_preferred == null ? null : p.preferences.stem_preferred ? "Yes" : "No")}
+              {line("preferences.max_applications", p.preferences.max_applications)}
+              {line("recommenders.count_lined_up", p.recommenders.count_lined_up ?? (recs?.length || null))}
             </Card>
             {p.confirmed_facts.length > 0 && (
               <Card title="Confirmed by you" icon={BadgeCheck} tone="text-go bg-go/10">

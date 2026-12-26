@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import * as Popover from "@radix-ui/react-popover";
 import { ArrowUp, BookOpenText, Mic, RotateCcw, Settings2, Sparkles, Square } from "lucide-react";
@@ -74,6 +75,7 @@ export function Interview({
   kickoff = false,
   say: firstMessage = null,
   onTurn,
+  onLeave,
 }: {
   initialSessionId: string | null;
   initialTurns: Turn[];
@@ -83,6 +85,7 @@ export function Interview({
   say?: string | null; // a message the applicant typed elsewhere (the home page box): sent straight away
   waiting?: { id: string; question: string; school: string | null }[]; // shown as cards now (lib/cards); kept for callers
   onTurn?: () => void;
+  onLeave?: () => void; // they went to another page from here: the panel over it closes
 }) {
   const [sessionId, setSessionId] = useState(initialSessionId);
   const [turns, setTurns] = useState<Turn[]>(initialTurns);
@@ -93,6 +96,7 @@ export function Interview({
   const [interim, setInterim] = useState("");
   const [draft, setDraft] = useState("");
   const [err, setErr] = useState("");
+  const [paused, setPaused] = useState(false); // the agents are out on our side: the profile can still be filled in by hand
   const [voiceOk, setVoiceOk] = useState(false);
   const [speak, setSpeak] = useState(true);
   const [handsFree, setHandsFree] = useState(true);
@@ -281,6 +285,7 @@ export function Interview({
 
   async function send(text: string | null, viaVoice: boolean) {
     setErr("");
+    setPaused(false);
     if (text) setTurns((t) => [...t, { role: "user", content: text }]);
     setPhase("thinking");
     try {
@@ -290,6 +295,7 @@ export function Interview({
         body: JSON.stringify({ sessionId: sessionRef.current, text, viaVoice }),
       });
       const data = await res.json();
+      setPaused(data.code === "resting");
       if (!res.ok) throw new Error(data.error ?? res.statusText);
       setSessionId(data.sessionId);
       setTurns((t) => [...t, { role: "agent", content: data.reply, ask: data.ask ?? null }]);
@@ -575,7 +581,17 @@ export function Interview({
 
       {err && (
         <p className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-stop/40 bg-stop/8 px-3 py-2 text-sm" role="alert">
-          <span>{err.charAt(0).toUpperCase() + err.slice(1)}</span>
+          <span>
+            {err.charAt(0).toUpperCase() + err.slice(1)}
+            {paused && (
+              <>
+                {" "}
+                <Link href="/profile?tab=overview&fill=1#missing" onClick={onLeave} className="font-semibold underline underline-offset-4">
+                  Fill in your profile yourself
+                </Link>
+              </>
+            )}
+          </span>
           {/* what they said is already saved: this asks for the reply again without making them retype it */}
           {phase !== "thinking" && !/limit/i.test(err) && (
             <button type="button" className="tap font-semibold underline underline-offset-4" onClick={() => send(null, false)}>
