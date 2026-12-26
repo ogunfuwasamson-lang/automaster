@@ -53,7 +53,7 @@ empty `304`.
 | --- | --- |
 | `home`, `journey`, `updates`, `agents` | the first screen, the map of the whole way, what happened, who's working on what |
 | `applications`, `applications/{id}` | the passes; one application, with its essays, documents, fee, questions and form |
-| `applications/{id}/packet`, `/plan`, `/record` | what they read before signing, with what would stop a signature (`left` essays unread, `basics` every form asks for, `closed` when its round has closed), so the phone says so before it asks for a fingerprint; the angle behind the essays; what the school received |
+| `applications/{id}/packet`, `/plan`, `/record` | what they read before signing, with what would stop a signature (`left` essays unread, `basics` every form asks for, `closed` when its round has closed, `noEssays` when there are none to read: "none", or "unsure" where the school's pages didn't settle it, and then `approve_packet` needs `noEssay: true` once they've looked), so the phone says so before it asks for a fingerprint; the angle behind the essays; what the school received |
 | `essays/{id}`, `drafts/{id}` | one essay; one letter, with what sending it costs |
 | `messages`, `messages/{id}` | the talks with schools; one of them |
 | `shortlist`, `programmes/{id}`, `scholarships/{id}` | what fits, and why |

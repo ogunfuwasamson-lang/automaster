@@ -299,6 +299,7 @@ Questions and documents:
 | `lib/app-state.ts`, `lib/app-plan.ts` | The application statuses and allowed moves (the database trigger is the source of truth); one application's remaining steps and who does each |
 | `lib/prepare.ts`, `lib/writing.ts`, `lib/levels.ts` | Starting an application (strategist, then drafts); word limits and rounds; how admissions and funding work at each level |
 | `lib/approve-packet.ts`, `lib/attest.ts` | Signing: the attestation over every piece as it stands (website or WhatsApp); refuses a closed round or missing basics |
+| `lib/no-essays.ts` | A school that asks for nothing to be written: its application is handed over to sign once its plan is finished. Where the school's pages didn't settle it, the applicant looks first and says so. An hourly pass finds any still waiting |
 | `lib/signed.ts` | A signed application's essays don't change under the signature: editing one reopens it, and it's signed again |
 | `lib/deadline.ts` | The only place that decides which of a programme's dates is the applicant's (open, closed, rolling, not out, unknown). Pure, tested |
 | `lib/deadline-check.ts` | The same against the database: is this round closed now, the nightly re-dating (`redate`), reminders for signed applications not in yet (`signedDue`), moving to the next start, the applicant's own date |
@@ -461,6 +462,7 @@ accounts are listed in `lib/team.ts`. Staff verdicts on catalog records are save
 | `funding-*.test.ts` | The funding catalog's rules, rechecks, public pages and the student's statuses |
 | `creator-terms.test.ts`, `credit-rules.test.ts`, `bachs.test.ts`, `nudge-rules.test.ts` | Creator pay, credits and backstops, payments, pay nudges |
 | `mcp.test.ts`, `public-paths.test.ts`, `middleware-public.test.ts`, `csp.test.ts`, `rate-limit.test.ts`, `redact.test.ts` | The MCP server, public addresses, the script policy, limits, redaction |
+| `no-essays.test.ts` | Applications to schools that ask for no essays: handed over, signed, and never before their plan is finished |
 | `deadline.test.ts`, `form-basics.test.ts`, `programme-name.test.ts`, `payments.test.ts`, `outbox-once.test.ts`, `who-next.test.ts` | The deadline rule, signing basics, names, payments in one step, no email sent twice, whose turn |
 | `visa-facts.test.ts` | The visa money is the same in the app and the guides; every country's steps |
 | `tuition.test.ts` | A year's fee or the whole programme's; never a year read as a price |

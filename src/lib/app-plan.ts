@@ -29,10 +29,12 @@ export function planFor(a: PlanInput): PlanStep[] {
   steps.push({ key: "research", label: "Check the program's requirements and deadline", who: "agents" });
   if (past(a.status, "shortlisted") || a.essaysTotal) done.add("research");
 
-  steps.push({ key: "write", label: a.essaysTotal ? `Write and fact-check ${a.essaysTotal} piece${a.essaysTotal === 1 ? "" : "s"}` : "Write and fact-check the essays", who: "agents" });
+  // a school that asks for no essays has nothing to write or read (lib/no-essays): it's ready with none
+  const none = !a.essaysTotal && past(a.status, "preparing");
+  if (!none) steps.push({ key: "write", label: a.essaysTotal ? `Write and fact-check ${a.essaysTotal} piece${a.essaysTotal === 1 ? "" : "s"}` : "Write and fact-check the essays", who: "agents" });
   if (a.essaysTotal && !a.essaysWorking) done.add("write");
 
-  steps.push({ key: "approve", label: "Read and approve the essays", who: "you", detail: a.essaysTotal ? `${a.essaysApproved} of ${a.essaysTotal} approved` : undefined, href: "#essays" });
+  if (!none) steps.push({ key: "approve", label: "Read and approve the essays", who: "you", detail: a.essaysTotal ? `${a.essaysApproved} of ${a.essaysTotal} approved` : undefined, href: "#essays" });
   if (a.attested || (a.essaysTotal > 0 && a.essaysApproved >= a.essaysTotal)) done.add("approve");
 
   steps.push({ key: "sign", label: "Sign the application packet", who: "you", href: "#sign" });
