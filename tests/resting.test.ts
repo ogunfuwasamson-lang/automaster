@@ -1,4 +1,5 @@
-// while the agents are out on our side, anyone waiting for an answer reads that, and never that they should pay
+// while the agents are out on our side, anyone waiting for an answer reads that, and never that they should pay.
+// a pasted email isn't refused: it's kept and read later (tests/pasted-later.test.ts)
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { memoryDb } from "./support/memory-db";
 
@@ -12,7 +13,6 @@ vi.mock("@/lib/outbox", () => ({ schedule: async () => ({ ok: true }) }));
 vi.mock("@/agents/interviewer", () => ({ interviewTurn: S.breaks }));
 vi.mock("@/lib/practice", () => ({ practiceTurn: S.breaks }));
 vi.mock("@/lib/scam-server", () => ({ assessText: S.breaks }));
-vi.mock("@/lib/followups", () => ({ followupsIn: S.breaks }));
 vi.mock("@/lib/llm", () => ({ runStructured: S.breaks }));
 
 import { NextRequest } from "next/server";
@@ -20,7 +20,6 @@ import { AiUnavailable, RESTING } from "@/lib/ai-health";
 import { POST as ask } from "@/app/api/interview/turn/route";
 import { POST as practise } from "@/app/api/practice/route";
 import { POST as scam } from "@/app/api/scam-check/route";
-import { POST as paste } from "@/app/api/followups/paste/route";
 import { POST as talk } from "@/app/api/threads/[id]/route";
 
 const req = (body: object) => new NextRequest("https://tryivyward.com/api/x", { method: "POST", body: JSON.stringify(body), headers: { "content-type": "application/json" } });
@@ -29,7 +28,6 @@ const ways: [string, () => Promise<Response>][] = [
   ["asking Ivyward AI", () => ask(req({ text: "When is it due?" }))],
   ["practising", () => practise(req({ kind: "visa" }))],
   ["checking for a scam", () => scam(req({ text: long, kind: "email" }))],
-  ["pasting an email", () => paste(req({ text: long }))],
   ["having a reply written", () => talk(req({ action: "draft_ai", intent: "reply" }), { params: Promise.resolve({ id: "t1" }) })],
 ];
 

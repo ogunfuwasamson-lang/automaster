@@ -244,7 +244,7 @@ The engine hooks the extension uses: `onFilled` (each answer put in), `beforeNex
 | `lib/inbox-cadence.ts`, `lib/gmail-push.ts`, `lib/gmail-push-rules.ts` | How often each inbox is read; Gmail push (Pub/Sub) with polling as the fallback (`docs/GMAIL_PUSH.md`, `0044_gmail_push.sql`) |
 | `lib/reply-notice.ts` | What the bell and the phone say when a school has written: who, never what. Pure, tested |
 | `lib/doc-facts.ts` | What was read in a document, as short lines for its page: the degree, the average, the dates |
-| `lib/followups.ts` | What a school email asks for: dates on the calendar, and forms the agents fill in once the applicant has said yes (`fill_form` in `approvals`) |
+| `lib/followups.ts` | What a school email asks for: dates on the calendar, and forms the agents fill in once the applicant has said yes (`fill_form` in `approvals`). An email they paste or share while the agents can't read it is kept, and read by the `system.pasted` job as soon as they can (`readPasted`) |
 | `lib/mail-trust.ts` | Did this email come from who it says: shared mail services, and what Google confirmed about the sender |
 | `lib/outbox.ts`, `lib/mime.ts` | Outgoing mail: the agents' drafts wait for the applicant's yes (one notice per application), then an undo window |
 | `lib/mailer.ts`, `lib/ses.ts` | Ivyward's own email through up to four providers (Unosend, Resend, Brevo, SES), the next tried when one refuses |
