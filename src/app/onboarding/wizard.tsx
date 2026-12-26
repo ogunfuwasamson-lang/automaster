@@ -17,6 +17,7 @@ import { SharpenCard } from "@/components/profile/sharpen-card";
 import { WhatsAppChannel } from "@/components/growth/whatsapp-channel";
 import { LinkWhatsApp, WhatsAppPreview, isLinked, type WaState } from "@/components/whatsapp/link-whatsapp";
 import { SETUP } from "@/lib/setup-steps";
+import { TERMS } from "@/lib/study-choices";
 
 const LEVELS: [string, string, string][] = [
   ["undergraduate", "Bachelor's", "A first degree"],
@@ -24,7 +25,6 @@ const LEVELS: [string, string, string][] = [
   ["phd", "PhD", "Doctoral and research degrees"],
 ];
 const LEVEL_ICON: Record<string, typeof BookOpen> = { undergraduate: BookOpen, masters: GraduationCap, phd: FlaskConical };
-const TERMS = ["Fall 2027", "Spring 2028", "Fall 2028"];
 // four screens, then the agents start: what, where, the first matches (with the documents ask: CV, transcript and
 // certificate, now that there's a reason to give them), and gmail and the calendar, so the agents can act for you.
 // the transcript and certificate are asked for here because asked for later most people never added them (25 nov

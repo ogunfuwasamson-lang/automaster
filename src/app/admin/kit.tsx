@@ -322,6 +322,7 @@ const EVENT: Record<string, string> = {
   "mail.disconnected": "Disconnected Gmail",
   "email.sent": "Email sent",
   "preferences.updated": "Changed preferences",
+  "profile.answered": "Answered a profile question",
   "controls.paused": "Paused the agents",
   "controls.resumed": "Resumed the agents",
   "billing.pack_paid": "Paid for a pack",

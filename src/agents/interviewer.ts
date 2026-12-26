@@ -104,11 +104,12 @@ export async function interviewTurn(userId: string, sessionId: string, userText:
     await db.from("interview_turns").insert({ user_id: userId, session_id: sessionId, role: "user", content: userText, via_voice: viaVoice });
   }
 
-  const [profile, { data: history }, { data: docs }, { data: row }, questions, overview, advice, today] = await Promise.all([
+  const [profile, { data: history }, { data: docs }, { data: row }, { count: referees }, questions, overview, advice, today] = await Promise.all([
     getProfile(userId),
     db.from("interview_turns").select("role, content").eq("user_id", userId).order("created_at", { ascending: false }).limit(16),
     db.from("documents").select("filename, extracted").eq("user_id", userId).eq("status", "extracted"),
     db.from("profiles").select("target_term, portal_details").eq("id", userId).single(),
+    db.from("recommenders").select("id", { count: "exact", head: true }).eq("user_id", userId),
     openQuestions(userId),
     seasonOverview(userId),
     import("@/lib/advice-server").then((m) => m.destinationAdvice(userId)).catch(() => null),
@@ -131,7 +132,7 @@ export async function interviewTurn(userId: string, sessionId: string, userText:
   const stories = chapterStates(details, level).filter((x) => x.chapter.style === "story");
   const storyPick = (focus ? stories.find((x) => x.chapter.id === focus && x.next.length) : undefined) ?? stories.find((x) => x.next.length) ?? null;
   const chapterNow = { chapter: storyPick, questions: storyPick ? storyPick.next.slice(0, 4) : [] };
-  const gaps = profileGaps(profile, details);
+  const gaps = profileGaps(profile, details, referees ?? 0);
   // they asked for a chapter by name (the buttons in setup and on the profile do): that comes before the gaps
   const wantsChapter = !!asked && chapterNow.chapter?.chapter.id === asked.id;
 
@@ -264,8 +265,8 @@ ${userText ? `they just said: ${userText}` : transcript.length ? "they came back
     actions: done,
     wrapUp: output.mode === "wrap_up",
     next,
-    completeness: completeness(updated),
-    gapsLeft: profileGaps(updated, details).length,
+    completeness: completeness(updated, details, referees ?? 0),
+    gapsLeft: profileGaps(updated, details, referees ?? 0).length,
     questionsLeft: questions.length - answered,
     ask,
   };
