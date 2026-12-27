@@ -1,0 +1,53 @@
+{
+  "id": "2026-12-27-a",
+  "format": "label",
+  "modelled_on": "ReelFarm library: \"Where the Elite Educate Their Children\" (365.8K views), serif text on white line boxes over real photos",
+  "title": "Statistics masters closing between 4 and 7 January",
+  "caption": "statistics masters with deadlines between 4 and 7 january 📊 dates and GRE rules from each programme's official page, checked by ivyward on 28 november 2026. dates can move, so check the page before you apply\n\n#statistics #datascience #mastersabroad #studyincanada #studyinuk #studyinusa #internationalstudents #studytok",
+  "facts": "Ivyward find_programmes (statistics, master's), 27 Dec 2026, all checked 28 Nov 2026: University of British Columbia Master of Science in Statistics 4 Jan 2027, tuition about USD 7,077 a year; Imperial College London MSc Statistics 6 Jan 2027, GRE not required, full funding rare; University of Cambridge MASt in Mathematics – Mathematical Statistics 6 Jan 2027, GRE not required, full funding rare; Stanford University MS in Statistics 7 Jan 2027, GRE required, full funding possible. Uppsala left out (title not verified, no official page). features.ts finding-programs (free shortlist).",
+  "photos": "Unsplash (Unsplash License): Invest Europe, Marco Tjokro (Downtown Vancouver), Amin Moshrefi, Y S (Green Library, Stanford University), Harrison Chang",
+  "alt": [
+    "Hands pointing at bar charts in a printed report, with the text: statistics masters closing by 7 january",
+    "A busy street between tall buildings in downtown Vancouver. Canada, UBC: master of science in statistics, closes 4 January 2027. Tuition is about 7,100 US dollars a year.",
+    "Charts on a tablet screen. UK, Imperial College London: MSc statistics. University of Cambridge: MASt in mathematical statistics. Both close 6 January 2027. The GRE isn't required. Full funding is rare.",
+    "The stone front of Green Library at Stanford University under a blue sky. USA, Stanford: MS in statistics, closes 7 January 2027. The GRE is required. Full funding is possible.",
+    "A pen on a sheet of paper, with the text: dates move, check each one on the official page before you apply. A free shortlist of programmes you can realistically get into, on Ivyward."
+  ],
+  "slides": [
+    {
+      "type": "slide",
+      "hook": true,
+      "text": "statistics masters closing by *7 january*",
+      "sub": "deadlines from each programme's official page\n(as of 27 december 2026)",
+      "image": "https://images.unsplash.com/photo-1785140629289-907350b7e3bb?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "slide",
+      "text": "canada: UBC, vancouver",
+      "size": 64,
+      "sub": "master of science in statistics.\ncloses 4 january 2027. tuition about $7,100 a year.",
+      "image": "https://images.unsplash.com/photo-1567705781280-0e03ffb323f4?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "slide",
+      "text": "uk: imperial and cambridge",
+      "size": 60,
+      "sub": "imperial: MSc statistics. cambridge: MASt in mathematical statistics.\nboth close 6 january 2027. no GRE. full funding is rare.",
+      "image": "https://images.unsplash.com/photo-1643962579736-5efc730cbfe4?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "slide",
+      "text": "usa: stanford",
+      "size": 68,
+      "sub": "MS in statistics.\ncloses 7 january 2027. GRE required. full funding is possible.",
+      "image": "https://images.unsplash.com/photo-1762410281626-83587460f362?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "slide",
+      "text": "dates move. check each one on the official page before you apply.",
+      "size": 58,
+      "sub": "a free shortlist of programmes you can realistically get into, on ivyward",
+      "image": "https://images.unsplash.com/photo-1735352312589-945e0819f8ea?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    }
+  ]
+}
