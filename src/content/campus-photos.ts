@@ -1,0 +1,22 @@
+// campus photographs for the public university pages: which one, who took it and under what licence. from Wikimedia
+// Commons, cropped; the licences ask for the credit, so /universities and /countries show it
+
+export type CampusPhoto = { photo: string; author: string; license: string; licenseUrl: string | null; page: string };
+
+export const CAMPUS_PHOTOS: Record<string, CampusPhoto> = {
+  "harvard": { photo: "c-harvard", author: "Wgreaves", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0", page: "https://commons.wikimedia.org/wiki/File:Widener_Library.jpg" },
+  "mit": { photo: "c-mit", author: "Nick Allen", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0", page: "https://commons.wikimedia.org/wiki/File:MIT_Main_Campus_aerial.jpg" },
+  "stanford": { photo: "c-stanford", author: "Jawed", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0", page: "https://commons.wikimedia.org/wiki/File:Stanford_University_Arches_with_Memorial_Church_in_the_background.jpg" },
+  "columbia": { photo: "c-columbia", author: "Ad Meskens", license: "CC BY-SA 3.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0", page: "https://commons.wikimedia.org/wiki/File:Low_Memorial_Library_Columbia_University_College_Walk_Court_Yard_05.jpg" },
+  "uc-berkeley": { photo: "c-berkeley", author: "Public domainPublic domainfalsefalse\n\n\n\n\n\nThis work is from the Carol M. Highsmith Archive collection at the Library of Congress. According to the Library, there are no known copyright restrictions on the use of this work.Carol M. Highsmith has stipulated that her photographs are in the public domain. Photographs of sculpture or other works of art may be restricted by the copyright of the artist; see Commons:FOP US#Artworks and sculptures for more information.", license: "Public domain", licenseUrl: null, page: "https://commons.wikimedia.org/wiki/File:Sather_Gate_at_University_of_California,_Berkeley,_California_LCCN2013633500_(edited).jpg" },
+  "oxford": { photo: "c-oxford", author: "Dmitry Djouce", license: "CC BY 2.0", licenseUrl: "https://creativecommons.org/licenses/by/2.0", page: "https://commons.wikimedia.org/wiki/File:Tom_Quad,_Christ_Church,_Oxford.jpg" },
+  "cambridge": { photo: "c-cambridge", author: "Diliff", license: "CC BY-SA 3.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0", page: "https://commons.wikimedia.org/wiki/File:Bridge_of_Sighs,_St_John%27s_College,_Cambridge,_UK_-_Diliff.jpg" },
+  "imperial": { photo: "c-imperial", author: "Dmnk.saman", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0", page: "https://commons.wikimedia.org/wiki/File:Imperial_College_-_South_Kensington_Campus.jpg" },
+  "ucl": { photo: "c-ucl", author: "Diliff", license: "CC BY-SA 3.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0", page: "https://commons.wikimedia.org/wiki/File:Wilkins_Building_1,_UCL,_London_-_Diliff.jpg" },
+  "lse": { photo: "c-lse", author: "Shadowssettle", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0", page: "https://commons.wikimedia.org/wiki/File:Centre_Building,_LSE_from_LSE_Square.jpg" },
+  "university-of-toronto": { photo: "c-university-of-toronto", author: "Victoria Heath vheath", license: "CC0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/deed.en", page: "https://commons.wikimedia.org/wiki/File:Sir_Daniel_Wilson_Quadrangle_-_St._George_Campus,_Toronto,_Canada.jpg" },
+  "mcgill": { photo: "c-mcgill", author: "D. Benjamin Miller", license: "CC0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/deed.en", page: "https://commons.wikimedia.org/wiki/File:Arts_Building,_McGill_University,_Aug_31_2022.jpg" },
+  "ubc": { photo: "c-ubc", author: "Xicotencatl", license: "CC BY-SA 3.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0", page: "https://commons.wikimedia.org/wiki/File:Koerner_Library_UBC.jpg" },
+  "tum": { photo: "c-tum", author: "Gras-Ober", license: "CC BY-SA 3.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0", page: "https://commons.wikimedia.org/wiki/File:TU_M%C3%BCnchen_GO-2.jpg" },
+  "eth-zurich": { photo: "c-eth-zurich", author: "ETH-Bibliothek", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0", page: "https://commons.wikimedia.org/wiki/File:ETH_Z%C3%BCrich_am_Abend.jpg" },
+};

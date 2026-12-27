@@ -1,15 +1,20 @@
 // what the public pages show from the library: the scholarship calendar, the guide for each home country and the eight
 // destinations. server side: the pages pass the small lists on to the browser
 import { GUIDES, SCHOLARSHIPS } from "@/content";
+import { CAMPUS_PHOTOS } from "@/content/campus-photos";
+import { UNIVERSITIES } from "@/content/universities";
 import { CALENDAR } from "@/content/scholarship-calendar";
 import type { Award } from "@/components/site/home-live";
+import type { ClosingRow, SchoolRow } from "@/components/site/lists-live";
 import { destinationFor } from "@/lib/destinations";
-import { calendarMonths, grouped, windowBars, type Trip } from "@/lib/site-tools";
+import { nextDeadline, publishable, type PublicProgramme } from "@/lib/programme-pages";
+import { calendarMonths, dayText, grouped, shiftDay, windowBars, type Trip } from "@/lib/site-tools";
 
 export const today = () => new Date().toISOString().slice(0, 10);
 
 export function awardCalendar(day = today()): { months: string[]; now: number; awards: Award[] } {
-  const when = new Map(CALENDAR.map((c) => [c.href.split("/").pop(), c.next ? `${c.when}. ${c.next}` : c.when]));
+  // Gates Cambridge has a second, earlier round for US citizens: the visitors here are in the other one
+  const when = new Map(CALENDAR.filter((c) => !/US round/.test(c.name)).map((c) => [c.href.split("/").pop(), c.next ? `${c.when}. ${c.next}` : c.when]));
   return {
     ...calendarMonths(day),
     awards: SCHOLARSHIPS.map((s) => ({ slug: s.slug, name: s.name.replace(/ \((.*?)\)$/, ""), country: s.country, levels: [...s.levels], when: when.get(s.slug) ?? s.deadline, bars: windowBars(s.slug, day) })),
@@ -67,4 +72,41 @@ export function trips(): Trip[] {
     const d = destinationFor(p.name);
     return { name: p.name, city: p.city, air: p.air, visaDoc: d.visaDoc, visaUrl: d.visaUrl, living: d.living ? moneyText(d.living.amount, d.living.currency) : null, wait: d.visaWeeks.wait, processing: d.visaWeeks.processing };
   });
+}
+
+// the universities with a page of their own; the ones with a photo first
+export function schoolRows(country?: string): SchoolRow[] {
+  return UNIVERSITIES.filter((u) => !country || u.country === country)
+    .map((u) => ({ slug: u.slug, name: u.name, short: u.short, city: u.city, country: u.country, fee: feeText(u.fees?.fee), photo: CAMPUS_PHOTOS[u.slug]?.photo ?? null }))
+    .sort((a, b) => Number(!!b.photo) - Number(!!a.photo));
+}
+
+// "$105 for most programmes" -> "$105 to apply"; a sentence with no amount at the front is left out
+export function feeText(fee: string | undefined): string | null {
+  if (!fee) return null;
+  if (/^(no|free|none)\b/i.test(fee)) return "No application fee";
+  const amount = fee.match(/^(?:about |around )?((?:US|CA|A)?[$£€]|CHF |EUR |GBP )\s?(\d[\d,]*(?:\.\d+)?)/i);
+  return amount ? `${amount[1]}${amount[2]} to apply` : null;
+}
+
+const LEVEL: Record<string, string> = { undergraduate: "Bachelor’s", masters: "Master’s", phd: "PhD" };
+
+// the programmes whose date is next, a week or more away so there's time to apply: at most three from one school, so
+// one big university doesn't fill the list
+export function closingNext(all: PublicProgramme[], day: string, max = 120): ClosingRow[] {
+  const from = shiftDay(day, 7);
+  const per = new Map<string, number>();
+  return all
+    .flatMap((p) => {
+      const date = nextDeadline(p, day);
+      return date && date >= from && p.url && publishable(p) ? [{ p, date }] : [];
+    })
+    .sort((a, b) => a.date.localeCompare(b.date) || a.p.name.localeCompare(b.p.name))
+    .filter(({ p }) => {
+      const n = (per.get(p.school) ?? 0) + 1;
+      per.set(p.school, n);
+      return n <= 3;
+    })
+    .slice(0, max)
+    .map(({ p, date }) => ({ id: p.id, name: p.name, school: p.school, country: p.country ?? "", level: LEVEL[p.level ?? ""] ?? p.degree, closes: dayText(date), soon: date < shiftDay(day, 45), url: p.url! }));
 }

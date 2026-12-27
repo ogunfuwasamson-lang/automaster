@@ -31,6 +31,7 @@ export const PUBLIC = [
   "/how-it-works",
   "/after-admission",
   "/families",
+  "/countries",
   "/privacy",
   "/terms",
   "/support", // how to reach a person: the address both stores show on the app's page
