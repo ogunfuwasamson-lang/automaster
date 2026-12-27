@@ -11,9 +11,10 @@ export const grouped = (n: number) => Math.round(n).toLocaleString("en-US");
 
 // ---------- the library, in round numbers ----------
 
-// counted in the database on 27 dec 2026 (8,640 checked programmes at 645 universities; 1,164 of them publish an
-// application fee and the middle one is $118). rounded down, so they stay true as the library grows
-export const LIBRARY = { programmes: 8600, universities: 640, countries: 40, feeCount: 1164, middleFee: 118 } as const;
+// what a visitor can find on /programmes, rounded well down so it stays true between counts: 7,133 programmes at 550
+// schools in 54 countries on 27 dec 2026 (the database holds more, but the public lists leave out duplicates, online
+// courses and entries without a clear name). fees: 1,164 programmes publish one and the middle one is $118
+export const LIBRARY = { programmes: 7000, universities: 500, countries: 50, feeCount: 1164, middleFee: 118 } as const;
 
 // what applying to a number of schools takes, and what Ivyward does about each part
 export function loadRows(schools: number): [string, string, string][] {
