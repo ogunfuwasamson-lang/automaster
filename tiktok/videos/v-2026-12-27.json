@@ -1,0 +1,32 @@
+{
+  "id": "v-2026-12-27",
+  "kind": "hook-demo",
+  "title": "the fulbright deadline comes more than a year before you start",
+  "caption": "the fulbright foreign student program funds master's and PhD study in the US, but you don't apply to it directly: each country runs its own competition through its fulbright commission or the US embassy, with its own deadline, often 12 to 18 months before you start. it gives funding support, a health benefit plan and J-1 visa sponsorship. nationals of countries under the US visa restrictions from 1 january 2026, including nigeria, may not be issued the J-1 visa it uses, so check your country's fulbright page first 🇺🇸 details from ivyward's scholarship guide\n\n#fulbright #fulbrightscholarship #studyinusa #fullyfundedscholarship #scholarships #mastersabroad #internationalstudents #studytok",
+  "ai_people": true,
+  "facts": "Site guide src/content/scholarships.ts (updated 12 Dec 2026), fulbright-foreign-student: Fulbright Foreign Student Program, US Department of State through Fulbright commissions and US embassies, master's and PhD; funding support (what is covered set by each country's award), a health benefit plan, J-1 visa sponsorship; each country runs its own competition through a Fulbright commission or the US embassy, with its own deadline, often 12 to 18 months before you start, often between February and October; nationals of countries under the US visa restrictions that took effect on 1 January 2026, including Nigeria, may not be issued the J-1 visa it uses; check your country's Fulbright page. Page tryivyward.com/scholarships/fulbright-foreign-student (200 on 27 Dec 2026).",
+  "sources": "hook still: MiniMax image-01 (Monid), an AI person reacting to a situation, claims nothing about herself; hook clip: Kling 2.6 i2v 720p 5 s (Monid)",
+  "segments": [
+    {
+      "type": "clip",
+      "seconds": 5,
+      "url": "https://v16-kling-fdl.klingai.com/bs2/upload-ylab-stunt-sgp/muse/926143054183661598/VIDEO/20261227/e7a0189ad8cf192bc8dda0aab354ff24-1421dfb0-5fb4-4dfa-a4ea-59584cf42e5d_c2pa.mp4?cacheKey=ChtzZWN1cml0eS5rbGluZy5tZXRhX2VuY3J5cHQSsAHBbihj6wgRYTrDfmrvKm0Tkx_mDpVQbkAcg39OBJ-KlP6jE0rG8k8L8RSSzqpeSEsOefLYFyVsNWqeGU-i5psNVhPm4IGiuijHW89ygELMf7Y99Z4htc5w4H9yvZw1LvjijDFU4ymWJg7RPGlEQ7UfEWY6a-Yh-19v3gCwUYCc2_IXTODFp6zRxGEg3NUzi9eKSrk4riaMin4FlcNKUFtBt3AYv5YgW-jNoLV2ViwzHBoSnEyggwjlEmAabESg8cJCaRyFIiAd-k-aT2SQCxYgJemzel7V5xR89Cf3lEWcrWvAqL0RrSgFMAE&x-kcdn-pid=112781&ksSecret=22f5e286bfd9622add668dff66c46793&ksTime=6b5832d1",
+      "text": "pov: you find out the fulbright deadline in your country is more than a year before you start 😭"
+    },
+    {
+      "type": "scroll",
+      "seconds": 9,
+      "url": "https://tryivyward.com/scholarships/fulbright-foreign-student",
+      "text": "who can apply, what it covers and how each country runs it",
+      "textPos": "bottom",
+      "from": 0,
+      "speed": 200
+    },
+    {
+      "type": "card",
+      "seconds": 2.5,
+      "text": "Ivyward",
+      "sub": "every scholarship deadline, free, on tryivyward.com"
+    }
+  ]
+}
