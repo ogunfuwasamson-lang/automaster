@@ -1,47 +1,46 @@
 import Link from "next/link";
-import { ChevronDown } from "lucide-react";
+import "@/app/site.css";
 import { ThemeButton } from "@/components/theme";
-import { Wordmark } from "@/components/wordmark";
+import { Mark } from "@/components/wordmark";
 import { SiteMenu } from "@/components/landing/site-menu";
-import { SITE_NAV } from "@/components/landing/site-nav";
+import { HeaderBar, SiteLinks } from "@/components/landing/site-links";
 import { SocialLinks } from "@/components/landing/social-icons";
 import { CHANNELS, SITE } from "@/lib/site";
 import { CHROME_STORE_URL } from "@/lib/chrome-store";
 import { FEATURES } from "@/lib/features";
 
-// the public site's header and footer, shared by the landing, pricing and library pages
-export function SiteHeader({ signedIn }: { signedIn: boolean }) {
+// the public site's header and footer, on every public page. the look is app/site.css (the .site class). `light`: a page
+// that is always light, so there's no theme button; the library pages follow the visitor's theme. `over`: the header
+// sits on the homepage's photo until the page moves
+export function SiteHeader({ signedIn, light = false, over = false }: { signedIn: boolean; light?: boolean; over?: boolean }) {
   return (
-    <header className="glass sticky top-0 z-30 border-b border-line">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 pl-5 pr-3 sm:px-5">
-        <Wordmark />
-        <nav aria-label="Main" className="hidden items-center gap-1 text-[15px] text-muted md:flex">
-          {SITE_NAV.map(([href, label]) => (
-            <Link key={href} href={href} className={`px-3 py-2 hover:text-foreground ${href === "/universities" ? "hidden lg:inline" : ""}`}>
-              {label}
-            </Link>
-          ))}
-        </nav>
-        <div className="ml-auto flex items-center gap-2">
-          <ThemeButton />
+    <div className={`site chrome${light || over ? "" : " themed"}`}>
+      <HeaderBar over={over}>
+        <div className="wrap">
+          <Link className="logo" href="/" aria-label="Ivyward home">
+            <Mark className="mark" />
+            Ivyward
+          </Link>
+          <SiteLinks />
+          {!light && !over && <ThemeButton />}
           {signedIn ? (
-            <Link href="/dashboard" className="hidden min-h-11 items-center whitespace-nowrap rounded-full bg-ink px-5 text-[15px] font-semibold text-on-ink transition-opacity hover:opacity-90 sm:inline-flex">
+            <Link className="btn" href="/dashboard">
               Open Ivyward
             </Link>
           ) : (
             <>
-              <Link href="/login" className="hidden min-h-11 items-center px-3 text-[15px] font-medium hover:text-brand sm:inline-flex">
+              <Link className="signin" href="/login">
                 Sign in
               </Link>
-              <Link href="/login?mode=signup" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-ink px-[18px] text-[15px] font-semibold text-on-ink transition-opacity hover:opacity-90 sm:px-5">
+              <Link className="btn" href="/login?mode=signup">
                 Start free
               </Link>
             </>
           )}
           <SiteMenu signedIn={signedIn} />
         </div>
-      </div>
-    </header>
+      </HeaderBar>
+    </div>
   );
 }
 
@@ -51,9 +50,11 @@ const FOOTER: { title: string; links: FooterLink[] }[] = [
   {
     title: "Product",
     links: [
-      { label: "How it works", href: "/#how" },
-      { label: "Ivyward vs. a consultant", href: "/#compare" },
+      { label: "How it works", href: "/how-it-works" },
+      { label: "After admission", href: "/after-admission" },
+      { label: "Ivyward vs. a consultant", href: "/how-it-works#compare" },
       { label: "Pricing", href: "/pricing" },
+      { label: "For families", href: "/families" },
       { label: "Add to Chrome", href: CHROME_STORE_URL, external: true },
       { label: "Questions", href: "/#faq" },
       { label: "Feedback and support", href: "https://ivyward.userjot.com", external: true },
@@ -116,76 +117,76 @@ const LANGUAGES: [string, string, string][] = [
   ["/ar", "ar", "العربية"],
 ];
 
-function FooterAnchor({ l, className }: { l: FooterLink; className: string }) {
+function FooterAnchor({ l }: { l: FooterLink }) {
   return l.external ? (
-    <a href={l.href} target="_blank" rel="noopener" className={className}>
+    <a href={l.href} target="_blank" rel="noopener">
       {l.label}
     </a>
   ) : (
-    <Link href={l.href} prefetch={l.prefetch} className={className}>
+    <Link href={l.href} prefetch={l.prefetch}>
       {l.label}
     </Link>
   );
 }
 
-// the footer: the brand and its channels, six columns of links (folded into sections on a phone), then the small print
+// the footer: the brand and its channels, six groups of links (folded on a phone), then the small print
 export function SiteFooter() {
   return (
-    <footer className="border-t border-line bg-surface">
-      <div className="mx-auto max-w-6xl px-5 pt-11 lg:pt-14">
-        <div className="flex flex-col gap-5 border-b border-line pb-7 sm:flex-row sm:items-end sm:justify-between sm:gap-6 lg:pb-9">
-          <div>
-            <Wordmark small />
-            <p className="mt-3 max-w-[400px] text-[14.5px] leading-relaxed text-muted">{SITE.short}</p>
-          </div>
-          <SocialLinks />
-        </div>
-        {/* a phone: one section per column, closed until tapped */}
-        <div className="md:hidden">
-          {FOOTER.map((col) => (
-            <details key={col.title} className="group border-b border-line">
-              <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between text-[15.5px] font-semibold [&::-webkit-details-marker]:hidden">
-                {col.title}
-                <ChevronDown className="size-[18px] text-muted transition-transform group-open:rotate-180" aria-hidden />
-              </summary>
-              <ul className="-mt-1 pb-2.5 text-[15px] text-muted">
-                {col.links.map((l) => (
-                  <li key={l.label}>
-                    <FooterAnchor l={l} className="block py-2.5 hover:text-foreground" />
-                  </li>
-                ))}
-              </ul>
-            </details>
-          ))}
-        </div>
-        <div className="hidden gap-x-6 gap-y-9 pt-9 text-[14px] md:grid md:grid-cols-3 lg:grid-cols-6">
-          {FOOTER.map((col) => (
-            <nav key={col.title} aria-label={col.title}>
-              <p className="font-semibold">{col.title}</p>
-              <ul className="mt-3.5 flex flex-col gap-2.5 text-muted">
-                {col.links.map((l) => (
-                  <li key={l.label}>
-                    <FooterAnchor l={l} className="hover:text-foreground" />
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          ))}
-        </div>
-        <p className="mt-6 text-[13px] text-muted md:mt-11">Ivyward is a product of Flolyt.</p>
-      </div>
-      <div className="mt-5 border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2.5 px-5 pb-7 pt-4 text-[13px] text-muted sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-5 sm:pb-5">
-          <p>Application fees are paid to schools directly. Agents ask for waivers first.</p>
-          <p className="flex flex-wrap gap-x-4 gap-y-1">
-            {LANGUAGES.map(([href, lang, label]) => (
-              <Link key={href} href={href} hrefLang={lang} lang={lang} className="inline-flex min-h-11 items-center hover:text-foreground sm:min-h-0">
-                {label}
+    <div className="site chrome">
+      <footer className="foot">
+        <div className="wrap">
+          <div className="brand">
+            <div>
+              <Link className="logo" href="/" aria-label="Ivyward home">
+                <Mark className="mark" />
+                Ivyward
               </Link>
+              <p>{SITE.short}</p>
+            </div>
+            <SocialLinks />
+          </div>
+          <div className="groups">
+            {FOOTER.map((col) => (
+              <nav key={col.title} aria-label={col.title}>
+                <p className="h">{col.title}</p>
+                <ul>
+                  {col.links.map((l) => (
+                    <li key={l.label}>
+                      <FooterAnchor l={l} />
+                    </li>
+                  ))}
+                </ul>
+              </nav>
             ))}
-          </p>
+          </div>
+          <div className="folds">
+            {FOOTER.map((col) => (
+              <details key={col.title}>
+                <summary>{col.title}</summary>
+                <ul>
+                  {col.links.map((l) => (
+                    <li key={l.label}>
+                      <FooterAnchor l={l} />
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ))}
+          </div>
+          <div className="last">
+            <span>Ivyward is a product of Flolyt</span>
+            <span>Ivyward can’t promise an admission, a scholarship or a visa. Schools and governments decide.</span>
+            <span className="langs">
+              {LANGUAGES.map(([href, lang, label]) => (
+                <Link key={href} href={href} hrefLang={lang} lang={lang}>
+                  {label}
+                </Link>
+              ))}
+            </span>
+          </div>
+          <p className="last photos">Application fees are paid to schools directly, and the agents ask for waivers first. Photos of people: Pexels.</p>
         </div>
-      </div>
-    </footer>
+      </footer>
+    </div>
   );
 }

@@ -16,6 +16,9 @@ export function pageEntries(): MetadataRoute.Sitemap {
   return [
     { url: `${SITE.url}/`, changeFrequency: "weekly", priority: 1 },
     { url: `${SITE.url}/pricing`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${SITE.url}/how-it-works`, changeFrequency: "monthly", priority: 0.85 },
+    { url: `${SITE.url}/after-admission`, changeFrequency: "monthly", priority: 0.85 },
+    { url: `${SITE.url}/families`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE.url}/about`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE.url}/ai`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE.url}/features`, changeFrequency: "monthly", priority: 0.8 },

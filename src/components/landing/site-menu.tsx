@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRef } from "react";
-import { ArrowRight, ChevronRight, Menu, MessageCircle, X } from "lucide-react";
+import { ChevronRight, MessageCircle, X } from "lucide-react";
 import { Wordmark } from "@/components/wordmark";
 import { SocialLinks } from "@/components/landing/social-icons";
 import { whatsappStartUrl } from "@/components/landing/whatsapp-start";
@@ -13,19 +13,13 @@ export function SiteMenu({ signedIn }: { signedIn: boolean }) {
   const close = () => ref.current?.close();
   return (
     <>
-      <button
-        type="button"
-        aria-label="Open the menu"
-        aria-haspopup="dialog"
-        onClick={() => ref.current?.showModal()}
-        className="grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface text-foreground md:hidden"
-      >
-        <Menu className="size-[18px]" aria-hidden />
+      <button type="button" className="menu" aria-haspopup="dialog" onClick={() => ref.current?.showModal()}>
+        Menu
       </button>
       <dialog
         ref={ref}
         aria-label="Menu"
-        className="m-0 h-dvh max-h-none w-full max-w-none bg-surface p-0 text-foreground backdrop:bg-black/20 open:flex open:flex-col md:hidden"
+        className="m-0 h-dvh max-h-none w-full max-w-none bg-surface p-0 text-foreground backdrop:bg-black/20 open:flex open:flex-col min-[1081px]:hidden"
       >
         <div className="flex h-16 shrink-0 items-center justify-between pl-5 pr-3">
           <Wordmark />
@@ -35,7 +29,7 @@ export function SiteMenu({ signedIn }: { signedIn: boolean }) {
         </div>
         <nav aria-label="Main" className="px-5 pt-2">
           {SITE_NAV.map(([href, label]) => (
-            <Link key={href} href={href} onClick={close} className="flex min-h-16 items-center justify-between border-b border-line font-display text-[27px]">
+            <Link key={href} href={href} onClick={close} className="flex min-h-14 items-center justify-between border-b border-line font-display text-[27px]">
               {label}
               <ChevronRight className="size-5 text-muted" aria-hidden />
             </Link>
@@ -43,13 +37,13 @@ export function SiteMenu({ signedIn }: { signedIn: boolean }) {
         </nav>
         <div className="mt-auto flex flex-col gap-2.5 p-5 pb-4">
           {signedIn ? (
-            <Link href="/dashboard" onClick={close} className="inline-flex min-h-[54px] items-center justify-center gap-2 rounded-full bg-ink text-[16px] font-semibold text-on-ink">
-              Open Ivyward <ArrowRight className="size-4" aria-hidden />
+            <Link href="/dashboard" onClick={close} className="inline-flex min-h-[54px] items-center justify-center gap-2 rounded-full bg-[#9b2c4e] text-[16px] font-semibold text-white">
+              Open Ivyward
             </Link>
           ) : (
             <>
-              <Link href="/login?mode=signup" onClick={close} className="inline-flex min-h-[54px] items-center justify-center gap-2 rounded-full bg-ink text-[16px] font-semibold text-on-ink">
-                Start free <ArrowRight className="size-4" aria-hidden />
+              <Link href="/login?mode=signup" onClick={close} className="inline-flex min-h-[54px] items-center justify-center gap-2 rounded-full bg-[#9b2c4e] text-[16px] font-semibold text-white">
+                Start free
               </Link>
               <Link href="/login" onClick={close} className="inline-flex min-h-[54px] items-center justify-center rounded-full border border-line text-[16px] font-semibold">
                 Sign in

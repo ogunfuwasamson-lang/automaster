@@ -49,6 +49,9 @@ ${FAQ.map(([q, a]) => `### ${q}\n\n${a}`).join("\n\n")}
 ## Pages
 
 - [Home](${SITE.url}/): what Ivyward does, how a season runs, and how it compares with applying alone or with a consultant
+- [How it works](${SITE.url}/how-it-works): what happens after you sign up, step by step, and how it compares with applying alone, a chatbot or a consultant
+- [After admission](${SITE.url}/after-admission): a dated plan from the offer to the first class, for eight countries: visa, proof of funds, flights and first weeks
+- [For families](${SITE.url}/families): what Ivyward does, for the parent or relative helping, and the money each country asks to see
 - [Pricing](${SITE.url}/pricing): every new account gets 25 credits (enough for a shortlist and a first application) and a free checked shortlist; everything else is paid in credits: an application uses 10, a programme or scholarship check 1, a funding request 1. A pack in Africa is ₦10,000 for 60 credits lasting 30 days; Pro elsewhere is $20 a month for 160; a friend who joins through your invite and finishes setup earns you both 10
 - [About](${SITE.url}/about): who Ivyward is for, what the agents do and don't do, and how it compares with consultants and chatbots
 - [Features](${SITE.url}/features): what the agents do, one page each: ${FEATURES.map((f) => `[${f.nav}](${SITE.url}/features/${f.slug})`).join(", ")}

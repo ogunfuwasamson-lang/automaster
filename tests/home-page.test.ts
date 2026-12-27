@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { pricingFor } from "@/lib/geo-pricing";
-import { CREDIT_ROWS, FEATURED_QUESTIONS, countryName, costAnswer, homeFaq, homePrices } from "@/lib/home-page";
+import { CREDIT_ROWS, STUDENT_QUESTIONS, countryName, costAnswer, homeFaq, homePrices, moreCredits } from "@/lib/home-page";
 import { FAQ } from "@/lib/faq";
 
 describe("homepage prices, by where the visitor is", () => {
@@ -52,11 +52,16 @@ describe("homepage questions", () => {
     expect(costAnswer(pricingFor("US"))).not.toContain("₦");
   });
 
-  it("opens with the six featured questions and keeps every other one", () => {
+  it("opens with what students ask most and keeps every other question", () => {
     const { featured, more } = homeFaq(pricingFor("NG"));
-    expect(featured.map(([q]) => q)).toEqual(FEATURED_QUESTIONS);
-    expect(featured.length + more.length).toBe(FAQ.length);
-    expect(featured.find(([q]) => q === "How much does Ivyward cost?")?.[1]).toContain("₦10,000");
-    expect(new Set([...featured, ...more].map(([q]) => q)).size).toBe(FAQ.length);
+    expect(featured).toEqual(STUDENT_QUESTIONS);
+    expect(more).toHaveLength(FAQ.length);
+    expect(more.find(([q]) => q === "How much does Ivyward cost?")?.[1]).toContain("₦10,000");
+    expect(new Set([...featured, ...more].map(([q]) => q)).size).toBe(FAQ.length + featured.length);
+  });
+
+  it("says what more credits cost where the visitor is", () => {
+    expect(moreCredits(pricingFor("NG"))).toBe("60 more credits cost ₦10,000 and last 30 days. That’s up to 6 applications.");
+    expect(moreCredits(pricingFor("GB"))).toBe("Pro is $20 a month for 160 credits. That’s up to 16 applications.");
   });
 });

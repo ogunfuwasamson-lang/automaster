@@ -77,19 +77,27 @@ export function costAnswer(p: Pricing): string {
   );
 }
 
-// the questions the page opens with; the rest of lib/faq sits under "More questions"
-export const FEATURED_QUESTIONS = [
-  "What is Ivyward?",
-  "Can it apply for scholarships too?",
-  "Can Ivyward get my application fees waived?",
-  "Does Ivyward help after I'm admitted?",
-  "How much does Ivyward cost?",
-  "Is it allowed to use AI on university applications?",
+// what one more pack, or Pro, buys, in a sentence that follows "In Nigeria, "
+export function moreCredits(p: Pricing): string {
+  const apps = (n: number) => `That’s up to ${n} applications.`;
+  return p.model === "pack"
+    ? `${p.size} more credits cost ${packPrice(p)} and last ${CREDITS.packDays} days. ${apps(Math.floor(p.size / CREDITS.application))}`
+    : `Pro is ${dollars(PRO_MONTHLY.amount)} a month for ${CREDITS.pro} credits. ${apps(Math.floor(CREDITS.pro / CREDITS.application))}`;
+}
+
+// what students ask most often on WhatsApp and in chat, in their words: the page opens with these, and every question
+// in lib/faq sits under "More questions"
+export const STUDENT_QUESTIONS: [string, string][] = [
+  ["Is it really free?", `Your first application is. You get ${CREDITS.welcome} credits when you join, with no card. An application uses ${CREDITS.application} and checking a programme uses ${CREDITS.check}. After that you buy credits only if you want more. Planning your move after an admission costs nothing.`],
+  ["What is a credit?", `A credit pays for a piece of work. Ten pay for a whole application: the essays, the form and the sending. One pays for a programme or scholarship to be checked on its official page, or for a funding request.`],
+  ["My GPA is 3.3. Is that bad?", "No. Many programmes accept it, and some big scholarships, like Chevening and the Swedish Institute’s, set no minimum grade of their own. The university still has its own bar. Ivyward checks it against your transcript before you spend time on it."],
+  ["Do I need IELTS or the GRE?", "Not always. Many universities accept a letter saying your degree was taught in English, and many master’s don’t ask for the GRE. Ivyward notes each programme’s rule, so you don’t pay for a test nobody wants."],
+  ["How will I know if I’ve been selected?", "The university decides and writes to you. If you connect Gmail, Ivyward reads the reply and tells you on WhatsApp or by email, with the date you need to answer by."],
+  ["Can I change my field of study?", "Sometimes. Some programmes take graduates from any field and others ask for specific courses. Ivyward compares each one’s entry rules with your transcript and tells you which is which."],
+  ["Am I allowed to use AI for my application?", "It depends on the school. Some limit it and some ask you to say so, so check each one’s policy. Ivyward drafts only from facts you gave it. The final words and the signature are yours."],
+  ["I already have an admission. Can you still help?", "Yes. Upload the letter. Ivyward checks it, adds the school, and starts on funding, your visa steps and your travel."],
 ];
 
 export function homeFaq(p: Pricing): { featured: [string, string][]; more: [string, string][] } {
-  const answer = (q: string, a: string): [string, string] => [q, q === "How much does Ivyward cost?" ? costAnswer(p) : a];
-  const featured = FEATURED_QUESTIONS.map((q) => FAQ.find(([x]) => x === q)).filter((x): x is [string, string] => !!x).map(([q, a]) => answer(q, a));
-  const more = FAQ.filter(([q]) => !FEATURED_QUESTIONS.includes(q)).map(([q, a]) => answer(q, a));
-  return { featured, more };
+  return { featured: STUDENT_QUESTIONS, more: FAQ.map(([q, a]) => [q, q === "How much does Ivyward cost?" ? costAnswer(p) : a]) };
 }
