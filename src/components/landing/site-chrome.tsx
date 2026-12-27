@@ -67,6 +67,7 @@ const FOOTER: { title: string; links: FooterLink[] }[] = [
     links: [
       { label: "Programme matcher", href: "/match" },
       { label: "Programmes by country", href: "/programmes" },
+      { label: "Countries to study in", href: "/countries" },
       { label: "By home country", href: "/study-abroad" },
       { label: "How to apply, by university", href: "/universities" },
       { label: "School directory (US and UK)", href: "/schools" },

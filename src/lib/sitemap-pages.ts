@@ -4,6 +4,7 @@ import { GUIDES, SCHOLARSHIPS } from "@/content";
 import { UNIVERSITIES } from "@/content/universities";
 import { ORIGINS, ORIGINS_UPDATED } from "@/content/countries";
 import { allLocalUrls } from "@/content/i18n";
+import { COUNTRY_PAGES } from "@/lib/country-pages";
 import { FEATURES } from "@/lib/features";
 
 // the site's own pages (served at /sitemap-pages.xml, listed in the sitemap index at /sitemap.xml). everything behind
@@ -18,6 +19,8 @@ export function pageEntries(): MetadataRoute.Sitemap {
     { url: `${SITE.url}/pricing`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE.url}/how-it-works`, changeFrequency: "monthly", priority: 0.85 },
     { url: `${SITE.url}/after-admission`, changeFrequency: "monthly", priority: 0.85 },
+    { url: `${SITE.url}/countries`, changeFrequency: "monthly", priority: 0.85 },
+    ...COUNTRY_PAGES.map((c) => ({ url: `${SITE.url}/countries/${c.slug}`, changeFrequency: "monthly" as const, priority: 0.8 })),
     { url: `${SITE.url}/families`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE.url}/about`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE.url}/ai`, changeFrequency: "monthly", priority: 0.6 },

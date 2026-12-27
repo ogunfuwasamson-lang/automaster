@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SCHOLARSHIPS, scholarshipCountries } from "@/content";
+import { GUIDES, SCHOLARSHIPS, scholarshipCountries } from "@/content";
 import { ItemListJsonLd } from "@/components/seo/json-ld";
-import { Cta, LibraryShell } from "@/components/library/library";
+import { Closing } from "@/components/site/bits";
+import { AwardFinder } from "@/components/site/lists-live";
+import { PageTop, SitePage } from "@/components/site/shell";
 import { WhatsAppChannel } from "@/components/growth/whatsapp-channel";
+import { awardCalendar } from "@/lib/site-content";
 
 export const metadata: Metadata = {
   title: "Fully funded scholarships for international study",
@@ -12,59 +15,78 @@ export const metadata: Metadata = {
   alternates: { canonical: "/scholarships" },
 };
 
+export const revalidate = 3600; // the calendar starts at this month
+
+const idOf = (c: string) => c.toLowerCase().replace(/\s+/g, "-");
+const DOUBTS = ["scholarship-eligibility-low-gpa-gap-field-change", "scholarship-age-limits", "admission-first-or-scholarship-first", "how-to-write-a-scholarship-essay", "scholarship-and-admission-scams"];
+
 export default function Scholarships() {
   const countries = scholarshipCountries();
   return (
-    <LibraryShell crumbs={[["Scholarships", "/scholarships"]]}>
+    <SitePage crumbs={[["Scholarships", "/scholarships"]]}>
       <ItemListJsonLd path="/scholarships" name="Fully funded scholarships for international students" items={SCHOLARSHIPS.map((s) => [s.name, `/scholarships/${s.slug}`])} />
-      <div className="mx-auto max-w-6xl px-5 pb-20 pt-12 sm:pt-16">
-        <header className="max-w-3xl">
-          <h1 className="text-[42px] leading-[1.05] sm:text-[60px]">Scholarships that pay for everything.</h1>
-          <p className="mt-5 text-[18px] leading-relaxed text-muted">
-            The large, well-established awards for international students: who funds them, who can apply, what they cover and when they usually close. Each profile links to the official page, because dates move every cycle.
-          </p>
-          <p className="mt-5 text-[15px]">
-            <Link href="/scholarships/deadlines" className="font-medium text-brand underline decoration-current/30 underline-offset-4">
-              See which are open now
-            </Link>
-            . Not sure which you qualify for?{" "}
-            <Link href="/tools/scholarship-finder" className="font-medium text-brand underline decoration-current/30 underline-offset-4">
-              Try the scholarship finder
-            </Link>{" "}
-            or{" "}
-            <Link href="/study-abroad" className="font-medium text-brand underline decoration-current/30 underline-offset-4">
-              pick your home country
-            </Link>
-            .
-          </p>
-          <nav aria-label="Countries" className="mt-6 flex flex-wrap gap-2">
+      <PageTop tone="sky" title={`${SCHOLARSHIPS.length} scholarships worth planning a year around`} art="medal">
+        <p className="lead" style={{ color: "#27343f" }}>
+          When each one usually takes applications, for the next twelve months. Open one for who can apply, what it pays and how to do it.
+        </p>
+        <AwardFinder {...awardCalendar()} />
+        <p className="small" style={{ marginTop: 16, color: "#27343f" }}>
+          Bars show the usual months. Your country or university may set an earlier date, so check the official page.{" "}
+          <Link className="link" href="/scholarships/deadlines">
+            See this cycle’s dates
+          </Link>
+        </p>
+      </PageTop>
+      <section className="sec">
+        <div className="wrap two" style={{ alignItems: "start" }}>
+          <div>
+            <h2>Not sure you’d qualify?</h2>
+            <p className="lead" style={{ marginTop: 16 }}>
+              Many people rule themselves out too early. A gap or an average grade doesn’t close every door.
+            </p>
+            <p style={{ marginTop: 26, display: "flex", flexWrap: "wrap", gap: 12 }}>
+              <Link className="btn" href="/tools/scholarship-finder">
+                Find the ones open to you
+              </Link>
+              <Link className="btn quiet" href="/study-abroad">
+                Pick your home country
+              </Link>
+            </p>
+          </div>
+          <ul className="rows two-c">
+            {DOUBTS.flatMap((slug) => GUIDES.filter((g) => g.slug === slug)).map((g) => (
+              <li key={g.slug}>
+                <Link className="r" href={`/guides/${g.slug}`}>
+                  <span className="n">{g.title}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+      <section className="mist sec">
+        <div className="wrap">
+          <h2 style={{ maxWidth: "12em" }}>Every one, by where you’d study</h2>
+          <nav aria-label="Countries" className="chips" style={{ marginTop: 24 }}>
             {countries.map((c) => (
-              <a key={c} href={`#${c.toLowerCase().replace(/\s+/g, "-")}`} className="rounded-full border border-line px-3 py-1.5 text-[13.5px] hover:border-foreground/40">
+              <a key={c} href={`#${idOf(c)}`} className="chip">
                 {c}
               </a>
             ))}
           </nav>
-        </header>
-
-        <WhatsAppChannel className="mt-10 max-w-3xl" />
-
-        <div className="mt-14 space-y-14">
           {countries.map((c) => (
-            <section key={c} id={c.toLowerCase().replace(/\s+/g, "-")} className="scroll-mt-24" aria-labelledby={`h-${c}`}>
-              <h2 id={`h-${c}`} className="border-b border-line pb-3 font-serif text-[30px]">
+            <section key={c} id={idOf(c)} aria-labelledby={`h-${idOf(c)}`} style={{ marginTop: "clamp(34px,4vw,56px)" }}>
+              <h3 id={`h-${idOf(c)}`} className="group">
                 {c}
-              </h2>
-              <ul className="mt-2 divide-y divide-line">
+              </h3>
+              <ul className="rows">
                 {SCHOLARSHIPS.filter((s) => s.country === c).map((s) => (
                   <li key={s.slug}>
-                    <Link href={`/scholarships/${s.slug}`} className="group grid gap-1 py-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_auto] sm:items-baseline sm:gap-8">
-                      <span className="font-serif text-[21px] leading-snug group-hover:text-brand">{s.name}</span>
-                      <span className="text-[15px] leading-relaxed text-muted">{s.forWhom}</span>
-                      <span className="text-[13.5px] text-muted sm:text-right">
-                        {s.levels.join(", ")}
-                        <br className="hidden sm:block" />
-                        <span className="sm:hidden">, </span>
-                        {s.funding}
+                    <Link href={`/scholarships/${s.slug}`} className="r">
+                      <span className="n">{s.name}</span>
+                      <span>{s.forWhom}</span>
+                      <span className="small">
+                        {s.levels.join(", ")}. {s.funding}
                       </span>
                     </Link>
                   </li>
@@ -72,11 +94,10 @@ export default function Scholarships() {
               </ul>
             </section>
           ))}
+          <WhatsAppChannel className="mt-14 max-w-3xl" />
         </div>
-        <div className="max-w-3xl">
-          <Cta title="Find the ones you can actually win" body="Ivyward checks your profile against each scholarship's rules, drafts the essays from your own record, and tracks every deadline, so you apply to the awards you're eligible for, on time." />
-        </div>
-      </div>
-    </LibraryShell>
+      </section>
+      <Closing tone="" photo="red" at="60% 30%" title="Let someone else watch the dates" text="Pick the ones you want. Ivyward drafts the essays from your own record and reminds you before each one closes." />
+    </SitePage>
   );
 }

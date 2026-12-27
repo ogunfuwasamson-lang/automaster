@@ -4,7 +4,7 @@ export const SITE_NAV: [string, string][] = [
   ["/how-it-works", "How it works"],
   ["/scholarships", "Scholarships"],
   ["/programmes", "Programmes"],
-  ["/guides", "Guides"],
+  ["/countries", "Countries"],
   ["/after-admission", "After admission"],
   ["/pricing", "Pricing"],
 ];

@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Crumbs, Cta, LibraryShell, ShortAnswer } from "@/components/library/library";
 import { PageLinks } from "@/components/library/programme-page";
 import { ItemListJsonLd } from "@/components/seo/json-ld";
+import { Closing } from "@/components/site/bits";
+import { ClosingNext } from "@/components/site/lists-live";
+import { PageTop, SitePage } from "@/components/site/shell";
+import { closingNext } from "@/lib/site-content";
 import { publicProgrammes, todayISO } from "@/lib/programme-data";
 import { DESTINATIONS, FIELD_PAGES, allPages, monthName, monthsAhead, pathOf } from "@/lib/programme-pages";
 
@@ -26,31 +29,44 @@ export default async function Programmes() {
   const countries = new Set(all.map((p) => p.country).filter(Boolean)).size;
   const schools = new Set(all.map((p) => p.school)).size;
   return (
-    <LibraryShell crumbs={[["Programmes", "/programmes"]]}>
+    <SitePage crumbs={[["Programmes", "/programmes"]]}>
       <ItemListJsonLd path="/programmes" name="Programme lists for international students" items={pages.map((p) => [pathOf(p.key), pathOf(p.key)])} />
-      <div className="mx-auto max-w-6xl px-5 pb-20 pt-10 sm:pt-14">
-        <Crumbs items={[["Programmes", "/programmes"]]} />
-        <header className="mt-5 max-w-3xl">
-          <h1 className="text-[38px] leading-[1.06] sm:text-[52px]">Programmes for international students</h1>
-          <p className="mt-4 text-[17px] leading-relaxed text-muted">
-            {all.length.toLocaleString("en")} programmes at {schools} schools in {countries} countries, each read by Ivyward&apos;s agents on the school&apos;s own pages or its country&apos;s official course register: the next deadline, tuition, whether the GRE is needed, whether an English-medium letter is accepted instead of IELTS, and how realistic full funding is.
-          </p>
-        </header>
-        <div className="max-w-3xl">
-          <ShortAnswer>
-            Pick where you want to study, then narrow by field. Every list links each programme to its official page. The lists grow as our agents research programmes for applicants, and pages update every few hours.
-          </ShortAnswer>
+      <PageTop tone="dark" title="Find a programme that could take you" art="telescope">
+        <form className="ask" role="search" action="/match">
+          <label className="sr" htmlFor="pr-goal">
+            What do you want to study, and where?
+          </label>
+          <input id="pr-goal" name="goal" placeholder="A master’s in data science, in Canada" autoComplete="off" />
+          <button className="btn" type="submit">
+            Search
+          </button>
+        </form>
+        <p className="lead" style={{ marginTop: 22 }}>
+          {all.length.toLocaleString("en")} programmes at {schools} schools in {countries} countries, each read on the school’s own pages or its country’s official course register.
+        </p>
+      </PageTop>
+      <section className="sec">
+        <div className="wrap">
+          <h2 style={{ marginBottom: "clamp(22px,2.6vw,38px)" }}>Closing next</h2>
+          <ClosingNext rows={closingNext(all, today)} />
         </div>
+      </section>
+      <section className="mist sec">
+        <div className="wrap">
+          <h2>Or start from a country</h2>
+          <p className="lead" style={{ marginTop: 14 }}>
+            Every list links each programme to its official page.
+          </p>
         {DESTINATIONS.map((d) => {
           const mine = pages.filter((p) => p.key.dest.slug === d.slug);
           if (!mine.length) return null;
           const main = mine.find((p) => p.key.kind === "masters");
           return (
             <section key={d.slug} className="mt-12">
-              <h2 className="font-serif text-[28px]">
+              <h3 className="group">
                 {main ? <Link href={pathOf(main.key)} className="hover:text-brand">{d.name.replace(/^the /, "").replace(/^\w/, (c) => c.toUpperCase())}</Link> : d.name}
-                {main ? <span className="ml-2 text-[15px] text-muted">{main.count} master&apos;s</span> : null}
-              </h2>
+                {main ? <small> {main.count} master&apos;s</small> : null}
+              </h3>
               <PageLinks title="" links={mine.filter((p) => p.key.kind !== "masters").map((p) => ({ href: pathOf(p.key), label: p.key.kind === "field" ? p.key.field.name : LABEL[p.key.kind], count: p.count }))} />
             </section>
           );
@@ -63,10 +79,9 @@ export default async function Programmes() {
             return { href: pathOf(first.key), label: f.name };
           })}
         />
-        <div className="max-w-3xl">
-          <Cta title="Not sure where to start?" body="Tell Ivyward your level, field and where you'd like to study. It shows the programmes that fit in under a minute, then its agents handle the applications." href="/match" label="Find my matches" />
         </div>
-      </div>
-    </LibraryShell>
+      </section>
+      <Closing tone="blush" photo="map" at="20% 40%" title="Tell us what you’d like to study" text="Ivyward goes through the list and brings back the programmes that could take you." />
+    </SitePage>
   );
 }

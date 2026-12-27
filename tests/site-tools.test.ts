@@ -1,7 +1,11 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { SCHOLARSHIPS } from "@/content";
-import { awardCalendar, homeGuides, trips } from "@/lib/site-content";
+import { GUIDES, SCHOLARSHIPS } from "@/content";
+import { CAMPUS_PHOTOS } from "@/content/campus-photos";
+import { UNIVERSITIES } from "@/content/universities";
+import { COUNTRY_PAGES } from "@/lib/country-pages";
+import { DESTINATIONS, type PublicProgramme } from "@/lib/programme-pages";
+import { awardCalendar, closingNext, feeText, homeGuides, trips } from "@/lib/site-content";
 import { LIBRARY, WINDOWS, calendarMonths, loadRows, nextStart, receiptFor, tripPlan, windowBars } from "@/lib/site-tools";
 import { START_KEY, takeStartEmail } from "@/lib/start-email";
 import { pricingFor } from "@/lib/geo-pricing";
@@ -115,5 +119,44 @@ describe("the public pages", () => {
   });
   it("send each home country to a guide that exists", () => {
     expect(homeGuides()).toHaveLength(20);
+  });
+});
+
+describe("the library's lists", () => {
+  const p = (over: Partial<PublicProgramme>): PublicProgramme => ({ id: "1", name: "MSc Data Science", school: "Halden", country: "Canada", region: "canada", level: "masters", degree: "MSc", url: "https://example.edu/a", tuition: null, testPolicy: null, moi: null, funding: null, deadlines: ["2027-01-20"], checked: null, ...over });
+  it("closing next: soonest first, a week or more away, at most three from one school", () => {
+    const rows = closingNext(
+      [p({ id: "late", deadlines: ["2027-03-01"], school: "Eastmere" }), p({ id: "too-soon", deadlines: ["2026-12-30"] }), ...["a", "b", "c", "d"].map((id) => p({ id, name: `MSc ${id.toUpperCase()} Studies` })), p({ id: "no-page", url: null })],
+      "2026-12-27",
+    );
+    expect(rows.map((r) => r.id)).toEqual(["a", "b", "c", "late"]);
+    expect(rows[0]).toMatchObject({ level: "Master’s", closes: "20 Jan", soon: true });
+    expect(rows[3].soon).toBe(false);
+  });
+  it("shows an application fee only when the page starts with the amount", () => {
+    expect(feeText("$105 for most programmes")).toBe("$105 to apply");
+    expect(feeText("CA$168.25 for international applicants")).toBe("CA$168.25 to apply");
+    expect(feeText("No application fee")).toBe("No application fee");
+    expect(feeText("Depends on the school")).toBeNull();
+  });
+  it("gives the international round of Gates Cambridge, not the one for US citizens", () => {
+    expect(awardCalendar("2026-12-27").awards.find((a) => a.slug === "gates-cambridge")?.when).toContain("6 January 2027");
+  });
+  it("every country page points at a guide, scholarships, a photo and programmes that exist", () => {
+    expect(COUNTRY_PAGES).toHaveLength(8);
+    for (const c of COUNTRY_PAGES) {
+      expect(GUIDES.some((g) => g.slug === c.guide), c.name).toBe(true);
+      if (c.visaGuide) expect(GUIDES.some((g) => g.slug === c.visaGuide), c.name).toBe(true);
+      for (const a of c.awards) expect(SCHOLARSHIPS.some((s) => s.slug === a), a).toBe(true);
+      expect(() => readFileSync(`public/site/img/${c.photo}.webp`), c.photo).not.toThrow();
+      expect(DESTINATIONS.some((d) => `/programmes/${d.slug}` === c.programmes), c.name).toBe(true);
+    }
+  });
+  it("every campus photo has its file, its university and a credit", () => {
+    for (const [slug, c] of Object.entries(CAMPUS_PHOTOS)) {
+      expect(UNIVERSITIES.some((u) => u.slug === slug), slug).toBe(true);
+      expect(() => readFileSync(`public/site/img/${c.photo}.webp`), slug).not.toThrow();
+      expect(c.author && c.license && c.page.startsWith("https://commons.wikimedia.org/"), slug).toBeTruthy();
+    }
   });
 });
