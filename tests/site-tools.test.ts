@@ -17,6 +17,15 @@ describe("what a season of applying takes", () => {
   });
 });
 
+describe("the library in round numbers", () => {
+  // the homepage once said 8,600 programmes while /programmes listed 7,133 (27 dec 2026)
+  it("never claims more than the public lists showed when they were last counted", () => {
+    expect(LIBRARY.programmes).toBeLessThanOrEqual(7133);
+    expect(LIBRARY.universities).toBeLessThanOrEqual(550);
+    expect(LIBRARY.countries).toBeLessThanOrEqual(54);
+  });
+});
+
 describe("the scholarship calendar", () => {
   it("has a usual window for every scholarship profile, and none for a profile that's gone", () => {
     expect(Object.keys(WINDOWS).sort()).toEqual(SCHOLARSHIPS.map((s) => s.slug).sort());

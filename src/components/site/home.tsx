@@ -43,10 +43,10 @@ export function Proof({ scholarships, guides }: { scholarships: number; guides: 
     <section className="proof" aria-label="What’s inside">
       <ul className="wrap">
         <li>
-          <b>{grouped(LIBRARY.programmes)} programmes</b> read on their official pages
+          <b>Over {grouped(LIBRARY.programmes)} programmes</b> checked on official pages
         </li>
         <li>
-          <b>{LIBRARY.universities} universities</b> in more than {LIBRARY.countries} countries
+          <b>Over {LIBRARY.universities} universities</b> in more than {LIBRARY.countries} countries
         </li>
         <li>
           <b>{scholarships} big scholarships</b> with their usual dates
