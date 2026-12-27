@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import { SiteFooter, SiteHeader } from "@/components/landing/site-chrome";
 import { SiteJsonLd } from "@/components/seo/json-ld";
-import { AlwaysOn, Closing, Compare, Control, Facts, Hero, HowItWorks, Pricing, Questions, Scholarships } from "@/components/landing/home-sections";
+import { After, FirstFree, Hero, Join, Load, OnWhatsApp, Proof, Questions, Real, Scholarships, YearSection } from "@/components/site/home";
+import { GUIDES, SCHOLARSHIPS } from "@/content";
 import { requireUser } from "@/lib/supabase/server";
 import { pricingFor } from "@/lib/geo-pricing";
 import { submissionAmounts } from "@/lib/fx";
 import { countryFrom } from "@/lib/setup-steps";
-import { countryName, homeFaq, homePrices } from "@/lib/home-page";
+import { countryName, homeFaq, homePrices, moreCredits } from "@/lib/home-page";
 import { COUNTRIES } from "@/lib/scholarship-countries";
+import { awardCalendar, homeGuides } from "@/lib/site-content";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -26,21 +28,23 @@ export default async function Home() {
   const pricing = pricingFor(country, await submissionAmounts().catch(() => null));
   const { featured, more } = homeFaq(pricing);
   const here = countryName(country);
+  const guides = homeGuides();
   return (
-    <div className="relative min-h-dvh overflow-x-clip">
+    <div className="site page">
       <SiteJsonLd faq={[...featured, ...more]} />
-      <SiteHeader signedIn={signedIn} />
+      <SiteHeader signedIn={signedIn} over />
       <main id="main" tabIndex={-1}>
-        <Hero countries={COUNTRIES} defaultCountry={here && COUNTRIES.includes(here) ? here : "Nigeria"} invite={invite} />
-        <Facts />
-        <HowItWorks />
-        <Scholarships />
-        <AlwaysOn />
-        <Compare />
-        <Control />
-        <Pricing prices={homePrices(pricing, country)} />
+        <Hero countries={COUNTRIES} country={here && COUNTRIES.includes(here) ? here : "Nigeria"} invite={invite} />
+        <Proof scholarships={SCHOLARSHIPS.length} guides={GUIDES.length} />
+        <Load />
+        <Scholarships {...awardCalendar()} from={guides} country={here && guides.some((g) => g.name === here) ? here : "Another country"} />
+        <YearSection />
+        <OnWhatsApp invite={invite} />
+        <After />
+        <Real />
+        <FirstFree prices={homePrices(pricing, country)} more={moreCredits(pricing)} />
         <Questions featured={featured} more={more} />
-        <Closing invite={invite} />
+        <Join invite={invite} />
       </main>
       <SiteFooter />
     </div>

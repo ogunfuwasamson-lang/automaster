@@ -11,6 +11,7 @@ import { Wordmark } from "@/components/wordmark";
 import { ThemeButton } from "@/components/theme";
 import { emailTypo } from "@/lib/email-typo";
 import { GoogleButton } from "@/components/google-button";
+import { takeStartEmail } from "@/lib/start-email";
 import { Turnstile, TURNSTILE_KEY, type CheckState } from "@/components/turnstile";
 
 function LoginForm() {
@@ -29,6 +30,14 @@ function LoginForm() {
     token.current = t;
   };
   const [err, setErr] = useState(params.get("error") === "link" ? "That sign-in link was already used or has expired. Enter your email for a fresh one." : "");
+
+  // the address they typed on the homepage, so nobody types it twice
+  useEffect(() => {
+    try {
+      const typed = takeStartEmail(sessionStorage);
+      if (typed) setEmail(typed);
+    } catch {}
+  }, []);
 
   // "Continue with Google" appears only when Google sign-in is switched on for this project
   const [google, setGoogle] = useState(false);

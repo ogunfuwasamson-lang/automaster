@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { readdirSync, statSync } from "node:fs";
 import { isAppPath, isPublicPath } from "@/lib/public-paths";
 import { NextRequest } from "next/server";
-import { middleware } from "@/middleware";
+import { config, middleware } from "@/middleware";
 
 // review S5: public addresses used to match as text prefixes, so "/login" also opened "/logins" (the saved portal
 // logins page; its own sign-in check still held) and "/ai" would have opened anything starting "/ai"
@@ -23,6 +23,11 @@ describe("an address that isn't a page", () => {
     const all = pages("src/app");
     expect(all.length).toBeGreaterThan(40);
     expect(all.filter((p) => !isPublicPath(p) && !isPublicPath(`${p}/x`) && !isAppPath(p))).toEqual([]);
+  });
+  it("pictures load without a sign-in check", () => {
+    const runs = new RegExp(`^${config.matcher[0]}$`);
+    for (const p of ["/site/img/news.webp", "/site/art/iphone.svg", "/favicon.ico"]) expect(runs.test(p), p).toBe(false);
+    for (const p of ["/dashboard", "/families"]) expect(runs.test(p), p).toBe(true);
   });
   it("says so, and still sends people to sign in for a real one", async () => {
     const gone = await open("/pricng");

@@ -28,6 +28,9 @@ export const PUBLIC = [
   "/api/whatsapp/webhook", // Meta's WhatsApp webhook (signed with the app secret, no cookie)
   "/api/mail/push", // Gmail push notifications from Pub/Sub (a secret token in the address, no cookie; lib/gmail-push)
   "/pricing",
+  "/how-it-works",
+  "/after-admission",
+  "/families",
   "/privacy",
   "/terms",
   "/support", // how to reach a person: the address both stores show on the app's page
