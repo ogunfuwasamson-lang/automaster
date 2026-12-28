@@ -5,6 +5,7 @@
 // only for the universities on the student's list. the pure parts are exported for tests.
 import { ORIGINS } from "@/content/countries";
 import { wholePot } from "@/lib/funding-pages";
+import { searchFields } from "@/lib/profile";
 
 export type Level = "master" | "phd" | "bachelor";
 export type Fit = "strong" | "possible" | "long_shot";
@@ -62,14 +63,20 @@ export interface Wants {
   today: string; // YYYY-MM-DD
 }
 
+// no field named: their latest degree's subject counts, as it does for programmes (lib/profile searchFields)
 export function wantsOf(
-  p: { identity: { citizenship: string | null; other_citizenship?: string | null }; goals: { study_level: string | null; fields: string[] | null }; preferences: { regions: string[] | null } },
+  p: {
+    identity: { citizenship: string | null; other_citizenship?: string | null };
+    goals: { study_level: string | null; fields: string[] | null };
+    preferences: { regions: string[] | null };
+    education?: { field?: string | null; end?: string | null }[] | null;
+  },
   schools: string[] = [],
   today = new Date().toISOString().slice(0, 10),
 ): Wants {
   const citizenship = [isoOf(p.identity.citizenship), isoOf(p.identity.other_citizenship ?? null)].filter((x): x is string => !!x);
   const hosts = [...new Set((p.preferences.regions ?? []).flatMap((r) => REGION_HOSTS[r] ?? []))];
-  return { citizenship, level: LEVELS[p.goals.study_level ?? "masters"] ?? "master", hosts, fields: fieldsOf(p.goals.fields), schools: schools.map((s) => s.toLowerCase()), today };
+  return { citizenship, level: LEVELS[p.goals.study_level ?? "masters"] ?? "master", hosts, fields: fieldsOf(searchFields(p)), schools: schools.map((s) => s.toLowerCase()), today };
 }
 
 export interface CatalogRow {
@@ -81,6 +88,7 @@ export interface CatalogRow {
   institution: string | null;
   amount_max: number | null;
   amount_usd: number | null;
+  amount_period?: string | null;
   currency: string | null;
   full_funding: boolean | null;
   deadline: string | null;
@@ -97,6 +105,12 @@ export interface CatalogRow {
 
 // the hard rules a row must pass for this student (the database query applies most of them; this repeats them all,
 // so a row is never offered on the strength of a loose query)
+// the award is at a university on their list
+const listed = (r: CatalogRow, w: Wants) => {
+  const inst = (r.institution ?? r.sponsor ?? "").toLowerCase();
+  return !!inst && w.schools.some((s) => s && (inst.includes(s) || s.includes(inst)));
+};
+
 export function eligible(r: CatalogRow, w: Wants): boolean {
   if (r.details && r.details.closed_to_new_applicants) return false;
   if (r.status === "closed" || r.status === "discontinued") return false;
@@ -108,10 +122,7 @@ export function eligible(r: CatalogRow, w: Wants): boolean {
   if (r.levels.length && !r.levels.includes(w.level)) return false;
   if (w.hosts.length && r.host_countries.length && !r.host_countries.some((h) => w.hosts.includes(h))) return false;
   // a university's own awards (open to its students, international or not unstated) only for universities on the list
-  if (r.provider_type === "university" && r.intl_eligible !== true) {
-    const inst = (r.institution ?? r.sponsor ?? "").toLowerCase();
-    if (!inst || !w.schools.some((s) => s && (inst.includes(s) || s.includes(inst)))) return false;
-  }
+  if (r.provider_type === "university" && r.intl_eligible !== true && !listed(r, w)) return false;
   return true;
 }
 
@@ -124,7 +135,9 @@ export function scoreMatch(r: CatalogRow, w: Wants): { score: number; fit: Fit; 
     why.push("fully funded");
   } else if (r.amount_usd && !wholePot(r.amount_usd, "USD")) {
     score += r.amount_usd >= 20_000 ? 3 : r.amount_usd >= 5_000 ? 2 : 1;
-    why.push(`about $${Math.round(r.amount_usd / 100) * 100} a year`);
+    // amount_usd is a year's worth when the award is paid by the month, term or year; otherwise it's the whole of it
+    const yearly = !!r.amount_period?.startsWith("per_");
+    why.push(`${yearly ? "" : "worth "}about $${(Math.round(r.amount_usd / 100) * 100).toLocaleString("en-US")}${yearly ? " a year" : ""}`);
   }
   if (r.nationalities.length && r.nationalities.some((n) => w.citizenship.includes(n))) {
     score += 2;
@@ -138,9 +151,9 @@ export function scoreMatch(r: CatalogRow, w: Wants): { score: number; fit: Fit; 
     score -= 2;
   }
   if (r.host_countries.some((h) => w.hosts.includes(h))) score += 1;
-  if (r.provider_type === "university" && w.schools.length) {
+  if (r.provider_type === "university" && listed(r, w)) {
     score += 1;
-    why.push(`at ${r.institution ?? "a university"} on your list`);
+    why.push(`at ${r.institution ?? r.sponsor}, on your list`);
   }
   if (r.status === "open" && r.deadline) {
     score += 1;
@@ -155,4 +168,4 @@ export function scoreMatch(r: CatalogRow, w: Wants): { score: number; fit: Fit; 
 }
 
 export const CATALOG_COLUMNS =
-  "id, name, sponsor, category, provider_type, institution, amount_max, amount_usd, currency, full_funding, deadline, status, host_countries, levels, fields, nationalities, nationalities_excluded, intl_eligible, domestic_only, details";
+  "id, name, sponsor, category, provider_type, institution, amount_max, amount_usd, amount_period, currency, full_funding, deadline, status, host_countries, levels, fields, nationalities, nationalities_excluded, intl_eligible, domestic_only, details";

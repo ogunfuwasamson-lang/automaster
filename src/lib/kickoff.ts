@@ -10,6 +10,7 @@ import { checkLimit } from "@/lib/limits";
 import { canReadMail } from "@/lib/gmail";
 import { queueInstantMatches } from "@/lib/matches";
 import { isLocked, placeLibraryShortlist } from "@/lib/free-tier";
+import { awardsNow } from "@/lib/match-round";
 import { searchesForUser } from "@/lib/credit";
 import { holdApplication, lowCreditNotice, releaseApplication } from "@/lib/wallet";
 import { rewardOnIntake } from "@/lib/referrals";
@@ -213,6 +214,8 @@ export async function startShortlist(userId: string, source: string): Promise<bo
   }
   // setup is done: a friend who invited them earns their reward (lib/referrals)
   await rewardOnIntake(userId).catch(() => {});
+  // the awards they may apply for, from the funding catalog: there in their first session (lib/match-round)
+  await awardsNow(userId, profile).catch(() => 0);
   const [{ count: apps }, { count: runs }] = await Promise.all([
     db.from("applications").select("id", { count: "exact", head: true }).eq("user_id", userId),
     db.from("jobs").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("agent", "recon").eq("task", "discover").in("status", ["queued", "running", "done"]),

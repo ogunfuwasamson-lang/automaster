@@ -34,6 +34,7 @@ const NAMES: Record<string, string> = {
   resumable: "Restarting stopped applications",
   orphans: "Ready applications with no job",
   unread: "Papers with nobody reading them",
+  matchRound: "Shortlists and awards from what's already checked",
   pause: "Stopping work for a pause, and putting it back",
   phones: "Forms left halfway on a phone",
   phoneForms: "Moving waiting forms to a phone",

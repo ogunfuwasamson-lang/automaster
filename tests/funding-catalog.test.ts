@@ -14,6 +14,13 @@ const ada = wantsOf(
 );
 
 describe("matching a student to the funding catalog", () => {
+  it("takes the subject of their latest degree when they haven't named a field", () => {
+    const p = { identity: { citizenship: "Ghana" }, goals: { study_level: "masters", fields: null }, preferences: { regions: ["uk"] } };
+    const education = [{ field: "Nursing", end: "2016" }, { field: "Civil Engineering (Structures)", end: "2022" }];
+    expect(wantsOf({ ...p, education }).fields).toEqual(["engineering"]);
+    expect(wantsOf({ ...p, education, goals: { study_level: "masters", fields: ["Public Health"] } }).fields).toEqual(["health"]);
+    expect(wantsOf({ ...p, education: [] }).fields).toEqual([]);
+  });
   it("reads the profile in the catalog's terms", () => {
     expect(ada.citizenship).toEqual(["NG"]);
     expect(ada.level).toBe("master");
@@ -45,6 +52,14 @@ describe("matching a student to the funding catalog", () => {
     expect(eligible(leeds, ada)).toBe(true);
     expect(eligible(york, ada)).toBe(false);
     expect(eligible({ ...york, intl_eligible: true }, ada)).toBe(true); // stated open to international students
+    // and says "on your list" only when it is
+    expect(scoreMatch(leeds, ada).why).toContain("on your list");
+    expect(scoreMatch({ ...york, intl_eligible: true }, ada).why).not.toContain("on your list");
+  });
+
+  it("says a year only when the award is paid by the year", () => {
+    expect(scoreMatch(row({ amount_usd: 15_875, amount_period: "one_off" }), ada).why).toContain("worth about $15,900");
+    expect(scoreMatch(row({ amount_usd: 12_960, amount_period: "per_year" }), ada).why).toContain("about $13,000 a year");
   });
 
   it("puts full funding meant for their country and field first", () => {

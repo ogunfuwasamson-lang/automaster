@@ -1,6 +1,7 @@
 import "server-only";
 import { admin } from "@/lib/supabase/admin";
 import { CATALOG_COLUMNS, eligible, scoreMatch, wantsOf, type CatalogRow, type Fit } from "@/lib/funding-catalog";
+import { every } from "@/lib/paging";
 
 type ProfileLike = Parameters<typeof wantsOf>[0];
 
@@ -49,4 +50,49 @@ export async function matchCatalog(userId: string, profile: ProfileLike, limit =
     .map((r) => ({ row: r, ...scoreMatch(r, w) }))
     .sort((x, y) => y.score - x.score)
     .slice(0, limit);
+}
+
+// every award in the catalog that takes students from abroad, kept for ten minutes. going through these here costs a
+// student nothing, where the query above reads tens of thousands of rows for each of them
+let pool: { at: number; rows: CatalogRow[] } | null = null;
+export async function openAwards(now = Date.now()): Promise<CatalogRow[]> {
+  if (pool && now - pool.at < 10 * 60_000) return pool.rows;
+  const day = new Date(now).toISOString().slice(0, 10);
+  const rows = await every<CatalogRow>((a, b) =>
+    admin()
+      .from("funding_opportunities")
+      .select(CATALOG_COLUMNS)
+      .eq("intl_eligible", true)
+      .not("source_id", "is", null)
+      .in("status", ["open", "upcoming", "rolling", "unknown"])
+      .in("review_state", ["auto_verified", "reviewed"])
+      .or(`deadline.is.null,deadline.gte.${day}`)
+      .order("id")
+      .range(a, b) as unknown as PromiseLike<{ data: CatalogRow[] | null; error: { message: string } | null }>,
+  );
+  pool = { at: now, rows };
+  return rows;
+}
+
+// the awards worth a student's time, best first: the same rules and score as above, without the long shots. pure
+export function bestAwards(rows: CatalogRow[], profile: ProfileLike, schools: string[], today: string, limit = 25): CatalogMatch[] {
+  const w = wantsOf(profile, schools, today);
+  return rows
+    .filter((r) => eligible(r, w))
+    .map((r) => ({ row: r, ...scoreMatch(r, w) }))
+    .filter((m) => m.fit !== "long_shot")
+    .sort((x, y) => y.score - x.score || (x.row.deadline ?? "9").localeCompare(y.row.deadline ?? "9") || x.row.name.localeCompare(y.row.name))
+    .slice(0, limit);
+}
+
+// puts them on the student's Funding tab. what's there already stays exactly as it is, whatever they've done with it.
+// returns how many are new
+export async function placeAwards(userId: string, matches: CatalogMatch[]): Promise<number> {
+  if (!matches.length) return 0;
+  const { data, error } = await admin()
+    .from("user_funding")
+    .upsert(matches.map((m) => ({ user_id: userId, opportunity_id: m.row.id, fit: m.fit, why: m.why })), { onConflict: "user_id,opportunity_id", ignoreDuplicates: true })
+    .select("id");
+  if (error) throw new Error(`user_funding (round): ${error.message}`);
+  return data?.length ?? 0;
 }
