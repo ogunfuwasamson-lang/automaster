@@ -14,6 +14,7 @@ import type { Job } from "@/lib/queue";
 import { runnerWaitWhy } from "@/lib/portal-progress";
 import { MAIL_AGENT, REPORT_AGENT, pooled } from "@/lib/mail-batch";
 import { aiDown } from "@/lib/ai-health";
+import { PAUSED } from "@/lib/requeue";
 
 
 // claim and run due jobs. backoff on failure: 1m, 5m, 25m.
@@ -46,7 +47,7 @@ async function runOne(job: Job, general: boolean): Promise<{ id: string; ok: boo
     if (job.agent !== "system" && job.agent !== MAIL_AGENT && job.agent !== REPORT_AGENT) {
       const { data: cords } = await db.from("ripcords").select("scope_kind, scope_value").eq("user_id", job.user_id).eq("active", true);
       if ((cords ?? []).some((c) => c.scope_kind === "all" || (c.scope_kind === "agent" && c.scope_value === job.agent))) {
-        await db.from("jobs").update({ status: "cancelled", last_error: "paused by you", finished_at: new Date().toISOString() }).eq("id", job.id);
+        await db.from("jobs").update({ status: "cancelled", last_error: PAUSED, finished_at: new Date().toISOString() }).eq("id", job.id);
         return { id: job.id, ok: false, error: "paused" };
       }
     }

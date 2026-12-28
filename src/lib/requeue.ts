@@ -121,30 +121,52 @@ export async function sweepOrphans(): Promise<number> {
   return n;
 }
 
-// "Resume" after "Pause all": put back the agent work the pause cancelled (portal runs are covered by sweepOrphans).
-// `since`: a little before the pause, since the jobs it cancelled were queued earlier
-export async function requeueAfterPause(userId: string, since: string): Promise<number> {
-  const db = admin();
-  const { data: jobs } = await db
+// the note on every job a pause took out of the queue, so "Resume" can tell them from the ones cancelled for good
+export const PAUSED = "paused by you";
+
+// "Pause all": the work that's waiting stops now, not only what comes next. the morning digest still goes
+export async function holdWork(userId: string): Promise<void> {
+  const { error } = await admin()
     .from("jobs")
-    .select("agent, task, payload, last_error")
+    .update({ status: "cancelled", last_error: PAUSED, finished_at: new Date().toISOString() })
     .eq("user_id", userId)
-    .eq("status", "cancelled")
-    .neq("agent", "runner")
-    .neq("task", "digest")
-    .gte("created_at", since)
-    .or("last_error.is.null,last_error.eq.paused by you")
-    .limit(200);
-  const seen = new Set<string>();
-  let n = 0;
-  for (const j of jobs ?? []) {
-    const k = `${j.agent}.${j.task}:${JSON.stringify(j.payload)}`;
-    if (seen.has(k)) continue;
-    seen.add(k);
-    await enqueue({ userId, agent: j.agent, task: j.task, payload: (j.payload as Record<string, unknown>) ?? {} });
-    n++;
+    .eq("status", "queued")
+    .neq("task", "digest");
+  if (error) throw new Error(error.message);
+}
+
+type Held = { id: string; agent: string; task: string; payload: unknown; run_at: string };
+// two jobs for the same work that are both due would only do it twice; set for later, each keeps its own time
+const same = (j: Held) => `${j.agent}.${j.task}:${JSON.stringify(j.payload)}${Date.parse(j.run_at) > Date.now() ? `@${j.run_at}` : ""}`;
+
+// "Resume" after "Pause all": the jobs the pause took out go back where they were in line, however long they had waited
+// (portal runs are covered by sweepOrphans). it used to look only at jobs made in the two days before the pause, so
+// pausing for eight seconds lost four papers that had waited longer than that (27 dec 2026).
+// `pausedAt`: when the earliest of the pauses being released began
+export async function requeueAfterPause(userId: string, pausedAt: string): Promise<number> {
+  const db = admin();
+  const cancelled = () => db.from("jobs").select("id, agent, task, payload, run_at").eq("user_id", userId).eq("status", "cancelled").neq("agent", "runner").neq("task", "digest");
+  const [held, old, open] = await Promise.all([
+    cancelled().eq("last_error", PAUSED).gte("finished_at", pausedAt).order("run_at").limit(1000),
+    // a pause from before the note was written (28 dec 2026): what was made shortly before it, as then
+    cancelled().is("last_error", null).is("finished_at", null).gte("created_at", new Date(Date.parse(pausedAt) - 2 * 86_400_000).toISOString()).order("run_at").limit(200),
+    db.from("jobs").select("id, agent, task, payload, run_at").eq("user_id", userId).in("status", ["queued", "running"]).limit(1000),
+  ]);
+  const failed = held.error ?? old.error ?? open.error;
+  if (failed) throw new Error(failed.message);
+  // the same work once: asked for again while paused, or come due every day of a long pause
+  const seen = new Set(((open.data ?? []) as Held[]).map(same));
+  const back: string[] = [];
+  for (const j of [...(held.data ?? []), ...(old.data ?? [])] as Held[]) {
+    if (seen.has(same(j))) continue;
+    seen.add(same(j));
+    back.push(j.id);
   }
-  return n;
+  for (const ids of chunks(back)) {
+    const { error } = await db.from("jobs").update({ status: "queued", attempts: 0, last_error: null, finished_at: null, locked_at: null, locked_by: null }).in("id", ids);
+    if (error) throw new Error(error.message);
+  }
+  return back.length;
 }
 
 // gmail just got connected: the submissions waiting on an email (a verification code, a sign-up PIN, a password

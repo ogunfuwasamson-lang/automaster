@@ -47,7 +47,7 @@ audit's fixes, migrations to 0058).
    what they did in `events` (`lib/events.ts`, append-only).
 5. Every agent action passes `lib/guard.ts` → `lib/policy.ts` (the autonomy dial).
 6. The worker's recurring passes (retention, learning, prices, the library, IndexNow, funding rechecks, the move, re-key,
-   pay nudges, WhatsApp, the calendar ask, creator pay, the AI credit warning) each run once per period on the first
+   pay nudges, WhatsApp, the calendar ask, papers with no job, creator pay, the AI credit warning) each run once per period on the first
    call at or after their time, so a missed call doesn't skip a day (`lib/worker-schedule.ts`). The worker's routes
    answer only to `CRON_SECRET` (`lib/cron-auth.ts`), and `lib/kick.ts` starts the portal worker or an extra drain at
    the app's own address, never the request's host.
@@ -138,7 +138,7 @@ The part most fixes touch. Read in this order:
 | `lib/runner-map.ts` | Maps a page's fields to fill-sheet keys (rules first, the model picks keys, never values) |
 | `lib/runner.ts` | Model-backed field mapping and decisions for fields the rules don't cover |
 | `lib/runner-guard.ts` | Stops a run that keeps failing on the same page; rechecks back off; after three runs in a day a run gets a smaller budget (`leanRun()`) |
-| `lib/requeue.ts` | When a stopped application restarts by itself (profile change, Gmail connected, sweeps, left "running" with no job) |
+| `lib/requeue.ts` | When a stopped application restarts by itself (profile change, Gmail connected, sweeps, left "running" with no job); "Pause all" takes waiting work out of the queue with a note on it, and "Resume" puts back exactly that, where it was in line |
 | `lib/vault.ts` | Portal logins the agents create: generated passwords, encrypted, given only to the site they were made for |
 | `lib/site-trust.ts`, `lib/school-sites.ts` | Whose site an address is (shared hosting, systems only schools can use), and which sites are this application's school's |
 | `lib/verify-mail.ts` | Finds codes, links and emailed logins in a school's email; checks the email came from the portal |
@@ -290,7 +290,7 @@ Questions and documents:
 | `lib/sharpen.ts`, `lib/open-scholarships.ts` | "Sharpen your matches": the few facts that decide which programmes and scholarships fit; the big scholarships a citizenship opens |
 | `lib/doc-checklist.ts`, `lib/doc-data.ts` | The documents one application needs, which the applicant has, and a way through for the rest; whether a paper has been read, is being read, or waits for the agents (`docState`) |
 | `lib/readable-file.ts`, `lib/upload-client.ts` | Which files the agents can read, checked before and after upload |
-| `lib/document-register.ts` | Routes an uploaded proof to the agent that reads it (a visa decision to the visa agent, the rest to the planner) |
+| `lib/document-register.ts` | Routes an uploaded proof to the agent that reads it (a visa decision to the visa agent, the rest to the planner); once an hour, puts a paper that's waiting with no job to read it back in line (`sweepUnread`) |
 | `lib/tailored-cv.ts`, `lib/cv-check.ts` | A CV for one programme from the applicant's own facts; every number and organisation in it must already be in them |
 
 ## Applications and writing
@@ -465,6 +465,7 @@ accounts are listed in `lib/team.ts`. Staff verdicts on catalog records are save
 | `monid.test.ts`, `scam.test.ts`, `markdown-safe.test.ts` | The Monid client, scam signals, safe markdown |
 | `evals.test.ts`, `evals-pages.test.ts` | Real portal questions and saved stop pages; `evals/baseline.json` only moves up |
 | `whatsapp*.test.ts`, `setup-steps.test.ts`, `setup-funnel.test.ts` | WhatsApp sign-up, Connect, follow-ups and signing; codes that work once (`whatsapp-safety.test.ts`); setup's screens, and that none of them holds anyone |
+| `pause-resume.test.ts` | Pausing and resuming keeps every job and its place in line; papers with nobody reading them |
 | `engine-submit.test.ts`, `orphan-runs.test.ts`, `made-up-host.test.ts`, `extension-capture.test.ts`, `plain-note.test.ts` | What counts as submitted, a bot check or a payment page; runs nobody is working on; links to sites that don't exist; the extension's pictures; the notes' wording |
 | `funding-*.test.ts` | The funding catalog's rules, rechecks, public pages and the student's statuses |
 | `creator-terms.test.ts`, `credit-rules.test.ts`, `bachs.test.ts`, `nudge-rules.test.ts` | Creator pay, credits and backstops, payments, pay nudges |

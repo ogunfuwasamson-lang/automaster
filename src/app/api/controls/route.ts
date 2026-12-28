@@ -7,10 +7,11 @@ import { USER_SETTABLE } from "@/lib/dial";
 import { queueRunner } from "@/agents/runner";
 import { enqueue } from "@/lib/queue";
 import { drain } from "@/lib/jobs";
-import { requeueAfterPause, sweepOrphans } from "@/lib/requeue";
+import { holdWork, requeueAfterPause, sweepOrphans } from "@/lib/requeue";
 import { after } from "next/server";
 import { setOptOut } from "@/lib/broadcast";
 import { kick } from "@/lib/kick";
+import { caught } from "@/lib/caught";
 
 // the applicant's own controls: stop button, autonomy dial, fee envelope, digest
 const Body = z.discriminatedUnion("action", [
@@ -38,7 +39,7 @@ export async function POST(req: NextRequest) {
     await db.from("ripcords").insert({ user_id: uid, scope_kind: b.scope, scope_value: b.scope === "school" ? b.school_id : null });
     // stop queued agent work now, not just new actions
     if (b.scope === "all") {
-      await db.from("jobs").update({ status: "cancelled" }).eq("user_id", uid).eq("status", "queued").neq("task", "digest");
+      await holdWork(uid).catch(caught("pause", undefined)); // a job missed here is stopped when its turn comes (lib/jobs)
       await db.from("messages").update({ status: "draft", send_after: null, last_error: "held: you paused agents" }).eq("user_id", uid).eq("status", "scheduled").is("approved_by_user_at", null);
     }
     await logEvent({ userId: uid, actor: "user", action: "controls.paused", schoolId: b.school_id ?? null, context: { scope: b.scope } });
@@ -49,9 +50,9 @@ export async function POST(req: NextRequest) {
     let q = db.from("ripcords").update({ active: false, released_at: new Date().toISOString() }).eq("user_id", uid).eq("active", true).select("created_at, scope_kind");
     if (b.ripcord_id) q = q.eq("id", b.ripcord_id);
     const { data: released } = await q;
-    // put back what the pause cancelled: other agents' jobs, and portal runs left marked ready with no job
+    // put back what the pause took out: other agents' jobs, and portal runs left marked ready with no job
     const since = (released ?? []).filter((r) => r.scope_kind === "all").map((r) => r.created_at as string).sort()[0];
-    if (since) await requeueAfterPause(uid, new Date(Date.parse(since) - 2 * 86_400_000).toISOString()).catch(() => 0);
+    if (since) await requeueAfterPause(uid, since).catch(caught("pause", 0));
     await sweepOrphans().catch(() => 0);
     await logEvent({ userId: uid, actor: "user", action: "controls.resumed", context: { ripcord: b.ripcord_id ?? "all" } });
     return NextResponse.json({ ok: true });
