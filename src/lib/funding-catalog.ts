@@ -114,6 +114,7 @@ export interface CatalogRow {
   amount_max: number | null;
   amount_usd: number | null;
   amount_period?: string | null;
+  application_mode?: string | null;
   currency: string | null;
   full_funding: boolean | null;
   deadline: string | null;
@@ -288,7 +289,7 @@ export function scoreMatch(r: CatalogRow, w: Wants): { score: number; fit: Fit; 
   } else if (r.status === "upcoming") {
     why.push("opens soon");
   } else if (r.status === "rolling") {
-    why.push("applications any time");
+    why.push(r.application_mode === "automatic" ? "decided from your application for a place" : "applications any time");
   }
   // it wants years of work, and nothing on file says they have them: behind the ones that don't ask
   const needs = asksFor(r, w);
@@ -300,4 +301,4 @@ export function scoreMatch(r: CatalogRow, w: Wants): { score: number; fit: Fit; 
 }
 
 export const CATALOG_COLUMNS =
-  "id, name, sponsor, category, provider_type, institution, amount_max, amount_usd, amount_period, currency, full_funding, deadline, status, host_countries, levels, fields, nationalities, nationalities_excluded, intl_eligible, domestic_only, requirements, details";
+  "id, name, sponsor, category, provider_type, institution, amount_max, amount_usd, amount_period, currency, full_funding, deadline, status, application_mode, host_countries, levels, fields, nationalities, nationalities_excluded, intl_eligible, domestic_only, requirements, details";
