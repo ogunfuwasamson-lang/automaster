@@ -52,6 +52,14 @@ describe("matching a student to the funding catalog", () => {
     expect(eligible(leeds, ada)).toBe(true);
     expect(eligible(york, ada)).toBe(false);
     expect(eligible({ ...york, intl_eligible: true }, ada)).toBe(true); // stated open to international students
+    // and says "on your list" only when it is
+    expect(scoreMatch(leeds, ada).why).toContain("on your list");
+    expect(scoreMatch({ ...york, intl_eligible: true }, ada).why).not.toContain("on your list");
+  });
+
+  it("says a year only when the award is paid by the year", () => {
+    expect(scoreMatch(row({ amount_usd: 15_875, amount_period: "one_off" }), ada).why).toContain("worth about $15,900");
+    expect(scoreMatch(row({ amount_usd: 12_960, amount_period: "per_year" }), ada).why).toContain("about $13,000 a year");
   });
 
   it("puts full funding meant for their country and field first", () => {
