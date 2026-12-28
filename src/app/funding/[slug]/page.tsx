@@ -7,6 +7,7 @@ import { Crumbs, Cta, LibraryShell, Related, ShortAnswer, longDate } from "@/com
 import { metaDescription, pageTitle } from "@/lib/meta-text";
 import { fundingBySlug, keptSlug, publicFunding } from "@/lib/funding-public";
 import { amountText, categoryText, countryName, countrySlug, coverLines, deadlineText, fundingPath, levelText, listText, modeText, requirementLines, summaryLine, titleFor, whoText } from "@/lib/funding-pages";
+import { SHARE_IMAGE } from "@/lib/site";
 
 // one award from the funding catalog that's open to international students (lib/funding-pages). Read on the first
 // visit and kept for a day
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const lead = (r.description ?? "").split(/(?<=\.)\s/)[0] ?? "";
   const description = metaDescription(`${lead ? `${lead} ` : ""}${summaryLine(r)} Requirements and the official link.`);
   const path = fundingPath(r.slug);
-  return { title: pageTitle(titleFor(r, today()), `${r.name}: how to apply`, r.name), description, alternates: { canonical: path }, openGraph: { type: "article", title: titleFor(r, today()), description, url: path } };
+  return { title: pageTitle(titleFor(r, today()), `${r.name}: how to apply`, r.name), description, alternates: { canonical: path }, openGraph: { type: "article", title: titleFor(r, today()), description, url: path, images: SHARE_IMAGE } };
 }
 
 function Paragraphs({ text }: { text: string }) {

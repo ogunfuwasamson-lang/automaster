@@ -41,6 +41,23 @@ describe("what Cloudflare may answer from its own copy", () => {
   });
 });
 
+describe("one address for every page", () => {
+  const go = (u: string) => worker.fetch(new Request(u), {}, { waitUntil: () => {} });
+  // google listed http://tryivyward.com/ as a second copy of the homepage (28 dec 2026)
+  it("http and www go to https://tryivyward.com, with the path and everything after it", async () => {
+    for (const [from, to] of [
+      ["http://tryivyward.com/", "https://tryivyward.com/"],
+      ["http://tryivyward.com/guides?utm_source=x", "https://tryivyward.com/guides?utm_source=x"],
+      ["http://www.tryivyward.com/pricing", "https://tryivyward.com/pricing"],
+      ["https://www.tryivyward.com/pricing", "https://tryivyward.com/pricing"],
+    ]) {
+      const r = await go(from);
+      expect(r.status, from).toBe(308);
+      expect(r.headers.get("location"), from).toBe(to);
+    }
+  });
+});
+
 describe("who may show Ivyward in a frame", () => {
   it("only Ivyward, whatever the host in front of the app says", () => {
     const r = guard(res({ "content-security-policy": "frame-ancestors *", "x-frame-options": "ALLOWALL" }), "/login");

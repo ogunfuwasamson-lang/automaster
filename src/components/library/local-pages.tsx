@@ -14,6 +14,7 @@ import { ArticleJsonLd, ItemListJsonLd } from "@/components/seo/json-ld";
 import { LocalAnswer, LocalCrumbs, LocalCta, LocalFaq, LocalRelated, LocalShell, LocalSources } from "./local";
 import { localScholarshipDescription, localScholarshipTitles } from "@/lib/local-seo";
 import { metaDescription, pageTitle } from "@/lib/meta-text";
+import { SHARE_IMAGE } from "@/lib/site";
 
 // ---------- guides ----------
 
@@ -36,7 +37,7 @@ export function localGuideMetadata(lang: Lang, slug: string): Metadata {
     description: metaDescription(g.description),
     keywords: g.keywords,
     alternates: { canonical: self, languages },
-    openGraph: { type: "article", title: g.title, description: metaDescription(g.description), url: self, locale: L[lang].locale, modifiedTime: g.updated },
+    openGraph: { type: "article", title: g.title, description: metaDescription(g.description), url: self, locale: L[lang].locale, modifiedTime: g.updated, images: SHARE_IMAGE },
   };
 }
 
@@ -219,7 +220,7 @@ export function localCountryMetadata(lang: Lang, slug: string): Metadata {
     title: pageTitle(k.seo(c.adj, c.name), k.seoShort(c.adj), k.seoShort(c.adj).replace(/ \(2027\)$/, "")),
     description: metaDescription(k.desc(c.adj)),
     alternates: { canonical: self, languages: { [lang]: self, en: `/study-abroad/${c.en}`, "x-default": `/study-abroad/${c.en}` } },
-    openGraph: { type: "article", title: k.title(placeFor(lang, c)), description: metaDescription(k.desc(c.adj)), url: self, locale: L[lang].locale },
+    openGraph: { type: "article", title: k.title(placeFor(lang, c)), description: metaDescription(k.desc(c.adj)), url: self, locale: L[lang].locale, images: SHARE_IMAGE },
   };
 }
 
@@ -332,7 +333,7 @@ export function localHubMetadata(lang: Lang): Metadata {
     title: pageTitle(k.hub),
     description: metaDescription(k.hubDesc),
     alternates: { canonical: L[lang].home, languages: { en: "/guides", fr: "/fr", es: "/es", pt: "/pt", ar: "/ar", "x-default": "/guides" } },
-    openGraph: { title: k.hub, description: metaDescription(k.hubDesc), url: L[lang].home, locale: L[lang].locale },
+    openGraph: { title: k.hub, description: metaDescription(k.hubDesc), url: L[lang].home, locale: L[lang].locale, images: SHARE_IMAGE },
   };
 }
 
@@ -422,7 +423,7 @@ export function localScholarshipMetadata(lang: SchLang, slug: string): Metadata 
     title: pageTitle(...localScholarshipTitles(lang, en.name)),
     description: localScholarshipDescription(lang, ls.summary),
     alternates: { canonical: self, languages },
-    openGraph: { type: "article", title: SCH[lang].title(en.name), url: self, locale: L[lang].locale },
+    openGraph: { type: "article", title: SCH[lang].title(en.name), url: self, locale: L[lang].locale, images: SHARE_IMAGE },
   };
 }
 

@@ -1,5 +1,5 @@
 import { CHROME_STORE_URL } from "@/lib/chrome-store";
-import { PLAN_OFFERS, SITE, CHANNELS } from "@/lib/site";
+import { CHANNELS, PLAN_OFFERS, SITE, pictureOf } from "@/lib/site";
 
 // structured data (schema.org JSON-LD): tells search engines and AI assistants what Ivyward is, what it costs,
 // and the answers to common questions, in a form they read directly.
@@ -67,7 +67,7 @@ export function ArticleJsonLd({ path, title, description, updated, faq, about }:
       inLanguage: "en",
       author: { "@type": "Organization", name: "Ivyward Editorial Team", url: `${SITE.url}/about` },
       publisher: { "@id": `${SITE.url}/#org` },
-      image: `${url}/opengraph-image`,
+      image: pictureOf(path),
       ...(about?.length ? { about: about.map((name) => ({ "@type": "Thing", name })) } : {}),
     },
   ];

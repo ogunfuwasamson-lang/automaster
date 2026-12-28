@@ -8,7 +8,7 @@ import { FeatureDemo } from "@/components/landing/feature-demo";
 import { AddToChrome } from "@/components/landing/connect-demos";
 import { FEATURES, featureBySlug } from "@/lib/features";
 import { CHROME_STORE_URL } from "@/lib/chrome-store";
-import { SITE } from "@/lib/site";
+import { SHARE_IMAGE, SITE } from "@/lib/site";
 import { metaDescription, pageTitle } from "@/lib/meta-text";
 
 // one page per thing the agents do (lib/features): what it is, a demo of it working, how it works, what stays with
@@ -22,7 +22,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const f = featureBySlug((await params).slug);
   if (!f) return {};
-  return { title: pageTitle(f.metaTitle), description: metaDescription(f.description), alternates: { canonical: `/features/${f.slug}`, types: { "text/markdown": `/md/features/${f.slug}` } }, openGraph: { title: f.metaTitle, description: metaDescription(f.description), url: `/features/${f.slug}` } };
+  return { title: pageTitle(f.metaTitle), description: metaDescription(f.description), alternates: { canonical: `/features/${f.slug}`, types: { "text/markdown": `/md/features/${f.slug}` } }, openGraph: { title: f.metaTitle, description: metaDescription(f.description), url: `/features/${f.slug}`, images: SHARE_IMAGE } };
 }
 
 export default async function FeaturePage({ params }: { params: Promise<{ slug: string }> }) {
