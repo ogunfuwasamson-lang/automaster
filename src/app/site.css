@@ -1353,6 +1353,7 @@
 @media (max-width: 560px) {
   .site .links { grid-template-columns: minmax(0, 1fr) }
 }
+.site .chips > li { display: flex }
 .site .chips.mt-6 { margin-top: 24px }
 .site .chips .chip small { font-size: 14px; opacity: .7; margin-left: 7px }
 .site .text h2 + .chips { margin-top: 18px }
@@ -1399,6 +1400,14 @@
 }
 .site[dir="rtl"] .grid-table table { text-align: right }
 .site[dir="rtl"] .grid-table th, .site[dir="rtl"] .grid-table td { padding-right: 0; padding-left: 22px }
+/* long lists open with 24 entries (components/library/show-all.tsx) */
+.site .short tbody tr:nth-child(n+25), .site .short .rows > li:nth-child(n+25) { display: none }
+.site .more { margin: 26px 0 }
+@media (scripting: none) {
+  .site .short tbody tr:nth-child(n+25) { display: table-row }
+  .site .short .rows > li:nth-child(n+25) { display: list-item }
+  .site .more { display: none }
+}
 /* plain tables written into a page: hairlines, not boxes */
 .site .text .overflow-x-auto { border: 0; border-radius: 0; background: none }
 .site .text .overflow-x-auto table { font-size: 16px; line-height: 1.45 }
