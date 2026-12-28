@@ -18,8 +18,8 @@ import { DOC_KINDS, DOC_KIND_WHY } from "@/lib/doc-kinds";
 import { gcalReady } from "@/lib/gcal";
 import { composioMail } from "@/lib/gmail";
 import type { GrantMode } from "@/lib/policy";
-import { completeness, LEVEL_LABEL, loadProfile, profileGaps, REGIONS, sortWork } from "@/lib/profile";
-import { questionFor } from "@/lib/profile-questions";
+import { completeness, LEVEL_LABEL, loadProfile, profileGaps, REGIONS, sortWork, type Profile } from "@/lib/profile";
+import { answerOf, questionFor } from "@/lib/profile-questions";
 import { CHAPTERS, chapterQuestions, chapterStates, formReadiness, skippedKeys, type Level } from "@/lib/profile-chapters";
 import type { DetailField, DetailKind, PortalDetails } from "@/lib/portal-fields";
 import { pushPrefs } from "@/lib/push-rules";
@@ -180,6 +180,38 @@ export function toRemind(referees: Referee[], asked: Asked[], going: Map<string,
   });
 }
 
+// the lines the apps show that have no sheet of their own to change them in
+const LINES = ["preferences.locations", "funding.application_fee_budget_usd", "preferences.max_applications"];
+// where the website's hint names a page of its own
+const HINTS: Record<string, string | undefined> = { "recommenders.count_lined_up": "Teachers, supervisors or managers. Their names go under Details and references." };
+const listed = (xs: string[]) => new Intl.ListFormat("en-GB").format(xs);
+// the profile's questions, answered by hand with api/profile/answers as on the website: what's missing first, in the order the
+// agents need it. no AI call, so a profile can be finished while they rest
+export function questionsOf(p: Profile, missing: string[]) {
+  return [...new Set([...missing, ...LINES])].flatMap((key) => {
+    const q = questionFor(key, p.goals.study_level);
+    if (!q || q.kind === "link") return [];
+    const now = answerOf(p, key);
+    const said = Array.isArray(now) ? now : now === null ? [] : [now];
+    const names = said.map((v) => q.options?.find((o) => o.value === v)?.label ?? v);
+    return {
+      key,
+      label: q.label,
+      ask: q.ask,
+      hint: HINTS[key] ?? q.hint ?? null,
+      kind: q.kind,
+      options: q.options ?? [],
+      other: q.other ?? false, // they can add one that isn't in the list
+      none: q.none ?? null, // "nothing" is an answer too, in these words
+      most: q.max ?? null, // the largest number, or the most of a list
+      must: q.must ?? false, // the search needs it: it can't be emptied or skipped
+      said,
+      shown: now === null ? null : q.kind === "money" ? `$${Number(now).toLocaleString("en-US")}` : names.length ? listed(names) : (q.none ?? null),
+      open: missing.includes(key),
+    };
+  });
+}
+
 export async function profileView({ sb, user }: Auth) {
   const [prof, asks, recs, book, used, going, asked, letters, lessons] = await Promise.all([
     sb.from("profiles").select("profile, portal_details, full_name, target_term, created_at").single(),
@@ -203,6 +235,7 @@ export async function profileView({ sb, user }: Auth) {
   const told = toldIn(p.stories.map((s) => s.title), drafts.map((e) => ({ essay: e.artifact_versions!.artifact_id, stories: e.context?.stories ?? [] })));
   const open = new Set([...apps.values()].filter((a) => ["researching", "preparing", "ready_for_review", "packet_approved", "submitted"].includes(a.status)).map((a) => a.id));
   const held = (letters.data ?? []).map((x) => JSON.stringify(x.extracted ?? ""));
+  const gaps = profileGaps(p, d, recs.data?.length ?? 0);
   return {
     name,
     firstName: firstNameOf(d, name, p.identity.citizenship),
@@ -247,7 +280,8 @@ export async function profileView({ sb, user }: Auth) {
     details: { you: YOU.map((k) => field(basicField(k)!, d)), reach: REACH.map((k) => field(basicField(k)!, d)) },
     referees: (recs.data ?? []).map((r) => ({ id: r.id as string, name: r.name as string, email: (r.email as string | null) ?? null, title: (r.title as string | null) ?? null, organization: (r.organization as string | null) ?? null, relationship: (r.relationship as string | null) ?? null, phone: (r.phone as string | null) ?? null, letter: letterOf({ name: r.name as string, email: (r.email as string | null) ?? null }, (asked.data ?? []) as unknown as Asked[], open, held) })),
     chapters: chapterStates(d, level).map((s) => ({ id: s.chapter.id, title: s.chapter.title, blurb: s.chapter.blurb, style: s.chapter.style, done: s.done, total: s.total })),
-    gaps: profileGaps(p, d, recs.data?.length ?? 0).slice(0, 6).map((g) => ({ key: g.key, ask: questionFor(g.key, level)?.ask ?? g.ask })),
+    gaps: gaps.slice(0, 6).map((g) => ({ key: g.key, ask: questionFor(g.key, level)?.ask ?? g.ask })),
+    questions: questionsOf(p, gaps.map((g) => g.key)),
     // two sources that disagree: they say which is right
     conflicts: (asks.data ?? []).map((a) => {
       const options = ((a.payload as { options?: string[] } | null)?.options ?? []).filter(Boolean);

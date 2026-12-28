@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { letterOf, toRemind, toldIn } from "@/lib/app/you";
+import { letterOf, questionsOf, toRemind, toldIn } from "@/lib/app/you";
+import { emptyProfile, profileGaps, type Profile } from "@/lib/profile";
+import { answer } from "@/lib/profile-questions";
 
 describe("the app's profile: where a story is told", () => {
   it("finds the essays whose current draft used it, once each, newest draft first", () => {
@@ -33,6 +35,28 @@ describe("the app's profile: a referee's letter", () => {
   });
   it("says nothing about someone who hasn't been asked", () => {
     expect(letterOf({ name: "Femi Adeyemi", email: null }, [], new Set(["a1"]), [])).toBeNull();
+  });
+});
+
+// a gap could only be filled in the chat, which can't answer while the agents are paused (dec 2026)
+describe("the app's profile: questions answered by hand", () => {
+  const fresh: Profile = { ...emptyProfile(), goals: { ...emptyProfile().goals, study_level: "masters" } };
+  const asked = (p: Profile) => questionsOf(p, profileGaps(p).map((g) => g.key));
+  it("puts what's missing first, in the agents' own order, and leaves out what has a page of its own", () => {
+    const qs = asked(fresh);
+    expect(qs.map((q) => q.key)).toEqual(profileGaps(fresh).map((g) => g.key).filter((k) => k !== "stories"));
+    expect(qs.every((q) => q.open && q.shown === null && q.said.length === 0)).toBe(true);
+    expect(qs[0]).toMatchObject({ key: "goals.fields", kind: "list", must: true });
+    expect(new Set(qs.map((q) => q.key)).size).toBe(qs.length);
+  });
+  it("keeps the lines the apps have no sheet for once they're answered, and says what's there in words", () => {
+    let p = fresh;
+    for (const [key, value] of [["preferences.locations", "Toronto, Leeds"], ["funding.application_fee_budget_usd", "1500"], ["preferences.max_applications", "8"]] as const) p = answer(p, key, value).profile!;
+    const now = Object.fromEntries(asked(p).map((q) => [q.key, q]));
+    expect(now["preferences.locations"]).toMatchObject({ open: false, said: ["Toronto", "Leeds"], shown: "Toronto and Leeds" });
+    expect(now["funding.application_fee_budget_usd"]).toMatchObject({ open: false, said: ["1500"], shown: "$1,500" });
+    expect(now["preferences.max_applications"]).toMatchObject({ open: false, said: ["8"], shown: "8" });
+    expect(asked(answer(p, "preferences.locations", []).profile!).find((q) => q.key === "preferences.locations")).toMatchObject({ open: false, said: [], shown: "No preference" });
   });
 });
 
