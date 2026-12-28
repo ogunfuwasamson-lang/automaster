@@ -1,0 +1,32 @@
+{
+  "id": "v-2026-12-28",
+  "kind": "hook-demo",
+  "title": "the clarendon scholarship at oxford has no application form",
+  "caption": "clarendon is oxford's flagship graduate scholarship: course fees in full plus a grant for living costs, for master's and PhD students of any nationality, with around 140 new scholarships each year. there's no clarendon form: if you apply for an eligible oxford graduate course by its december or january deadline (the one marked for funding), you're considered automatically. apply after that date and you're not considered. awards are made between february and june 🇬🇧 details from ivyward's scholarship guide. check your course's own deadline on oxford's page\n\n#clarendon #oxford #oxforduniversity #fullyfundedscholarship #scholarships #studyinuk #mastersabroad #internationalstudents #studytok",
+  "ai_people": true,
+  "facts": "Ivyward find_scholarships and scholarship_deadlines, 28 Dec 2026: Clarendon (Oxford), status open, fully funded, master's and PhD, graduate applicants to Oxford of any nationality judged on academic merit, apply for your Oxford course by its December or January deadline (the one marked for funding consideration), official page ox.ac.uk/clarendon. Site guide src/content/scholarships.ts (updated 31 Oct 2026): University of Oxford's flagship graduate scholarship; covers course fees in full and a grant for living costs at least the UK Research Council doctoral stipend rate; around 140 new scholarships a year; no separate application, everyone who applies for an eligible graduate course by the December or January deadline is considered automatically; awards made between February and June; later applicants aren't considered; the research or course statement carries the most weight. Page tryivyward.com/scholarships/clarendon (200 on 28 Dec 2026).",
+  "sources": "hook still: MiniMax image-01 (Monid), an AI person reacting to a situation, claims nothing about herself; hook clip: Kling 2.6 i2v 720p 5 s (Monid)",
+  "segments": [
+    {
+      "type": "clip",
+      "seconds": 5,
+      "url": "https://v16-kling-fdl.klingai.com/bs2/upload-ylab-stunt-sgp/muse/926143054183661598/VIDEO/20261228/51de2a78c60fab8503136e611955071e-2d70888d-90c4-40d0-9684-30fc921c5f8b_c2pa.mp4?cacheKey=ChtzZWN1cml0eS5rbGluZy5tZXRhX2VuY3J5cHQSsAEOPmfSOiqsfPtdHGQM4ctg8u6lMFdCF8QivOVPI_46F2T1padbpt4y_kmiv5o8WPQlvuq-iwYp9PyWxsQBNu9Ovy-uQPnpBrK0U3D2rdPZO8lv2i720OGEDstjaIQH5Tf2kJ_RBTpIFLsauoWu5IXnbQ_057ZAnkvaOp6lphCy0K7JrzKCtzX71Z4-OlScTPARanjokIEg24XCOwVsJZt0ZAD_F837qwZefjm90Ssf9hoSOFvh80_9xnI_XufDmu_AA0PdIiASovXxLQ0VQiNons4jWE4gCqG2KwUYddkzgJhaHLwK_SgFMAE&x-kcdn-pid=112781&ksSecret=b4bcd092c56eff1884b0a46c1b065cd9&ksTime=6b5984d6",
+      "text": "pov: you've been looking for the clarendon scholarship application form and there isn't one 😭"
+    },
+    {
+      "type": "scroll",
+      "seconds": 9,
+      "url": "https://tryivyward.com/scholarships/clarendon",
+      "text": "no form: apply to your oxford course by the funding deadline",
+      "textPos": "bottom",
+      "from": 0,
+      "speed": 200
+    },
+    {
+      "type": "card",
+      "seconds": 2.5,
+      "text": "Ivyward",
+      "sub": "every scholarship deadline, free, on tryivyward.com"
+    }
+  ]
+}
