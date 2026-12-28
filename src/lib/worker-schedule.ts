@@ -48,6 +48,8 @@ export const SCHEDULE = {
   creatorPilot: { period: "hour", at: 15 },
   // each uploaded file's second copy, with another company (lib/file-copies)
   fileCopies: { period: "hour", at: 40 },
+  // papers waiting to be read with no job to read them join the line again (lib/document-register)
+  unread: { period: "hour", at: 35 },
   // checkouts we never heard back about: someone who paid gets their credits within the hour (lib/billing)
   reconcileCheckouts: { period: "hour", at: 25 },
   // warn the operator before the AI credit runs out

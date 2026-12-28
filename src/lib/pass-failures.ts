@@ -33,6 +33,8 @@ const NAMES: Record<string, string> = {
   prices: "Exchange rates",
   resumable: "Restarting stopped applications",
   orphans: "Ready applications with no job",
+  unread: "Papers with nobody reading them",
+  pause: "Stopping work for a pause, and putting it back",
   phones: "Forms left halfway on a phone",
   phoneForms: "Moving waiting forms to a phone",
   appApi: "Screens for the phone apps",

@@ -9,6 +9,7 @@ import { refreshPrices } from "@/lib/fx";
 import { fundingUrls, programmeUrls, publicUrls, schoolUrls, submitIndexNow } from "@/lib/indexnow";
 import { sendMonthlyAlerts } from "@/lib/deadline-alerts";
 import { sweepOrphans, sweepResumable } from "@/lib/requeue";
+import { sweepUnread } from "@/lib/document-register";
 import { pushActivities, pushDue } from "@/lib/push";
 import { sweepPhones } from "@/lib/phone";
 import { admin } from "@/lib/supabase/admin";
@@ -68,6 +69,7 @@ async function handle(req: NextRequest) {
   if (await due("creatorPilot")) await creatorPilotTick().catch(caught("creatorPilot", null));
   // uploaded files with no second copy are sent to it; it takes minutes, so it runs after the answer
   if (await due("fileCopies")) after(() => sweepFileCopies().then(() => undefined, caught("fileCopies", undefined)));
+  if (await due("unread")) await sweepUnread(now).catch(caught("unread", 0));
   if (await due("reconcileCheckouts")) await reconcileCheckouts().catch(caught("reconcileCheckouts", 0));
   if (await due("indexnow")) {
     const since = new Date(now.getTime() - 86400000).toISOString().slice(0, 10);
