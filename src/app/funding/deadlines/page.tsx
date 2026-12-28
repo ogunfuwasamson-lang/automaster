@@ -32,9 +32,9 @@ export default async function FundingDeadlines() {
             : "No deadlines are listed yet. The funding catalog is being loaded."}
         </ShortAnswer>
         {months.length > 1 && (
-          <nav className="mt-6 flex flex-wrap gap-2 text-[14px]" aria-label="Months">
+          <nav className="chips mt-6" aria-label="Months">
             {months.map((m) => (
-              <a key={m.month} href={`#m-${m.month}`} className="rounded-full border border-line px-3 py-1 hover:border-foreground/30">
+              <a key={m.month} href={`#m-${m.month}`} className="chip">
                 {monthText(m.month)} ({m.rows.length})
               </a>
             ))}

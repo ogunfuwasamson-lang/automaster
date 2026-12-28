@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Band, Body, Cta, Faq, LibraryShell, Related, ShortAnswer } from "@/components/library/library";
+import { ShowAll } from "@/components/library/show-all";
 import { Script } from "@/components/seo/json-ld";
 import { SITE } from "@/lib/site";
 import { nextDeadline, programmeColumns, shortDate, shortDegree, sourceText, type PublicProgramme } from "@/lib/programme-pages";
@@ -12,45 +13,47 @@ const SHOWN = 300;
 export function ProgrammeTable({ rows, today, showDate }: { rows: PublicProgramme[]; today: string; showDate?: (p: PublicProgramme) => string | null }) {
   const cols = programmeColumns(rows, (p) => (showDate ? showDate(p) : nextDeadline(p, today)));
   return (
-    <div className="grid-table">
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Programme</th>
-            {cols.map(({ name }) => (
-              <th key={name} scope="col">
-                {name}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((p) => (
-            <tr key={p.id}>
-              <td>
-                {p.url ? (
-                  <a href={p.url} target="_blank" rel="noopener">
-                    {p.name}
-                  </a>
-                ) : (
-                  <b>{p.name}</b>
-                )}
-                <small>
-                  {p.school}
-                  {p.country ? `, ${p.country}` : ""}
-                </small>
-                <small>{shortDegree(p.degree, p.name)}</small>
-              </td>
-              {cols.map(({ name, of, num }) => (
-                <td key={name} data-label={name} className={num ? "num" : undefined}>
-                  {of(p) ?? "—"}
-                </td>
+    <ShowAll total={rows.length} noun="programmes">
+      <div className="grid-table">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Programme</th>
+              {cols.map(({ name }) => (
+                <th key={name} scope="col">
+                  {name}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            {rows.map((p) => (
+              <tr key={p.id}>
+                <td>
+                  {p.url ? (
+                    <a href={p.url} target="_blank" rel="noopener">
+                      {p.name}
+                    </a>
+                  ) : (
+                    <b>{p.name}</b>
+                  )}
+                  <small>
+                    {p.school}
+                    {p.country ? `, ${p.country}` : ""}
+                  </small>
+                  <small>{shortDegree(p.degree, p.name)}</small>
+                </td>
+                {cols.map(({ name, of, num }) => (
+                  <td key={name} data-label={name} className={num ? "num" : undefined}>
+                    {of(p) ?? "—"}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </ShowAll>
   );
 }
 

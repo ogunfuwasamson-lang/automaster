@@ -82,3 +82,13 @@ describe("a school's place in a list", () => {
     expect(placeOf(null)).toBeNull();
   });
 });
+
+describe("a long list", () => {
+  // the US funding page was 286 phone screens long (1,271 awards, 28 dec 2026)
+  it("is cut where the stylesheet says, and both long lists use it", () => {
+    const first = Number(read("src/components/library/show-all.tsx").match(/FIRST = (\d+)/)![1]);
+    const css = read("src/app/site.css");
+    expect([...css.matchAll(/\.short [^{]*nth-child\(n\+(\d+)\)/g)].map((m) => Number(m[1]))).toEqual(Array(3).fill(first + 1));
+    for (const f of ["funding-list", "programme-page"]) expect(read(`src/components/library/${f}.tsx`)).toContain("<ShowAll total={rows.length}");
+  });
+});
