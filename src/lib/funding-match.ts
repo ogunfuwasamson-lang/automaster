@@ -1,7 +1,8 @@
 import "server-only";
 import { admin } from "@/lib/supabase/admin";
-import { CATALOG_COLUMNS, eligible, scoreMatch, wantsOf, type CatalogRow, type Fit } from "@/lib/funding-catalog";
+import { belongs, CATALOG_COLUMNS, eligible, scoreMatch, wantsOf, type CatalogRow, type Fit } from "@/lib/funding-catalog";
 import { every } from "@/lib/paging";
+import { inText, ORIGINS } from "@/content/countries";
 
 type ProfileLike = Parameters<typeof wantsOf>[0];
 
@@ -17,6 +18,7 @@ export interface CatalogMatch {
   score: number;
   fit: Fit;
   why: string;
+  outside?: boolean; // not where the student said they want to study
 }
 
 // the funding catalog's best matches for a student (lib/funding-catalog has the rules). empty, never an error, when
@@ -74,15 +76,45 @@ export async function openAwards(now = Date.now()): Promise<CatalogRow[]> {
   return rows;
 }
 
-// the awards worth a student's time, best first: the same rules and score as above, without the long shots. pure
-export function bestAwards(rows: CatalogRow[], profile: ProfileLike, schools: string[], today: string, limit = 25): CatalogMatch[] {
+const ENOUGH = 5;
+const REGION_NAMES = new Intl.DisplayNames(["en"], { type: "region" });
+// a country as it reads in a sentence ("the Netherlands")
+export function place(iso: string | null | undefined): string | null {
+  if (!iso) return null;
+  const name = ORIGINS.find((o) => o.iso === iso)?.name ?? REGION_NAMES.of(iso);
+  return name && name !== iso ? inText({ name }) : null;
+}
+// "Stipendium Hungaricum" and "Stipendium Hungaricum: applicants from Ethiopia" are one award from two sources
+const sameAward = (r: CatalogRow) => r.name.split(":")[0].replace(/\([^)]*\)/g, "").trim().toLowerCase();
+
+// the awards worth a student's time, best first: the same rules and score as above, without the long shots and the ones
+// that need a person to judge. a short list of good ones beats a long one. pure
+export function bestAwards(rows: CatalogRow[], profile: ProfileLike, schools: string[], today: string, limit = 12): CatalogMatch[] {
   const w = wantsOf(profile, schools, today);
-  return rows
-    .filter((r) => eligible(r, w))
-    .map((r) => ({ row: r, ...scoreMatch(r, w) }))
-    .filter((m) => m.fit !== "long_shot")
-    .sort((x, y) => y.score - x.score || (x.row.deadline ?? "9").localeCompare(y.row.deadline ?? "9") || x.row.name.localeCompare(y.row.name))
-    .slice(0, limit);
+  const once = (list: CatalogMatch[]) => {
+    const seen = new Set<string>();
+    return list.filter((m) => !seen.has(sameAward(m.row)) && seen.add(sameAward(m.row)));
+  };
+  const rank = (x: typeof w) => once(
+    rows
+      .filter((r) => eligible(r, x) && belongs(r, x))
+      .map((r): CatalogMatch => ({ row: r, ...scoreMatch(r, x) }))
+      .filter((m) => m.fit !== "long_shot")
+      .sort((a, b) => b.score - a.score || (a.row.deadline ?? "9").localeCompare(b.row.deadline ?? "9") || a.row.name.localeCompare(b.row.name)),
+  );
+  const mine = rank(w).slice(0, limit);
+  if (mine.length >= ENOUGH || !w.hosts.length) return mine;
+  // there's little where they want to study: the ones that pay for everything somewhere else, with a date to work to,
+  // are worth knowing about, and each says where it is
+  const have = new Set(mine.map((m) => sameAward(m.row)));
+  const others = rank({ ...w, hosts: [] })
+    .filter((m) => m.row.full_funding && m.row.deadline && !have.has(sameAward(m.row)))
+    .slice(0, 4)
+    .map((m): CatalogMatch => {
+      const at = m.row.host_countries.length === 1 ? place(m.row.host_countries[0]) : null;
+      return { ...m, fit: "possible", outside: true, why: `${m.why}; ${at ? `in ${at}, ` : ""}outside the places you chose` };
+    });
+  return [...mine, ...others];
 }
 
 // puts them on the student's Funding tab. what's there already stays exactly as it is, whatever they've done with it.

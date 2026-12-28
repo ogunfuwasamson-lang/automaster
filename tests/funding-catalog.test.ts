@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { eligible, fieldsOf, isoOf, scoreMatch, wantsOf, type CatalogRow } from "@/lib/funding-catalog";
+import { asksFor, belongs, eligible, fieldsOf, isoOf, namedPeople, scoreMatch, wantsOf, yearsWorked, type CatalogRow } from "@/lib/funding-catalog";
 
 const row = (r: Partial<CatalogRow>): CatalogRow => ({
   id: "x", name: "An award", sponsor: null, category: "scholarship", provider_type: "government", institution: null, amount_max: null, amount_usd: null,
@@ -70,5 +70,69 @@ describe("matching a student to the funding catalog", () => {
     expect(chevening.why).toContain("meant for applicants from your country");
     expect(small.fit).toBe("long_shot");
     expect(chevening.score).toBeGreaterThan(small.score);
+  });
+});
+
+// what may go on someone's list without anyone looking (28 dec 2026: a refugees' fund, "GREAT Scholarship 2027 - Spain"
+// and funds for people already living in Japan were about to go on hundreds of lists)
+describe("what belongs on a list by itself", () => {
+  const student = (o: { from?: string; level?: string; fields?: string[]; regions?: string[]; work?: { start: string; end: string | null }[]; skills?: string[] } = {}) =>
+    wantsOf(
+      { identity: { citizenship: o.from ?? "Ethiopia" }, goals: { study_level: o.level ?? "masters", fields: o.fields ?? ["Accounting and Finance"] }, preferences: { regions: o.regions ?? ["europe", "uk", "canada"] }, work: o.work, skills: o.skills },
+      [],
+      "2026-12-28",
+    );
+  const uni = (name: string, r: Partial<CatalogRow> = {}) => row({ name, provider_type: "university", institution: "A University", host_countries: ["GB"], ...r });
+
+  it("leaves out loans, stays that aren't a degree, and awards for a group the profile doesn't record", () => {
+    for (const name of ["UQ Refugee and Humanitarian Scholarship", "Women in Engineering Scholarship", "Sports Scholarship", "Alumni Scholarship", "Chevening Exchange Fellowship", "Summer School Grant", "International Foundation Year Scholarships", "Foundation", "A Charitable Trust", "Evangelisches Studienwerk: Scholarship for Students"])
+      expect(belongs(uni(name), student()), name).toBe(false);
+    expect(belongs(row({ category: "loan" }), student())).toBe(false);
+    expect(belongs(row({ details: { pamphlet_no: "1-12" } }), student())).toBe(false);
+    expect(belongs(uni("International Excellence Scholarship"), student())).toBe(true);
+  });
+  it("reads who it's for in its name when the record doesn't list them", () => {
+    expect(namedPeople(uni("GREAT Scholarship 2027 - Spain"))).toEqual(["ES"]);
+    expect(namedPeople(uni("Academic Merit Scholarship – South Asia"))).toContain("PK");
+    expect(namedPeople(uni("International Excellence Scholarship"))).toBeNull();
+    expect(namedPeople(uni("University of Georgia Global Award", { institution: "University of Georgia", host_countries: ["US"] }))).toBeNull();
+    expect(belongs(uni("GREAT Scholarship 2027 - Spain"), student())).toBe(false);
+    expect(belongs(uni("Scholarships for African Students"), student())).toBe(true);
+    expect(belongs(uni("Scholarships for African Students"), student({ from: "Pakistan" }))).toBe(false);
+    expect(belongs(uni("Commonwealth Shared Scholarships"), student())).toBe(false);
+    expect(belongs(uni("Commonwealth Shared Scholarships"), student({ from: "Nigeria" }))).toBe(true);
+  });
+  it("keeps one course's scholarship for people in that subject, and an Erasmus Mundus one for people open to Europe", () => {
+    const em = (n: string) => row({ name: `${n}: Erasmus Mundus Joint Master scholarship`, fields: ["business_law"], levels: ["master"] });
+    expect(belongs(em("Applied Biodiversity Management"), student())).toBe(false);
+    expect(belongs(em("Sustainable Finance and Accounting"), student())).toBe(true);
+    expect(belongs(em("Sustainable Finance and Accounting"), student({ regions: ["canada"] }))).toBe(false);
+    expect(belongs(em("Sustainable Finance and Accounting"), student({ fields: [] }))).toBe(false);
+  });
+  it("doesn't offer research money to someone who wants a taught master's, or an award in another subject", () => {
+    expect(belongs(uni("Research Training Program (RTP) Stipend"), student())).toBe(false);
+    expect(belongs(uni("Research Training Program (RTP) Stipend"), student({ level: "phd" }))).toBe(true);
+    expect(belongs(uni("Undergraduate International Excellence Scholarships"), student())).toBe(false);
+    expect(belongs(row({ fields: ["health"] }), student())).toBe(false);
+    expect(belongs(uni("Forestry Education Scholarship"), student())).toBe(false);
+  });
+  it("counts the work on their CV against what an award asks for", () => {
+    const jobs = [{ start: "2020-01", end: "2021-12" }, { start: "2021-06", end: "2022-12" }];
+    expect(yearsWorked(jobs, "2026-12-28")).toBe(3);
+    expect(yearsWorked([{ start: "2025-01", end: "" }], "2026-12-28")).toBe(2);
+    expect(yearsWorked([{ start: null, end: "2020" }], "2026-12-28")).toBeNull();
+    const asks = row({ full_funding: true, requirements: { work_years_min: 3 } });
+    expect(belongs(asks, student({ work: [{ start: "2026-01", end: null }] }))).toBe(false);
+    expect(belongs(asks, student())).toBe(true); // nothing on file: offered, and it says what it asks for
+    expect(scoreMatch(asks, student()).why).toContain("asks for at least 3 years of work experience");
+    expect(scoreMatch(asks, student({ work: jobs })).why).not.toContain("work experience");
+    expect(scoreMatch(asks, student({ work: jobs })).score).toBe(scoreMatch(asks, student()).score + 2);
+    expect(asksFor({ requirements: { work_hours_min: 3000 } }, {})).toBe("at least 3,000 hours of work experience");
+    expect(asksFor({ requirements: { age_max: 30 } }, {})).toBe("an age limit you'll need to check");
+  });
+  it("leaves out a university that teaches in another language unless they speak it", () => {
+    const laval = uni("Citizens of the World Scholarships", { host_countries: ["CA"], details: { taught_in: "French" } });
+    expect(belongs(laval, student())).toBe(false);
+    expect(belongs(laval, student({ skills: ["French (fluent)"] }))).toBe(true);
   });
 });

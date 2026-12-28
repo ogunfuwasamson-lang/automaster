@@ -6,7 +6,6 @@ to_sql.py (it's imported for them): each source's row, its records upserted in b
 holds marked discontinued, universities linked, then the reviews.
 Usage: AGENT37_ENV=... python3 -I load_api.py [source ...]     (all sources in data/funding/sources.json when none named)
 """
-import gzip
 import importlib.util
 import json
 import os
@@ -66,14 +65,7 @@ def main():
     manifest = json.load(open(os.path.join(to_sql.DATA, "sources.json"), encoding="utf-8"))
     keys = sys.argv[1:] or sorted(manifest)
     for k in keys:
-        parts = os.path.join(to_sql.DATA, k)
-        files = sorted(os.path.join(parts, n) for n in os.listdir(parts) if n.startswith("part-")) if os.path.isdir(parts) else []
-        records = []
-        for path in files or [os.path.join(to_sql.DATA, f"{k}.jsonl.gz")]:
-            with gzip.open(path, "rt", encoding="utf-8") as f:
-                records.extend(json.loads(line) for line in f)
-        reviews = to_sql.reviews_for(k)
-        records = to_sql.unique_slugs(to_sql.apply_reviews(records, reviews), k)
+        records, reviews, dated = to_sql.prepared(k)
         src = rpc(base, key, "funding_load_source", {"p_key": k, "p_meta": manifest[k], "p_records": len(records)})
         loaded = 0
         for i in range(0, len(records), BATCH):
@@ -95,7 +87,7 @@ def main():
             saved = rpc(base, key, "funding_load_reviews", {"p_source": src["id"], "p_reviews": [
                 {"source_ref": r["source_ref"], "reviewer": r["reviewer"], "outcome": r["outcome"], "fields": r.get("fields") or {},
                  "notes": r.get("notes"), "created_at": r["created_at"]} for r in reviews]}) or 0
-        print(f"{k}: {loaded} of {len(records)} records loaded, {gone} marked discontinued, {linked} linked to their university, {saved} of {len(reviews)} reviews saved")
+        print(f"{k}: {loaded} of {len(records)} records loaded, {dated} dated or closed by hand, {gone} marked discontinued, {linked} linked to their university, {saved} of {len(reviews)} reviews saved")
 
 
 if __name__ == "__main__":

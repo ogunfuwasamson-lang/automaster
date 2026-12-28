@@ -84,10 +84,10 @@ class Robots:
 class Fetcher:
     """GET with robots.txt, a pause between requests to the same site, retries, and an on-disk cache."""
 
-    def __init__(self, delay=1.5, timeout=40):
+    def __init__(self, delay=1.5, timeout=40, tries=5):
         self.s = requests.Session()
         self.s.headers.update({"User-Agent": UA, "Accept-Language": "en;q=1, *;q=0.5"})
-        self.delay, self.timeout = delay, timeout
+        self.delay, self.timeout, self.tries = delay, timeout, tries
         self.last, self.robots = {}, {}
         self.fetched = 0
 
@@ -114,7 +114,7 @@ class Fetcher:
         if not self.allowed(url):
             raise Blocked(url)
         host = urllib.parse.urlsplit(url).netloc
-        for attempt in range(5):
+        for attempt in range(self.tries):
             wait = self.last.get(host, 0) + self.delay - time.time()
             if wait > 0:
                 time.sleep(wait)

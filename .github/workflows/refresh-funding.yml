@@ -72,6 +72,7 @@ jobs:
           - src_csc.py
           - src_australiaawardsafrica.py
           - src_official_pages.py
+          - src_open_calls.py
           - src_universitiesnz.py
           - src_prodigy.py
           - src_labonnealternance.py

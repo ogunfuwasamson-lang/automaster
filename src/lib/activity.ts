@@ -35,6 +35,7 @@ const LABELS: Record<string, string> = {
   "advice.destinations": "suggested more countries to study in",
   "scholarships.found": "found scholarships that match you",
   "funding.matched": "put scholarships you can apply for on your list",
+  "matches.sent": "sent you your best programmes and scholarships",
   "application.prepare_requested": "started preparing an application",
   "application.planned": "wrote the application strategy",
   "artifact.drafted": "drafted an essay",
