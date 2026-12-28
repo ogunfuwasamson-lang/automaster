@@ -148,7 +148,8 @@ async function ask(request, env, url) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (url.hostname === "www.tryivyward.com") return Response.redirect(`https://tryivyward.com${url.pathname}${url.search}`, 308);
+    // one address for every page: http and www both go to https://tryivyward.com, or search engines find each page twice
+    if (url.hostname === "www.tryivyward.com" || (url.protocol === "http:" && url.hostname === "tryivyward.com")) return Response.redirect(`https://tryivyward.com${url.pathname}${url.search}`, 308);
     if (url.pathname === COPIES || url.pathname.startsWith(`${COPIES}/`)) return copies(request, env, url);
     const kind = cacheKind(request);
     if (!kind) return ask(request, env, url);

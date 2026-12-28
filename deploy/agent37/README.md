@@ -89,7 +89,8 @@ push to main updates the same instance. Open `https://ivyward-<instance-id>.agen
 
 ### 4. Afterwards
 
-- **What the worker does besides forwarding**: it keeps public pages at Cloudflare for five minutes (for crawlers and
+- **What the worker does besides forwarding**: it sends `http://` and `www.` to `https://tryivyward.com` (one address
+  for every page, or search engines find each page twice); it keeps public pages at Cloudflare for five minutes (for crawlers and
   returning visitors who aren't signed in; a first visit and links with `?ref=` or `utm_` always reach the server, which
   notes where people came from), keeps build files for a year, and sets the rule that no other site may show Ivyward in
   a frame, because Agent37 writes over ours. `tests/cloudflare-worker.test.ts` covers all of it. A page it answered

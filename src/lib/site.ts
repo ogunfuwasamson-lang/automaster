@@ -54,3 +54,12 @@ export const PLAN_OFFERS = [
 // where a person at Ivyward answers: the legal pages, /support and both apps' Help say it. never empty, because both
 // stores want an app that says how to reach the people behind it
 export const CONTACT = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hello@tryivyward.com";
+
+// the site's own sharing picture. a page that sets its own openGraph loses the one from app/layout, so it names this
+// unless its folder has an opengraph-image of its own
+export const SHARE_IMAGE = [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Ivyward" }];
+
+// the picture of a page: its own where its folder draws one (opengraph-image.tsx), the site's everywhere else. a picture
+// address that isn't there is a dead link to a search engine
+const OWN_PICTURE = /^\/(?:guides|scholarships|study-abroad|universities)\/[^/]+$|^\/schools\/[^/]+\/[^/]+\/[^/]+$/;
+export const pictureOf = (path: string) => `${SITE.url}${OWN_PICTURE.test(path) ? path : ""}/opengraph-image`;

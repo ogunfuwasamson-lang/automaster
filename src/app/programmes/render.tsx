@@ -1,10 +1,11 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { GUIDES } from "@/content";
 import { PageLinks, ProgrammePage } from "@/components/library/programme-page";
 import { publicProgrammes, todayISO } from "@/lib/programme-data";
 import { DESTINATIONS, FIELD_PAGES, LIST_KINDS, MIN_ROWS, allPages, answerOf, faqOf, keyFromPath, pathOf, rowsFor, statsOf, titleOf, type PageKey } from "@/lib/programme-pages";
 import { metaDescription, pageTitle } from "@/lib/meta-text";
+import { SHARE_IMAGE } from "@/lib/site";
 
 const LIST_LABEL: Record<string, string> = { phd: "PhD", bachelors: "Bachelor's", "without-gre": "Without the GRE", "english-medium-letter": "Without IELTS (English-medium letter)", "fully-funded": "Full funding realistic" };
 
@@ -35,7 +36,7 @@ export async function programmeMetadata(dest: string, sub?: string): Promise<Met
   const rows = rowsFor(key, await publicProgrammes(), today);
   if (rows.length < MIN_ROWS) return { robots: { index: false } };
   const t = titleOf(key, rows.length, today);
-  return { title: pageTitle(t.title, t.h1), description: metaDescription(t.description), alternates: { canonical: pathOf(key) }, openGraph: { title: t.h1, description: metaDescription(t.description), url: pathOf(key), images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Ivyward" }] } };
+  return { title: pageTitle(t.title, t.h1), description: metaDescription(t.description), alternates: { canonical: pathOf(key) }, openGraph: { title: t.h1, description: metaDescription(t.description), url: pathOf(key), images: SHARE_IMAGE } };
 }
 
 export async function renderProgrammes(dest: string, sub?: string) {
@@ -44,7 +45,11 @@ export async function renderProgrammes(dest: string, sub?: string) {
   const today = todayISO();
   const all = await publicProgrammes();
   const rows = rowsFor(key, all, today);
-  if (rows.length < MIN_ROWS) notFound();
+  // a list that has run short for now (its dates passed): send people to the country's page instead of "not found"
+  if (rows.length < MIN_ROWS) {
+    if (sub && rowsFor(keyFromPath(dest)!, all, today).length >= MIN_ROWS) redirect(`/programmes/${dest}`);
+    notFound();
+  }
   const t = titleOf(key, rows.length, today);
   const pages = allPages(all, today);
   const here = pages.filter((p) => p.key.dest.slug === key.dest.slug && pathOf(p.key) !== pathOf(key));
