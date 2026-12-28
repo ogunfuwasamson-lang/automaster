@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE } from "@/lib/site";
 import { TOOLS } from "@/lib/mcp-tools";
-import { LibraryShell } from "@/components/library/library";
+import { Band, Body, LibraryShell } from "@/components/library/library";
 
 // public documentation for Ivyward's MCP server (app/mcp, lib/mcp-tools): what the Claude connectors directory and
 // the ChatGPT plugin directory link to as "documentation". keep the tool list read from lib/mcp-tools so it can't drift.
@@ -27,15 +27,11 @@ const PROMPTS = [
 export default function AiPage() {
   return (
     <LibraryShell crumbs={[["Ivyward in ChatGPT and Claude", "/ai"]]}>
-      <div className="mx-auto max-w-[760px] px-5 pb-20 pt-12 sm:pt-16">
-        <h1 className="text-[40px] leading-[1.05] sm:text-[54px]">Ivyward in ChatGPT, Claude and other AI assistants</h1>
-        <p className="mt-6 text-[18px] leading-relaxed">
-          Ask your AI assistant about studying abroad and it can look up what Ivyward has checked on official pages: programmes with their next deadline, tuition and funding, scholarships open to your nationality, which big scholarships are open now, universities from six national registers, and the student-visa steps for your destination. Every answer links to the official page.
-        </p>
-        <p className="mt-4 text-[16px] leading-relaxed text-muted">
-          It works without an account or sign-in, and it only reads. It doesn&apos;t submit applications, ask for personal details or keep your questions.
-        </p>
-
+      <Band tone="sky" title="Ivyward in ChatGPT, Claude and other AI assistants" art="globe">
+        <p>Ask your AI assistant about studying abroad and it can look up what Ivyward has checked on official pages: programmes with their next deadline, tuition and funding, scholarships open to your nationality, which big scholarships are open now, universities from six national registers, and the student-visa steps for your destination. Every answer links to the official page.</p>
+        <p>It works without an account or sign-in, and it only reads. It doesn&apos;t submit applications, ask for personal details or keep your questions.</p>
+      </Band>
+      <Body>
         <section className="mt-12">
           <h2 className="font-serif text-[30px]">Add it to your assistant</h2>
           <div className="prose-iv mt-3">
@@ -109,7 +105,7 @@ export default function AiPage() {
             </p>
           </div>
         </section>
-      </div>
+      </Body>
     </LibraryShell>
   );
 }

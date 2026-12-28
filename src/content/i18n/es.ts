@@ -244,11 +244,11 @@ Ivyward encuentra programas donde tus intereses encajan con el profesorado y la 
 
 ## Cómo te ayuda Ivyward
 
-Ivyward revisa cada beca según tu nacionalidad, arma una lista de programas a los que puedes entrar, redacta y verifica tus ensayos, pide exenciones de tasas y llena cada portal. Preparar es gratis y tus tres primeros envíos también.
+Ivyward revisa cada beca según tu nacionalidad, arma una lista de programas a los que puedes entrar, redacta y verifica tus ensayos, pide exenciones de tasas y llena cada portal. Tu primera postulación es gratis: recibes 25 créditos al registrarte y una postulación usa 10. Después, Pro cuesta 20 dólares al mes por 160 créditos.
 `,
     faq: [
       ["¿Qué becas pueden ganar los mexicanos para estudiar afuera?", "Chevening, Erasmus Mundus, DAAD, Gates Cambridge, Clarendon, Knight-Hennessy, MEXT, GKS y Türkiye Bursları, entre otras. Revisa la elegibilidad en la página oficial de cada una."],
-      ["¿Cuánto cuesta Ivyward en América Latina?", "Preparar es gratis. Tus tres primeros envíos son gratis; después, Pro cuesta 20 dólares al mes por hasta diez envíos."],
+      ["¿Cuánto cuesta Ivyward en América Latina?", "Tu primera postulación es gratis: recibes 25 créditos al registrarte y una postulación usa 10. Después, Pro cuesta 20 dólares al mes por 160 créditos."],
     ],
     sources: [
       ["NAFSA: proclamación del 16 de diciembre de 2025 (en inglés)", "https://www.nafsa.org/regulatory-information/proclamation-december-16-2025-travel-ban-effective-january-1-2026"],

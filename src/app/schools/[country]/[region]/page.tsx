@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ItemListJsonLd } from "@/components/seo/json-ld";
-import { Crumbs, Cta, LibraryShell } from "@/components/library/library";
+import { Band, Body, Cta, LibraryShell, LinkList } from "@/components/library/library";
 import { COUNTRY_NAME, COUNTRY_SLUG, SLUG_COUNTRY, controlLabel, inRegion, regionLabel, schoolPath, type DirSchool } from "@/lib/directory";
 import { metaDescription, pageTitle } from "@/lib/meta-text";
+import { placeOf } from "@/lib/directory-copy";
 
 export const revalidate = 86400;
 export const dynamicParams = true;
@@ -52,42 +52,36 @@ export default async function RegionPage({ params }: P) {
   return (
     <LibraryShell crumbs={[["Schools", "/schools"], [COUNTRY_NAME[r.c], `/schools/${COUNTRY_SLUG[r.c]}`], [r.label, path]]}>
       <ItemListJsonLd path={path} name={`Universities in ${r.label}`} items={r.list.map((s) => [s.name, schoolPath(s)])} />
-      <div className="mx-auto max-w-6xl px-5 pb-20 pt-10 sm:pt-14">
-        <Crumbs items={[["Schools", "/schools"], [COUNTRY_NAME[r.c], `/schools/${COUNTRY_SLUG[r.c]}`], [r.label, path]]} />
-        <header className="mt-5 max-w-3xl">
-          <h1 className="text-[38px] leading-[1.06] sm:text-[52px]">Universities in {r.label}</h1>
-          <p className="mt-4 text-[17px] leading-relaxed text-muted">
-            {r.list.length} degree-granting {r.list.length === 1 ? "school" : "schools"} in {r.label}, from the official register. Each page has the school&apos;s admissions and application links and how applying from abroad works there.
-          </p>
-        </header>
-        <div className="mt-12 space-y-12">
+      <Band tone="wine" trail={[["Schools", "/schools"], [COUNTRY_NAME[r.c], `/schools/${COUNTRY_SLUG[r.c]}`]]} title={<>Universities in {r.label}</>}>
+        <p>{r.list.length} degree-granting {r.list.length === 1 ? "school" : "schools"} in {r.label}, from the official register. Each page has the school&apos;s admissions and application links and how applying from abroad works there.</p>
+      </Band>
+      <Body wide>
+        <div className="space-y-14">
           {groups.map((g) => (
             <section key={g} aria-labelledby={`g-${g}`}>
-              <h2 id={`g-${g}`} className="border-b border-line pb-3 font-serif text-[26px]">
+              <h2 id={`g-${g}`}>
                 {g}
               </h2>
-              <ul className="mt-3 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
-                {r.list
+              <LinkList
+                small
+                items={r.list
                   .filter((s) => group(s) === g)
-                  .map((s) => (
-                    <li key={s.id}>
-                      <Link href={schoolPath(s)} className="group flex items-baseline justify-between gap-3 border-b border-line py-3">
-                        <span className="text-[16px] group-hover:text-brand">
-                          {s.name}
-                          {s.nameLocal && s.nameLocal !== s.name ? <span lang="zh-Hans" className="ml-1.5 text-[13px] text-muted">{s.nameLocal}</span> : null}
-                        </span>
-                        <span className="shrink-0 text-[12.5px] text-muted">{[s.city, controlLabel(s.control)?.split(",")[0]].filter(Boolean).join(" · ")}</span>
-                      </Link>
-                    </li>
-                  ))}
-              </ul>
+                  .map((s) => ({
+                    href: schoolPath(s),
+                    label: (
+                      <>
+                        {s.name}
+                        {s.nameLocal && s.nameLocal !== s.name ? <i lang="zh-Hans">{s.nameLocal}</i> : null}
+                      </>
+                    ),
+                    note: [placeOf(s.city), controlLabel(s.control)?.split(",")[0]].filter(Boolean).join(", "),
+                  }))}
+              />
             </section>
           ))}
         </div>
-        <div className="max-w-3xl">
-          <Cta title={`Applying to schools in ${r.label}?`} body="Ivyward's agents handle every application form: accounts, forms, uploads, fee waivers and follow-ups. You review and sign each application." />
-        </div>
-      </div>
+      </Body>
+      <Cta photo="shelf" title={`Applying to schools in ${r.label}?`} body="Ivyward's agents handle every application form: accounts, forms, uploads, fee waivers and follow-ups. You review and sign each application." />
     </LibraryShell>
   );
 }

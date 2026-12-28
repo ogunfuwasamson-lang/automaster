@@ -1,46 +1,43 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowRight } from "lucide-react";
-import { ButtonLink } from "@/components/ui/button";
 import { SiteFooter, SiteHeader } from "@/components/landing/site-chrome";
 import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
+import { Closing, Pic, SIGNUP } from "@/components/site/bits";
 import { ABOUT_IVYWARD } from "@/lib/site";
 
-// shared pieces of the public library (guides and scholarship profiles). pages stay static so they load fast
-// and every crawler sees the full text.
+// the frame of every page in the public library: a coloured band with the title, the text beside a helper card, "Read
+// next", and a closing band with a photo. the look is app/site.css. pages stay static so they load fast and every
+// crawler sees the full text.
 
-export function LibraryShell({ crumbs, children }: { crumbs: [string, string][]; children: ReactNode }) {
+export type Tone = "" | "sky" | "blush" | "mist" | "ox" | "wine";
+export type Crumb = [string, string];
+
+export function LibraryShell({ crumbs, children }: { crumbs: Crumb[]; children: ReactNode }) {
   return (
-    <div className="relative min-h-dvh overflow-x-clip">
+    <div className="site page">
       <BreadcrumbJsonLd items={[["Ivyward", "/"], ...crumbs]} />
-      <SiteHeader signedIn={false} />
-      <main>{children}</main>
+      <SiteHeader signedIn={false} light />
+      <main id="main" tabIndex={-1}>
+        {children}
+      </main>
       <SiteFooter />
     </div>
   );
 }
 
-export function Crumbs({ items }: { items: [string, string][] }) {
+// the way back up, above the title
+export function Trail({ items, home = "Ivyward", label = "Breadcrumb" }: { items: Crumb[]; home?: string | null; label?: string }) {
   return (
-    <nav aria-label="Breadcrumb" className="text-[13.5px] text-muted">
-      <ol className="flex flex-wrap items-center gap-1.5">
-        <li>
-          <Link href="/" className="hover:text-foreground">
-            Ivyward
-          </Link>
-        </li>
+    <nav aria-label={label} className="trail">
+      <ol>
+        {home ? (
+          <li>
+            <Link href="/">{home}</Link>
+          </li>
+        ) : null}
         {items.map(([name, href], i) => (
-          <li key={href} className="flex items-center gap-1.5">
-            <span aria-hidden>/</span>
-            {i === items.length - 1 ? (
-              <span aria-current="page" className="text-foreground/80">
-                {name}
-              </span>
-            ) : (
-              <Link href={href} className="hover:text-foreground">
-                {name}
-              </Link>
-            )}
+          <li key={`${i}-${href}`}>
+            <Link href={href}>{name}</Link>
           </li>
         ))}
       </ol>
@@ -48,11 +45,88 @@ export function Crumbs({ items }: { items: [string, string][] }) {
   );
 }
 
+// the top of a page. with a photo the title sits beside an arch; with an illustration, beside that; or alone
+export function Band({ tone = "", trail, home, title, meta, tags, photo, at, art, beside, actions, children }: { tone?: Tone; trail?: Crumb[]; home?: string | null; title: ReactNode; meta?: ReactNode; tags?: ReactNode; photo?: string | null; at?: string; art?: string; beside?: ReactNode; actions?: ReactNode; children?: ReactNode }) {
+  const words = (
+    <>
+      {trail?.length ? <Trail items={trail} home={home} /> : null}
+      {tags ? <p className="tags">{tags}</p> : null}
+      <h1>{title}</h1>
+      {children ? <div className="lead">{children}</div> : null}
+      {actions ? <div className="act">{actions}</div> : null}
+      {meta ? <div className="meta">{meta}</div> : null}
+    </>
+  );
+  if (photo)
+    return (
+      <section className={`gate ${tone}`}>
+        <div className="wrap">
+          <div className="txt">{words}</div>
+          <div className="arch">
+            <Pic src={`img/${photo}`} at={at ?? "60% 40%"} eager />
+          </div>
+        </div>
+      </section>
+    );
+  return (
+    <section className={`plain band ${tone === "wine" ? "dark" : tone}`}>
+      <div className={`wrap${beside ? " beside" : art ? " withobj" : ""}`}>
+        <div>{words}</div>
+        {beside}
+        {art && !beside ? <Pic src={`art/${art}`} eager /> : null}
+      </div>
+    </section>
+  );
+}
+
+// the text of a page, at a width that's easy to read, with a helper card beside it when there is one. `wide`: lists
+// and tables that need the room
+export function Body({ aside, wide, children }: { aside?: ReactNode; wide?: boolean; children: ReactNode }) {
+  return (
+    <section className="sec body">
+      <div className={`wrap${aside ? " side" : ""}`}>
+        <div className={`text${wide ? " wide" : ""}`}>{children}</div>
+        {aside ? <aside>{aside}</aside> : null}
+      </div>
+    </section>
+  );
+}
+
+// the helper card: what Ivyward would do here, one button, and the page's small facts
+export function Helper({ title, points, text, label = "Start free", href = SIGNUP, facts, children }: { title: string; points?: string[]; text?: string; label?: string; href?: string; facts?: [string, ReactNode][]; children?: ReactNode }) {
+  return (
+    <>
+      <h3>{title}</h3>
+      {text ? <p>{text}</p> : null}
+      {points ? (
+        <ul className="points">
+          {points.map((p) => (
+            <li key={p}>{p}</li>
+          ))}
+        </ul>
+      ) : null}
+      <Link className="btn" href={href}>
+        {label}
+      </Link>
+      {facts?.length ? (
+        <dl>
+          {facts.map(([k, v]) => (
+            <div key={k}>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+      {children}
+    </>
+  );
+}
+
 export function ShortAnswer({ children }: { children: ReactNode }) {
   return (
-    <div className="mt-8 rounded-2xl border border-line bg-surface p-5 sm:p-6" style={{ borderLeft: "4px solid var(--brand)" }}>
-      <p className="font-serif text-[19px] leading-snug">The short answer</p>
-      <div className="mt-2 text-[16px] leading-relaxed text-foreground/90">{children}</div>
+    <div className="answer" role="note" aria-label="The short answer">
+      {children}
     </div>
   );
 }
@@ -61,96 +135,85 @@ export function ShortAnswer({ children }: { children: ReactNode }) {
 // the source. AI tools cited dozens of Ivyward pages without naming Ivyward (Semrush, 12 dec 2026)
 export function AboutIvyward() {
   return (
-    <p className="mt-4 text-[14.5px] leading-relaxed text-muted">
-      From the{" "}
-      <Link href="/about" className="text-brand underline decoration-current/30 underline-offset-4">
-        Ivyward
-      </Link>{" "}
-      team. {ABOUT_IVYWARD}
+    <p className="small">
+      From the <Link href="/about">Ivyward</Link> team. {ABOUT_IVYWARD}
     </p>
   );
 }
 
-export function Cta({ title, body, href = "/login?mode=signup", label = "Start free" }: { title: string; body: string; href?: string; label?: string }) {
-  return (
-    <aside className="my-12 rounded-2xl bg-ink p-6 text-on-ink sm:p-8">
-      <p className="font-serif text-[24px] leading-snug">{title}</p>
-      <p className="mt-2 max-w-xl text-[15px] leading-relaxed opacity-80">{body}</p>
-      <ButtonLink href={href} size="lg" variant="secondary" className="mt-5">
-        {label}
-      </ButtonLink>
-    </aside>
-  );
+// the band that closes a page, in the page's own words
+export function Cta({ title, body, href, label, photo = "walk", at = "60% 30%", tone = "ox" }: { title: string; body: string; href?: string; label?: string; photo?: string; at?: string; tone?: "" | "ox" | "sky" | "blush" }) {
+  return <Closing tone={tone} photo={photo} at={at} title={title} text={body} href={href} cta={label} />;
 }
 
-export function Faq({ items }: { items: [string, string][] }) {
+export function Faq({ items, title = "Questions people ask" }: { items: [string, string][]; title?: string }) {
   if (!items.length) return null;
   return (
-    <section aria-labelledby="faq-h" className="mt-14">
-      <h2 id="faq-h" className="font-serif text-[30px] leading-tight">
-        Questions people ask
-      </h2>
-      <div className="mt-5 divide-y divide-line border-y border-line">
-        {items.map(([q, a]) => (
-          <details key={q} className="group py-4">
-            <summary className="cursor-pointer list-none text-[16.5px] font-medium marker:hidden">
-              <span className="flex items-start justify-between gap-4">
-                {q}
-                <span aria-hidden className="mt-0.5 text-muted transition group-open:rotate-45">
-                  +
-                </span>
-              </span>
-            </summary>
-            <p className="mt-2.5 text-[15.5px] leading-relaxed text-foreground/85">{a}</p>
-          </details>
-        ))}
-      </div>
+    <section aria-labelledby="faq-h" className="faqs">
+      <h2 id="faq-h">{title}</h2>
+      {items.map(([q, a]) => (
+        <div key={q}>
+          <h3>{q}</h3>
+          <p>{a}</p>
+        </div>
+      ))}
     </section>
   );
 }
 
-export function Sources({ items }: { items: [string, string][] }) {
+export function Sources({ items, title = "Where this comes from", note = "Deadlines, amounts and rules change. Always confirm on the official page before you apply." }: { items: [string, string][]; title?: string; note?: string }) {
   if (!items.length) return null;
   return (
-    <section aria-labelledby="src-h" className="mt-12">
-      <h2 id="src-h" className="font-serif text-[22px]">
-        Sources
-      </h2>
-      <ul className="mt-3 space-y-1.5 text-[14.5px]">
+    <section aria-labelledby="src-h" className="prose">
+      <h2 id="src-h">{title}</h2>
+      <ul>
         {items.map(([t, u]) => (
           <li key={u}>
-            <a href={u} target="_blank" rel="noopener" className="text-brand underline decoration-current/30 underline-offset-4 hover:decoration-current">
+            <a href={u} target="_blank" rel="noopener">
               {t}
             </a>
           </li>
         ))}
       </ul>
-      <p className="mt-4 text-[13.5px] leading-relaxed text-muted">Deadlines, amounts and rules change. Always confirm on the official page before you apply.</p>
+      <p className="small">{note}</p>
     </section>
   );
 }
 
-export function Related({ items }: { items: { href: string; title: string; kind: string }[] }) {
+export function Related({ items, title = "Read next" }: { items: { href: string; title: string; kind?: string }[]; title?: string }) {
   if (!items.length) return null;
   return (
-    <section aria-labelledby="rel-h" className="mt-14">
-      <h2 id="rel-h" className="font-serif text-[22px]">
-        Read next
-      </h2>
-      <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-        {items.map((r) => (
-          <li key={r.href}>
-            <Link href={r.href} className="group flex h-full flex-col justify-between rounded-xl border border-line bg-surface p-4 transition hover:border-foreground/30">
-              <span className="text-[12.5px] text-muted">{r.kind}</span>
-              <span className="mt-1 flex items-start justify-between gap-3 text-[15.5px] font-medium leading-snug">
-                {r.title}
-                <ArrowRight className="mt-1 size-4 shrink-0 text-muted transition group-hover:translate-x-0.5" aria-hidden />
-              </span>
+    <section aria-labelledby="rel-h" className="mist sec">
+      <div className="wrap">
+        <h2 id="rel-h">{title}</h2>
+        <div className="reads">
+          {items.map((r) => (
+            <Link key={r.href} href={r.href}>
+              <h3>{r.title}</h3>
+              {r.kind ? <span className="small">{r.kind}</span> : null}
             </Link>
-          </li>
-        ))}
-      </ul>
+          ))}
+        </div>
+      </div>
     </section>
+  );
+}
+
+// an index of links in columns, with a hairline under each: countries, regions, schools, months. `small`: longer lists,
+// in the text face
+export function LinkList({ items, small }: { items: { href: string; label: ReactNode; note?: ReactNode }[]; small?: boolean }) {
+  if (!items.length) return null;
+  return (
+    <ul className={`links${small ? " tight" : ""}`}>
+      {items.map((x) => (
+        <li key={x.href}>
+          <Link href={x.href}>
+            <span>{x.label}</span>
+            {x.note != null && x.note !== "" ? <small>{x.note}</small> : null}
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 

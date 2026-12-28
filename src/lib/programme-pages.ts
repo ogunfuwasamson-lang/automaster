@@ -285,3 +285,25 @@ export const shortDegree = (degree: string | null, name: string) => {
   const t = (degree ?? "").split(/[(;,]/)[0].trim();
   return t.length && t.length <= 24 ? t : (levelOfDegree(degree, name) === "phd" ? "PhD" : levelOfDegree(degree, name) === "undergraduate" ? "Bachelor's" : "Master's");
 };
+
+// ---------- the table on every programme list ----------
+
+export const shortDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const money = (n: number) => `$${Math.round(n).toLocaleString("en")}`;
+const GRE: Record<string, string> = { not_required: "Not required", optional: "Optional", waivable: "Can be waived", required: "Required" };
+const MOI: Record<string, string> = { accepted: "Accepted", case_by_case: "Case by case", not_accepted: "Not accepted" };
+const FUND: Record<string, string> = { likely: "Realistic", possible: "Possible", rare: "Rare" };
+
+export type ProgrammeColumn = { name: string; num?: boolean; of: (p: PublicProgramme) => string | null };
+
+// the facts to show beside each name. a column with nothing in it for any of these programmes is left out
+export function programmeColumns(rows: PublicProgramme[], dateOf: (p: PublicProgramme) => string | null): ProgrammeColumn[] {
+  const all: ProgrammeColumn[] = [
+    { name: "Deadline", num: true, of: (p) => ((d) => (d ? shortDate(d) : null))(dateOf(p)) },
+    { name: "Tuition a year (USD)", num: true, of: (p) => (p.tuition ? money(p.tuition) : null) },
+    { name: "GRE/GMAT", of: (p) => (p.testPolicy && GRE[p.testPolicy]) || null },
+    { name: "English-medium letter", of: (p) => (p.moi && MOI[p.moi]) || null },
+    { name: "Full funding", of: (p) => (p.funding && FUND[p.funding]) || null },
+  ];
+  return all.filter((c) => rows.some(c.of));
+}

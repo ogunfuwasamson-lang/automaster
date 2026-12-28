@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { GLOSSARY } from "@/content/glossary";
 import { Script } from "@/components/seo/json-ld";
-import { Cta, LibraryShell } from "@/components/library/library";
+import { Band, Body, Cta, LibraryShell } from "@/components/library/library";
 import { slugify } from "@/lib/markdown";
 import { SITE } from "@/lib/site";
 
@@ -25,9 +25,10 @@ export default function Glossary() {
           hasDefinedTerm: sorted.map((g) => ({ "@type": "DefinedTerm", name: g.term, description: g.def, url: `${SITE.url}/glossary#${slugify(g.term)}` })),
         }}
       />
-      <div className="mx-auto max-w-[760px] px-5 pb-20 pt-12 sm:pt-16">
-        <h1 className="text-[42px] leading-[1.05] sm:text-[56px]">Admissions glossary</h1>
-        <p className="mt-5 text-[18px] leading-relaxed text-muted">The terms you&apos;ll meet applying to university abroad, in plain words.</p>
+      <Band tone="sky" title="Admissions glossary" art="book">
+        <p>The terms you&apos;ll meet applying to university abroad, in plain words.</p>
+      </Band>
+      <Body>
         <dl className="mt-10 divide-y divide-line border-y border-line">
           {sorted.map((g) => (
             <div key={g.term} id={slugify(g.term)} className="scroll-mt-24 py-5">
@@ -46,8 +47,8 @@ export default function Glossary() {
             </div>
           ))}
         </dl>
-        <Cta title="Don't want to learn all of this?" body="Ivyward's agents handle the forms, documents and deadlines. You review and sign." />
-      </div>
+      </Body>
+      <Cta photo="write" at="60% 40%" title="Don't want to learn all of this?" body="Ivyward's agents handle the forms, documents and deadlines. You review and sign." />
     </LibraryShell>
   );
 }

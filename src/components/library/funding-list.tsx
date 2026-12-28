@@ -1,31 +1,28 @@
 import Link from "next/link";
 import { amountText, categoryText, countryName, deadlineText, fundingPath, levelText, type PublicFunding } from "@/lib/funding-pages";
 
-// a list of awards on the public funding pages: name, who offers it, level, amount and deadline
+// a list of awards on the public funding pages: the name and who offers it, the level and amount, and the deadline
 export function FundingList({ rows, today, showCountry = true }: { rows: PublicFunding[]; today: string; showCountry?: boolean }) {
   if (!rows.length) return null;
   return (
-    <ul className="mt-4 divide-y divide-line overflow-hidden rounded-2xl border border-line">
+    <ul className="rows awards">
       {rows.map((r) => {
-        const meta = [
-          categoryText(r.category),
-          r.sponsor || r.institution,
-          showCountry && r.host_countries?.length ? r.host_countries.slice(0, 2).map(countryName).join(", ") : null,
-          levelText(r.levels),
-        ].filter(Boolean);
+        const from = [r.sponsor || r.institution, showCountry && r.host_countries?.length ? r.host_countries.slice(0, 2).map(countryName).join(", ") : null].filter(Boolean);
+        const kind = [categoryText(r.category), levelText(r.levels)].filter(Boolean);
         const amount = amountText(r);
         const due = deadlineText(r, today);
         return (
           <li key={r.slug}>
-            <Link href={fundingPath(r.slug)} className="block p-4 transition hover:bg-surface">
-              <span className="block text-[15.5px] font-medium leading-snug">{r.name}</span>
-              <span className="mt-1 block text-[13px] text-muted">{meta.join(" · ")}</span>
-              {(amount || due) && (
-                <span className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
-                  {amount && <span>{amount}</span>}
-                  {due && <span className="text-muted">Deadline: {due}</span>}
-                </span>
-              )}
+            <Link className="r" href={fundingPath(r.slug)}>
+              <span className="n">
+                {r.name}
+                {from.length ? <small>{from.join(", ")}</small> : null}
+              </span>
+              <span>
+                {kind.join(", ")}
+                {amount ? <b>{amount}</b> : null}
+              </span>
+              <span>{due ? <>Deadline: {due}</> : "See the official page"}</span>
             </Link>
           </li>
         );

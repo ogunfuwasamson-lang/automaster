@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import { ExternalLink } from "lucide-react";
-import { Cta, LibraryShell } from "@/components/library/library";
+import { Band, Body, Cta, LibraryShell } from "@/components/library/library";
 import { loadShareProgram } from "@/lib/share-data";
 import { TEST_SHORT, shareFacts } from "@/lib/share-school";
 
@@ -39,12 +39,10 @@ export default async function SharedProgramme({ params }: P) {
   const path = `/s/${id}`;
   return (
     <LibraryShell crumbs={[["Shared programme", path]]}>
-      <div className="mx-auto max-w-[760px] px-5 pb-16 pt-10 sm:pt-14">
-        <p className="text-[13.5px] text-muted">A friend thought you&apos;d like this programme</p>
-        <h1 className="mt-4 text-[38px] leading-[1.06] sm:text-[52px]">{f.title}</h1>
-        {f.program && <p className="mt-3 text-[19px] leading-snug sm:text-[21px]">{f.program}</p>}
-        {(f.place || f.length) && <p className="mt-2 text-[15px] text-muted">{[f.place, f.length].filter(Boolean).join(" · ")}</p>}
-
+      <Band tone="blush" title={f.title} meta={f.place || f.length ? <p>{[f.place, f.length].filter(Boolean).join(", ")}</p> : null}>
+        <p>A friend thought you&apos;d like this programme{f.program ? `: ${f.program}` : ""}</p>
+      </Band>
+      <Body>
         <dl className="mt-8 border-t-2 border-ink">
           <Fact label="Next deadline">
             {f.deadline ? (
@@ -82,14 +80,13 @@ export default async function SharedProgramme({ params }: P) {
             Official programme page <ExternalLink className="size-3.5" aria-hidden />
           </a>
         )}
-
-        <Cta
+      </Body>
+      <Cta
           title="Ivyward AI can apply for you"
           body={`Ivyward's agents find programmes that fit you, draft and fact-check your essays, ask schools to waive the fee and fill in each application form. You review and sign before anything is sent.${invited ? " You came from a friend's link: finish setup and you both get one application free." : ""}`}
           href="/login?mode=signup"
           label="Start free"
         />
-      </div>
     </LibraryShell>
   );
 }

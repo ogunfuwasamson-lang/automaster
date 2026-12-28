@@ -56,7 +56,7 @@ export function Answers({ list }: { list: [string, string][] }) {
 }
 
 // the band that closes an inner page: one line, one action, one photo
-export function Closing({ tone, photo, at, title, text, cta = "Start free", href = SIGNUP }: { tone: "" | "ox" | "sky" | "blush"; photo: string; at: string; title: string; text: string; cta?: string; href?: string }) {
+export function Closing({ tone, photo, at, title, text, cta = "Start free", href = SIGNUP, whatsapp = true }: { tone: "" | "ox" | "sky" | "blush"; photo: string; at: string; title: string; text: string; cta?: string; href?: string; whatsapp?: boolean }) {
   const light = tone === "sky" || tone === "blush";
   return (
     <section className={`end ${tone}`}>
@@ -67,10 +67,16 @@ export function Closing({ tone, photo, at, title, text, cta = "Start free", href
             {text}
           </p>
           <div className="act">
-            <Link className={`btn${light ? "" : " white"}`} href={href}>
-              {cta}
-            </Link>
-            <WhatsAppLink className="btn line">Start on WhatsApp</WhatsAppLink>
+            {href.startsWith("http") ? (
+              <a className={`btn${light ? "" : " white"}`} href={href} target="_blank" rel="noopener">
+                {cta}
+              </a>
+            ) : (
+              <Link className={`btn${light ? "" : " white"}`} href={href}>
+                {cta}
+              </Link>
+            )}
+            {whatsapp ? <WhatsAppLink className="btn line">Start on WhatsApp</WhatsAppLink> : null}
           </div>
         </div>
         <Pic src={`img/${photo}`} at={at} />

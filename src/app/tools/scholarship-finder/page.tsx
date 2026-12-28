@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SCHOLARSHIPS } from "@/content";
 import { ORG, Script } from "@/components/seo/json-ld";
-import { Cta, Faq, LibraryShell } from "@/components/library/library";
+import { Band, Body, Cta, Faq, LibraryShell } from "@/components/library/library";
 import { SITE } from "@/lib/site";
 import { Finder } from "./finder";
 import { AlertSignup } from "@/components/growth/alert-signup";
@@ -43,11 +43,10 @@ export default function FinderPage() {
           ],
         }}
       />
-      <div className="mx-auto max-w-5xl px-5 pb-20 pt-12 sm:pt-16">
-        <h1 className="max-w-3xl text-[42px] leading-[1.05] sm:text-[56px]">Which scholarships can you go for?</h1>
-        <p className="mt-5 max-w-2xl text-[18px] leading-relaxed text-muted">
-          A quick screen of the major fully funded scholarships by the four rules that decide most of them. It runs in your browser and saves nothing. Always confirm on the official page; each result links to our profile, which links to it.
-        </p>
+      <Band tone="sky" title="Which scholarships can you go for?" art="medal">
+        <p>A quick screen of the major fully funded scholarships by the four rules that decide most of them. It runs in your browser and saves nothing. Always confirm on the official page; each result links to our profile, which links to it.</p>
+      </Band>
+      <Body wide>
         <div className="mt-10">
           <Finder items={SCHOLARSHIPS.map((s) => ({ slug: s.slug, name: s.name, country: s.country, levels: s.levels, funding: s.funding }))} />
         </div>
@@ -60,9 +59,9 @@ export default function FinderPage() {
             <Link href="/guides/application-deadlines-2027-intake" className="text-brand underline decoration-current/30 underline-offset-4">2027 deadline calendar</Link>, or see{" "}
             <Link href="/study-abroad" className="text-brand underline decoration-current/30 underline-offset-4">what&apos;s open to citizens of your country</Link>.
           </p>
-          <Cta title="Get matched on your whole profile" body="Ivyward searches by every eligibility hook you have (field, gender, region, employer, background), not just these four, then drafts and submits the applications you approve." />
         </div>
-      </div>
+      </Body>
+      <Cta photo="red" title="Get matched on your whole profile" body="Ivyward searches by every eligibility hook you have (field, gender, region, employer, background), not just these four, then drafts and submits the applications you approve." />
     </LibraryShell>
   );
 }

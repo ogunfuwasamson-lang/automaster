@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GUIDES, SCHOLARSHIPS, scholarship } from "@/content";
 import { ArticleJsonLd } from "@/components/seo/json-ld";
@@ -6,9 +7,12 @@ import { AlertSignup } from "@/components/growth/alert-signup";
 import { translationsOfScholarship } from "@/content/i18n/scholarships";
 import { TranslationLinks } from "@/components/library/translation-links";
 import { ShareRow } from "@/components/growth/share-row";
-import { Crumbs, Cta, Faq, LibraryShell, Related, ShortAnswer, longDate } from "@/components/library/library";
+import { Band, Body, Cta, Faq, Helper, LibraryShell, Related, ShortAnswer, longDate } from "@/components/library/library";
 import { WhatsAppChannel } from "@/components/growth/whatsapp-channel";
 import { metaDescription, pageTitle, nameForms } from "@/lib/meta-text";
+import { SIGNUP } from "@/components/site/bits";
+import { OneCalendar, PhotoCredits } from "@/components/site/shell";
+import { awardPhoto, awardStatus } from "@/lib/site-content";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -51,6 +55,8 @@ export default async function ScholarshipPage({ params }: { params: Promise<{ sl
   const s = scholarship((await params).slug);
   if (!s) notFound();
   const path = `/scholarships/${s.slug}`;
+  const status = awardStatus(s.slug);
+  const photo = awardPhoto(s.slug, s.country);
   const similar = SCHOLARSHIPS.filter((x) => x.slug !== s.slug && (x.country === s.country || x.levels.some((l) => s.levels.includes(l))))
     .sort((a, b) => Number(b.country === s.country) - Number(a.country === s.country))
     .slice(0, 4)
@@ -59,56 +65,34 @@ export default async function ScholarshipPage({ params }: { params: Promise<{ sl
   const guides = GUIDES.filter((g) => g.related?.includes(`scholarships/${s.slug}`))
     .slice(0, 3)
     .map((g) => ({ href: `/guides/${g.slug}`, title: g.title, kind: g.category }));
-  const facts: [string, string][] = [
-    ["Study in", s.country],
-    ["Funded by", s.funder],
-    ["Level", s.levels.join(", ")],
-    ["Funding", s.funding],
-    ["Who can apply", s.forWhom],
-    ["Usual deadline", s.deadline],
-  ];
   return (
     <LibraryShell crumbs={[["Scholarships", "/scholarships"], [s.name, path]]}>
       <ArticleJsonLd path={path} title={metaTitle(s)} description={s.summary} updated={s.updated} faq={s.faq} about={[s.name, `${s.country} scholarships`, ...s.levels.map((l) => `${l} funding`)]} />
-      <div className="mx-auto max-w-[760px] px-5 pb-20 pt-10 sm:pt-14">
-        <Crumbs items={[["Scholarships", "/scholarships"], [s.country, `/scholarships#${s.country.toLowerCase().replace(/\s+/g, "-")}`]]} />
-        <h1 className="mt-5 text-[38px] leading-[1.08] sm:text-[52px]">{s.name}</h1>
-        <p className="mt-4 text-[13.5px] text-muted">Checked against the official page on {longDate(s.updated)}</p>
+      <Band tone="ox" trail={[["Scholarships", "/scholarships"], [s.country, `/scholarships#${s.country.toLowerCase().replace(/\s+/g, "-")}`]]} title={<>{s.name}</>} meta={<><p>Checked against the official page on {longDate(s.updated)}</p></>} photo={photo.photo} tags={<><span className={`tag ${status.tone}`}>{status.text}</span>{s.funding.length < 40 ? <span className="tag">{s.funding}</span> : null}</>} actions={<><Link className="btn white" href={SIGNUP}>{status.open ? "Apply with Ivyward" : "Get ready for the next round"}</Link><a className="btn line" href={s.url} target="_blank" rel="noopener">Official page</a></>}>
         <TranslationLinks links={translationsOfScholarship(s.slug)} />
+      </Band>
+      <Body aside={<Helper title="How Ivyward helps with this one" points={["Checks you against the rules on this page", "Drafts the essays from your own story", "Reminds you before it closes"]} label="Draft my essays" facts={[["Paid by", s.funder], ["Level", s.levels.join(", ")], ["Last checked", longDate(s.updated)]]}><Link className="link" href="/scholarships">All scholarships</Link></Helper>}>
         <ShortAnswer>{s.summary}</ShortAnswer>
-
-        <dl className="mt-8 grid overflow-hidden rounded-2xl border border-line sm:grid-cols-2">
-          {facts.map(([k, v]) => (
-            <div key={k} className="border-b border-line p-4 sm:[&:nth-child(odd)]:border-r">
-              <dt className="text-[12.5px] text-muted">{k}</dt>
-              <dd className="mt-0.5 text-[15px] font-medium leading-snug">{v}</dd>
-            </div>
-          ))}
-        </dl>
+        <OneCalendar slug={s.slug} text={s.deadline} />
 
         <List title="What it covers" items={s.covers} />
         <List title="Who is eligible" items={s.eligibility} />
         <List title="How to apply" items={s.howToApply} />
         <List title="How to make your application stronger" items={s.tips} />
 
-        <p className="mt-8 text-[15px]">
-          Official page:{" "}
-          <a href={s.url} target="_blank" rel="noopener" className="break-all text-brand underline decoration-current/30 underline-offset-4">
-            {s.url.replace(/^https?:\/\//, "")}
-          </a>
-        </p>
-
         <WhatsAppChannel variant="compact" className="mt-8" />
-        <Cta
-          title={`Apply for ${s.name.replace(/ Scholarships?$/, "")} with Ivyward`}
-          body="Ivyward matches you to scholarships you're eligible for, drafts your essays from your own record and checks every claim, keeps track of each deadline, and applies to the universities the scholarship needs. You review and sign everything."
-        />
         <Faq items={s.faq} />
         <AlertSignup source={`scholarship:${s.slug}`} />
         <ShareRow path={path} title={s.name} />
         <p className="mt-10 text-[13.5px] leading-relaxed text-muted">Rules, amounts and dates change every cycle. Confirm everything on the official page before you apply. Ivyward is not affiliated with {s.funder}.</p>
-        <Related items={[...guides, ...similar, { href: "/guides/fully-funded-masters-scholarships-international-students", title: "Fully funded master's scholarships for international students", kind: "Funding" }]} />
-      </div>
+        <PhotoCredits slugs={photo.credit ? [photo.credit] : []} />
+      </Body>
+      <Related items={[...guides, ...similar, { href: "/guides/fully-funded-masters-scholarships-international-students", title: "Fully funded master's scholarships for international students", kind: "Funding" }]} />
+      <Cta
+        photo="red"
+        title={`Apply for ${s.name.replace(/ Scholarships?$/, "")} with Ivyward`}
+        body="Ivyward matches you to scholarships you're eligible for, drafts your essays from your own record and checks every claim, keeps track of each deadline, and applies to the universities the scholarship needs. You review and sign everything."
+      />
     </LibraryShell>
   );
 }

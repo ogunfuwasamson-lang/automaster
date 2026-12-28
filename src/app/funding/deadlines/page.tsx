@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AlertSignup } from "@/components/growth/alert-signup";
-import { Crumbs, LibraryShell, ShortAnswer } from "@/components/library/library";
+import { Band, Body, LibraryShell, ShortAnswer } from "@/components/library/library";
 import { FundingList } from "@/components/library/funding-list";
 import { publicFunding } from "@/lib/funding-public";
 import { byMonth, monthText } from "@/lib/funding-pages";
@@ -24,9 +24,8 @@ export default async function FundingDeadlines() {
   const total = months.reduce((n, m) => n + m.rows.length, 0);
   return (
     <LibraryShell crumbs={[["Funding", "/funding"], ["Deadlines", "/funding/deadlines"]]}>
-      <div className="mx-auto max-w-4xl px-5 pb-20 pt-10 sm:pt-14">
-        <Crumbs items={[["Funding", "/funding"], ["Deadlines", "/funding/deadlines"]]} />
-        <h1 className="mt-5 text-[38px] leading-[1.06] sm:text-[52px]">{TITLE}</h1>
+      <Band tone="sky" trail={[["Funding", "/funding"]]} title={<>{TITLE}</>} art="calendar" />
+      <Body wide>
         <ShortAnswer>
           {total
             ? `${total.toLocaleString("en")} deadlines in the next twelve months, soonest first. Only awards whose official page says international students can apply are listed.`
@@ -55,7 +54,7 @@ export default async function FundingDeadlines() {
           </Link>
           .
         </p>
-      </div>
+      </Body>
     </LibraryShell>
   );
 }

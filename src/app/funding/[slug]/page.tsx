@@ -3,11 +3,13 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { ArticleJsonLd } from "@/components/seo/json-ld";
 import { AlertSignup } from "@/components/growth/alert-signup";
 import { ShareRow } from "@/components/growth/share-row";
-import { Crumbs, Cta, LibraryShell, Related, ShortAnswer, longDate } from "@/components/library/library";
+import { Band, Body, Cta, Helper, LibraryShell, Related, ShortAnswer, longDate } from "@/components/library/library";
 import { metaDescription, pageTitle } from "@/lib/meta-text";
 import { fundingBySlug, keptSlug, publicFunding } from "@/lib/funding-public";
 import { amountText, categoryText, countryName, countrySlug, coverLines, deadlineText, fundingPath, levelText, listText, modeText, requirementLines, summaryLine, titleFor, whoText } from "@/lib/funding-pages";
 import { SHARE_IMAGE } from "@/lib/site";
+import { SIGNUP } from "@/components/site/bits";
+import Link from "next/link";
 
 // one award from the funding catalog that's open to international students (lib/funding-pages). Read on the first
 // visit and kept for a day
@@ -86,15 +88,16 @@ export default async function FundingPage({ params }: P) {
     .map((x) => ({ href: fundingPath(x.slug), title: x.name, kind: `${categoryText(x.category)}${x.host_countries?.[0] ? `, ${countryName(x.host_countries[0])}` : ""}` }));
   const firstHost = hosts[0];
   const crumbs: [string, string][] = [["Funding", "/funding"], ...(firstHost ? [[countryName(firstHost), `/funding/in/${countrySlug(firstHost)}`] as [string, string]] : [])];
-  const eligibility = r.eligibility && r.eligibility.trim() !== (r.description ?? "").trim() ? r.eligibility : null;
+  // many sources repeat the description inside the eligibility text: it's shown once
+  const [said, rules] = [r.description?.trim() ?? "", r.eligibility?.trim() ?? ""];
+  const eligibility = rules && rules !== said ? rules : null;
+  const about = said && !eligibility?.startsWith(said) ? said : null;
   const who = r.sponsor || r.institution || "the funder";
   return (
     <LibraryShell crumbs={[...crumbs, [r.name, path]]}>
       <ArticleJsonLd path={path} title={titleFor(r, day)} description={summaryLine(r)} updated={(r.checked_at ?? day).slice(0, 10)} about={[r.name, `${categoryText(r.category)} for international students`, ...hosts.map((h) => `${countryName(h)} scholarships`)]} />
-      <div className="mx-auto max-w-[760px] px-5 pb-20 pt-10 sm:pt-14">
-        <Crumbs items={crumbs} />
-        <h1 className="mt-5 text-[34px] leading-[1.1] sm:text-[46px]">{r.name}</h1>
-        {r.checked_at && <p className="mt-4 text-[13.5px] text-muted">Checked against the official page on {longDate(r.checked_at.slice(0, 10))}</p>}
+      <Band tone="ox" trail={crumbs} title={<>{r.name}</>} meta={r.checked_at ? <p>Checked against the official page on {longDate(r.checked_at.slice(0, 10))}</p> : null} actions={<><Link className="btn white" href={SIGNUP}>Apply with Ivyward</Link>{official ? <a className="btn line" href={official} target="_blank" rel="noopener">Official page</a> : null}</>} />
+      <Body aside={<Helper title="How Ivyward helps with this one" points={["Checks you against the rules on this page", "Drafts the essays from your own story", "Reminds you before it closes"]} label="Draft my essays"><Link className="link" href="/funding">All funding, by country</Link></Helper>}>
         <ShortAnswer>{summaryLine(r)}</ShortAnswer>
 
         <dl className="mt-8 grid overflow-hidden rounded-2xl border border-line sm:grid-cols-2">
@@ -107,10 +110,10 @@ export default async function FundingPage({ params }: P) {
           ))}
         </dl>
 
-        {r.description && (
+        {about && (
           <section className="mt-10">
             <h2 className="font-serif text-[27px] leading-tight">About this {categoryText(r.category).toLowerCase()}</h2>
-            <Paragraphs text={r.description} />
+            <Paragraphs text={about} />
           </section>
         )}
         {eligibility && (
@@ -139,18 +142,19 @@ export default async function FundingPage({ params }: P) {
           </div>
         </section>
 
-        <Cta
-          title="Apply with Ivyward"
-          body="Ivyward matches you to funding you're eligible for, drafts your essays from your own record and checks every claim, keeps track of each deadline, and applies to the universities an award needs. You review and sign everything."
-        />
         <AlertSignup source={`funding:${r.slug}`} />
         <ShareRow path={path} title={r.name} />
         <p className="mt-10 text-[13.5px] leading-relaxed text-muted">
           {r.funding_sources ? `From ${r.funding_sources.name}${r.funding_sources.publisher ? ` (${r.funding_sources.publisher})` : ""}, read on ${r.checked_at ? longDate(r.checked_at.slice(0, 10)) : "the date shown above"}. ` : ""}
           Rules, amounts and dates change every cycle: confirm everything on the official page before you apply. Ivyward is not affiliated with {who}.
         </p>
-        <Related items={[...similar, { href: "/funding/deadlines", title: "Funding deadlines for international students, month by month", kind: "Deadlines" }]} />
-      </div>
+      </Body>
+      <Related items={[...similar, { href: "/funding/deadlines", title: "Funding deadlines for international students, month by month", kind: "Deadlines" }]} />
+      <Cta
+        photo="red"
+        title="Apply with Ivyward"
+        body="Ivyward matches you to funding you're eligible for, drafts your essays from your own record and checks every claim, keeps track of each deadline, and applies to the universities an award needs. You review and sign everything."
+      />
     </LibraryShell>
   );
 }

@@ -19,8 +19,9 @@ import { AlertSignup } from "@/components/growth/alert-signup";
 import { ShareRow } from "@/components/growth/share-row";
 import { ArticleJsonLd } from "@/components/seo/json-ld";
 import { TranslationLinks } from "@/components/library/translation-links";
-import { AboutIvyward, Crumbs, Cta, Faq, LibraryShell, Related, ShortAnswer, Sources, longDate } from "@/components/library/library";
+import { AboutIvyward, Band, Body, Cta, Faq, Helper, LibraryShell, Related, ShortAnswer, Sources, longDate } from "@/components/library/library";
 import { metaDescription } from "@/lib/meta-text";
+import Link from "next/link";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -55,32 +56,51 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   return (
     <LibraryShell crumbs={[["Guides", "/guides"], [g.title, path]]}>
       <ArticleJsonLd path={path} title={g.title} description={g.description} updated={g.updated} faq={g.faq} about={g.keywords.slice(0, 5)} />
-      <div className="mx-auto max-w-6xl px-5 pb-20 pt-10 sm:pt-14">
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_240px]">
-          <article className="min-w-0 max-w-[700px]">
-            <Crumbs items={[["Guides", "/guides"], [g.category, `/guides#${g.category.toLowerCase().replace(/\s+/g, "-")}`]]} />
-            <h1 className="mt-5 text-[38px] leading-[1.08] sm:text-[52px]">{g.title}</h1>
-            <p className="mt-4 text-[18px] leading-relaxed text-muted">{g.description}</p>
-            <AboutIvyward />
-            <p className="mt-4 text-[13.5px] text-muted">
-              <span>Checked against official sources on {longDate(g.updated)}</span>
-              <span className="mx-2" aria-hidden>
-                /
-              </span>
-              <span>{readMinutes(g.body)} minute read</span>
-            </p>
-            <TranslationLinks links={translationsOfGuide(g.slug)} />
-            <ShortAnswer>{g.answer}</ShortAnswer>
-            <div className="prose-iv mt-10" dangerouslySetInnerHTML={{ __html: html }} />
-            <Cta
-              title="Let the agents do the legwork"
-              body="Ivyward builds your shortlist, drafts and fact-checks your essays, asks schools for fee waivers, finds funding and fills in every application form. You review and sign. Start free with a checked shortlist."
-            />
-            <Faq items={g.faq} />
-            <AlertSignup source={`guide:${g.slug}`} />
-            <ShareRow path={path} title={g.title} />
-            <Sources items={g.sources} />
-            <Related
+      <Band
+        tone="sky"
+        trail={[["Guides", "/guides"], [g.category, `/guides#${g.category.toLowerCase().replace(/\s+/g, "-")}`]]}
+        title={g.title}
+        meta={
+          <p>
+            Checked against official sources on {longDate(g.updated)}. {readMinutes(g.body)} minute read.
+          </p>
+        }
+      >
+        <p>{g.description}</p>
+        <TranslationLinks links={translationsOfGuide(g.slug)} />
+      </Band>
+      <Body
+        aside={
+          <>
+            <Helper title="Rather have this done for you?" text="Ivyward’s agents do the checking, asking and filling in. You sign.">
+              <Link className="link" href="/guides">
+                All guides
+              </Link>
+            </Helper>
+            {toc.length > 2 && (
+              <nav aria-label="On this page" className="toc">
+                <p>On this page</p>
+                <ol>
+                  {toc.map((t) => (
+                    <li key={t.id}>
+                      <a href={`#${t.id}`}>{t.text}</a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            )}
+          </>
+        }
+      >
+        <ShortAnswer>{g.answer}</ShortAnswer>
+        <div className="prose-iv" dangerouslySetInnerHTML={{ __html: html }} />
+        <Faq items={g.faq} />
+        <Sources items={g.sources} />
+        <AlertSignup source={`guide:${g.slug}`} />
+        <ShareRow path={path} title={g.title} />
+        <AboutIvyward />
+      </Body>
+      <Related
               items={[
                 ...relatedCards(g.related, g.slug),
                 // a country guide points at that country's checked programme list
@@ -89,25 +109,10 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
                 ...UNIVERSITIES.filter((u) => u.country === COUNTRY_OF[g.slug]).map((u) => ({ href: `/universities/${u.slug}`, title: `How to apply to ${u.short}`, kind: u.country })),
               ]}
             />
-          </article>
-          {toc.length > 2 && (
-            <aside className="hidden lg:block">
-              <nav aria-label="On this page" className="sticky top-24 text-[14px]">
-                <p className="font-medium">On this page</p>
-                <ol className="mt-3 space-y-2 border-l border-line">
-                  {toc.map((t) => (
-                    <li key={t.id}>
-                      <a href={`#${t.id}`} className="-ml-px block border-l border-transparent pl-3 leading-snug text-muted hover:border-foreground hover:text-foreground">
-                        {t.text}
-                      </a>
-                    </li>
-                  ))}
-                </ol>
-              </nav>
-            </aside>
-          )}
-        </div>
-      </div>
+      <Cta photo="desk" at="56% 50%"
+              title="Let the agents do the legwork"
+              body="Ivyward builds your shortlist, drafts and fact-checks your essays, asks schools for fee waivers, finds funding and fills in every application form. You review and sign. Start free with a checked shortlist."
+            />
     </LibraryShell>
   );
 }
