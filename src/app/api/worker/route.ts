@@ -10,6 +10,7 @@ import { fundingUrls, programmeUrls, publicUrls, schoolUrls, submitIndexNow } fr
 import { sendMonthlyAlerts } from "@/lib/deadline-alerts";
 import { sweepOrphans, sweepResumable } from "@/lib/requeue";
 import { sweepUnread } from "@/lib/document-register";
+import { matchRound } from "@/lib/match-round";
 import { pushActivities, pushDue } from "@/lib/push";
 import { sweepPhones } from "@/lib/phone";
 import { admin } from "@/lib/supabase/admin";
@@ -103,6 +104,9 @@ async function handle(req: NextRequest) {
   // alerts and Lock Screen progress for the phone apps (lib/push). no AI either
   await pushDue(now).catch(caught("push", 0));
   await pushActivities(now).catch(caught("push", 0));
+  // a shortlist for anyone still without one, and the awards they may apply for: from what Ivyward has already checked,
+  // so it doesn't wait for the AI either (lib/match-round)
+  await matchRound(now).catch(caught("matchRound", null));
   // the AI provider refused calls for an account reason (credit, key): hold the queue instead of failing it
   // (a pause that ran out is checked with one small call before any job starts)
   await ensureAiWorks().catch(caught("aiCheck", null));

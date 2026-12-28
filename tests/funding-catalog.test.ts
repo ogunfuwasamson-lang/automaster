@@ -14,6 +14,13 @@ const ada = wantsOf(
 );
 
 describe("matching a student to the funding catalog", () => {
+  it("takes the subject of their latest degree when they haven't named a field", () => {
+    const p = { identity: { citizenship: "Ghana" }, goals: { study_level: "masters", fields: null }, preferences: { regions: ["uk"] } };
+    const education = [{ field: "Nursing", end: "2016" }, { field: "Civil Engineering (Structures)", end: "2022" }];
+    expect(wantsOf({ ...p, education }).fields).toEqual(["engineering"]);
+    expect(wantsOf({ ...p, education, goals: { study_level: "masters", fields: ["Public Health"] } }).fields).toEqual(["health"]);
+    expect(wantsOf({ ...p, education: [] }).fields).toEqual([]);
+  });
   it("reads the profile in the catalog's terms", () => {
     expect(ada.citizenship).toEqual(["NG"]);
     expect(ada.level).toBe("master");

@@ -10,6 +10,7 @@ export interface EventRow {
 const LABELS: Record<string, string> = {
   "system.pinged": "agent loop checked",
   "document.uploaded": "document uploaded",
+  "document.opened": "opened a document to read it",
   "document.extracted": "read a document into your profile",
   "document.unreadable": "couldn't read a document",
   "profile.patched": "updated your profile",
@@ -33,6 +34,7 @@ const LABELS: Record<string, string> = {
   "references.requested": "drafted a request to a referee",
   "advice.destinations": "suggested more countries to study in",
   "scholarships.found": "found scholarships that match you",
+  "funding.matched": "put scholarships you can apply for on your list",
   "application.prepare_requested": "started preparing an application",
   "application.planned": "wrote the application strategy",
   "artifact.drafted": "drafted an essay",

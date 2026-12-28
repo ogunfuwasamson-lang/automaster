@@ -5,6 +5,7 @@
 // only for the universities on the student's list. the pure parts are exported for tests.
 import { ORIGINS } from "@/content/countries";
 import { wholePot } from "@/lib/funding-pages";
+import { searchFields } from "@/lib/profile";
 
 export type Level = "master" | "phd" | "bachelor";
 export type Fit = "strong" | "possible" | "long_shot";
@@ -62,14 +63,20 @@ export interface Wants {
   today: string; // YYYY-MM-DD
 }
 
+// no field named: their latest degree's subject counts, as it does for programmes (lib/profile searchFields)
 export function wantsOf(
-  p: { identity: { citizenship: string | null; other_citizenship?: string | null }; goals: { study_level: string | null; fields: string[] | null }; preferences: { regions: string[] | null } },
+  p: {
+    identity: { citizenship: string | null; other_citizenship?: string | null };
+    goals: { study_level: string | null; fields: string[] | null };
+    preferences: { regions: string[] | null };
+    education?: { field?: string | null; end?: string | null }[] | null;
+  },
   schools: string[] = [],
   today = new Date().toISOString().slice(0, 10),
 ): Wants {
   const citizenship = [isoOf(p.identity.citizenship), isoOf(p.identity.other_citizenship ?? null)].filter((x): x is string => !!x);
   const hosts = [...new Set((p.preferences.regions ?? []).flatMap((r) => REGION_HOSTS[r] ?? []))];
-  return { citizenship, level: LEVELS[p.goals.study_level ?? "masters"] ?? "master", hosts, fields: fieldsOf(p.goals.fields), schools: schools.map((s) => s.toLowerCase()), today };
+  return { citizenship, level: LEVELS[p.goals.study_level ?? "masters"] ?? "master", hosts, fields: fieldsOf(searchFields(p)), schools: schools.map((s) => s.toLowerCase()), today };
 }
 
 export interface CatalogRow {
