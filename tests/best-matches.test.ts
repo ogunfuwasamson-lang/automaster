@@ -1,0 +1,129 @@
+import { describe, expect, it } from "vitest";
+import { awardLine, bestEmail, bestText, bestWhatsApp, pickAwards, pickProgrammes, type Best, type BestAward, type BestProgramme } from "@/lib/best-rules";
+import { matchesNudge, rankNudges, TEMPLATES } from "@/lib/whatsapp-rules";
+import { emailHtml } from "@/lib/email-layout";
+
+const today = "2026-12-29";
+const prog = (p: Partial<BestProgramme>): BestProgramme => ({ id: "a1", name: "MSc Public Health", school: "University of Leeds", country: "United Kingdom", deadline: "2027-01-15", fit: null, funding: null, ...p });
+const award = (a: Partial<BestAward>): BestAward => ({ id: "f1", name: "Stipendium Hungaricum 2027/2028", sponsor: "Government of Hungary", deadline: "2027-02-01", opens: null, full: true, amountUsd: null, covers: ["tuition", "stipend"], who: "For citizens of Ethiopia and some other countries.", score: 9, ...a });
+
+describe("the two programmes", () => {
+  it("takes the best fit at two different schools, and never one about to close", () => {
+    const rows = [
+      prog({ id: "late", school: "Closing", deadline: "2026-12-31", fit: 99 }),
+      prog({ id: "low", school: "Low fit", fit: 40 }),
+      prog({ id: "top", school: "Top", fit: 92 }),
+      prog({ id: "top2", school: "top", name: "MSc Epidemiology", fit: 90 }),
+      prog({ id: "second", school: "Second", fit: 80 }),
+    ];
+    expect(pickProgrammes(rows, today).map((r) => r.id)).toEqual(["top", "second"]);
+  });
+  it("keeps the library's own order when nothing has a score, with a known date first", () => {
+    const rows = [prog({ id: "x", school: "X", deadline: null }), prog({ id: "y", school: "Y" }), prog({ id: "z", school: "Z" })];
+    expect(pickProgrammes(rows, today).map((r) => r.id)).toEqual(["y", "z"]);
+  });
+  it("offers a second one at the same school only when there's nothing else", () => {
+    expect(pickProgrammes([prog({ id: "1" }), prog({ id: "2" })], today).map((r) => r.id)).toEqual(["1", "2"]);
+  });
+});
+
+describe("the two scholarships", () => {
+  it("puts one with a date to work to first, and never two from the same funder", () => {
+    const rows = [
+      award({ id: "nodate", sponsor: "Somebody", deadline: null, score: 9 }),
+      award({ id: "hu" }),
+      award({ id: "hu2", name: "Another from Hungary", score: 8.5 }),
+      award({ id: "se", sponsor: "Swedish Institute", deadline: "2027-02-24", score: 8 }),
+      award({ id: "gone", sponsor: "Late", deadline: "2027-01-02", score: 12 }),
+    ];
+    expect(pickAwards(rows, today).map((r) => r.id)).toEqual(["hu", "se"]);
+  });
+  it("prefers one where they want to study, then a full one elsewhere with a date, then one whose date isn't out", () => {
+    const here = award({ id: "here", sponsor: "York University", deadline: "2027-01-27", full: false, score: 4 });
+    const there = award({ id: "there", sponsor: "Hungary", score: 8, outside: "Hungary" });
+    const undated = award({ id: "undated", sponsor: "Somebody", deadline: null, score: 7 });
+    expect(pickAwards([undated, there, here], today).map((r) => r.id)).toEqual(["here", "there"]);
+    expect(pickAwards([undated, { ...there, deadline: null }, { ...undated, id: "anytime", sponsor: "Always", anytime: true }], today)[0].id).toBe("anytime");
+  });
+  it("says what it pays and who it's for, from the record alone", () => {
+    expect(awardLine(award({}))).toBe("Full funding: tuition and a living allowance. For citizens of Ethiopia and some other countries.");
+    expect(awardLine(award({ full: false, amountUsd: 15875, covers: ["tuition"], who: null }))).toBe("Worth about $15,900.");
+    expect(awardLine(award({ full: false, covers: [], who: "Open to international students." }))).toBe("Open to international students.");
+  });
+  it("says what else it asks for, and when it isn't where they wanted to study", () => {
+    const line = (a: Partial<BestAward>) => awardLine(award({ covers: [], who: null, ...a }));
+    expect(line({ needs: "at least 3 years of work experience" })).toBe("Full funding. It asks for at least 3 years of work experience.");
+    expect(line({ needs: "an age limit you'll need to check" })).toBe("Full funding. It has an age limit you'll need to check.");
+    expect(line({ nominated: true })).toBe("Full funding. Your own country has to nominate you too, and it can close earlier.");
+    expect(line({ outside: "Hungary" })).toBe("Full funding. It's in Hungary, outside the places you chose, but it pays for everything.");
+  });
+});
+
+const best: Best = {
+  first: "Ada",
+  programmes: [prog({}), prog({ id: "a2", name: "MSc Global Health", school: "Karolinska Institutet", country: "Sweden", deadline: null, funding: "Funding is possible here" })],
+  awards: [award({}), award({ id: "f2", name: "SI Scholarships for Global Professionals", sponsor: "Swedish Institute", deadline: "2027-02-24", opens: "2027-02-08" })],
+  setup: false,
+};
+
+describe("the message", () => {
+  it("names all four with their dates, and says which closes first", () => {
+    const m = bestEmail(best, today, "https://x.test");
+    expect(m.subject).toBe("Ada, start with these two programmes and two scholarships");
+    const text = bestText(best, today, "https://x.test", "https://x.test/stop");
+    expect(text).toContain("- MSc Public Health (Closes 15 Jan)");
+    expect(text).toContain("- MSc Global Health (Check the date)");
+    expect(text).toContain("- SI Scholarships for Global Professionals (Opens 8 Feb)");
+    expect(text).toContain("Closes 24 February.");
+    expect(text).toContain("University of Leeds closes first, on 15 January. That's 17 days away.");
+    expect(text).toContain("Log in and start: https://x.test/applications/a1");
+    expect(text).toContain("Every school and funder makes its own decision");
+    expect(text).toContain("Stop these emails: https://x.test/stop");
+    expect(text).not.toMatch(/undefined|null|NaN/);
+  });
+  it("copes with one of each, or only scholarships", () => {
+    const one = bestEmail({ ...best, first: null, programmes: best.programmes.slice(0, 1), awards: best.awards.slice(0, 1) }, today, "https://x.test");
+    expect(one.subject).toBe("Start with this programme and this scholarship");
+    expect(bestEmail({ ...best, programmes: best.programmes.slice(0, 1) }, today, "https://x.test").subject).toBe("Ada, start with this programme and these two scholarships");
+    const only = bestEmail({ ...best, programmes: [] }, today, "https://x.test");
+    expect(only.subject).toBe("Ada, start with these two scholarships");
+    expect(JSON.stringify(only.blocks)).toContain("/shortlist?view=scholarships");
+  });
+  it("asks for the two missing answers when there's nothing to match on", () => {
+    const m = bestEmail({ first: null, programmes: [], awards: [award({})], setup: true }, today, "https://x.test");
+    expect(m.subject).toBe("Two answers and you'll see your matches");
+    expect(JSON.stringify(m.blocks)).toContain("https://x.test/onboarding");
+    expect(emailHtml({ headline: m.headline, blocks: m.blocks })).toContain("Stipendium Hungaricum");
+  });
+});
+
+describe("on WhatsApp", () => {
+  const all = new Set<string>(Object.values(TEMPLATES));
+  it("says the same four things, on one line each", () => {
+    const n = matchesNudge({ campaign: "c", ...best }, "Ada", today, all)!;
+    expect(n.template).toBe(TEMPLATES.matches);
+    expect(n.path).toBe("shortlist");
+    expect(n.params[1]).toBe("MSc Public Health at University of Leeds and MSc Global Health at Karolinska Institutet");
+    expect(n.params[2]).toContain("Stipendium Hungaricum 2027/2028 (closes 1 February)");
+    expect(n.params[3]).toBe("15 January 2027");
+    expect(n.params.join("")).not.toMatch(/\n|\t| {4}/);
+  });
+  it("uses the weekly update until Meta approves the new message", () => {
+    const n = matchesNudge({ campaign: "c", ...best }, "Ada", today, new Set([TEMPLATES.weekly]))!;
+    expect(n.template).toBe(TEMPLATES.weekly);
+    expect(n.params[1]).toContain("your best matches are MSc Public Health");
+    expect(n.params[2]).toBe("log in at tryivyward.com today and start with University of Leeds, which closes on 15 January");
+    expect(matchesNudge({ campaign: "c", ...best }, "Ada", today, new Set())).toBeNull();
+  });
+  it("asks someone who hasn't finished setting up to answer in the chat", () => {
+    const n = matchesNudge({ campaign: "c", programmes: [], awards: best.awards, setup: true }, "", today, all)!;
+    expect(n.template).toBe(TEMPLATES.weekly);
+    expect(n.params[0]).toBe("there");
+    expect(n.params[2]).toContain("answer two quick questions");
+  });
+  it("comes after a deadline in the next three days and before everything else", () => {
+    const apps = [{ id: "d", school: "Leeds", status: "preparing", deadline: "2026-12-31" }] as unknown as Parameters<typeof rankNudges>[0]["apps"];
+    const ranked = rankNudges({ apps, appDoc: null } as unknown as Parameters<typeof rankNudges>[0], null, "Ada", today, all, {}, { credits: true, best: { campaign: "c", ...best } });
+    expect(ranked.map((n) => n.key.split(":")[0])).toEqual(["deadline", "matches", "credits"]);
+  });
+});

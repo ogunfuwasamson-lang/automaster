@@ -210,19 +210,20 @@
   "source_type": "database",
   "country": null,
   "terms": "robots.txt disallows /search/ and system folders; catalogue pages allowed; programme sites read once each",
-  "collected_at": "2026-12-05T04:18:54+00:00",
-  "records": 195,
+  "collected_at": "2026-12-28T18:41:56+00:00",
+  "records": 200,
   "rejected": 0,
   "by_status": {
-   "unknown": 144,
-   "open": 51
+   "unknown": 123,
+   "open": 77
   },
-  "intl_eligible": 195,
-  "sha256": "32be3bbeb0aaf3fa1a598e6e33e6957401071396a428218850a76eaef240d610",
   "by_category": {
-   "scholarship": 195
+   "scholarship": 200
   },
-  "needs_review": 0
+  "needs_review": 0,
+  "intl_eligible": 200,
+  "sha256": "ef20dea60fdccb750fcbcc040f4417813f2ee9ac7449f4299a7cb808e52ce0fd",
+  "parts": 1
  },
  "flagship": {
   "name": "Flagship scholarships (official pages, checked)",
@@ -351,6 +352,29 @@
    "apprenticeship": 1816
   },
   "needs_review": 0
+ },
+ "opencalls": {
+  "name": "Open calls (each funder's own page, checked)",
+  "url": "https://tryivyward.com/scholarships",
+  "publisher": "each funder's or university's official page",
+  "source_type": "manual",
+  "terms": "facts quoted from each official page; every quote and closing date is confirmed on the live page at each run",
+  "collected_at": "2026-12-28T18:39:54+00:00",
+  "records": 24,
+  "rejected": 0,
+  "by_status": {
+   "upcoming": 3,
+   "open": 21
+  },
+  "by_category": {
+   "scholarship": 15,
+   "fee_waiver": 6,
+   "tuition_discount": 3
+  },
+  "needs_review": 0,
+  "intl_eligible": 24,
+  "sha256": "91d09ea2238012bad085b024c4f83cda904bd1911248b85db929c30327eb9cb4",
+  "parts": 1
  },
  "prodigy": {
   "name": "Prodigy Finance international student loans, by school",

@@ -5,10 +5,10 @@ import { admin } from "@/lib/supabase/admin";
 import { logEvent } from "@/lib/events";
 import { localHour } from "@/lib/activity";
 import { loadToday } from "@/lib/today-data";
-import { approvedTemplates, markRead, sendTemplate, sendText, whatsappReady } from "@/lib/whatsapp";
+import { approvedTemplates, markRead, sendTemplate, sendText, submitTemplate, whatsappReady } from "@/lib/whatsapp";
 import { chat, getFlow, onboardStep, resumeSetup, send, sendShortlist, signup, type Msg } from "@/lib/whatsapp-onboard";
 import * as F from "@/lib/whatsapp-flow";
-import { codeIn, codeUse, DIAL_FOR, followupText, inWindow, isStart, isStop, linkUrl, masked, maskEmail, newCode, phoneFrom, rankNudges, shouldSend, TEMPLATES, weeklySummary, type Contact, type PreNudge } from "@/lib/whatsapp-rules";
+import { codeIn, codeUse, DIAL_FOR, followupText, inWindow, isStart, isStop, linkUrl, masked, maskEmail, newCode, phoneFrom, rankNudges, shouldSend, TEMPLATES, TEMPLATE_DEFS, weeklySummary, type Contact, type PreNudge } from "@/lib/whatsapp-rules";
 import { SITE } from "@/lib/site";
 import { every } from "@/lib/paging";
 import { emailHtml } from "@/lib/email-layout";
@@ -356,7 +356,29 @@ async function preNudgeFor(userId: string, apps: { status: string }[], next: str
   const week = sunday ? weeklySummary(apps, next) : null;
   const localDay = new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(now);
   const f = fresh?.[0];
-  return { form, credits, submitted: f ? { appId: f.id as string, school: school(f) } : null, weekly: week ? { week: localDay, ...week } : null };
+  // their best matches, emailed in the last few days: the same four things here (lib/best-matches)
+  const { data: told } = await db().from("events").select("context").eq("user_id", userId).eq("action", "matches.sent").gte("created_at", new Date(now.getTime() - 4 * 86_400_000).toISOString()).order("created_at", { ascending: false }).limit(1).maybeSingle();
+  const best = (told?.context as unknown as PreNudge["best"]) ?? null;
+  return { form, credits, submitted: f ? { appId: f.id as string, school: school(f) } : null, weekly: week ? { week: localDay, ...week } : null, best };
+}
+
+// a template Meta hasn't been sent goes for its review by itself, once (it used to wait for someone to press the button
+// in Admin). what Meta said is kept beside its name
+async function sendNewTemplates(live: Set<string>): Promise<void> {
+  const missing = TEMPLATE_DEFS.filter((t) => !live.has(t.name));
+  if (!missing.length || !live.size) return; // none at all: Meta didn't answer this time
+  const KEY = "whatsapp:templates";
+  const { data } = await db().from("billing_settings").select("value").eq("key", KEY).maybeSingle();
+  let asked: Record<string, string> = {};
+  try {
+    asked = JSON.parse((data?.value as string | undefined) ?? "{}") as Record<string, string>;
+  } catch {
+    asked = {};
+  }
+  const fresh = missing.filter((t) => !(t.name in asked));
+  if (!fresh.length) return;
+  for (const t of fresh) asked[t.name] = await submitTemplate(t).then((r) => r.status ?? "sent", (e) => String(e).slice(0, 200));
+  await db().from("billing_settings").upsert({ key: KEY, value: JSON.stringify(asked) });
 }
 
 // how often each message went to them lately, by key (the sweep's own log)
@@ -379,6 +401,7 @@ export async function sweepWhatsApp(now = new Date()): Promise<{ checked: number
     db().from("whatsapp_contacts").select("user_id, code, status, phone, last_sent_at, last_sent_key, last_inbound_at").eq("status", "active").not("phone", "is", null).order("user_id").range(a, b),
   );
   const live = await approvedTemplates();
+  await sendNewTemplates(live).catch(counted("whatsappSend", undefined));
   let sent = 0;
   for (const c of data as unknown as Row[]) {
     // cheap checks before loading anything: one message we start a day, and daytime where they are

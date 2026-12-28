@@ -38,6 +38,8 @@ def files_of(key, root=DATA):
         out += sorted(os.path.join(key, n) for n in os.listdir(parts) if n.startswith("part-"))
     if os.path.exists(os.path.join(root, "rejected", f"{key}.json")):
         out.append(os.path.join("rejected", f"{key}.json"))
+    if key == "opencalls" and os.path.exists(os.path.join(root, "dates.json")):
+        out.append("dates.json")  # this year's dates and closed rounds, for the other sources' awards
     return out
 
 

@@ -55,11 +55,16 @@ def page(f, url):
 
 
 def countries_named(text, home="GB"):
-    t = " " + norm_for_match(re.sub(r"northern ireland", " ", text, flags=re.I)) + " "  # a part of the UK, not Ireland
+    """the countries a page names. the longest name goes first and is used up, so "DR Congo" isn't also Congo, "South
+    Sudan" isn't Sudan, and "Latin America" isn't the United States."""
+    t = re.sub(r"northern ireland|\b(latin|central|south|north)\s+america\b", " ", text, flags=re.I)  # a part of the UK, not Ireland; regions
+    t = " " + norm_for_match(t) + " "
+    names = sorted({(norm_for_match(n), code) for code, c in COUNTRIES.items() for n in c["names"] if len(norm_for_match(n)) > 3}, key=lambda x: (-len(x[0]), x))
     out = set()
-    for code, c in COUNTRIES.items():
-        if any(len(norm_for_match(n)) > 3 and f" {norm_for_match(n)} " in t for n in c["names"]):
+    for name, code in names:
+        if f" {name} " in t:
             out.add(code)
+            t = t.replace(f" {name} ", "  ")
     return sorted(out - {home})  # the host country itself is never an applicant country
 
 

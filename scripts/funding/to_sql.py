@@ -22,6 +22,7 @@ import os
 import re
 import sys
 import unicodedata
+from datetime import date
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "..", "data", "funding")
@@ -60,6 +61,31 @@ def apply_reviews(records, reviews):
         else:
             r["review_state"] = rv["outcome"]  # rejected or needs_review
     return records
+
+
+def apply_dates(key, records):
+    """this year's dates for awards whose own source gives none (src_open_calls.py found them on the official page):
+    used while they're ahead, and never over a later date the source gives itself. an award whose round is over is
+    closed until the day its next one may open, so nobody is sent to it in between."""
+    path = os.path.join(DATA, "dates.json")
+    if not os.path.exists(path):
+        return 0
+    with open(path, encoding="utf-8") as f:
+        dates = json.load(f)
+    today, n = date.today().isoformat(), 0
+    for r in records:
+        d = dates.get(f"{key}/{r['source_ref']}") or dates.get(f"{key}/*")
+        if d and d.get("closed"):
+            if d["until"] > today and (r.get("deadline") or "") < today:
+                r.update(status="closed", rolling=False, evidence={**(r.get("evidence") or {}), "closed": d["words"], "closed_page": d["page"]})
+                n += 1
+            continue
+        if not d or d["deadline"] < today or (r.get("deadline") or "") >= today:
+            continue
+        r.update(opens_on=d["opens_on"], deadline=d["deadline"], rolling=False, status="upcoming" if (d["opens_on"] or "") > today else "open",
+                 deadlines=[{"date": d["deadline"], "label": d["words"]}], evidence={**(r.get("evidence") or {}), "deadline": d["words"], "deadline_page": d["page"]})
+        n += 1
+    return n
 
 
 def row(r):
@@ -155,24 +181,31 @@ def unique_slugs(records, source):
     return records
 
 
+def prepared(key):
+    """a source's records as they're loaded: its file or parts, the hand checks, one slug each, then this year's dates and
+    the rounds that are over. load_api.py uses the same, so the two ways of loading can't differ."""
+    parts = os.path.join(DATA, key)
+    files = sorted(os.path.join(parts, n) for n in os.listdir(parts) if n.startswith("part-")) if os.path.isdir(parts) else []
+    records = []
+    for path in files or [os.path.join(DATA, f"{key}.jsonl.gz")]:  # a big source is split into parts
+        with gzip.open(path, "rt", encoding="utf-8") as f:
+            records.extend(json.loads(line) for line in f)
+    reviews = reviews_for(key)
+    records = unique_slugs(apply_reviews(records, reviews), key)
+    return records, reviews, apply_dates(key, records)
+
+
 def main():
     out_dir = sys.argv[1]
     os.makedirs(out_dir, exist_ok=True)
     manifest = json.load(open(os.path.join(DATA, "sources.json"), encoding="utf-8"))
     keys = sys.argv[2:] or sorted(manifest)
     for key in keys:
-        parts = os.path.join(DATA, key)
-        files = sorted(os.path.join(parts, n) for n in os.listdir(parts) if n.startswith("part-")) if os.path.isdir(parts) else []
-        records = []
-        for path in files or [os.path.join(DATA, f"{key}.jsonl.gz")]:  # a big source is split into parts
-            with gzip.open(path, "rt", encoding="utf-8") as f:
-                records.extend(json.loads(line) for line in f)
-        reviews = reviews_for(key)
-        records = unique_slugs(apply_reviews(records, reviews), key)
+        records, reviews, dated = prepared(key)
         path = os.path.join(out_dir, f"{key}.sql")
         with open(path, "w", encoding="utf-8") as f:
             f.write(source_sql(key, manifest[key], records, reviews))
-        print(f"{key}: {len(records)} records, {len(reviews)} reviews -> {path}")
+        print(f"{key}: {len(records)} records, {len(reviews)} reviews{f', {dated} dated' if dated else ''} -> {path}")
 
 
 if __name__ == "__main__":

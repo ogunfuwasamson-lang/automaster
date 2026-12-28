@@ -1,5 +1,6 @@
 import type { Task, TodayInput } from "@/lib/today";
 import { inSentence } from "@/lib/doc-checklist";
+import { bestWhatsApp } from "@/lib/best-rules";
 
 // WhatsApp updates (founder, 26 nov 2026; widened 6 dec 2026 to every kind of stop): a message when something needs
 // the applicant, about that one thing, at most one we start a day, never while they're using Ivyward. each kind of
@@ -28,6 +29,9 @@ export const TEMPLATES = {
   credits: "agents_paused_credits", // {{1}}; button: the credits page
   submitted: "application_submitted", // {{1}}, {{2}} school; button: the application
   weekly: "weekly_applications_update", // {{1}}, {{2}} where things stand, {{3}} the next step
+  // their best matches (lib/best-matches): {{1}}, {{2}} the programmes, {{3}} the scholarships, {{4}} the first closing
+  // date; button: the shortlist. Ivyward submits it itself; until Meta approves it, the weekly update carries the same
+  matches: "closest_matches_update",
 } as const;
 
 // templates Ivyward submits to Meta itself (agents/whatsapp "templates"): what each says, with an example for review.
@@ -125,6 +129,13 @@ export const TEMPLATE_DEFS: TemplateDef[] = [
     body: "Hi {{1}}, here is where your applications stand this week: {{2}}. Your next step: {{3}}. Reply *status* for the details.",
     example: ["Abebe", "6 on your shortlist, 1 being written, 1 ready to sign", "sign your University of Toronto application"],
   },
+  {
+    name: TEMPLATES.matches,
+    category: "UTILITY",
+    body: "Hi {{1}}, an update on your Ivyward shortlist. Your closest matches are {{2}}. Scholarships you can apply for: {{3}}. The first closing date is {{4}}. Open your shortlist to see what each one asks for.",
+    example: ["Abebe", "MSc Public Health at the University of Leeds and MSc Global Health at Karolinska Institutet", "Stipendium Hungaricum (closes 1 February) and SI Global Professionals (closes 24 February)", "15 January 2027"],
+    url: { text: "Open my shortlist", example: "shortlist" },
+  },
 ];
 
 // ---- linking by their number (lib/whatsapp-server connectByMessage) ----
@@ -199,12 +210,25 @@ export type PreNudge = {
   credits?: boolean; // agent work stopped until the account has credits
   submitted?: { appId: string; school: string } | null; // submitted in the last few days
   weekly?: { week: string; summary: string; next: string } | null; // Sunday evening, where they are
+  best?: ({ campaign: string } & Parameters<typeof bestWhatsApp>[0]) | null; // their best matches, just emailed
 };
 
 // the deadline buckets: one message each, at 14, 7, 3 and 1 days out
 const bucketOf = (left: number) => (left <= 1 ? "1" : left <= 3 ? "3" : left <= 7 ? "7" : "14");
 // open applications a deadline message is about: being written, written, or signed and not yet in
 const OPEN = new Set(["preparing", "ready_for_review", "packet_approved"]);
+
+// their two best programmes and scholarships, once per campaign: the same four the email named (lib/best-matches). its
+// values are longer than the others', so they're shortened by name in lib/best-rules, not cut here
+export function matchesNudge(b: { campaign: string } & Parameters<typeof bestWhatsApp>[0], first: string, today: string, live?: Set<string>): Nudge | null {
+  const has = (t: string) => !live || live.has(t);
+  const name = clean(first || "there");
+  const w = bestWhatsApp(b, today);
+  const key = `matches:${b.campaign}`;
+  if (!b.setup && w.matches && w.awards && w.first && has(TEMPLATES.matches)) return { key, template: TEMPLATES.matches, params: [name, w.matches, w.awards, w.first], path: "shortlist", urgent: false };
+  if (has(TEMPLATES.weekly) && w.summary && w.next) return { key, template: TEMPLATES.weekly, params: [name, w.summary, w.next], path: null, urgent: false };
+  return null;
+}
 
 // everything worth a message, most pressing first. the sweep sends the first one its rules allow (shouldSend), so
 // a message that's been sent as often as it may be gives way to the next
@@ -224,6 +248,8 @@ export function rankNudges(i: Pick<TodayInput, "apps" | "appDoc">, pendingAdmiss
     return { key: `deadline:${a.id}:${bucketOf(left)}`, template: TEMPLATES.deadline, params: [name, clean(short(a.school)), day(a.deadline!)], path: `applications/${a.id}`, urgent: left <= 3 };
   };
   for (const a of open.filter((x) => daysTo(x.deadline!, today) <= 3)) out.push(deadline(a));
+  const best = pre.best ? matchesNudge(pre.best, first, today, live) : null;
+  if (best) out.push(best);
   // a signed application's form waiting on them: nothing else gets it submitted
   const f = pre.form;
   if (f) {

@@ -57,6 +57,7 @@ Unreachable from this session's network: deutschlandstipendium.de and bmftr.bund
 | `to_sql.py` | builds idempotent SQL from the data files (upsert on source and source_ref, so ids survive reloads) |
 | `../../data/funding/<source>.jsonl.gz` | the collected records, one JSON line each, sorted and reproducible |
 | `../../data/funding/sources.json` | the manifest: per source, when it was collected, counts by status, checksum |
+| `../../data/funding/dates.json` | this year's dates for awards whose own source gives none, and the rounds that are over, with the official page and its words (written by `src_open_calls.py`, applied by `to_sql.py`: a date while it's ahead, "closed" until the day given) |
 | `../../.github/workflows/load-funding.yml` | loads the files into Supabase (Actions > Load funding catalog), after migration 0042 |
 | `../../src/agents/funding.ts`, `../../src/lib/funding-check.ts` | the quarterly recheck (below) |
 
@@ -72,7 +73,8 @@ Each collector rewrites its data file and its manifest line; re-running is safe.
 | `campusfrance` | CampusBourses (Campus France) | 379 | the catalogue's own data service; "Apply before" is its deadline; programmes whose last call closed over a year ago are `needs_review` |
 | `academicworks` | universities' AcademicWorks portals (US, Canada), including each portal's list of outside scholarships (`--external`, kept once with every portal that lists it) | growing | incremental: an award read in full is reused while its listing line is unchanged; portals found by `academicworks_find.py` |
 | `uq` | The University of Queensland's own scholarship pages | 402 | domestic and international; Study Australia leaves UQ to this source |
-| `erasmusmundus` | EACEA's Erasmus Mundus catalogue, plus each programme's own site | 195 | deadlines and contacts where the programme's home page states them |
+| `erasmusmundus` | EACEA's Erasmus Mundus catalogue, plus each programme's own site | 200 | reads each programme's front page and up to five of its own pages about applying and scholarships: the closing date for applying with a scholarship (dates for paying students, answers and events are left out), and `full_funding` only where its own site says the scholarship covers the costs and pays an allowance |
+| `opencalls` | open calls found with a web search, each read on the funder's or university's own page (`src_open_calls.py`) | 24 | each quote and closing date is confirmed on the live page at every run; a call whose page has changed is rejected, not kept. Awards another source already holds get this year's dates through `data/funding/dates.json` instead of a second record. Its `CLOSED` list marks well-known awards whose round is over, from the page's own words, until the next one may open |
 | `chevening` | chevening.org: country pages, partner awards, fellowships | 299 | one record per country (each runs its own competition), each with its page's status |
 | `fulbright` | foreign.fulbrightonline.org country pages | 230 | each country's Foreign Student Program office and website, plus its FLTA program |
 | `swissexcellence` | SERI's A-Z country list (PDF) and scholarship page | 396 | one record per country and type (research fellowship, PhD, arts), with deadline, embassy contact, CHF 2,450 a month, age limit 35 |

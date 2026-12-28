@@ -3,6 +3,7 @@ import * as z from "zod/v4";
 import type { Handler } from "./index";
 import { runStructured } from "@/lib/llm";
 import { logEvent } from "@/lib/events";
+import { sendBest } from "@/lib/best-matches";
 import { runDigest } from "@/lib/digest";
 import { checkInbox } from "@/lib/inbox";
 import { admin } from "@/lib/supabase/admin";
@@ -59,6 +60,11 @@ export const system: Record<string, Handler> = {
   // the mail queue (lib/mail-batch): no AI writes these, so they go out while AI is paused
   "mail.digest": async (job) => (staleDigest(job.created_at) ? { skipped: "too late in the day: the next morning's covers it" } : runDigest(job.user_id)),
   "mail.remind": reminder,
+  // their two best programmes and scholarships, once per campaign (lib/best-matches). dry: what it would say, unsent
+  "mail.best_matches": async (job) => {
+    const p = job.payload as { campaign?: string; dry?: boolean; team?: boolean };
+    return p.campaign ? { result: await sendBest(job.user_id, { campaign: p.campaign, dry: !!p.dry, team: !!p.team }) } : { skipped: "no campaign" };
+  },
   // the Monday report, written by a model: a queue of its own ("mail.weekly" is how it was queued until 22 dec 2026)
   "report.weekly": async (job) => runWeekly(job.user_id),
   "mail.weekly": async (job) => runWeekly(job.user_id),
