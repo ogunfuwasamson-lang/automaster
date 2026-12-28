@@ -286,7 +286,7 @@ Questions and documents:
 | File | Role |
 |---|---|
 | `lib/cards.ts`, `lib/card-answer.ts`, `lib/detail-answers.ts`, `lib/ask.ts` | Questions with a fixed form asked as cards (chat panel and profile) and saved straight to the profile with no AI call; the right control for each question |
-| `lib/profile-questions.ts`, `api/profile/answers`, `components/profile/answer-line.tsx`, `lib/study-choices.ts` | The profile's own questions, answered by hand where they stand: one for every gap `lib/profile.ts` finds and for the lines beside them. No AI call, so a profile can be finished while the agents are paused; the degrees and start dates to pick from |
+| `lib/profile-questions.ts`, `api/profile/answers`, `components/profile/answer-line.tsx`, `lib/study-choices.ts` | The profile's own questions, answered by hand where they stand: one for every gap `lib/profile.ts` finds and for the lines beside them. No AI call, so a profile can be finished while the agents are paused; the phone apps ask the same ones (`questionsOf` in `lib/app/you.ts`); the degrees and start dates to pick from |
 | `lib/sharpen.ts`, `lib/open-scholarships.ts` | "Sharpen your matches": the few facts that decide which programmes and scholarships fit; the big scholarships a citizenship opens |
 | `lib/doc-checklist.ts`, `lib/doc-data.ts` | The documents one application needs, which the applicant has, and a way through for the rest; whether a paper has been read, is being read, or waits for the agents (`docState`) |
 | `lib/readable-file.ts`, `lib/upload-client.ts` | Which files the agents can read, checked before and after upload |

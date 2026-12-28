@@ -59,7 +59,7 @@ empty `304`.
 | `shortlist`, `programmes/{id}`, `scholarships/{id}` | what fits, and why |
 | `move` | offers first; then money, visa, travel, the city |
 | `practice` | practice interviews: all, or `?application=` one |
-| `profile`, `profile/chapters/{id}`, `cvs`, `documents`, `documents/{id}` | what every form gets filled in from; `cvs` is the CV made for each school. a paper's `state` is `reading` for its first minute, and `waiting` when its turn was missed or the agents can't read right now |
+| `profile`, `profile/chapters/{id}`, `cvs`, `documents`, `documents/{id}` | what every form gets filled in from; `cvs` is the CV made for each school. a paper's `state` is `reading` for its first minute, and `waiting` when its turn was missed or the agents can't read right now. `profile.questions` are the lines answered by hand: what's missing first (`open`), each with the control it wants (`kind`), saved with `POST /api/profile/answers {key, value}` or passed over with `{key, skip: true}`. No AI, so a profile can be finished while the agents rest |
 | `credits`, `logins`, `settings`, `reports`, `reports/{id}` | the rest of their own things. `credits` has no prices: on a phone those are the store's |
 | `onboarding`, `onboarding/first` | setting up, and the first matches |
 | `widget` | the Home Screen widget |

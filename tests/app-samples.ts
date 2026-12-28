@@ -565,6 +565,15 @@ const cards: T.ChapterCard[] = (
 ).map(([id, title, style, done, total]) => ({ id, title, blurb: "", style, done, total }));
 const toldAt = (id: string, app: string, essay: string) => ({ id, applicationId: app, school: seven.find((x) => x.id === app)!, essay });
 const detail = (key: string, label: string, value: string | null, kind: T.DetailKind = "text", hint: string | null = null, options: string[] = []) => ({ key, label, ask: label, kind, options, hint, value });
+// the profile's questions as the server words them (lib/profile-questions)
+type Asked = T.Profile["questions"][number];
+const askedBy = (key: string, label: string, ask: string, kind: Asked["kind"], more: Partial<Asked> = {}): Asked => ({ key, label, ask, hint: null, kind, options: [], other: false, none: null, most: null, must: false, said: [], shown: null, open: false, ...more });
+const picks = (xs: ([string, string] | string)[]) => xs.map((x) => (typeof x === "string" ? { value: x, label: x } : { value: x[0], label: x[1] }));
+const askedLines = (places: string[] | null, most: string | null, fees: string | null) => [
+  askedBy("preferences.locations", "Locations", "Which countries or cities would you like most?", "list", { hint: "Put a comma between them.", most: 12, none: "No preference", said: places ?? [], shown: places && places.join(" and "), open: !places }),
+  askedBy("preferences.max_applications", "Applications", "How many applications do you want to send?", "number", { most: 50, said: most ? [most] : [], shown: most, open: !most }),
+  askedBy("funding.application_fee_budget_usd", "Fee budget", "How much can you spend on application fees in total?", "money", { hint: "In US dollars. Put 0 if you only want schools with no fee, or a fee waiver.", most: 20_000, said: fees ? [fees] : [], shown: fees && `$${fees}`, open: !fees }),
+];
 const profile: T.Profile = {
   name: "Ada Okafor",
   firstName: "Ada",
@@ -621,6 +630,7 @@ const profile: T.Profile = {
   ],
   chapters: cards,
   gaps: [{ key: "failure", ask: "A time something went wrong, and what you learned" }, { key: "three_words", ask: "How would your closest friend describe you, in three words?" }, { key: "unfinished", ask: "Have you ever left a degree unfinished?" }],
+  questions: askedLines(["Toronto", "Amsterdam"], "8", "400"),
   conflicts: [{ id: "year", title: "Which year did you finish?", name: null, body: "Your CV says 2016 and your transcript says 2017.", options: ["2016", "2017"], from: ["Your CV", "Your transcript"], paper: { kind: "degree_certificate", label: "Scan your certificate" } }],
   regions,
   learned: [
@@ -629,6 +639,30 @@ const profile: T.Profile = {
     { id: "ls-3", about: "shortlist", text: "You want a big city." },
     { id: "ls-4", about: "essays", text: "You write programme, not program." },
     { id: "ls-5", about: "essays", text: "You leave out the 2018 team move." },
+  ],
+};
+// the same person on their first evening: signed up in a minute, with no CV yet
+const profileFirst: T.Profile = {
+  ...profile,
+  ready: 22,
+  complete: 38,
+  goals: { ...profile.goals, fields: ["Product management"], degrees: [], avoid: [], need: null, budget: null, later: null, why: null, most: null },
+  work: [],
+  education: [],
+  tests: [],
+  skills: [],
+  stories: [],
+  referees: [],
+  conflicts: [],
+  learned: [],
+  gaps: [{ key: "goals.degree_types", ask: "Which degrees would you consider?" }],
+  questions: [
+    askedBy("goals.degree_types", "Degree types", "Which degrees would you consider?", "choices", { hint: "Pick as many as you like.", options: picks(["MS / MSc", "MA", "MBA", "MiM", "MEng", "MPhil (research)", "MRes", "LLM", "MPP / MPA", "MFA", "MPH", "MEd"]), other: true, most: 12, open: true }),
+    askedBy("funding.need", "Need", "How will you pay for it?", "choice", { hint: "Programmes where full funding is realistic move to the top if you need it.", options: picks([["full", "I need full funding"], ["partial", "Partial funding would work"], ["self", "I can pay"]]), open: true }),
+    askedBy("education", "Education", "Where did you last study?", "school", { open: true }),
+    askedBy("goals.why_masters", "Why this degree", "Why this degree, and why now?", "long", { hint: "A few sentences in your own words. Your essays build on this.", open: true }),
+    askedBy("recommenders.count_lined_up", "Recommenders", "How many people can write you a recommendation?", "number", { hint: "Teachers, supervisors or managers. Their names go under Details and references.", most: 10, open: true }),
+    ...askedLines(null, null, null),
   ],
 };
 const question = (key: string, label: string, text: string, kind: T.DetailKind, value: string | null, options: string[] = []): T.Chapter["questions"][number] => ({ key, label, ask: text, kind, options, hint: null, value, skipped: false });
@@ -1112,8 +1146,8 @@ export const samples: Record<string, object> = {
   "applications/kingsbridge/packet": packet, "applications/corran/packet": packetShort, "applications/ashby/packet": packetClosed, "applications/halden/packet": packetUnread, "applications/kingsbridge/plan": plan, "applications/northfield/record": receipt,
   "essays/kb-why": essay, "essays/kb-short": essayShort, "essays/kb-goals": essayGoals,
   shortlist, "shortlist@first": { ...shortlist, programmes: [], awards: [], finding: homeFirst.finding } satisfies T.Shortlist, "programmes/harbourview": programme, "scholarships/aldermere": scholarship,
-  cvs, messages, ...Object.fromEntries(talks.map((t) => [`messages/${t.id}`, t])), "messages/eastmere@asked": talkAsked, ...Object.fromEntries(drafts.map((d) => [`drafts/${d.id}`, d])),
-  documents, "documents/transcript": transcript, "documents/cv": cv, profile, ...Object.fromEntries(chapters.map((c) => [`profile/chapters/${c.id}`, c])),
+  cvs, "cvs@first": { ...cvs, items: [] } satisfies T.Cvs, messages, ...Object.fromEntries(talks.map((t) => [`messages/${t.id}`, t])), "messages/eastmere@asked": talkAsked, ...Object.fromEntries(drafts.map((d) => [`drafts/${d.id}`, d])),
+  documents, "documents/transcript": transcript, "documents/cv": cv, profile, "profile@first": profileFirst, ...Object.fromEntries(chapters.map((c) => [`profile/chapters/${c.id}`, c])),
   credits, settings, logins, reports, "reports/w51": report, practice, move: offers, "move@june": move, onboarding, "onboarding/first": first, widget, config, session,
 };
 
