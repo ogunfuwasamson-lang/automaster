@@ -1,6 +1,7 @@
 import "server-only";
 import { admin } from "@/lib/supabase/admin";
 import { loadProfile } from "@/lib/profile";
+import { levelDoubt } from "@/lib/level-check";
 import { calledFrom } from "@/lib/names";
 import { cleanName } from "@/lib/match-rules";
 import { instantMatches } from "@/lib/matches";
@@ -79,7 +80,7 @@ export async function bestFor(userId: string, now = new Date()): Promise<{ best:
   const { workYears } = wantsOf(like, [], today);
   const chosen = pickAwards(matches.map((m) => awardOf(m, extra.get(m.row.id), from, workYears ?? null)), today);
   return {
-    best: { first: calledFrom(row.portal_details, p.identity.full_name || (row.full_name as string | null), p.identity.citizenship), programmes, awards: chosen, setup },
+    best: { first: calledFrom(row.portal_details, p.identity.full_name || (row.full_name as string | null), p.identity.citizenship), programmes, awards: chosen, setup, doubt: levelDoubt(p, today) },
     placed: rows.some((a) => PLACED.includes(a.status)),
     picks: chosen.map((c) => byId.get(c.id)!).map((m) => (told || !m.row.nationalities.length ? m : { ...m, why: `for citizens of ${place(from) ?? "some countries"}: check that's you; ${m.why}` })),
   };
@@ -138,6 +139,7 @@ export async function sendBest(userId: string, o: { campaign: string; dry?: bool
   if (!best.setup && !best.programmes.length && !best.awards.length) return { skipped: "nothing to show yet" };
   const said = {
     setup: best.setup,
+    ...(best.doubt ? { doubt: true } : {}),
     programmes: best.programmes.map(({ id, name, school, deadline }) => ({ id, name, school, deadline })),
     awards: best.awards.map(({ id, name, deadline }) => ({ id, name, deadline })),
   };

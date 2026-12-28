@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { chipClass } from "@/components/ui/chip";
 import { Button } from "@/components/ui/button";
 import { CITIZENSHIPS } from "@/lib/open-scholarships";
-import type { SharpenQuestion } from "@/lib/sharpen";
+import { passportHint, type SharpenQuestion } from "@/lib/sharpen";
 
 type Open = { name: string; href: string; note: string };
 type State = { next: SharpenQuestion | null; done: number; total: number; scholarships: Open[] };
@@ -15,6 +15,7 @@ type State = { next: SharpenQuestion | null; done: number; total: number; schola
 export function SharpenQuestionView({ q, busy, onAnswer }: { q: SharpenQuestion; busy: boolean; onAnswer: (value: string) => void }) {
   const [country, setCountry] = useState("");
   const [other, setOther] = useState("");
+  const hint = passportHint(country === "other" ? other : country);
   return (
     <div>
       <p className="text-[17px] font-bold leading-snug tracking-[-0.02em]">{q.ask}</p>
@@ -62,6 +63,11 @@ export function SharpenQuestionView({ q, busy, onAnswer }: { q: SharpenQuestion;
           <Button type="submit" variant="secondary" disabled={busy || !(country === "other" ? other.trim() : country)}>
             Save
           </Button>
+          {hint && (
+            <p className="basis-full text-[13.5px] leading-relaxed text-signal" role="status">
+              {hint}
+            </p>
+          )}
         </form>
       )}
       <button type="button" disabled={busy} onClick={() => onAnswer("skip")} className="mt-3 text-[13px] text-muted underline decoration-current/30 underline-offset-4 hover:text-foreground">
