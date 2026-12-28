@@ -1,0 +1,79 @@
+{
+  "id": "2026-12-28-b",
+  "format": "grid",
+  "modelled_on": "ReelFarm library: \"How to study smart...\" (807.9K views), 2x2 photo grid hook, then clean cards with arrow bullets",
+  "title": "Public health masters closing between 6 and 30 January",
+  "caption": "master's in public health with deadlines between 6 and 30 january 🩺 dates checked by ivyward between 28 and 29 november 2026. dates can move, so check each programme's official page before you apply\n\n#publichealth #mph #mastersabroad #studyinuk #studyincanada #internationalstudents #scholarships #studytok",
+  "facts": "Ivyward find_programmes (public health, master's), 28 Dec 2026: Imperial College London Master of Public Health (MPH), next deadline 6 Jan 2027, tuition USD 65,091 a year, full funding rare, GRE not required, official page imperial.ac.uk/study/courses/postgraduate-taught/2027/public-health-masters (checked 28 Nov); University of Toronto Master of Public Health, fall 2027 intake, 15 Jan 2027, full funding rare, GRE not required, English-medium letter case by case (checked 29 Nov); Western University Master of Public Health, course-based professional master's, 30 Jan 2027, full funding rare (checked 28 Nov). Left out: Boston University BA/MPH (undergraduate route), UNSW (April and June deadlines). features.ts finding-programs (free shortlist).",
+  "photos": "Unsplash (Unsplash License): Immo Wegmann, Nathan Dumlao, CDC, Oles Borys",
+  "alt": [
+    "Four photos: a stethoscope and blood pressure gauge, water poured over hands, a scientist pipetting samples in a lab, and people crossing a street, with the text: public health masters closing 6 to 30 January",
+    "UK, Imperial College London: Master of Public Health, closes 6 January 2027. Tuition is about 65,100 US dollars a year. The GRE is not required. Full funding is rare.",
+    "Canada, University of Toronto: Master of Public Health, fall 2027 intake, closes 15 January 2027. The GRE is not required. An English-medium letter is decided case by case. Full funding is rare.",
+    "Canada, Western University: Master of Public Health, a course-based professional master's, closes 30 January 2027. Full funding is rare.",
+    "Do this now: open each official page, check the deadline for your start date, check the English rules, and ask about funding before you pay a fee."
+  ],
+  "slides": [
+    {
+      "type": "hook",
+      "text": "public health masters closing *6 to 30 january*",
+      "images": [
+        "https://images.unsplash.com/photo-1700832082200-af7deeb63d9b?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600",
+        "https://images.unsplash.com/photo-1574482620826-40685ca5ebd2?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600",
+        "https://images.unsplash.com/photo-1579165466949-3180a3d056d5?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600",
+        "https://images.unsplash.com/photo-1769373667286-32020c29b8a2?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+      ]
+    },
+    {
+      "type": "card",
+      "title": "UK: imperial college london",
+      "kicker": "master of public health (MPH)",
+      "items": [
+        "closes *6 january 2027*",
+        "tuition about $65,100 a year",
+        "no GRE needed",
+        "full funding is rare"
+      ],
+      "note": "the soonest one on this list",
+      "bodySize": 46
+    },
+    {
+      "type": "card",
+      "title": "canada: university of toronto",
+      "kicker": "master of public health, fall 2027 intake",
+      "items": [
+        "closes *15 january 2027*",
+        "no GRE needed",
+        "english-medium letter: case by case",
+        "full funding is rare"
+      ],
+      "note": "check the official page for funding",
+      "bodySize": 46
+    },
+    {
+      "type": "card",
+      "title": "canada: western university",
+      "kicker": "master of public health, course-based",
+      "items": [
+        "closes *30 january 2027*",
+        "a professional master's",
+        "full funding is rare"
+      ],
+      "note": "all 2027 deadlines",
+      "bodySize": 46
+    },
+    {
+      "type": "card",
+      "title": "do this now",
+      "kicker": "before you apply anywhere",
+      "items": [
+        "open each programme's official page",
+        "check the deadline for *your* start date",
+        "check the english rules",
+        "ask about funding before you pay a fee"
+      ],
+      "note": "a free shortlist of programmes on tryivyward.com",
+      "bodySize": 44
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "id": "2026-12-28-a",
+  "format": "tips",
+  "modelled_on": "ReelFarm library: \"8 BRUTALLY honest premed tips that no advisor will tell you\" (10.9M views, 790K saves)",
+  "accent": "#ffd166",
+  "title": "7 honest tips for the Mastercard Foundation Scholars Program",
+  "caption": "the mastercard foundation scholars program pays for young africans with financial need to study at partner universities in africa and abroad, at bachelor's and master's level. you don't apply to the foundation: you apply through each partner university, and many partner deadlines fall between november and march for the following autumn, so some are open right now 🌍 details from ivyward's scholarship guide and each partner's official page. rules and dates differ by university, so check your partner's page before you apply\n\n#mastercardfoundation #mastercardfoundationscholars #fullyfundedscholarship #scholarships #studyabroad #africanstudents #internationalstudents #studytok",
+  "facts": "Ivyward find_scholarships (Nigeria, Master's) and scholarship_deadlines, 28 Dec 2026: Mastercard Foundation Scholars Program, status open, fully funded, bachelor's and master's, young Africans with financial need and a commitment to giving back, at partner universities; deadline set by each partner university, often November to March for the following autumn; official page mastercardfdn.org. Site guide src/content/scholarships.ts (updated 31 Oct 2026): partner universities in Africa and abroad such as the University of Edinburgh, the University of Toronto, UBC and McGill; covers tuition and fees, accommodation and a living stipend, travel to and from the university, books, a laptop and other learning materials (varies by partner), leadership development, mentoring and career support; eligibility: citizen of an African country (some partners focus on particular countries), demonstrated financial need, strong academic record and leadership potential, commitment to contribute to Africa's development after graduating; how to apply: choose a partner that offers the programme for your level, apply for admission and complete that university's Mastercard Foundation scholarship form, expect essays on your community, leadership and financial circumstances; tips: show impact in your community with specifics, even small-scale ones; be honest and precise about financial need, partners check it. Page tryivyward.com/scholarships/mastercard-foundation (200 on 28 Dec 2026). features.ts funding (agents find scholarships that match your profile; fee waivers asked for before you pay; you approve every request).",
+  "photos": "Unsplash (Unsplash License): K. Mitch Hodge, Meredith Spencer, Zarif Ali, Yen Vu, Road Ahead, Leon Seibert, Hayes",
+  "alt": [
+    "The School of Divinity at New College, University of Edinburgh, one of the partner universities, with the text: 7 honest tips for the Mastercard Foundation scholarship, fully funded, for young Africans.",
+    "Tip 1: it's for young Africans with financial need. You need to be a citizen of an African country, show financial need, have a strong academic record and leadership potential, and want to give back to Africa. Photo of students walking on a campus.",
+    "Tip 2: you apply through a partner university. There's no single application. Choose a partner university that runs the programme for your level, apply for admission, then fill in its Mastercard Foundation scholarship form. Photo of the University of Toronto at sunset.",
+    "Tip 3: what it covers: tuition and fees, accommodation and a living stipend, travel to and from the university, books and a laptop at some partners, and leadership training and mentoring. Photo of a desk with a laptop and books at night.",
+    "Tip 4: dates are set by each partner, often between November and March for the following autumn. Some are open now, so check each partner's page. Photo of a calendar.",
+    "Tip 5: let Ivyward look for funding, with Ivyward's Mastercard Foundation page on a phone.",
+    "Tip 6: be precise about money. Expect essays about your financial circumstances. Be honest and precise, because partners check it. Photo of a person filling in a form.",
+    "Tip 7: show your community impact. Expect essays on your community and leadership. Give specifics, even small ones. Some partners focus on particular countries, so read the rules first. Photo of volunteers sorting items under a tent."
+  ],
+  "slides": [
+    {
+      "type": "hook",
+      "text": "7 *honest* tips for the mastercard foundation scholarship",
+      "sub": "fully funded, for young africans.",
+      "image": "https://images.unsplash.com/photo-1634037463784-18e762734be7?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "1. it's for young africans with need",
+      "body": "you must be a citizen of an african country and show financial need.\nthey also look for good grades, leadership, and a plan to give back to africa.",
+      "image": "https://images.unsplash.com/photo-1663162550938-60f70fab5d31?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "2. you apply through a university",
+      "body": "there's no single application.\npick a partner university that runs it for your level, apply for admission, then fill in its mastercard foundation scholarship form.",
+      "image": "https://images.unsplash.com/photo-1696380118282-2fc7a09632d3?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "3. what it covers",
+      "body": "tuition and fees.\naccommodation and a living stipend.\ntravel to and from the university.\nat some partners, books and a laptop.\nleadership training and mentoring.",
+      "image": "https://images.unsplash.com/photo-1764096534662-a194a348c4a0?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "4. each partner sets its own date",
+      "body": "many deadlines fall between november and march, for the following autumn.\nsome are open right now, so check each partner's page.",
+      "image": "https://images.unsplash.com/photo-1649298173603-9c95aa950879?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "app",
+      "heading": "5. let ivyward look for funding",
+      "labels": [
+        "agents find scholarships that match your profile",
+        "fee waivers asked for before you pay",
+        "you approve every request"
+      ],
+      "image": {
+        "shot": {
+          "url": "https://tryivyward.com/scholarships/mastercard-foundation",
+          "width": 390,
+          "height": 693,
+          "scale": 3,
+          "scrollY": 0,
+          "wait": 1500
+        }
+      }
+    },
+    {
+      "type": "tip",
+      "heading": "6. be precise about money",
+      "body": "expect essays about your financial circumstances.\nbe honest and precise: partners check it.",
+      "image": "https://images.unsplash.com/photo-1564846824194-346b7871b855?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "7. show your community impact",
+      "body": "expect essays on your community and leadership.\ngive specifics, even small ones.\nsome partners focus on certain countries, so read the rules first.",
+      "image": "https://images.unsplash.com/photo-1783028104792-8506735c0383?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    }
+  ]
+}
