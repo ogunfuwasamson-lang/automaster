@@ -3,7 +3,7 @@ import Link from "next/link";
 import { FACTS, SITE } from "@/lib/site";
 import { FAQ } from "@/lib/faq";
 import { SiteJsonLd } from "@/components/seo/json-ld";
-import { Cta, Faq, LibraryShell } from "@/components/library/library";
+import { Band, Body, Cta, Faq, LibraryShell } from "@/components/library/library";
 
 export const metadata: Metadata = {
   title: "About Ivyward: AI agents for university admissions",
@@ -35,14 +35,13 @@ export default function About() {
   return (
     <LibraryShell crumbs={[["About", "/about"]]}>
       <SiteJsonLd faq={FAQ} />
-      <div className="mx-auto max-w-[760px] px-5 pb-20 pt-12 sm:pt-16">
-        <h1 className="text-[42px] leading-[1.05] sm:text-[58px]">About Ivyward</h1>
-        <p className="mt-6 text-[19px] leading-relaxed">
-          {SITE.name} is a web app that takes international students from their first application to their first day in school. AI agents build your shortlist, write and fact-check your essays, fill in and submit the application forms, and chase the money: application fee waivers, scholarships, assistantships and funding. After an admission, your dashboard walks you through the visa, school fees, housing and travel. It covers bachelor&apos;s, master&apos;s, MBA and PhD programmes in any field, at schools in any country, and it&apos;s built for applicants from Africa, South Asia and the Middle East.
-        </p>
-        <p className="mt-4 text-[17px] leading-relaxed text-muted">
-          Applying abroad is slow, expensive and full of gatekeepers: consultants that cost more than the applications, agents paid by the universities they recommend, and application fees that add up to months of income. Ivyward does the work for a small fee for what it submits and leaves every decision and signature to you.
-        </p>
+      <Band tone="blush" title="About Ivyward" art="seal">
+        <p>{SITE.name} takes international students from their first application to their first day in school.</p>
+      </Band>
+      <Body>
+        <p>AI agents build your shortlist, write and fact-check your essays, fill in and submit the application forms, and chase the money: application fee waivers, scholarships, assistantships and funding. After an admission, your dashboard walks you through the visa, school fees, housing and travel.</p>
+        <p className="mt-4">It covers bachelor&apos;s, master&apos;s, MBA and PhD programmes in any field, at schools in any country, and it&apos;s built for applicants from Africa, South Asia and the Middle East.</p>
+        <p className="mt-4">Applying abroad is slow, expensive and full of gatekeepers: consultants that cost more than the applications, agents paid by the universities they recommend, and application fees that add up to months of income. Ivyward does the work and leaves every decision and signature to you.</p>
 
         <section className="mt-12">
           <h2 className="font-serif text-[30px]">What the agents do</h2>
@@ -93,8 +92,8 @@ export default function About() {
         </section>
 
         <Faq items={FAQ} />
-        <Cta title="Start with your profile" body="Tell Ivyward about yourself once. Your shortlist is free; invite a friend and you both get one application done free." />
-      </div>
+      </Body>
+      <Cta photo="lawn" at="70% 50%" title="Start with your profile" body="Tell Ivyward about yourself once. Your shortlist is free; invite a friend and you both get one application done free." />
     </LibraryShell>
   );
 }

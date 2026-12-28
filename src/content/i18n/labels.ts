@@ -21,7 +21,7 @@ export const L = {
     english: "English",
     ctaTitle: "Laissez les agents faire le travail",
     ctaBody:
-      "Ivyward établit votre liste de programmes, rédige et vérifie vos essais à partir de votre propre parcours, demande les exonérations de frais de dossier, trouve des financements et remplit chaque portail de candidature. Vous relisez et signez. La préparation est gratuite. (L'interface d'Ivyward est en anglais pour l'instant ; les agents remplissent les portails dans la langue de chaque université.)",
+      "Ivyward établit votre liste de programmes, rédige et vérifie vos essais à partir de votre propre parcours, demande les exonérations de frais de dossier, trouve des financements et remplit chaque portail de candidature. Vous relisez et signez. La première candidature est gratuite. (L'interface d'Ivyward est en anglais pour l'instant ; les agents remplissent les portails dans la langue de chaque université.)",
     footer: "Ivyward : des agents IA qui gèrent vos candidatures universitaires, de la liste de programmes à la soumission. Vous relisez et signez tout.",
     breadcrumbRoot: "Ivyward",
     open: "Ouvert",
@@ -48,7 +48,7 @@ export const L = {
     english: "English",
     ctaTitle: "Deja que los agentes hagan el trabajo",
     ctaBody:
-      "Ivyward arma tu lista de programas, redacta y verifica tus ensayos a partir de tu propia trayectoria, pide exenciones de la tasa de solicitud, busca financiamiento y llena cada portal de admisión. Tú revisas y firmas. Preparar es gratis. (Por ahora la interfaz de Ivyward está en inglés; los agentes llenan los portales en el idioma de cada universidad.)",
+      "Ivyward arma tu lista de programas, redacta y verifica tus ensayos a partir de tu propia trayectoria, pide exenciones de la tasa de solicitud, busca financiamiento y llena cada portal de admisión. Tú revisas y firmas. La primera postulación es gratis. (Por ahora la interfaz de Ivyward está en inglés; los agentes llenan los portales en el idioma de cada universidad.)",
     footer: "Ivyward: agentes de IA que gestionan tus postulaciones universitarias, desde la lista de programas hasta el envío. Tú revisas y firmas todo.",
     breadcrumbRoot: "Ivyward",
     open: "Abierta",
@@ -75,7 +75,7 @@ export const L = {
     english: "English",
     ctaTitle: "Deixe os agentes fazerem o trabalho",
     ctaBody:
-      "A Ivyward monta sua lista de programas, redige e verifica seus ensaios a partir da sua própria trajetória, pede isenção da taxa de inscrição, encontra financiamento e preenche cada portal de candidatura. Você revisa e assina. Preparar é grátis. (Por enquanto a interface da Ivyward está em inglês; os agentes preenchem os portais no idioma de cada universidade.)",
+      "A Ivyward monta sua lista de programas, redige e verifica seus ensaios a partir da sua própria trajetória, pede isenção da taxa de inscrição, encontra financiamento e preenche cada portal de candidatura. Você revisa e assina. A primeira candidatura é grátis. (Por enquanto a interface da Ivyward está em inglês; os agentes preenchem os portais no idioma de cada universidade.)",
     footer: "Ivyward: agentes de IA que cuidam das suas candidaturas universitárias, da lista de programas ao envio. Você revisa e assina tudo.",
     breadcrumbRoot: "Ivyward",
     open: "Aberta",
@@ -102,7 +102,7 @@ export const L = {
     english: "English",
     ctaTitle: "دع الوكلاء يقومون بالعمل",
     ctaBody:
-      "يُعِدّ Ivyward قائمة البرامج المناسبة لك، ويكتب مسودات مقالاتك من سيرتك الحقيقية ويتحقق منها، ويطلب الإعفاء من رسوم التقديم، ويبحث عن التمويل، ويملأ كل بوابة تقديم. أنت تراجع وتوقّع. التحضير مجاني. (واجهة Ivyward باللغة الإنجليزية حاليًا؛ ويملأ الوكلاء البوابات بلغة كل جامعة.)",
+      "يُعِدّ Ivyward قائمة البرامج المناسبة لك، ويكتب مسودات مقالاتك من سيرتك الحقيقية ويتحقق منها، ويطلب الإعفاء من رسوم التقديم، ويبحث عن التمويل، ويملأ كل بوابة تقديم. أنت تراجع وتوقّع. طلبك الأول مجاني. (واجهة Ivyward باللغة الإنجليزية حاليًا؛ ويملأ الوكلاء البوابات بلغة كل جامعة.)",
     footer: "Ivyward: وكلاء ذكاء اصطناعي يديرون طلباتك الجامعية من اختيار البرامج حتى الإرسال. أنت تراجع كل شيء وتوقّعه.",
     breadcrumbRoot: "Ivyward",
     open: "متاحة",

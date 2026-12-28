@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LibraryShell } from "@/components/library/library";
+import { Band, Body, LibraryShell } from "@/components/library/library";
 import { AmbassadorForm } from "./form";
 
 export const metadata: Metadata = {
@@ -18,11 +18,10 @@ const WHO = [
 export default function Ambassadors() {
   return (
     <LibraryShell crumbs={[["Ambassadors", "/ambassadors"]]}>
-      <div className="mx-auto max-w-[820px] px-5 pb-20 pt-12 sm:pt-16">
-        <h1 className="text-[42px] leading-[1.05] sm:text-[58px]">Bring your people with you.</h1>
-        <p className="mt-5 max-w-2xl text-[18px] leading-relaxed text-muted">
-          Ivyward ambassadors help students in their university, school or community apply abroad. When someone joins through your link and finishes setup, you both get one application prepared and submitted free.
-        </p>
+      <Band tone="blush" title="Bring your people with you." art="envelope">
+        <p>Ivyward ambassadors help students in their university, school or community apply abroad. When someone joins through your link and finishes setup, you both get one application prepared and submitted free.</p>
+      </Band>
+      <Body>
         <section className="mt-12">
           <h2 className="font-serif text-[28px]">Who it&apos;s for</h2>
           <dl className="mt-4 grid gap-x-10 gap-y-6 sm:grid-cols-2">
@@ -47,7 +46,7 @@ export default function Ambassadors() {
           <h2 className="mb-4 font-serif text-[28px]">Apply</h2>
           <AmbassadorForm />
         </section>
-      </div>
+      </Body>
     </LibraryShell>
   );
 }

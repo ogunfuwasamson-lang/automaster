@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArticleJsonLd, ItemListJsonLd } from "@/components/seo/json-ld";
 import { AlertSignup } from "@/components/growth/alert-signup";
-import { Crumbs, Cta, Faq, LibraryShell, Related, ShortAnswer, longDate } from "@/components/library/library";
+import { Band, Body, Cta, Faq, LibraryShell, Related, ShortAnswer, longDate } from "@/components/library/library";
 import { CALENDAR, CALENDAR_CHECKED, phaseOf, type CalendarEntry } from "@/content/scholarship-calendar";
 import { WhatsAppChannel } from "@/components/growth/whatsapp-channel";
 
@@ -29,27 +29,25 @@ const names = (xs: CalendarEntry[]) => {
 
 function Table({ rows, closed }: { rows: CalendarEntry[]; closed?: boolean }) {
   return (
-    <div className="mt-4 overflow-x-auto rounded-xl border border-line">
-      <table className="w-full min-w-[620px] text-left text-[14.5px]">
-        <thead className="bg-surface">
+    <div className="grid-table">
+      <table>
+        <thead>
           <tr>
-            <th className="px-4 py-2.5 font-semibold">Scholarship</th>
-            <th className="px-4 py-2.5 font-semibold">Who can apply</th>
-            <th className="px-4 py-2.5 font-semibold">{closed ? "2027 round" : "Deadline"}</th>
-            {closed ? <th className="px-4 py-2.5 font-semibold">Next round</th> : null}
+            <th scope="col">Scholarship</th>
+            <th scope="col">Who can apply</th>
+            <th scope="col">{closed ? "2027 round" : "Deadline"}</th>
+            {closed ? <th scope="col">Next round</th> : null}
           </tr>
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.name} className="border-t border-line align-top">
-              <td className="px-4 py-2.5">
-                <Link href={r.href} className="font-medium text-brand underline decoration-current/30 underline-offset-4">
-                  {r.name}
-                </Link>
+            <tr key={r.name}>
+              <td>
+                <Link href={r.href}>{r.name}</Link>
               </td>
-              <td className="px-4 py-2.5 text-muted">{r.who}</td>
-              <td className="px-4 py-2.5">{r.when}</td>
-              {closed ? <td className="px-4 py-2.5 text-muted">{r.next ?? "Check the official page"}</td> : null}
+              <td data-label="Who can apply">{r.who}</td>
+              <td data-label={closed ? "2027 round" : "Deadline"}>{r.when}</td>
+              {closed ? <td data-label="Next round">{r.next ?? "Check the official page"}</td> : null}
             </tr>
           ))}
         </tbody>
@@ -73,10 +71,8 @@ export default function ScholarshipDeadlines() {
     <LibraryShell crumbs={[["Scholarships", "/scholarships"], ["Deadlines", PATH]]}>
       <ArticleJsonLd path={PATH} title={TITLE} description={answer} updated={CALENDAR_CHECKED} faq={faq} about={["scholarship deadlines", "fully funded scholarships 2027"]} />
       <ItemListJsonLd path={PATH} name="Scholarship deadlines for 2027 entry" items={CALENDAR.map((e) => [e.name, e.href])} />
-      <div className="mx-auto max-w-[860px] px-5 pb-20 pt-10 sm:pt-14">
-        <Crumbs items={[["Scholarships", "/scholarships"]]} />
-        <h1 className="mt-5 text-[36px] leading-[1.08] sm:text-[50px]">Scholarship deadlines for 2027 entry</h1>
-        <p className="mt-4 text-[13.5px] text-muted">Checked against the official pages on {longDate(CALENDAR_CHECKED)}</p>
+      <Band tone="sky" trail={[["Scholarships", "/scholarships"]]} title="Scholarship deadlines for 2027 entry" meta={<><p>Checked against the official pages on {longDate(CALENDAR_CHECKED)}</p></>} art="calendar" />
+      <Body wide>
         <ShortAnswer>{answer}</ShortAnswer>
         <WhatsAppChannel variant="compact" className="mt-6" />
 
@@ -104,11 +100,11 @@ export default function ScholarshipDeadlines() {
           </p>
         </div>
 
-        <Cta title="Never miss a scholarship round" body="Ivyward tracks every round of every programme and scholarship on your list, including priority and funding deadlines, and prepares your applications in time for the earliest one. You review and sign before anything is sent." />
         <Faq items={faq} />
         <AlertSignup source="scholarship-deadlines" />
         <p className="mt-10 text-[13.5px] leading-relaxed text-muted">Dates change every cycle. Confirm on each scholarship&apos;s official page before you apply.</p>
-        <Related
+      </Body>
+      <Related
           items={[
             { href: "/scholarships", title: "Every scholarship profile", kind: "Scholarships" },
             { href: "/deadlines", title: "Application deadlines by month", kind: "Deadlines" },
@@ -116,7 +112,7 @@ export default function ScholarshipDeadlines() {
             { href: "/tools/scholarship-finder", title: "Scholarship finder", kind: "Tool" },
           ]}
         />
-      </div>
+      <Cta photo="red" title="Never miss a scholarship round" body="Ivyward tracks every round of every programme and scholarship on your list, including priority and funding deadlines, and prepares your applications in time for the earliest one. You review and sign before anything is sent." />
     </LibraryShell>
   );
 }

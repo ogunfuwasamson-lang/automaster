@@ -4,6 +4,7 @@ import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
 import { Pic } from "@/components/site/bits";
 import { CAMPUS_PHOTOS } from "@/content/campus-photos";
 import { UNIVERSITIES } from "@/content/universities";
+import { awardCalendar } from "@/lib/site-content";
 
 // a public page in the site's look: header, breadcrumbs for search engines, the page, footer
 export function SitePage({ crumbs, over, children }: { crumbs: [string, string][]; over?: boolean; children: ReactNode }) {
@@ -31,6 +32,37 @@ export function PageTop({ tone = "", title, art, wide, children }: { tone?: "" |
         {children}
       </div>
     </section>
+  );
+}
+
+// one scholarship's usual months, with today marked, and what its page says about the date
+export function OneCalendar({ slug, text }: { slug: string; text: string }) {
+  const { months, now, awards } = awardCalendar();
+  const award = awards.find((a) => a.slug === slug);
+  return (
+    <figure className="win">
+      {award?.bars.length ? (
+        <div className="cal solo" aria-hidden style={{ ["--now" as string]: `${(now / 12) * 100}%` }}>
+          <div className="m">
+            <div>
+              {months.map((m) => (
+                <span key={m}>{m.slice(0, 3)}</span>
+              ))}
+            </div>
+          </div>
+          <div className="only">
+            <span className="bar">
+              {award.bars.map((b) => (
+                <i key={b.from} className={b.now ? "now" : ""} style={{ left: `${(b.from / 12) * 100}%`, width: `${((b.to - b.from) / 12) * 100}%` }} />
+              ))}
+            </span>
+          </div>
+        </div>
+      ) : null}
+      <figcaption>
+        <b>Usual dates:</b> {text}
+      </figcaption>
+    </figure>
   );
 }
 

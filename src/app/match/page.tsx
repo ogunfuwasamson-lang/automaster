@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LibraryShell } from "@/components/library/library";
+import { Band, Body, LibraryShell } from "@/components/library/library";
 import { REGIONS } from "@/lib/profile";
 import { parseGoal } from "@/lib/goal-parse";
 import { Matcher } from "./matcher";
@@ -24,15 +24,14 @@ export default async function MatchPage({ searchParams }: { searchParams: Promis
   };
   return (
     <LibraryShell crumbs={[["Find your matches", "/match"]]}>
-      <div className="mx-auto max-w-5xl px-5 pb-20 pt-12 sm:pt-16">
-        <h1 className="max-w-3xl text-[40px] leading-[1.05] sm:text-[56px]">Find programmes that match you</h1>
-        <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-muted sm:text-[18px]">
-          Three answers, and you see programmes our agents have already checked: the next deadline, and the funding and scholarships on file. Free, and nothing is saved until you make an account.
-        </p>
+      <Band tone="wine" title="Find programmes that match you" art="telescope">
+        <p>Three answers, and you see programmes our agents have already checked: the next deadline, and the funding and scholarships on file. Free, and nothing is saved until you make an account.</p>
+      </Band>
+      <Body wide>
         <div className="mt-10">
           <Matcher regions={REGIONS} initial={initial} />
         </div>
-      </div>
+      </Body>
     </LibraryShell>
   );
 }

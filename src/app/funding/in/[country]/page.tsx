@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ItemListJsonLd } from "@/components/seo/json-ld";
 import { AlertSignup } from "@/components/growth/alert-signup";
-import { Crumbs, Cta, LibraryShell, ShortAnswer } from "@/components/library/library";
+import { Band, Body, Cta, LibraryShell, ShortAnswer } from "@/components/library/library";
 import { FundingList } from "@/components/library/funding-list";
 import { publicFunding } from "@/lib/funding-public";
 import { countryName, countrySlug, fundingPath, levelText, type PublicFunding } from "@/lib/funding-pages";
@@ -59,17 +59,16 @@ export default async function CountryFunding({ params }: P) {
   return (
     <LibraryShell crumbs={[["Funding", "/funding"], [name, path]]}>
       <ItemListJsonLd path={path} name={title(name)} items={sorted.slice(0, 50).map((r) => [r.name, fundingPath(r.slug)])} />
-      <div className="mx-auto max-w-4xl px-5 pb-20 pt-10 sm:pt-14">
-        <Crumbs items={[["Funding", "/funding"], [name, path]]} />
-        <h1 className="mt-5 text-[38px] leading-[1.06] sm:text-[52px]">{title(name)}</h1>
+      <Band tone="sky" trail={[["Funding", "/funding"]]} title={<>{title(name)}</>} />
+      <Body wide>
         <ShortAnswer>
           {c.rows.length.toLocaleString("en")} {c.rows.length === 1 ? "award" : "awards"} for study in {name} say international students can apply. Each was read from its official page; the soonest deadlines
           come first.
         </ShortAnswer>
         {groups.length > 1 && (
-          <nav className="mt-6 flex flex-wrap gap-2 text-[14px]" aria-label="Levels">
+          <nav className="chips mt-6" aria-label="Levels">
             {groups.map((g) => (
-              <a key={g.id} href={`#${g.id}`} className="rounded-full border border-line px-3 py-1 hover:border-foreground/30">
+              <a key={g.id} href={`#${g.id}`} className="chip">
                 {g.title} ({g.rows.length})
               </a>
             ))}
@@ -81,10 +80,6 @@ export default async function CountryFunding({ params }: P) {
             <FundingList rows={g.rows} today={today} showCountry={false} />
           </section>
         ))}
-        <Cta
-          title={`Apply for funding in ${name} with Ivyward`}
-          body="Ivyward matches you to awards you're eligible for, drafts your essays from your own record and checks every claim, keeps track of every deadline, and applies to the universities an award needs."
-        />
         <AlertSignup source={`funding:${c.code}`} />
         <p className="mt-10 text-[13.5px] leading-relaxed text-muted">
           Rules, amounts and dates change every cycle: confirm everything on the official page before you apply.{" "}
@@ -93,7 +88,12 @@ export default async function CountryFunding({ params }: P) {
           </Link>
           .
         </p>
-      </div>
+      </Body>
+      <Cta
+        photo="red"
+        title={`Apply for funding in ${name} with Ivyward`}
+        body="Ivyward matches you to awards you're eligible for, drafts your essays from your own record and checks every claim, keeps track of every deadline, and applies to the universities an award needs."
+      />
     </LibraryShell>
   );
 }

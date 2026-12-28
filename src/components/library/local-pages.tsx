@@ -11,10 +11,11 @@ import { renderMarkdown, readMinutes } from "@/lib/markdown";
 import { LOCAL_SCHOLARSHIPS, localScholarship, localizeLinks, scholarshipHref, translationsOfScholarship } from "@/content/i18n/scholarships";
 import { scholarship as enScholarship } from "@/content";
 import { ArticleJsonLd, ItemListJsonLd } from "@/components/seo/json-ld";
-import { LocalAnswer, LocalCrumbs, LocalCta, LocalFaq, LocalRelated, LocalShell, LocalSources } from "./local";
+import { LocalAnswer, LocalCta, LocalFaq, LocalRelated, LocalShell, LocalSources } from "./local";
 import { localScholarshipDescription, localScholarshipTitles } from "@/lib/local-seo";
 import { metaDescription, pageTitle } from "@/lib/meta-text";
 import { SHARE_IMAGE } from "@/lib/site";
+import { Band, Body, LinkList } from "@/components/library/library";
 
 // ---------- guides ----------
 
@@ -51,20 +52,17 @@ export function LocalGuidePage({ lang, slug }: { lang: Lang; slug: string }) {
   return (
     <LocalShell lang={lang} crumbs={[[t.library, t.home], [g.title, path]]} english={g.en ? `/guides/${g.en}` : "/guides"}>
       <ArticleJsonLd path={path} title={g.title} description={g.description} updated={g.updated} faq={g.faq} about={g.keywords.slice(0, 5)} />
-      <div className="mx-auto max-w-[720px] px-5 pb-20 pt-10 sm:pt-14">
-        <LocalCrumbs items={[["Ivyward", t.home], [t.library, t.home]]} />
-        <h1 className="mt-5 text-[36px] leading-[1.08] sm:text-[50px]">{g.title}</h1>
-        <p className="mt-4 text-[18px] leading-relaxed text-muted">{g.description}</p>
-        <p className="mt-4 text-[13.5px] text-muted">
-          {t.checked} {localDate(g.updated, lang)} <span aria-hidden>/</span> {readMinutes(g.body)} {t.minutes}
-        </p>
-        <LocalAnswer lang={lang}>{g.answer}</LocalAnswer>
+      <Band tone="sky" home={null} trail={[["Ivyward", t.home], [t.library, t.home]]} title={g.title} meta={<p>{t.checked} {localDate(g.updated, lang)} <span aria-hidden>/</span> {readMinutes(g.body)} {t.minutes}</p>}>
+        <p>{g.description}</p>
+      </Band>
+      <Body>
+        <LocalAnswer>{g.answer}</LocalAnswer>
         <div className="prose-iv mt-10" dangerouslySetInnerHTML={{ __html: html }} />
-        <LocalCta lang={lang} />
         <LocalFaq lang={lang} items={g.faq} />
         <LocalSources lang={lang} items={g.sources} />
-        <LocalRelated lang={lang} items={related} />
-      </div>
+      </Body>
+      <LocalRelated lang={lang} items={related} />
+      <LocalCta photo="desk" lang={lang} />
     </LocalShell>
   );
 }
@@ -93,7 +91,7 @@ const COPY = {
     fees: "Frais de dossier : beaucoup d'universités les exonèrent en cas de difficulté financière, de participation à une séance d'information ou sur demande polie.",
     feesLink: ["Comment obtenir une exonération", "/fr/guides/exoneration-frais-de-dossier"],
     local: "Dans votre pays :",
-    price: "En Afrique, préparer ses candidatures avec Ivyward est gratuit ; chaque candidature soumise coûte environ 1,90 $ en monnaie locale.",
+    price: "La première candidature est gratuite : vous recevez 25 crédits à l'inscription, et une candidature en utilise 10. En Afrique, un lot de 60 crédits se paie en monnaie locale et dure 30 jours ; ailleurs, Pro coûte 20 $ par mois pour 160 crédits.",
     faqQ: [(adj: string) => `Quelles bourses entièrement financées sont ouvertes aux étudiants ${adj} ?`, (adj: string) => `Les étudiants ${adj} peuvent-ils étudier aux États-Unis en 2027 ?`, (n: string) => `${n} est-il éligible aux bourses Commonwealth ?`],
     cwYes: (n: string) => `Oui. ${n} figure sur la liste des pays éligibles aux bourses de master Commonwealth pour 2027/28.`,
     cwNo: (n: string) => `Non. ${n} ne figure pas sur la liste des pays éligibles aux bourses de master Commonwealth pour 2027/28.`,
@@ -125,7 +123,7 @@ const COPY = {
     fees: "Tasas de solicitud: muchas universidades las eximen por dificultad económica, por asistir a una sesión informativa o ante una solicitud cortés.",
     feesLink: ["Cómo conseguir la exención", "/es/guias/exencion-tasa-de-solicitud"],
     local: "En tu país:",
-    price: "Preparar con Ivyward es gratis; tus tres primeros envíos también. Después, Pro cuesta 20 dólares al mes por hasta diez envíos.",
+    price: "Tu primera postulación es gratis: recibes 25 créditos al registrarte y una postulación usa 10. Después, Pro cuesta 20 dólares al mes por 160 créditos.",
     faqQ: [(adj: string) => `¿Qué becas totalmente financiadas están abiertas a estudiantes ${adj}?`, (adj: string) => `¿Pueden los estudiantes ${adj} estudiar en EE. UU. en 2027?`, (n: string) => `¿${n} es elegible para las becas Commonwealth?`],
     cwYes: (n: string) => `Sí. ${n} está en la lista de países elegibles para 2027/28.`,
     cwNo: (n: string) => `No. ${n} no está en la lista de países elegibles para las becas de maestría Commonwealth 2027/28.`,
@@ -157,7 +155,7 @@ const COPY = {
     fees: "Taxas de inscrição: muitas universidades dispensam a taxa por dificuldade financeira, participação em sessão informativa ou mediante pedido educado.",
     feesLink: ["Como conseguir a isenção", "/pt/guias/isencao-taxa-de-inscricao"],
     local: "No seu país:",
-    price: "Na África, cada envio custa cerca de 1,90 dólar em moeda local; nos demais países, os três primeiros envios são grátis.",
+    price: "A primeira candidatura é grátis: você recebe 25 créditos ao se cadastrar, e cada candidatura usa 10. Na África, um pacote de 60 créditos é pago em moeda local e vale 30 dias; nos demais países, o Pro custa 20 dólares por mês por 160 créditos.",
     faqQ: [(adj: string) => `Quais bolsas totalmente financiadas estão abertas a estudantes ${adj}?`, (adj: string) => `Estudantes ${adj} podem estudar nos EUA em 2027?`, (n: string) => `${n} é elegível para as bolsas Commonwealth?`],
     cwYes: (n: string) => `Sim. ${n} está na lista de países elegíveis de 2027/28.`,
     cwNo: (n: string) => `Não. ${n} não está na lista de países elegíveis para as bolsas de mestrado Commonwealth de 2027/28.`,
@@ -189,7 +187,7 @@ const COPY = {
     fees: "رسوم التقديم: تعفي جامعات كثيرة منها عند وجود صعوبات مالية أو حضور جلسة تعريفية أو بطلب مهذب.",
     feesLink: ["كيف تحصل على الإعفاء", "/ar/guides/application-fee-waivers"],
     local: "في بلدك:",
-    price: "في أفريقيا، تكلفة كل طلب مُرسل نحو 1.90 دولار بالعملة المحلية؛ وفي غيرها، أول ثلاثة طلبات مجانية.",
+    price: "طلبك الأول مجاني: تحصل على 25 رصيدًا عند التسجيل، ويستهلك الطلب الواحد 10. في أفريقيا تُشترى حزمة من 60 رصيدًا بالعملة المحلية وتدوم 30 يومًا؛ وفي غيرها، يكلّف اشتراك Pro عشرين دولارًا شهريًا مقابل 160 رصيدًا.",
     faqQ: [(adj: string) => `ما المنح الممولة بالكامل المتاحة للطلاب ${adj}؟`, (adj: string) => `هل يمكن للطلاب ${adj} الدراسة في الولايات المتحدة في 2027؟`, (n: string) => `هل تشمل منح الكومنولث ${n}؟`],
     cwYes: (n: string) => `نعم. تشمل قائمة الدول المؤهلة لعام 2027/2028 ${n}.`,
     cwNo: (n: string) => `لا. لا تشمل قائمة الدول المؤهلة لمنح الكومنولث للماجستير 2027/2028 ${n}.`,
@@ -255,21 +253,17 @@ export function LocalCountryPage({ lang, slug }: { lang: Lang; slug: string }) {
   return (
     <LocalShell lang={lang} crumbs={[[t.library, t.home], [c.name, path]]} english={`/study-abroad/${c.en}`}>
       <ArticleJsonLd path={path} title={pretty} description={answer} updated={UPDATED} faq={faq} about={[k.table(c.adj)]} />
-      <div className="mx-auto max-w-[780px] px-5 pb-20 pt-10 sm:pt-14">
-        <LocalCrumbs items={[["Ivyward", t.home], [t.countries, `${t.home}#pays`]]} />
-        <h1 className="mt-5 text-[34px] leading-[1.1] sm:text-[48px]">{pretty}</h1>
-        <p className="mt-4 text-[13.5px] text-muted">
-          {t.checked} {localDate(UPDATED, lang)}
-        </p>
-        <LocalAnswer lang={lang}>{answer}</LocalAnswer>
+      <Band tone="blush" home={null} trail={[["Ivyward", t.home], [t.countries, `${t.home}#pays`]]} title={pretty} meta={<p>{t.checked} {localDate(UPDATED, lang)}</p>} />
+      <Body>
+        <LocalAnswer>{answer}</LocalAnswer>
         <section className="mt-10">
           <h2 className="font-serif text-[27px]">{k.table(c.adj)}</h2>
-          <div className="mt-4 overflow-x-auto rounded-xl border border-line">
-            <table className="w-full text-[14.5px]">
-              <thead className="bg-surface text-start">
+          <div className="grid-table fits">
+            <table>
+              <thead>
                 <tr>
                   {k.col.map((h) => (
-                    <th key={h} className="px-4 py-2.5 font-semibold">
+                    <th key={h} scope="col">
                       {h}
                     </th>
                   ))}
@@ -277,14 +271,14 @@ export function LocalCountryPage({ lang, slug }: { lang: Lang; slug: string }) {
               </thead>
               <tbody>
                 {fits.map((f) => (
-                  <tr key={f.name} className="border-t border-line align-top">
-                    <td className="px-4 py-2.5">
-                      <Link href={f.href.startsWith("/scholarships/") ? scholarshipHref(lang, f.href.slice(14)) : f.href} className="text-brand underline decoration-current/30 underline-offset-4">
-                        {f.name}
-                      </Link>
+                  <tr key={f.name}>
+                    <td>
+                      <Link href={f.href.startsWith("/scholarships/") ? scholarshipHref(lang, f.href.slice(14)) : f.href}>{f.name}</Link>
                     </td>
-                    <td className={`px-4 py-2.5 font-medium ${f.status === "open" ? "text-go" : f.status === "no" || f.status === "closed" ? "text-muted" : ""}`}>{t[f.status]}</td>
-                    <td className="px-4 py-2.5 text-muted">{f.note}</td>
+                    <td>
+                      <span className={`tag${f.status === "open" ? " ok" : ""}`}>{t[f.status]}</span>
+                    </td>
+                    <td>{f.note}</td>
                   </tr>
                 ))}
               </tbody>
@@ -317,10 +311,10 @@ export function LocalCountryPage({ lang, slug }: { lang: Lang; slug: string }) {
             {k.fees} <Link href={k.feesLink[1]}>{k.feesLink[0]}</Link>.
           </p>
         </div>
-        <LocalCta lang={lang} body={`${t.ctaBody} ${k.price}`} />
         <LocalFaq lang={lang} items={faq} />
-        <LocalRelated lang={lang} items={peers} />
-      </div>
+      </Body>
+      <LocalRelated lang={lang} items={peers} />
+      <LocalCta photo="walk" lang={lang} body={`${t.ctaBody} ${k.price}`} />
     </LocalShell>
   );
 }
@@ -345,21 +339,20 @@ export function LocalHub({ lang }: { lang: Lang }) {
   return (
     <LocalShell lang={lang} crumbs={[[t.library, t.home]]} english="/guides">
       <ItemListJsonLd path={t.home} name={k.hub} items={[...guides.map((g) => [g.title, guideUrl(lang, g.slug)] as [string, string]), ...countries.map((c) => [c.name, countryUrl(lang, c.slug)] as [string, string])]} />
-      <div className="mx-auto max-w-6xl px-5 pb-20 pt-12 sm:pt-16">
-        <header className="max-w-3xl">
-          <h1 className="text-[42px] leading-[1.05] sm:text-[60px]">{k.hubH1}</h1>
-          <p className="mt-5 text-[18px] leading-relaxed text-muted">{k.hubLead}</p>
-        </header>
+      <Band tone="sky" title={k.hubH1}>
+        <p>{k.hubLead}</p>
+      </Band>
+      <Body wide>
         <section className="mt-14" aria-labelledby="g-h">
-          <h2 id="g-h" className="border-b border-line pb-3 font-serif text-[30px]">
+          <h2 id="g-h">
             {k.guidesH}
           </h2>
-          <ul className="mt-2 divide-y divide-line">
+          <ul className="rows two-col">
             {guides.map((g) => (
               <li key={g.slug}>
-                <Link href={guideUrl(lang, g.slug)} className="group grid gap-1 py-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] sm:gap-8">
-                  <span className="font-serif text-[21px] leading-snug group-hover:text-brand">{g.title}</span>
-                  <span className="text-[15px] leading-relaxed text-muted">{g.description}</span>
+                <Link href={guideUrl(lang, g.slug)} className="r">
+                  <span className="n">{g.title}</span>
+                  <span>{g.description}</span>
                 </Link>
               </li>
             ))}
@@ -367,39 +360,20 @@ export function LocalHub({ lang }: { lang: Lang }) {
         </section>
         {(LOCAL_SCHOLARSHIPS[lang] ?? []).length > 0 && (
           <section className="mt-14" aria-labelledby="s-h">
-            <h2 id="s-h" className="border-b border-line pb-3 font-serif text-[30px]">
+            <h2 id="s-h">
               {lang === "fr" ? "Bourses" : "Becas"}
             </h2>
-            <ul className="mt-3 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
-              {(LOCAL_SCHOLARSHIPS[lang] ?? []).map((x) => (
-                <li key={x.slug}>
-                  <Link href={scholarshipHref(lang, x.slug)} className="flex items-baseline justify-between gap-3 border-b border-line py-3 hover:text-brand">
-                    <span className="font-serif text-[18px]">{enScholarship(x.slug)?.name ?? x.slug}</span>
-                    <span className="shrink-0 text-[13px] text-muted">{x.country}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <LinkList items={(LOCAL_SCHOLARSHIPS[lang] ?? []).map((x) => ({ href: scholarshipHref(lang, x.slug), label: enScholarship(x.slug)?.name ?? x.slug, note: x.country }))} />
           </section>
         )}
         <section id="pays" className="mt-14 scroll-mt-24" aria-labelledby="c-h">
-          <h2 id="c-h" className="border-b border-line pb-3 font-serif text-[30px]">
+          <h2 id="c-h">
             {k.countriesH}
           </h2>
-          <ul className="mt-3 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
-            {countries.map((c) => (
-              <li key={c.slug}>
-                <Link href={countryUrl(lang, c.slug)} className="block border-b border-line py-3 font-serif text-[18.5px] hover:text-brand">
-                  {c.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <LinkList items={countries.map((c) => ({ href: countryUrl(lang, c.slug), label: c.name }))} />
         </section>
-        <div className="max-w-3xl">
-          <LocalCta lang={lang} />
-        </div>
-      </div>
+      </Body>
+      <LocalCta photo="walk" lang={lang} />
     </LocalShell>
   );
 }
@@ -455,13 +429,9 @@ export function LocalScholarshipPage({ lang, slug }: { lang: SchLang; slug: stri
   return (
     <LocalShell lang={lang} crumbs={[[k.root, t.home], [en.name, path]]} english={`/scholarships/${slug}`}>
       <ArticleJsonLd path={path} title={k.title(en.name)} description={ls.summary} updated={en.updated} faq={landingFaq(path)} about={[en.name]} />
-      <div className="mx-auto max-w-[760px] px-5 pb-20 pt-10 sm:pt-14">
-        <LocalCrumbs items={[["Ivyward", t.home], [k.root, t.home]]} />
-        <h1 className="mt-5 text-[38px] leading-[1.08] sm:text-[50px]">{en.name}</h1>
-        <p className="mt-4 text-[13.5px] text-muted">
-          {t.checked} {localDate(en.updated, lang)}
-        </p>
-        <LocalAnswer lang={lang}>{ls.summary}</LocalAnswer>
+      <Band tone="ox" home={null} trail={[["Ivyward", t.home], [k.root, t.home]]} title={en.name} meta={<p>{t.checked} {localDate(en.updated, lang)}</p>} />
+      <Body>
+        <LocalAnswer>{ls.summary}</LocalAnswer>
         <dl className="mt-8 grid overflow-hidden rounded-2xl border border-line sm:grid-cols-2">
           {facts.map(([a, b]) => (
             <div key={a} className="border-b border-line p-4 sm:[&:nth-child(odd)]:border-e">
@@ -479,11 +449,11 @@ export function LocalScholarshipPage({ lang, slug }: { lang: SchLang; slug: stri
             {en.url.replace(/^https?:\/\//, "")}
           </a>
         </p>
-        <LocalCta lang={lang} title={k.cta(en.name)} body={k.ctaBody} />
         <LocalFaq lang={lang} items={landingFaq(path)} />
         <p className="mt-6 text-[13.5px] leading-relaxed text-muted">{k.disclaimer(en.funder)}</p>
-        <LocalRelated lang={lang} items={others.map((o) => ({ href: `${lang === "fr" ? "/fr/bourses" : "/es/becas"}/${o.slug}`, title: enScholarship(o.slug)?.name ?? o.slug }))} />
-      </div>
+      </Body>
+      <LocalRelated lang={lang} items={others.map((o) => ({ href: `${lang === "fr" ? "/fr/bourses" : "/es/becas"}/${o.slug}`, title: enScholarship(o.slug)?.name ?? o.slug }))} />
+      <LocalCta photo="red" lang={lang} title={k.cta(en.name)} body={k.ctaBody} />
     </LocalShell>
   );
 }

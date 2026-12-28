@@ -227,12 +227,12 @@ Pour les francophones, la France (via Études en France et Campus France), la Be
 
 ## Comment Ivyward vous aide
 
-En Afrique, préparer ses candidatures avec Ivyward est gratuit ; chaque candidature soumise coûte environ 1,90 $ en monnaie locale (l'équivalent de 2 500 nairas). Les agents vérifient votre éligibilité selon votre nationalité, rédigent et vérifient vos essais, demandent les exonérations de frais et remplissent chaque portail.
+La première candidature est gratuite : vous recevez 25 crédits à l'inscription, et une candidature en utilise 10. En Afrique, un lot de 60 crédits se paie en monnaie locale et dure 30 jours ; ailleurs, Pro coûte 20 $ par mois pour 160 crédits. Les agents vérifient votre éligibilité selon votre nationalité, rédigent et vérifient vos essais, demandent les exonérations de frais et remplissent chaque portail.
 `,
     faq: [
       ["Les étudiants sénégalais peuvent-ils obtenir un visa étudiant américain en 2027 ?", "Depuis le 1er janvier 2026, les nouveaux visas F, M et J sont suspendus pour les ressortissants sénégalais (restriction partielle). Les étudiants qui ont déjà un visa valide ne sont pas concernés."],
       ["Le Cameroun est-il éligible aux bourses Commonwealth ?", "Non. Le Cameroun ne figure pas sur la liste des pays éligibles aux bourses de master Commonwealth pour 2027/28."],
-      ["Combien coûte Ivyward en Afrique ?", "La préparation est gratuite. Chaque candidature soumise coûte environ 1,90 $ en monnaie locale, payée juste avant la soumission."],
+      ["Combien coûte Ivyward en Afrique ?", "La première candidature est gratuite : vous recevez 25 crédits à l'inscription, et une candidature en utilise 10. Ensuite, un lot de 60 crédits se paie en monnaie locale (10 000 ₦ au Nigeria) et dure 30 jours."],
     ],
     sources: [
       ["NAFSA : proclamation du 16 décembre 2025 (en anglais)", "https://www.nafsa.org/regulatory-information/proclamation-december-16-2025-travel-ban-effective-january-1-2026"],

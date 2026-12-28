@@ -5,12 +5,13 @@ import { notFound } from "next/navigation";
 import { UNIVERSITIES } from "@/content/universities";
 import { ArticleJsonLd, Script } from "@/components/seo/json-ld";
 import { ShareRow } from "@/components/growth/share-row";
-import { Crumbs, Cta, Faq, LibraryShell, Related, ShortAnswer, longDate } from "@/components/library/library";
+import { Band, Body, Cta, Faq, Helper, LibraryShell, Related, ShortAnswer, longDate } from "@/components/library/library";
 import { COUNTRY_NAME, COUNTRY_SLUG, SLUG_COUNTRY, controlLabel, findSchool, inRegion, regionLabel, registryName, schoolPath, worthIndexing, type DirSchool } from "@/lib/directory";
 import { schoolCopy } from "@/lib/directory-copy";
 import { FACTS_SOURCE, factsFaq, factsSentence, majorCount, pct, range, schoolFacts, usd, type Requirement, type SchoolFacts } from "@/lib/school-facts";
 import { SITE } from "@/lib/site";
 import { metaDescription, pageTitle } from "@/lib/meta-text";
+import { SIGNUP } from "@/components/site/bits";
 
 // one page per degree-granting institution in the official registries: the facts we hold, the official links,
 // and how applying from abroad works there. rendered on first visit and kept for a day.
@@ -220,13 +221,9 @@ export default async function SchoolPage({ params }: P) {
           subjectOf: { "@id": `${SITE.url}${path}#article` },
         }}
       />
-      <div className="mx-auto max-w-[760px] px-5 pb-20 pt-10 sm:pt-14">
-        <Crumbs items={[["Schools", "/schools"], [COUNTRY_NAME[s.country], `/schools/${COUNTRY_SLUG[s.country]}`], [regionLabel(s.country, s.region), regionPath]]} />
-        <h1 className="mt-5 text-[36px] leading-[1.08] sm:text-[48px]">{title(s)}</h1>
-        <p className="mt-4 text-[13.5px] text-muted">
-          {s.nameLocal && s.nameLocal !== s.name ? <span lang="zh-Hans">{s.nameLocal}. </span> : null}
-          {where}. From the {registryName(s.registry)}, checked on {longDate(s.checked)}
-        </p>
+      <Band tone="wine" trail={[["Schools", "/schools"], [COUNTRY_NAME[s.country], `/schools/${COUNTRY_SLUG[s.country]}`], [regionLabel(s.country, s.region), regionPath]]} title={<>{title(s)}</>} meta={<><p>{s.nameLocal && s.nameLocal !== s.name ? <span lang="zh-Hans">{s.nameLocal}. </span> : null}
+          {where}. From the {registryName(s.registry)}, checked on {longDate(s.checked)}</p></>} actions={<><Link className="btn white" href={SIGNUP}>Apply with Ivyward</Link>{s.admissions || s.apply || s.website ? <a className="btn line" href={(s.admissions || s.apply || s.website)!} target="_blank" rel="noopener">Official page</a> : null}</>} />
+      <Body aside={<Helper title="Applying here with Ivyward" points={["Checks your course’s own page for rules and dates", "Asks for the fee waiver first, if you qualify", "Drafts the essays, fills in the form, sends it after you sign"]}><Link className="link" href={regionPath}>All schools in {regionLabel(s.country, s.region)}</Link></Helper>}>
         <ShortAnswer>{answer}</ShortAnswer>
 
         <section aria-labelledby="facts-h" className="mt-10">
@@ -319,23 +316,19 @@ export default async function SchoolPage({ params }: P) {
           )}
         </div>
 
-        <Cta
-          title={`Let Ivyward apply to ${s.name} for you`}
-          body={`The agents find the right ${s.name} application, create your account, fill in every page, upload your documents and ask for a fee waiver first. You review and sign before anything is submitted.`}
-        />
         <Faq items={faq} />
         <ShareRow path={path} title={title(s)} />
         <p className="mt-10 text-[13.5px] leading-relaxed text-muted">
           Facts come from the {registryName(s.registry)}
           {borrowed.length ? ` (${borrowed.map((b) => b.replace(/ \(not in [^)]*\)/, "")).join("; ")})` : ""}. Deadlines, fees and requirements differ by programme and change each cycle: confirm on {s.name}&apos;s official pages. Ivyward is not affiliated with {s.name}.
         </p>
-        <Related items={nearby} />
-        <p className="mt-8 text-[14.5px]">
-          <Link href={regionPath} className="text-brand underline decoration-current/30 underline-offset-4">
-            All schools in {regionLabel(s.country, s.region)}
-          </Link>
-        </p>
-      </div>
+      </Body>
+      <Related items={nearby} />
+      <Cta
+        photo="shelf"
+        title={`Let Ivyward apply to ${s.name} for you`}
+        body={`The agents find the right ${s.name} application, create your account, fill in every page, upload your documents and ask for a fee waiver first. You review and sign before anything is submitted.`}
+      />
     </LibraryShell>
   );
 }

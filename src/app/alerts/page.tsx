@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AlertSignup } from "@/components/growth/alert-signup";
-import { LibraryShell } from "@/components/library/library";
+import { Band, Body, LibraryShell } from "@/components/library/library";
 import { closingSoon } from "@/lib/deadline-alerts";
 
 export const metadata: Metadata = {
@@ -15,12 +15,14 @@ export default async function Alerts({ searchParams }: { searchParams: Promise<{
   const soon = closingSoon();
   return (
     <LibraryShell crumbs={[["Scholarship alerts", "/alerts"]]}>
-      <div className="mx-auto max-w-[760px] px-5 pb-20 pt-12 sm:pt-16">
+      <Band tone="sky" art="calendar" title="Never miss a scholarship deadline">
+        <p>Once a month, the big fully funded scholarships that usually close in the next few weeks, with links to the official pages.</p>
+      </Band>
+      <Body>
         {q.confirmed && <p className="mb-6 rounded-xl border border-line bg-surface p-4 font-medium" role="status">You&apos;re subscribed. The first alert arrives on the 1st of next month.</p>}
         {q.unsubscribed && <p className="mb-6 rounded-xl border border-line bg-surface p-4 font-medium" role="status">You&apos;re unsubscribed. No more alerts will be sent.</p>}
         {q.error && <p className="mb-6 rounded-xl border border-line bg-surface p-4 font-medium" role="alert">That link didn&apos;t work. Sign up again below.</p>}
-        <h1 className="text-[42px] leading-[1.05] sm:text-[56px]">Never miss a scholarship deadline.</h1>
-        <p className="mt-5 text-[18px] leading-relaxed text-muted">Once a month, the big fully funded scholarships that usually close in the next few weeks, with links to the official pages.</p>
+
         <AlertSignup source="alerts-page" />
         {soon.length > 0 && (
           <section>
@@ -37,7 +39,7 @@ export default async function Alerts({ searchParams }: { searchParams: Promise<{
             </ul>
           </section>
         )}
-      </div>
+      </Body>
     </LibraryShell>
   );
 }

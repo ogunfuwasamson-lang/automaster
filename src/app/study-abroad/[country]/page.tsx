@@ -11,7 +11,7 @@ import { AlertSignup } from "@/components/growth/alert-signup";
 import { ShareRow } from "@/components/growth/share-row";
 import { PageLinks } from "@/components/library/programme-page";
 import { DESTINATIONS } from "@/lib/programme-pages";
-import { Crumbs, Cta, Faq, LibraryShell, Related, ShortAnswer, longDate } from "@/components/library/library";
+import { Band, Body, Cta, Faq, Helper, LibraryShell, Related, ShortAnswer, longDate } from "@/components/library/library";
 import { countryTitles } from "@/lib/country-title";
 import { metaDescription, pageTitle } from "@/lib/meta-text";
 
@@ -126,11 +126,10 @@ export default async function CountryPage({ params }: { params: Promise<{ countr
   return (
     <LibraryShell crumbs={[["Study abroad", "/study-abroad"], [o.name, path]]}>
       <ArticleJsonLd path={path} title={title(o)} description={answer} updated={UPDATED} faq={faq} about={[`scholarships for ${o.demonym} students`, `study abroad from ${o.name}`]} />
-      <div className="mx-auto max-w-[780px] px-5 pb-20 pt-10 sm:pt-14">
-        <Crumbs items={[["Study abroad", "/study-abroad"], [o.region, `/study-abroad#${o.region.toLowerCase().replace(/\s+/g, "-")}`]]} />
-        <h1 className="mt-5 text-[36px] leading-[1.08] sm:text-[50px]">{title(o)}</h1>
-        <p className="mt-4 text-[13.5px] text-muted">Checked against official lists on {longDate(UPDATED)}</p>
+      <Band tone="blush" trail={[["Study abroad", "/study-abroad"], [o.region, `/study-abroad#${o.region.toLowerCase().replace(/\s+/g, "-")}`]]} title={<>{title(o)}</>} meta={<><p>Checked against official lists on {longDate(UPDATED)}</p></>}>
         <TranslationLinks links={translationsOfCountry(o.slug)} />
+      </Band>
+      <Body aside={<Helper title={`Applying from ${inText(o)}?`} points={["Finds the programmes and awards open to you", "Asks schools to drop the application fee", "Fills in the forms, and you sign"]}><Link className="link" href="/tools/scholarship-finder">Scholarship finder</Link><Link className="link" href="/after-admission">Work out your visa dates</Link></Helper>}>
         <ShortAnswer>{answer}</ShortAnswer>
 
         {o.outbound ? (
@@ -152,25 +151,25 @@ export default async function CountryPage({ params }: { params: Promise<{ countr
 
         <section className="mt-10">
           <h2 className="font-serif text-[28px]">{o.outbound ? `International scholarships open to ${o.demonym} citizens` : `Fully funded scholarships for ${o.demonym} citizens`}</h2>
-          <div className="mt-4 overflow-x-auto rounded-xl border border-line">
-            <table className="w-full text-[14.5px]">
-              <thead className="bg-surface text-left">
+          <div className="grid-table fits">
+            <table>
+              <thead>
                 <tr>
-                  <th className="px-4 py-2.5 font-semibold">Scholarship</th>
-                  <th className="px-4 py-2.5 font-semibold">For {o.demonym} applicants</th>
-                  <th className="px-4 py-2.5 font-semibold">Why</th>
+                  <th scope="col">Scholarship</th>
+                  <th scope="col">For {o.demonym} applicants</th>
+                  <th scope="col">Why</th>
                 </tr>
               </thead>
               <tbody>
                 {fits.map((f) => (
-                  <tr key={f.name} className="border-t border-line align-top">
-                    <td className="px-4 py-2.5">
-                      <Link href={f.href} className={link}>
-                        {f.name}
-                      </Link>
+                  <tr key={f.name}>
+                    <td>
+                      <Link href={f.href}>{f.name}</Link>
                     </td>
-                    <td className={`px-4 py-2.5 font-medium ${f.status === "open" ? "text-go" : f.status === "no" || f.status === "closed" ? "text-muted" : ""}`}>{LABEL[f.status]}</td>
-                    <td className="px-4 py-2.5 text-muted">{f.note}</td>
+                    <td>
+                      <span className={`tag${f.status === "open" ? " ok" : ""}`}>{LABEL[f.status]}</span>
+                    </td>
+                    <td>{f.note}</td>
                   </tr>
                 ))}
               </tbody>
@@ -260,21 +259,22 @@ export default async function CountryPage({ params }: { params: Promise<{ countr
 
         <PageLinks title="Programmes we've checked, by destination" links={destinations} />
 
-        <Cta
-          title={`Applying from ${inText(o)}? Let the agents do the work`}
-          body={`Ivyward checks every scholarship against your ${o.demonym} citizenship, builds a shortlist you can get into, drafts and fact-checks your essays, asks for fee waivers and fills in every university application form. You review and sign. ${africa ? "In Africa, the shortlist is free and ₦10,000 (or the local equivalent) buys 60 credits: an application uses 10. Invite a friend and you both get 10." : "The shortlist is free; Pro gives you 160 credits a month: an application uses 10. Invite a friend and you both get 10."}`}
-        />
         <Faq items={faq} />
         <AlertSignup source={`country:${o.slug}`} />
         <ShareRow path={path} title={`Scholarships for ${o.demonym} students`} />
         <p className="mt-10 text-[13.5px] leading-relaxed text-muted">Eligibility lists and funding rules change every cycle. Confirm on each official page before applying.</p>
-        <Related
+      </Body>
+      <Related
           items={[
             ...(dedicated ? [{ href: `/guides/${dedicated.slug}`, title: dedicated.title, kind: "Guide" }] : []),
             ...near.map((x) => ({ href: `/study-abroad/${x.slug}`, title: `Study abroad from ${inText(x)}`, kind: x.region })),
           ]}
         />
-      </div>
+      <Cta
+        photo="walk"
+        title={`Applying from ${inText(o)}? Let the agents do the work`}
+        body={`Ivyward checks every scholarship against your ${o.demonym} citizenship, builds a shortlist you can get into, drafts and fact-checks your essays, asks for fee waivers and fills in every university application form. You review and sign. ${africa ? "In Africa, the shortlist is free and ₦10,000 (or the local equivalent) buys 60 credits: an application uses 10. Invite a friend and you both get 10." : "The shortlist is free; Pro gives you 160 credits a month: an application uses 10. Invite a friend and you both get 10."}`}
+      />
     </LibraryShell>
   );
 }

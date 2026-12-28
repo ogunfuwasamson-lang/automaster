@@ -110,3 +110,23 @@ export function closingNext(all: PublicProgramme[], day: string, max = 120): Clo
     .slice(0, max)
     .map(({ p, date }) => ({ id: p.id, name: p.name, school: p.school, country: p.country ?? "", level: LEVEL[p.level ?? ""] ?? p.degree, closes: dayText(date), soon: date < shiftDay(day, 45), url: p.url! }));
 }
+
+// ---------- one scholarship's page ----------
+
+const AWARD_CAMPUS: Record<string, string> = { "United Kingdom": "oxford", "United States": "stanford", Canada: "university-of-toronto", Germany: "tum" };
+
+// the photo beside a scholarship's name: a campus in the country it's for (with its credit), or a student
+export function awardPhoto(slug: string, country: string): { photo: string; credit: string | null } {
+  const campus = slug === "gates-cambridge" ? "cambridge" : AWARD_CAMPUS[country];
+  if (campus && CAMPUS_PHOTOS[campus]) return { photo: CAMPUS_PHOTOS[campus].photo, credit: campus };
+  return { photo: country === "France" ? "p-fr" : "red", credit: null };
+}
+
+// open now, or the month its next usual window starts
+export function awardStatus(slug: string, day = today()): { open: boolean; text: string; tone: "ok" | "wait" } {
+  const { bars } = awardCalendar(day).awards.find((a) => a.slug === slug) ?? { bars: [] };
+  if (bars.some((b) => b.now)) return { open: true, text: "Usually open now", tone: "ok" };
+  if (!bars.length) return { open: false, text: "See the official page for dates", tone: "wait" };
+  const month = (Number(day.slice(5, 7)) - 1 + Math.floor(bars[0].from)) % 12;
+  return { open: false, text: `Usually opens in ${new Date(Date.UTC(2026, month, 15)).toLocaleDateString("en-GB", { month: "long", timeZone: "UTC" })}`, tone: "wait" };
+}

@@ -6,9 +6,14 @@ import { COUNTRY_NOTES, UNIVERSITIES, university } from "@/content/universities"
 import { scholarship } from "@/content";
 import { ArticleJsonLd, Script } from "@/components/seo/json-ld";
 import { ShareRow } from "@/components/growth/share-row";
-import { Crumbs, Cta, Faq, LibraryShell, Related, ShortAnswer, longDate } from "@/components/library/library";
+import { Band, Body, Cta, Faq, Helper, LibraryShell, Related, ShortAnswer, longDate } from "@/components/library/library";
 import { SITE } from "@/lib/site";
 import { metaDescription, pageTitle } from "@/lib/meta-text";
+import { SIGNUP } from "@/components/site/bits";
+import { PhotoCredits } from "@/components/site/shell";
+import { CAMPUS_PHOTOS } from "@/content/campus-photos";
+import { COUNTRY_PAGES } from "@/lib/country-pages";
+import { destinationFor } from "@/lib/destinations";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -56,6 +61,7 @@ export default async function UniversityPage({ params }: { params: Promise<{ slu
     [`What visa do I need to study at ${u.short}?`, cn.visa],
     [`Can Ivyward apply to ${u.short} for me?`, `Yes. Ivyward's agents create your account on ${u.short}'s application form, fill in every page from your profile, upload your documents and submit once you've signed the packet. They also ask for an application fee waiver first where ${u.short} allows one.`],
   ];
+  const place = COUNTRY_PAGES.find((c) => c.name === u.country);
   const peers = UNIVERSITIES.filter((x) => x.slug !== u.slug && x.country === u.country)
     .slice(0, 4)
     .map((x) => ({ href: `/universities/${x.slug}`, title: `How to apply to ${x.short}`, kind: x.country }));
@@ -73,12 +79,8 @@ export default async function UniversityPage({ params }: { params: Promise<{ slu
           subjectOf: { "@id": `${SITE.url}${path}#article` },
         }}
       />
-      <div className="mx-auto max-w-[760px] px-5 pb-20 pt-10 sm:pt-14">
-        <Crumbs items={[["Universities", "/universities"], [u.country, `/universities#${u.country.toLowerCase().replace(/\s+/g, "-")}`]]} />
-        <h1 className="mt-5 text-[38px] leading-[1.08] sm:text-[52px]">{title(u.name)}</h1>
-        <p className="mt-4 text-[13.5px] text-muted">
-          {u.city}, {u.country}. Checked on {longDate(u.updated)}
-        </p>
+      <Band tone="wine" trail={[["Universities", "/universities"], [u.country, `/universities#${u.country.toLowerCase().replace(/\s+/g, "-")}`]]} title={<>{title(u.name)}</>} meta={<><p>{u.city}, {u.country}. Checked on {longDate(u.updated)}</p></>} photo={CAMPUS_PHOTOS[u.slug]?.photo} actions={<><Link className="btn white" href={SIGNUP}>Apply with Ivyward</Link><a className="btn line" href={u.applyUrl} target="_blank" rel="noopener">Official admissions page</a></>} />
+      <Body aside={<Helper title="Applying here with Ivyward" points={["Checks your course’s own page for rules and dates", "Asks for the fee waiver first, if you qualify", "Drafts the essays, fills in the form, sends it after you sign"]}>{place ? <Link className="link" href={`/countries/${place.slug}`}>Studying in {destinationFor(place.name).name}</Link> : null}<Link className="link" href="/universities">All universities</Link></Helper>}>
         <ShortAnswer>{answer}</ShortAnswer>
 
         <div className="prose-iv mt-10">
@@ -144,22 +146,17 @@ export default async function UniversityPage({ params }: { params: Promise<{ slu
           )}
         </div>
 
-        <p className="mt-8 text-[15px]">
-          Official admissions page:{" "}
-          <a href={u.applyUrl} target="_blank" rel="noopener" className="break-all text-brand underline decoration-current/30 underline-offset-4">
-            {u.applyUrl.replace(/^https?:\/\//, "")}
-          </a>
-        </p>
-
-        <Cta
-          title={`Let Ivyward apply to ${u.short} for you`}
-          body={`The agents find the right ${u.short} programme's application form, create your account, fill in every page, upload your documents and ask for a fee waiver first. You review and sign before anything is submitted.`}
-        />
         <Faq items={faq} />
         <ShareRow path={path} title={title(u.name)} />
         <p className="mt-10 text-[13.5px] leading-relaxed text-muted">Deadlines, fees and requirements differ by programme and change each cycle. Confirm on {u.short}&apos;s official pages. Ivyward is not affiliated with {u.name}.</p>
-        <Related items={peers} />
-      </div>
+        <PhotoCredits slugs={[u.slug]} />
+      </Body>
+      <Related items={peers} />
+      <Cta
+        photo="shelf"
+        title={`Let Ivyward apply to ${u.short} for you`}
+        body={`The agents find the right ${u.short} programme's application form, create your account, fill in every page, upload your documents and ask for a fee waiver first. You review and sign before anything is submitted.`}
+      />
     </LibraryShell>
   );
 }

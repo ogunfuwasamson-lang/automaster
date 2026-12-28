@@ -122,3 +122,6 @@ export function schoolCopy(s: DirSchool, where: string): Copy {
 
 export const officialFrom = (s: DirSchool) => `the ${registryName(s.registry)}`;
 export const countryOf = (s: DirSchool) => COUNTRY_NAME[s.country];
+
+// some registers put a whole postal address in the city field: a list shows a place name or nothing
+export const placeOf = (city: string | null): string | null => (city && city.length <= 28 && !/\d|,/.test(city) ? city : null);

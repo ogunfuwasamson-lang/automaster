@@ -187,7 +187,7 @@ Portugal oferece cursos em português, e muitas universidades europeias têm mes
 
 ## Como a Ivyward ajuda
 
-Na África, preparar candidaturas é grátis e cada envio custa cerca de 1,90 dólar em moeda local; nos demais países, os três primeiros envios são grátis. Os agentes verificam bolsas conforme sua nacionalidade, redigem e checam ensaios, pedem isenções e preenchem cada portal.
+A primeira candidatura é grátis: você recebe 25 créditos ao se cadastrar, e cada candidatura usa 10. Na África, um pacote de 60 créditos é pago em moeda local e vale 30 dias; nos demais países, o Pro custa 20 dólares por mês por 160 créditos. Os agentes verificam bolsas conforme sua nacionalidade, redigem e checam ensaios, pedem isenções e preenchem cada portal.
 `,
     faq: [
       ["Angolanos podem estudar nos EUA em 2027?", "Desde 1º de janeiro de 2026, novos vistos F, M e J estão suspensos para cidadãos angolanos. Quem já tem visto válido não é afetado."],

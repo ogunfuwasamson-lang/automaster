@@ -151,7 +151,7 @@ export function Matcher({ regions: allRegions, initial }: { regions: Record<stri
           <div className="space-y-6">
             {matches.length ? (
               <>
-                <h2 className="text-[26px] leading-tight sm:text-[32px]">{matches.length} programme{matches.length > 1 ? "s" : ""} that fit</h2>
+                <h2 className="text-[26px] leading-tight sm:text-[32px]">{matches.length === 1 ? "1 programme that fits" : `${matches.length} programmes that fit`}</h2>
                 <ul className="grid gap-3 sm:grid-cols-2">
                   {matches.map((m) => (
                     <li key={m.programId} className="rounded-2xl border border-line bg-surface p-4 shadow-card">
@@ -189,7 +189,7 @@ export function Matcher({ regions: allRegions, initial }: { regions: Record<stri
               <p className="mt-1.5 max-w-2xl text-[15px] leading-relaxed text-muted">
                 Add your CV and Ivyward AI scores how well you fit each programme, finds scholarships you qualify for, and keeps searching: new matches every morning. When you&apos;re ready, it drafts your essays and fills in the application forms. No application goes to a school until you sign it.
               </p>
-              <ButtonLink href={signup} size="lg" className="mt-4">Start for free</ButtonLink>
+              <ButtonLink href={signup} size="lg" className="mt-4">Start free</ButtonLink>
             </section>
           </div>
         )}
