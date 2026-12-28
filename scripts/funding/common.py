@@ -660,6 +660,16 @@ def record(source, source_ref, **kw):
     return r
 
 
+# the values the database accepts for these (migration 0042's constraints): one other value stops its whole source loading
+ALLOWED = {
+    "provider_type": ("government", "university", "foundation", "company", "ngo", "multilateral", "bank", "lender", "employer", "other"),
+    "amount_period": ("one_off", "per_year", "per_semester", "per_month", "per_week", "per_hour", "total", "varies"),
+    "application_mode": ("direct", "via_university", "nomination", "automatic", "via_employer", "unknown"),
+    "status": ("open", "upcoming", "closed", "rolling", "discontinued", "unknown"),
+    "review_state": ("auto_verified", "reviewed", "needs_review", "rejected"),
+}
+
+
 def check(r, page_text=None):
     """the problems that keep a record out of the catalog (an empty list means it passes)."""
     bad = []
@@ -669,6 +679,9 @@ def check(r, page_text=None):
         bad.append("not a single award (a listing or search page)")
     if r.get("category") not in CATEGORIES:
         bad.append("category")
+    for f, values in ALLOWED.items():
+        if r.get(f) is not None and r[f] not in values:
+            bad.append(f"{f} {r[f]!r}")
     for f in ("url", "apply_url", "source_url"):
         if r.get(f) and not re.match(r"^https?://[^\s]+$", r[f]):
             bad.append(f)

@@ -56,6 +56,7 @@ describe("the two scholarships", () => {
     expect(line({ needs: "an age limit you'll need to check" })).toBe("Full funding. It has an age limit you'll need to check.");
     expect(line({ nominated: true })).toBe("Full funding. Your own country has to nominate you too, and it can close earlier.");
     expect(line({ outside: "Hungary" })).toBe("Full funding. It's in Hungary, outside the places you chose, but it pays for everything.");
+    expect(line({ automatic: true })).toBe("Full funding. It's decided from your application for a place, so there's no extra form.");
   });
 });
 

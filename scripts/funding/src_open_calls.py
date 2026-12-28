@@ -32,16 +32,17 @@ CALLS = []
 
 
 def call(ref, name, sponsor, url, *, host, levels, closes, says, who="world", fields=("any",), kind="university", category="scholarship",
-         full=None, amount=None, covers=(), opens=None, apply_url=None, also=(), without=(), note=None, how="direct", at=None, same=(), year=None, taught=None):
+         full=None, amount=None, covers=(), opens=None, apply_url=None, also=(), without=(), note=None, how="direct", at=None, same=(), year=None, taught=None, varies=False):
     """who: "world" (anyone from outside the host country), "africa", a list of country codes, or ("between", a, b): the
     countries the page names between those two phrases. closes: the page's own sentence with the closing date in it, or None
     when awards are made automatically. says: the page's own words for the name, the amount and who it's for. at: the
     university, when the sponsor's name says more than that. same: "source/ref" (or "source/*") of records that already
     hold this award. year: the year this call closes in, when the page's own sentence gives only the day and month.
-    taught: the language most courses there are in, when it isn't English."""
+    taught: the language most courses there are in, when it isn't English. varies: each course closes on a date of its own,
+    so the award is neither open all year nor over on one day (the note says when most close)."""
     CALLS.append(dict(ref=ref, name=name, sponsor=sponsor, url=url, host=list(host), levels=list(levels), closes=closes, says=says, who=who,
                       fields=list(fields), kind=kind, category=category, full=full, amount=amount, covers=list(covers), opens=opens,
-                      apply_url=apply_url, also=list(also), without=list(without), note=note, how=how, same=list(same), year=year, taught=taught,
+                      apply_url=apply_url, also=list(also), without=list(without), note=note, how=how, same=list(same), year=year, taught=taught, varies=varies,
                       at=at or (sponsor if kind == "university" else None)))
 
 
@@ -185,6 +186,85 @@ call("laval-citizens-of-the-world", "Citizens of the World Scholarships", "Unive
      host=["CA"], levels=["master", "phd"], amount=(20000, 30000, "CAD", "total"), closes="Deadline: January 15, 2027",
      says={"name": "Citizens of the World scholarships", "amount": "Total value of $20,000 ($5,000 per semester, up to four semesters)"},
      note="For research degrees with a thesis. Laval teaches most of its courses in French", taught="French")
+call("ubc-international-entrance", "International Major Entrance Scholarship", "University of British Columbia",
+     "https://you.ubc.ca/financial-planning/scholarships-awards-international-students/international-entrance-scholarships/", host=["CA"], levels=["bachelor"],
+     also=["https://you.ubc.ca/applying-ubc/dates-deadlines/"], covers=["tuition"], closes="January 15, 2027 (11:59PM PCT) Applications due", how="automatic",
+     says={"name": "International Major Entrance Scholarships (IMES) are awarded to exceptional international students",
+           "eligibility": "If you are an international student applying to UBC, you will automatically be considered for our entrance awards"},
+     note="Decided from your application for a place: apply to UBC by the closing date")
+call("tmu-international-leadership", "International Student Leadership Award", "Toronto Metropolitan University",
+     "https://www.torontomu.ca/international/admissions/paying-for-your-education/scholarships-awards/", host=["CA"], levels=["bachelor"],
+     amount=(10000, 10000, "CAD", "total"), closes="until the deadline to apply, February 16, 2027",
+     says={"name": "International Student Leadership Award (ISLA)", "amount": "up to 53 $10,000"})
+call("carleton-prestige", "Prestige Scholarships", "Carleton University", "https://carleton.ca/awards/scholarships/prestige/", host=["CA"], levels=["bachelor"],
+     covers=["tuition"], closes="Application deadline: March 1, 2027",
+     says={"name": "Prestige Scholarships", "amount": "Awards range from $20,000 to full tuition and are renewable for up to four years of undergraduate study",
+           "eligibility": "Can international Students apply? Yes"}, note="For an admission average of 90% or more, with leadership in your school or community")
+call("guelph-presidents-international", "Dr. Franco J. Vaccarino President's Scholarship for international students", "University of Guelph",
+     "https://www.uoguelph.ca/admission/undergraduate/international/funding", host=["CA"], levels=["bachelor"], amount=(42500, 42500, "CAD", "total"),
+     closes="Applications are due March 8, 2027",
+     says={"name": "Dr. Franco J. Vaccarino President’s Scholarship: $42,500 CAD", "amount": "$42,500 CAD",
+           "eligibility": "2 awards for top international fee-paying students entering U of G"})
+call("waterloo-imae", "International Master's Award of Excellence", "University of Waterloo",
+     "https://uwaterloo.ca/future-graduate-students/funding/funding-research-based-graduate-programs", host=["CA"], levels=["master"], closes=None, how="automatic",
+     amount=(2500, 2500, "CAD", "per_semester"), also=["https://uwaterloo.ca/engineering/graduate-students/funding-scholarships-and-awards/international-students-funding"],
+     says={"name": "International Master’s Award of Excellence (IMAE)", "amount": "Valued at $2,500 / term for max. 5 terms",
+           "eligibility": "International students in full-time research-based master’s programs may be awarded an International Master’s Award of Excellence"},
+     note="For master's degrees with a thesis or research paper. Decided from your application for a place")
+call("waterloo-idsa", "International Doctoral Student Award", "University of Waterloo",
+     "https://uwaterloo.ca/current-graduate-students/awards-and-funding/international-student-funding", host=["CA"], levels=["phd"], closes=None, how="automatic",
+     covers=["tuition"], also=["https://uwaterloo.ca/future-graduate-students/funding/funding-research-based-graduate-programs"],
+     says={"name": "International Doctoral Student Award (IDSA)",
+           "amount": "approximately the difference between full-time domestic PhD tuition and full-time international PhD tuition",
+           "eligibility": "An IDSA will be provided automatically to eligible international students registered full-time in a doctoral program at the University of Waterloo"})
+call("concordia-tuition-excellence", "International Tuition Award of Excellence", "Concordia University",
+     "https://www.concordia.ca/gradstudies/funding/entrance-awards/international-tuition-award-of-excellence.html", host=["CA"], levels=["phd"], closes=None, how="automatic",
+     category="fee_waiver", covers=["tuition"], amount=(47463, 47463, "CAD", "total"),
+     says={"name": "International Tuition Award of Excellence", "amount": "Reduces tuition for U.S. and international students. Valued at approximately $47,463",
+           "eligibility": "You must be an incoming U.S. or international doctoral student"}, note="Decided from your application for a place")
+call("manitoba-igses", "International Graduate Student Entrance Scholarship", "University of Manitoba",
+     "http://webapps.cc.umanitoba.ca/gradawards/index.asp?WCI=SearchForm&WCE=browse&keywords=&criteria=any&category=0&citizen=0&tenable=0&byResearch=on&id=3280&letter=I",
+     host=["CA"], levels=["master", "phd"], closes=None, how="automatic", covers=["tuition"],
+     says={"name": "INTERNATIONAL GRADUATE STUDENT ENTRANCE SCHOLARSHIP (IGSES)",
+           "amount": "valued at up to the amount of the international student differential tuition fee",
+           "eligibility": "If eligible, students are assessed automatically during the admission process"}, note="For high grades: Manitoba looks at your last 60 credit hours")
+call("ubc-international-tuition-award", "International Tuition Award", "University of British Columbia", "https://www.grad.ubc.ca/awards/international-tuition-award",
+     host=["CA"], levels=["master", "phd"], closes=None, how="automatic", covers=["tuition"], amount=(3200, 3200, "CAD", "per_year"),
+     says={"name": "International Tuition Awards", "amount": "Up to $3,200 per year",
+           "eligibility": "registered full-time in research-oriented master’s and doctoral programs at UBC - Vancouver campus"}, note="For research degrees")
+
+# ---------- the United States ----------
+call("wesleyan-african-scholars", "Wesleyan African Scholars Program", "Wesleyan University", "https://www.wesleyan.edu/admission/informationfor/international.html",
+     host=["US"], levels=["bachelor"], who="africa", full=True, covers=["tuition", "stipend"], closes="Regular Decision – January 15, 2027", how="automatic",
+     says={"name": "Wesleyan African Scholars Program", "amount": "full scholarships for four years of undergraduate study",
+           "eligibility": "Financial aid applicants who are citizens or permanent residents of any of Africa’s 54 countries will be considered"},
+     note="No separate form: apply for a place and ask for financial aid by the closing date")
+call("wesleyan-freeman-asian", "Wesleyan Freeman Asian Scholarship Program", "Wesleyan University", "https://www.wesleyan.edu/admission/informationfor/international.html",
+     host=["US"], levels=["bachelor"], who=["CN", "HK", "ID", "JP", "MY", "PH", "SG", "KR", "TW", "TH", "VN"], full=True, covers=["tuition", "stipend"],
+     closes="Regular Decision – January 15, 2027", how="automatic",
+     says={"name": "Wesleyan Freeman Asian Scholarship Program", "amount": "full scholarships for four years of undergraduate study",
+           "eligibility": "citizens or permanent residents of China, Hong Kong, Indonesia, Japan, Malaysia, the Philippines, Singapore, South Korea, Taiwan, Thailand, and Vietnam"},
+     note="No separate form: apply for a place and ask for financial aid by the closing date")
+DOCTORAL = "Each programme has its own closing date, most of them between 1 December and mid-January: check yours first"
+call("yale-phd-funding", "PhD funding for every student", "Yale University", "https://gsas.yale.edu/graduate-financial-support-fellowships/funding-phd-students",
+     host=["US"], levels=["phd"], category="fellowship", full=True, covers=["tuition", "stipend", "insurance"], closes=None, varies=True, how="automatic",
+     says={"name": "PhD Student Funding", "amount": "Every PhD student receives a fellowship for the full cost of tuition, a stipend for living expenses, and paid health coverage"}, note=DOCTORAL)
+call("duke-phd-funding", "PhD financial support", "Duke University", "https://gradschool.duke.edu/financial-support/phd-financial-support/",
+     host=["US"], levels=["phd"], category="fellowship", full=True, covers=["tuition", "stipend", "insurance"], closes=None, varies=True, how="automatic",
+     says={"name": "Ph.D. financial support",
+           "amount": "This support includes four main components: a stipend, tuition coverage, fees coverage, and coverage of health insurance premiums"}, note=DOCTORAL)
+call("notre-dame-phd-funding", "Doctoral tuition scholarships", "University of Notre Dame", "https://graduateschool.nd.edu/funding/",
+     host=["US"], levels=["phd"], category="fee_waiver", covers=["tuition"], closes=None, varies=True, how="automatic",
+     says={"name": "Tuition Scholarship", "amount": "Almost 100% of doctoral students in the Graduate School receive full-tuition scholarships"}, note=DOCTORAL)
+call("emory-phd-funding", "Laney Graduate School PhD support", "Emory University", "https://gs.emory.edu/admissions/finance_overview.html",
+     host=["US"], levels=["phd"], category="fellowship", full=True, covers=["tuition", "stipend", "insurance"], closes=None, varies=True, how="automatic",
+     says={"name": "Laney Graduate School", "amount": "Standard tuition scholarships fully cover the cost of tuition",
+           "stipend": "eligible PhD students receive an annual stipend of $43,260"}, note=DOCTORAL)
+call("oregon-icsp", "International Cultural Service Program", "University of Oregon", "https://isss.uoregon.edu/icsp", host=["US"], levels=["bachelor", "master", "phd"],
+     category="fee_waiver", covers=["tuition"], closes="Application Deadline: February 1, 2027",
+     says={"name": "International Cultural Service Program (ICSP)", "amount": "a scholarship covering approximately half their tuition",
+           "eligibility": "New and continuing international students may apply"}, note="In return, you talk about your home culture in local schools and groups")
+
 # ---------- Africa, Türkiye, Saudi Arabia ----------
 call("aims-ai-for-science", "AI for Science master's: Google DeepMind Scholars", "African Institute for Mathematical Sciences (AIMS) South Africa",
      "https://ai.aims.ac.za/", host=["ZA"], levels=["master"], who="africa", fields=["ict", "natural_sciences"], kind="university", at="AIMS South Africa",
@@ -215,7 +295,7 @@ call("kaust-fellowship", "KAUST Fellowship", "King Abdullah University of Scienc
      note="No separate form: every admitted master's student gets it, unless another sponsor pays")
 # ---------- worldwide funders ----------
 call("jjwbgsp-window-1", "Joint Japan/World Bank Graduate Scholarship, window 1", "World Bank and the Government of Japan",
-     "https://www.worldbank.org/en/programs/scholarships/jj-wbgsp", host=[], levels=["master"], kind="international_organisation", fields=["any"], full=True,
+     "https://www.worldbank.org/en/programs/scholarships/jj-wbgsp", host=[], levels=["master"], kind="multilateral", fields=["any"], full=True,
      also=["https://thedocs.worldbank.org/en/doc/fb18adc82a2cc6746503a520fe18a3f9-0050052026/original/2027-Application-Guidelines-for-DevelopingCountryNationals-W1.pdf"],
      who=("between", "ANNEX 1: 2027 LIST OF ELIGIBLE COUNTRIES", "ANNEX 2|$"), covers=["tuition", "stipend", "travel", "insurance"], opens="2027-01-18",
      closes="from January 18 to February 26, 2027",
@@ -303,7 +383,7 @@ def convert(c, text):
         provider_country=(c["host"] or [None])[0], host_countries=c["host"], levels=c["levels"], fields=c["fields"], nationalities=named or [],
         nationalities_excluded=c["without"], domestic_only=False, intl_eligible=True, category=c["category"], full_funding=c["full"],
         amount_min=lo, amount_max=hi, currency=cur, amount_period=per, amount_note=c["says"].get("amount"), covers=c["covers"],
-        opens_on=c["opens"], deadline=closing, deadlines=[{"date": closing, "label": c["closes"]}] if closing else [], rolling=not closing,
+        opens_on=c["opens"], deadline=closing, deadlines=[{"date": closing, "label": c["closes"]}] if closing else [], rolling=not closing and not c["varies"],
         application_mode=c["how"], description=c["note"], eligibility=c["says"].get("eligibility"), language="en",
         details={"open_call": True, **({"good_to_know": c["note"]} if c["note"] else {}), **({"taught_in": c["taught"]} if c["taught"] else {})}, evidence=evidence, review_state="reviewed")
     return r, check(r, text)

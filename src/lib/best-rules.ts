@@ -4,7 +4,7 @@
 import type { Block } from "@/lib/email-layout";
 
 export type BestProgramme = { id: string | null; name: string; school: string; country: string | null; deadline: string | null; fit: number | null; funding: string | null };
-export type BestAward = { id: string; name: string; sponsor: string | null; deadline: string | null; opens: string | null; full: boolean; amountUsd: number | null; covers: string[]; who: string | null; score: number; needs?: string | null; nominated?: boolean; anytime?: boolean; outside?: string | null };
+export type BestAward = { id: string; name: string; sponsor: string | null; deadline: string | null; opens: string | null; full: boolean; amountUsd: number | null; covers: string[]; who: string | null; score: number; needs?: string | null; nominated?: boolean; anytime?: boolean; automatic?: boolean; outside?: string | null };
 export type Best = {
   first: string | null;
   programmes: BestProgramme[];
@@ -60,6 +60,7 @@ export function awardLine(a: BestAward): string {
     a.who,
     a.needs ? `It ${a.needs.startsWith("at least") ? "asks for" : "has"} ${a.needs}.` : "",
     a.nominated ? "Your own country has to nominate you too, and it can close earlier." : "",
+    a.automatic ? "It's decided from your application for a place, so there's no extra form." : "",
     a.outside ? `It's in ${a.outside}, outside the places you chose, but it pays for everything.` : "",
   ]
     .filter(Boolean)
@@ -67,7 +68,7 @@ export function awardLine(a: BestAward): string {
 }
 export const programmeLine = (p: BestProgramme) => [[p.school, p.country].filter(Boolean).join(", "), p.funding].filter(Boolean).join(". ").concat(p.funding ? "." : "");
 
-const when = (d: string | null, opens: string | null, today: string) => (opens && opens > today ? `Opens ${short(opens)}` : d ? `Closes ${short(d)}` : "Check the date");
+const when = (d: string | null, opens: string | null, today: string, a?: BestAward) => (opens && opens > today ? `Opens ${short(opens)}` : d ? `Closes ${short(d)}` : a?.anytime ? (a.automatic ? "No extra form" : "Open all year") : "Check the date");
 const soonest = (b: Best) =>
   [...b.programmes.map((p) => ({ name: p.school, d: p.deadline })), ...b.awards.map((a) => ({ name: a.name, d: a.deadline }))].filter((x): x is { name: string; d: string } => !!x.d).sort((x, y) => x.d.localeCompare(y.d))[0] ?? null;
 
@@ -85,7 +86,7 @@ export function bestEmail(b: Best, today: string, site: string): { subject: stri
           rows: b.awards.map((a) => ({
             title: a.name,
             sub: [awardLine(a), a.opens && a.opens > today && a.deadline ? `Closes ${date(a.deadline)}.` : ""].filter(Boolean).join(" "),
-            right: when(a.deadline, a.opens, today),
+            right: when(a.deadline, a.opens, today, a),
             tone: a.deadline && daysTo(a.deadline, today) <= 45 ? "signal" : "muted",
           })),
         },
