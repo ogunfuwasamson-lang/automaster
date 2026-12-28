@@ -17,6 +17,7 @@ import { checklistFor } from "@/lib/doc-data";
 import { BASICS, basicField, basicsToAsk } from "@/lib/form-basics";
 import { canReadMail } from "@/lib/gmail";
 import { instructions } from "@/lib/instructions";
+import { noEssays } from "@/lib/no-essays";
 import type { PortalDetails } from "@/lib/portal-fields";
 import { onTheirDevice, ourSide, portalLines, portalSentence, yourTurn, type RunView } from "@/lib/portal-progress";
 import { getProfile } from "@/lib/profile-store";
@@ -291,7 +292,7 @@ export async function applicationView(auth: Auth, id: string) {
       : null,
     // needed before it can go: only shown once nothing else on the form is waiting for them
     credits: pay && pay.kind !== "request" && !other ? { kind: pay.kind, label: pay.label, note: pay.note } : null,
-    sign: ["preparing", "ready_for_review"].includes(a.status) && essays.length > 0 && left === 0,
+    sign: ["preparing", "ready_for_review"].includes(a.status) && left === 0 && (essays.length > 0 || a.status === "ready_for_review"),
     // the first page of every form: asked once, before the first signature
     basics: ["preparing", "ready_for_review"].includes(a.status) ? basicsFor(details, names, me?.identity.country_of_residence ?? null) : [],
     steps: planFor({ status: a.status, essaysTotal: essays.length, essaysApproved: approved, essaysWorking: essays.some((e) => e.state === "working") || busy.length > 0, attested: !!a.attested_at, runnerStatus: ourSide(view) ? "running" : a.runner_status, runnerNote: portalSentence(view), openQuestions: questions.length, fee: p.app_fee_usd, waiver: a.fee_waiver_status, deadline: a.target_deadline }),
@@ -322,7 +323,8 @@ export function headlineFor(x: { status: string; essays: number; left: number; r
   switch (x.status) {
     case "preparing":
     case "ready_for_review":
-      if (x.essays && !x.left) return "Ready for your signature";
+      // ready with no essays: the school asks for none (lib/no-essays)
+      if (!x.left && (x.essays || x.status === "ready_for_review")) return "Ready for your signature";
       if (x.ready) return x.left === 1 && x.essays > 1 ? "Read the last essay, then sign" : x.ready === 1 ? "Read the essay, then sign" : `Read ${num(x.ready)} essays, then sign`;
       return x.planning || !x.essays ? `Finding out what ${x.school} asks for` : "Your essays are being written";
     case "packet_approved":
@@ -347,7 +349,7 @@ export function headlineFor(x: { status: string; essays: number; left: number; r
 
 function portalOr(status: string, view: Parameters<typeof portalSentence>[0], turn: string, essays: number, left: number, school: string): string {
   if (["packet_approved", "submitted", "under_review"].includes(status)) return portalSentence(view);
-  if (["preparing", "ready_for_review"].includes(status)) return essays && !left ? `Once you sign, your agents take it to ${school}.` : essays ? "Sign, and your agents send it." : "Essays, short answers and documents. We'll tell you when there's something to read.";
+  if (["preparing", "ready_for_review"].includes(status)) return !left && (essays || status === "ready_for_review") ? `Once you sign, your agents take it to ${school}.` : essays ? "Sign, and your agents send it." : "Essays, short answers and documents. We'll tell you when there's something to read.";
   return sentence(`${turn}.`);
 }
 
@@ -357,7 +359,7 @@ export async function packetView(auth: Auth, id: string) {
   if (!one) return null;
   const { a, busy } = one;
   const signed = !!a.attested_at;
-  const [book, sheet, docs, prof, me, refs, closed] = await Promise.all([
+  const [book, sheet, docs, prof, me, refs, closed, none] = await Promise.all([
     schoolBook(auth.sb),
     (signed && a.status === "packet_approved" ? loadSheet(auth.user.id, id) : previewSheet(auth.user.id, id)).catch(() => null),
     checklistFor(auth.user.id, id).catch(() => null),
@@ -366,6 +368,7 @@ export async function packetView(auth: Auth, id: string) {
     auth.sb.from("recommenders").select("id, name, email").order("created_at").limit(10),
     // signing is refused once its round has closed (lib/approve-packet), so the phone says so before it asks for a fingerprint
     ["preparing", "ready_for_review"].includes(a.status) ? closedNow(id).catch(() => null) : null,
+    ["preparing", "ready_for_review"].includes(a.status) ? noEssays(id).catch(() => null) : null,
   ]);
   const groups = sheet ? answersOf(sheet) : [];
   const essays = a.artifacts.filter((x) => !NOT_ESSAYS.includes(x.kind)).sort((x, y) => x.title.localeCompare(y.title)).map((e) => essayOf(e, busy));
@@ -390,6 +393,9 @@ export async function packetView(auth: Auth, id: string) {
     name: legal,
     // signing with an essay still unread isn't possible: say how many are left
     left: essays.filter((e) => e.state !== "approved").length,
+    // no essays and nothing to wait for. "unsure": the school's pages didn't settle it, so they look at its application page
+    // and say so (noEssay with approve_packet)
+    noEssays: none,
     closed: closed ? { line: closed.line, next: closed.later ? { date: closed.later.date, start: closed.later.start } : null } : null,
     saves: signed ? `/api/applications/${id}/record` : null,
   };

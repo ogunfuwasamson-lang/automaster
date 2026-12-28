@@ -24,6 +24,8 @@ export function Milestones({
   admission,
   closed = false,
   basics,
+  noEssays = null,
+  page = null,
 }: {
   id: string;
   userId: string;
@@ -33,6 +35,8 @@ export function Milestones({
   admission?: Admission | null;
   closed?: boolean; // its round has closed: decided on the card above, before signing
   basics?: { ask: string[]; start: Record<string, string> } | null; // details every form asks for, not on file yet
+  noEssays?: "none" | "unsure" | null; // the school asks for nothing to be written, or its pages didn't say (lib/no-essays)
+  page?: string | null; // the programme's page on the school's site
 }) {
   const [busy, setBusy] = useState(false);
   const [decision, setDecision] = useState("admitted");
@@ -40,6 +44,7 @@ export function Milestones({
   const [note, setNote] = useState("");
   const [acceptBy, setAcceptBy] = useState("");
   const [attest, setAttest] = useState(false);
+  const [looked, setLooked] = useState(false);
   const [undoing, setUndoing] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const router = useRouter();
@@ -55,29 +60,56 @@ export function Milestones({
 
   if (status === "preparing" || status === "ready_for_review") {
     const left = essaysTotal - essaysApproved;
+    const ready = left === 0 && (essaysTotal > 0 || !!noEssays);
+    const told =
+      noEssays === "none"
+        ? "This school asks for no essays. Sign below and the agents find its application form, create your account and fill it in."
+        : noEssays
+          ? "Your agents found nothing to write for this school, but its pages didn't say so clearly. Look at its application page before you sign."
+          : !essaysTotal
+            ? "Pieces appear here once the strategist knows what this application asks for."
+            : left
+              ? `Approve ${left} more ${left === 1 ? "piece" : "pieces"} below, then sign. After that the agents find the school's application form, create your account and fill it in.`
+              : "Everything is approved. Sign below and the agents find the school's application form, create your account and fill it in.";
     const pct = essaysTotal ? Math.round((essaysApproved / essaysTotal) * 100) : 0;
     return (
-      <Panel id="sign" className="scroll-mt-24 space-y-4 p-5" tone={left === 0 && essaysTotal ? "signal" : "plain"}>
+      <Panel id="sign" className="scroll-mt-24 space-y-4 p-5" tone={ready ? "signal" : "plain"}>
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="flex items-center gap-2 font-semibold">
             <PenLine className="size-4" aria-hidden />
             Sign your packet
           </h2>
-          <span className="text-sm text-muted tabular">
-            {essaysApproved} of {essaysTotal} pieces approved
-          </span>
+          {!noEssays && (
+            <span className="text-sm text-muted tabular">
+              {essaysApproved} of {essaysTotal} pieces approved
+            </span>
+          )}
         </div>
-        <div className="h-1.5 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800" role="progressbar" aria-label="Essays approved" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-          <div className="h-full rounded-full bg-bar-gradient transition-[width] duration-500" style={{ width: `${pct}%` }} />
-        </div>
+        {!noEssays && (
+          <div className="h-1.5 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800" role="progressbar" aria-label="Essays approved" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+            <div className="h-full rounded-full bg-bar-gradient transition-[width] duration-500" style={{ width: `${pct}%` }} />
+          </div>
+        )}
         <p className="text-sm text-muted">
-          {!essaysTotal
-            ? "Pieces appear here once the strategist knows what this application asks for."
-            : left
-              ? `Approve ${left} more ${left === 1 ? "piece" : "pieces"} below, then sign. After that the agents find the school's application form, create your account and fill it in.`
-              : "Everything is approved. Sign below and the agents find the school's application form, create your account and fill it in."}
+          {told}
         </p>
-        {basics && essaysTotal > 0 && left === 0 && <BasicsStep ask={basics.ask} start={basics.start} />}
+        {noEssays === "unsure" && (
+          <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-background p-4 text-[13px] leading-relaxed">
+            <input type="checkbox" checked={looked} onChange={(e) => setLooked(e.target.checked)} className="mt-0.5 size-4 accent-[var(--color-foreground)]" />
+            <span>
+              I&apos;ve looked at{" "}
+              {page ? (
+                <a href={page} target="_blank" rel="noreferrer" className="text-brand hover:underline">
+                  the school&apos;s page
+                </a>
+              ) : (
+                "the school's page"
+              )}
+              , and it asks for no essay or letter. If it does ask for one, tell Ivyward AI before you sign.
+            </span>
+          </label>
+        )}
+        {basics && ready && <BasicsStep ask={basics.ask} start={basics.start} />}
         <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-background p-4 text-[13px] leading-relaxed">
           <input type="checkbox" checked={attest} onChange={(e) => setAttest(e.target.checked)} className="mt-0.5 size-4 accent-[var(--color-foreground)]" />
           <span>{ATTESTATION}</span>
@@ -89,7 +121,7 @@ export function Milestones({
           </Link>
           .
         </p>
-        <Button disabled={busy || !attest || !essaysTotal || left > 0 || closed || !!basics} onClick={() => act({ action: "approve_packet", attest: true }, "Signed. The agents are submitting it.")}>
+        <Button disabled={busy || !attest || !ready || (noEssays === "unsure" && !looked) || closed || !!basics} onClick={() => act({ action: "approve_packet", attest: true, ...(noEssays === "unsure" ? { noEssay: true } : {}) }, "Signed. The agents are submitting it.")}>
           {busy ? "Signing…" : "Sign and submit for me"}
         </Button>
       </Panel>

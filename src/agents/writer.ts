@@ -15,7 +15,7 @@ import { logEvent } from "@/lib/events";
 import { enqueue } from "@/lib/queue";
 import { askForMissingDocs } from "@/lib/doc-data";
 import { markReadyForReview } from "@/lib/review-ready";
-import { withinLimit, nextStep, clichesIn, CLICHES, MAX_ROUNDS, disputedFigures, maskDisputed, placeholdersIn } from "@/lib/writing";
+import { NOT_AN_ESSAY, withinLimit, nextStep, clichesIn, CLICHES, MAX_ROUNDS, disputedFigures, maskDisputed, placeholdersIn } from "@/lib/writing";
 import { closedNow, sayClosed } from "@/lib/deadline-check";
 
 // strategist -> writer -> red team -> (writer -> red team)* -> ready for the user.
@@ -310,6 +310,8 @@ find the application's written requirements (official prompts and limits), then 
     });
     // the documents this school needs that aren't on file yet: asked for by name, school and deadline
     await askForMissingDocs(job.user_id, applicationId).catch(() => {});
+    // nothing to write for this school: it's theirs to sign now (lib/no-essays). left waiting, it would wait for good
+    if (!plan.essays.some((e) => !NOT_AN_ESSAY.has(e.kind))) await markReadyForReview(job.user_id, applicationId, { job: job.id }).catch(() => false);
     return { essays: plan.essays.length, drafting: queued };
   },
 

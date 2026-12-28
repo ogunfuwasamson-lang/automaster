@@ -2,13 +2,14 @@ import "server-only";
 import { admin } from "@/lib/supabase/admin";
 import { logEvent } from "@/lib/events";
 import { notify } from "@/lib/notify";
-import { dueBucket, essaysReady, isoWeek, waitingSummary, type PieceState } from "@/lib/writing";
+import { noEssays } from "@/lib/no-essays";
+import { dueBucket, essaysReady, isoWeek, NOT_AN_ESSAY, waitingSummary, type PieceState } from "@/lib/writing";
 import { chunks, every } from "@/lib/paging";
 
 // the writing agents are done with an application: say so. the status moves to "ready for you" (it used to stay
 // on "agents are preparing it" forever) and the applicant gets a notice and one email with the deadline.
 // returns true when it moved.
-export async function markReadyForReview(userId: string, applicationId: string, opts: { email?: boolean } = {}): Promise<boolean> {
+export async function markReadyForReview(userId: string, applicationId: string, opts: { email?: boolean; job?: string } = {}): Promise<boolean> {
   const db = admin();
   const { data: app } = await db.from("applications").select("id, status, target_deadline, program_id, programs(name, schools(name))").eq("id", applicationId).eq("user_id", userId).maybeSingle();
   if (!app || app.status !== "preparing") return false;
@@ -18,7 +19,9 @@ export async function markReadyForReview(userId: string, applicationId: string, 
     current_version: (a.current_version as number) ?? 0,
     versions: ((a.artifact_versions ?? []) as { version: number; author: string | null; critique: { status?: string } | null }[]).map((v) => ({ version: v.version, author: v.author, status: v.critique?.status ?? null })),
   }));
-  if (!essaysReady(pieces)) return false;
+  // a school that asks for no essays is ready as soon as its plan is
+  const none = pieces.some((x) => !NOT_AN_ESSAY.has(x.kind)) ? null : await noEssays(applicationId, opts.job);
+  if (!none && !essaysReady(pieces)) return false;
   const { data: moved } = await db.from("applications").update({ status: "ready_for_review" }).eq("id", applicationId).eq("status", "preparing").select("id");
   if (!moved?.length) return false;
   // ready again after changes they asked for: the notice below already exists, so WhatsApp gets the new version here
@@ -30,8 +33,14 @@ export async function markReadyForReview(userId: string, applicationId: string, 
     key: `review:${applicationId}`,
     kind: "reminder",
     urgent: true,
-    title: `${p.schools.name}: your application is ready for your review`,
-    body: `The essays for ${p.name} are drafted and fact-checked. Read them, make them yours, then approve and sign so the agents can submit.${days != null && days >= 0 ? ` Deadline: ${app.target_deadline} (${days === 0 ? "today" : `${days} day${days === 1 ? "" : "s"} left`}).` : ""}`,
+    title: none ? `${p.schools.name}: ready for you to sign` : `${p.schools.name}: your application is ready for your review`,
+    body: `${
+      none === "none"
+        ? `${p.schools.name} asks for no essays for ${p.name}. Check what goes with your application, then sign so the agents can submit.`
+        : none
+          ? `Your agents found nothing to write for ${p.name}, but couldn't confirm it. Look at the school's application page: if it asks for no essay, sign and the agents submit it. If it does ask for one, tell your agents first.`
+          : `The essays for ${p.name} are drafted and fact-checked. Read them, make them yours, then approve and sign so the agents can submit.`
+    }${days != null && days >= 0 ? ` Deadline: ${app.target_deadline} (${days === 0 ? "today" : `${days} day${days === 1 ? "" : "s"} left`}).` : ""}`,
     href: `/applications/${applicationId}`,
     actionLabel: "Review and sign",
     email: opts.email !== false,
@@ -60,7 +69,7 @@ export async function nudgeReviews(): Promise<number> {
       kind: "reminder",
       urgent: true,
       title: `${p.schools.name} closes ${days <= 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`}: it's waiting for your sign-off`,
-      body: `Everything for ${p.name} is ready. Review the essays and sign, and the agents submit it before ${a.target_deadline}.`,
+      body: `Everything for ${p.name} is ready. Read it and sign, and the agents submit it before ${a.target_deadline}.`,
       href: `/applications/${a.id}`,
       actionLabel: "Review and sign",
       email: true,
@@ -95,6 +104,22 @@ export async function nudgeWaiting(now = new Date()): Promise<number> {
     if (!s) continue;
     await notify({ userId, key: `review-waiting:${isoWeek(now)}`, kind: "reminder", title: s.title, body: s.body, href: "/applications", actionLabel: "Review and sign", email: true }).catch(() => {});
     n++;
+  }
+  return n;
+}
+
+// applications whose school asks for no essays, still waiting on a plan that finished. planning hands them over itself
+// (agents/writer); this finds the ones from before it did, and any it missed. not one whose date has passed
+export async function readyWithoutEssays(today = new Date().toISOString().slice(0, 10)): Promise<number> {
+  const rows = await every<{ id: string; user_id: string; target_deadline: string | null; artifacts: { kind: string; current_version: number }[] | null }>((a, b) =>
+    admin().from("applications").select("id, user_id, target_deadline, artifacts(kind, current_version)").eq("status", "preparing").order("id").range(a, b),
+  );
+  let n = 0;
+  for (const r of rows) {
+    const arts = r.artifacts ?? [];
+    if (arts.some((x) => !NOT_AN_ESSAY.has(x.kind)) || !arts.some((x) => x.kind === "strategy" && x.current_version > 0)) continue;
+    if (r.target_deadline && r.target_deadline < today) continue;
+    if (await markReadyForReview(r.user_id, r.id).catch(() => false)) n++;
   }
   return n;
 }
