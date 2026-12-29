@@ -99,9 +99,11 @@ push to main updates the same instance. Open `https://ivyward-<instance-id>.agen
   workflow, tick "Create the second machine". It runs the same app without the scheduler (`ROLE=runner`), later pushes
   update both, and the deploy gives the main machine its address (`RUNNER_URL`) once it has answered three times in a row
   (`healthy.sh`). If it doesn't answer, then or later, the main machine fills forms itself. To go back, delete the instance "Ivyward forms" in Agent37 and deploy again.
-- **Monitoring**: point an outside monitor (UptimeRobot's free plan is enough) at `https://tryivyward.com/api/health`
-  every five minutes, alerting on anything but 200. It answers 503 when the database doesn't or when the worker hasn't
-  run for 90 minutes.
+- **Monitoring**: `https://tryivyward.com/api/health` answers 200 when all is well, and 503 when the database doesn't
+  answer or the worker hasn't run for 90 minutes. GitHub asks it every fifteen minutes (`.github/workflows/watch.yml`):
+  when it isn't well four times in a row an issue is opened, which GitHub emails to everyone who watches the repository,
+  and it's closed when the site is well again. An outside monitor that asks every five minutes (UptimeRobot's free plan
+  is enough) notices sooner. The usual cause is the hosting balance: keep automatic top-up on in Agent37's billing page.
 - **The script policy**: signed-in pages only report what it would block. After a week with no "Scripts the browser rule
   would block" under Agents and system, set `CSP_ENFORCE=1` in `AGENT37_ENV` and deploy; remove it to go back. The
   Cloudflare worker must be on its December 2026 version first, or Agent37's own rule replaces ours.
