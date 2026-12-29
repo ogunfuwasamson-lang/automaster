@@ -152,6 +152,12 @@ describe("what belongs on a list by itself", () => {
     expect(scoreMatch(some, student()).score).toBe(scoreMatch(anyone, student()).score - 1);
     expect(scoreMatch(some, student()).why).toContain("only for programmes with a thesis");
   });
+
+  it("leaves out an award that turns on something we don't ask, when its record says so and its name doesn't", () => {
+    const bursary = uni("International Emergency Bursary", { host_countries: ["CA"] });
+    expect(belongs(bursary, student())).toBe(true);
+    expect(belongs({ ...bursary, requirements: { only_for: "students who had to flee a war", personal: true } }, student())).toBe(false);
+  });
   it("leaves out a university that teaches in another language unless they speak it", () => {
     const laval = uni("Citizens of the World Scholarships", { host_countries: ["CA"], details: { taught_in: "French" } });
     expect(belongs(laval, student())).toBe(false);
