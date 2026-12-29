@@ -1,0 +1,77 @@
+{
+  "id": "2026-12-29-a",
+  "format": "label",
+  "modelled_on": "ReelFarm library: \"Where the Elite Educate Their Children\" (365.8K views), serif text on white line boxes over real photos",
+  "title": "Universities with no application fee for 2027 entry",
+  "caption": "universities with no application fee for 2027 entry 💸 each one checked on the school's own page by ivyward on 11 december 2026. fee rules change every year, so check the page before you pay\n\n#applicationfee #feewaiver #studyabroad #mastersabroad #phd #internationalstudents #studytok",
+  "facts": "Site guide tryivyward.com/guides/universities-with-no-application-fee (src/content/guides/wave7.ts on main, updated 11 Dec 2026, each checked on the school's page 11 Dec 2026): University of Buckingham no fee for postgraduate applications except Education courses; University of Tasmania charges no application fee; Imperial College London no fee for MRes, PG certificates and diplomas, PhD and EngD, MSc applications pay; UAMS Graduate School no application fee; Wayne State University no fee for doctoral programmes, master's pay; Rotterdam School of Management (ERIM) full-time PhD in Management no fee, the PhD is salaried; Cambridge waives its postgraduate fee automatically for nationals of 51 listed countries (including Ethiopia, Nepal, Rwanda, Uganda, Zambia) who have lived there since birth. Ivyward connector was down (503) this run. features.ts funding: agents check each programme's waiver rules and ask before you pay.",
+  "photos": "Unsplash (Unsplash License): Howard Bouchevereau, Hugo Sousa (Elizabeth Tower, Westminster Bridge, London), Justin Morgan, Gino Marcelo Hernandez Sanchez (New Town, Hobart, Tasmania), Sarah Dorweiler, Illiya Vjestica (city view of Rotterdam), Kelsey Farish (Clare Bridge, Cambridge), Mushvig Niftaliyev",
+  "alt": [
+    "An open laptop on a wooden desk, with the text: universities with no application fee for 2027 entry",
+    "Elizabeth Tower and Westminster Bridge in London. UK, Imperial College London: no application fee for MRes, PhD and EngD courses. MSc applications pay a fee.",
+    "A pen on a white notebook on a wooden desk. UK, University of Buckingham: no fee for postgraduate applications, except Education courses.",
+    "Hobart, Tasmania, from above at night. Australia, University of Tasmania: no application fee.",
+    "A laptop beside a plant in a vase. USA: the UAMS Graduate School charges no application fee. Wayne State University charges none for doctoral programmes; master's applicants pay.",
+    "The Rotterdam skyline by the river. Netherlands, Rotterdam School of Management, Erasmus University: no fee for the full-time PhD in Management, and the PhD is salaried.",
+    "Clare Bridge over the river in Cambridge. UK, University of Cambridge: the postgraduate fee is waived automatically for nationals of 51 listed countries who have lived there since birth, including Ethiopia, Nepal, Rwanda, Uganda and Zambia.",
+    "A laptop on an office desk, with the text: no free option on your list? ask for a waiver before you pay. Ivyward checks each programme's fee and waiver rules and asks before you pay."
+  ],
+  "slides": [
+    {
+      "type": "slide",
+      "hook": true,
+      "text": "universities with *no application fee* for 2027",
+      "sub": "checked on each school's own page\n(as of 11 december 2026)",
+      "image": "https://images.unsplash.com/photo-1541807084-5c52b6b3adef?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "slide",
+      "text": "uk: imperial college london",
+      "size": 60,
+      "sub": "no fee for MRes, PhD and EngD courses.\nMSc applications still pay.",
+      "image": "https://images.unsplash.com/photo-1494922275507-58dc039ed337?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "slide",
+      "text": "uk: university of buckingham",
+      "size": 60,
+      "sub": "no fee for postgraduate applications,\nexcept education courses.",
+      "image": "https://images.unsplash.com/photo-1620275765334-4ed948bb4502?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "slide",
+      "text": "australia: university of tasmania",
+      "size": 58,
+      "sub": "no application fee.",
+      "image": "https://images.unsplash.com/photo-1705736812193-3a7c5ac74ef3?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "slide",
+      "text": "usa: UAMS and wayne state",
+      "size": 60,
+      "sub": "UAMS graduate school: no application fee.\nwayne state: no fee for doctoral programmes. master's pay.",
+      "image": "https://images.unsplash.com/photo-1471897488648-5eae4ac6686b?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "slide",
+      "text": "netherlands: rotterdam school of management",
+      "size": 54,
+      "sub": "no fee for the full-time PhD in management.\nthe PhD is salaried.",
+      "image": "https://images.unsplash.com/photo-1597224646250-fadbb825dcf8?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "slide",
+      "text": "cambridge waives it for 51 countries",
+      "size": 58,
+      "sub": "automatic, if you're a national who has lived there since birth:\nethiopia, nepal, rwanda, uganda, zambia and more.",
+      "image": "https://images.unsplash.com/photo-1696595690443-ab5fdd171a8a?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "slide",
+      "text": "no free option on your list? ask for a waiver before you pay.",
+      "size": 56,
+      "sub": "ivyward checks each programme's fee and waiver rules, and asks before you pay",
+      "image": "https://images.unsplash.com/photo-1726250769745-443df1d6c6d9?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    }
+  ]
+}

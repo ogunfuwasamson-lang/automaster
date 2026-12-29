@@ -1,0 +1,77 @@
+{
+  "id": "2026-12-29-b",
+  "format": "label",
+  "modelled_on": "ReelFarm library: \"Where the Elite Educate Their Children\" (365.8K views), serif text on white line boxes over real photos",
+  "title": "How long you can work after your degree, by country",
+  "caption": "how long you can stay and work after a degree abroad 🌍 the uk graduate visa drops from 2 years to 18 months for applications made from 1 january 2027. rules from each government's own page, checked by ivyward on 21 november 2026. rules change, so check the official page before you decide\n\n#poststudywork #graduatevisa #pgwp #opt #studyabroad #mastersabroad #internationalstudents #studytok",
+  "facts": "Site guide tryivyward.com/guides/post-study-work-visas-by-country (src/content/guides, checked on government sites 21 Nov 2026): UK Graduate visa 2 years if you apply by 31 Dec 2026, 18 months from 1 Jan 2027, 3 years after a PhD; Canada PGWP 3 years after a master's of at least 8 months, CLB 7 (English) or NCLC 7 (French) for university graduates; US OPT 12 months plus 24-month STEM extension, file no later than 60 days after the programme ends; Germany up to 18 months to find a job, must show you can support yourself; Ireland Stamp 1G 12 months after a master's or PhD, renewable once to 24; Australia subclass 485 2 years after a bachelor's or coursework master's, 3 after a research master's or PhD, most applicants 35 or under. Ivyward connector was down (503) this run.",
+  "photos": "Unsplash (Unsplash License): Major Tom Agency, Jose Llamas (Tower Bridge, London), mwangi gatheca (CN Tower, Toronto), Timo Wagner (Empire State Building, New York), Zion C (Berlin TV Tower), Lisa Fecker (Dublin Castle), Nico Smit (Sydney Opera House), FOTOGRAFÍA EDITORIAL",
+  "alt": [
+    "A person using a laptop on a table, with the text: how long you can work after your degree",
+    "Tower Bridge over the River Thames in London from above. UK Graduate visa: 2 years if you apply by 31 December 2026, 18 months from 1 January 2027, 3 years after a PhD.",
+    "The CN Tower and downtown Toronto from above at golden hour. Canada, post-graduation work permit: 3 years after a master's of at least 8 months. You need CLB 7 in English or NCLC 7 in French.",
+    "The Empire State Building in New York at night. USA, OPT: 12 months, plus 24 more after a STEM degree. File no later than 60 days after your programme ends.",
+    "The Berlin TV Tower above the city. Germany: up to 18 months to find a job. Show you can support yourself the whole time.",
+    "Dublin Castle at sunset. Ireland, Stamp 1G: 12 months after a master's or PhD, renewable once to 24 months.",
+    "The Sydney Opera House and skyline at golden hour. Australia, subclass 485: 2 years after a bachelor's or coursework master's, 3 after a research master's or PhD. Most applicants must be 35 or under.",
+    "A woman working on a laptop at a wooden table, with the text: rules change, check the government's page before you decide. A free shortlist of programmes you can realistically get into, on Ivyward."
+  ],
+  "slides": [
+    {
+      "type": "slide",
+      "hook": true,
+      "text": "how long you can *work* after your degree",
+      "sub": "post-study work rules from each government's page\n(checked 21 november 2026)",
+      "image": "https://images.unsplash.com/photo-1593476550610-87baa860004a?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "slide",
+      "text": "uk: graduate visa",
+      "size": 64,
+      "sub": "2 years if you apply by 31 december 2026.\n18 months from 1 january 2027. 3 years after a PhD.",
+      "image": "https://images.unsplash.com/photo-1547254002-e65e0179fe9f?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "slide",
+      "text": "canada: work permit",
+      "size": 64,
+      "sub": "3 years after a master's of at least 8 months.\nyou need CLB 7 in english (or NCLC 7 in french).",
+      "image": "https://images.unsplash.com/photo-1517935706615-2717063c2225?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "slide",
+      "text": "usa: OPT",
+      "size": 68,
+      "sub": "12 months, plus 24 more after a STEM degree.\nfile no later than 60 days after your programme ends.",
+      "image": "https://images.unsplash.com/photo-1541336032412-2048a678540d?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "slide",
+      "text": "germany",
+      "size": 68,
+      "sub": "up to 18 months to find a job.\nshow you can support yourself the whole time.",
+      "image": "https://images.unsplash.com/photo-1785591355736-890840aaed99?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "slide",
+      "text": "ireland: stamp 1G",
+      "size": 64,
+      "sub": "12 months after a master's or PhD,\nrenewable once to 24 months.",
+      "image": "https://images.unsplash.com/photo-1602061464448-5859b31eb1b8?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "slide",
+      "text": "australia: subclass 485",
+      "size": 60,
+      "sub": "2 years after a bachelor's or coursework master's, 3 after a research master's or PhD.\nmost applicants must be 35 or under.",
+      "image": "https://images.unsplash.com/photo-1590716209211-ea74d5f63573?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "slide",
+      "text": "rules change. check the government's page before you decide.",
+      "size": 56,
+      "sub": "a free shortlist of programmes you can realistically get into, on ivyward",
+      "image": "https://images.unsplash.com/photo-1765648763894-db0aed00e058?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    }
+  ]
+}
