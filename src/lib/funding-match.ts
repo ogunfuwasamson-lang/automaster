@@ -95,6 +95,23 @@ export function place(iso: string | null | undefined): string | null {
 // "Stipendium Hungaricum" and "Stipendium Hungaricum: applicants from Ethiopia" are one award from two sources
 const sameAward = (r: CatalogRow) => r.name.split(":")[0].replace(/\([^)]*\)/g, "").trim().toLowerCase();
 
+// a choice, not twelve of the same: a few from one funder, and a few in one country, before the rest fill the places left
+// (ten chinese universities give the same government's scholarship, and twenty swedish ones waive fees the same way).
+// the list keeps its order, best first
+export function varied<T extends { row: Pick<CatalogRow, "sponsor" | "host_countries"> }>(list: T[], limit: number, perFunder = 4, perCountry = 5): T[] {
+  const n = new Map<string, number>();
+  const keep = new Set<T>();
+  for (const m of list) {
+    if (keep.size >= limit) break;
+    const from = [[`f:${m.row.sponsor?.toLowerCase()}`, m.row.sponsor ? perFunder : Infinity], [`c:${m.row.host_countries[0]}`, m.row.host_countries.length === 1 ? perCountry : Infinity]] as const;
+    if (from.some(([k, most]) => (n.get(k) ?? 0) >= most)) continue;
+    keep.add(m);
+    for (const [k] of from) n.set(k, (n.get(k) ?? 0) + 1);
+  }
+  for (const m of list) if (keep.size < limit) keep.add(m);
+  return list.filter((m) => keep.has(m));
+}
+
 // the awards worth a student's time, best first: the same rules and score as above, without the long shots and the ones
 // that need a person to judge. a short list of good ones beats a long one. pure
 export function bestAwards(rows: CatalogRow[], profile: ProfileLike, schools: string[], today: string, limit = 12): CatalogMatch[] {
@@ -110,7 +127,7 @@ export function bestAwards(rows: CatalogRow[], profile: ProfileLike, schools: st
       .filter((m) => m.fit !== "long_shot")
       .sort((a, b) => b.score - a.score || (a.row.deadline ?? "9").localeCompare(b.row.deadline ?? "9") || a.row.name.localeCompare(b.row.name)),
   );
-  const mine = rank(w).slice(0, limit);
+  const mine = varied(rank(w), limit);
   if (!w.hosts.length) return mine;
   // there's little where they want to study, or little of it pays for everything: the ones that do somewhere else, with
   // a date to work to, are worth knowing about, and each says where it is

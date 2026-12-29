@@ -620,6 +620,16 @@ EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 LEGACY_KIND = {"assistantship": "assistantship", "fee_waiver": "fee_waiver", "fellowship": "fellowship"}
 
 
+def share_of_tuition(words):
+    """the most it can take off the fee, in per cent, from its own words: "10% to 30%" is 30, "the full tuition fee" and
+    "part or all of the tuition fees" are 100. None when it doesn't say."""
+    whole = r"\b(?:full|whole|entire)[ -](?:international )?tuition\b|\ball of the tuition\b|\bfull or partial waiver of (?:the )?tuition\b"
+    if re.search(whole, words, re.I) and not re.search(rf"\bnot\b[^.]{{0,40}}(?:{whole})", words, re.I):
+        return 100
+    found = [int(n) for n in re.findall(r"\b(\d{1,3})\s?(?:%|per ?cent\b)", words, re.I)]
+    return max((n for n in found if 0 < n <= 100), default=None)
+
+
 def record(source, source_ref, **kw):
     """one funding record in the catalog's shape (supabase/migrations/0042), with defaults and derived fields."""
     r = {"source": source, "source_ref": str(source_ref)}
@@ -640,9 +650,9 @@ def record(source, source_ref, **kw):
     if r.get("intl_eligible") is None and r.get("domestic_only") is not None:
         r["intl_eligible"] = not r["domestic_only"]
     if r["category"] in ("tuition_discount", "fee_waiver") and r.get("amount_max") is None:  # "50% off tuition": the share, for matching
-        m = re.search(r"\b(\d{1,3})\s?%", " ".join(x for x in [r.get("amount_note"), r.get("name")] if x))
-        if m and 0 < int(m.group(1)) <= 100:
-            r.setdefault("details", {})["percent_off"] = int(m.group(1))
+        off = share_of_tuition(" ".join(x for x in [r.get("amount_note"), r.get("name")] if x))
+        if off:
+            r.setdefault("details", {})["percent_off"] = off
     r["slug"] = f"{slugify(r['name'])}-{sha(source + ':' + r['source_ref'])[:6]}"
     r.setdefault("evidence", {})
     r.setdefault("details", {})

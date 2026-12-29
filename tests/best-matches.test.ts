@@ -51,6 +51,24 @@ describe("the two scholarships", () => {
     expect(awardLine(award({ full: false, covers: [], who: "Open to international students." }))).toBe("Open to international students.");
     expect(awardLine(award({ full: false, covers: ["tuition"], off: 30, who: null }))).toBe("Takes up to 30% off tuition.");
   });
+  it("works to the day the place itself has to be applied for, when an award wants that first", () => {
+    const waiver = award({ id: "w", name: "Uppsala Global Scholarship", sponsor: "Uppsala University", full: false, amountUsd: null, off: 100, who: null, deadline: "2027-02-01", opens: "2027-01-16", place: "2027-01-15", score: 9 });
+    expect(awardLine(waiver)).toBe("Can pay the whole tuition fee. Apply for the place itself by 15 January, then for the scholarship from 16 January to 1 February.");
+    expect(awardLine({ ...waiver, opens: "2026-11-09" })).toBe("Can pay the whole tuition fee. Apply for the place itself by 15 January, then for the scholarship by 1 February.");
+    expect(awardLine({ ...waiver, deadline: null, opens: null })).toBe("Can pay the whole tuition fee. Apply for the place itself by 15 January.");
+    // after that day (or too close to it) nobody new is sent there, though the scholarship itself is still open
+    expect(pickAwards([waiver], "2026-12-29").map((a) => a.id)).toEqual(["w"]);
+    expect(pickAwards([waiver], "2027-01-12")).toEqual([]);
+    // only one university can be ranked first, so never two of these
+    expect(pickAwards([waiver, { ...waiver, id: "w2", sponsor: "Lund University" }, award({ score: 5 })], "2026-12-29").map((a) => a.id)).toEqual(["w", "f1"]);
+    const m = bestEmail({ first: "Ada", programmes: [], awards: [waiver], setup: false }, "2026-12-29", "https://x.test");
+    expect(JSON.stringify(m.blocks)).toContain('"right":"Apply by 15 Jan"');
+    expect(m.preheader).toContain("Your first date is 15 January");
+    expect(JSON.stringify(m.blocks)).toContain("Uppsala Global Scholarship needs your application for the place itself by then. That's 17 days away.");
+    const w = bestWhatsApp({ programmes: [], awards: [waiver], setup: false }, "2026-12-29");
+    expect([w.awards, w.first]).toEqual(["Uppsala Global Scholarship (apply for the place by 15 January)", "15 January 2027"]);
+    expect(w.next).toContain("which needs your application for the place by 15 January");
+  });
   it("says what else it asks for, and when it isn't where they wanted to study", () => {
     const line = (a: Partial<BestAward>) => awardLine(award({ covers: [], who: null, ...a }));
     expect(line({ needs: "at least 3 years of work experience" })).toBe("Full funding. It asks for at least 3 years of work experience.");

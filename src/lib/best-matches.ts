@@ -5,7 +5,7 @@ import { levelDoubt } from "@/lib/level-check";
 import { calledFrom } from "@/lib/names";
 import { cleanName } from "@/lib/match-rules";
 import { instantMatches } from "@/lib/matches";
-import { asksFor, isoOf, onlyFor, percentOff, wantsOf, type CatalogRow } from "@/lib/funding-catalog";
+import { asksFor, isoOf, onlyFor, percentOff, placeBy, wantsOf, type CatalogRow } from "@/lib/funding-catalog";
 import { bestAwards, openAwards, place, placeAwards, studentSchools, type CatalogMatch } from "@/lib/funding-match";
 import { bestEmail, bestText, pickAwards, pickProgrammes, type Best, type BestAward, type BestProgramme } from "@/lib/best-rules";
 import { emailHtml } from "@/lib/email-layout";
@@ -102,6 +102,7 @@ function awardOf(m: CatalogMatch, x: Extra | undefined, iso: string | null, work
     sponsor: r.sponsor,
     deadline: r.deadline,
     opens: x?.opens_on ?? null,
+    place: placeBy(r),
     full: r.full_funding === true,
     amountUsd: r.amount_usd,
     off: percentOff(r),
@@ -143,7 +144,7 @@ export async function sendBest(userId: string, o: { campaign: string; dry?: bool
     setup: best.setup,
     ...(best.doubt ? { doubt: true } : {}),
     programmes: best.programmes.map(({ id, name, school, deadline }) => ({ id, name, school, deadline })),
-    awards: best.awards.map(({ id, name, deadline }) => ({ id, name, deadline })),
+    awards: best.awards.map(({ id, name, deadline, place }) => ({ id, name, deadline, ...(place ? { place } : {}) })),
   };
   if (o.dry) return { setup: best.setup, programmes: best.programmes.length, awards: best.awards.length, email: mail, picks: { ...said, first: !!best.first, lines: best.awards.map((a) => a.who) } };
 
