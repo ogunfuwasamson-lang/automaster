@@ -225,6 +225,8 @@ export function belongs(r: CatalogRow, w: Wants): boolean {
   const erasmus = /erasmus mundus/i.test(r.name);
   if (NAMELESS.test(r.name.trim()) || LOCAL.test(r.name) || (!erasmus && (GROUP.test(r.name) || NOT_A_DEGREE.test(r.name)))) return false;
   if (r.requirements?.personal === true) return false; // the same, for one whose name doesn't show it: its record says so
+  // one course's award, or one department's: their own subject has to be among its words, not just the same broad field
+  if (typeof r.requirements?.course === "string" && !r.requirements.course.split(",").some((c) => fieldScore(c, w.subjects) >= 40)) return false;
   const org = r.details?.organisation_type; // australia's own list holds schools and training colleges too
   if (typeof org === "string" && !/universit|higher education/i.test(org)) return false;
   const enrolled = r.details?.enrolment_status; // "Future UQ student, Current UQ student"
