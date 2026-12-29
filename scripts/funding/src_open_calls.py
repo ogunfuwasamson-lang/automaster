@@ -9,7 +9,8 @@ it is never kept on an old promise. Who may apply is the page's own list of coun
 
 To add one: open its official page (never a site that copies them), then add a call() with the page's exact words. When
 another source already holds the award but not this year's dates, name its records in same=: no second record is made,
-and the dates go to data/funding/dates.json, which to_sql.py puts on those records for as long as they're ahead.
+and the dates go to data/funding/dates.json, which to_sql.py puts on those records for as long as they're ahead, with
+whatever else this page says that the other source left empty (what it pays, who it's for, what comes first).
 Usage: python3 -I src_open_calls.py
 """
 import gzip
@@ -24,6 +25,7 @@ from urllib.parse import urljoin
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import DATA, REGIONS, TODAY, Blocked, Fetcher, HTTPError, check, clean, html_text, on_page, parse_date, read, record, source_files, write
 from src_official_pages import DATE, countries_named, page
+from to_sql import last_day
 
 SOURCE = "opencalls"
 META = {"name": "Open calls (each funder's own page, checked)", "url": "https://tryivyward.com/scholarships", "publisher": "each funder's or university's official page",
@@ -36,7 +38,7 @@ SHORT = {m[:3]: m for m in ["January", "February", "March", "April", "May", "Jun
 
 
 def call(ref, name, sponsor, url, *, host, levels, closes, says, who="world", fields=("any",), kind="university", category="scholarship",
-         full=None, amount=None, covers=(), opens=None, apply_url=None, also=(), without=(), note=None, how="direct", at=None, same=(), year=None, taught=None, varies=False, only=None, age=None, personal=False, course=None):
+         full=None, amount=None, covers=(), opens=None, apply_url=None, also=(), without=(), note=None, how="direct", at=None, same=(), year=None, taught=None, varies=False, only=None, age=None, personal=False, course=None, place=None):
     """who: "world" (anyone from outside the host country), "africa", a list of country codes, or ("between", a, b): the
     countries the page names between those two phrases. closes: the page's own sentence with the closing date in it, or None
     when awards are made automatically. says: the page's own words for the name, the amount and who it's for. at: the
@@ -48,10 +50,12 @@ def call(ref, name, sponsor, url, *, host, levels, closes, says, who="world", fi
     personal: it turns on something about the person that Ivyward doesn't ask (being a woman, having fled a war) and its name
     doesn't show it, so it's in the library for whoever looks for it and never put in everyone's matches. course: the
     subjects of the one course (or few) it pays for, in the words a student would use: it's only offered to someone whose own
-    subject is among them, not to everyone in the same broad field."""
+    subject is among them, not to everyone in the same broad field. place: the page's own sentence with the last day to apply
+    for the place itself, when that comes before the scholarship's own closing date: it's the day a student has to work to,
+    and after it the award is only for those who already applied."""
     CALLS.append(dict(ref=ref, name=name, sponsor=sponsor, url=url, host=list(host), levels=list(levels), closes=closes, says=says, who=who,
                       fields=list(fields), kind=kind, category=category, full=full, amount=amount, covers=list(covers), opens=opens,
-                      apply_url=apply_url, also=list(also), without=list(without), note=note, how=how, same=list(same), year=year, taught=taught, varies=varies, only=only, age=age, personal=personal, course=course,
+                      apply_url=apply_url, also=list(also), without=list(without), note=note, how=how, same=list(same), year=year, taught=taught, varies=varies, only=only, age=age, personal=personal, course=course, place=place,
                       at=at or (sponsor if kind == "university" else None)))
 
 
@@ -158,6 +162,29 @@ call("birmingham-chancellors-mena", "Postgraduate Chancellor's Scholarship for t
      says={"name": "Postgraduate Chancellor's Scholarship for Middle East and North Africa", "amount": "The scholarship is for £10,000 towards tuition fees",
            "eligibility": "students must be living in (domiciled) in the following countries: Algeria, Bahrain, Egypt, Iran, Jordan, Kuwait, Lebanon, Morocco, Oman, Qatar, Saudi Arabia, UAE"},
      note="You need an offer first, and you apply through one of the university's local representatives. You have to be living in one of these countries")
+# doctorates that pay everything, whatever your passport
+call("imperial-presidents-phd", "President's PhD Scholarships", "Imperial College London", "https://www.imperial.ac.uk/study/fees-and-funding/scholarships-search/presidents-phd-scholarships-20272028.php",
+     host=["GB"], levels=["phd"], category="studentship", full=True, covers=["tuition", "stipend"], amount=(27036, 27036, "GBP", "per_year"), fields=["engineering", "ict", "natural_sciences", "health", "business_law"],
+     closes="Application deadline 01/03/2027", year=None,
+     says={"name": "President's PhD Scholarships", "amount": "Full tuition fees An annual stipend of £27,036 (2027-28 rate)", "eligibility": "There are no nationality restrictions."},
+     note="About 50 a year. Find a supervisor there first: they have to support you before you apply, and you need a first or a distinction")
+call("reading-international-phd", "International PhD Studentships", "University of Reading", "https://www.reading.ac.uk/doctoral-researcher-college/funding/phd-studentships/international-phd-studentships",
+     host=["GB"], levels=["phd"], category="studentship", full=True, covers=["tuition", "stipend"], closes="The deadline for applications is Friday 15th January 2027.",
+     says={"name": "International PhD Studentships", "amount": "tuition fees at the International rate for the duration of the programme", "eligibility": "be eligible for International fees"},
+     note="Two forms by the same day: the PhD application and the studentship's own. The living allowance is for people based at Reading")
+call("lse-phd-studentship", "LSE PhD Studentships", "London School of Economics and Political Science", "https://www.lse.ac.uk/study-at-lse/Graduate/fees-and-funding/phd-studentships", at="London School of Economics (LSE)",
+     also=["https://www.lse.ac.uk/study-at-lse/Graduate/fees-and-funding/research-funding"], host=["GB"], levels=["phd"], category="studentship", full=True, covers=["tuition", "stipend"], how="automatic",
+     fields=["social_sciences", "business_law", "arts_humanities"], closes="Standard application for admission deadline: 13 January 2027",
+     says={"name": "LSE PhD Studentships", "amount": "tenable for four years and cover full fees and an annual stipend",
+           "eligibility": "available for high calibre students of all nationalities studying across all research areas at the School"},
+     note="Decided from your PhD application. A few departments closed on 3 December: check yours first")
+call("edinburgh-doctoral-college", "Edinburgh Doctoral College Scholarships", "University of Edinburgh", "https://www.eca.ed.ac.uk/scholarship/edinburgh-doctoral-college-scholarship", host=["GB"], levels=["phd"],
+     category="studentship", full=True, covers=["tuition", "stipend"], fields=["arts_humanities", "social_sciences"], closes="Deadline 2 February 2027",
+     says={"name": "Edinburgh Doctoral College Scholarship", "amount": "Tuition fees plus stipend at the UKRI level for 3.5 years", "eligibility": "Open to UK and Overseas students"},
+     note="Some of its schools want the PhD application itself earlier, one of them by 19 January: check your school's page")
+call("york-wolfson", "Wolfson Postgraduate Scholarships in the Humanities", "The Wolfson Foundation", "https://www.york.ac.uk/study/postgraduate-research/funding/international/", host=["GB"], levels=["phd"], kind="foundation",
+     at="University of York", category="studentship", full=True, covers=["tuition", "stipend"], fields=["arts_humanities"], closes="Application deadline Wednesday 20 January 2027, 5pm GMT",
+     says={"name": "Wolfson", "amount": "Funding £38,000 per year"}, only="history, literature and languages", course="history, literature, english literature, languages, linguistics, philology")
 # ---------- the Nordic countries ----------
 call("helsinki-fee-waiver", "University of Helsinki scholarship programme: tuition fee waiver", "University of Helsinki",
      "https://www.helsinki.fi/en/admissions-and-education/apply-bachelors-and-masters-programmes/tuition-fees-and-scholarship-programme", host=["FI"], levels=["master"],
@@ -166,29 +193,100 @@ call("helsinki-fee-waiver", "University of Helsinki scholarship programme: tuiti
      says={"name": "Scholarship programme", "amount": "Tuition fee waiver covering 50 % of the tuition fee",
            "eligibility": "Apply for a tuition fee waiver with the same application form used to apply to the Master's programme"},
      note="50% or 100% of tuition, asked for in the same form as the master's application; living costs aren't covered")
-call("uppsala-scholarships-2027", "Uppsala University Master's scholarships", "Uppsala University",
-     "https://www.uu.se/en/study/masters-studies/scholarships/uppsala-university-scholarships", host=["SE"], levels=["master"], category="fee_waiver",
-     opens="2027-01-16", closes="is 16 January to 1 February 2027", says={"name": "Uppsala University Master’s scholarships"},
-     same=["studyinsweden/uppsala-university-scholarships"])
-call("halmstad-scholarships-2027", "Halmstad University scholarships", "Halmstad University",
-     "https://www.hh.se/english/education/apply-to-halmstad-university/scholarships.html", host=["SE"], levels=["bachelor", "master"], category="fee_waiver",
-     opens="2027-02-08", closes="for studies starting autumn 2027 is between 8 and 24 February, 2027", says={"name": "Halmstad University scholarship"},
-     same=["studyinsweden/halmstad-university-scholarships"])
-call("orebro-scholarships-2027", "Örebro University Scholarship", "Örebro University",
-     "https://www.oru.se/english/study/master-students/scholarships/ORUscholarship/", host=["SE"], levels=["master"], category="fee_waiver",
-     opens="2027-04-01", closes="The application round will be open from 01 - 13 April 2027", says={"name": "Örebro University Scholarship"},
-     same=["studyinsweden/orebro-university-scholarships"])
+# sweden: nearly every university pays part or all of the fee for students from outside the EU, and nearly all of them ask for
+# the same thing first: apply for the degree in the national system by 15 january, and rank that university first
+SWEDEN = "https://www.universityadmissions.se/en/key-dates-and-deadlines/autumn-semester-dates/"
+RANK = "15 January 2027 Application deadline + last day to rank your courses"
+FIRST = "Apply for the degree at universityadmissions.se by 15 January with this university ranked first, and pay the application fee and send your papers by 1 February"
+NOT_LIVING = "It pays tuition, not living costs"
+
+
+def sweden(ref, name, uni, url, *, amount, eligibility, closes, note, says=None, also=(), opens=None, levels=("master",), same=None, **rest):
+    call(ref, name, uni, url, host=["SE"], levels=levels, category="fee_waiver", covers=["tuition"], also=[*also, SWEDEN], place=RANK, opens=opens, closes=closes,
+         varies=not closes, says={"name": says or name, "amount": amount, "eligibility": eligibility}, note=f"{FIRST}. {note}", same=[f"studyinsweden/{same}"] if same else [], **rest)
+
+
+sweden("uppsala-scholarships-2027", "Uppsala University Global Scholarship", "Uppsala University", "https://www.uu.se/en/study/masters-studies/scholarships/uppsala-university-scholarships",
+       amount="This scholarship covers the full tuition fee for an international Master's programme at Uppsala University", eligibility="You must be a citizen of a country outside the EU/EEA and Switzerland",
+       opens="2027-01-16", closes="is 16 January to 1 February 2027", same="uppsala-university-scholarships", note="The form is emailed to you on 16 January. " + NOT_LIVING)
+sweden("uppsala-anders-wall", "Anders Wall Scholarship for students from Africa", "Uppsala University", "https://www.uu.se/en/study/masters-studies/scholarships/uppsala-university-scholarships",
+       says="Anders Wall Scholarship", levels=["bachelor", "master"], who="africa", amount="This scholarship covers the full tuition fee for an international Bachelor’s or Master’s programme at Uppsala University",
+       eligibility="You must be a citizen of a country in Africa", opens="2027-01-16", closes="is 16 January to 1 February 2027", note="The form is emailed to you on 16 January. " + NOT_LIVING)
+sweden("halmstad-scholarships-2027", "Halmstad University Scholarship", "Halmstad University", "https://www.hh.se/english/education/apply-to-halmstad-university/scholarships.html",
+       levels=["bachelor", "master"], amount="The Halmstad University Scholarship covers 25% or 50% of the tuition fee", eligibility="scholarships to students from outside the EU/EEA and Switzerland with the requirement to pay tuition fee",
+       opens="2027-02-08", closes="for studies starting autumn 2027 is between 8 and 24 February, 2027", same="halmstad-university-scholarships", note="The form is then sent to you. " + NOT_LIVING)
+sweden("orebro-scholarships-2027", "Örebro University Scholarship", "Örebro University", "https://www.oru.se/english/study/master-students/scholarships/ORUscholarship/",
+       amount="The scholarship covers full tuition fees", eligibility="Be a citizen from a country outside of EU/EEA/Switzerland and be required to pay tuition fees for studies",
+       opens="2027-04-01", closes="The application round will be open from 01 - 13 April 2027", same="orebro-university-scholarships", note="The form is sent to people who have been admitted, on 1 April. " + NOT_LIVING)
+sweden("sodertorn-waiver", "Södertörn University tuition fee waiver", "Södertörn University", "https://www.sh.se/english/sodertorn-university/student/prospective-students/living-costs-and-scholarships",
+       amount="The scholarship covers 90% of the tuition fees for one or two-year Master’s programmes at Södertörn University", eligibility="The tuition fee waiver is for students from countries outside the EU/EEA/Switzerland",
+       opens="2026-11-09", closes="The application period for the academic year 2027/2028 is 9 November 2026 - 1 February 2027", same="sodertorn-university-scholarships",
+       note="The waiver has its own form, open now, and needs a motivation letter and a reference from a professor by 1 February")
+sweden("skovde-masters", "University of Skövde Master's Scholarship", "University of Skövde", "https://www.his.se/en/education/admission/bachelor-master-programme-students/scholarships/masters-scholarships",
+       says="University of Skövde Master's Scholarships", amount="The scholarships are partial tuition fee waivers (50% of the tuition fee)", eligibility="Citizens of a country outside the EU/EEA and Switzerland",
+       opens="2026-10-16", closes="Application period: 16 October 2026 until 15 February 2027 at 23:59 CET", same="university-of-skovde-scholarships", note="The scholarship form is open now, and asks for a short text and a 2-minute video")
+sweden("boras-waiver", "University of Borås scholarship", "University of Borås", "https://www.hb.se/en/International-student/Fees-and-scholarships/Scholarships/",
+       says="The scholarships offered by the University of Borås", amount="are intended to cover the tuition fee by approximately 75 percent", eligibility="highly qualified students who are required to pay tuition fees for studies commencing in the autumn semester",
+       closes=None, same="university-of-boras-scholarships", note="Its scholarship form opened on 1 December and its page gives no closing date, so send it as soon as you've applied for the degree. It's for certain master's in informatics, textiles, library science and engineering",
+       fields=["ict", "engineering", "arts_humanities", "business_law", "social_sciences"])
+sweden("university-west-scholarship", "University West scholarship", "University West", "https://www.hv.se/en/education/degree-programmes/tuition-fees-and-scholarships/",
+       says="University West scholarship", amount="The scholarship covers 15% of the tuition fee", eligibility="Citizens of a country outside the EU/EEA and Switzerland who pay tuition fees",
+       opens="2026-11-01", closes="from 1 November 2026 to 15 January 2027", same="university-west-scholarships", note=NOT_LIVING)
+sweden("malardalen-scholarship", "Mälardalen University scholarship programme", "Mälardalen University",
+       "https://mdu.se/en/malardalen-university/education/international/application-and-admission/malardalen-university-scholarship-programme", amount="The scholarship will cover a part of the tuition fee of the programme",
+       eligibility="scholarships to students applying for a Master's programme with us as their first choice", closes="Deadline for supporting documents for the application and Scholarship application is 1 February 2027",
+       same="malardalen-university-scholarships", note=NOT_LIVING)
+sweden("umea-scholarship", "Umeå University Scholarship for International Students", "Umeå University", "https://www.umu.se/en/education/application-and-admission/scholarships/", levels=["bachelor", "master"],
+       amount="Selected candidates receive a full or partial waiver of the tuition fee", eligibility="are a citizen of a country outside of the EU/EEA and Switzerland", opens="2027-02-02",
+       closes="5 March (23:59 CET): Deadline to register interest for a scholarship", year=2027, same="umea-university-scholarships", note="The invitation is emailed between 2 and 5 February: answer it by 5 March")
+sweden("karlstad-global", "Karlstad University Global Scholarship", "Karlstad University", "https://www.kau.se/en/karlstad-university-global-scholarship",
+       amount="The scholarship covers 50% of the tuition fee for eligible master’s programmes", eligibility="Be a citizen of a country outside the EU/EEA and Switzerland", opens="2027-03-01",
+       closes="will be accepted from 1 - 15 March 2027", same="karlstad-university-scholarships", note="It's for a list of its master's in computing, engineering, business, biology, physics, English and social change")
+sweden("karlstad-eh", "Karlstad University EH International Programme Scholarship", "Karlstad University", "https://www.kau.se/en/karlstad-university-eh-international-programme-scholarship",
+       levels=["bachelor", "master"], fields=["engineering", "ict", "natural_sciences"], amount="The scholarship covers 50% of the tuition fee for programmes starting in the autumn semester",
+       eligibility="Be a citizen of a country outside the EU/EEA and Switzerland", opens="2027-03-01", closes="will be accepted from 1 - 15 March 2027", note="It's for science, technology, engineering and mathematics")
+sweden("linkoping-international", "LiU International Scholarship", "Linköping University", "https://liu.se/en/article/scholarships",
+       amount="The tuition fees for a student awarded a LiU International Scholarship are normally reduced by 50%", eligibility="Applicants must have a GPA of 3.5 or higher on a 4.0 scale, a first or high second class degree, or an equivalent average to be eligible",
+       opens="2027-04-01", closes="5 April – Application period will close at 23:59 CET", year=2027, same="linkoping-university-scholarships", note="The form is open for five days only, right after the results on 1 April")
+sweden("stockholm-scheme", "Stockholm University Scholarship Scheme", "Stockholm University", "https://www.su.se/english/education/how-to-apply/costs-fees-and-scholarships/scholarships",
+       amount="covers the whole tuition fee for a Master's programme at Stockholm University", eligibility="a citizen from a country outside of EU/EEA/Switzerland and be required to pay tuition fees for studies",
+       closes=None, same="stockholm-university-scholarships", note="The scholarship form is emailed to you after the results on 1 April. " + NOT_LIVING)
+sweden("slu-waiver", "SLU tuition fee scholarship", "Swedish University of Agricultural Sciences (SLU)", "https://www.slu.se/en/study/application-and-admission/tuition-fees-and-scholarships/scholarships/",
+       says="Scholarships offered by SLU", fields=["agriculture", "natural_sciences"], amount="a full tuition waiver scholarship", eligibility="Scholarships are available for fee-paying students admitted to Bachelor’s and Master's programmes",
+       closes="The deadline for scholarship applications is 28 February 2027", same="slu-swedish-university-of-agricultural-sciences-scholarships", note="The instructions are emailed at the beginning of February. " + NOT_LIVING)
+sweden("kristianstad-scholarship", "Kristianstad University Scholarship", "Kristianstad University", "https://www.hkr.se/en/study-at-hkr/non-exchange-student/scholarship/",
+       amount="The scholarship normally covers 50% to 100% of the tuition fee", eligibility="students from outside the EU/EEA and Switzerland with the requirement to pay tuition fee", closes=None,
+       same="kristianstad-university-scholarships", note="The form is emailed to you after 1 February and is open for a short time. " + NOT_LIVING)
+sweden("malmo-masters", "Malmö University Master's Scholarship", "Malmö University", "https://mau.se/en/education/scholarships/",
+       amount="They cover partial or up to the full tuition fee but do not cover other expenses", eligibility="scholarships to qualified master students from outside the EU/EEA and Switzerland who are required to pay tuition fees",
+       closes=None, same="malmo-university-scholarships", note="People who are admitted are told how to ask for it after the results on 1 April")
+sweden("lund-global", "Lund University Global Scholarship", "Lund University", "https://www.lunduniversity.lu.se/admissions/bachelors-masters-studies/scholarships-awards/lund-university-global-scholarship",
+       amount="Grants may cover part or all of the tuition fees", eligibility="You must be a citizen of a country from outside the EU/EEA (and Switzerland) and be required to pay tuition fees", closes=None,
+       same="lund-university-scholarships", note="Its form opens in early February for a short time, and this year's closing date isn't out yet. " + NOT_LIVING)
+sweden("bth-scholarship", "BTH Scholarship", "Blekinge Institute of Technology (BTH)", "https://www.bth.se/english/education/application-and-admission/scholarships", says="BTH scholarship",
+       fields=["engineering", "ict", "business_law"], amount="BTH scholarship covers only the tuition fee in part", eligibility="students from outside the EU/EEA and Switzerland with the requirement to pay tuition fee", closes=None,
+       same="bth-scholarships", note="The form and its closing date are emailed to you at the beginning of February")
+call("jonkoping-scholarships-2027", "Jönköping University scholarship", "Jönköping University", "https://ju.se/en/education/how-to-apply/scholarships-and-funding/scholarships-from-jonkoping-university",
+     host=["SE"], levels=["bachelor", "master"], category="fee_waiver", covers=["tuition"], opens="2026-10-16", closes="will be open from 16 October 2026 to 2 May 2027", same=["studyinsweden/jonkoping-university-scholarships"],
+     says={"name": "Scholarships from Jönköping University", "amount": "Scholarships are awarded in amounts ranging from 10 % to 30% of the tuition fee", "eligibility": "be a citizen of a country which is required to pay tuition fees in Sweden"},
+     note="Apply for a degree there first, through universityadmissions.se or on its own site. Earlier is safer: you still need time for a residence permit")
+call("lulea-lkab", "LKAB scholarship for mining, geology and geotechnics", "Luleå University of Technology and LKAB", "https://www.ltu.se/en/education/scholarship-opportunities", host=["SE"], levels=["bachelor", "master"],
+     at="Luleå University of Technology", kind="company", category="fee_waiver", covers=["tuition"], opens="2026-10-16", closes="The application period for the scholarship is open between the 16th of October to 28th of February", year=2027,
+     fields=["engineering", "natural_sciences"], also=[SWEDEN], place=RANK,
+     says={"name": "LKAB Scholarships", "amount": "Can apply for a scholarship that covers the tuition fee at LTU for the whole length of the programme", "eligibility": "Students from a country outside the EU/EEA and Switzerland"},
+     note=FIRST + ". " + NOT_LIVING, only="four degrees: mineral resource engineering, environmental geochemistry, mining and geotechnical engineering, and exploration geoscience",
+     course="mining, mineral engineering, geology, geoscience, geochemistry, geotechnical engineering, civil engineering, metallurgy")
 call("ki-global-masters", "KI Global Master's Scholarships", "Karolinska Institutet",
      "https://education.ki.se/bachelors-masters-studies/scholarships/the-ki-global-masters-scholarships-for-fee-paying-students", host=["SE"], levels=["master"],
-     fields=["health", "natural_sciences"], category="fee_waiver", covers=["tuition"], opens="2027-02-08", closes="8 to 24 February 2027",
-     says={"name": "Global Master's Scholarship"})
+     fields=["health", "natural_sciences"], category="fee_waiver", covers=["tuition"], opens="2027-02-08", closes="8 to 24 February 2027", also=[SWEDEN], place=RANK,
+     says={"name": "Global Master's Scholarship", "amount": "The scholarship only covers tuition fees", "eligibility": "have ranked a master's programme at KI as your first choice"}, note=FIRST + ". " + NOT_LIVING)
 call("si-global-professionals", "Swedish Institute Scholarships for Global Professionals", "Swedish Institute",
      "https://si.se/en/apply/scholarships/swedish-institute-scholarships-for-global-professionals/", host=["SE"], levels=["master"], kind="government",
      who=("between", "Armenia, Azerbaijan, Bangladesh", "Zambia"), full=True, amount=(12000, 12000, "SEK", "per_month"), covers=["tuition", "stipend", "travel"],
      opens="2027-02-08", closes="Submit your SI Scholarship application here between 8-24 February 2027",
      same=["flagship/swedish-institute-global-professionals", "studyinsweden/swedish-institute-scholarships-for-global-professionals-sisgp"],
-     says={"name": "Scholarship for Global Professionals", "amount": "A monthly allowance of SEK 12,000", "eligibility": "You must be a citizen of one of the"},
-     note="Apply to the Swedish master's programme by 15 January 2027 first")
+     says={"name": "Scholarship for Global Professionals", "amount": "A monthly allowance of SEK 12,000", "eligibility": "You must be a citizen of one of the 34 eligible countries to be eligible to apply"}, also=[SWEDEN], place=RANK,
+     note="Apply for the master's at universityadmissions.se by 15 January 2027 first, and choose one that's on the Swedish Institute's list")
 call("kth-scholarship", "KTH Scholarship", "KTH Royal Institute of Technology",
      "https://www.kth.se/en/studies/master/admissions/scholarships/kth-scholarship-1.72827", host=["SE"], levels=["master"],
      fields=["engineering", "ict", "natural_sciences"], category="fee_waiver", covers=["tuition"], opens="2026-12-01", closes="15 January 2027: Application closes",
@@ -203,8 +301,8 @@ call("gothenburg-axel-adler", "Axel Adler Scholarship", "University of Gothenbur
      note="Rank Gothenburg first at universityadmissions.se by 15 January; the scholarship form is sent to you around 10 February")
 call("chalmers-scholarships-2027", "Chalmers scholarships for master's students", "Chalmers University of Technology",
      "https://www.chalmers.se/en/education/application-and-admission/scholarships-for-fee-paying-students/", host=["SE"], levels=["master"], category="fee_waiver",
-     closes="The application period is open from mid December until 1 February", year=2027, says={"name": "Scholarships for Master's studies, administered by Chalmers"},
-     same=["studyinsweden/4833"])
+     closes="The application period is open from mid December until 1 February", year=2027, says={"name": "Scholarships for Master's studies, administered by Chalmers"}, also=[SWEDEN], place=RANK,
+     covers=["tuition"], fields=["engineering", "ict", "natural_sciences", "business_law"], note="Apply for the master's at universityadmissions.se by 15 January first. The scholarship form is open now", same=["studyinsweden/4833"])
 call("aarhus-danish-state", "Danish state scholarships at Aarhus University", "Aarhus University",
      "https://masters.au.dk/scholarships-and-grants", host=["DK"], levels=["master"], category="fee_waiver", covers=["tuition", "stipend"], how="automatic",
      closes="no later than 15 January (summer admission)", year=2027,
@@ -272,6 +370,40 @@ call("ip-paris-phd-track", "PhD Track excellence scholarships", "Institut Polyte
      says={"name": "awards excellence scholarships each year to PhD Track students", "amount": "including a Master's excellence scholarship (€10,000/year)",
            "eligibility": "No additional steps are required when applying to the PhD Track program"},
      note="A master's and a PhD in one, taught in English. Everyone admitted pays about €243 a year in fees during the master's years, and some also get their PhD funded", only="the five-year PhD Track, which starts after a bachelor's degree")
+call("paris-cite-smarts-up", "SMARTS-UP scholarships for international master's students", "Université Paris Cité", "https://u-paris.fr/etudes-anglophones/en/masters-programs-research-based/", host=["FR"], levels=["master"],
+     amount=(10000, 10000, "EUR", "one_off"), covers=["living"], closes="Applications for Master’s scholarship are open until 15 January 2027", fields=["arts_humanities"],
+     says={"name": "SMARTS-UP: International scholarships for Master’s students", "amount": "We offer € 10,000 scholarships for one academic year"},
+     note="Apply for the master's as well. If your country has a Campus France office, that goes through it, and it closes early",
+     only="English studies and film studies in this call", course="english, literature, english studies, film, film studies, visual culture, media, languages")
+call("polito-mathematical-engineering", "Scholarships for the master's in Mathematical Engineering", "Politecnico di Torino",
+     "https://www.polito.it/en/education/services-and-life-at-politecnico/right-to-education-and-tuition-fees/scholarships-and-awards?tipo_borsa=S&tipo_laurea=M&tipo_iscriz=P", host=["IT"], levels=["master"],
+     amount=(16000, 16000, "EUR", "total"), covers=["living"], opens="2026-10-14", closes="14/10/2026 13:50 - 29/01/2027 23:55", fields=["engineering", "natural_sciences"],
+     says={"name": "Mathematical Engineering", "amount": "The total amount of each scholarship is €16,000.00 gross of all taxes payable by the recipient",
+           "eligibility": "They have obtained a first-cycle foreign degree, or an equivalent qualification"},
+     note="You have to have applied for the master's itself too", only="the master's in mathematical engineering", course="mathematics, mathematical engineering, applied mathematics, statistics, data science, physics, engineering")
+# ---------- Austria, Denmark ----------
+call("ceu-doctoral", "Doctoral scholarships at Central European University", "Central European University", "https://www.ceu.edu/admissions/financial-aid", also=["https://www.ceu.edu/admissions/doctoral"], host=["AT"], levels=["phd"],
+     category="fellowship", full=True, covers=["tuition", "stipend"], amount=(2002, 2002, "EUR", "per_month"), fields=["social_sciences", "arts_humanities", "business_law", "natural_sciences"], how="automatic",
+     closes="Deadline: January 15, 2027 (23:59, Central European Time)",
+     says={"name": "Financial Aid for Doctoral Programs", "amount": "covering the full cost of tuition, complete with a monthly stipend to assist with housing and living costs"},
+     note="In Vienna, paid for 48 months, before tax. Ask for it in the PhD application itself")
+call("ceu-bucerius-history", "Gerd Bucerius History Scholarship", "ZEIT STIFTUNG BUCERIUS and Central European University", "https://www.ceu.edu/news/2026-12/scholarship-announcement-gerd-bucerius-history-scholarship",
+     host=["AT"], levels=["master"], at="Central European University", kind="foundation", full=True, covers=["tuition", "stipend"], fields=["arts_humanities", "social_sciences"], how="automatic",
+     closes="by the application deadline of February 2, 2027",
+     says={"name": "Gerd Bucerius History Scholarship", "amount": "The scholarship includes a 100% tuition-waiver and a monthly stipend for accommodation and cost of living in Vienna",
+           "eligibility": "open to all students applying for the MA in Historical Studies"},
+     note="No separate form: apply for the master's in historical studies by the closing date", only="the master's in historical studies", course="history, historical studies, medieval studies, classics, archaeology")
+SDU = "https://www.sdu.dk/en/uddannelse/fees_and_funding/scholarships"
+call("sdu-danish-state-master", "Danish Government Scholarship at the University of Southern Denmark: master's", "University of Southern Denmark", SDU, host=["DK"], levels=["master"], category="fee_waiver", covers=["tuition"],
+     how="automatic", fields=["engineering", "ict", "natural_sciences"], closes="You must submit your application for admission no later than February 1", year=2027,
+     says={"name": "Danish Government Scholarship", "amount": "The scholarship consists of a full tuition fee waiver covering the standard duration of the programme", "eligibility": "you must be a non-EU/EEA citizen enrolling in one of the following master programmes"},
+     note="No separate form: apply for one of these degrees by 1 February with every paper it asks for, and rank it first", only="five engineering master's in Sønderborg: physics, electrical, mechanical, mechatronics and software",
+     course="engineering physics, electrical engineering, electronics, mechanical engineering, mechatronics, robotics, software engineering, computer science")
+call("sdu-danish-state-bachelor", "Danish Government Scholarship at the University of Southern Denmark: bachelor's", "University of Southern Denmark", SDU, host=["DK"], levels=["bachelor"], category="fee_waiver", covers=["tuition"],
+     how="automatic", fields=["engineering", "ict"], closes="You must submit your application for admission no later than March 15", year=2027,
+     says={"name": "Danish Government Scholarship", "amount": "The scholarship consists of a full tuition fee waiver covering the standard duration of the programme", "eligibility": "highly qualified non-EU/EEA citizens"},
+     note="No separate form, but there's an online admission test and an interview in June", only="four degrees in Vejle: artificial intelligence, computer science, interactive technology and software engineering",
+     course="computer science, artificial intelligence, software engineering, information technology, interactive technology, data science, computer engineering")
 # ---------- Hungary, Belgium, the Netherlands, Germany ----------
 call("stipendium-hungaricum-2027", "Stipendium Hungaricum 2027/2028", "Government of Hungary (Tempus Public Foundation)",
      "https://apply.stipendiumhungaricum.hu/news/new/142-application-deadline-extended-1-february-2027-important-updates-applicants", host=["HU"],
@@ -545,6 +677,28 @@ call("ndsu-international", "International Student Scholarship", "North Dakota St
      covers=["tuition"], amount=(8000, 12000, "USD", "total"), closes="You must be admitted to NDSU by July 1 (for August start)", year=2027,
      says={"name": "International Student Scholarship", "amount": "3.5 - 4.0 U.S. cGPA equivalent $12,000 ($1,500/semester)", "eligibility": "No special application is necessary to receive these guaranteed awards"},
      note="There's no form. It's guaranteed for grades worth 3.0 or more out of 4.0, but you must have your offer by 1 July, so apply well before")
+call("missouri-st-provost", "Provost's International Master's Scholarship", "Missouri University of Science and Technology",
+     "https://sfs.mst.edu/financialaid/typesofaid/scholarships/graduate/merit-basedscholarships/provostsinternationalmastersscholarship/", host=["US"], levels=["master"], covers=["tuition"], how="automatic",
+     amount=(15000, 20000, "USD", "total"), closes=None, fields=["engineering", "ict", "natural_sciences", "business_law"],
+     says={"name": "Provost's International Master's Scholarship", "amount": "The total scholarship value is $20,000, distributed over two years",
+           "eligibility": "International students pursuing a master’s degree in all other programs may be eligible for a scholarship of up to $5,000 per semester for up to four semesters"},
+     note="$15,000 for computing degrees and up to $20,000 for the rest, over two years. There's no form: it's decided when you're admitted")
+call("new-mexico-amigo", "International Amigo Scholarship", "University of New Mexico", "https://international.unm.edu/graduate/scholarship-and-cost-of-attendance.html", host=["US"], levels=["master", "phd"], covers=["tuition"],
+     how="automatic", amount=(15000, 15000, "USD", "per_year"), closes=None, varies=True,
+     says={"name": "International Amigo Scholarship", "amount": "This is a value of over $15,000 per year!", "eligibility": "3.0 GPA on a US scale in previous Undergraduate Degree Program"},
+     note="You pay the fee people from New Mexico pay. There's no form, but business degrees with one flat price don't count. Check your department's own closing date: many are between January and March")
+call("wright-state-international", "International Graduate Scholarship", "Wright State University", "https://www.wright.edu/admissions/international/graduate-student-scholarships", host=["US"], levels=["master"], covers=["tuition"],
+     how="automatic", amount=(3000, 6000, "USD", "per_year"), closes=None,
+     says={"name": "Graduate Student Scholarships", "amount": "Scholarships range in value from $3,000 to $6,000 annually", "eligibility": "no scholarship application is needed"},
+     note="$6,000 a year for grades worth 3.0 out of 4.0 or more, $3,000 for 2.7 to 2.9. It's given as money allows, so apply early")
+call("georgetown-applied-economics", "Tuition discount for the MA in Applied Economics", "Georgetown University", "https://econ.georgetown.edu/ma-applied-economics/", host=["US"], levels=["master"], category="tuition_discount",
+     covers=["tuition"], how="automatic", closes="January 15 | Priority Consideration Deadline April 1 | Final Deadline", year=2027, fields=["social_sciences", "business_law"],
+     says={"name": "Applied Economics", "amount": "will receive a guaranteed tuition discount of 60 percent through merit-based financial aid", "eligibility": "who enroll on a full-time basis in Fall 2027"},
+     note="Everyone admitted to study full time gets it. Apply by 15 January to be considered first", only="the one-year master's in applied economics", course="economics, applied economics, econometrics, finance, statistics, public policy")
+call("temple-engineering", "Merit scholarships for master's students in engineering", "Temple University", "https://engineering.temple.edu/admissions/graduate-admissions", host=["US"], levels=["master"], category="tuition_discount",
+     covers=["tuition"], how="automatic", closes="Fall 2027 by March 1, will automatically qualify for a scholarship", year=2027, fields=["engineering", "ict"],
+     says={"name": "MS Student Scholarships", "amount": "will automatically qualify for a scholarship for up to 30% of tuition cost", "eligibility": "Scholarship eligibility is contingent upon acceptance into the MS program as a full-time degree seeking student"},
+     note="No form: finish your whole application for a full-time master's by 1 March")
 DOCTORAL = "Each programme has its own closing date, most of them between 1 December and mid-January: check yours first"
 call("yale-phd-funding", "PhD funding for every student", "Yale University", "https://gsas.yale.edu/graduate-financial-support-fellowships/funding-phd-students",
      host=["US"], levels=["phd"], category="fellowship", full=True, covers=["tuition", "stipend", "insurance"], closes=None, varies=True, how="automatic",
@@ -610,6 +764,10 @@ call("ejust-toyota-tsusho", "Toyota Tsusho Corporation Scholarship at E-JUST", "
      says={"name": "Toyota Tsusho Corporation Scholarship", "amount": "The Toyota Tsusho Corporation Scholarship is a fully funded scholarship that covers",
            "eligibility": "Applicant must be a holder of nationality of a country in Africa except for Egypt"},
      note="4 places at the faculty of international business and humanities for Fall 2027. The page gives no closing date, so apply early")
+call("mandela-rhodes", "The Mandela Rhodes Scholarship", "The Mandela Rhodes Foundation", "https://www.mandelarhodes.org/scholarship/apply/", host=["ZA"], levels=["master"], who="africa", kind="foundation", full=True,
+     covers=["tuition", "housing", "living", "travel"], opens="2027-03-09", closes="Applications close by the end of Wednesday, 14 April 2027",
+     says={"name": "The Mandela Rhodes Scholarship", "amount": "offers comprehensive funding for the core costs associated with your studies", "eligibility": "I am a citizen of an African country"},
+     note="For an honours year or a master's at a university in South Africa from 2028. You have to be 19 to 29 in the year you apply, with results above 70% or an upper second", age=29)
 # ---------- Australia (most of its awards come from the government's own list, src_studyaustralia.py) ----------
 call("uts-academic-merit", "UTS Academic Merit International Scholarship", "University of Technology Sydney",
      "https://www.uts.edu.au/for-students/admissions-entry/scholarships/uts-academic-merit-international-scholarship", host=["AU"], levels=["bachelor", "master"], closes=None, how="automatic",
@@ -699,6 +857,37 @@ call("kaist-graduate", "KAIST Scholarship for international graduate students", 
            "eligibility": "Open to international applicants for KAIST graduate programs"},
      note="Choose the KAIST Scholarship as your way of paying inside the application: there's no separate form")
 
+# the chinese government's scholarship, asked for through a university (type B). it pays the same everywhere: tuition, a room,
+# insurance and an allowance of 3,000 yuan a month for a master's, 3,500 for a doctorate. each university has its own closing date
+def china(ref, uni, url, closes, amount, *, name="Chinese Government Scholarship", opens=None, fields=("any",), eligibility=None, note="", also=(), age=None):
+    call(f"csc-{ref}", f"Chinese Government Scholarship at {uni}", "China Scholarship Council", url, host=["CN"], levels=["master", "phd"], kind="government", at=uni, full=True, covers=["tuition", "stipend", "housing", "insurance"],
+         also=also, amount=(3000, 3500, "CNY", "per_month"), opens=opens, closes=closes, fields=fields, age=age, says={"name": name, "amount": amount, **({"eligibility": eligibility} if eligibility else {})},
+         note="You apply to the university and on the Chinese government's own site, by the same day. A master's needs a bachelor's, usually before you're 35, and a doctorate a master's before 40. "
+              "Some degrees are taught in English; the ones in Chinese ask for an HSK certificate" + (f". {note}" if note else ""))
+
+
+ALLOWANCE = "Master's students: CNY 3,000 per month; Doctoral students: CNY 3,500 per month"
+china("beihang", "Beihang University", "https://is.buaa.edu.cn/en/info/1416/3091.htm", "The third batch: January 22, 2027", "The scholarship covers: 1. Tuition fees 2. Free university dormitory or accommodation subsidy 3. Stipend 4. Comprehensive medical insurance",
+      name="TYPE B", opens="2026-11-01", fields=["engineering", "ict", "natural_sciences", "business_law"])
+china("minzu", "Minzu University of China", "https://cie.muc.edu.cn/info/1111/13839.htm", "Application Time From now on to January 31, 2027", ALLOWANCE, name="Eligibility", fields=["social_sciences", "arts_humanities", "business_law", "natural_sciences", "ict"],
+      eligibility="be a citizen of a country other than the People’s Republic of China, and be in good health")
+china("shanghai-ocean", "Shanghai Ocean University", "https://ieo.shou.edu.cn/2026/1019/c18223a356309/page.htm", "Applicable Deadline: February 1st, 2027", "Tuition, double room accommodation, living stipend, and comprehensive medical insurance",
+      name="Scholarship Coverage", fields=["agriculture", "natural_sciences", "engineering"], eligibility="Non-Chinese citizen in good health, holding personal passport", note="Here the limits are 30 for a master's and 35 for a doctorate. It's strong in fisheries, marine science and food science")
+china("dalian", "Dalian University of Technology", "https://sie.dlut.edu.cn/English/Scholarship1/CSC_Scholarship/Chinese_University_Program.htm", "From November 1, 2026 to February 15, 2027", "Master Degree Students: 3,000 CNY/month",
+      name="Chinese Government Scholarship-High Level Postgraduate Program", opens="2026-11-01", fields=["engineering", "ict", "natural_sciences", "business_law"], eligibility="Applicants must be non-Chinese citizens in good health")
+china("xiamen", "Xiamen University", "https://admissions.xmu.edu.cn/info/1038/1863.htm", "Application Period Dec. 1, 2026 to Feb. 20, 2027", ALLOWANCE, name="University Programs of Chinese Government Scholarship", opens="2026-12-01")
+china("swufe", "Southwestern University of Finance and Economics", "https://international.swufe.edu.cn/info/1131/1635.htm", "November 1, 2026 ~ February 20, 2027 (Beijing Time)", "Tuition, accommodation, living allowance and comprehensive medical insurance",
+      name="Scholarship Coverage", opens="2026-11-01", fields=["business_law", "social_sciences"], eligibility="Be non-Chinese citizens with valid passport")
+china("sufe", "Shanghai University of Finance and Economics", "https://intlstu.sufe.edu.cn/2d/f8/c12474a208376/page.htm", "December 1, 2026 – February 28, 2027",
+      "Full tuition waiver and on-campus accommodation, a monthly living allowance (CNY 3,000 for master's students, CNY 3,500 for doctoral students) and comprehensive medical insurance",
+      name="Chinese Government Scholarship - University Program (Type B)", opens="2026-12-01", fields=["business_law", "social_sciences"], eligibility="Non-Chinese citizens in good physical and mental health")
+china("geosciences-wuhan", "China University of Geosciences, Wuhan", "https://eniec.cug.edu.cn/Scholarships/Chinese_Government_Scholarships/High_Level_Postgraduate_Program.htm", "October 16th, 2026 – February 28th, 2027",
+      "1. Tuition: Fully Waived. 2. Accommodation: Fully Waived (on-campus).", name="High-Level Postgraduate Program", opens="2026-10-16", fields=["natural_sciences", "engineering", "ict", "business_law"],
+      note="There's no application fee, and all its doctorates and ten or so of its master's are in English")
+china("ustb", "University of Science and Technology Beijing", "https://iscen.ustb.edu.cn/Scholarships/5ed63217f45546b486b0d5a422e8dae9.htm", "November 1, 2026 – March 10, 2027",
+      "Tuition fees, accommodation fees, living allowance (CNY 3,000/month for master’s students; CNY 3,500/month for doctoral students), and medical insurance", name="Independent Enrollment Program (Type B)", opens="2026-11-01",
+      fields=["engineering", "ict", "natural_sciences", "business_law"], eligibility="Applicants must be non-Chinese citizens and in good health")
+
 # ---------- Leiden, Ghent and London: smaller awards for a named course or group of countries ----------
 call("leiden-childrens-rights-2", "Children's Rights Scholarship 2", "Leiden University", "https://www.universiteitleiden.nl/en/scholarships/law/childrens-rights-scholarship-2", host=["NL"],
      levels=["master"], who=["ET", "KE", "MW", "UG"], fields=["business_law"], full=True, amount=(50543, 50543, "EUR", "total"), covers=["tuition", "travel", "living"], closes="Deadline 1 February 2027",
@@ -725,6 +914,10 @@ call("newcastle-vc-excellence", "Vice-Chancellor's Excellence Scholarships", "Ne
      category="tuition_discount", covers=["tuition"], closes="Application closing date: 8th June 2027",
      says={"name": "Vice-Chancellor’s Excellence Scholarships", "amount": "Up to 50% off tuition fees", "eligibility": "Successful international and EU applicants can receive up to £10,000 or 50% tuition fee reduction"},
      note="Up to half your tuition. Apply for the course first, then ask for it in the same portal")
+
+call("gates-cambridge-2027", "Gates Cambridge Scholarship", "Gates Cambridge Trust", "https://www.gatescambridge.org/apply/timeline/", host=["GB"], levels=["master", "phd"], kind="foundation", at="University of Cambridge",
+     closes="usually either Tuesday 8th December 2026 or Wednesday 6th January 2027", says={"name": "Gates"},
+     note="Your course decides the date: many closed on 8 December, and the others close on 6 January. Check your course's funding deadline in Cambridge's directory", same=["flagship/gates-cambridge"])
 
 # ---------- Erasmus Mundus joint masters: the date to apply WITH a scholarship ----------
 # their own collector reads most of these. here are the ones whose page leaves out the year, writes the date in an unusual
@@ -853,8 +1046,10 @@ MONTH = r"(?:January|February|March|April|May|June|July|August|September|October
 
 def dates_in(words, year=None):
     """every full date in a sentence, however the page writes it: "31 st March 2027", "Jan. 15, 2027", "FEBRUARY 28TH 2027",
-    "15th of January 2027", "April, 4th, 2027", "2 Feb 2027". year: the one meant when the sentence gives only a day and a month."""
+    "15th of January 2027", "April, 4th, 2027", "2 Feb 2027". year: the one meant when the sentence gives only a day and a month.
+    a date all in numbers is read day first, as everywhere but north america (convert() refuses one from there)."""
     w = re.sub(r"\u00ad", "", words)
+    w = re.sub(r"\b(\d{1,2})/(\d{1,2})/(20\d\d)\b", lambda m: f"{int(m.group(1))} {list(SHORT.values())[int(m.group(2)) - 1]} {m.group(3)}" if 1 <= int(m.group(2)) <= 12 else m.group(0), w)
     w = re.sub(r"(\d)\s*(?:st|nd|rd|th)\b\s*(?=,)|(\d)\s*(?:st|nd|rd|th)\b", lambda m: m.group(1) or m.group(2), w, flags=re.I)
     w = re.sub(r"\b(Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\b\.?", lambda m: SHORT[m.group(1)[:3].title()], w, flags=re.I)
     w = re.sub(rf"(\d) of ({MONTH})", r"\1 \2", w, flags=re.I)
@@ -883,6 +1078,8 @@ def convert(c, text):
             return None, [f"who can apply: no list between {who[1]!r} and {who[2]!r}"]
         named = [n for n in named if n not in c["without"]]
     closing = None
+    if {"US", "CA"} & set(c["host"]) and re.search(r"\d/\d{1,2}/20\d\d", " ".join(x for x in (c["closes"], c["place"]) if x)):
+        return None, ["a date in numbers on a north american page: it could be the month first"]
     if c["closes"]:
         found = dates_in(c["closes"], c["year"])
         if not found:
@@ -890,18 +1087,39 @@ def convert(c, text):
         closing = max(found)
         if closing < TODAY.isoformat():
             return None, [f"closed on {closing}"]
+    by = None
+    if c["place"]:
+        found = dates_in(c["place"], c["year"])
+        if not found:
+            return None, ["no date to apply for the place by in the quoted sentence"]
+        by = max(found)
+        if closing and by > closing:
+            return None, [f"the place closes on {by}, after the scholarship does ({closing})"]
     lo, hi, cur, per = c["amount"] or (None, None, None, None)
-    evidence = {k: v for k, v in {**c["says"], "deadline": c["closes"]}.items() if v}
+    evidence = {k: v for k, v in {**c["says"], "deadline": c["closes"], "place": c["place"]}.items() if v}
     r = record(
         SOURCE, c["ref"], name=c["name"], url=c["url"], apply_url=c["apply_url"], source_url=c["url"], sponsor=c["sponsor"], provider_type=c["kind"], institution=c["at"],
         provider_country=(c["host"] or [None])[0], host_countries=c["host"], levels=c["levels"], fields=c["fields"], nationalities=named or [],
         nationalities_excluded=c["without"], domestic_only=False, intl_eligible=True, category=c["category"], full_funding=c["full"],
         amount_min=lo, amount_max=hi, currency=cur, amount_period=per, amount_note=c["says"].get("amount"), covers=c["covers"],
         opens_on=c["opens"], deadline=closing, deadlines=[{"date": closing, "label": c["closes"]}] if closing else [], rolling=not closing and not c["varies"],
-        requirements={k: v for k, v in {"only_for": c["only"], "age_max": c["age"], "personal": c["personal"], "course": c["course"]}.items() if v},
+        requirements={k: v for k, v in {"only_for": c["only"], "age_max": c["age"], "personal": c["personal"], "course": c["course"], "place_by": by}.items() if v},
         application_mode=c["how"], description=c["note"], eligibility=c["says"].get("eligibility"), language="en",
         details={"open_call": True, **({"good_to_know": c["note"]} if c["note"] else {}), **({"taught_in": c["taught"]} if c["taught"] else {})}, evidence=evidence, review_state="reviewed")
     return r, check(r, text)
+
+
+# what an award's own page adds to a record from a list that only names it. to_sql.py puts these on where the list left them empty
+FILLS = ("category", "full_funding", "amount_min", "amount_max", "currency", "amount_period", "amount_usd", "amount_note", "covers", "eligibility", "nationalities_excluded",
+         "application_mode", "description", "requirements", "details")
+
+
+def filling(c, r):
+    if not (c["says"].get("amount") or c["says"].get("eligibility") or c["note"] or c["place"]):
+        return {}
+    out = {k: r[k] for k in FILLS if r.get(k) not in (None, "", [], {})}
+    out["evidence"] = {k: v for k, v in r["evidence"].items() if k in ("amount", "eligibility", "place")}
+    return {"fill": out}
 
 
 def main():
@@ -916,7 +1134,7 @@ def main():
         try:
             text = " ".join(words_of(f, u) for u in [c["url"], *c["also"]])
         except (Blocked, HTTPError) as e:
-            dated = {w: before[w] for w in c["same"] if before.get(w, {}).get("page") == c["url"] and (before[w].get("deadline") or "") >= today}
+            dated = {w: before[w] for w in c["same"] if before.get(w, {}).get("page") == c["url"] and last_day(before[w]) >= today}
             old = last.get(c["ref"])
             if dated:
                 dates.update(dated)
@@ -932,7 +1150,7 @@ def main():
             rejected.append({"source_ref": c["ref"], "name": c["name"], "problems": bad})
         elif c["same"]:  # another source holds the award: only the dates are news
             for where in c["same"]:
-                dates[where] = {"opens_on": r["opens_on"], "deadline": r["deadline"], "words": c["closes"], "page": c["url"], "checked": TODAY.isoformat()}
+                dates[where] = {"opens_on": r["opens_on"], "deadline": r["deadline"], "words": c["closes"], "page": c["url"], "checked": TODAY.isoformat(), **filling(c, r)}
         else:
             records.append(r)
     for refs, url, words, until in CLOSED:

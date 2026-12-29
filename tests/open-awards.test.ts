@@ -75,4 +75,15 @@ describe("the awards worth a student's time", () => {
     const paid = here.map((r, i) => (i < 2 ? { ...r, full_funding: true } : r));
     expect(bestAwards([...paid, ...abroad] as never, student, [], "2026-12-29").filter((m) => m.outside)).toEqual([]);
   });
+  it("are a choice: a few from one funder and a few in one country come before the rest, in the same order", async () => {
+    const { varied } = await import("@/lib/funding-match");
+    const m = (id: string, sponsor: string, host: string) => ({ row: { id, sponsor, host_countries: [host] } });
+    const china = Array.from({ length: 10 }, (_, i) => m(`c${i}`, "China Scholarship Council", "CN"));
+    const list = [...china, m("k", "KAIST", "KR"), m("j", "MEXT", "JP"), m("h", "HKU", "HK")];
+    expect(varied(list, 7).map((x) => x.row.id)).toEqual(["c0", "c1", "c2", "c3", "k", "j", "h"]);
+    expect(varied(list, 10).map((x) => x.row.id)).toEqual(["c0", "c1", "c2", "c3", "c4", "c5", "c6", "k", "j", "h"]); // room left: the rest fill it
+    expect(varied(china, 12)).toHaveLength(10); // nothing else fits them: all of it
+    const sweden = Array.from({ length: 9 }, (_, i) => m(`s${i}`, `University ${i}`, "SE"));
+    expect(varied([...sweden, m("d", "Aarhus", "DK")], 6).map((x) => x.row.id)).toEqual(["s0", "s1", "s2", "s3", "s4", "d"]);
+  });
 });

@@ -115,6 +115,55 @@ describe("the dates in an official page's own words", () => {
       ["open until January 31st", null],
     ])).toEqual(["2027-01-31", "2027-02-01", "2027-02-04", null]);
   });
+  it("reads a date in numbers day first, and won't guess at one on a north american page", async () => {
+    expect(await datesIn([["Application deadline 01/03/2027", null], ["14/10/2026 13:50 - 29/01/2027 23:55", null], ["by 03/15/2027", null]])).toEqual(["2027-03-01", "2027-01-29", null]);
+    const r = await python(["-c", `
+import sys, json; sys.path.insert(0, "scripts/funding"); import src_open_calls as o
+def call(host, closes, **k):
+    o.CALLS = []; o.call("x", "An Award", "A Sponsor", "https://x.example", host=host, levels=["master"], closes=closes, says={}, **k); return o.convert(o.CALLS[0], "")[1]
+print("@@" + json.dumps([call(["US"], "by 01/03/2099"), call(["SE"], "by 1 March 2099", place="apply by 15 April 2099")]))
+`]);
+    if (r.code !== 0) throw new Error(r.out);
+    const [us, late] = JSON.parse(r.out.split("@@")[1]) as string[][];
+    expect(us[0]).toContain("it could be the month first");
+    expect(late[0]).toContain("the place closes on 2099-04-15, after the scholarship does");
+  });
+});
+
+describe("how much of the tuition an award takes off, in its own words", () => {
+  it("takes the most it can, and counts the whole fee as all of it", async () => {
+    const words = ["Tuition fee waiver covering 50 % of the tuition fee", "ranging from 10 % to 30% of the tuition fee", "The scholarship covers the full tuition fee", "Grants may cover part or all of the tuition fees", "a full or partial waiver of the tuition fee", "a guaranteed tuition discount of 60 percent", "does not cover the full tuition fee", "The scholarship covers only the tuition fee in part"];
+    const r = await python(["-c", 'import sys,json; sys.path.insert(0,"scripts/funding"); import common; print(json.dumps([common.share_of_tuition(w) for w in json.load(sys.stdin)]))'], { input: JSON.stringify(words) });
+    if (r.code !== 0) throw new Error(r.out);
+    expect(JSON.parse(r.out)).toEqual([50, 30, 100, 100, 100, 60, null, null]);
+  });
+});
+
+describe("an award's own page fills in what the list it came from leaves empty", () => {
+  it("adds what it pays and what comes first, keeps what the list says, and only while the date is ahead", async () => {
+    const r = await python(["-c", `
+import sys, os, json, tempfile; sys.path.insert(0, "scripts/funding"); import to_sql as t
+t.DATA = tempfile.mkdtemp()
+own = {"category": "fee_waiver", "amount_note": "covers 90% of the fee", "covers": ["tuition"], "eligibility": "from outside the EU", "description": "Apply for the degree first", "requirements": {"place_by": "2999-01-15"}, "details": {"percent_off": 90}, "evidence": {"amount": "covers 90%"}}
+soon = {**own, "requirements": {"place_by": "2999-01-15"}}
+json.dump({"list/nodate": {"deadline": None, "opens_on": None, "words": None, "page": "https://v.example", "fill": soon}, "list/late": {"deadline": None, "opens_on": None, "words": None, "page": "p", "fill": {**own, "requirements": {"place_by": "2001-01-15"}}}, "list/thin": {"deadline": "2999-02-01", "opens_on": None, "words": "until 1 February 2999", "page": "https://u.example", "fill": own}, "list/over": {"deadline": "2001-02-01", "opens_on": None, "words": "w", "page": "p", "fill": own}}, open(os.path.join(t.DATA, "dates.json"), "w"))
+thin = {"source_ref": "thin", "category": "scholarship", "covers": [], "eligibility": "The list's own rule", "description": "Listed by the country's site.", "requirements": {"gpa_min": 3}, "details": None}
+over = {"source_ref": "over", "category": "scholarship"}
+nodate, late = {"source_ref": "nodate"}, {"source_ref": "late"}
+n = t.apply_dates("list", [thin, over, nodate, late])
+print("@@" + json.dumps([n, thin, over, nodate, late]))
+`]);
+    if (r.code !== 0) throw new Error(r.out);
+    const [n, thin, over, nodate, late] = JSON.parse(r.out.split("@@")[1]);
+    expect(n).toBe(2);
+    // the page gives no closing date: what it pays and the day to apply for the place still count, until that day
+    expect(nodate).toMatchObject({ amount_note: "covers 90% of the fee", requirements: { place_by: "2999-01-15" } });
+    expect(nodate.deadline).toBeUndefined();
+    expect(late).toEqual({ source_ref: "late" });
+    expect(thin).toMatchObject({ category: "fee_waiver", covers: ["tuition"], amount_note: "covers 90% of the fee", eligibility: "The list's own rule", description: "Apply for the degree first. Listed by the country's site.", requirements: { place_by: "2999-01-15", gpa_min: 3 }, details: { percent_off: 90 }, deadline: "2999-02-01" });
+    expect(thin.evidence).toMatchObject({ amount: "covers 90%", deadline: "until 1 February 2999" });
+    expect(over).toEqual({ source_ref: "over", category: "scholarship" });
+  });
 });
 
 describe("a page that doesn't answer on the day", () => {

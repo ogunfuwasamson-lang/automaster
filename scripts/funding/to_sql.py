@@ -63,6 +63,25 @@ def apply_reviews(records, reviews):
     return records
 
 
+def last_day(d):
+    """the day a dated award is good until: its own closing date or, when the page gives none, the last day to apply for
+    the place it depends on."""
+    return d.get("deadline") or ((d.get("fill") or {}).get("requirements") or {}).get("place_by") or ""
+
+
+def fill(r, own):
+    """what the award's own page says, on a record from a list that left it empty. what the list does say stays, except its
+    word for the kind of award when the page is more exact (a fee waiver), and the page's own advice is read first."""
+    for k, v in own.items():
+        if k in ("requirements", "details", "evidence"):
+            r[k] = {**v, **(r.get(k) or {})}
+        elif k == "description":
+            said = (r.get("description") or "").strip()
+            r[k] = said if v in said else " ".join(x for x in [v.rstrip(". ") + ".", said] if x)
+        elif r.get(k) in (None, "", [], {}) or (k == "category" and r[k] == "scholarship"):
+            r[k] = v
+
+
 def apply_dates(key, records):
     """this year's dates for awards whose own source gives none (src_open_calls.py found them on the official page):
     used while they're ahead, and never over a later date the source gives itself. an award whose round is over is
@@ -80,10 +99,15 @@ def apply_dates(key, records):
                 r.update(status="closed", rolling=False, evidence={**(r.get("evidence") or {}), "closed": d["words"], "closed_page": d["page"]})
                 n += 1
             continue
-        if not d or d["deadline"] < today or (r.get("deadline") or "") >= today:
+        if not d or last_day(d) < today or (r.get("deadline") or "") >= today:
+            continue
+        if not d["deadline"]:  # its page says what it pays and what comes first, and not when its own form closes
+            fill(r, d["fill"])
+            n += 1
             continue
         r.update(opens_on=d["opens_on"], deadline=d["deadline"], rolling=False, status="upcoming" if (d["opens_on"] or "") > today else "open",
                  deadlines=[{"date": d["deadline"], "label": d["words"]}], evidence={**(r.get("evidence") or {}), "deadline": d["words"], "deadline_page": d["page"]})
+        fill(r, d.get("fill") or {})
         n += 1
     return n
 

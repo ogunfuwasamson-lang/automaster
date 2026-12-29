@@ -23,6 +23,19 @@
  "daad/a-10000113": {
   "checked": "2026-12-29",
   "deadline": "2027-03-01",
+  "fill": {
+   "application_mode": "direct",
+   "category": "scholarship",
+   "covers": [
+    "stipend"
+   ],
+   "description": "Good German is needed",
+   "details": {
+    "good_to_know": "Good German is needed",
+    "open_call": true
+   },
+   "evidence": {}
+  },
   "opens_on": "2027-01-15",
   "page": "https://www.boell.de/en/scholarships",
   "words": "The online application portal opens on January 15, 2027, and closes on March 1, 2027"
@@ -30,6 +43,19 @@
  "daad/a-10000124": {
   "checked": "2026-12-29",
   "deadline": "2027-03-01",
+  "fill": {
+   "application_mode": "direct",
+   "category": "scholarship",
+   "covers": [
+    "stipend"
+   ],
+   "description": "Good German is needed",
+   "details": {
+    "good_to_know": "Good German is needed",
+    "open_call": true
+   },
+   "evidence": {}
+  },
   "opens_on": "2027-01-15",
   "page": "https://www.boell.de/en/scholarships",
   "words": "The online application portal opens on January 15, 2027, and closes on March 1, 2027"
@@ -461,9 +487,48 @@
   "until": "2027-08-01",
   "words": "Applications for Commonwealth Master’s Scholarships for the 2027/28 academic year are now closed"
  },
+ "flagship/gates-cambridge": {
+  "checked": "2026-12-29",
+  "deadline": "2027-01-06",
+  "fill": {
+   "application_mode": "direct",
+   "category": "scholarship",
+   "description": "Your course decides the date: many closed on 8 December, and the others close on 6 January. Check your course's funding deadline in Cambridge's directory",
+   "details": {
+    "good_to_know": "Your course decides the date: many closed on 8 December, and the others close on 6 January. Check your course's funding deadline in Cambridge's directory",
+    "open_call": true
+   },
+   "evidence": {}
+  },
+  "opens_on": null,
+  "page": "https://www.gatescambridge.org/apply/timeline/",
+  "words": "usually either Tuesday 8th December 2026 or Wednesday 6th January 2027"
+ },
  "flagship/joint-japan-world-bank": {
   "checked": "2026-12-29",
   "deadline": "2027-05-21",
+  "fill": {
+   "amount_note": "provides tuition, a monthly living stipend, round-trip airfare, health insurance, and travel allowance",
+   "application_mode": "direct",
+   "category": "scholarship",
+   "covers": [
+    "insurance",
+    "stipend",
+    "travel",
+    "tuition"
+   ],
+   "description": "Needs an admission first, from one of the 44 participating master's programmes",
+   "details": {
+    "good_to_know": "Needs an admission first, from one of the 44 participating master's programmes",
+    "open_call": true
+   },
+   "eligibility": "Have at least 3 years of paid development-related employment since earning a bachelor’s degree",
+   "evidence": {
+    "amount": "provides tuition, a monthly living stipend, round-trip airfare, health insurance, and travel allowance",
+    "eligibility": "Have at least 3 years of paid development-related employment since earning a bachelor’s degree"
+   },
+   "full_funding": true
+  },
   "opens_on": "2027-01-18",
   "page": "https://www.worldbank.org/en/programs/scholarships/jj-wbgsp",
   "words": "Window #2 will open from March 29 to May 21, 2027"
@@ -492,6 +557,23 @@
  "flagship/stipendium-hungaricum": {
   "checked": "2026-12-29",
   "deadline": "2027-02-01",
+  "fill": {
+   "application_mode": "nomination",
+   "category": "scholarship",
+   "covers": [
+    "housing",
+    "insurance",
+    "stipend",
+    "tuition"
+   ],
+   "description": "Also needs a nomination from the student's own government (its sending partner), which can close earlier",
+   "details": {
+    "good_to_know": "Also needs a nomination from the student's own government (its sending partner), which can close earlier",
+    "open_call": true
+   },
+   "evidence": {},
+   "full_funding": true
+  },
   "opens_on": null,
   "page": "https://apply.stipendiumhungaricum.hu/news/new/142-application-deadline-extended-1-february-2027-important-updates-applicants",
   "words": "has been extended to 1 February 2027, 2 p.m."
@@ -499,6 +581,36 @@
  "flagship/swedish-institute-global-professionals": {
   "checked": "2026-12-29",
   "deadline": "2027-02-24",
+  "fill": {
+   "amount_max": 12000,
+   "amount_min": 12000,
+   "amount_note": "A monthly allowance of SEK 12,000",
+   "amount_period": "per_month",
+   "amount_usd": 13680,
+   "application_mode": "direct",
+   "category": "scholarship",
+   "covers": [
+    "stipend",
+    "travel",
+    "tuition"
+   ],
+   "currency": "SEK",
+   "description": "Apply for the master's at universityadmissions.se by 15 January 2027 first, and choose one that's on the Swedish Institute's list",
+   "details": {
+    "good_to_know": "Apply for the master's at universityadmissions.se by 15 January 2027 first, and choose one that's on the Swedish Institute's list",
+    "open_call": true
+   },
+   "eligibility": "You must be a citizen of one of the 34 eligible countries to be eligible to apply",
+   "evidence": {
+    "amount": "A monthly allowance of SEK 12,000",
+    "eligibility": "You must be a citizen of one of the 34 eligible countries to be eligible to apply",
+    "place": "15 January 2027 Application deadline + last day to rank your courses"
+   },
+   "full_funding": true,
+   "requirements": {
+    "place_by": "2027-01-15"
+   }
+  },
   "opens_on": "2027-02-08",
   "page": "https://si.se/en/apply/scholarships/swedish-institute-scholarships-for-global-professionals/",
   "words": "Submit your SI Scholarship application here between 8-24 February 2027"
@@ -506,6 +618,27 @@
  "flagship/turkiye-burslari": {
   "checked": "2026-12-29",
   "deadline": "2027-02-20",
+  "fill": {
+   "amount_note": "The scholarship covers a monthly stipend, accommodation support, tuition fees, health insurance",
+   "application_mode": "direct",
+   "category": "scholarship",
+   "covers": [
+    "housing",
+    "insurance",
+    "stipend",
+    "travel",
+    "tuition"
+   ],
+   "details": {
+    "open_call": true
+   },
+   "eligibility": "General Application Period Application Period January 10 – February 20",
+   "evidence": {
+    "amount": "The scholarship covers a monthly stipend, accommodation support, tuition fees, health insurance",
+    "eligibility": "General Application Period Application Period January 10 – February 20"
+   },
+   "full_funding": true
+  },
   "opens_on": "2027-01-10",
   "page": "https://turkiyeburslari.gov.tr/announcements/ytb-islamic-development-bank-isdb-joint-scholarship-program-2027-applicaiton-period-128",
   "words": "Application Dates: 10 January – 20 February 2027"
@@ -513,6 +646,23 @@
  "stipendiumhungaricum/*": {
   "checked": "2026-12-29",
   "deadline": "2027-02-01",
+  "fill": {
+   "application_mode": "nomination",
+   "category": "scholarship",
+   "covers": [
+    "housing",
+    "insurance",
+    "stipend",
+    "tuition"
+   ],
+   "description": "Also needs a nomination from the student's own government (its sending partner), which can close earlier",
+   "details": {
+    "good_to_know": "Also needs a nomination from the student's own government (its sending partner), which can close earlier",
+    "open_call": true
+   },
+   "evidence": {},
+   "full_funding": true
+  },
   "opens_on": null,
   "page": "https://apply.stipendiumhungaricum.hu/news/new/142-application-deadline-extended-1-february-2027-important-updates-applicants",
   "words": "has been extended to 1 February 2027, 2 p.m."
@@ -520,34 +670,595 @@
  "studyinsweden/4833": {
   "checked": "2026-12-29",
   "deadline": "2027-02-01",
+  "fill": {
+   "application_mode": "direct",
+   "category": "fee_waiver",
+   "covers": [
+    "tuition"
+   ],
+   "description": "Apply for the master's at universityadmissions.se by 15 January first. The scholarship form is open now",
+   "details": {
+    "good_to_know": "Apply for the master's at universityadmissions.se by 15 January first. The scholarship form is open now",
+    "open_call": true
+   },
+   "evidence": {
+    "place": "15 January 2027 Application deadline + last day to rank your courses"
+   },
+   "requirements": {
+    "place_by": "2027-01-15"
+   }
+  },
   "opens_on": null,
   "page": "https://www.chalmers.se/en/education/application-and-admission/scholarships-for-fee-paying-students/",
   "words": "The application period is open from mid December until 1 February"
  },
+ "studyinsweden/bth-scholarships": {
+  "checked": "2026-12-29",
+  "deadline": null,
+  "fill": {
+   "amount_note": "BTH scholarship covers only the tuition fee in part",
+   "application_mode": "direct",
+   "category": "fee_waiver",
+   "covers": [
+    "tuition"
+   ],
+   "description": "Apply for the degree at universityadmissions.se by 15 January with this university ranked first, and pay the application fee and send your papers by 1 February. The form and its closing date are emailed to you at the beginning of February",
+   "details": {
+    "good_to_know": "Apply for the degree at universityadmissions.se by 15 January with this university ranked first, and pay the application fee and send your papers by 1 February. The form and its closing date are emailed to you at the beginning of February",
+    "open_call": true
+   },
+   "eligibility": "students from outside the EU/EEA and Switzerland with the requirement to pay tuition fee",
+   "evidence": {
+    "amount": "BTH scholarship covers only the tuition fee in part",
+    "eligibility": "students from outside the EU/EEA and Switzerland with the requirement to pay tuition fee",
+    "place": "15 January 2027 Application deadline + last day to rank your courses"
+   },
+   "requirements": {
+    "place_by": "2027-01-15"
+   }
+  },
+  "opens_on": null,
+  "page": "https://www.bth.se/english/education/application-and-admission/scholarships",
+  "words": null
+ },
  "studyinsweden/halmstad-university-scholarships": {
   "checked": "2026-12-29",
   "deadline": "2027-02-24",
+  "fill": {
+   "amount_note": "The Halmstad University Scholarship covers 25% or 50% of the tuition fee",
+   "application_mode": "direct",
+   "category": "fee_waiver",
+   "covers": [
+    "tuition"
+   ],
+   "description": "Apply for the degree at universityadmissions.se by 15 January with this university ranked first, and pay the application fee and send your papers by 1 February. The form is then sent to you. It pays tuition, not living costs",
+   "details": {
+    "good_to_know": "Apply for the degree at universityadmissions.se by 15 January with this university ranked first, and pay the application fee and send your papers by 1 February. The form is then sent to you. It pays tuition, not living costs",
+    "open_call": true,
+    "percent_off": 50
+   },
+   "eligibility": "scholarships to students from outside the EU/EEA and Switzerland with the requirement to pay tuition fee",
+   "evidence": {
+    "amount": "The Halmstad University Scholarship covers 25% or 50% of the tuition fee",
+    "eligibility": "scholarships to students from outside the EU/EEA and Switzerland with the requirement to pay tuition fee",
+    "place": "15 January 2027 Application deadline + last day to rank your courses"
+   },
+   "requirements": {
+    "place_by": "2027-01-15"
+   }
+  },
   "opens_on": "2027-02-08",
   "page": "https://www.hh.se/english/education/apply-to-halmstad-university/scholarships.html",
   "words": "for studies starting autumn 2027 is between 8 and 24 February, 2027"
  },
+ "studyinsweden/jonkoping-university-scholarships": {
+  "checked": "2026-12-29",
+  "deadline": "2027-05-02",
+  "fill": {
+   "amount_note": "Scholarships are awarded in amounts ranging from 10 % to 30% of the tuition fee",
+   "application_mode": "direct",
+   "category": "fee_waiver",
+   "covers": [
+    "tuition"
+   ],
+   "description": "Apply for a degree there first, through universityadmissions.se or on its own site. Earlier is safer: you still need time for a residence permit",
+   "details": {
+    "good_to_know": "Apply for a degree there first, through universityadmissions.se or on its own site. Earlier is safer: you still need time for a residence permit",
+    "open_call": true,
+    "percent_off": 30
+   },
+   "eligibility": "be a citizen of a country which is required to pay tuition fees in Sweden",
+   "evidence": {
+    "amount": "Scholarships are awarded in amounts ranging from 10 % to 30% of the tuition fee",
+    "eligibility": "be a citizen of a country which is required to pay tuition fees in Sweden"
+   }
+  },
+  "opens_on": "2026-10-16",
+  "page": "https://ju.se/en/education/how-to-apply/scholarships-and-funding/scholarships-from-jonkoping-university",
+  "words": "will be open from 16 October 2026 to 2 May 2027"
+ },
+ "studyinsweden/karlstad-university-scholarships": {
+  "checked": "2026-12-29",
+  "deadline": "2027-03-15",
+  "fill": {
+   "amount_note": "The scholarship covers 50% of the tuition fee for eligible master’s programmes",
+   "application_mode": "direct",
+   "category": "fee_waiver",
+   "covers": [
+    "tuition"
+   ],
+   "description": "Apply for the degree at universityadmissions.se by 15 January with this university ranked first, and pay the application fee and send your papers by 1 February. It's for a list of its master's in computing, engineering, business, biology, physics, English and social change",
+   "details": {
+    "good_to_know": "Apply for the degree at universityadmissions.se by 15 January with this university ranked first, and pay the application fee and send your papers by 1 February. It's for a list of its master's in computing, engineering, business, biology, physics, English and social change",
+    "open_call": true,
+    "percent_off": 50
+   },
+   "eligibility": "Be a citizen of a country outside the EU/EEA and Switzerland",
+   "evidence": {
+    "amount": "The scholarship covers 50% of the tuition fee for eligible master’s programmes",
+    "eligibility": "Be a citizen of a country outside the EU/EEA and Switzerland",
+    "place": "15 January 2027 Application deadline + last day to rank your courses"
+   },
+   "requirements": {
+    "place_by": "2027-01-15"
+   }
+  },
+  "opens_on": "2027-03-01",
+  "page": "https://www.kau.se/en/karlstad-university-global-scholarship",
+  "words": "will be accepted from 1 - 15 March 2027"
+ },
+ "studyinsweden/kristianstad-university-scholarships": {
+  "checked": "2026-12-29",
+  "deadline": null,
+  "fill": {
+   "amount_note": "The scholarship normally covers 50% to 100% of the tuition fee",
+   "application_mode": "direct",
+   "category": "fee_waiver",
+   "covers": [
+    "tuition"
+   ],
+   "description": "Apply for the degree at universityadmissions.se by 15 January with this university ranked first, and pay the application fee and send your papers by 1 February. The form is emailed to you after 1 February and is open for a short time. It pays tuition, not living costs",
+   "details": {
+    "good_to_know": "Apply for the degree at universityadmissions.se by 15 January with this university ranked first, and pay the application fee and send your papers by 1 February. The form is emailed to you after 1 February and is open for a short time. It pays tuition, not living costs",
+    "open_call": true,
+    "percent_off": 100
+   },
+   "eligibility": "students from outside the EU/EEA and Switzerland with the requirement to pay tuition fee",
+   "evidence": {
+    "amount": "The scholarship normally covers 50% to 100% of the tuition fee",
+    "eligibility": "students from outside the EU/EEA and Switzerland with the requirement to pay tuition fee",
+    "place": "15 January 2027 Application deadline + last day to rank your courses"
+   },
+   "requirements": {
+    "place_by": "2027-01-15"
+   }
+  },
+  "opens_on": null,
+  "page": "https://www.hkr.se/en/study-at-hkr/non-exchange-student/scholarship/",
+  "words": null
+ },
+ "studyinsweden/linkoping-university-scholarships": {
+  "checked": "2026-12-29",
+  "deadline": "2027-04-05",
+  "fill": {
+   "amount_note": "The tuition fees for a student awarded a LiU International Scholarship are normally reduced by 50%",
+   "application_mode": "direct",
+   "category": "fee_waiver",
+   "covers": [
+    "tuition"
+   ],
+   "description": "Apply for the degree at universityadmissions.se by 15 January with this university ranked first, and pay the application fee and send your papers by 1 February. The form is open for five days only, right after the results on 1 April",
+   "details": {
+    "good_to_know": "Apply for the degree at universityadmissions.se by 15 January with this university ranked first, and pay the application fee and send your papers by 1 February. The form is open for five days only, right after the results on 1 April",
+    "open_call": true,
+    "percent_off": 50
+   },
+   "eligibility": "Applicants must have a GPA of 3.5 or higher on a 4.0 scale, a first or high second class degree, or an equivalent average to be eligible",
+   "evidence": {
+    "amount": "The tuition fees for a student awarded a LiU International Scholarship are normally reduced by 50%",
+    "eligibility": "Applicants must have a GPA of 3.5 or higher on a 4.0 scale, a first or high second class degree, or an equivalent average to be eligible",
+    "place": "15 January 2027 Application deadline + last day to rank your courses"
+   },
+   "requirements": {
+    "place_by": "2027-01-15"
+   }
+  },
+  "opens_on": "2027-04-01",
+  "page": "https://liu.se/en/article/scholarships",
+  "words": "5 April – Application period will close at 23:59 CET"
+ },
+ "studyinsweden/lund-university-scholarships": {
+  "checked": "2026-12-29",
+  "deadline": null,
+  "fill": {
+   "amount_note": "Grants may cover part or all of the tuition fees",
+   "application_mode": "direct",
+   "category": "fee_waiver",
+   "covers": [
+    "tuition"
+   ],
+   "description": "Apply for the degree at universityadmissions.se by 15 January with this university ranked first, and pay the application fee and send your papers by 1 February. Its form opens in early February for a short time, and this year's closing date isn't out yet. It pays tuition, not living costs",
+   "details": {
+    "good_to_know": "Apply for the degree at universityadmissions.se by 15 January with this university ranked first, and pay the application fee and send your papers by 1 February. Its form opens in early February for a short time, and this year's closing date isn't out yet. It pays tuition, not living costs",
+    "open_call": true,
+    "percent_off": 100
+   },
+   "eligibility": "You must be a citizen of a country from outside the EU/EEA (and Switzerland) and be required to pay tuition fees",
+   "evidence": {
+    "amount": "Grants may cover part or all of the tuition fees",
+    "eligibility": "You must be a citizen of a country from outside the EU/EEA (and Switzerland) and be required to pay tuition fees",
+    "place": "15 January 2027 Application deadline + last day to rank your courses"
+   },
+   "requirements": {
+    "place_by": "2027-01-15"
+   }
+  },
+  "opens_on": null,
+  "page": "https://www.lunduniversity.lu.se/admissions/bachelors-masters-studies/scholarships-awards/lund-university-global-scholarship",
+  "words": null
+ },
+ "studyinsweden/malardalen-university-scholarships": {
+  "checked": "2026-12-29",
+  "deadline": "2027-02-01",
+  "fill": {
+   "amount_note": "The scholarship will cover a part of the tuition fee of the programme",
+   "application_mode": "direct",
+   "category": "fee_waiver",
+   "covers": [
+    "tuition"
+   ],
+   "description": "Apply for the degree at universityadmissions.se by 15 January with this university ranked first, and pay the application fee and send your papers by 1 February. It pays tuition, not living costs",
+   "details": {
+    "good_to_know": "Apply for the degree at universityadmissions.se by 15 January with this university ranked first, and pay the application fee and send your papers by 1 February. It pays tuition, not living costs",
+    "open_call": true
+   },
+   "eligibility": "scholarships to students applying for a Master's programme with us as their first choice",
+   "evidence": {
+    "amount": "The scholarship will cover a part of the tuition fee of the programme",
+    "eligibility": "scholarships to students applying for a Master's programme with us as their first choice",
+    "place": "15 January 2027 Application deadline + last day to rank your courses"
+   },
+   "requirements": {
+    "place_by": "2027-01-15"
+   }
+  },
+  "opens_on": null,
+  "page": "https://mdu.se/en/malardalen-university/education/international/application-and-admission/malardalen-university-scholarship-programme",
+  "words": "Deadline for supporting documents for the application and Scholarship application is 1 February 2027"
+ },
+ "studyinsweden/malmo-university-scholarships": {
+  "checked": "2026-12-29",
+  "deadline": null,
+  "fill": {
+   "amount_note": "They cover partial or up to the full tuition fee but do not cover other expenses",
+   "application_mode": "direct",
+   "category": "fee_waiver",
+   "covers": [
+    "tuition"
+   ],
+   "description": "Apply for the degree at universityadmissions.se by 15 January with this university ranked first, and pay the application fee and send your papers by 1 February. People who are admitted are told how to ask for it after the results on 1 April",
+   "details": {
+    "good_to_know": "Apply for the degree at universityadmissions.se by 15 January with this university ranked first, and pay the application fee and send your papers by 1 February. People who are admitted are told how to ask for it after the results on 1 April",
+    "open_call": true,
+    "percent_off": 100
+   },
+   "eligibility": "scholarships to qualified master students from outside the EU/EEA and Switzerland who are required to pay tuition fees",
+   "evidence": {
+    "amount": "They cover partial or up to the full tuition fee but do not cover other expenses",
+    "eligibility": "scholarships to qualified master students from outside the EU/EEA and Switzerland who are required to pay tuition fees",
+    "place": "15 January 2027 Application deadline + last day to rank your courses"
+   },
+   "requirements": {
+    "place_by": "2027-01-15"
+   }
+  },
+  "opens_on": null,
+  "page": "https://mau.se/en/education/scholarships/",
+  "words": null
+ },
  "studyinsweden/orebro-university-scholarships": {
   "checked": "2026-12-29",
   "deadline": "2027-04-13",
+  "fill": {
+   "amount_note": "The scholarship covers full tuition fees",
+   "application_mode": "direct",
+   "category": "fee_waiver",
+   "covers": [
+    "tuition"
+   ],
+   "description": "Apply for the degree at universityadmissions.se by 15 January with this university ranked first, and pay the application fee and send your papers by 1 February. The form is sent to people who have been admitted, on 1 April. It pays tuition, not living costs",
+   "details": {
+    "good_to_know": "Apply for the degree at universityadmissions.se by 15 January with this university ranked first, and pay the application fee and send your papers by 1 February. The form is sent to people who have been admitted, on 1 April. It pays tuition, not living costs",
+    "open_call": true,
+    "percent_off": 100
+   },
+   "eligibility": "Be a citizen from a country outside of EU/EEA/Switzerland and be required to pay tuition fees for studies",
+   "evidence": {
+    "amount": "The scholarship covers full tuition fees",
+    "eligibility": "Be a citizen from a country outside of EU/EEA/Switzerland and be required to pay tuition fees for studies",
+    "place": "15 January 2027 Application deadline + last day to rank your courses"
+   },
+   "requirements": {
+    "place_by": "2027-01-15"
+   }
+  },
   "opens_on": "2027-04-01",
   "page": "https://www.oru.se/english/study/master-students/scholarships/ORUscholarship/",
   "words": "The application round will be open from 01 - 13 April 2027"
  },
+ "studyinsweden/slu-swedish-university-of-agricultural-sciences-scholarships": {
+  "checked": "2026-12-29",
+  "deadline": "2027-02-28",
+  "fill": {
+   "amount_note": "a full tuition waiver scholarship",
+   "application_mode": "direct",
+   "category": "fee_waiver",
+   "covers": [
+    "tuition"
+   ],
+   "description": "Apply for the degree at universityadmissions.se by 15 January with this university ranked first, and pay the application fee and send your papers by 1 February. The instructions are emailed at the beginning of February. It pays tuition, not living costs",
+   "details": {
+    "good_to_know": "Apply for the degree at universityadmissions.se by 15 January with this university ranked first, and pay the application fee and send your papers by 1 February. The instructions are emailed at the beginning of February. It pays tuition, not living costs",
+    "open_call": true,
+    "percent_off": 100
+   },
+   "eligibility": "Scholarships are available for fee-paying students admitted to Bachelor’s and Master's programmes",
+   "evidence": {
+    "amount": "a full tuition waiver scholarship",
+    "eligibility": "Scholarships are available for fee-paying students admitted to Bachelor’s and Master's programmes",
+    "place": "15 January 2027 Application deadline + last day to rank your courses"
+   },
+   "requirements": {
+    "place_by": "2027-01-15"
+   }
+  },
+  "opens_on": null,
+  "page": "https://www.slu.se/en/study/application-and-admission/tuition-fees-and-scholarships/scholarships/",
+  "words": "The deadline for scholarship applications is 28 February 2027"
+ },
+ "studyinsweden/sodertorn-university-scholarships": {
+  "checked": "2026-12-29",
+  "deadline": "2027-02-01",
+  "fill": {
+   "amount_note": "The scholarship covers 90% of the tuition fees for one or two-year Master’s programmes at Södertörn University",
+   "application_mode": "direct",
+   "category": "fee_waiver",
+   "covers": [
+    "tuition"
+   ],
+   "description": "Apply for the degree at universityadmissions.se by 15 January with this university ranked first, and pay the application fee and send your papers by 1 February. The waiver has its own form, open now, and needs a motivation letter and a reference from a professor by 1 February",
+   "details": {
+    "good_to_know": "Apply for the degree at universityadmissions.se by 15 January with this university ranked first, and pay the application fee and send your papers by 1 February. The waiver has its own form, open now, and needs a motivation letter and a reference from a professor by 1 February",
+    "open_call": true,
+    "percent_off": 90
+   },
+   "eligibility": "The tuition fee waiver is for students from countries outside the EU/EEA/Switzerland",
+   "evidence": {
+    "amount": "The scholarship covers 90% of the tuition fees for one or two-year Master’s programmes at Södertörn University",
+    "eligibility": "The tuition fee waiver is for students from countries outside the EU/EEA/Switzerland",
+    "place": "15 January 2027 Application deadline + last day to rank your courses"
+   },
+   "requirements": {
+    "place_by": "2027-01-15"
+   }
+  },
+  "opens_on": "2026-11-09",
+  "page": "https://www.sh.se/english/sodertorn-university/student/prospective-students/living-costs-and-scholarships",
+  "words": "The application period for the academic year 2027/2028 is 9 November 2026 - 1 February 2027"
+ },
+ "studyinsweden/stockholm-university-scholarships": {
+  "checked": "2026-12-29",
+  "deadline": null,
+  "fill": {
+   "amount_note": "covers the whole tuition fee for a Master's programme at Stockholm University",
+   "application_mode": "direct",
+   "category": "fee_waiver",
+   "covers": [
+    "tuition"
+   ],
+   "description": "Apply for the degree at universityadmissions.se by 15 January with this university ranked first, and pay the application fee and send your papers by 1 February. The scholarship form is emailed to you after the results on 1 April. It pays tuition, not living costs",
+   "details": {
+    "good_to_know": "Apply for the degree at universityadmissions.se by 15 January with this university ranked first, and pay the application fee and send your papers by 1 February. The scholarship form is emailed to you after the results on 1 April. It pays tuition, not living costs",
+    "open_call": true,
+    "percent_off": 100
+   },
+   "eligibility": "a citizen from a country outside of EU/EEA/Switzerland and be required to pay tuition fees for studies",
+   "evidence": {
+    "amount": "covers the whole tuition fee for a Master's programme at Stockholm University",
+    "eligibility": "a citizen from a country outside of EU/EEA/Switzerland and be required to pay tuition fees for studies",
+    "place": "15 January 2027 Application deadline + last day to rank your courses"
+   },
+   "requirements": {
+    "place_by": "2027-01-15"
+   }
+  },
+  "opens_on": null,
+  "page": "https://www.su.se/english/education/how-to-apply/costs-fees-and-scholarships/scholarships",
+  "words": null
+ },
  "studyinsweden/swedish-institute-scholarships-for-global-professionals-sisgp": {
   "checked": "2026-12-29",
   "deadline": "2027-02-24",
+  "fill": {
+   "amount_max": 12000,
+   "amount_min": 12000,
+   "amount_note": "A monthly allowance of SEK 12,000",
+   "amount_period": "per_month",
+   "amount_usd": 13680,
+   "application_mode": "direct",
+   "category": "scholarship",
+   "covers": [
+    "stipend",
+    "travel",
+    "tuition"
+   ],
+   "currency": "SEK",
+   "description": "Apply for the master's at universityadmissions.se by 15 January 2027 first, and choose one that's on the Swedish Institute's list",
+   "details": {
+    "good_to_know": "Apply for the master's at universityadmissions.se by 15 January 2027 first, and choose one that's on the Swedish Institute's list",
+    "open_call": true
+   },
+   "eligibility": "You must be a citizen of one of the 34 eligible countries to be eligible to apply",
+   "evidence": {
+    "amount": "A monthly allowance of SEK 12,000",
+    "eligibility": "You must be a citizen of one of the 34 eligible countries to be eligible to apply",
+    "place": "15 January 2027 Application deadline + last day to rank your courses"
+   },
+   "full_funding": true,
+   "requirements": {
+    "place_by": "2027-01-15"
+   }
+  },
   "opens_on": "2027-02-08",
   "page": "https://si.se/en/apply/scholarships/swedish-institute-scholarships-for-global-professionals/",
   "words": "Submit your SI Scholarship application here between 8-24 February 2027"
  },
+ "studyinsweden/umea-university-scholarships": {
+  "checked": "2026-12-29",
+  "deadline": "2027-03-05",
+  "fill": {
+   "amount_note": "Selected candidates receive a full or partial waiver of the tuition fee",
+   "application_mode": "direct",
+   "category": "fee_waiver",
+   "covers": [
+    "tuition"
+   ],
+   "description": "Apply for the degree at universityadmissions.se by 15 January with this university ranked first, and pay the application fee and send your papers by 1 February. The invitation is emailed between 2 and 5 February: answer it by 5 March",
+   "details": {
+    "good_to_know": "Apply for the degree at universityadmissions.se by 15 January with this university ranked first, and pay the application fee and send your papers by 1 February. The invitation is emailed between 2 and 5 February: answer it by 5 March",
+    "open_call": true,
+    "percent_off": 100
+   },
+   "eligibility": "are a citizen of a country outside of the EU/EEA and Switzerland",
+   "evidence": {
+    "amount": "Selected candidates receive a full or partial waiver of the tuition fee",
+    "eligibility": "are a citizen of a country outside of the EU/EEA and Switzerland",
+    "place": "15 January 2027 Application deadline + last day to rank your courses"
+   },
+   "requirements": {
+    "place_by": "2027-01-15"
+   }
+  },
+  "opens_on": "2027-02-02",
+  "page": "https://www.umu.se/en/education/application-and-admission/scholarships/",
+  "words": "5 March (23:59 CET): Deadline to register interest for a scholarship"
+ },
+ "studyinsweden/university-of-boras-scholarships": {
+  "checked": "2026-12-29",
+  "deadline": null,
+  "fill": {
+   "amount_note": "are intended to cover the tuition fee by approximately 75 percent",
+   "application_mode": "direct",
+   "category": "fee_waiver",
+   "covers": [
+    "tuition"
+   ],
+   "description": "Apply for the degree at universityadmissions.se by 15 January with this university ranked first, and pay the application fee and send your papers by 1 February. Its scholarship form opened on 1 December and its page gives no closing date, so send it as soon as you've applied for the degree. It's for certain master's in informatics, textiles, library science and engineering",
+   "details": {
+    "good_to_know": "Apply for the degree at universityadmissions.se by 15 January with this university ranked first, and pay the application fee and send your papers by 1 February. Its scholarship form opened on 1 December and its page gives no closing date, so send it as soon as you've applied for the degree. It's for certain master's in informatics, textiles, library science and engineering",
+    "open_call": true,
+    "percent_off": 75
+   },
+   "eligibility": "highly qualified students who are required to pay tuition fees for studies commencing in the autumn semester",
+   "evidence": {
+    "amount": "are intended to cover the tuition fee by approximately 75 percent",
+    "eligibility": "highly qualified students who are required to pay tuition fees for studies commencing in the autumn semester",
+    "place": "15 January 2027 Application deadline + last day to rank your courses"
+   },
+   "requirements": {
+    "place_by": "2027-01-15"
+   }
+  },
+  "opens_on": null,
+  "page": "https://www.hb.se/en/International-student/Fees-and-scholarships/Scholarships/",
+  "words": null
+ },
+ "studyinsweden/university-of-skovde-scholarships": {
+  "checked": "2026-12-29",
+  "deadline": "2027-02-15",
+  "fill": {
+   "amount_note": "The scholarships are partial tuition fee waivers (50% of the tuition fee)",
+   "application_mode": "direct",
+   "category": "fee_waiver",
+   "covers": [
+    "tuition"
+   ],
+   "description": "Apply for the degree at universityadmissions.se by 15 January with this university ranked first, and pay the application fee and send your papers by 1 February. The scholarship form is open now, and asks for a short text and a 2-minute video",
+   "details": {
+    "good_to_know": "Apply for the degree at universityadmissions.se by 15 January with this university ranked first, and pay the application fee and send your papers by 1 February. The scholarship form is open now, and asks for a short text and a 2-minute video",
+    "open_call": true,
+    "percent_off": 50
+   },
+   "eligibility": "Citizens of a country outside the EU/EEA and Switzerland",
+   "evidence": {
+    "amount": "The scholarships are partial tuition fee waivers (50% of the tuition fee)",
+    "eligibility": "Citizens of a country outside the EU/EEA and Switzerland",
+    "place": "15 January 2027 Application deadline + last day to rank your courses"
+   },
+   "requirements": {
+    "place_by": "2027-01-15"
+   }
+  },
+  "opens_on": "2026-10-16",
+  "page": "https://www.his.se/en/education/admission/bachelor-master-programme-students/scholarships/masters-scholarships",
+  "words": "Application period: 16 October 2026 until 15 February 2027 at 23:59 CET"
+ },
+ "studyinsweden/university-west-scholarships": {
+  "checked": "2026-12-29",
+  "deadline": "2027-01-15",
+  "fill": {
+   "amount_note": "The scholarship covers 15% of the tuition fee",
+   "application_mode": "direct",
+   "category": "fee_waiver",
+   "covers": [
+    "tuition"
+   ],
+   "description": "Apply for the degree at universityadmissions.se by 15 January with this university ranked first, and pay the application fee and send your papers by 1 February. It pays tuition, not living costs",
+   "details": {
+    "good_to_know": "Apply for the degree at universityadmissions.se by 15 January with this university ranked first, and pay the application fee and send your papers by 1 February. It pays tuition, not living costs",
+    "open_call": true,
+    "percent_off": 15
+   },
+   "eligibility": "Citizens of a country outside the EU/EEA and Switzerland who pay tuition fees",
+   "evidence": {
+    "amount": "The scholarship covers 15% of the tuition fee",
+    "eligibility": "Citizens of a country outside the EU/EEA and Switzerland who pay tuition fees",
+    "place": "15 January 2027 Application deadline + last day to rank your courses"
+   },
+   "requirements": {
+    "place_by": "2027-01-15"
+   }
+  },
+  "opens_on": "2026-11-01",
+  "page": "https://www.hv.se/en/education/degree-programmes/tuition-fees-and-scholarships/",
+  "words": "from 1 November 2026 to 15 January 2027"
+ },
  "studyinsweden/uppsala-university-scholarships": {
   "checked": "2026-12-29",
   "deadline": "2027-02-01",
+  "fill": {
+   "amount_note": "This scholarship covers the full tuition fee for an international Master's programme at Uppsala University",
+   "application_mode": "direct",
+   "category": "fee_waiver",
+   "covers": [
+    "tuition"
+   ],
+   "description": "Apply for the degree at universityadmissions.se by 15 January with this university ranked first, and pay the application fee and send your papers by 1 February. The form is emailed to you on 16 January. It pays tuition, not living costs",
+   "details": {
+    "good_to_know": "Apply for the degree at universityadmissions.se by 15 January with this university ranked first, and pay the application fee and send your papers by 1 February. The form is emailed to you on 16 January. It pays tuition, not living costs",
+    "open_call": true,
+    "percent_off": 100
+   },
+   "eligibility": "You must be a citizen of a country outside the EU/EEA and Switzerland",
+   "evidence": {
+    "amount": "This scholarship covers the full tuition fee for an international Master's programme at Uppsala University",
+    "eligibility": "You must be a citizen of a country outside the EU/EEA and Switzerland",
+    "place": "15 January 2027 Application deadline + last day to rank your courses"
+   },
+   "requirements": {
+    "place_by": "2027-01-15"
+   }
+  },
   "opens_on": "2027-01-16",
   "page": "https://www.uu.se/en/study/masters-studies/scholarships/uppsala-university-scholarships",
   "words": "is 16 January to 1 February 2027"

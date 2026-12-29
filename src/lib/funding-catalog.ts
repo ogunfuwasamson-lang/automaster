@@ -145,6 +145,9 @@ export function asksFor(r: Pick<CatalogRow, "requirements">, w: Pick<Wants, "wor
 // "40% off tuition", for an award stated that way
 export const percentOff = (r: Pick<CatalogRow, "details">): number | null => (typeof r.details?.percent_off === "number" ? r.details.percent_off : null);
 export const onlyFor = (r: Pick<CatalogRow, "requirements">): string | null => (typeof r.requirements?.only_for === "string" ? r.requirements.only_for : null);
+// the last day to apply for the place itself, when the award wants that first and its own form closes later: sweden's
+// scholarships close from february to april, and are only for people who applied for the master's by 15 january
+export const placeBy = (r: Pick<CatalogRow, "requirements">): string | null => (typeof r.requirements?.place_by === "string" && /^\d{4}-\d\d-\d\d$/.test(r.requirements.place_by) ? r.requirements.place_by : null);
 
 // the hard rules a row must pass for this student (the database query applies most of them; this repeats them all,
 // so a row is never offered on the strength of a loose query)
@@ -158,6 +161,8 @@ export function eligible(r: CatalogRow, w: Wants): boolean {
   if (r.details && r.details.closed_to_new_applicants) return false;
   if (r.status === "closed" || r.status === "discontinued") return false;
   if (r.deadline && r.deadline < w.today) return false;
+  const place = placeBy(r);
+  if (place && place < w.today && !listed(r, w)) return false; // too late to start on it: only for someone who already applied there
   const home = r.host_countries.some((h) => w.citizenship.includes(h));
   if ((r.domestic_only || r.intl_eligible === false) && !home) return false;
   if (r.nationalities.length && !r.nationalities.some((n) => w.citizenship.includes(n))) return false;
@@ -181,7 +186,7 @@ const NOT_A_DEGREE = /\b(exchange|mobility|traineeships?|internships?|summer (sc
 // only for people already studying in that country (the german talent foundations; the japanese ones are marked below)
 const LOCAL = /studienwerk|cusanuswerk|federal training assistance|deutschlandstipendium|german academic scholarship foundation|hanns seidel|foundation of german business/i;
 const RESEARCH = /\b(research training program|a?g?rtp|hdr|higher degrees? by research|graduate research|research (stipend|student|scholar|degree|award)s?|phd|ph\.d|doctoral|doctorate)\b/i;
-const AWARD = /scholar|award|fellow|bursar|stipend|grant|prize|discount|waiver|reduction|fund|program|excellence|assistan|erasmus mundus|master/i;
+const AWARD = /scholar|studentships?(?!:| in | on )|award|fellow|bursar|stipend|grant|prize|discount|waiver|reduction|fund|program|excellence|assistan|erasmus mundus|master/i;
 const NAMELESS = /^((a|the|general|merit|academic|international|scholarship|charitable) )*(foundation|trust|association|scholarships?( programs?)?)$/i;
 // one master's programme's own scholarship, or one named degree's: only for someone in that subject
 const ONE_COURSE = /erasmus mundus|\b(master|bachelor|doctor)(['’]?s)?( degree)? (of|in)\b/i;
@@ -257,8 +262,9 @@ export function belongs(r: CatalogRow, w: Wants): boolean {
   if (work && typeof w.workYears === "number" && w.workYears + 1 < work) return false;
   // meant for certain subjects, and not (as far as we know) theirs
   if (r.fields.length && !r.fields.includes("any") && !r.fields.some((f) => w.fields.includes(f))) return false;
-  // one course's scholarship, or a research project listed under its title
-  if ((ONE_COURSE.test(r.name) || !AWARD.test(r.name)) && fieldScore(r.name, w.subjects) < 40) return false;
+  // one course's scholarship, or a research project listed under its title. not asked of an award read on its own page: its
+  // record says who it's for (fields, course), and it can be called "Graduate Support Scheme"
+  if (r.details?.open_call !== true && (ONE_COURSE.test(r.name) || !AWARD.test(r.name)) && fieldScore(r.name, w.subjects) < 40) return false;
   // erasmus mundus programmes are taught at universities in europe; their records can't name one host country
   if (erasmus && !r.host_countries.length && w.hosts.length && !w.hosts.some((h) => REGION_HOSTS.europe.includes(h))) return false;
   return true;
@@ -278,8 +284,8 @@ export function scoreMatch(r: CatalogRow, w: Wants): { score: number; fit: Fit; 
     why.push(`${yearly ? "" : "worth "}about $${(Math.round(r.amount_usd / 100) * 100).toLocaleString("en-US")}${yearly ? " a year" : ""}`);
   } else if (percentOff(r)) {
     const off = percentOff(r)!;
-    score += off >= 50 ? 3 : off >= 25 ? 2 : 1;
-    why.push(`up to ${off}% off tuition`);
+    score += off === 100 ? 3.5 : off >= 50 ? 3 : off >= 25 ? 2 : 1;
+    why.push(off === 100 ? "can pay the whole tuition fee" : `up to ${off}% off tuition`);
   }
   if (r.nationalities.length && r.nationalities.some((n) => w.citizenship.includes(n))) {
     score += 2;
@@ -305,6 +311,8 @@ export function scoreMatch(r: CatalogRow, w: Wants): { score: number; fit: Fit; 
   } else if (r.status === "rolling") {
     why.push(r.application_mode === "automatic" ? "decided from your application for a place" : "applications any time");
   }
+  const place = placeBy(r);
+  if (place) why.push(place >= w.today ? `apply for the place itself by ${place} first` : `only if you applied for the place by ${place}`);
   // it wants years of work, and nothing on file says they have them: behind the ones that don't ask
   const needs = asksFor(r, w);
   if (needs) why.push(`has ${needs}`.replace("has at least", "asks for at least"));

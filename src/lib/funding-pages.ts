@@ -204,6 +204,7 @@ export const monthText = (ym: string) => `${MONTHS[Number(ym.slice(5, 7)) - 1]} 
 export function requirementLines(req: Record<string, unknown> | null | undefined): string[] {
   const r = req ?? {};
   const out: string[] = [];
+  if (typeof r.place_by === "string") out.push(`Your application for the place itself, by ${dayText(r.place_by)}. The scholarship comes after it`);
   if (typeof r.only_for === "string") out.push(`Only for ${r.only_for}`);
   if (typeof r.age_min === "number" && typeof r.age_max === "number") out.push(`Aged ${r.age_min} to ${r.age_max}`);
   else if (typeof r.age_max === "number") out.push(`Aged ${r.age_max} or under`);

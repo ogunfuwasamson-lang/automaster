@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { asksFor, belongs, eligible, fieldsOf, isoOf, namedPeople, scoreMatch, wantsOf, yearsWorked, type CatalogRow } from "@/lib/funding-catalog";
+import { asksFor, belongs, eligible, fieldsOf, isoOf, namedPeople, placeBy, scoreMatch, wantsOf, yearsWorked, type CatalogRow } from "@/lib/funding-catalog";
 
 const row = (r: Partial<CatalogRow>): CatalogRow => ({
   id: "x", name: "An award", sponsor: null, category: "scholarship", provider_type: "government", institution: null, amount_max: null, amount_usd: null,
@@ -140,6 +140,8 @@ describe("what belongs on a list by itself", () => {
     const off = (n: number) => scoreMatch(row({ details: { percent_off: n } }), ada);
     expect([off(100).score > off(30).score, off(30).score > off(15).score, off(15).score > scoreMatch(row({}), ada).score]).toEqual([true, true, true]);
     expect(off(30).why).toContain("up to 30% off tuition");
+    expect(off(100).score).toBeGreaterThan(off(90).score);
+    expect(off(100).why).toContain("can pay the whole tuition fee");
     // a sum of money says more than a percentage of an unknown fee
     expect(scoreMatch(row({ amount_max: 20000, amount_usd: 20000, currency: "USD", details: { percent_off: 40 } }), ada).why).not.toContain("40%");
     expect(belongs(row({ details: { organisation_type: "Registered Training Organisation" } }), ada)).toBe(false);
@@ -167,6 +169,28 @@ describe("what belongs on a list by itself", () => {
     const ece = uni("Funding for every MASc student", { fields: ["engineering", "ict"], requirements: { course: "electrical engineering, electronics, computer engineering" } });
     expect(belongs(ece, studies("Electrical Engineering"))).toBe(true);
     expect(belongs(ece, studies("Civil Engineering"))).toBe(false);
+  });
+  it("knows an award by its name in british english too, and doesn't ask the name of one read on its own page", () => {
+    const phd = student({ level: "phd" });
+    const named = (name: string, r: Partial<CatalogRow> = {}) => uni(name, { levels: ["phd"], fields: ["any"], ...r });
+    expect(belongs(named("International PhD Studentships"), phd)).toBe(true);
+    expect(belongs(named("PhD Studentship: Soft Robots for Surgery"), phd)).toBe(false); // one project, in another subject
+    expect(belongs(named("Graduate Support Scheme"), phd)).toBe(false);
+    expect(belongs(named("Graduate Support Scheme", { details: { open_call: true } }), phd)).toBe(true);
+    const maths = { fields: ["engineering", "natural_sciences"], details: { open_call: true }, requirements: { course: "mathematics, applied mathematics" }, levels: ["master"] };
+    expect(belongs(named("Scholarships for the master's in Mathematical Engineering", maths), { ...student(), subjects: ["Mathematics"], fields: fieldsOf(["Mathematics"]) })).toBe(true);
+    expect(belongs(named("Scholarships for the master's in Mathematical Engineering", maths), { ...student(), subjects: ["Civil Engineering"], fields: fieldsOf(["Civil Engineering"]) })).toBe(false);
+  });
+  it("says when the place itself has to be applied for first, and stops offering it to new people after that day", () => {
+    const waiver = uni("Example University Scholarship", { host_countries: ["SE"], institution: "Example University", deadline: "2027-02-24", requirements: { place_by: "2027-01-15" } });
+    const on = (today: string, schools: string[] = []) => ({ ...student(), today, schools });
+    expect(placeBy(waiver)).toBe("2027-01-15");
+    expect(placeBy({ requirements: { place_by: "mid January" } })).toBeNull();
+    expect(eligible(waiver, on("2027-01-15"))).toBe(true);
+    expect(scoreMatch(waiver, on("2027-01-10")).why).toContain("apply for the place itself by 2027-01-15 first");
+    expect(eligible(waiver, on("2027-01-16"))).toBe(false); // open until 24 february, but only for people who already applied
+    expect(eligible(waiver, on("2027-01-16", ["example university"]))).toBe(true);
+    expect(scoreMatch(waiver, on("2027-01-16", ["example university"])).why).toContain("only if you applied for the place by 2027-01-15");
   });
   it("leaves out a university that teaches in another language unless they speak it", () => {
     const laval = uni("Citizens of the World Scholarships", { host_countries: ["CA"], details: { taught_in: "French" } });
