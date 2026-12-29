@@ -31,6 +31,12 @@ SOURCE = "opencalls"
 META = {"name": "Open calls (each funder's own page, checked)", "url": "https://tryivyward.com/scholarships", "publisher": "each funder's or university's official page",
         "source_type": "manual", "terms": "facts quoted from each official page; every quote and closing date is confirmed on the live page at each run"}
 AFRICA = REGIONS["africa"]
+# "low or middle-income country", as the OECD's list of aid recipients has it (its income groups are the World Bank's, July 2026)
+# the european union and the three countries that count with it for fees: "non-EU/EEA" on an award's page leaves these out
+EEA = "AT BE BG HR CY CZ DK EE FI FR DE GR HU IS IE IT LV LI LT LU MT NL NO PL PT RO SK SI ES SE".split()
+LMIC = ("AF BF BI CD CF ER ET GM GW KP LR MG ML MW MZ NE RW SD SL SO SS SY TD UG YE AO BD BJ BO BT CG CI CM DJ EG GH GN HN HT IN KE KG KH KI KM LA LB LS MA MM MR NA NG NI NP PG PK "
+        "PS SB SN ST SZ TG TJ TL TN TZ UZ VE VU ZM ZW AL AM AR AZ BA BR BW BY BZ CN CO CU CV DM DO DZ EC FJ FM GA GD GE GQ GT ID IQ IR JM JO KZ LC LK LY MD ME MH MK MN MU MV MX MY PE "
+        "PH PY RS SR SV TH TM TO TR TV UA VC VN WS XK ZA").split()
 CALLS = []
 
 
@@ -43,7 +49,8 @@ def call(ref, name, sponsor, url, *, host, levels, closes, says, who="world", fi
     countries the page names between those two phrases. closes: the page's own sentence with the closing date in it, or None
     when awards are made automatically. says: the page's own words for the name, the amount and who it's for. at: the
     university, when the sponsor's name says more than that. same: "source/ref" (or "source/*") of records that already
-    hold this award. year: the year this call closes in, when the page's own sentence gives only the day and month.
+    hold this award. year: the year this call closes in, when the page's own sentence gives only the day and month, or that day and its
+    year when the sentence holds another date too: ("January 15", 2027).
     taught: the language most courses there are in, when it isn't English. varies: each course closes on a date of its own,
     so the award is neither open all year nor over on one day (the note says when most close). only: what it's for when that's
     narrower than a level and a field ("programmes with a thesis"), read after "It's only for". age: the oldest you can be.
@@ -515,6 +522,147 @@ call("vu-fellowship", "VU Fellowship Programme (VUFP)", "Vrije Universiteit Amst
      closes="Deadline VUFP application: 1 February 2027",
      says={"name": "VU Fellowship Programme (VUFP)", "amount": "The VUFP scholarship covers the tuition fees only", "eligibility": "you are not eligible for the lower tuition fee"},
      note="For very high grades (a Dutch 8 or its equivalent), once the university has offered you a place")
+call("itm-dgd-master", "DGD Scholarships for the master's in public health and in tropical medicine", "Belgian Development Cooperation (DGD) and the Institute of Tropical Medicine, Antwerp",
+     "https://www.itg.be/en/study/scholarships-at-itm-dgd-scholarships", host=["BE"], levels=["master"], who=LMIC, fields=["health", "natural_sciences"], kind="government", covers=["tuition", "housing", "stipend", "insurance"], off=100,
+     closes="Application deadline: 15 January 2027, 23:59 CET for the course of 2027-2028", at="Institute of Tropical Medicine, Antwerp",
+     also=["https://www.itg.be/en/study/courses/master-of-science-in-tropical-medicine/2027-2028", "https://www.itg.be/en/study/courses/master-msc-in-public-health-orientation-health-systems-and-disease-control/2027-2028"],
+     only="its master's in public health and in tropical medicine", course="public health, medicine, nursing, pharmacy, midwifery, biomedical, medical laboratory, epidemiology, microbiology, biology, health",
+     says={"name": "DGD Scholarships", "amount": "programmes can include registration and tuition fees, required insurance, accommodation and a living allowance to support your stay in Belgium",
+           "eligibility": "Citizens from any low or middle-income country (LMIC) can apply"},
+     note="One application for the course and the scholarship together. You have to live in a low or middle income country, and not work in or hold a second passport from a rich one. Some get only part of the costs. Ethiopia, Uganda and Rwanda are among the countries put first")
+BONN = "https://www.econ.uni-bonn.de/"
+call("bonn-bgse", "Funded places in the research master's and PhD in economics", "Bonn Graduate School of Economics, University of Bonn", BONN + "bgse/en/doctoral-program/funding-fees",
+     host=["DE"], levels=["master", "phd"], fields=["business_law", "social_sciences", "natural_sciences"], category="fellowship", full=True, covers=["stipend", "tuition"], how="automatic",
+     amount=(1565, 1565, "EUR", "per_month"), closes="Application deadline: January 15, 2027", at="University of Bonn",
+     also=[BONN + "en/news/apply-now-bgse-application-portal-open-for-2027-intake", BONN + "bgse/en/apply-now"],
+     course="economics, econometrics, finance, accounting, business administration, statistics, mathematics", only="the master's in economic research that leads into its PhD",
+     says={"name": "Grants & Funding at the BGSE", "amount": "The Bonn Graduate School of Economics (BGSE) offers fully funded places in its program, ensuring that all doctoral students can focus entirely on their studies and research. © colourbox At the BGSE, we believe that talented students should be able to focus fully on their studies and research. This is why all students in our doctoral program receive a monthly grant, currently €1,565",
+           "eligibility": "Talented and motivated students from around the world with an interest in advanced economic research are encouraged to apply"},
+     note="There's no tuition fee, and the monthly grant starts on the first day. A bachelor's is enough. You need a GRE score with at least 160 in the quantitative part, two letters, and grades among the best 10% of your class")
+call("afepa-scholarships", "AFEPA scholarships for the master's in agricultural, food and environmental policy", "AFEPA (Bonn, Louvain, Uppsala and Piacenza)", "https://www.ilr1.uni-bonn.de/afepa/en/application-admission",
+     host=["DE", "BE", "SE", "IT"], levels=["master"], fields=["agriculture", "social_sciences", "business_law"], covers=["stipend"], amount=(700, 1400, "EUR", "per_month"),
+     closes="February 12, 2027 for non-European applicants", course="agricultural economics, agriculture, agribusiness, economics, rural development, natural resource, food, environment", at="University of Bonn",
+     says={"name": "Agricultural, Food and Environmental Policy Analysis", "amount": "2 Scholarships: €1,400/month for two years (24 months) - 2 Scholarships: €700/month for two years (24 months)",
+           "eligibility": "The AFEPA consortium offers the following scholarships to support talented students for the 2027 intake"},
+     note="Four are given. Apply for the master's and tick the scholarship on the same form. You need some economics in your degree, with one course in microeconomics and one in statistics")
+call("tinbergen-research-master", "Scholarships for the research master's in economics", "Tinbergen Institute, Amsterdam", "https://tinbergen.nl/tuition-fees-scholarships-and-financial-support",
+     host=["NL"], levels=["master"], fields=["business_law", "social_sciences", "natural_sciences"], covers=["stipend", "tuition"], amount=(750, 1500, "EUR", "per_month"), at="Tinbergen Institute",
+     closes="February 1, 2027 : Deadline for the second admission round. Final deadline for non-EEA citizens", also=["https://tinbergen.nl/deadlines"],
+     course="economics, econometrics, finance, mathematics, statistics", only="the research master's in economics",
+     says={"name": "Scholarship program for Research Master students", "amount": "Full scholarship: a monthly stipend of €1,500. Partial scholarship: a monthly stipend of €750",
+           "eligibility": "Both EEA and non-EEA applicants may indicate their request for financial support as part of the application process"},
+     note="Ask for it on the application form. Some students also get part of the fee taken off. Many of the scholarships go out in the December round, so apply as early as you can")
+UVA = "https://www.uva.nl/en/"
+call("uva-economics-merit", "Amsterdam Merit Scholarship in economics and business", "University of Amsterdam", UVA + "masters/masters-programmes/accountancy-and-control/amsterdam-merit-scholarship",
+     host=["NL"], levels=["master"], without=EEA, fields=["business_law", "social_sciences", "ict"], covers=["tuition", "stipend"], off=100,
+     closes="Deadlines: 15 January for the September intake", year=2027, also=[UVA + "education/fees-and-funding/masters-scholarships-and-loans/scholarships"],
+     course="economics, econometrics, finance, accounting, business, management, marketing, entrepreneurship, data science, operations research", only="master's degrees in economics and business",
+     says={"name": "Amsterdam Merit Scholarship", "amount": "The value of the scholarship is equal to the tuition fee + €5,000 additional allowance for the duration of the programme", "eligibility": "hold non-EU nationality only"},
+     note="Last year 12 of 150 applicants got it. You need a first-class degree or a GPA of 3.7, an English test, and a complete application for the master's by 15 January. The faculty's Talent Fund, for students who can't afford to come, closes the same day")
+call("uva-humanities-llams", "Letje Lips Amsterdam Merit Scholarship (LLAMS) in the humanities", "University of Amsterdam", "https://gsh.uva.nl/fees-funding/scholarships/ams-scholarships-for-students-humanities",
+     host=["NL"], levels=["master"], without=EEA, fields=["arts_humanities"], covers=["tuition"], amount=(23500, 40000, "EUR", "total"),
+     closes="Make sure to submit your Master's application before 15 January, 23:59 CET", year=2027,
+     course="history, literature, linguistics, philosophy, arts, media, culture, archaeology, heritage, religion, film, music, theatre, language, conflict, european studies", only="one-year master's degrees in the humanities",
+     says={"name": "Letje Lips", "amount": "four (4) LLAMS tuition fee scholarships of €23,500 are available and one (1) full-ride LLAMS scholarship of €40,000", "eligibility": "You hold a non-EU/EEA nationality"},
+     note="Apply for the master's by 15 January, with your English test. Those who are accepted get the scholarship form by 15 February")
+EUR = "https://www.eur.nl/en/"
+call("ese-philip-hans-franses", "Philip Hans Franses Scholarship", "Erasmus School of Economics, Rotterdam", EUR + "ese/education/master/fees-and-scholarships/scholarships-and-grants/philip-hans-franses-scholarship",
+     host=["NL"], levels=["master"], without=EEA, fields=["business_law", "social_sciences", "natural_sciences"], category="tuition_discount", covers=["tuition"], amount=(12000, 12000, "EUR", "one_off"), at="Erasmus University Rotterdam",
+     closes="having submitted the application documents in the EUR Admission Portal before 1 February 2027", course="economics, econometrics, finance, accounting, statistics, mathematics, business",
+     only="its master's in accounting, econometrics, and economics and business",
+     says={"name": "Philip Hans Franses Scholarship", "amount": "This scholarship concerns a partial tuition fee waiver of €12.000,- for the first year of the Master programme", "eligibility": "Must be a national of a country that is not part of the European Economic Area (EEA)"},
+     note="You need an average of 8 out of 10, or its equivalent, and to show that you can't pay without it")
+call("erasmusmc-trustfonds", "Erasmus Trustfonds Scholarship for research master's in health", "Erasmus MC, Rotterdam", EUR + "erasmusmc/programmes/practical-matters/scholarships/erasmus-trustfonds-scholarship",
+     host=["NL"], levels=["master"], without=EEA, fields=["health", "natural_sciences"], covers=["tuition", "stipend"], amount=(1200, 1200, "EUR", "per_month"), off=100, at="Erasmus University Rotterdam",
+     closes="The application deadline for this scholarship is 1 March 2027 at 12.00 PM CET", course="public health, epidemiology, medicine, health, nursing, pharmacy, biomedical, medical laboratory, microbiology, immunology, genetics, neuroscience, biology, biostatistics",
+     only="its research master's in health sciences, neuroscience, genomics in society, and infection and immunity",
+     says={"name": "Erasmus Trustfonds Scholarship", "amount": "Statutory tuition fee: €2,771 Living allowance: €1,200 per month for 12 months (€14,400 in total) One-off personal allowance: €75 IND application fee: €254, if applicable An additional tuition fee waiver for the difference between the statutory fee and the institutional fee",
+           "eligibility": "The scholarship is aimed at excellent non-EEA master's students"},
+     note="It pays for one year. You need an average of 8 out of 10, or its equivalent. Apply for the research master's first, and check its own closing date: it can come earlier")
+call("esl-trustfonds", "Erasmus Trustfonds Scholarship in law", "Erasmus School of Law, Rotterdam", EUR + "esl/education/scholarships", host=["NL"], levels=["master"], who=LMIC, fields=["business_law"], covers=["tuition", "stipend"],
+     amount=(None, 17500, "EUR", "total"), closes="The deadline for application is 1 April 2027", at="Erasmus University Rotterdam", course="law, legal studies, llb",
+     only="its master's in commercial law, international and European Union law, and law and technology",
+     says={"name": "Erasmus Trustfonds Scholarship", "amount": "The scholarship (max € 17.500) is open to individuals from developing countries. Besides the scholarship, a tuition fee waiver by Erasmus School of Law is made available",
+           "eligibility": "open to individuals from developing countries"},
+     note="Eight are shared with the university's other faculties. Send a motivation letter, a CV and your law degree with its grades by email. The Ter Kulve Scholarship, for people with work experience who'll go home afterwards, is on the same page and closes the same day")
+call("ihs-tsh-changemaker", "Changemaker Scholarship for the master's in Global Urban Change", "IHS, Erasmus University Rotterdam, and The Social Hub", "https://www.ihs.nl/en/ihs-tsh-changemaker-scholarship",
+     host=["NL"], levels=["master"], fields=["engineering", "social_sciences"], covers=["tuition", "housing"], off=100, closes="TSH application deadline 28 February 2027", place="IHS academic deadline 31 January 2027", at="Erasmus University Rotterdam",
+     course="urban planning, urban, architecture, regional planning, land administration, civil engineering, housing, geography, public administration, development studies, sociology, environmental management", only="the MSc in Global Urban Change",
+     says={"name": "Changemaker", "amount": "Full coverage of MSc in Global Urban Change tuition fees", "eligibility": "Unconditional admission to one of the specialisations of the MSc in Global Urban Change at IHS"},
+     note="Three are given each year, to people who had fewer chances than others. It pays the fee and a room for a year, and you show €14,100 to live on, which you get back month by month. Apply for the master's by 31 January")
+call("iss-global-impact", "ISS Global Impact Scholarship", "International Institute of Social Studies, The Hague", "https://www.iss.nl/en/funding-scholarships/iss-global-impact-scholarship",
+     host=["NL"], levels=["master"], fields=["social_sciences", "business_law", "agriculture"], category="tuition_discount", covers=["tuition"], off=30, closes=None, at="Erasmus University Rotterdam",
+     course="development studies, development, economics, sociology, political science, gender, public administration, public policy, international relations, social work, human rights, agricultural economics", only="the master's in development studies",
+     says={"name": "ISS Global Impact Scholarship", "amount": "The ISS Global Impact Scholarship provides a 30% discount on tuition fees", "eligibility": "The scholarship is open to international and Dutch/EU/EEA students who demonstrate strong motivation to study at ISS"},
+     note="They read applications from January to July, once you have an offer. Pay the fee before 1 May and another 10% comes off")
+call("hertie-data-for-good", "Data for Good Scholarship", "Hertie School, Berlin", "https://www.hertie-school.org/en/study/data-for-good-scholarship", host=["DE"], levels=["master"], fields=["ict", "social_sciences", "natural_sciences", "business_law"],
+     covers=["tuition"], off=100, closes="non-EU/EEA 15 January; EU/EEA 15 February", year=("non-EU/EEA 15 January", 2027), also=["https://www.hertie-school.org/en/mds/admissions"],
+     course="data science, computer science, software, information systems, information technology, artificial intelligence, statistics, mathematics, economics, public policy", only="the Master of Data Science and AI for Public Policy",
+     says={"name": "Data for Good Scholarship", "amount": "5 full scholarships worth 39,500 euros each", "eligibility": "Open to applicants of all nationalities"},
+     note="Apply for the master's by 15 January. The scholarship form comes after your offer, and you have two weeks to fill it in. It pays the whole tuition fee, not your living costs")
+call("hertie-digital-governance", "Digital Governance Scholarship", "Hertie School, Berlin", "https://www.hertie-school.org/en/study/scholarships/special-focus-scholarships/digital-governance", host=["DE"], levels=["master"], fields=["social_sciences", "business_law"],
+     covers=["tuition"], off=100, closes="non-EU/EEA 15 January; EU/EEA 15 February", year=("non-EU/EEA 15 January", 2027), also=["https://www.hertie-school.org/en/mds/admissions"],
+     course="public policy, public administration, political science, governance, international relations, economics, law, sociology, development studies", only="the Master of Public Policy",
+     says={"name": "Digital Governance Scholarship", "amount": "At least 2 full scholarships worth 39,500 euros", "eligibility": "Open to applicants from all nationalities"},
+     note="For people interested in how governments handle technology. Apply for the master's by 15 January. The scholarship form comes after your offer, with a short essay")
+call("sse-msc-waivers", "Full and half tuition scholarships for master's students", "Stockholm School of Economics", "https://www.hhs.se/education/information/scholarships/", host=["SE"], levels=["master"], without=[*EEA, "CH", "UA"],
+     fields=["business_law", "social_sciences"], category="fee_waiver", covers=["tuition"], off=100, closes="January 15 - General application deadline (at 23:59 CET)", year=2027, also=["https://hhs.se/sv/utbildning/msc/mecon/mecon-admission"],
+     course="economics, finance, accounting, business, management, marketing, international trade",
+     says={"name": "Full and half tuition scholarships", "amount": "SSE offers several half tuition fee waivers and a limited number of full tuition fee waivers", "eligibility": "For non-EU/EEA/Swiss/Ukrainian citizens"},
+     note="Most take off half the fee of SEK 180,000 a year, and a few take off all of it. Fill in the scholarships tab of the same form by 15 January. You need a GMAT or GRE score by then")
+call("geneva-graduate-institute", "Financial aid for master's students", "Geneva Graduate Institute", "https://www.graduateinstitute.ch/fees-financial-aid", host=["CH"], levels=["master"], fields=["social_sciences", "business_law", "arts_humanities"],
+     covers=["stipend", "tuition"], amount=(None, 20000, "CHF", "varies"), closes="14 January (CHF 100) – All programmes. This is the only deadline when master programme applicants can submit financial aid requests", year=2027,
+     also=["https://www.graduateinstitute.ch/application"], course="international relations, development studies, development, economics, political science, international law, law, anthropology, sociology, history, public policy, diplomacy, human rights",
+     says={"name": "Master Financial Aid", "amount": "Full or partial scholarship (maximum CHF 20'000) for two years", "eligibility": "Financial aid is available to students enrolling in a Master programmes at the Institute"},
+     note="Ask for it on the same form as the master's, by 14 January: there's no second chance later. It goes by grades and need, and about one new student in ten gets something. The form costs CHF 100")
+call("sciencespo-boutmy-bachelor", "Émile Boutmy Scholarship for the bachelor's", "Sciences Po", "https://www.sciencespo.fr/students/en/fees-funding/bursaries-financial-aid/emile-boutmy-scholarship/", host=["FR"], levels=["bachelor"], without=[*EEA, "CH"],
+     fields=["social_sciences", "business_law", "arts_humanities"], category="fee_waiver", covers=["tuition"], off=100, closes="Deadline for undergraduate programme (applicants from foreign secondary schools) : January 13, 2027",
+     course="political science, international relations, economics, law, history, sociology, public policy, public administration, philosophy, geography, journalism, development, business",
+     says={"name": "Émile Boutmy scholarship", "amount": "students to either a total exemption or an exemption of €9,500 from tuition fees", "eligibility": "from a non-European Union state"},
+     note="Ask for it in the financial part of the Sciences Po form, before 13 January: it can't be added later. It's for a first bachelor's, taught in English or French")
+call("paris-saclay-international-masters", "International Master's Scholarships", "Université Paris-Saclay", "https://www.universite-paris-saclay.fr/en/admission/bourses-et-aides-financieres/international-masters-scholarships-program",
+     host=["FR"], levels=["master"], covers=["stipend"], amount=(10000, 10000, "EUR", "per_year"), closes=None, varies=True, age=29,
+     says={"name": "International Master's Scholarships Program", "amount": "The international master’s scholarship is 10 000 euros per year", "eligibility": "Students of foreign nationality meeting the following cumulative criteria are eligible to apply"},
+     note="The 2027 dates aren't out yet. Last year your master's had to put your name forward by 25 March, so apply for the master's as soon as its form opens and say you want the scholarship. It's for people coming to study in France for the first time")
+call("bse-masters", "Tuition waivers and full scholarships for master's students", "Barcelona School of Economics", "https://bse.eu/masters-degrees/admissions",
+     host=["ES"], levels=["master"], fields=["business_law", "social_sciences", "ict"], category="fee_waiver", covers=["tuition"], how="automatic", off=100, closes="First Round Application deadline: January 15, 2027",
+     course="economics, finance, accounting, business, banking, data science, statistics, mathematics, public policy, international trade", only="master's in economics, finance, public policy and data science",
+     says={"name": "Types of funding", "amount": "Waivers covering 25%, 50%, 75% or 100% of tuition fees A limited number of fully-funded scholarships",
+           "eligibility": "Candidates who submit a completed application before January 15 will be considered for all funding opportunities"},
+     note="There's no extra form: apply for the master's before 15 January. About one student in four gets something, and the few full scholarships add money to live on")
+call("cemfi-masters", "Scholarships and tuition waivers for the master's in economics and finance", "CEMFI", "https://www.cemfi.es/studies/master/admissions.asp",
+     host=["ES"], levels=["master"], fields=["business_law", "social_sciences"], category="fee_waiver", covers=["tuition"], closes="The deadline to be eligible for funding is 31 January 2027",
+     course="economics, finance, statistics, mathematics, engineering", only="the master's in economics and finance",
+     says={"name": "Funding", "amount": "We offer scholarships and/or tuition waivers on an academic-merit basis to students of all nationalities", "eligibility": "to be eligible, your complete application must be received by 31 January 2027"},
+     note="In Madrid, taught in English. Tick the funding box on the application form. The GRE test counts for a lot, so take it soon")
+PADUA = "https://www.unipd.it/en/"
+PADUA_HOW = "There's no extra form: apply for an English-taught degree before 1 March and you're considered. "
+call("padua-excellence", "Padua International Excellence Scholarship", "University of Padua", PADUA + "padua-international-excellence-scholarship-programme",
+     host=["IT"], levels=["bachelor", "master"], covers=["tuition", "stipend"], how="automatic", amount=(8000, 8000, "EUR", "per_year"), off=100, closes="The second application window closes on 1 March 2027",
+     also=[PADUA + "ammissione-studenti-internazionali"], only="degrees taught in English",
+     says={"name": "Padua International Excellence Scholarship", "amount": "€8.000,00 (gross) + exemption from student fees for each academic year", "eligibility": "not hold Italian citizenship"},
+     note=PADUA_HOW + "It goes to the highest scores and the strongest CVs. Courses with a limited number of places take applications from 7 January to 7 March")
+call("padua-fee-waiver", "Full fee waivers for international students", "University of Padua", PADUA + "esoneri-totali-studenti-internazionali",
+     host=["IT"], levels=["bachelor", "master"], category="fee_waiver", covers=["tuition"], how="automatic", off=100, closes="The second application window closes on 1 March 2027",
+     also=[PADUA + "ammissione-studenti-internazionali"], only="degrees taught in English",
+     says={"name": "Full fee waivers for international students", "amount": "The University of Padua offers 100 full tuition fee waivers to outstanding international students", "eligibility": "enrolling in an English-taught Degree Programme"},
+     note=PADUA_HOW + "Families with a low income can also get the Veneto region's own student grant, which adds money to live on")
+call("trento-computing", "UniTrento scholarships for students from outside the EU", "University of Trento", "https://www.unitn.it/en/study/fees-scholarships-accommodation/scholarships-and-awards/scholarships-international-students",
+     host=["IT"], levels=["master"], fields=["ict", "engineering"], covers=["tuition", "stipend"], how="automatic", amount=(7200, 8500, "EUR", "per_year"), off=100, opens="2027-01-14",
+     closes="Application : from January 14 to March 4, 2027 at 12:00 CET", also=["https://corsi.unitn.it/en/computer-science-master/enrollment/admission-extra-europeans"],
+     course="computer science, software, information technology, information systems, artificial intelligence, data science, cyber security, computer engineering, electronics, telecommunication", only="its master's in computer science and artificial intelligence, taught in English",
+     says={"name": "UniTrento scholarships", "amount": "The yearly amount of the scholarship is 8500 Euros for female students enrolled in STEM programmes, and 7200 Euros for all others", "eligibility": "If you are a citizen of a country outside the EU and live outside of Italy, you can apply for scholarships"},
+     note="There's no extra form: the marks your application gets decide both the place and the scholarship. Whoever wins one pays no tuition either, and is promised a room on campus (you pay the rent)")
+call("carlo-alberto-mecon", "Tuition waivers for the Master in Economics and Data Analytics", "Collegio Carlo Alberto, Turin", "https://www.carloalberto.org/education/master-in-economics/how-to-apply/",
+     host=["IT"], levels=["master"], fields=["business_law", "social_sciences"], category="fee_waiver", covers=["tuition"], off=100, closes="Next deadline: January 15, 2027", also=["https://www.carloalberto.org/education/master-in-economics/"],
+     course="economics, finance, statistics, mathematics, accounting, business", only="the Master in Economics and Data Analytics",
+     says={"name": "Merit based tuition waivers are available", "amount": "Are you applying for a partial or total tuition waiver?", "eligibility": "Applicants must be university graduates (four or five-year degree)"},
+     note="A one-year master's in English that costs 9,571 euros. You need a degree of four years or more. Ask for the waiver on the application form itself")
+call("cerge-ei-maer", "Master in Economic Research with no tuition fee", "CERGE-EI, Charles University, Prague", "https://www.cerge-ei.cz/phd-admissions/ma-in-economic-research",
+     host=["CZ"], levels=["master"], fields=["business_law", "social_sciences"], category="fee_waiver", covers=["tuition"], off=100, closes="Application deadline March 31", year=2027, course="economics, finance, statistics, mathematics, accounting, business",
+     only="the Master in Economic Research", at="Charles University",
+     says={"name": "Master in Economic Research", "amount": "No tuition fee in the '0311TA050010' version", "eligibility": "Entry requirements Bachelor's degree"},
+     note="Two years in English. The same master's has two codes: 0311TA050010 is free and 0311TA050011 costs 8,000 euros a year, so check which one you may choose before you apply")
 # ---------- Canada ----------
 call("york-presidents-international", "President's International Scholarship of Excellence", "York University",
      "https://futurestudents.yorku.ca/financing-your-degree/international-scholarships", host=["CA"], levels=["bachelor"], amount=(45000, 45000, "CAD", "per_year"), covers=["tuition"],
@@ -704,6 +852,85 @@ call("victoria-physics", "Funding for every master's and PhD student in physics 
      says={"name": "Financial support", "amount": "International students within the guaranteed minimum funding limits receive an additional $1,740 award per year",
            "eligibility": "All students who are admitted to a graduate program in the Department of Physics and Astronomy have access to a funding package"},
      note="There's no extra form. Check the programme's own closing date first", only="degrees in physics and astronomy", course="physics, astronomy, astrophysics")
+# research degrees that pay everyone they admit: the tuition and enough to live on. (a professor has to agree to supervise you, so the
+# place is the hard part, not the money)
+TORONTO = "https://gradstudies.engineering.utoronto.ca/prospective-students/"
+PLACE = "Everyone admitted gets it, whatever their passport, so the place is the hard part: a professor has to agree to supervise you. Write to the ones whose work fits yours now. "
+
+
+def toronto(ref, dept, closes, course, more=""):
+    call("toronto-engineering-" + ref, "Guaranteed funding for research master's and PhD students in " + dept, "University of Toronto", TORONTO + "money-matters/",
+         host=["CA"], levels=["master", "phd"], fields=["engineering"], category="studentship", full=True, how="automatic", covers=["tuition", "stipend"], amount=(20000, 31000, "CAD", "per_year"),
+         closes=closes, also=[TORONTO + "how-to-apply/"], only="the MASc and the PhD, not the MEng", course=course,
+         says={"name": "Guaranteed funding for MASc and PhD students",
+               "amount": "After tuition and fees, MASc candidates receive at least $20,000/year for two years and PhD candidates receive at least $31,000/year",
+               "eligibility": "provide financial support to all MASc and PhD students to cover tuition and contribute to living costs"},
+         note=PLACE + "The money named is what's left for living once tuition is paid" + more)
+
+
+toronto("electrical", "electrical and computer engineering", "Electrical & Computer Engineering January 7, 2027", "electrical, electronics, computer engineering, software engineering, telecommunication, control, power engineering")
+toronto("aerospace", "aerospace engineering", "Aerospace Engineering January 8, 2027 for payment to SGS", "aerospace, aeronautical, aviation, mechanical, robotics", ". Pay the fee by 8 January, then you have until 15 January for the papers")
+toronto("chemical", "chemical engineering", "Chemical Engineering February 1, 2027 Second round deadline: March 15, 2027", "chemical, process engineering, food engineering, petroleum, environmental engineering, materials, biotechnology", ". The first round closes on 1 February: aim for that one")
+toronto("materials", "materials science and engineering", "Materials Science & Engineering February 1, 2027", "materials, metallurg, chemistry, physics, mechanical, manufacturing")
+toronto("civil", "civil and mineral engineering", "Civil & Mineral Engineering February 2, 2027", "civil, construction, structural, geotechnical, transport, water, hydraulic, environmental engineering, mining, mineral, surveying")
+toronto("biomedical", "biomedical engineering", "Biomedical Engineering February 28, 2027 Second round deadline: May 31, 2027", "biomedical, biotechnology, medical laboratory, electrical, mechanical, chemical, biology, medicine", ". The first round closes on 28 February: aim for that one")
+call("toronto-biochemistry", "Guaranteed funding for master's and PhD students in biochemistry", "University of Toronto", "https://biochemistry.utoronto.ca/graduate-stipends",
+     host=["CA"], levels=["master", "phd"], fields=["natural_sciences", "health"], category="studentship", full=True, how="automatic", covers=["tuition", "stipend", "insurance"], amount=(30416, 33569, "CAD", "per_year"),
+     closes="Regular Admission Deadline: March 31, 2027", also=["https://biochemistry.utoronto.ca/application-deadlines"], only="degrees in biochemistry", course="biochemistry, molecular biology, genetics, biotechnology, chemistry, biology, pharmacy, biomedical",
+     says={"name": "Graduate Stipends", "amount": "International Students: $30,416.28 living allowance", "eligibility": "Graduate Stipends cover the cost of tuition+incidental fees and provide a basic living allowance"},
+     note="A professor in the department has to agree to sponsor you before you apply, and signs a form: write to them now. The early round closes on 15 January")
+call("toronto-medical-biophysics", "Guaranteed funding for master's and PhD students in medical biophysics", "University of Toronto", "https://medbio.utoronto.ca/program-fees-and-stipends",
+     host=["CA"], levels=["master", "phd"], fields=["natural_sciences", "health"], category="studentship", full=True, how="automatic", covers=["tuition", "stipend", "insurance"], amount=(30416, 33569, "CAD", "per_year"),
+     closes="January 22, 2027 Late March 2027", also=["https://medbio.utoronto.ca/admission-requirements-and-deadlines"], year=None, only="degrees in medical biophysics",
+     course="biology, biochemistry, chemistry, computer science, genetics, immunology, medicine, physics, biotechnology, biomedical, medical laboratory",
+     says={"name": "Program Fees and Stipends", "amount": "All graduate students in Medical Biophysics are guaranteed a minimum stipend", "eligibility": "The Department strongly encourages all International students to apply directly to the PhD program"},
+     note="It pays the tuition and at least 30,416 Canadian dollars a year to live on (33,569 for a PhD). From abroad, apply for the PhD, even straight after a bachelor's: the master's needs a supervisor who agrees to pay your fees first")
+call("toronto-medical-science", "Guaranteed funding for master's and PhD students in medical science", "University of Toronto, Institute of Medical Science", "https://ims.utoronto.ca/international-supervision-funding-awards",
+     host=["CA"], levels=["master", "phd"], fields=["health", "natural_sciences"], category="studentship", full=True, how="automatic", covers=["tuition", "stipend", "insurance"], amount=(31364, 34517, "CAD", "per_year"),
+     closes="September 2027 Admission June 1, 2027 March 15 , 2027", year=("March 15 , 2027", None), also=["https://ims.utoronto.ca/application-deadlines-and-requirements"], at="University of Toronto", only="degrees in medical science",
+     course="medicine, public health, nursing, pharmacy, medical laboratory, biology, biochemistry, physiology, biomedical, neuroscience, health, epidemiology",
+     says={"name": "International Supervision, Funding & Awards", "amount": "The minimum annual stipend for new and continuing international students in the MSc program is $31,364.28 living allowance + tuition fees",
+           "eligibility": "An IMS graduate supervisor guaranteeing their willingness to supervise and fund you"},
+     note="From abroad you apply by 15 March (1 February to be looked at early). You need a letter from a supervisor there saying they'll take you and fund you: write to them now")
+call("mcgill-biochemistry", "Guaranteed funding for master's and PhD students in biochemistry", "McGill University", "https://www.mcgill.ca/biochemistry/graduate-studies/current-students/fundingopportunities",
+     host=["CA"], levels=["master", "phd"], fields=["natural_sciences", "health"], category="studentship", full=True, how="automatic", covers=["tuition", "stipend", "insurance"], amount=(23321, 24821, "CAD", "per_year"),
+     closes="FALL September 15 January 15", year=("January 15", 2027), also=["https://www.mcgill.ca/gradapplicants/program/biochemistry"], only="degrees in biochemistry",
+     course="biochemistry, molecular biology, genetics, biotechnology, chemistry, biology, pharmacy, biomedical",
+     says={"name": "minimum annual stipend for the 2026-2027 academic year", "amount": "MSc $ 23,321 Base Living Allowance + Tuition + Student Fees + Insurance",
+           "eligibility": "the Department of Biochemistry offers a Tuition Support to eligible International M.Sc. and Ph.D. students"},
+     note=PLACE + "From abroad you apply by 15 January")
+call("mcgill-biomedical-phd", "Guaranteed funding for PhD students in biological and biomedical engineering", "McGill University", "https://www.mcgill.ca/bbme/programs/funding",
+     host=["CA"], levels=["phd"], fields=["engineering", "health", "natural_sciences"], category="studentship", full=True, how="automatic", covers=["tuition", "stipend"], amount=(25000, 25000, "CAD", "per_year"),
+     closes="FALL September 15 January 15", year=("January 15", 2027), also=["https://www.mcgill.ca/gradapplicants/program/biological-and-biomedical-engineering"], only="the PhD in biological and biomedical engineering",
+     course="biomedical, biotechnology, electrical, mechanical, computer, chemical, biology, medicine, medical laboratory",
+     says={"name": "Doctoral Students Minimum Annual Funding", "amount": "All thesis Master’s and Doctoral students are guaranteed support under our minimum-stipend policy", "eligibility": "Students starting at PhD1 have funding guaranteed for 4 years"},
+     note=PLACE + "It covers the fees and at least 25,000 Canadian dollars a year to live on. From abroad you apply by 15 January")
+call("ubc-earth-ocean", "Guaranteed funding for research master's students in earth, ocean and atmospheric sciences", "The University of British Columbia", "https://www.eoas.ubc.ca/grads/funding",
+     host=["CA"], levels=["master"], fields=["natural_sciences"], category="studentship", how="automatic", covers=["living", "tuition"], amount=(31793, 31793, "CAD", "per_year"), off=100,
+     closes="International Applicants Application Deadline 15 January 2027", also=["https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-science-geological-sciences"],
+     only="master's with a thesis in geology, geophysics, oceanography and atmospheric science", course="geology, geological, geophysics, earth science, hydrology, hydrogeology, meteorology, climate, oceanography, marine, environmental science, mining",
+     says={"name": "Minimum Funding", "amount": "Master minimum stipend: $31,793.40 CDN is guaranteed for the first 2 years, as well as tuition coverage for the first year", "eligibility": "All thesis-based graduate students are offered stipends based on their level of study"},
+     note=PLACE + "It pays the first year's tuition and part of the second's")
+call("queens-biology", "Funding for every master's and PhD student in biology", "Queen's University at Kingston", "https://biology.queensu.ca/current-students/graduate-students/fees-and-funding-0",
+     host=["CA"], levels=["master", "phd"], fields=["natural_sciences"], category="fellowship", closes=None, varies=True, how="automatic", covers=["living", "tuition"], amount=(25750, 27750, "CAD", "per_year"),
+     says={"name": "Fees and Funding", "amount": "$25,750 / year for MSc students for two years", "eligibility": "Funding is guaranteed for both domestic and international students"},
+     note="There's no extra form. Write to a professor whose work fits yours, and check the programme's closing date first", only="degrees in biology", course="biology, biological sciences, ecology, genetics, zoology, botany, microbiology")
+call("guelph-biological-science", "Funding for every research master's and PhD student in biological science", "University of Guelph", "https://www.uoguelph.ca/cbs/graduate/how-fund-your-studies",
+     host=["CA"], levels=["master", "phd"], fields=["natural_sciences", "health"], category="fellowship", closes=None, varies=True, how="automatic", covers=["living"], amount=(24259, 28259, "CAD", "per_year"),
+     says={"name": "Funding Your Studies", "amount": "the minimum stipend (effective Fall 2026) is $24,259 per year for a full-time MSc student and $28,259 per year for a full-time PhD student",
+           "eligibility": "Graduate students in CBS who undertake a research-based thesis on a full-time basis are guaranteed a minimum salary or stipend"},
+     note="You pay the tuition out of it. Write to a professor whose work fits yours, and check the programme's closing date first", only="degrees in biological science with a thesis",
+     course="biology, biological sciences, molecular biology, genetics, microbiology, botany, zoology, ecology, nutrition, human health, biochemistry")
+call("guelph-computer-science", "Funding for every MSc student in computer science", "University of Guelph", "https://uoguelph.ca/computing/graduates-graduate-programs/msc-computer-science",
+     host=["CA"], levels=["master"], fields=["ict"], category="fellowship", closes="Fall 2027: International: March 1, 2027", how="automatic", covers=["living", "tuition"], amount=(20000, 20000, "CAD", "per_year"),
+     says={"name": "Guaranteed Funding", "amount": "a minimum funding stipend of $20,000 per year (maximum 2 years) is guaranteed to all international and domestic M.Sc. students",
+           "eligibility": "who are able to secure a graduate faculty advisor and admission to the program"},
+     note="A professor there has to agree to supervise you first: write to them now", only="the MSc in computer science", course="computer science, software engineering, information technology, information systems, computer engineering, artificial intelligence, data science")
+call("waterloo-recreation", "Funding for every research master's student in recreation and leisure studies", "University of Waterloo", "https://uwaterloo.ca/recreation-and-leisure-studies/current-graduate-students/funding-awards",
+     host=["CA"], levels=["master"], fields=["social_sciences"], category="fellowship", closes=None, varies=True, how="automatic", covers=["living", "tuition"], amount=(15348, 15348, "CAD", "per_year"),
+     says={"name": "FUNDING", "amount": "for a minimum total of $30,696 ($15,348 per year)", "eligibility": "Full-time domestic and international students enrolled in the thesis-based master’s program are guaranteed funding"},
+     note="For the master's with a thesis. Check the programme's own closing date first", only="the MA with a thesis in recreation and leisure studies", course="tourism, hospitality, recreation, leisure, sport, event management")
+
 # ---------- the United States ----------
 call("wesleyan-african-scholars", "Wesleyan African Scholars Program", "Wesleyan University", "https://www.wesleyan.edu/admission/informationfor/international.html",
      host=["US"], levels=["bachelor"], who="africa", full=True, covers=["tuition", "stipend"], closes="Regular Decision – January 15, 2027", how="automatic",
@@ -806,6 +1033,12 @@ call("oregon-icsp", "International Cultural Service Program", "University of Ore
      says={"name": "International Cultural Service Program (ICSP)", "amount": "a scholarship covering approximately half their tuition",
            "eligibility": "New and continuing international students may apply"}, note="In return, you talk about your home culture in local schools and groups")
 
+call("texas-am-bush-mia", "Funding for every full-time student in the Master of International Affairs", "Texas A&M University, Bush School", "https://bush.tamu.edu/admissions/graduate/masters/mia/",
+     host=["US"], levels=["master"], fields=["social_sciences"], category="scholarship", how="automatic", covers=["tuition"], closes="Application Deadline for International Applicants: January 31, 2027", at="Texas A&M University",
+     also=["https://bush.tamu.edu/admissions/resources/cost-funding/"], only="the Master of International Affairs", course="international relations, political science, governance, diplomacy, peace, security, development, economics, law, history, journalism, public administration",
+     says={"name": "Cost & Funding", "amount": "All admitted students who enroll full-time in the MIA are awarded some level of funding based entirely on merit", "eligibility": "The Master of International Affairs considers applicants with a bachelor’s degree from all majors"},
+     note="It isn't a full scholarship, and the page doesn't say how much. An award of 1,000 dollars or more also lets you pay the lower tuition that Texans pay")
+
 # ---------- Africa, Türkiye, Saudi Arabia ----------
 call("aims-ai-for-science", "AI for Science master's: Google DeepMind Scholars", "African Institute for Mathematical Sciences (AIMS) South Africa",
      "https://ai.aims.ac.za/", host=["ZA"], levels=["master"], who="africa", fields=["ict", "natural_sciences"], kind="university", at="AIMS South Africa",
@@ -813,14 +1046,6 @@ call("aims-ai-for-science", "AI for Science master's: Google DeepMind Scholars",
      says={"name": "Google DeepMind Scholars", "amount": "The funding covers full scholarships, equipment and computation costs for students",
            "eligibility": "Applications are open to students from across Africa who are passionate about mathematics, artificial intelligence and machine learning"},
      note="The last cohort of this programme")
-call("cmu-africa-mastercard", "Mastercard Foundation Scholars Program at Carnegie Mellon University Africa", "Mastercard Foundation",
-     "https://www.africa.engineering.cmu.edu/impact/mastercard-foundation-scholars.html", host=["RW"], levels=["master"], who="africa", fields=["ict", "engineering"],
-     kind="foundation", at="Carnegie Mellon University Africa", also=["https://www.africa.engineering.cmu.edu/admissions/how-to-apply/index.html"],
-     full=True, covers=["tuition", "living", "travel", "insurance"], closes="January 15: Final application deadline", year=2027,
-     says={"name": "Mastercard Foundation Scholars Program",
-           "amount": "The scholarship covers application preparation support, orientation, tuition and fees, health insurance, travel and basic living expenses",
-           "eligibility": "students must first be admitted to one of CMU-Africa's degree programs"},
-     note="Apply to one of its three master's programmes in Kigali with a valid English test")
 call("turkiye-scholarships-2027", "Türkiye Scholarships 2027", "Government of Türkiye (YTB)",
      "https://turkiyeburslari.gov.tr/announcements/ytb-islamic-development-bank-isdb-joint-scholarship-program-2027-applicaiton-period-128", host=["TR"],
      levels=["bachelor", "master", "phd"], kind="government", also=["https://turkiyeburslari.gov.tr/calendar"], full=True, covers=["tuition", "stipend", "housing", "insurance", "travel"],
@@ -879,6 +1104,14 @@ call("jjwbgsp", "Joint Japan/World Bank Graduate Scholarship", "World Bank and t
 
 
 # ---------- Africa and the Gulf: full scholarships for master's and PhD students ----------
+CMU_AFRICA = "https://www.africa.engineering.cmu.edu/"
+call("cmu-africa-mastercard", "Mastercard Foundation Scholars Program at Carnegie Mellon University Africa", "Mastercard Foundation and Carnegie Mellon University Africa", CMU_AFRICA + "impact/mastercard-foundation-scholars.html",
+     host=["RW"], levels=["master"], who="africa", fields=["ict", "engineering", "natural_sciences"], kind="foundation", full=True, covers=["tuition", "insurance", "travel", "stipend"], closes="January 15: Final application deadline", year=2027,
+     also=[CMU_AFRICA + "admissions/how-to-apply/index.html", CMU_AFRICA + "admissions/faq.html"], at="Carnegie Mellon University Africa", only="its master's in information technology, electrical and computer engineering, and engineering artificial intelligence",
+     course="computer science, computer, software, information technology, information systems, artificial intelligence, data science, cyber security, electrical, electronics, telecommunication, engineering, mathematics, statistics, physics",
+     says={"name": "Mastercard Foundation Scholars Program", "amount": "The scholarship covers application preparation support, orientation, tuition and fees, health insurance, travel and basic living expenses",
+           "eligibility": "only admitted applicants of African nationality are eligible for financial aid"},
+     note="In Kigali, Rwanda, and applying is free. Apply for the master's by 15 January with an English test (the Duolingo one can be taken at home in a day), then fill in the financial aid form. The same form counts for the university's other awards")
 call("auc-african-graduate", "African Graduate Fellowships", "The American University in Cairo",
      "https://aucegypt.edu/admissions/fellowships/listings/african-graduate", host=["EG"], levels=["master"], who=[c for c in AFRICA if c != "EG"], without=["EG"], category="fellowship",
      also=["https://www.aucegypt.edu/admissions/fellowships"], covers=["tuition", "stipend", "insurance", "housing"], full=True, opens="2026-12-22",
@@ -1268,6 +1501,7 @@ def dates_in(words, year=None):
     w = re.sub(r"(\d)\s*(?:st|nd|rd|th)\b\s*(?=,)|(\d)\s*(?:st|nd|rd|th)\b", lambda m: m.group(1) or m.group(2), w, flags=re.I)
     w = re.sub(r"\b(Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\b\.?", lambda m: SHORT[m.group(1)[:3].title()], w, flags=re.I)
     w = re.sub(rf"(\d) of ({MONTH})", r"\1 \2", w, flags=re.I)
+    w = re.sub(r"(\d) +,", r"\1,", w)  # "March 15 , 2027"
     w = re.sub(rf"\b({MONTH}), (?=\d)", r"\1 ", w, flags=re.I)
     if year:
         day_first = re.search(rf"\d {MONTH}\b", w, re.I)
@@ -1292,11 +1526,13 @@ def convert(c, text):
         if not named or len(named) < 3:
             return None, [f"who can apply: no list between {who[1]!r} and {who[2]!r}"]
         named = [n for n in named if n not in c["without"]]
+    # in a table with the day it opens beside the day it closes, year says which of them is meant: ("January 15", 2027)
+    day, year = c["year"] if isinstance(c["year"], tuple) else (c["closes"], c["year"])
     closing = None
     if {"US", "CA"} & set(c["host"]) and re.search(r"\d/\d{1,2}/20\d\d", " ".join(x for x in (c["closes"], c["place"]) if x)):
         return None, ["a date in numbers on a north american page: it could be the month first"]
     if c["closes"]:
-        found = dates_in(c["closes"], c["year"])
+        found = dates_in(day, year) if day in c["closes"] else []
         if not found:
             return None, ["no closing date in the quoted sentence"]
         closing = max(found)
@@ -1304,7 +1540,7 @@ def convert(c, text):
             return None, [f"closed on {closing}"]
     by = None
     if c["place"]:
-        found = dates_in(c["place"], c["year"])
+        found = dates_in(c["place"], year)
         if not found:
             return None, ["no date to apply for the place by in the quoted sentence"]
         by = max(found)

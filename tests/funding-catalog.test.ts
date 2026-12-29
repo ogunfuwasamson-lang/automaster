@@ -124,6 +124,10 @@ describe("what belongs on a list by itself", () => {
   it("doesn't offer research money to someone who wants a taught master's, or an award in another subject", () => {
     expect(belongs(uni("Research Training Program (RTP) Stipend"), student())).toBe(false);
     expect(belongs(uni("Research Training Program (RTP) Stipend"), student({ level: "phd" }))).toBe(true);
+    // a research master's that pays its students is a master's: "MSc" says so as well as "master's" does
+    const paid = (who: string) => uni(`Funding for every ${who} student in finance`, { fields: ["business_law"], levels: ["master", "phd"], details: { open_call: true } });
+    for (const who of ["MSc and PhD", "M.Sc. and Ph.D.", "MASc and PhD", "master's and PhD"]) expect(belongs(paid(who), student()), who).toBe(true);
+    expect(belongs(paid("PhD"), student())).toBe(false);
     expect(belongs(uni("Undergraduate International Excellence Scholarships"), student())).toBe(false);
     expect(belongs(row({ fields: ["health"] }), student())).toBe(false);
     expect(belongs(uni("Forestry Education Scholarship"), student())).toBe(false);
@@ -154,6 +158,10 @@ describe("what belongs on a list by itself", () => {
     expect(off(30).why).toContain("up to 30% off tuition");
     expect(off(100).score).toBeGreaterThan(off(90).score);
     expect(off(100).why).toContain("can pay the whole tuition fee");
+    // a waiver of the whole fee with a small allowance beside it isn't "worth about $5,400"
+    const both = scoreMatch(row({ amount_max: 5000, amount_usd: 5400, currency: "EUR", amount_period: "per_year", details: { percent_off: 100 } }), ada);
+    expect(both.score).toBe(off(100).score);
+    expect(both.why).not.toContain("$");
     // a sum of money says more than a percentage of an unknown fee
     expect(scoreMatch(row({ amount_max: 20000, amount_usd: 20000, currency: "USD", details: { percent_off: 40 } }), ada).why).not.toContain("40%");
     expect(belongs(row({ details: { organisation_type: "Registered Training Organisation" } }), ada)).toBe(false);
