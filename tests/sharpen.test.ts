@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { emptyProfile, type Profile } from "@/lib/profile";
-import { applySharpen, matchCriteria, sharpenQuestions, sharpenState } from "@/lib/sharpen";
+import { applySharpen, matchCriteria, passportHint, sharpenQuestions, sharpenState } from "@/lib/sharpen";
 import { prefScore, rankMatches, type LibraryProgram } from "@/lib/match-rules";
 import { openScholarships } from "@/lib/open-scholarships";
 import { todaysTask } from "@/lib/today";
@@ -74,5 +74,14 @@ describe("sharpen your matches", () => {
     expect(todaysTask({ ...base, sharpenOpen: 4 })?.id).toBe("sharpen");
     expect(todaysTask({ ...base, sharpenOpen: 0 })?.id).toBe("basics");
     expect(todaysTask({ ...base, hasCv: false, sharpenOpen: 4 })?.id).toBe("cv");
+  });
+});
+
+describe("which passport someone holds", () => {
+  it("says what the answer means when it's a popular place to study, and nothing for anywhere else", () => {
+    expect(passportHint("Canada")).toBe("Only if you're a citizen of Canada. You don't need its passport to study there.");
+    expect(passportHint("United Kingdom")).toContain("a citizen of the United Kingdom.");
+    expect(passportHint(" Netherlands ")).toContain("a citizen of the Netherlands.");
+    for (const c of ["Ethiopia", "Nigeria", "Ghana", "", "other"]) expect(passportHint(c)).toBeNull();
   });
 });

@@ -15,6 +15,17 @@ export interface SharpenQuestion {
   options: { value: string; label: string }[]; // empty = pick from a list (citizenship)
 }
 
+// people often answer "which passport do you hold?" with the country they want to study in, and it decides every
+// scholarship and visa they're shown. so picking one of these places says what it means before it's saved
+const STUDY_PLACES = new Set(
+  "Australia,Austria,Belgium,Canada,China,Cyprus,Czechia,Denmark,Finland,France,Germany,Hungary,Ireland,Italy,Japan,Malaysia,Netherlands,New Zealand,Norway,Poland,Portugal,Qatar,Saudi Arabia,Singapore,South Korea,Spain,Sweden,Switzerland,Türkiye,Turkey,United Arab Emirates,United Kingdom,United States".split(","),
+);
+export function passportHint(country: string): string | null {
+  const c = country.trim();
+  if (!STUDY_PLACES.has(c)) return null;
+  return `Only if you're a citizen of ${/^(United|Netherlands)/.test(c) ? "the " : ""}${c}. You don't need its passport to study there.`;
+}
+
 const GRADE_LABEL: Record<string, string> = {
   first: "First class, or GPA 3.5 and above",
   upper_second: "Second class upper (2:1), or GPA 3.0 to 3.49",

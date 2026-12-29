@@ -55,25 +55,33 @@ export async function matchCatalog(userId: string, profile: ProfileLike, limit =
 }
 
 // every award in the catalog that takes students from abroad, kept for ten minutes. going through these here costs a
-// student nothing, where the query above reads tens of thousands of rows for each of them
-let pool: { at: number; rows: CatalogRow[] } | null = null;
-export async function openAwards(now = Date.now()): Promise<CatalogRow[]> {
-  if (pool && now - pool.at < 10 * 60_000) return pool.rows;
-  const day = new Date(now).toISOString().slice(0, 10);
-  const rows = await every<CatalogRow>((a, b) =>
+// student nothing, where the query above reads tens of thousands of rows for each of them.
+// read in the order of the index that holds just these (0052, intl_eligible and slug): by id it walked the whole table,
+// past the 8 seconds a query gets, and every student got none (28 dec 2026)
+const readOpen = (day: string) =>
+  every<CatalogRow>((a, b) =>
     admin()
       .from("funding_opportunities")
       .select(CATALOG_COLUMNS)
       .eq("intl_eligible", true)
+      .not("slug", "is", null)
       .not("source_id", "is", null)
       .in("status", ["open", "upcoming", "rolling", "unknown"])
       .in("review_state", ["auto_verified", "reviewed"])
       .or(`deadline.is.null,deadline.gte.${day}`)
-      .order("id")
+      .order("slug")
       .range(a, b) as unknown as PromiseLike<{ data: CatalogRow[] | null; error: { message: string } | null }>,
   );
-  pool = { at: now, rows };
-  return rows;
+let pool: { at: number; rows: CatalogRow[] } | null = null;
+let coming: Promise<CatalogRow[]> | null = null; // one read for everyone who asks while it's on its way
+export async function openAwards(now = Date.now()): Promise<CatalogRow[]> {
+  if (pool && now - pool.at < 10 * 60_000) return pool.rows;
+  coming ??= readOpen(new Date(now).toISOString().slice(0, 10))
+    .then((rows) => (pool = { at: now, rows }).rows)
+    .finally(() => {
+      coming = null;
+    });
+  return coming;
 }
 
 const ENOUGH = 5;

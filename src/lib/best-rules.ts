@@ -10,6 +10,7 @@ export type Best = {
   programmes: BestProgramme[];
   awards: BestAward[];
   setup: boolean; // no level or no regions yet: they answer two questions before there's anything to match
+  doubt?: { title: string; text: string } | null; // the level they asked for doesn't fit the degree they hold (lib/level-check)
 };
 
 const DAY = 86_400_000;
@@ -127,6 +128,7 @@ export function bestEmail(b: Best, today: string, site: string): { subject: stri
         : []),
       ...awards,
       ...(next ? ([{ t: "note", tone: daysTo(next.d, today) <= 45 ? "signal" : "plain", title: `${next.name} closes first, on ${date(next.d)}`, text: `That's ${daysTo(next.d, today)} days away. Transcripts, references and essays take longer than people expect, so start today.` }] as Block[]) : []),
+      ...(b.doubt ? ([{ t: "note", tone: "plain", title: b.doubt.title, text: b.doubt.text }] as Block[]) : []),
       { t: "button", label: p ? "Log in and start" : "Log in and see them", href: p ? open : `${site}/shortlist?view=scholarships` },
       ...(p && a ? ([{ t: "button", label: "See all your scholarships", href: `${site}/shortlist?view=scholarships`, secondary: true }] as Block[]) : []),
     ],
