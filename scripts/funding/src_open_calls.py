@@ -38,6 +38,8 @@ LMIC = ("AF BF BI CD CF ER ET GM GW KP LR MG ML MW MZ NE RW SD SL SO SS SY TD UG
         "PS SB SN ST SZ TG TJ TL TN TZ UZ VE VU ZM ZW AL AM AR AZ BA BR BW BY BZ CN CO CU CV DM DO DZ EC FJ FM GA GD GE GQ GT ID IQ IR JM JO KZ LC LK LY MD ME MH MK MN MU MV MX MY PE "
         "PH PY RS SR SV TH TM TO TR TV UA VC VN WS XK ZA").split()
 CALLS = []
+# the notices of korea's public policy school: each is this address and a number
+KDIS = "https://www.kdischool.ac.kr/board.es?mid=a40401000000&bid=0014&act=view"
 
 
 SHORT = {m[:3]: m for m in ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]}
@@ -856,6 +858,75 @@ call("victoria-physics", "Funding for every master's and PhD student in physics 
 # place is the hard part, not the money)
 TORONTO = "https://gradstudies.engineering.utoronto.ca/prospective-students/"
 PLACE = "Everyone admitted gets it, whatever their passport, so the place is the hard part: a professor has to agree to supervise you. Write to the ones whose work fits yours now. "
+call("ista-phd", "Funded places in the ISTA PhD programme", "Institute of Science and Technology Austria (ISTA)", "https://phd.pages.ist.ac.at/phd-application-admission/",
+     host=["AT"], levels=["phd"], fields=["natural_sciences", "ict", "engineering"], category="studentship", full=True, covers=["stipend", "tuition"], amount=(3053, 3673, "EUR", "per_month"),
+     closes="The deadline to submit applications is January 8, 2027, 3:00 PM CET", also=["https://phd.pages.ist.ac.at/funding/", "https://phd.pages.ista.ac.at/for-bsc-students/"],
+     course="biology, chemistry, neuroscience, mathematics, computer science, physics, data science, scientific computing, astronomy, earth science",
+     says={"name": "ISTA PhD program", "amount": "Gross salaries in the year 2026 for PhD students range – dependent on the criteria above – from 3053 EUR/month to 3673 EUR/month",
+           "eligibility": "At ISTA, it is possible to be admitted to the PhD straight out of your Bachelor’s program"},
+     note="It's a paid job, with no tuition fee and nothing to pay to apply. A bachelor's is enough. Your referees have until 12 January to send their letters")
+call("vistec-full-scholarship", "Full scholarship for every master's and PhD student", "Vidyasirimedhi Institute of Science and Technology (VISTEC)", "https://admission.vistec.ac.th/",
+     host=["TH"], levels=["master", "phd"], fields=["natural_sciences", "engineering", "ict"], full=True, covers=["tuition", "stipend", "housing", "research"], how="automatic", opens="2026-10-01",
+     closes="October 01, 2026 – February 15, 2027", also=["https://admission.vistec.ac.th/announcementread/1"],
+     course="chemistry, chemical engineering, materials science, physics, biology, biotechnology, biochemistry, energy, computer science, information technology, electrical engineering, mechanical engineering, data science, artificial intelligence, mathematics",
+     says={"name": "Full scholarship for all students", "amount": "Full scholarship for all students (up to THB 5 million) with no obligation after graduation",
+           "eligibility": "Both Thai and international students with strong academic backgrounds in science, engineering, or related fields are welcome"},
+     note="Everyone who gets in is funded: no fees, a room on campus and up to THB 20,000 a month. The courses are in English. The form costs USD 20, and an English test result can follow until the interview on 27 February")
+call("ictp-diploma", "ICTP Postgraduate Diploma Programme", "The Abdus Salam International Centre for Theoretical Physics (ICTP)", "https://www.ictp.it/opportunity/ictp-postgraduate-diploma-programme",
+     host=["IT"], levels=["master", "phd"], fields=["natural_sciences"], kind="multilateral", full=True, covers=["tuition", "travel", "living"], who=LMIC, age=28,
+     closes="the deadline is 28 February 2027", also=["https://www.ictp.it/news/2026/11/call-applications-postgraduate-diploma-programme"],
+     course="physics, mathematics, statistics, earth science, meteorology, climate science, atmospheric science, biophysics, computational biology",
+     only="a one-year diploma that prepares you for a PhD",
+     says={"name": "ICTP Postgraduate Diploma Programme", "amount": "10 yearly scholarships plus travel grant for applicants from developing countries",
+           "eligibility": "The Postgraduate Diploma Programme is open to young (generally below 28 years of age), qualified graduates from all countries that are members of the United Nations, UNESCO or IAEA"},
+     note="There are no course fees, and about ten people in each subject get their travel and living costs paid. They ask for a master's, or an exceptionally good bachelor's, in physics, mathematics or a field close to them")
+call("iuj-scholarships", "Scholarships for the master's at the International University of Japan", "International University of Japan", "https://www.iuj.ac.jp/admissions/cost/",
+     host=["JP"], levels=["master"], fields=["social_sciences", "business_law", "ict"], covers=["tuition", "stipend"], off=100, closes="Dec. 10 (Thu), 2026 Feb. 11 (Thu) Apr. 14 (Wed)", year=("Apr. 14", 2027),
+     also=["https://www.iuj.ac.jp/admissions/", "https://www.iuj.ac.jp/inquiry/scholarship/"],
+     course="international relations, development studies, development, economics, public policy, public administration, political science, business administration, management, finance, entrepreneurship, digital transformation",
+     says={"name": "S. Nakayama Memorial Scholarship", "amount": "Full Exemption of Tuition: 2-year Programs: 3,200,000 yen/year 1-year Programs: 3,900,000 yen Stipend: 100,000 yen per month",
+           "eligibility": "Scholarships are awarded competitively at the time of admission"},
+     note="One tick in the application puts you in for all of them: the best pays all the tuition and 100,000 yen a month, others 30% to 100% of the tuition. African students can also get the Mitsui O.S.K. Lines one. The next round closes on 11 February, the last on 14 April. The courses are in English")
+call("kdis-global-policy", "Global Policy Scholarship for Young Leaders", "KDI School of Public Policy and Management", KDIS + "&list_no=20429&nPage=1",
+     host=["KR"], levels=["master"], fields=["social_sciences", "business_law"], full=True, covers=["tuition", "stipend", "travel"], amount=(1400000, 1400000, "KRW", "per_month"), opens="2026-12-21",
+     who=("between", "Non-Recipient Countries (Non-ODA, Advanced Economy)", r"Recipient Countries \(ODA"), also=[KDIS + "&list_no=20256&nPage=1"], closes="to 16 April 2027, 18:00 (KST)",
+     course="public policy, public administration, development studies, development, economics, political science, international relations, law, management, governance",
+     says={"name": "Global Policy Scholarship for Young Leaders", "amount": "A monthly stipend of KRW 1.4 million throughout the residential period in Korea",
+           "eligibility": "You must be a national of a Non-Recipient country (excluding the Republic of Korea) to be eligible"},
+     note="It's for passports of richer countries, such as Canada, Poland or Chile, and a form from anyone else is deleted unread. It pays the whole tuition and KRW 2.5 million each way for travel. Any subject, any age")
+call("imperial-public-health", "School of Public Health Master's Scholarships", "Imperial College London", "https://www.imperial.ac.uk/study/fees-and-funding/scholarships-search/school-of-public-health-masters-scholarships-20272028.php",
+     host=["GB"], levels=["master"], fields=["health", "ict", "natural_sciences"], covers=["tuition"], closes="Friday 30 April 2027 at 23:59 (UK local time)",
+     course="public health, epidemiology, global health, health, medicine, nursing, biostatistics, health data, environmental health",
+     says={"name": "School of Public Health Master's Scholarships", "amount": "Master of Public Health (online) : One scholarship covering full tuition fees at either the Home or Overseas rate",
+           "eligibility": "Applications are welcomed from candidates from the UK, EU and Overseas"},
+     note="There are five. The one for the online Master of Public Health pays the whole fee wherever you're from. The four on campus pay only as much as the home fee, so an overseas student pays the difference. Apply for the course first")
+call("nazarbayev-abay", "Abay Kunanbayev Scholarship", "Nazarbayev University", "https://apply.nu.edu.kz/international-students", host=["KZ"], levels=["bachelor", "master", "phd"], full=True, how="automatic",
+     covers=["tuition", "insurance", "stipend"], closes=None, varies=True,
+     says={"name": "Abay Kunanbayev Scholarship", "amount": "The scholarship covers your tuition, medical insurance and a monthly stipend for the whole length of your program",
+           "eligibility": "Every international applicant is considered automatically"},
+     note="Bachelor's applications for 2027 are open now, and the scholarship closes earlier than the course, so apply soon. The dates for master's and PhD courses aren't out yet. Everything is taught in English")
+call("gssi-mathematics-phd", "Six funded PhDs in mathematics", "Gran Sasso Science Institute (GSSI)", "https://www.gssi.it/communication/news-events/item/26427-call-open-for-the-mathematics-phd-programme-at-gssi",
+     host=["IT"], levels=["phd"], fields=["natural_sciences", "ict", "engineering"], category="studentship", full=True, covers=["stipend", "housing", "research"], closes="The application deadline is on January 12, 2027 at 3 p.m. (Italian time)",
+     course="mathematics, applied mathematics, statistics, physics, computational science", only="mathematics in the natural, social and life sciences",
+     says={"name": "Call open for the Mathematics PhD programme at GSSI", "amount": "six fully funded four-year postgraduate scholarships", "eligibility": "English is the official language of the program"},
+     note="They come with free accommodation and a research allowance, and no teaching. A second round follows only if places are left")
+call("aubg-distinguished", "AUBG Distinguished Scholarship", "American University in Bulgaria", "https://www.aubg.edu/admissions/bachelors/cost-aid/scholarships/",
+     host=["BG"], levels=["bachelor"], fields=["business_law", "social_sciences", "ict", "arts_humanities", "natural_sciences"], covers=["tuition"], off=100, how="automatic", closes="Regular Admission May 15", year=2027,
+     also=["https://www.aubg.edu/admissions/bachelors/how-to-apply/"],
+     says={"name": "AUBG Distinguished Scholarship", "amount": "AUBG will award nine full-tuition scholarships to outstanding students for Fall 2027",
+           "eligibility": "Every applicant is automatically reviewed for these scholarships"},
+     note="There's no separate form. It goes to the best school results and test scores, so apply by the first closing date, 15 January: the others are 15 March and 15 May. It pays the tuition, not your room and food")
+call("constructor-achievement", "Academic Achievement Scholarship", "Constructor University", "https://constructor.university/scholarships",
+     host=["DE"], levels=["bachelor", "master"], covers=["tuition"], how="automatic", amount=(None, 11000, "EUR", "per_year"), closes=None, varies=True,
+     fields=["ict", "engineering", "natural_sciences", "business_law", "social_sciences"],
+     says={"name": "Academic Achievement Scholarship", "amount": "Partial tuition coverage – up to €11,000 per academic year",
+           "eligibility": "All students applying to bachelor’s and master’s programs are considered for an academic achievement scholarship based on their school grade point average (GPA)"},
+     note="There's no separate form: they tell you the amount as soon as you're admitted for autumn 2027. It takes part of the tuition off, and you pay the rest and your living costs")
+call("mps-solar-system", "PhD positions in the Solar System School", "Max Planck Institute for Solar System Research", "https://www.mps.mpg.de/phd/applynow",
+     host=["DE"], levels=["phd"], fields=["natural_sciences"], kind="other", category="studentship", full=True, covers=["stipend"], closes="2027 February 1 Latest deadline for submission of application", year=("February 1", 2027),
+     course="physics, chemistry, geosciences, geology, geophysics, astronomy, space science",
+     says={"name": "PhD positions: Call for applications in 2027", "amount": "Successful applicants will be offered a 3,5-year doctoral support contract", "eligibility": "They must have, or must be about to obtain, an M.Sc. degree or equivalent in physics, chemistry, geosciences or a related field"},
+     note="It's a paid contract for three and a half years. If you miss 1 February, the next closing dates are 1 June and 1 October 2027")
 
 
 def toronto(ref, dept, closes, course, more=""):
