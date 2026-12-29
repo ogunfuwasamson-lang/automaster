@@ -105,7 +105,8 @@ describe("the dates in an official page's own words", () => {
       ["Call closes on: February 3 rd , 2027", null],
       ["due Jan. 15, 2027", null],
       ["Online Application January 7 – February 5, 2027", null],
-    ])).toEqual(["2027-02-28", "2027-01-15", "2027-04-04", "2027-02-02", "2027-02-03", "2027-01-15", "2027-02-05"]);
+      ["International Applicants March 15 , 2027", null],
+    ])).toEqual(["2027-02-28", "2027-01-15", "2027-04-04", "2027-02-02", "2027-02-03", "2027-01-15", "2027-02-05", "2027-03-15"]);
   });
   it("adds the year only where the sentence leaves it out, and to the day it closes, not the day it opened", async () => {
     expect(await datesIn([
@@ -114,6 +115,17 @@ describe("the dates in an official page's own words", () => {
       ["Nov 1st to Feb 4th", 2027],
       ["open until January 31st", null],
     ])).toEqual(["2027-01-31", "2027-02-01", "2027-02-04", null]);
+  });
+  it("takes the date it's told to where a table puts another beside it, and nothing when that date has gone", async () => {
+    const r = await python(["-c", `
+import sys, json; sys.path.insert(0, "scripts/funding"); import src_open_calls as o
+def closes(words, year):
+    o.CALLS = []; o.call("x", "An Award", "A Sponsor", "https://x.example", host=["CA"], levels=["master"], closes=words, says={}, year=year)
+    r, bad = o.convert(o.CALLS[0], words + " An Award"); return r["deadline"] if r else bad
+row = "FALL September 15 January 15 June 21"
+print("@@" + json.dumps([closes(row, ("January 15", 2099)), closes("June 1, 2099 March 15 , 2099", ("March 15 , 2099", None)), closes("FALL September 15 February 1", ("January 15", 2099))]))
+`]);
+    expect(JSON.parse(r.out.split("@@")[1]!)).toEqual(["2099-01-15", "2099-03-15", ["no closing date in the quoted sentence"]]);
   });
   it("reads a date in numbers day first, and won't guess at one on a north american page", async () => {
     expect(await datesIn([["Application deadline 01/03/2027", null], ["14/10/2026 13:50 - 29/01/2027 23:55", null], ["by 03/15/2027", null]])).toEqual(["2027-03-01", "2027-01-29", null]);
