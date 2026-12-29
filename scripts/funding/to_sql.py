@@ -82,6 +82,19 @@ def fill(r, own):
             r[k] = v
 
 
+DAY = re.compile(r"\d{1,2} [A-Z][a-z]+ \d{4}")
+
+
+def dates_settled(r):
+    """some records are held back because the page their source reads didn't show their dates (Gates Cambridge gives them on
+    another page than its front one). once the award's own page has given the date, nothing is left to doubt, so it's shown.
+    a record held for anything else, an amount say, stays held."""
+    d = r.get("details") or {}
+    if r.get("review_state") == "needs_review" and d.get("unconfirmed") and all(DAY.fullmatch(x) for x in d["unconfirmed"]):
+        r["review_state"] = "auto_verified"
+        r["details"] = {k: v for k, v in d.items() if k not in ("unconfirmed", "review_note")}
+
+
 def apply_dates(key, records):
     """this year's dates for awards whose own source gives none (src_open_calls.py found them on the official page):
     used while they're ahead, and never over a later date the source gives itself. an award whose round is over is
@@ -108,6 +121,7 @@ def apply_dates(key, records):
         r.update(opens_on=d["opens_on"], deadline=d["deadline"], rolling=False, status="upcoming" if (d["opens_on"] or "") > today else "open",
                  deadlines=[{"date": d["deadline"], "label": d["words"]}], evidence={**(r.get("evidence") or {}), "deadline": d["words"], "deadline_page": d["page"]})
         fill(r, d.get("fill") or {})
+        dates_settled(r)
         n += 1
     return n
 

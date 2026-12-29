@@ -922,6 +922,22 @@ call("constructor-achievement", "Academic Achievement Scholarship", "Constructor
      says={"name": "Academic Achievement Scholarship", "amount": "Partial tuition coverage – up to €11,000 per academic year",
            "eligibility": "All students applying to bachelor’s and master’s programs are considered for an academic achievement scholarship based on their school grade point average (GPA)"},
      note="There's no separate form: they tell you the amount as soon as you're admitted for autumn 2027. It takes part of the tuition off, and you pay the rest and your living costs")
+CAM = "https://www.mastercardfoundation.fund.cam.ac.uk/"
+call("cambridge-mastercard", "Mastercard Foundation Scholars Program at the University of Cambridge", "Mastercard Foundation and the University of Cambridge", CAM + "apply/how-apply",
+     host=["GB"], levels=["master"], who="africa", kind="foundation", full=True, covers=["tuition", "living", "visa", "insurance", "travel"], at="University of Cambridge",
+     closes="Wednesday 6 January 2027", also=[CAM + "faq", CAM + "apply/eligibility", "https://www.postgraduate.study.cam.ac.uk/funding"],
+     says={"name": "Mastercard Foundation Scholars Program", "amount": "We aim to cover everything you need to pursue your master’s and get the most out of your time in Cambridge",
+           "eligibility": "Be from, and live in, an African country"},
+     note="It takes any full-time master's except the MBA, MAcc, MCL and MFin. Each course has its own funding deadline, and those of 8 December are over: pick one whose page says 6 January, and have your references in by then. It's not for people who also hold a British passport")
+call("cambridge-funding", "University of Cambridge funding for postgraduates", "University of Cambridge", "https://www.postgraduate.study.cam.ac.uk/funding",
+     host=["GB"], levels=["master", "phd"], how="automatic", covers=["tuition", "stipend"], closes="Wednesday 6 January 2027",
+     says={"name": "Postgraduate Funding", "amount": "you'll be considered for a range of funds based on the information you have entered in your application", "eligibility": "Almost all funding is reserved for incoming students"},
+     note="Tick 'I wish to apply for funding' in the course application, and one form puts you in for every university fund you fit, from part of the fee to all your costs. Each course has its own funding deadline, and those of 8 December are over")
+call("felix-soas", "Felix Scholarship at SOAS", "Felix Scholarship Trust", "https://www.soas.ac.uk/study/student-life/finance/scholarships/felix-scholarships",
+     host=["GB"], levels=["master", "phd"], who=["IN"], kind="foundation", fields=["arts_humanities", "social_sciences", "business_law"], full=True, covers=["tuition", "stipend", "travel"], at="SOAS University of London",
+     closes="You must submit your application no later than 11:59 AM UK local time on 26 February 2027",
+     says={"name": "Felix Scholarships", "amount": "The Felix Scholarship covers the full cost of tuition fees, living costs and a return air fare", "eligibility": "Felix Scholarships are available to Indian nationals"},
+     note="You need a first class bachelor's and at least a conditional offer from SOAS by 26 February. Offers can take four weeks, so apply for the course in January")
 call("mps-solar-system", "PhD positions in the Solar System School", "Max Planck Institute for Solar System Research", "https://www.mps.mpg.de/phd/applynow",
      host=["DE"], levels=["phd"], fields=["natural_sciences"], kind="other", category="studentship", full=True, covers=["stipend"], closes="2027 February 1 Latest deadline for submission of application", year=("February 1", 2027),
      course="physics, chemistry, geosciences, geology, geophysics, astronomy, space science",
@@ -1435,8 +1451,12 @@ call("newcastle-vc-excellence", "Vice-Chancellor's Excellence Scholarships", "Ne
      note="Up to half your tuition. Apply for the course first, then ask for it in the same portal")
 
 call("gates-cambridge-2027", "Gates Cambridge Scholarship", "Gates Cambridge Trust", "https://www.gatescambridge.org/apply/timeline/", host=["GB"], levels=["master", "phd"], kind="foundation", at="University of Cambridge",
-     closes="usually either Tuesday 8th December 2026 or Wednesday 6th January 2027", says={"name": "Gates"},
-     note="Your course decides the date: many closed on 8 December, and the others close on 6 January. Check your course's funding deadline in Cambridge's directory", same=["flagship/gates-cambridge"])
+     full=True, covers=["tuition", "stipend", "travel", "visa"], amount=(23152, 23152, "GBP", "per_year"), opens="2026-09-11",
+     closes="usually either Tuesday 8th December 2026 or Wednesday 6th January 2027", also=["https://www.gatescambridge.org/programme/the-scholarship/", "https://www.gatescambridge.org/apply/eligibility/"],
+     says={"name": "Gates Cambridge Scholarship", "amount": "A Gates Cambridge Scholarship covers the full cost of studying at Cambridge",
+           "eligibility": "a citizen of any country outside the United Kingdom applying to pursue one of the following courses at the University of Cambridge"},
+     note="You ask for it inside the course application. Courses with a funding deadline of 8 December are over: pick one whose page says 6 January, and have your references in by then",
+     same=["flagship/gates-cambridge"])
 
 # ---------- Erasmus Mundus joint masters: the date to apply WITH a scholarship ----------
 # their own collector reads most of these. here are the ones whose page leaves out the year, writes the date in an unusual

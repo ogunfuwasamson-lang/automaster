@@ -491,16 +491,33 @@
   "checked": "2026-12-29",
   "deadline": "2027-01-06",
   "fill": {
+   "amount_max": 23152,
+   "amount_min": 23152,
+   "amount_note": "A Gates Cambridge Scholarship covers the full cost of studying at Cambridge",
+   "amount_period": "per_year",
+   "amount_usd": 29403,
    "application_mode": "direct",
    "category": "scholarship",
-   "description": "Your course decides the date: many closed on 8 December, and the others close on 6 January. Check your course's funding deadline in Cambridge's directory",
+   "covers": [
+    "stipend",
+    "travel",
+    "tuition",
+    "visa"
+   ],
+   "currency": "GBP",
+   "description": "You ask for it inside the course application. Courses with a funding deadline of 8 December are over: pick one whose page says 6 January, and have your references in by then",
    "details": {
-    "good_to_know": "Your course decides the date: many closed on 8 December, and the others close on 6 January. Check your course's funding deadline in Cambridge's directory",
+    "good_to_know": "You ask for it inside the course application. Courses with a funding deadline of 8 December are over: pick one whose page says 6 January, and have your references in by then",
     "open_call": true
    },
-   "evidence": {}
+   "eligibility": "a citizen of any country outside the United Kingdom applying to pursue one of the following courses at the University of Cambridge",
+   "evidence": {
+    "amount": "A Gates Cambridge Scholarship covers the full cost of studying at Cambridge",
+    "eligibility": "a citizen of any country outside the United Kingdom applying to pursue one of the following courses at the University of Cambridge"
+   },
+   "full_funding": true
   },
-  "opens_on": null,
+  "opens_on": "2026-09-11",
   "page": "https://www.gatescambridge.org/apply/timeline/",
   "words": "usually either Tuesday 8th December 2026 or Wednesday 6th January 2027"
  },
