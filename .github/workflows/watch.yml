@@ -1,0 +1,45 @@
+# is the website up? GitHub asks from outside every fifteen minutes. when it isn't, an issue is opened here, once (GitHub
+# emails everyone who watches the repository), and it's closed when the site answers again. it needs no account anywhere;
+# a monitor that asks every minute notices sooner (deploy/agent37/README.md, Monitoring)
+name: Watch the website
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch: {}
+concurrency: { group: watch-the-website, cancel-in-progress: false }
+permissions: { issues: write }
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Ask the website whether it's well
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}", SITE: "${{ vars.SITE_URL || 'https://tryivyward.com' }}" }
+        run: |
+          set -uo pipefail
+          notice=$(gh issue list --state open --label website-down --json number --jq '.[0].number // empty') || exit 1
+          # a release restarts the site, so one bad answer proves nothing: four of them, over two and a half minutes, do
+          for n in 1 2 3 4; do
+            code=$(curl -sS -m 20 -o answer.txt -w '%{http_code}' "$SITE/api/health") || code=none
+            echo "asked: $code"
+            if [ "$code" = 200 ]; then
+              if [ -n "$notice" ]; then gh issue close "$notice" --comment "It's answering again."; fi
+              exit 0
+            fi
+            [ "$n" = 4 ] || sleep "${PAUSE:-50}"
+          done
+          if [ -n "$notice" ]; then echo "still down: issue $notice is open"; exit 0; fi
+          # our own answer says which part isn't well; anybody else's page (the host's, Cloudflare's) isn't copied here
+          if grep -q '"database":false' answer.txt 2>/dev/null; then what="The website is up, but its database isn't answering."
+          elif grep -q '"worker":false' answer.txt 2>/dev/null; then what="The website is up, but the worker that runs every minute has stopped, so nothing is sent or read."
+          elif [ "$code" = none ]; then what="Nothing answers at $SITE."
+          else what="$SITE answers with an error (HTTP $code)."; fi
+          gh label create website-down --color B60205 --description "Opened and closed by the website watch" --force
+          gh issue create --label website-down --title "The website isn't well" --body "$what It was asked four times in a row.
+
+          What to look at, the likeliest first:
+          1. The hosting account at agent37.com: its billing page (a balance that runs out stops the site, and a top-up wakes it) and the state of the instance.
+          2. Actions > Deploy to Agent37: a release that failed just before this.
+          3. The database at supabase.com.
+
+          This closes by itself when the site is well again."
