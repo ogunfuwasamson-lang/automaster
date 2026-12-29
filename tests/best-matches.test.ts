@@ -59,6 +59,7 @@ describe("the two scholarships", () => {
     expect(awardLine({ ...waiver, opens: "2026-11-09" })).toBe("Can pay the whole tuition fee. Apply for the place itself by 15 January, then for the scholarship by 1 February.");
     expect(awardLine({ ...waiver, deadline: null, opens: null })).toBe("Can pay the whole tuition fee. Apply for the place itself by 15 January.");
     expect(awardLine({ ...waiver, covers: ["stipend", "tuition"], deadline: null, opens: null })).toBe("Can pay the whole tuition fee and a monthly allowance. Apply for the place itself by 15 January.");
+    expect(awardLine({ ...waiver, amountUsd: 5400, deadline: null, opens: null })).toBe("Can pay the whole tuition fee. Apply for the place itself by 15 January.");
     // after that day (or too close to it) nobody new is sent there, though the scholarship itself is still open
     expect(pickAwards([waiver], "2026-12-29").map((a) => a.id)).toEqual(["w"]);
     expect(pickAwards([waiver], "2027-01-12")).toEqual([]);

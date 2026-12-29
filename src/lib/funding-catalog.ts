@@ -280,6 +280,10 @@ export function scoreMatch(r: CatalogRow, w: Wants): { score: number; fit: Fit; 
   if (r.full_funding) {
     score += 4;
     why.push("fully funded");
+  } else if (percentOff(r) === 100) {
+    // the whole fee, and sometimes an allowance beside it: worth more than the allowance alone would say
+    score += 3.5;
+    why.push("can pay the whole tuition fee");
   } else if (r.amount_usd && !wholePot(r.amount_usd, "USD")) {
     score += r.amount_usd >= 20_000 ? 3 : r.amount_usd >= 5_000 ? 2 : 1;
     // amount_usd is a year's worth when the award is paid by the month, term or year; otherwise it's the whole of it
@@ -287,8 +291,8 @@ export function scoreMatch(r: CatalogRow, w: Wants): { score: number; fit: Fit; 
     why.push(`${yearly ? "" : "worth "}about $${(Math.round(r.amount_usd / 100) * 100).toLocaleString("en-US")}${yearly ? " a year" : ""}`);
   } else if (percentOff(r)) {
     const off = percentOff(r)!;
-    score += off === 100 ? 3.5 : off >= 50 ? 3 : off >= 25 ? 2 : 1;
-    why.push(off === 100 ? "can pay the whole tuition fee" : `up to ${off}% off tuition`);
+    score += off >= 50 ? 3 : off >= 25 ? 2 : 1;
+    why.push(`up to ${off}% off tuition`);
   }
   if (r.nationalities.length && r.nationalities.some((n) => w.citizenship.includes(n))) {
     score += 2;

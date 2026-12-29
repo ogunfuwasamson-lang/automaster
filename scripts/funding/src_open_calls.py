@@ -32,6 +32,8 @@ META = {"name": "Open calls (each funder's own page, checked)", "url": "https://
         "source_type": "manual", "terms": "facts quoted from each official page; every quote and closing date is confirmed on the live page at each run"}
 AFRICA = REGIONS["africa"]
 # "low or middle-income country", as the OECD's list of aid recipients has it (its income groups are the World Bank's, July 2026)
+# the european union and the three countries that count with it for fees: "non-EU/EEA" on an award's page leaves these out
+EEA = "AT BE BG HR CY CZ DK EE FI FR DE GR HU IS IE IT LV LI LT LU MT NL NO PL PT RO SK SI ES SE".split()
 LMIC = ("AF BF BI CD CF ER ET GM GW KP LR MG ML MW MZ NE RW SD SL SO SS SY TD UG YE AO BD BJ BO BT CG CI CM DJ EG GH GN HN HT IN KE KG KH KI KM LA LB LS MA MM MR NA NG NI NP PG PK "
         "PS SB SN ST SZ TG TJ TL TN TZ UZ VE VU ZM ZW AL AM AR AZ BA BR BW BY BZ CN CO CU CV DM DO DZ EC FJ FM GA GD GE GQ GT ID IQ IR JM JO KZ LC LK LY MD ME MH MK MN MU MV MX MY PE "
         "PH PY RS SR SV TH TM TO TR TV UA VC VN WS XK ZA").split()
@@ -528,6 +530,100 @@ call("itm-dgd-master", "DGD Scholarships for the master's in public health and i
      says={"name": "DGD Scholarships", "amount": "programmes can include registration and tuition fees, required insurance, accommodation and a living allowance to support your stay in Belgium",
            "eligibility": "Citizens from any low or middle-income country (LMIC) can apply"},
      note="One application for the course and the scholarship together. You have to live in a low or middle income country, and not work in or hold a second passport from a rich one. Some get only part of the costs. Ethiopia, Uganda and Rwanda are among the countries put first")
+BONN = "https://www.econ.uni-bonn.de/"
+call("bonn-bgse", "Funded places in the research master's and PhD in economics", "Bonn Graduate School of Economics, University of Bonn", BONN + "bgse/en/doctoral-program/funding-fees",
+     host=["DE"], levels=["master", "phd"], fields=["business_law", "social_sciences", "natural_sciences"], category="fellowship", full=True, covers=["stipend", "tuition"], how="automatic",
+     amount=(1565, 1565, "EUR", "per_month"), closes="Application deadline: January 15, 2027", at="University of Bonn",
+     also=[BONN + "en/news/apply-now-bgse-application-portal-open-for-2027-intake", BONN + "bgse/en/apply-now"],
+     course="economics, econometrics, finance, accounting, business administration, statistics, mathematics", only="the master's in economic research that leads into its PhD",
+     says={"name": "Grants & Funding at the BGSE", "amount": "The Bonn Graduate School of Economics (BGSE) offers fully funded places in its program, ensuring that all doctoral students can focus entirely on their studies and research. © colourbox At the BGSE, we believe that talented students should be able to focus fully on their studies and research. This is why all students in our doctoral program receive a monthly grant, currently €1,565",
+           "eligibility": "Talented and motivated students from around the world with an interest in advanced economic research are encouraged to apply"},
+     note="There's no tuition fee, and the monthly grant starts on the first day. A bachelor's is enough. You need a GRE score with at least 160 in the quantitative part, two letters, and grades among the best 10% of your class")
+call("afepa-scholarships", "AFEPA scholarships for the master's in agricultural, food and environmental policy", "AFEPA (Bonn, Louvain, Uppsala and Piacenza)", "https://www.ilr1.uni-bonn.de/afepa/en/application-admission",
+     host=["DE", "BE", "SE", "IT"], levels=["master"], fields=["agriculture", "social_sciences", "business_law"], covers=["stipend"], amount=(700, 1400, "EUR", "per_month"),
+     closes="February 12, 2027 for non-European applicants", course="agricultural economics, agriculture, agribusiness, economics, rural development, natural resource, food, environment", at="University of Bonn",
+     says={"name": "Agricultural, Food and Environmental Policy Analysis", "amount": "2 Scholarships: €1,400/month for two years (24 months) - 2 Scholarships: €700/month for two years (24 months)",
+           "eligibility": "The AFEPA consortium offers the following scholarships to support talented students for the 2027 intake"},
+     note="Four are given. Apply for the master's and tick the scholarship on the same form. You need some economics in your degree, with one course in microeconomics and one in statistics")
+call("tinbergen-research-master", "Scholarships for the research master's in economics", "Tinbergen Institute, Amsterdam", "https://tinbergen.nl/tuition-fees-scholarships-and-financial-support",
+     host=["NL"], levels=["master"], fields=["business_law", "social_sciences", "natural_sciences"], covers=["stipend", "tuition"], amount=(750, 1500, "EUR", "per_month"), at="Tinbergen Institute",
+     closes="February 1, 2027 : Deadline for the second admission round. Final deadline for non-EEA citizens", also=["https://tinbergen.nl/deadlines"],
+     course="economics, econometrics, finance, mathematics, statistics", only="the research master's in economics",
+     says={"name": "Scholarship program for Research Master students", "amount": "Full scholarship: a monthly stipend of €1,500. Partial scholarship: a monthly stipend of €750",
+           "eligibility": "Both EEA and non-EEA applicants may indicate their request for financial support as part of the application process"},
+     note="Ask for it on the application form. Some students also get part of the fee taken off. Many of the scholarships go out in the December round, so apply as early as you can")
+UVA = "https://www.uva.nl/en/"
+call("uva-economics-merit", "Amsterdam Merit Scholarship in economics and business", "University of Amsterdam", UVA + "masters/masters-programmes/accountancy-and-control/amsterdam-merit-scholarship",
+     host=["NL"], levels=["master"], without=EEA, fields=["business_law", "social_sciences", "ict"], covers=["tuition", "stipend"], off=100,
+     closes="Deadlines: 15 January for the September intake", year=2027, also=[UVA + "education/fees-and-funding/masters-scholarships-and-loans/scholarships"],
+     course="economics, econometrics, finance, accounting, business, management, marketing, entrepreneurship, data science, operations research", only="master's degrees in economics and business",
+     says={"name": "Amsterdam Merit Scholarship", "amount": "The value of the scholarship is equal to the tuition fee + €5,000 additional allowance for the duration of the programme", "eligibility": "hold non-EU nationality only"},
+     note="Last year 12 of 150 applicants got it. You need a first-class degree or a GPA of 3.7, an English test, and a complete application for the master's by 15 January. The faculty's Talent Fund, for students who can't afford to come, closes the same day")
+call("uva-humanities-llams", "Letje Lips Amsterdam Merit Scholarship (LLAMS) in the humanities", "University of Amsterdam", "https://gsh.uva.nl/fees-funding/scholarships/ams-scholarships-for-students-humanities",
+     host=["NL"], levels=["master"], without=EEA, fields=["arts_humanities"], covers=["tuition"], amount=(23500, 40000, "EUR", "total"),
+     closes="Make sure to submit your Master's application before 15 January, 23:59 CET", year=2027,
+     course="history, literature, linguistics, philosophy, arts, media, culture, archaeology, heritage, religion, film, music, theatre, language, conflict, european studies", only="one-year master's degrees in the humanities",
+     says={"name": "Letje Lips", "amount": "four (4) LLAMS tuition fee scholarships of €23,500 are available and one (1) full-ride LLAMS scholarship of €40,000", "eligibility": "You hold a non-EU/EEA nationality"},
+     note="Apply for the master's by 15 January, with your English test. Those who are accepted get the scholarship form by 15 February")
+EUR = "https://www.eur.nl/en/"
+call("ese-philip-hans-franses", "Philip Hans Franses Scholarship", "Erasmus School of Economics, Rotterdam", EUR + "ese/education/master/fees-and-scholarships/scholarships-and-grants/philip-hans-franses-scholarship",
+     host=["NL"], levels=["master"], without=EEA, fields=["business_law", "social_sciences", "natural_sciences"], category="tuition_discount", covers=["tuition"], amount=(12000, 12000, "EUR", "one_off"), at="Erasmus University Rotterdam",
+     closes="having submitted the application documents in the EUR Admission Portal before 1 February 2027", course="economics, econometrics, finance, accounting, statistics, mathematics, business",
+     only="its master's in accounting, econometrics, and economics and business",
+     says={"name": "Philip Hans Franses Scholarship", "amount": "This scholarship concerns a partial tuition fee waiver of €12.000,- for the first year of the Master programme", "eligibility": "Must be a national of a country that is not part of the European Economic Area (EEA)"},
+     note="You need an average of 8 out of 10, or its equivalent, and to show that you can't pay without it")
+call("erasmusmc-trustfonds", "Erasmus Trustfonds Scholarship for research master's in health", "Erasmus MC, Rotterdam", EUR + "erasmusmc/programmes/practical-matters/scholarships/erasmus-trustfonds-scholarship",
+     host=["NL"], levels=["master"], without=EEA, fields=["health", "natural_sciences"], covers=["tuition", "stipend"], amount=(1200, 1200, "EUR", "per_month"), off=100, at="Erasmus University Rotterdam",
+     closes="The application deadline for this scholarship is 1 March 2027 at 12.00 PM CET", course="public health, epidemiology, medicine, health, nursing, pharmacy, biomedical, medical laboratory, microbiology, immunology, genetics, neuroscience, biology, biostatistics",
+     only="its research master's in health sciences, neuroscience, genomics in society, and infection and immunity",
+     says={"name": "Erasmus Trustfonds Scholarship", "amount": "Statutory tuition fee: €2,771 Living allowance: €1,200 per month for 12 months (€14,400 in total) One-off personal allowance: €75 IND application fee: €254, if applicable An additional tuition fee waiver for the difference between the statutory fee and the institutional fee",
+           "eligibility": "The scholarship is aimed at excellent non-EEA master's students"},
+     note="It pays for one year. You need an average of 8 out of 10, or its equivalent. Apply for the research master's first, and check its own closing date: it can come earlier")
+call("esl-trustfonds", "Erasmus Trustfonds Scholarship in law", "Erasmus School of Law, Rotterdam", EUR + "esl/education/scholarships", host=["NL"], levels=["master"], who=LMIC, fields=["business_law"], covers=["tuition", "stipend"],
+     amount=(None, 17500, "EUR", "total"), closes="The deadline for application is 1 April 2027", at="Erasmus University Rotterdam", course="law, legal studies, llb",
+     only="its master's in commercial law, international and European Union law, and law and technology",
+     says={"name": "Erasmus Trustfonds Scholarship", "amount": "The scholarship (max € 17.500) is open to individuals from developing countries. Besides the scholarship, a tuition fee waiver by Erasmus School of Law is made available",
+           "eligibility": "open to individuals from developing countries"},
+     note="Eight are shared with the university's other faculties. Send a motivation letter, a CV and your law degree with its grades by email. The Ter Kulve Scholarship, for people with work experience who'll go home afterwards, is on the same page and closes the same day")
+call("ihs-tsh-changemaker", "Changemaker Scholarship for the master's in Global Urban Change", "IHS, Erasmus University Rotterdam, and The Social Hub", "https://www.ihs.nl/en/ihs-tsh-changemaker-scholarship",
+     host=["NL"], levels=["master"], fields=["engineering", "social_sciences"], covers=["tuition", "housing"], off=100, closes="TSH application deadline 28 February 2027", place="IHS academic deadline 31 January 2027", at="Erasmus University Rotterdam",
+     course="urban planning, urban, architecture, regional planning, land administration, civil engineering, housing, geography, public administration, development studies, sociology, environmental management", only="the MSc in Global Urban Change",
+     says={"name": "Changemaker", "amount": "Full coverage of MSc in Global Urban Change tuition fees", "eligibility": "Unconditional admission to one of the specialisations of the MSc in Global Urban Change at IHS"},
+     note="Three are given each year, to people who had fewer chances than others. It pays the fee and a room for a year, and you show €14,100 to live on, which you get back month by month. Apply for the master's by 31 January")
+call("iss-global-impact", "ISS Global Impact Scholarship", "International Institute of Social Studies, The Hague", "https://www.iss.nl/en/funding-scholarships/iss-global-impact-scholarship",
+     host=["NL"], levels=["master"], fields=["social_sciences", "business_law", "agriculture"], category="tuition_discount", covers=["tuition"], off=30, closes=None, at="Erasmus University Rotterdam",
+     course="development studies, development, economics, sociology, political science, gender, public administration, public policy, international relations, social work, human rights, agricultural economics", only="the master's in development studies",
+     says={"name": "ISS Global Impact Scholarship", "amount": "The ISS Global Impact Scholarship provides a 30% discount on tuition fees", "eligibility": "The scholarship is open to international and Dutch/EU/EEA students who demonstrate strong motivation to study at ISS"},
+     note="They read applications from January to July, once you have an offer. Pay the fee before 1 May and another 10% comes off")
+call("hertie-data-for-good", "Data for Good Scholarship", "Hertie School, Berlin", "https://www.hertie-school.org/en/study/data-for-good-scholarship", host=["DE"], levels=["master"], fields=["ict", "social_sciences", "natural_sciences", "business_law"],
+     covers=["tuition"], off=100, closes="non-EU/EEA 15 January; EU/EEA 15 February", year=("non-EU/EEA 15 January", 2027), also=["https://www.hertie-school.org/en/mds/admissions"],
+     course="data science, computer science, software, information systems, information technology, artificial intelligence, statistics, mathematics, economics, public policy", only="the Master of Data Science and AI for Public Policy",
+     says={"name": "Data for Good Scholarship", "amount": "5 full scholarships worth 39,500 euros each", "eligibility": "Open to applicants of all nationalities"},
+     note="Apply for the master's by 15 January. The scholarship form comes after your offer, and you have two weeks to fill it in. It pays the whole tuition fee, not your living costs")
+call("hertie-digital-governance", "Digital Governance Scholarship", "Hertie School, Berlin", "https://www.hertie-school.org/en/study/scholarships/special-focus-scholarships/digital-governance", host=["DE"], levels=["master"], fields=["social_sciences", "business_law"],
+     covers=["tuition"], off=100, closes="non-EU/EEA 15 January; EU/EEA 15 February", year=("non-EU/EEA 15 January", 2027), also=["https://www.hertie-school.org/en/mds/admissions"],
+     course="public policy, public administration, political science, governance, international relations, economics, law, sociology, development studies", only="the Master of Public Policy",
+     says={"name": "Digital Governance Scholarship", "amount": "At least 2 full scholarships worth 39,500 euros", "eligibility": "Open to applicants from all nationalities"},
+     note="For people interested in how governments handle technology. Apply for the master's by 15 January. The scholarship form comes after your offer, with a short essay")
+call("sse-msc-waivers", "Full and half tuition scholarships for master's students", "Stockholm School of Economics", "https://www.hhs.se/education/information/scholarships/", host=["SE"], levels=["master"], without=[*EEA, "CH", "UA"],
+     fields=["business_law", "social_sciences"], category="fee_waiver", covers=["tuition"], off=100, closes="January 15 - General application deadline (at 23:59 CET)", year=2027, also=["https://hhs.se/sv/utbildning/msc/mecon/mecon-admission"],
+     course="economics, finance, accounting, business, management, marketing, international trade",
+     says={"name": "Full and half tuition scholarships", "amount": "SSE offers several half tuition fee waivers and a limited number of full tuition fee waivers", "eligibility": "For non-EU/EEA/Swiss/Ukrainian citizens"},
+     note="Most take off half the fee of SEK 180,000 a year, and a few take off all of it. Fill in the scholarships tab of the same form by 15 January. You need a GMAT or GRE score by then")
+call("geneva-graduate-institute", "Financial aid for master's students", "Geneva Graduate Institute", "https://www.graduateinstitute.ch/fees-financial-aid", host=["CH"], levels=["master"], fields=["social_sciences", "business_law", "arts_humanities"],
+     covers=["stipend", "tuition"], amount=(None, 20000, "CHF", "varies"), closes="14 January (CHF 100) – All programmes. This is the only deadline when master programme applicants can submit financial aid requests", year=2027,
+     also=["https://www.graduateinstitute.ch/application"], course="international relations, development studies, development, economics, political science, international law, law, anthropology, sociology, history, public policy, diplomacy, human rights",
+     says={"name": "Master Financial Aid", "amount": "Full or partial scholarship (maximum CHF 20'000) for two years", "eligibility": "Financial aid is available to students enrolling in a Master programmes at the Institute"},
+     note="Ask for it on the same form as the master's, by 14 January: there's no second chance later. It goes by grades and need, and about one new student in ten gets something. The form costs CHF 100")
+call("sciencespo-boutmy-bachelor", "Émile Boutmy Scholarship for the bachelor's", "Sciences Po", "https://www.sciencespo.fr/students/en/fees-funding/bursaries-financial-aid/emile-boutmy-scholarship/", host=["FR"], levels=["bachelor"], without=[*EEA, "CH"],
+     fields=["social_sciences", "business_law", "arts_humanities"], category="fee_waiver", covers=["tuition"], off=100, closes="Deadline for undergraduate programme (applicants from foreign secondary schools) : January 13, 2027",
+     course="political science, international relations, economics, law, history, sociology, public policy, public administration, philosophy, geography, journalism, development, business",
+     says={"name": "Émile Boutmy scholarship", "amount": "students to either a total exemption or an exemption of €9,500 from tuition fees", "eligibility": "from a non-European Union state"},
+     note="Ask for it in the financial part of the Sciences Po form, before 13 January: it can't be added later. It's for a first bachelor's, taught in English or French")
+call("paris-saclay-international-masters", "International Master's Scholarships", "Université Paris-Saclay", "https://www.universite-paris-saclay.fr/en/admission/bourses-et-aides-financieres/international-masters-scholarships-program",
+     host=["FR"], levels=["master"], covers=["stipend"], amount=(10000, 10000, "EUR", "per_year"), closes=None, varies=True, age=29,
+     says={"name": "International Master's Scholarships Program", "amount": "The international master’s scholarship is 10 000 euros per year", "eligibility": "Students of foreign nationality meeting the following cumulative criteria are eligible to apply"},
+     note="The 2027 dates aren't out yet. Last year your master's had to put your name forward by 25 March, so apply for the master's as soon as its form opens and say you want the scholarship. It's for people coming to study in France for the first time")
 call("bse-masters", "Tuition waivers and full scholarships for master's students", "Barcelona School of Economics", "https://bse.eu/masters-degrees/admissions",
      host=["ES"], levels=["master"], fields=["business_law", "social_sciences", "ict"], category="fee_waiver", covers=["tuition"], how="automatic", off=100, closes="First Round Application deadline: January 15, 2027",
      course="economics, finance, accounting, business, banking, data science, statistics, mathematics, public policy, international trade", only="master's in economics, finance, public policy and data science",

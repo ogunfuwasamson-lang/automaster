@@ -61,7 +61,7 @@ const list = (xs: string[]) => (xs.length < 2 ? (xs[0] ?? "") : `${xs.slice(0, -
 export function awardLine(a: BestAward): string {
   // the biggest cost first: a record lists them by the alphabet, and cutting that at four once left the tuition out
   const covers = Object.keys(COVERS).filter((c) => a.covers.includes(c)).map((c) => COVERS[c]).slice(0, 4);
-  const money = a.full ? `Full funding${covers.length ? `: ${list(covers)}` : ""}.` : a.amountUsd ? `Worth about $${(Math.round(a.amountUsd / 100) * 100).toLocaleString("en-US")}.` : a.off ? (a.off === 100 ? `Can pay the whole tuition fee${a.covers.includes("stipend") ? " and a monthly allowance" : ""}.` : `Takes up to ${a.off}% off tuition.`) : covers.length ? `Goes towards ${list(covers)}.` : "";
+  const money = a.full ? `Full funding${covers.length ? `: ${list(covers)}` : ""}.` : a.off === 100 ? `Can pay the whole tuition fee${a.covers.includes("stipend") ? " and a monthly allowance" : ""}.` : a.amountUsd ? `Worth about $${(Math.round(a.amountUsd / 100) * 100).toLocaleString("en-US")}.` : a.off ? `Takes up to ${a.off}% off tuition.` : covers.length ? `Goes towards ${list(covers)}.` : "";
   return [
     money,
     a.who,
