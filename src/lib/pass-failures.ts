@@ -48,6 +48,7 @@ const NAMES: Record<string, string> = {
   signedDue: "Reminders for signed applications",
   visaFacts: "Visa facts check reminder",
   whatsapp: "WhatsApp messages",
+  telegram: "Setting up the Telegram bot",
   payNudges: "Payment reminders",
   creditWarning: "AI credit warning",
   creatorPilot: "Creator pilot pay",

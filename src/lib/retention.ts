@@ -48,6 +48,10 @@ export async function sweepRetention(now = new Date(), batches = 20): Promise<{ 
     if (data.length < 1000) break;
   }
 
+  // people who haven't used the Telegram bot for 13 months. before migration 0060 runs the table isn't there
+  const { error: chats } = await db.from("telegram_people").delete().lt("last_at", c.visits);
+  if (chats && !/telegram_people|does not exist|schema cache/i.test(chats.message)) throw new Error(`telegram_people: ${chats.message}`);
+
   // the live browser: its pictures and keystrokes go when a session closes; this clears what one that was cut off left
   const { error: keys } = await db.from("live_inputs").delete().lt("created_at", c.live);
   if (keys) throw new Error(`live_inputs: ${keys.message}`);

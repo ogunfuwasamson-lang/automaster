@@ -33,6 +33,7 @@ runbook is [scripts/funding/README.md](scripts/funding/README.md).
 | dashboard | one task first, then what else is waiting on you; whose turn it is on every application (you, the agents or the school); the journey map, the stop button, morning email. it says so when the agents are paused on our side | live |
 | iPhone and Android apps | their own API (`/api/app/v1`), alerts, a card that follows a form as it's filled in, credits and Pro through Apple and Google Play, Sign in with Apple, and a school's form filled in on the phone itself; each app is in a repository of its own | server ready (migration 0059, then the keys below); neither app is in its store yet |
 | WhatsApp | sign up and set up in the chat, updates when something needs you, sign an application from the phone | live |
+| Telegram | a bot for Telegram ads: three questions, programmes that fit, and a button to sign up | live once `TELEGRAM_BOT_TOKEN` is set |
 | after an admission | decision watch, offer comparison, the move plan, sponsors, visa, travel (monid), the new city | live (migration 0041) |
 | funding catalog | 318,911 awards, loans and apprenticeships from 23 official sources, rechecked each quarter | live |
 | public library | guides, programme and funding pages, school directory, deadlines by month, 5 languages | live |
@@ -46,7 +47,7 @@ runbook is [scripts/funding/README.md](scripts/funding/README.md).
   cloudflare worker that keeps tryivyward.com's DNS. server routes only; the service-role key never touches the
   browser. module-by-module guide: [docs/CODEBASE_MAP.md](docs/CODEBASE_MAP.md).
 - **supabase**: auth (email link, code or Google), postgres, storage (private `documents` bucket). 60 migrations in
-  `supabase/migrations/`, numbered `0001` to `0059` (0013 was never used; 0043 and 0044 have two files each).
+  `supabase/migrations/`, numbered `0001` to `0060` (0013 was never used; 0043 and 0044 have two files each).
 - **job queue in postgres** (`jobs` table + `claim_jobs()` with `skip locked`). no extra service.
   `deploy/agent37/cron.mjs` calls `/api/worker` every minute (supabase `pg_cron` can stay on as a backup ping); new
   jobs also get kicked inline with `after()`. recurring passes (retention, learning, prices, the library, funding
@@ -108,6 +109,24 @@ Ivyward's own WhatsApp number (Meta's Cloud API; webhook at `/api/whatsapp/webho
 
 env: `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_BUSINESS_ACCOUNT_ID`, `WHATSAPP_VERIFY_TOKEN`,
 `WHATSAPP_APP_SECRET` (optional `WHATSAPP_API_VERSION`).
+
+## Telegram
+
+a bot people reach from a Telegram ad, which has to open a channel or a bot and not a website (`lib/telegram-flow.ts`,
+`lib/telegram.ts`; webhook at `/api/telegram/webhook`):
+
+- **three questions** (level, subject, where), as buttons or typed in one go ("masters in public health in the UK"),
+  then the programmes that fit: the match page's own search, so no account, no AI call, and it works while the AI is
+  paused. `/scholarships` lists the major ones a passport can apply for.
+- **the button to sign up** carries the answers into setup and says which ad they came from: `t.me/<bot>?start=<word>`
+  arrives on the site as `utm_source=telegram`, `utm_medium=bot`, `utm_campaign=<word>`.
+- **what is kept**: one row per chat (`telegram_people`): the answers and the ad's word. never a name, username or
+  phone number. `/stop`, or blocking the bot, deletes it.
+- **setting up**: save the token from @BotFather as `TELEGRAM_BOT_TOKEN`, apply migration 0060, and deploy. within the
+  hour the worker tells Telegram where to send messages and fills in the bot's description and commands. the picture is
+  set by hand in @BotFather.
+
+env: `TELEGRAM_BOT_TOKEN`.
 
 ## the phone apps
 

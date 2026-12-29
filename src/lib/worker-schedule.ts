@@ -54,6 +54,8 @@ export const SCHEDULE = {
   unread: { period: "hour", at: 35 },
   // checkouts we never heard back about: someone who paid gets their credits within the hour (lib/billing)
   reconcileCheckouts: { period: "hour", at: 25 },
+  // the Telegram bot: Telegram knows where to send its messages, and its page says what it does (lib/telegram)
+  telegram: { period: "hour", at: 5 },
   // warn the operator before the AI credit runs out
   creditWarning: { period: "half-hour", at: 10 },
 } as const satisfies Record<string, Slot>;
