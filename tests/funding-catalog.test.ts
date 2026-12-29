@@ -130,6 +130,28 @@ describe("what belongs on a list by itself", () => {
     expect(asksFor({ requirements: { work_hours_min: 3000 } }, {})).toBe("at least 3,000 hours of work experience");
     expect(asksFor({ requirements: { age_max: 30 } }, {})).toBe("an age limit you'll need to check");
   });
+  it("leaves out awards for students who are already there, and small ones paid once", () => {
+    expect(belongs(uni("Bachelor of Commerce Award", { details: { enrolment_status: "Current student" } }), student({ level: "undergraduate" }))).toBe(false);
+    expect(belongs(uni("Example Travelling Fellowship"), student())).toBe(false);
+    expect(belongs(uni("Memorial Fund", { amount_usd: 660 }), student())).toBe(false);
+    expect(belongs(uni("Living Allowance Scholarship", { amount_usd: 1_500, amount_period: "per_year" }), student())).toBe(true);
+  });
+  it("counts a part of the tuition by its size, and leaves out what a school or a training college gives", () => {
+    const off = (n: number) => scoreMatch(row({ details: { percent_off: n } }), ada);
+    expect([off(100).score > off(30).score, off(30).score > off(15).score, off(15).score > scoreMatch(row({}), ada).score]).toEqual([true, true, true]);
+    expect(off(30).why).toContain("up to 30% off tuition");
+    // a sum of money says more than a percentage of an unknown fee
+    expect(scoreMatch(row({ amount_max: 20000, amount_usd: 20000, currency: "USD", details: { percent_off: 40 } }), ada).why).not.toContain("40%");
+    expect(belongs(row({ details: { organisation_type: "Registered Training Organisation" } }), ada)).toBe(false);
+    expect(belongs(row({ details: { organisation_type: "Australian University" } }), ada)).toBe(true);
+  });
+
+  it("says what an award is only for, and puts it just behind one that's for anybody", () => {
+    const anyone = row({ full_funding: true });
+    const some = row({ full_funding: true, requirements: { only_for: "programmes with a thesis" } });
+    expect(scoreMatch(some, student()).score).toBe(scoreMatch(anyone, student()).score - 1);
+    expect(scoreMatch(some, student()).why).toContain("only for programmes with a thesis");
+  });
   it("leaves out a university that teaches in another language unless they speak it", () => {
     const laval = uni("Citizens of the World Scholarships", { host_countries: ["CA"], details: { taught_in: "French" } });
     expect(belongs(laval, student())).toBe(false);

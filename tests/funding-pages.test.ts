@@ -125,6 +125,7 @@ describe("funding pages: deadlines, levels and countries", () => {
       "Tests named: GRE",
       "Financial need is considered",
     ]);
+    expect(requirementLines({ only_for: "programmes with a thesis" })).toEqual(["Only for programmes with a thesis"]);
     expect(requirementLines(null)).toEqual([]);
     expect(countText("bursary", 2140)).toBe("2,140 bursaries");
     expect(countText("bursary", 1)).toBe("1 bursary");

@@ -31,18 +31,22 @@ AFRICA = REGIONS["africa"]
 CALLS = []
 
 
+SHORT = {m[:3]: m for m in ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]}
+
+
 def call(ref, name, sponsor, url, *, host, levels, closes, says, who="world", fields=("any",), kind="university", category="scholarship",
-         full=None, amount=None, covers=(), opens=None, apply_url=None, also=(), without=(), note=None, how="direct", at=None, same=(), year=None, taught=None, varies=False):
+         full=None, amount=None, covers=(), opens=None, apply_url=None, also=(), without=(), note=None, how="direct", at=None, same=(), year=None, taught=None, varies=False, only=None, age=None):
     """who: "world" (anyone from outside the host country), "africa", a list of country codes, or ("between", a, b): the
     countries the page names between those two phrases. closes: the page's own sentence with the closing date in it, or None
     when awards are made automatically. says: the page's own words for the name, the amount and who it's for. at: the
     university, when the sponsor's name says more than that. same: "source/ref" (or "source/*") of records that already
     hold this award. year: the year this call closes in, when the page's own sentence gives only the day and month.
     taught: the language most courses there are in, when it isn't English. varies: each course closes on a date of its own,
-    so the award is neither open all year nor over on one day (the note says when most close)."""
+    so the award is neither open all year nor over on one day (the note says when most close). only: what it's for when that's
+    narrower than a level and a field ("programmes with a thesis"), read after "It's only for". age: the oldest you can be."""
     CALLS.append(dict(ref=ref, name=name, sponsor=sponsor, url=url, host=list(host), levels=list(levels), closes=closes, says=says, who=who,
                       fields=list(fields), kind=kind, category=category, full=full, amount=amount, covers=list(covers), opens=opens,
-                      apply_url=apply_url, also=list(also), without=list(without), note=note, how=how, same=list(same), year=year, taught=taught, varies=varies,
+                      apply_url=apply_url, also=list(also), without=list(without), note=note, how=how, same=list(same), year=year, taught=taught, varies=varies, only=only, age=age,
                       at=at or (sponsor if kind == "university" else None)))
 
 
@@ -177,12 +181,12 @@ call("stipendium-hungaricum-2027", "Stipendium Hungaricum 2027/2028", "Governmen
      says={"name": "future Stipendium Hungaricum applicants"}, how="nomination", same=["stipendiumhungaricum/*", "flagship/stipendium-hungaricum"],
      note="Also needs a nomination from the student's own government (its sending partner), which can close earlier")
 call("vliruos-icp-connect", "VLIR-UOS ICP Connect Scholarships", "VLIR-UOS (Flemish universities, funded by Belgium)",
-     "https://www.vliruos.be/get-funded/calls/icp-connect-2027-2028", host=["BE"], levels=["bachelor", "master"], kind="government", full=True,
+     "https://www.vliruos.be/get-funded/calls/icp-connect-2027-2028", host=["BE"], levels=["bachelor", "master"], fields=["agriculture", "engineering", "health", "natural_sciences", "social_sciences"], kind="government", full=True,
      covers=["tuition", "stipend", "travel", "insurance"], also=["https://www.vliruos.be/icp-connect-scholarship-country-list"],
      who=("between", "Country List Sub-Saharan Africa", "$"), closes="Submission Deadline 28 February 2027",
      says={"name": "ICP Connect 2027-2028", "amount": "We are offering full scholarships for 12 programmes",
            "eligibility": "must hold the nationality of one of the eligible countries listed below"},
-     note="Each of the 12 programmes sets its own closing date, some as early as 1 February 2027; only one application a year")
+     note="Each of the 12 programmes sets its own closing date, some as early as 1 February 2027; only one application a year", only="the 12 programmes on its list, such as food technology, road safety and development studies", age=35)
 call("kuleuven-master-mind", "Master Mind Scholarship at KU Leuven", "Flemish Government and KU Leuven",
      "https://www.kuleuven.be/scholarships/year/2027-2028/master-mind-scholarship", at="KU Leuven", host=["BE"], levels=["master"], without=["RU"],
      closes="Deadline 15 January 2027, 23.59 CET",
@@ -192,7 +196,7 @@ call("kuleuven-science-at-leuven", "Science@Leuven Scholarship", "KU Leuven Facu
      "https://www.kuleuven.be/scholarships/year/2027-2028/science-leuven-scholarship", at="KU Leuven", host=["BE"], levels=["master"], fields=["natural_sciences", "ict"],
      amount=(12000, 12000, "EUR", "per_year"), covers=["stipend", "tuition"], closes="Application deadline 15 February 2027",
      says={"name": "The Science@Leuven Scholarship", "amount": "An allowance of €12,000 per academic year for a maximum of two consecutive years",
-           "eligibility": "open to students of all nationalities except Belgian nationals"})
+           "eligibility": "open to students of all nationalities except Belgian nationals"}, only="master's programmes at its Faculty of Science")
 call("radboud-scholarship", "Radboud Scholarship Programme", "Radboud University", "https://www.ru.nl/en/education/scholarships/radboud-scholarship-programme",
      host=["NL"], levels=["master"], category="fee_waiver", covers=["tuition", "visa", "insurance"], closes="31 January 2027 23:59 CET",
      says={"name": "Radboud Scholarship Programme", "amount": "For 2027/2028, a maximum of 32 Radboud Scholarships are available"})
@@ -204,7 +208,7 @@ call("twente-itc-excellence", "ITC Excellence Scholarship Programme", "Universit
      who=("between", "Countries eligible for this scholarship", "Application deadline"), amount=(25000, 25000, "EUR", "total"), covers=["stipend", "tuition"],
      closes="Application deadline 1 March 2027",
      says={"name": "ITC Excellence Scholarship Programme", "amount": "The ITC Excellence Scholarship provides €25,000 in financial support towards your studies"},
-     note="The student still pays 17,500 euros over the two years")
+     note="The student still pays 17,500 euros over the two years", only="master's programmes in geo-information and earth observation")
 call("groningen-nl-scholarship", "NL Scholarship at the University of Groningen", "Dutch Ministry of Education and the University of Groningen",
      "https://www.rug.nl/education/master/international-students/financial-matters/holland-scholarship/?lang=en", at="University of Groningen", host=["NL"], levels=["master"],
      amount=(5000, 5000, "EUR", "total"), closes="The deadline for the 2027–2028 academic year is 1 February 2027",
@@ -225,7 +229,7 @@ call("laval-citizens-of-the-world", "Citizens of the World Scholarships", "Unive
      "https://www.ulaval.ca/en/student-zone/student-awards-and-financial-aid/scholarships/citizens-of-the-world-scholarships-excellence-and-commitment-components",
      host=["CA"], levels=["master", "phd"], amount=(20000, 30000, "CAD", "total"), closes="Deadline: January 15, 2027",
      says={"name": "Citizens of the World scholarships", "amount": "Total value of $20,000 ($5,000 per semester, up to four semesters)"},
-     note="For research degrees with a thesis. Laval teaches most of its courses in French", taught="French")
+     note="For research degrees with a thesis. Laval teaches most of its courses in French", taught="French", only="research degrees with a thesis, most of them taught in French")
 call("ubc-international-entrance", "International Major Entrance Scholarship", "University of British Columbia",
      "https://you.ubc.ca/financial-planning/scholarships-awards-international-students/international-entrance-scholarships/", host=["CA"], levels=["bachelor"],
      also=["https://you.ubc.ca/applying-ubc/dates-deadlines/"], covers=["tuition"], closes="January 15, 2027 (11:59PM PCT) Applications due", how="automatic",
@@ -250,7 +254,7 @@ call("waterloo-imae", "International Master's Award of Excellence", "University 
      amount=(2500, 2500, "CAD", "per_semester"), also=["https://uwaterloo.ca/engineering/graduate-students/funding-scholarships-and-awards/international-students-funding"],
      says={"name": "International Master’s Award of Excellence (IMAE)", "amount": "Valued at $2,500 / term for max. 5 terms",
            "eligibility": "International students in full-time research-based master’s programs may be awarded an International Master’s Award of Excellence"},
-     note="For master's degrees with a thesis or research paper. Decided from your application for a place")
+     note="For master's degrees with a thesis or research paper. Decided from your application for a place", only="master's programmes with a thesis or a research paper")
 call("waterloo-idsa", "International Doctoral Student Award", "University of Waterloo",
      "https://uwaterloo.ca/current-graduate-students/awards-and-funding/international-student-funding", host=["CA"], levels=["phd"], closes=None, how="automatic",
      covers=["tuition"], also=["https://uwaterloo.ca/future-graduate-students/funding/funding-research-based-graduate-programs"],
@@ -288,6 +292,54 @@ call("trent-international-entrance", "Trent International Entrance Scholarships"
      amount=(2500, 5500, "CAD", "per_year"),
      says={"name": "International Entrance Scholarships", "amount": "which range in value from $2,500 to $5,500",
            "eligibility": "All international undergraduate students applying to Trent are automatically assessed"}, note="For a high school average of 80% or higher, renewed each year you keep 80%")
+# universities and departments that pay every student they take on for research: no extra form
+THESIS = "For programmes with a thesis only, and there's no extra form. Each programme has its own closing date, many in January: check yours first"
+call("calgary-guaranteed-funding", "Guaranteed funding for thesis master's and PhD students", "University of Calgary", "https://grad.ucalgary.ca/awards-and-funding/funding-TB-students",
+     host=["CA"], levels=["master", "phd"], category="fellowship", closes=None, varies=True, how="automatic", covers=["living", "tuition"], amount=(25455, 33205, "CAD", "per_year"),
+     says={"name": "Minimum guaranteed funding", "amount": "MA or MSc thesis-based students will receive a minimum funding package of $23,676 for domestic students and $25,455 for international students",
+           "eligibility": "These annual amounts are guaranteed for the first four years of a PhD program and the first two years of an MA or MSc thesis-based program"}, note=THESIS, only="programmes with a thesis")
+call("ubc-phd-minimum", "Minimum funding for every PhD student", "The University of British Columbia", "https://www.grad.ubc.ca/awards/minimum-funding-policy-phd-students",
+     host=["CA"], levels=["phd"], category="fellowship", closes=None, varies=True, how="automatic", covers=["living", "tuition"], amount=(40000, 40000, "CAD", "per_year"),
+     says={"name": "Minimum Funding Policy for PhD Students", "amount": "must be provided with a minimum funding package equal to $40,000 for each of the first four years of their PhD",
+           "eligibility": "The increase in minimum PhD funding applies to both domestic and international students"}, note="There's no extra form. Each programme has its own closing date: check yours first")
+call("dalhousie-research-excellence", "Dalhousie Research Excellence Scholarship (DRES)", "Dalhousie University",
+     "https://www.dal.ca/faculty/gradstudies/finance-your-studies/scholarships-bursaries/research-excellence-scholarship.html", host=["CA"], levels=["phd"], covers=["living", "tuition"],
+     amount=(35000, 35000, "CAD", "per_year"), opens="2026-12-10", closes="Round two – opens December 10, 2026 – submissions due January 31, 2027",
+     says={"name": "Dalhousie Research Excellence Scholarship (DRES)", "amount": "This scholarship is valued at $35,000 per year for up to four years", "eligibility": "Available to: Canadian and international students"},
+     note="It has its own form, as well as your application for a place")
+call("dalhousie-masters-research", "Dalhousie Master's Research Scholarship", "Dalhousie University",
+     "https://www.dal.ca/faculty/gradstudies/finance-your-studies/scholarships-bursaries/masters-research-scholarship.html", host=["CA"], levels=["master"], covers=["living", "tuition"],
+     amount=(20000, 20000, "CAD", "total"), opens="2027-01-05", closes="Round two – opens January 5, 2027 – submissions due February 28, 2027",
+     says={"name": "Dalhousie Master's Research Scholarship", "amount": "$20,000 for one year", "eligibility": "Canadian or international students"},
+     note="For master's programmes with a thesis. It has its own form, as well as your application for a place", only="programmes with a thesis")
+call("windsor-entrance", "Graduate Entrance Scholarships", "University of Windsor", "https://www.uwindsor.ca/graduate-studies/456/scholarships-and-awards", host=["CA"], levels=["master", "phd"],
+     closes=None, varies=True, how="automatic", covers=["tuition"], amount=(7500, 30000, "CAD", "total"),
+     says={"name": "Graduate Entrance Scholarships", "amount": "Master’s Research Entrance Award $ 7,500 $2,500 X 3 Terms",
+           "eligibility": "both Canadian and International full-time applicants to research-based programs with an admission average of at least 80%"},
+     note="For research programmes only: the MBA, the MEng and other coursework master's aren't included. There's no extra form", only="research programmes, not coursework ones such as the MBA")
+call("tmu-bridging-divides", "Bridging Divides Graduate Student Stipend", "Toronto Metropolitan University", "https://www.torontomu.ca/global-migration-institute/opportunities/scholarships/",
+     host=["CA"], levels=["master"], fields=["social_sciences"], covers=["living", "tuition"], amount=(35000, 35000, "CAD", "per_year"), closes="Master's applications: April 1, 2027",
+     says={"name": "Bridging Divides Graduate Student Stipend", "amount": "Up to $35,000 per year for both domestic and international students",
+           "eligibility": "Available to prospective first-year students and existing students entering their second year of a Master's program"},
+     note="Your research has to be about migration, and you apply to a master's there first", only="research about migration")
+call("queens-ece-masc", "Funding for every MASc student in electrical and computer engineering", "Queen's University at Kingston", "https://smithengineering.queensu.ca/ece/graduate/masc.html",
+     host=["CA"], levels=["master"], fields=["engineering", "ict"], category="fellowship", how="automatic", covers=["living", "tuition"], amount=(34704, 34704, "CAD", "per_year"),
+     closes="Application due: January 31 (international)", year=2027,
+     says={"name": "Master of Applied Science (MASc) in Electrical and Computer Engineering", "amount": "for international MASc students is $34,704 per year, up to two years"},
+     note="There's no extra form. Write to a professor whose work fits yours before you apply", only="the MASc in electrical and computer engineering")
+call("queens-chemistry", "Funding for every master's and PhD student in chemistry", "Queen's University at Kingston", "https://www.chem.queensu.ca/graduate/financial-support",
+     host=["CA"], levels=["master", "phd"], fields=["natural_sciences"], category="fellowship", closes=None, varies=True, how="automatic", covers=["living", "tuition"], amount=(29530, 30652, "CAD", "per_year"),
+     says={"name": "Financial Support", "amount": "guaranteed annual minimum stipend is $29,530 for Master's and $30,652 for PhD",
+           "eligibility": "The minimum stipend is guaranteed for all full-time graduate students, both domestic and international"}, note="There's no extra form. Check the programme's own closing date first", only="degrees in chemistry")
+call("western-epidemiology", "Funding for every MSc student in epidemiology and biostatistics", "Western University", "https://www.schulich.uwo.ca/epibio/graduate/student_finances.html",
+     host=["CA"], levels=["master"], fields=["health"], category="fellowship", closes=None, varies=True, how="automatic", covers=["living", "tuition"], amount=(22800, 22800, "CAD", "per_year"),
+     says={"name": "Epidemiology and Biostatistics", "amount": "The minimum guaranteed base funding for full-time, international MSc students is"}, note="There's no extra form. Check the programme's own closing date first", only="the MSc in epidemiology and biostatistics")
+call("waterloo-environment", "Funding for international research master's students in Environment", "University of Waterloo", "https://uwaterloo.ca/environment/funding-international-research-masters-students",
+     host=["CA"], levels=["master"], fields=["natural_sciences", "social_sciences"], category="fellowship", closes=None, varies=True, how="automatic", covers=["living", "tuition"],
+     amount=(22500, 22500, "CAD", "total"),
+     says={"name": "Funding for international research master's students", "amount": "are guaranteed a funding offer of $22,500 over the course of their program",
+           "eligibility": "Open to international students (those studying in Canada on a study permit)"},
+     note="For geography, planning and sustainability master's with a thesis. Write to a possible supervisor before you apply", only="research master's in geography, planning and sustainability")
 # ---------- the United States ----------
 call("wesleyan-african-scholars", "Wesleyan African Scholars Program", "Wesleyan University", "https://www.wesleyan.edu/admission/informationfor/international.html",
      host=["US"], levels=["bachelor"], who="africa", full=True, covers=["tuition", "stipend"], closes="Regular Decision – January 15, 2027", how="automatic",
@@ -300,6 +352,24 @@ call("wesleyan-freeman-asian", "Wesleyan Freeman Asian Scholarship Program", "We
      says={"name": "Wesleyan Freeman Asian Scholarship Program", "amount": "full scholarships for four years of undergraduate study",
            "eligibility": "citizens or permanent residents of China, Hong Kong, Indonesia, Japan, Malaysia, the Philippines, Singapore, South Korea, Taiwan, Thailand, and Vietnam"},
      note="No separate form: apply for a place and ask for financial aid by the closing date")
+# colleges that meet all the need a student can show, whatever their citizenship: the aid is asked for with the application
+NEED = "It isn't a full scholarship for everyone: the college works out what your family can pay and covers the rest. Ask for aid when you apply, not after"
+call("colgate-need", "Need-based aid for international students", "Colgate University", "https://www.colgate.edu/admission-aid/apply/international-applicants",
+     host=["US"], levels=["bachelor"], category="grant", covers=["tuition", "housing", "living"], closes="Regular Decision Application Deadline: Jan. 15", year=2027,
+     says={"name": "International Applicants", "amount": "Colgate meets 100% of demonstrated financial need for every admitted student, including those who would require a full financial package",
+           "eligibility": "To be considered for financial aid, international applicants must submit the CSS Profile by the application deadline"}, note=NEED)
+call("denison-need", "Need-based aid for international students", "Denison University", "https://denison.edu/campus/admission/international-applicant-financial-aid",
+     host=["US"], levels=["bachelor"], category="grant", covers=["tuition", "housing", "living"], closes="Regular Decision: January 15", year=2027,
+     says={"name": "International Applicant Financial Aid", "amount": "We meet 100% of all demonstrated need",
+           "eligibility": "international students are eligible for the same"}, note=NEED + ". The aid form is free")
+call("lafayette-need", "Need-based aid for international students", "Lafayette College", "https://admissions.lafayette.edu/apply/international-students/",
+     host=["US"], levels=["bachelor"], category="grant", covers=["tuition", "housing", "living"], closes="Regular Decision and Early Decision II applications are due by January 15", year=2027,
+     says={"name": "International Applicants", "amount": "need of all admitted students, both domestic and international"}, note=NEED)
+call("usf-green-and-gold", "Green and Gold Waiver Awards for first-year international students", "University of South Florida",
+     "https://www.usf.edu/admissions/international/admission-information/cost-of-attendance/scholarships.aspx", host=["US"], levels=["bachelor"], how="automatic",
+     amount=(5000, 11000, "USD", "per_year"), covers=["tuition"], closes="complete the freshman application for Summer or Fall 2027 by January 15, 2027",
+     says={"name": "Green and Gold Presidential Waiver Award", "amount": "Green and Gold Presidential Waiver Award: ~$44,000 (up to $11,000 per year)",
+           "eligibility": "USF will automatically consider you for competitive, merit-based scholarships"}, note="No separate form, but your whole application has to be in by the closing date")
 DOCTORAL = "Each programme has its own closing date, most of them between 1 December and mid-January: check yours first"
 call("yale-phd-funding", "PhD funding for every student", "Yale University", "https://gsas.yale.edu/graduate-financial-support-fellowships/funding-phd-students",
      host=["US"], levels=["phd"], category="fellowship", full=True, covers=["tuition", "stipend", "insurance"], closes=None, varies=True, how="automatic",
@@ -365,12 +435,24 @@ call("ejust-toyota-tsusho", "Toyota Tsusho Corporation Scholarship at E-JUST", "
      says={"name": "Toyota Tsusho Corporation Scholarship", "amount": "The Toyota Tsusho Corporation Scholarship is a fully funded scholarship that covers",
            "eligibility": "Applicant must be a holder of nationality of a country in Africa except for Egypt"},
      note="4 places at the faculty of international business and humanities for Fall 2027. The page gives no closing date, so apply early")
+# ---------- Australia (most of its awards come from the government's own list, src_studyaustralia.py) ----------
+call("uts-academic-merit", "UTS Academic Merit International Scholarship", "University of Technology Sydney",
+     "https://www.uts.edu.au/for-students/admissions-entry/scholarships/uts-academic-merit-international-scholarship", host=["AU"], levels=["bachelor", "master"], closes=None, how="automatic",
+     category="tuition_discount", covers=["tuition"],
+     says={"name": "UTS Academic Merit International Scholarship", "amount": "15% of UTS Tuition Fees",
+           "eligibility": "UTS Future Learner Recruitment and Admissions will automatically consider all commencing international students applying for an undergraduate or postgraduate coursework program at UTS in Sydney"},
+     note="15% off your tuition fees, for courses starting up to spring 2028")
+
 # ---------- worldwide funders ----------
-call("jjwbgsp-window-1", "Joint Japan/World Bank Graduate Scholarship, window 1", "World Bank and the Government of Japan",
-     "https://www.worldbank.org/en/programs/scholarships/jj-wbgsp", host=[], levels=["master"], kind="multilateral", fields=["any"], full=True,
-     also=["https://thedocs.worldbank.org/en/doc/fb18adc82a2cc6746503a520fe18a3f9-0050052026/original/2027-Application-Guidelines-for-DevelopingCountryNationals-W1.pdf"],
+call("jjwbgsp", "Joint Japan/World Bank Graduate Scholarship", "World Bank and the Government of Japan",
+     "https://www.worldbank.org/en/programs/scholarships/jj-wbgsp", host=["AU", "FR", "GB", "JP", "NL", "US"], levels=["master"], kind="multilateral",
+     fields=["agriculture", "engineering", "health", "natural_sciences", "social_sciences"], full=True,
+     also=["https://thedocs.worldbank.org/en/doc/fb18adc82a2cc6746503a520fe18a3f9-0050052026/original/2027-Application-Guidelines-for-DevelopingCountryNationals-W1.pdf",
+           "https://www.worldbank.org/en/programs/scholarships/brief/jjwbgsp-participating-programs-2022-2024-application-window-1",
+           "https://www.worldbank.org/en/programs/scholarships/brief/jjwbgsp-participating-programs-2022-2024-application-window-2"],
      who=("between", "ANNEX 1: 2027 LIST OF ELIGIBLE COUNTRIES", "ANNEX 2|$"), covers=["tuition", "stipend", "travel", "insurance"], opens="2027-01-18",
-     closes="from January 18 to February 26, 2027",
+     # window 1 (18 January to 26 February) is for eight of the universities, window 2 for the other sixteen
+     closes="Window #2 will open from March 29 to May 21, 2027",
      says={"name": "Joint Japan/World Bank Graduate Scholarship Program", "amount": "provides tuition, a monthly living stipend, round-trip airfare, health insurance, and travel allowance",
            "eligibility": "Have at least 3 years of paid development-related employment since earning a bachelor’s degree"},
      note="Needs an admission first, from one of the 44 participating master's programmes", same=["flagship/joint-japan-world-bank"])
@@ -439,6 +521,7 @@ def convert(c, text):
     closing = None
     if c["closes"]:
         words = re.sub(r"(\d) (st|nd|rd|th)\b", r"\1\2", c["closes"])
+        words = re.sub(r"\b(Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\. (?=\d)", lambda m: SHORT[m.group(1)[:3]] + " ", words)  # "Jan. 15"
         if c["year"]:
             month = r"(?:January|February|March|April|May|June|July|August|September|October|November|December)"
             words = re.sub(rf"\b(\d{{1,2}} {month})\b(?! \d)", rf"\1 {c['year']}", words) if re.search(rf"\d {month}\b", words) else re.sub(rf"({month} \d{{1,2}})\b", rf"\1, {c['year']}", words)
@@ -457,6 +540,7 @@ def convert(c, text):
         nationalities_excluded=c["without"], domestic_only=False, intl_eligible=True, category=c["category"], full_funding=c["full"],
         amount_min=lo, amount_max=hi, currency=cur, amount_period=per, amount_note=c["says"].get("amount"), covers=c["covers"],
         opens_on=c["opens"], deadline=closing, deadlines=[{"date": closing, "label": c["closes"]}] if closing else [], rolling=not closing and not c["varies"],
+        requirements={k: v for k, v in {"only_for": c["only"], "age_max": c["age"]}.items() if v},
         application_mode=c["how"], description=c["note"], eligibility=c["says"].get("eligibility"), language="en",
         details={"open_call": True, **({"good_to_know": c["note"]} if c["note"] else {}), **({"taught_in": c["taught"]} if c["taught"] else {})}, evidence=evidence, review_state="reviewed")
     return r, check(r, text)

@@ -4,7 +4,7 @@
 import type { Block } from "@/lib/email-layout";
 
 export type BestProgramme = { id: string | null; name: string; school: string; country: string | null; deadline: string | null; fit: number | null; funding: string | null };
-export type BestAward = { id: string; name: string; sponsor: string | null; deadline: string | null; opens: string | null; full: boolean; amountUsd: number | null; covers: string[]; who: string | null; score: number; needs?: string | null; nominated?: boolean; anytime?: boolean; automatic?: boolean; outside?: string | null };
+export type BestAward = { id: string; name: string; sponsor: string | null; deadline: string | null; opens: string | null; full: boolean; amountUsd: number | null; off?: number | null; covers: string[]; who: string | null; score: number; needs?: string | null; only?: string | null; nominated?: boolean; anytime?: boolean; automatic?: boolean; outside?: string | null };
 export type Best = {
   first: string | null;
   programmes: BestProgramme[];
@@ -55,10 +55,11 @@ const list = (xs: string[]) => (xs.length < 2 ? (xs[0] ?? "") : `${xs.slice(0, -
 // "Full funding: tuition, a living allowance and travel. For citizens of Ethiopia and other countries."
 export function awardLine(a: BestAward): string {
   const covers = [...new Set(a.covers.map((c) => COVERS[c]).filter(Boolean))].slice(0, 4);
-  const money = a.full ? `Full funding${covers.length ? `: ${list(covers)}` : ""}.` : a.amountUsd ? `Worth about $${(Math.round(a.amountUsd / 100) * 100).toLocaleString("en-US")}.` : covers.length ? `Goes towards ${list(covers)}.` : "";
+  const money = a.full ? `Full funding${covers.length ? `: ${list(covers)}` : ""}.` : a.amountUsd ? `Worth about $${(Math.round(a.amountUsd / 100) * 100).toLocaleString("en-US")}.` : a.off ? `Takes up to ${a.off}% off tuition.` : covers.length ? `Goes towards ${list(covers)}.` : "";
   return [
     money,
     a.who,
+    a.only ? `It's only for ${a.only}.` : "",
     a.needs ? `It ${a.needs.startsWith("at least") ? "asks for" : "has"} ${a.needs}.` : "",
     a.nominated ? "Your own country has to nominate you too, and it can close earlier." : "",
     a.automatic ? "It's decided from your application for a place, so there's no extra form." : "",

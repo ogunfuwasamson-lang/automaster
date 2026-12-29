@@ -51,6 +51,8 @@ Unreachable from this session's network: deutschlandstipendium.de and bmftr.bund
 |---|---|
 | `common.py` | fetcher, robots, text, countries, money, dates, levels and fields, award types, requirements, the record and its checks, the writer |
 | `countries.json` | ISO 3166 countries with names, variants and demonyms |
+| `regions.json` | which countries each region an award names holds (Africa, ASEAN, the EU…) |
+| `changed.py` | names the sources that would load differently from another checkout, so a push loads only those |
 | `src_<source>.py` | one collector per source (below) |
 | `review.py` | Claude's hand checks: `sample` prints records to check, `add` records a review |
 | `academicworks_find.py` | finds universities' AcademicWorks portals from the official registries; writes `academicworks_portals.json` |
@@ -58,7 +60,7 @@ Unreachable from this session's network: deutschlandstipendium.de and bmftr.bund
 | `../../data/funding/<source>.jsonl.gz` | the collected records, one JSON line each, sorted and reproducible |
 | `../../data/funding/sources.json` | the manifest: per source, when it was collected, counts by status, checksum |
 | `../../data/funding/dates.json` | this year's dates for awards whose own source gives none, and the rounds that are over, with the official page and its words (written by `src_open_calls.py`, applied by `to_sql.py`: a date while it's ahead, "closed" until the day given) |
-| `../../.github/workflows/load-funding.yml` | loads the files into Supabase (Actions > Load funding catalog), after migration 0042 |
+| `../../.github/workflows/load-funding.yml` | loads the files into Supabase, after migration 0042. A push loads the sources that differ from the last push whose load worked, the small ones first, and one that fails doesn't stop the others. By hand (Actions > Load funding catalog) it loads the ones named, or all of them |
 | `../../src/agents/funding.ts`, `../../src/lib/funding-check.ts` | the quarterly recheck (below) |
 
 Run a collector with its cache outside the repo, e.g. `FUNDING_CACHE=/tmp/funding-cache python3 -I scripts/funding/src_daad.py`.
@@ -74,7 +76,7 @@ Each collector rewrites its data file and its manifest line; re-running is safe.
 | `academicworks` | universities' AcademicWorks portals (US, Canada), including each portal's list of outside scholarships (`--external`, kept once with every portal that lists it) | growing | incremental: an award read in full is reused while its listing line is unchanged; portals found by `academicworks_find.py` |
 | `uq` | The University of Queensland's own scholarship pages | 402 | domestic and international; Study Australia leaves UQ to this source |
 | `erasmusmundus` | EACEA's Erasmus Mundus catalogue, plus each programme's own site | 200 | reads each programme's front page and up to five of its own pages about applying and scholarships: the closing date for applying with a scholarship (dates for paying students, answers and events are left out), and `full_funding` only where its own site says the scholarship covers the costs and pays an allowance |
-| `opencalls` | open calls found with a web search, each read on the funder's or university's own page (`src_open_calls.py`) | 52 | each quote and closing date is confirmed on the live page at every run; a call whose page has changed is rejected, not kept. Awards another source already holds get this year's dates through `data/funding/dates.json` instead of a second record. Its `CLOSED` list marks well-known awards whose round is over, from the page's own words, until the next one may open |
+| `opencalls` | open calls found with a web search, each read on the funder's or university's own page (`src_open_calls.py`) | 67 | each quote and closing date is confirmed on the live page at every run; a call whose page has changed is rejected, not kept. Awards another source already holds get this year's dates through `data/funding/dates.json` instead of a second record. Its `CLOSED` list marks well-known awards whose round is over, from the page's own words, until the next one may open. `only=` keeps what an award is limited to when it isn't a whole subject ("programmes with a thesis"), which a student reads as "It's only for ...", and `age=` its age limit |
 | `chevening` | chevening.org: country pages, partner awards, fellowships | 299 | one record per country (each runs its own competition), each with its page's status |
 | `fulbright` | foreign.fulbrightonline.org country pages | 230 | each country's Foreign Student Program office and website, plus its FLTA program |
 | `swissexcellence` | SERI's A-Z country list (PDF) and scholarship page | 396 | one record per country and type (research fellowship, PhD, arts), with deadline, embassy contact, CHF 2,450 a month, age limit 35 |
@@ -183,5 +185,13 @@ a partial index (`0052_funding_lookup_indexes.sql`, built concurrently on 12 Dec
 catalog's best matches on a student's funding list before it searches the web, and searches less when the catalog
 found plenty. The hard rules: who may apply (nationality lists and exclusions, domestic-only unless home is a
 destination), the level, the destinations, still open, not closed to new applicants; a university's own awards only for
-universities on the student's list. The score: full funding, money, an award meant for their country, their field, an
-open deadline.
+universities on the student's list. The score: full funding, money or a share of the tuition by its size, an award meant
+for their country, their field, an open deadline.
+
+A university's award is matched by who its own words say it's for: `to_sql.py` (`mark_people`) reads the countries out
+of "you must be a citizen of…" when the source's field for them is empty or names only some, and marks awards for
+students who are already there. Some open awards never go on a list by themselves, though a search still finds them:
+those for students who are already there, loans, stays that aren't a degree, awards for a group the profile doesn't
+record, awards from schools and training colleges, and small sums paid once. One that's only for some programmes is offered
+and says so. When fewer than two awards where the student wants to study pay for everything, two that do somewhere else
+are kept in view, and say where they are.

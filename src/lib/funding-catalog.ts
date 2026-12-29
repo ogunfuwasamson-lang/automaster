@@ -141,6 +141,10 @@ export function asksFor(r: Pick<CatalogRow, "requirements">, w: Pick<Wants, "wor
   const out = [work && (w.workYears ?? 0) < work ? `at least ${amount} of work experience` : "", age ? "an age limit you'll need to check" : ""].filter(Boolean);
   return out.length ? out.join(" and ") : null;
 }
+// what it's for, when that's narrower than a level and a field: "programmes with a thesis". it can't be ticked off for them
+// "40% off tuition", for an award stated that way
+export const percentOff = (r: Pick<CatalogRow, "details">): number | null => (typeof r.details?.percent_off === "number" ? r.details.percent_off : null);
+export const onlyFor = (r: Pick<CatalogRow, "requirements">): string | null => (typeof r.requirements?.only_for === "string" ? r.requirements.only_for : null);
 
 // the hard rules a row must pass for this student (the database query applies most of them; this repeats them all,
 // so a row is never offered on the strength of a loose query)
@@ -173,7 +177,7 @@ const NOT_A_SCHOLARSHIP = new Set(["loan", "apprenticeship", "prize", "travel_gr
 // groups the profile doesn't record
 const GROUP = /\b(refugees?|asylum|displaced|humanitarian scholarship|indigenous|aboriginal|torres strait|first nations|m[āa]ori|pasifika|disabilit(y|ies)|veterans?|wom[ae]n|girls|sports?|sporting|athletes?|rural|boarding|alumn[ia]e?|alumnus|onshore|current students?|equity|inclusion|autism|carers?|first in family|hardship)\b/i;
 // a stay, a course or a job, not a degree: a term abroad, a summer school, a placement, a researcher's visit
-const NOT_A_DEGREE = /\b(exchange|mobility|traineeships?|internships?|summer (schools?|courses?)|short courses?|start-?up|residential fellowships?|study visits?|research (stays?|visits?)|travel|accommodation|camp|cotutelle|teaching assistants?|flta|paired early|humboldt research|postdoc\w*|study in canada scholarships|stipendium for students|foundation (year|academic|studies)|pathway|pre-?sessional|general english|academic english|ielts|school leavers?|piano|cello|violin|choral|music award|theology)\b/i;
+const NOT_A_DEGREE = /\b(exchange|mobility|traineeships?|internships?|summer (schools?|courses?)|short courses?|start-?up|residential fellowships?|study visits?|research (stays?|visits?)|travel(ling)?|accommodation|camp|cotutelle|teaching assistants?|flta|paired early|humboldt research|postdoc\w*|study in canada scholarships|stipendium for students|foundation (year|academic|studies)|pathway|pre-?sessional|general english|academic english|ielts|school leavers?|piano|cello|violin|choral|music award|theology)\b/i;
 // only for people already studying in that country (the german talent foundations; the japanese ones are marked below)
 const LOCAL = /studienwerk|cusanuswerk|federal training assistance|deutschlandstipendium|german academic scholarship foundation|hanns seidel|foundation of german business/i;
 const RESEARCH = /\b(research training program|a?g?rtp|hdr|higher degrees? by research|graduate research|research (stipend|student|scholar|degree|award)s?|phd|ph\.d|doctoral|doctorate)\b/i;
@@ -220,9 +224,12 @@ export function belongs(r: CatalogRow, w: Wants): boolean {
   if (r.details?.pamphlet_no) return false; // the japanese list for students who already live there
   const erasmus = /erasmus mundus/i.test(r.name);
   if (NAMELESS.test(r.name.trim()) || LOCAL.test(r.name) || (!erasmus && (GROUP.test(r.name) || NOT_A_DEGREE.test(r.name)))) return false;
+  const org = r.details?.organisation_type; // australia's own list holds schools and training colleges too
+  if (typeof org === "string" && !/universit|higher education/i.test(org)) return false;
   const enrolled = r.details?.enrolment_status; // "Future UQ student, Current UQ student"
   if (typeof enrolled === "string" && !/future/i.test(enrolled)) return false;
-  if (!r.full_funding && r.amount_period === "one_off" && r.amount_usd !== null && r.amount_usd < 2_000) return false;
+  // small and paid once, or paid we don't know how: not worth a place on a short list
+  if (!r.full_funding && !r.amount_period?.startsWith("per_") && r.amount_usd !== null && r.amount_usd < 2_000) return false;
   if (!r.levels.length) {
     const named = NAMED_LEVEL.filter(([rx]) => rx.test(r.name)).map(([, l]) => l);
     if (named.length && !named.includes(w.level)) return false;
@@ -266,6 +273,10 @@ export function scoreMatch(r: CatalogRow, w: Wants): { score: number; fit: Fit; 
     // amount_usd is a year's worth when the award is paid by the month, term or year; otherwise it's the whole of it
     const yearly = !!r.amount_period?.startsWith("per_");
     why.push(`${yearly ? "" : "worth "}about $${(Math.round(r.amount_usd / 100) * 100).toLocaleString("en-US")}${yearly ? " a year" : ""}`);
+  } else if (percentOff(r)) {
+    const off = percentOff(r)!;
+    score += off >= 50 ? 3 : off >= 25 ? 2 : 1;
+    why.push(`up to ${off}% off tuition`);
   }
   if (r.nationalities.length && r.nationalities.some((n) => w.citizenship.includes(n))) {
     score += 2;
@@ -296,6 +307,12 @@ export function scoreMatch(r: CatalogRow, w: Wants): { score: number; fit: Fit; 
   if (needs) why.push(`has ${needs}`.replace("has at least", "asks for at least"));
   const work = workAsked(r);
   if (work && (w.workYears ?? 0) < work) score -= 2;
+  // the same for one that's only for some programmes: behind the ones we know fit
+  const only = onlyFor(r);
+  if (only) {
+    score -= 1;
+    why.push(`only for ${only}`);
+  }
   const fit: Fit = score >= 6 ? "strong" : score >= 3 ? "possible" : "long_shot";
   return { score, fit, why: why.join("; ") || "matches your citizenship, level and destination" };
 }

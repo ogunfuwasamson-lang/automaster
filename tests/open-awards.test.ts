@@ -58,3 +58,21 @@ describe("every open award", () => {
     vi.useRealTimers();
   });
 });
+
+describe("the awards worth a student's time", () => {
+  const award = (id: string, r: object = {}) => ({
+    id, name: `Award ${id}`, sponsor: id, category: "scholarship", provider_type: "government", institution: null, amount_max: null, amount_usd: 10_000, currency: null, full_funding: null,
+    deadline: "2027-02-01", status: "open", host_countries: ["CA"], levels: ["master"], fields: [], nationalities: [], nationalities_excluded: [], intl_eligible: true, domestic_only: false, details: {}, ...r,
+  });
+  const student = { identity: { citizenship: "Ethiopia" }, goals: { study_level: "masters", fields: ["Accounting"] }, preferences: { regions: ["canada"] } };
+  it("keep the fully funded ones elsewhere in view when few in the places they chose pay for everything", async () => {
+    const { bestAwards } = await import("@/lib/funding-match");
+    const here = ["a", "b", "c", "d", "e", "f"].map((id) => award(id));
+    const abroad = ["x", "y", "z"].map((id) => award(id, { full_funding: true, host_countries: ["HU"] }));
+    const some = bestAwards([...here, ...abroad] as never, student, [], "2026-12-29");
+    expect(some.filter((m) => m.outside).map((m) => m.row.id)).toEqual(["x", "y"]);
+    expect(some.find((m) => m.outside)!.why).toContain("in Hungary, outside the places you chose");
+    const paid = here.map((r, i) => (i < 2 ? { ...r, full_funding: true } : r));
+    expect(bestAwards([...paid, ...abroad] as never, student, [], "2026-12-29").filter((m) => m.outside)).toEqual([]);
+  });
+});
