@@ -132,10 +132,10 @@ print("@@" + json.dumps([call(["US"], "by 01/03/2099"), call(["SE"], "by 1 March
 
 describe("how much of the tuition an award takes off, in its own words", () => {
   it("takes the most it can, and counts the whole fee as all of it", async () => {
-    const words = ["Tuition fee waiver covering 50 % of the tuition fee", "ranging from 10 % to 30% of the tuition fee", "The scholarship covers the full tuition fee", "Grants may cover part or all of the tuition fees", "a full or partial waiver of the tuition fee", "a guaranteed tuition discount of 60 percent", "does not cover the full tuition fee", "The scholarship covers only the tuition fee in part"];
+    const words = ["Tuition fee waiver covering 50 % of the tuition fee", "ranging from 10 % to 30% of the tuition fee", "The scholarship covers the full tuition fee", "Grants may cover part or all of the tuition fees", "a full or partial waiver of the tuition fee", "a guaranteed tuition discount of 60 percent", "does not cover the full tuition fee", "The scholarship covers only the tuition fee in part", "Provides full subsidies covering tuition and credit fees", "full waiving of tuition and credit fees", "Waiver of tuition and miscellaneous fees", "A tuition waiver of up to NTD 100,000", "A tuition and fees waiver", "50% tuition and fees waiver", "recipients are exempt from tuition and fees"];
     const r = await python(["-c", 'import sys,json; sys.path.insert(0,"scripts/funding"); import common; print(json.dumps([common.share_of_tuition(w) for w in json.load(sys.stdin)]))'], { input: JSON.stringify(words) });
     if (r.code !== 0) throw new Error(r.out);
-    expect(JSON.parse(r.out)).toEqual([50, 30, 100, 100, 100, 60, null, null]);
+    expect(JSON.parse(r.out)).toEqual([50, 30, 100, 100, 100, 60, null, null, 100, 100, 100, null, 100, 50, 100]);
   });
 });
 

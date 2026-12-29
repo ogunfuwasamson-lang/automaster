@@ -178,6 +178,18 @@ call("lse-phd-studentship", "LSE PhD Studentships", "London School of Economics 
      says={"name": "LSE PhD Studentships", "amount": "tenable for four years and cover full fees and an annual stipend",
            "eligibility": "available for high calibre students of all nationalities studying across all research areas at the School"},
      note="Decided from your PhD application. A few departments closed on 3 December: check yours first")
+call("kings-arts-humanities-phd", "Arts & Humanities PhD studentships", "King's College London", "https://www.kcl.ac.uk/news/kings-arts-humanities-phd-studentships-open-for-october-2027-entry",
+     host=["GB"], levels=["phd"], fields=["arts_humanities"], category="studentship", full=True, covers=["tuition", "stipend", "training"],
+     also=["https://www.kcl.ac.uk/artshums/doctoral-school/arts-humanities-studentships"], apply_url="https://www.kcl.ac.uk/artshums/doctoral-school/arts-humanities-studentships",
+     closes="Applications close at 5pm (GMT) on Friday 29 January 2027",
+     says={"name": "13 fully funded studentships", "amount": "The 13 fully funded studentships cover tuition fees, including international fees, and provide an annual stipend at the UKRI rate (£23,805, including London Weighting Allowance)",
+           "eligibility": "Both UK and international applicants are eligible, and up to 30% of studentships can be awarded to international applicants"},
+     note="Find a supervisor first: they have to approve your application before it's looked at. Four more studentships pay the fees alone")
+call("liss-dtp", "LISS DTP social science studentships", "London Interdisciplinary Social Science Doctoral Training Partnership", "https://liss-dtp.ac.uk/studentships/",
+     host=["GB"], levels=["phd"], fields=["social_sciences"], category="studentship", covers=["tuition", "stipend", "research costs"], also=["https://liss-dtp.ac.uk/"], at="King's College London", amount=(23805, 23805, "GBP", "per_year"),
+     closes="The application deadline is 20th January 2027", says={"name": "LISS DTP", "amount": "Full-time students receive a stipend of £23,805 (2026/27 rate) per annum, and their fees are paid",
+           "eligibility": "Fees for International students may not be paid in full"},
+     note="It's for a PhD at King's, Imperial or Queen Mary. Ask the university how much of the overseas fee it would pay before you apply")
 call("edinburgh-doctoral-college", "Edinburgh Doctoral College Scholarships", "University of Edinburgh", "https://www.eca.ed.ac.uk/scholarship/edinburgh-doctoral-college-scholarship", host=["GB"], levels=["phd"],
      category="studentship", full=True, covers=["tuition", "stipend"], fields=["arts_humanities", "social_sciences"], closes="Deadline 2 February 2027",
      says={"name": "Edinburgh Doctoral College Scholarship", "amount": "Tuition fees plus stipend at the UKRI level for 3.5 years", "eligibility": "Open to UK and Overseas students"},
@@ -721,6 +733,12 @@ call("st-olaf-international", "Grants and scholarships for international student
      says={"name": "International Student Grant", "amount": "Non-UWC students can receive up to 100% of tuition in St. Olaf institutional need based grants + merit scholarships",
            "eligibility": "Degree-seeking students are also automatically considered for international scholarships"},
      note="It can pay the tuition, not your room and meals. Merit awards need no form; for a need-based grant, send the free ISFAA form")
+call("iwu-merit", "Merit scholarships for international students", "Illinois Wesleyan University", "https://www.iwu.edu/international/scholarships.html",
+     host=["US"], levels=["bachelor"], how="automatic", covers=["tuition"], also=["https://www.iwu.edu/international/admission.html"], amount=(None, 38000, "USD", "per_year"),
+     closes="The preferred international application deadline for the fall semester is March 15th", year=2027,
+     says={"name": "Merit-Based Scholarships", "amount": "Students can receive up to $38,000 per year in merit scholarships and are renewable for up to four years",
+           "eligibility": "Students who complete the admissions application are automatically considered for scholarships"},
+     note="There's no separate form. For more help, send the CSS PROFILE by 1 March")
 call("usf-green-and-gold", "Green and Gold Waiver Awards for first-year international students", "University of South Florida",
      "https://www.usf.edu/admissions/international/admission-information/cost-of-attendance/scholarships.aspx", host=["US"], levels=["bachelor"], how="automatic",
      amount=(5000, 11000, "USD", "per_year"), covers=["tuition"], closes="complete the freshman application for Summer or Fall 2027 by January 15, 2027",
@@ -966,6 +984,60 @@ call("kaist-graduate", "KAIST Scholarship for international graduate students", 
      says={"name": "KAIST Scholarship", "amount": "The KAIST Scholarship covers full tuition fees and provides stipends, benefiting 94% of our international student body",
            "eligibility": "Open to international applicants for KAIST graduate programs"},
      note="Choose the KAIST Scholarship as your way of paying inside the application: there's no separate form")
+
+# taiwan's universities waive the fee for the foreign students they want most, asked for inside the course application
+call("nthu-bachelor", "NTHU International Student Scholarship for undergraduates", "National Tsing Hua University",
+     "https://oga.site.nthu.edu.tw/var/file/524/1524/img/4520/ApplicationGuidelinesforFall2027(UG).pdf", host=["TW"], levels=["bachelor"], category="fee_waiver", covers=["tuition", "stipend"],
+     apply_url="https://apply.nthu.edu.tw/", closes="The deadline to apply is January 25", year=2027,
+     says={"name": "NTHU International Student Scholarship for Fall 2027 Prospective Students",
+           "amount": "Provides full subsidies covering tuition, miscellaneous fees and Full Scholarship 獎學金種類 credit fees, and includes a monthly living allowance NTD 5000",
+           "eligibility": "An individual of foreign nationality, who has never held Republic of China"},
+     note="There are two kinds: the whole fee with a small monthly allowance, or the whole fee alone. It's for up to four years, one year at a time. The form closes at 15:00 Taiwan time")
+call("nthu-graduate", "NTHU International Student Scholarship for master's and PhD students", "National Tsing Hua University",
+     "https://oga.site.nthu.edu.tw/var/file/524/1524/img/NTHU_Scholarship_Regulation_20230414.pdf", host=["TW"], levels=["master", "phd"], category="fee_waiver", covers=["tuition", "stipend"],
+     also=["https://apply.nthu.edu.tw/en/article/215-admission"], apply_url="https://apply.nthu.edu.tw/en/article/215-admission", opens="2026-12-15", closes="Application Deadline: 3:00 p.m., February 25, 2027",
+     says={"name": "National Tsing Hua University International Students Scholarship", "amount": "Type A: Full Scholarship (Monthly stipend + Tuition fee waiver): A fixed lump sum will be disbursed based on University regulations and recipients are exempt from tuition and fees",
+           "eligibility": "Priority is given to the applicants of master’s and doctorate programs"},
+     note="Ask for it inside the course application. Some students get the fee waiver alone. It lasts up to two years for a master's and five for a PhD")
+call("ncku-elite-phd", "NCKU Elite Doctoral Scholarship", "National Cheng Kung University", "https://oia.ncku.edu.tw/p/404-1032-229890.php?Lang=en",
+     host=["TW"], levels=["phd"], category="fee_waiver", how="automatic", covers=["tuition", "stipend"], also=["https://oia.ncku.edu.tw/p/404-1032-229817.php?Lang=en"], opens="2026-12-11", closes="Application Deadline March 3, 2027",
+     says={"name": "NCKU Elite Doctoral Scholarship", "amount": "Full waiver of tuition and miscellaneous fees (including basic credit fees), along with a monthly stipend of up to NT$25,000",
+           "eligibility": "Eligibility: Full-time PhD students in years 1-4 of their program"},
+     note="There's no form: the department puts names forward from the PhD applications. Write to a professor there first")
+call("ncku-distinguished", "NCKU Distinguished International Student Scholarship", "National Cheng Kung University", "https://oia.ncku.edu.tw/p/404-1032-229890.php?Lang=en",
+     host=["TW"], levels=["bachelor", "master"], category="fee_waiver", how="automatic", covers=["tuition"], also=["https://oia.ncku.edu.tw/p/404-1032-229817.php?Lang=en"], opens="2026-12-11", closes="Application Deadline March 3, 2027",
+     says={"name": "NCKU Distinguished International Student Scholarship", "amount": "Waiver of tuition and miscellaneous fees (including basic credit fees)",
+           "eligibility": "Newly admitted undergraduate, master's, and Ph.D. students"},
+     note="There's no form: every new application is considered. Undergraduates get the tuition waived. Some colleges add a monthly allowance, and master's applicants are interviewed")
+call("nsysu-outstanding", "NSYSU Scholarships for Outstanding International Students", "National Sun Yat-sen University", "https://oia.nsysu.edu.tw/p/412-1308-20573.php?Lang=en",
+     host=["TW"], levels=["master", "phd"], category="fee_waiver", covers=["tuition", "stipend"], opens="2027-01-15", closes="Fall entry: January 15–March 15", year=2027,
+     says={"name": "NSYSU Scholarships for Outstanding International Students", "amount": "A tuition and fees waiver. A monthly stipend of TWD 15,000",
+           "eligibility": "Select “Yes” for the scholarship option in the online degree application system"},
+     note="A PhD gets the monthly stipend too, for up to three years, and needs a professor there to agree first. A master's gets the fee waiver for up to two years")
+call("ntut-graduate", "NTUT International Graduate Student Scholarship", "National Taipei University of Technology", "https://oia.ntut.edu.tw/p/412-1032-13793.php?Lang=en",
+     host=["TW"], levels=["master", "phd"], category="fee_waiver", covers=["tuition", "stipend"], also=["https://oia.ntut.edu.tw/p/412-1032-13828.php?Lang=en"], opens="2026-12-01", closes="Application period: Dec. 1, 2026 to Mar. 10, 2027",
+     says={"name": "NTUT International Graduate Student Scholarship", "amount": "1st year — Full tuition waiver + NT$6,000 monthly stipend",
+           "eligibility": "Tuition waiver and stipend for outstanding international and overseas Chinese master’s students"},
+     note="Ask for it inside the course application. That's the master's amount; a PhD gets the whole fee and NT$12,000 a month for up to four years")
+call("ntut-president-award", "NTUT President Award for new international undergraduates", "National Taipei University of Technology", "https://oia.ntut.edu.tw/p/412-1032-13793.php?Lang=en",
+     host=["TW"], levels=["bachelor"], category="fee_waiver", covers=["tuition", "stipend"], also=["https://oia.ntut.edu.tw/p/412-1032-13828.php?Lang=en"], opens="2026-12-01", closes="Application period: Dec. 1, 2026 to Mar. 10, 2027",
+     says={"name": "NTUT International Undergraduate Student Scholarship: President Award", "amount": "1 year — Full tuition waiver + Monthly stipend NT$8,000 or NT$15,000",
+           "eligibility": "For outstanding new international freshmen selected by departments/colleges"},
+     note="It's for the first year. Ask for it inside the course application")
+call("nycu-new-students", "NYCU International Student Scholarship", "National Yang Ming Chiao Tung University",
+     "https://mse.nycu.edu.tw/wp-content/uploads/2024/01/NYCU_ScholarshipRegulationlatest-version.pdf", host=["TW"], levels=["bachelor", "master", "phd"], category="fee_waiver", covers=["tuition", "stipend"],
+     also=["https://oia.nycu.edu.tw/oia/en/app/artwebsite/view?module=artwebsite&id=785&serno=07d9ede2-e896-4efe-a671-2b86dbc2a0d8",
+           "https://oia.nycu.edu.tw/oia/en/app/data/view?id=792&module=nycu0012&serno=0f046f83-4147-4ec7-8921-bbaccd8c678f"],
+     apply_url="https://oia.nycu.edu.tw/oia/en/app/data/view?id=792&module=nycu0012&serno=0f046f83-4147-4ec7-8921-bbaccd8c678f", opens="2026-12-20", closes="Online application system deadline: AM 11:59, March 15, 2027",
+     says={"name": "NYCU International Student Scholarship", "amount": "full waiving of tuition and credit fees",
+           "eligibility": "New students with outstanding grades who have not received scholarships or grants from the Taiwan government"},
+     note="Ask for it inside the course application. Each department decides who gets the fee waived, a monthly allowance, or both")
+call("ntu-on-admission", "NTU Scholarship for International Degree Students", "National Taiwan University", "https://isss.ntu.edu.tw/finances/scholarships/",
+     host=["TW"], levels=["bachelor", "master", "phd"], category="fee_waiver", covers=["tuition", "stipend"], also=["https://admissions.ntu.edu.tw/apply/degree-students/international-students/"],
+     apply_url="https://admissions.ntu.edu.tw/apply/degree-students/international-students/", opens="2026-12-01", closes="Open Application Period: December 1, 2026 (11AM) – January 28, 2027 (4PM)", amount=(8000, 8000, "TWD", "per_month"),
+     says={"name": "NTU Scholarship for International Degree Student", "amount": "Tuition waiver and monthly stipend of NT 8,000 Note: Tuition fees of up to NTD 100,000 will be waived",
+           "eligibility": "If you are interested in applying to NTU and for the NTU Scholarship, please refer to: Overseas Student Admissions"},
+     note="Ask for it inside the course application. It takes up to NT$100,000 off the fee, not the credit fees, for up to four years, or two for a master's")
 
 # the chinese government's scholarship, asked for through a university (type B). it pays the same everywhere: tuition, a room,
 # insurance and an allowance of 3,000 yuan a month for a master's, 3,500 for a doctorate. each university has its own closing date
