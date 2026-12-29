@@ -133,13 +133,19 @@ const COMMANDS = [
 // once an hour (api/worker): Telegram knows where to send messages, and the bot's page says what it does. a new token
 // therefore starts working by itself, with nobody typing it anywhere else
 export async function keepTelegram(): Promise<boolean> {
-  if (!telegramReady()) return false;
+  if (!TOKEN()) return false; // no bot here
+  // a token pasted with something missing or something extra would otherwise look like no bot at all
+  if (!telegramReady()) throw new Error("TELEGRAM_BOT_TOKEN doesn't look like a token from @BotFather: digits, a colon, then letters");
   await call("setWebhook", { url: `${SITE.url}/api/telegram/webhook`, secret_token: secret(), allowed_updates: ["message", "callback_query", "my_chat_member"] });
-  const said = await call<{ description?: string }>("getMyDescription");
-  if (said.description !== DESCRIPTION) {
-    await call("setMyDescription", { description: DESCRIPTION });
-    await call("setMyShortDescription", { short_description: ABOUT });
-    await call("setMyCommands", { commands: COMMANDS });
-  }
+  // each is looked at by itself: with the first one already typed in @BotFather, the other two were never filled in
+  // (29 dec 2026), and Telegram takes no ad for a bot without its "about" text
+  const [said, about, menu] = await Promise.all([
+    call<{ description?: string }>("getMyDescription"),
+    call<{ short_description?: string }>("getMyShortDescription"),
+    call<{ command: string; description: string }[]>("getMyCommands"),
+  ]);
+  if (said.description !== DESCRIPTION) await call("setMyDescription", { description: DESCRIPTION });
+  if (about.short_description !== ABOUT) await call("setMyShortDescription", { short_description: ABOUT });
+  if (menu.map((c) => `${c.command} ${c.description}`).join() !== COMMANDS.map((c) => `${c.command} ${c.description}`).join()) await call("setMyCommands", { commands: COMMANDS });
   return true;
 }

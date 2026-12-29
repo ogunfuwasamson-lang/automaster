@@ -154,6 +154,27 @@ describe("only Telegram is listened to", () => {
     for (const s of [ABOUT, DESCRIPTION, onText(null, "/start").say!.text, onText(null, "/help").say!.text]) expect(s).toContain("from your first application to your first day in school");
   });
 
+  it("fills in each part of the bot's page by itself, and says when the token is wrong", async () => {
+    const { ABOUT, DESCRIPTION, keepTelegram } = await import("@/lib/telegram");
+    const said: string[] = [];
+    // the description was typed in @BotFather already; the "about" text and the commands weren't
+    const has: Record<string, unknown> = { getMyDescription: { description: DESCRIPTION }, getMyShortDescription: { short_description: "" }, getMyCommands: [] };
+    vi.stubGlobal("fetch", async (url: string, init: { body: string }) => {
+      const method = url.split("/").pop()!;
+      said.push(method);
+      if (method === "setMyShortDescription") expect(JSON.parse(init.body)).toEqual({ short_description: ABOUT });
+      return { json: async () => ({ ok: true, result: has[method] ?? true }) };
+    });
+    expect(await keepTelegram()).toBe(true);
+    expect(said).toContain("setWebhook");
+    expect(said.filter((m) => /^setMy/.test(m)).sort()).toEqual(["setMyCommands", "setMyShortDescription"]);
+    vi.stubEnv("TELEGRAM_BOT_TOKEN", "Use this token: 123");
+    await expect(keepTelegram()).rejects.toThrow(/doesn't look like a token/);
+    vi.stubEnv("TELEGRAM_BOT_TOKEN", "");
+    expect(await keepTelegram()).toBe(false);
+    vi.unstubAllGlobals();
+  });
+
   it("answers without a sign-in", () => {
     expect(isPublicPath("/api/telegram/webhook")).toBe(true);
     expect(isPublicPath("/api/telegram")).toBe(false);
