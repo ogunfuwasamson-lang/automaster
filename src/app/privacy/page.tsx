@@ -43,11 +43,18 @@ export default function Privacy() {
           <li><strong>If the app breaks.</strong> Apple or Google may send us a report of where in the app it happened, if you let them. A test copy of the app sends us that report itself. It has the kind of phone and the place in the app, never what was on the screen.</li>
         </ul>
       </section>
+      <section id="telegram">
+        <h2>The Telegram bot</h2>
+        <p>
+          Our bot on Telegram asks what you want to study and where, and shows programmes that fit. It works without an account. We keep your answers, the number Telegram gives your chat with us, and which advert or link brought you. We don&apos;t keep your name, username or phone number. Your messages pass through Telegram, under its own privacy policy. Send /stop to delete what we keep.
+        </p>
+      </section>
       <section>
         <h2>How long we keep it</h2>
         <ul>
           <li>Your account, profile, documents and applications: until you <Link href="/delete-account">delete your account</Link>, or ask us to. The second copy of a file goes within 31 days of the file being deleted, and the database&apos;s daily backups are replaced after 7.</li>
           <li>Page visits (which pages were opened, from where, on what kind of device): 13 months.</li>
+          <li>What you tell the Telegram bot: until you send /stop or block it, or 13 months after you last used it.</li>
           <li>The full text of each request to our AI models and of its reply: 90 days. After that we keep only which model was used, how much it was used and what it cost.</li>
           <li>Records of the background work the agents did (each step they queued and how it ended): 90 days after it finished.</li>
           <li>The live browser&apos;s pictures and what you type in it: deleted when the session closes, and within a day if a session is cut off.</li>

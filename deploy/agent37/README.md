@@ -110,3 +110,6 @@ push to main updates the same instance. Open `https://ivyward-<instance-id>.agen
 - The Supabase `pg_cron` ping to `/api/worker` can stay on as a backup (jobs are locked, so a second ping is harmless).
 - Meta's WhatsApp webhook points at `https://tryivyward.com/api/whatsapp/webhook`, with the same verify token as
   `WHATSAPP_VERIFY_TOKEN`.
+- The Telegram bot's webhook needs no setting up by hand: with `TELEGRAM_BOT_TOKEN` saved, the worker points it at
+  `https://tryivyward.com/api/telegram/webhook` every hour. To change the token, use /revoke in @BotFather, save the new
+  one and deploy.

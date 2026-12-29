@@ -15,7 +15,7 @@ audit's fixes, migrations to 0058).
 | `src/components/` | React components, grouped by area |
 | `src/content/` | Written library content (guides, university notes, glossary) |
 | `src/middleware.ts` | Sign-in gate; lists the public paths |
-| `supabase/migrations/` | Database schema, numbered (`0001_init.sql` to `0059`: 60 files, as 0013 was never used and 0043 and 0044 have two files each); `cron.sql` schedules the worker from `pg_cron` (a backup to Agent37's scheduler) |
+| `supabase/migrations/` | Database schema, numbered (`0001_init.sql` to `0060`: 61 files, as 0013 was never used and 0043 and 0044 have two files each); `cron.sql` schedules the worker from `pg_cron` (a backup to Agent37's scheduler) |
 | `supabase/functions/` | Edge functions that load the institution registries into `hed_institutions` (`import-hed`, `import-ipeds`, `import-ofs`) |
 | `extension/` | The Chrome extension (built from source by `scripts/build-extension.mjs`, `npm run build:extension`) |
 | `phone/` | The form engine for the phone apps (built by `scripts/build-phone.mjs`, `npm run build:phone`), and the made-up school people can watch it fill in (`phone/demo/`) |
@@ -347,6 +347,15 @@ Questions and documents:
 | `components/whatsapp/link-whatsapp.tsx`, `app/onboarding/wizard.tsx` | The linking card and the setup wizard |
 | `agents/whatsapp.ts` | Work too slow for the webhook |
 
+## Telegram
+
+| File | Role |
+|---|---|
+| `lib/telegram-flow.ts` | The bot's conversation: the three questions, their matches, the scholarships a passport opens. Pure |
+| `lib/telegram.ts` | Sending and receiving, the row kept per chat (`telegram_people`), and `keepTelegram()`, which the worker runs every hour to point Telegram at the webhook |
+| `app/api/telegram/webhook/route.ts` | Every message and tap, checked with the word Telegram sends back in a header |
+| `0060_telegram_bot.sql` | `telegram_people`: one row per chat, read and written only by the server |
+
 ## Growth, creators and broadcasts
 
 | File | Role |
@@ -470,6 +479,7 @@ accounts are listed in `lib/team.ts`. Staff verdicts on catalog records are save
 | `monid.test.ts`, `scam.test.ts`, `markdown-safe.test.ts` | The Monid client, scam signals, safe markdown |
 | `evals.test.ts`, `evals-pages.test.ts` | Real portal questions and saved stop pages; `evals/baseline.json` only moves up |
 | `whatsapp*.test.ts`, `setup-steps.test.ts`, `setup-funnel.test.ts` | WhatsApp sign-up, Connect, follow-ups and signing; codes that work once (`whatsapp-safety.test.ts`); setup's screens, and that none of them holds anyone |
+| `telegram.test.ts` | The Telegram bot: every path through its questions, what it says, links and their ad, escaping, Telegram's size limits, and that only Telegram is listened to |
 | `pause-resume.test.ts` | Pausing and resuming keeps every job and its place in line; papers with nobody reading them |
 | `engine-submit.test.ts`, `orphan-runs.test.ts`, `made-up-host.test.ts`, `extension-capture.test.ts`, `plain-note.test.ts` | What counts as submitted, a bot check or a payment page; runs nobody is working on; links to sites that don't exist; the extension's pictures; the notes' wording |
 | `funding-*.test.ts` | The funding catalog's rules, rechecks, public pages and the student's statuses |

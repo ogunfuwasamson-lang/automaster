@@ -26,6 +26,7 @@ export const PUBLIC = [
   "/api/billing/apple", // App Store notifications (signed by Apple; lib/apple-store checks every one)
   "/api/billing/google", // Google Play notifications from Pub/Sub (a secret token in the address; lib/google-store asks Google about every one)
   "/api/whatsapp/webhook", // Meta's WhatsApp webhook (signed with the app secret, no cookie)
+  "/api/telegram/webhook", // the Telegram bot's messages (a secret word only Telegram has, in a header, no cookie; lib/telegram)
   "/api/mail/push", // Gmail push notifications from Pub/Sub (a secret token in the address, no cookie; lib/gmail-push)
   "/pricing",
   "/how-it-works",

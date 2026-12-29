@@ -10,6 +10,7 @@
 #   WHATSAPP_TOKEN       the Flolyt system user's token for the FLOLYT TECH app (WhatsApp Cloud API)
 #   WHATSAPP_APP_SECRET  FLOLYT TECH's app secret (checks Meta's signature on incoming WhatsApp messages)
 #   WHATSAPP_VERIFY_TOKEN  the phrase typed in the app's webhook settings, so Meta can confirm the webhook
+#   TELEGRAM_BOT_TOKEN   the Telegram bot's token from @BotFather (lib/telegram.ts). without it the bot is off
 #   BREVO_API_KEY        Brevo's API key: the second email provider when Resend's free quota runs out (lib/mailer.ts)
 #   AWS_SES_REGION, AWS_SES_ACCESS_KEY_ID, AWS_SES_SECRET_ACCESS_KEY  Amazon SES, the third email provider (lib/ses.ts)
 #   EMAIL_PROVIDERS      optional order, e.g. "ses,brevo,resend"
@@ -85,6 +86,7 @@ jobs:
           OVERRIDE_WHATSAPP_TOKEN: ${{ secrets.WHATSAPP_TOKEN }}
           OVERRIDE_WHATSAPP_APP_SECRET: ${{ secrets.WHATSAPP_APP_SECRET }}
           OVERRIDE_WHATSAPP_VERIFY_TOKEN: ${{ secrets.WHATSAPP_VERIFY_TOKEN }}
+          OVERRIDE_TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           OVERRIDE_BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
           OVERRIDE_AWS_SES_REGION: ${{ secrets.AWS_SES_REGION }}
           OVERRIDE_AWS_SES_ACCESS_KEY_ID: ${{ secrets.AWS_SES_ACCESS_KEY_ID }}
@@ -102,7 +104,7 @@ jobs:
           umask 077
           printf '%s\n' "$ENV_FILE" > deploy/agent37/env.production
           # a separately saved key wins over the one inside AGENT37_ENV
-          for name in SUPABASE_SERVICE_ROLE_KEY NEXT_PUBLIC_SUPABASE_ANON_KEY COMPOSIO_API_KEY GOOGLE_PICKER_KEY WHATSAPP_TOKEN WHATSAPP_APP_SECRET WHATSAPP_VERIFY_TOKEN BREVO_API_KEY AWS_SES_REGION AWS_SES_ACCESS_KEY_ID AWS_SES_SECRET_ACCESS_KEY EMAIL_PROVIDERS MONID_API_KEY UNOSEND_API_KEY GMAIL_PUSH_TOPIC GMAIL_PUSH_TOKEN APPLE_SIGNIN_KEY APPLE_PUSH_KEY GOOGLE_APP_ACCOUNT GOOGLE_PLAY_PUSH_TOKEN; do
+          for name in SUPABASE_SERVICE_ROLE_KEY NEXT_PUBLIC_SUPABASE_ANON_KEY COMPOSIO_API_KEY GOOGLE_PICKER_KEY WHATSAPP_TOKEN WHATSAPP_APP_SECRET WHATSAPP_VERIFY_TOKEN TELEGRAM_BOT_TOKEN BREVO_API_KEY AWS_SES_REGION AWS_SES_ACCESS_KEY_ID AWS_SES_SECRET_ACCESS_KEY EMAIL_PROVIDERS MONID_API_KEY UNOSEND_API_KEY GMAIL_PUSH_TOPIC GMAIL_PUSH_TOKEN APPLE_SIGNIN_KEY APPLE_PUSH_KEY GOOGLE_APP_ACCOUNT GOOGLE_PLAY_PUSH_TOKEN; do
             val=$(printenv "OVERRIDE_$name" || true)
             [ -z "$val" ] && continue
             # a wrong Supabase key would take the site down: try it first, and keep the one in AGENT37_ENV if it fails.
