@@ -111,13 +111,15 @@ export function bestAwards(rows: CatalogRow[], profile: ProfileLike, schools: st
       .sort((a, b) => b.score - a.score || (a.row.deadline ?? "9").localeCompare(b.row.deadline ?? "9") || a.row.name.localeCompare(b.row.name)),
   );
   const mine = rank(w).slice(0, limit);
-  if (mine.length >= ENOUGH || !w.hosts.length) return mine;
-  // there's little where they want to study: the ones that pay for everything somewhere else, with a date to work to,
-  // are worth knowing about, and each says where it is
+  if (!w.hosts.length) return mine;
+  // there's little where they want to study, or little of it pays for everything: the ones that do somewhere else, with
+  // a date to work to, are worth knowing about, and each says where it is
+  const paid = mine.filter((m) => m.row.full_funding && m.row.deadline).length;
+  if (mine.length >= ENOUGH && paid >= 2) return mine;
   const have = new Set(mine.map((m) => sameAward(m.row)));
   const others = rank({ ...w, hosts: [] })
     .filter((m) => m.row.full_funding && m.row.deadline && !have.has(sameAward(m.row)))
-    .slice(0, 4)
+    .slice(0, mine.length < ENOUGH ? 4 : 2)
     .map((m): CatalogMatch => {
       const at = m.row.host_countries.length === 1 ? place(m.row.host_countries[0]) : null;
       return { ...m, fit: "possible", outside: true, why: `${m.why}; ${at ? `in ${at}, ` : ""}outside the places you chose` };

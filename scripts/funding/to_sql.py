@@ -181,9 +181,89 @@ def unique_slugs(records, source):
     return records
 
 
+# a university's award can be for students who are already there: "be completing your first year", "have completed at least
+# 12 units", "a continuing student". someone who has yet to get in can't apply for those, so they're marked the way the
+# University of Queensland's own list marks them, and lib/funding-catalog.ts keeps them off a new student's list. an
+# award whose words also mention new students isn't marked
+_N = r"(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|twelve|fourteen|sixteen)"
+_YEAR = r"(?:first|second|third|fourth|fifth|final|1st|2nd|3rd|4th|penultimate|last|later|clinical|honou?rs)"
+_THERE = r"(?:current|continuing|existing|returning)\b[^.;\n]{0,40}\bstudents?\b(?![^.;\n]{0,30}\b(?:need|may|can|must)\b)"
+ALREADY = re.compile("|".join([
+    r"\b(?:is|are|be|students?|a) (?:a )?(?:currently|already) (?:be )?(?:enrol+ed|undertaking|completing|studying)\b",
+    rf"\b(?:be|is|are) (?:a |an )?{_THERE}",
+    rf"(?:^|[;:.])\W*(?:a |an )?{_THERE}",
+    rf"\b(?:be|are|is) (?:completing|entering|undertaking|in|enrol+ed in) (?:your |their |the |a )*{_YEAR}[- ]years?\b(?! of (?:(?:a|an|your|their) |)(?:high|secondary|bachelor|undergraduate|first degree))",
+    rf"\b(?:have|has|having) (?:successfully |already )?completed (?:at least |a minimum of |a total of |a minimum |between |the first |the |your |their |approximately )*{_N}\b[^.;\n]{{0,24}}\b(?:credit points?|units?|points|credits|years?|semesters?|terms?|trimesters?|subjects|courses)\b",
+    r"\bbe enrol+ed in the doctor of (?:medicine|dental surgery|physiotherapy|veterinary medicine|optometry)\b",
+    r"\bbe completing (?:a|your|their) degree in the faculty\b",
+    r"\b(?:study|studies|degree|diploma|economics)\b[^.;\n]{0,110}\bat an overseas (?:university|institution)\b",  # for its own graduates who go abroad
+]), re.I | re.M)
+NEWCOMERS = re.compile(
+    r"\bcommencing\b|\bnew (?:and|or|to)\b|\bnew students?\b|\bfuture (?:\w+ )?students?\b|\bprospective\b|\bapplicants?, or\b|\bexternal applicants?\b"
+    r"|\bintend(?:ing)? to (?:enrol|start|commence|study)\b|\bwill be enrol+(?:ed|ing)\b|\bnot (?:be |have been )?(?:a |an )?(?:currently |previously |current |existing )"
+    r"|\boffer (?:of|to|for)\b|\breceive(?:s|d)? an offer|\bhigh school|\bsecondary school|\byear 12\b", re.I)
+
+
+# an award for the citizens of some countries says which in its own words ("be a citizen of Japan, South Korea, Taiwan
+# or Thailand"). Australia's national list often leaves its own field for them empty, or names one of them, and the
+# award then looked open to everybody (28 Dec 2026: about 40 did)
+_places = json.load(open(os.path.join(HERE, "countries.json"), encoding="utf-8"))
+_regions = json.load(open(os.path.join(HERE, "regions.json"), encoding="utf-8"))
+_PLACE = {n.lower(): [code] for code, c in _places.items() for n in c["names"] if len(n) > 3 or n in ("USA",)}
+_PLACE.update({"prc": ["CN"], "p.r. china": ["CN"], "png": ["PG"], "uae": ["AE"]})
+_GROUP = [(r"(?:sub-saharan )?africa(?:n)?", "africa"), (r"asean", "asean"), (r"south[- ]?east asia(?:n)?", "asean"), (r"south asia(?:n)?", "south_asia"), (r"latin america(?:n)?", "latin_america"),
+          (r"middle east(?:ern)?", "middle_east"), (r"(?:the )?(?:eu|european union|european)", "eu"), (r"(?:the )?pacific(?: islands?)?", "pacific")]
+_GROUP = [(re.compile(rf"(?:any |all |the |eligible )*(?:countr(?:y|ies) (?:in|of|from|across|within) (?:the )?)?{rx}(?: region| regions| countries| nations| states)?(?![a-z])", re.I), k) for rx, k in _GROUP]
+_NAMES = re.compile("(?:the )?(" + "|".join(re.escape(n) for n in sorted(_PLACE, key=len, reverse=True)) + r")(?![a-z])", re.I)
+_CITIZEN = re.compile(r"(?<!who are )(?<!not a )(?<!not )\b(?:a |an )?(?:citizens?(?:hip)?(?: (?:or|and|and/or) permanent residents?)?|nationals?|passport holders?) (?:of|from) ", re.I)
+_STUDENT = re.compile(r"\b(?:for|to|support|encourage|enable|assist|attract|reward|new|talented|outstanding|high-achieving|commencing|international|a) (?:a |an |new |talented |outstanding |high-achieving |commencing |prospective |international |eligible )*(?:students?|applicants?) (?:of|from) ", re.I)
+
+
+def people_in(words):
+    """the ISO codes of the countries an award's own words limit it to; [] when they name none"""
+    out = set()
+    for rx in (_CITIZEN, _STUDENT):
+        for m in rx.finditer(words):
+            at, found = m.end(), set()
+            while True:
+                step = re.compile(r"(?:\s|,|/|&|\band\b|\bor\b|\beither\b)*").match(words, at).end()
+                hit = _NAMES.match(words, step)
+                group = next(((g.match(words, step), k) for g, k in _GROUP if g.match(words, step)), None)
+                if group and (not hit or group[0].end() > hit.end()):
+                    found.update(_regions[group[1]])
+                    at = group[0].end()
+                elif hit:
+                    found.update(_PLACE[hit.group(1).lower()])
+                    at = hit.end()
+                else:
+                    break
+            out |= found
+        if out:
+            break  # what it says about citizens decides; students "from" somewhere only when it says nothing about them
+    return sorted(out)
+
+
+def mark_people(records):
+    """who a university's award is really for, from its own words: the countries it's limited to, and whether it's only
+    for students who are already there"""
+    n = 0
+    for r in records:
+        if r.get("provider_type") != "university" or r.get("intl_eligible") is not True:
+            continue
+        words = " ; ".join(x for x in (r.get("eligibility"), r.get("description")) if x)
+        if ALREADY.search(words) and not NEWCOMERS.search(words):
+            r["details"] = {**(r.get("details") or {}), "enrolment_status": "Current student"}
+            n += 1
+        said, had = set(people_in(words)) - set(r.get("host_countries") or []), set(r.get("nationalities") or [])
+        if said and (not had or had < said):
+            r["nationalities"] = sorted(said)
+            n += 1
+    return n
+
+
 def prepared(key):
-    """a source's records as they're loaded: its file or parts, the hand checks, one slug each, then this year's dates and
-    the rounds that are over. load_api.py uses the same, so the two ways of loading can't differ."""
+    """a source's records as they're loaded: its file or parts, the hand checks, one slug each, who each award is
+    really for read from its own words, then this year's dates and the rounds that are over. load_api.py uses the same, so the two ways of loading can't differ."""
     parts = os.path.join(DATA, key)
     files = sorted(os.path.join(parts, n) for n in os.listdir(parts) if n.startswith("part-")) if os.path.isdir(parts) else []
     records = []
@@ -192,6 +272,7 @@ def prepared(key):
             records.extend(json.loads(line) for line in f)
     reviews = reviews_for(key)
     records = unique_slugs(apply_reviews(records, reviews), key)
+    mark_people(records)
     return records, reviews, apply_dates(key, records)
 
 

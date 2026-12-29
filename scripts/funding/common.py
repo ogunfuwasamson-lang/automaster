@@ -256,13 +256,7 @@ def country_name(code):
     return (COUNTRIES.get(code or "") or {}).get("name")
 
 
-REGIONS = {
-    "africa": ["DZ", "AO", "BJ", "BW", "BF", "BI", "CV", "CM", "CF", "TD", "KM", "CG", "CD", "CI", "DJ", "EG", "GQ", "ER", "SZ", "ET", "GA", "GM", "GH", "GN",
-               "GW", "KE", "LS", "LR", "LY", "MG", "MW", "ML", "MR", "MU", "MA", "MZ", "NA", "NE", "NG", "RW", "ST", "SN", "SC", "SL", "SO", "ZA", "SS", "SD", "TZ",
-               "TG", "TN", "UG", "ZM", "ZW"],
-    "eu": ["AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI",
-           "ES", "SE"],
-}
+REGIONS = json.load(open(os.path.join(HERE, "regions.json"), encoding="utf-8"))
 
 
 # ---------- money ----------

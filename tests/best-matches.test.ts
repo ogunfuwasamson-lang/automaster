@@ -49,11 +49,13 @@ describe("the two scholarships", () => {
     expect(awardLine(award({}))).toBe("Full funding: tuition and a living allowance. For citizens of Ethiopia and some other countries.");
     expect(awardLine(award({ full: false, amountUsd: 15875, covers: ["tuition"], who: null }))).toBe("Worth about $15,900.");
     expect(awardLine(award({ full: false, covers: [], who: "Open to international students." }))).toBe("Open to international students.");
+    expect(awardLine(award({ full: false, covers: ["tuition"], off: 30, who: null }))).toBe("Takes up to 30% off tuition.");
   });
   it("says what else it asks for, and when it isn't where they wanted to study", () => {
     const line = (a: Partial<BestAward>) => awardLine(award({ covers: [], who: null, ...a }));
     expect(line({ needs: "at least 3 years of work experience" })).toBe("Full funding. It asks for at least 3 years of work experience.");
     expect(line({ needs: "an age limit you'll need to check" })).toBe("Full funding. It has an age limit you'll need to check.");
+    expect(line({ only: "programmes with a thesis", needs: "at least 3 years of work experience" })).toBe("Full funding. It's only for programmes with a thesis. It asks for at least 3 years of work experience.");
     expect(line({ nominated: true })).toBe("Full funding. Your own country has to nominate you too, and it can close earlier.");
     expect(line({ outside: "Hungary" })).toBe("Full funding. It's in Hungary, outside the places you chose, but it pays for everything.");
     expect(line({ automatic: true })).toBe("Full funding. It's decided from your application for a place, so there's no extra form.");

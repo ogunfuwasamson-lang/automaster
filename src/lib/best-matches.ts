@@ -5,7 +5,7 @@ import { levelDoubt } from "@/lib/level-check";
 import { calledFrom } from "@/lib/names";
 import { cleanName } from "@/lib/match-rules";
 import { instantMatches } from "@/lib/matches";
-import { asksFor, isoOf, wantsOf, type CatalogRow } from "@/lib/funding-catalog";
+import { asksFor, isoOf, onlyFor, percentOff, wantsOf, type CatalogRow } from "@/lib/funding-catalog";
 import { bestAwards, openAwards, place, placeAwards, studentSchools, type CatalogMatch } from "@/lib/funding-match";
 import { bestEmail, bestText, pickAwards, pickProgrammes, type Best, type BestAward, type BestProgramme } from "@/lib/best-rules";
 import { emailHtml } from "@/lib/email-layout";
@@ -104,10 +104,12 @@ function awardOf(m: CatalogMatch, x: Extra | undefined, iso: string | null, work
     opens: x?.opens_on ?? null,
     full: r.full_funding === true,
     amountUsd: r.amount_usd,
+    off: percentOff(r),
     covers: x?.covers ?? [],
     who: mine ? `For citizens of ${mine}${r.nationalities.length > 1 ? " and some other countries" : ""}.` : r.nationalities.length || r.intl_eligible !== true ? null : "Open to international students.",
     score: m.score,
     needs: asksFor(r, { workYears }),
+    only: onlyFor(r),
     nominated: x?.application_mode === "nomination",
     anytime: r.status === "rolling",
     automatic: x?.application_mode === "automatic",
