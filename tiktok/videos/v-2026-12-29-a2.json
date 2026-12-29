@@ -1,0 +1,32 @@
+{
+  "id": "v-2026-12-29-a2",
+  "kind": "hook-demo",
+  "title": "january deadline and you haven't asked your referees yet",
+  "caption": "january deadline and no referee yet? ask today, by call if you can, then follow up by email. send each one a short packet: the programmes and deadlines, your CV, your draft statement and 3 or 4 specific things you did with them. enter their names in each application form early so the request link goes out, and check a week before each deadline that the letter arrived. many programmes accept letters a few days after the deadline, but ask the admissions office first ✉️ from ivyward's guide to recommendation letters\n\n#recommendationletter #gradschool #mastersabroad #phd #studyabroad #internationalstudents #studytok",
+  "ai_people": true,
+  "facts": "Site guide tryivyward.com/guides/letters-of-recommendation (src/content/guides/recommendations.ts on main, updated 31 Oct 2026): ask at least six weeks before your first deadline, more around December when professors are busiest; ask in person or by video call, then follow up by email; send programmes, deadlines and how each letter is submitted, your CV, your draft statement, three or four specific things you did with them; most application forms email the referee a link, enter referees early; check for 'recommendation received' and nudge a week out; many programmes accept letters a few days after the deadline, check with the admissions office. Ivyward connector was down (503) this run.",
+  "sources": "hook still: MiniMax image-01 (Monid), an AI person reacting to a situation, claims nothing about herself; hook clip: Kling 2.6 i2v 720p 5 s (Monid)",
+  "segments": [
+    {
+      "type": "clip",
+      "seconds": 5,
+      "url": "https://v16-kling-fdl.klingai.com/bs2/upload-ylab-stunt-sgp/muse/926143054183661598/VIDEO/20261229/65e845b27bf35d9d4c09c44d6d8162d2-0cf8ccf5-7ab4-45db-be95-1e18c54c4395_c2pa.mp4?cacheKey=ChtzZWN1cml0eS5rbGluZy5tZXRhX2VuY3J5cHQSsAGSRpb9lBTuO7iKJaO9Nci-8RbXkFc7Kto5P8rlZEQCJa5v5D-dD1MCgL9pmnbcvH8wjqf8Gae5RP4TzC6t68NINYuqpKEdDHMVtDVpTgKgAHPnGDYG8bbonmikYg8PgkCajDnOAQTDoTx7RiONDI0bPZ0VuSupqvKIxPZ5OevtYujVpMsBQJrEvm9kkCvIe8WJmcXUv3ZSl-c4uWKLhPnNj5OWg_jaa7J8lpnuR5zvvxoSf6vJMx190TgGD4GP2nZFxCPDIiDmtuCYw7v6SUNsWK2MPfs6Q1Tp2rU_3QoycL3mz5t7JigFMAE&x-kcdn-pid=112781&ksSecret=3f11a2e3896613cd6ad4be1e87c3495e&ksTime=6b5ad6dd",
+      "text": "pov: it's december, your deadline is in january and you still haven't asked your referees 😭"
+    },
+    {
+      "type": "scroll",
+      "seconds": 9,
+      "url": "https://tryivyward.com/guides/letters-of-recommendation",
+      "text": "ask today. send your CV, your draft statement and 3 things you did together",
+      "textPos": "bottom",
+      "from": 0,
+      "speed": 200
+    },
+    {
+      "type": "card",
+      "seconds": 2.5,
+      "text": "Ivyward",
+      "sub": "every deadline in one place, free, on tryivyward.com"
+    }
+  ]
+}
