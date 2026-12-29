@@ -796,7 +796,7 @@ call("toronto-medical-science", "Guaranteed funding for master's and PhD student
      says={"name": "International Supervision, Funding & Awards", "amount": "The minimum annual stipend for new and continuing international students in the MSc program is $31,364.28 living allowance + tuition fees",
            "eligibility": "An IMS graduate supervisor guaranteeing their willingness to supervise and fund you"},
      note="From abroad you apply by 15 March (1 February to be looked at early). You need a letter from a supervisor there saying they'll take you and fund you: write to them now")
-call("mcgill-biochemistry", "Guaranteed funding for MSc and PhD students in biochemistry", "McGill University", "https://www.mcgill.ca/biochemistry/graduate-studies/current-students/fundingopportunities",
+call("mcgill-biochemistry", "Guaranteed funding for master's and PhD students in biochemistry", "McGill University", "https://www.mcgill.ca/biochemistry/graduate-studies/current-students/fundingopportunities",
      host=["CA"], levels=["master", "phd"], fields=["natural_sciences", "health"], category="studentship", full=True, how="automatic", covers=["tuition", "stipend", "insurance"], amount=(23321, 24821, "CAD", "per_year"),
      closes="FALL September 15 January 15", year=("January 15", 2027), also=["https://www.mcgill.ca/gradapplicants/program/biochemistry"], only="degrees in biochemistry",
      course="biochemistry, molecular biology, genetics, biotechnology, chemistry, biology, pharmacy, biomedical",
@@ -815,7 +815,7 @@ call("ubc-earth-ocean", "Guaranteed funding for research master's students in ea
      only="master's with a thesis in geology, geophysics, oceanography and atmospheric science", course="geology, geological, geophysics, earth science, hydrology, hydrogeology, meteorology, climate, oceanography, marine, environmental science, mining",
      says={"name": "Minimum Funding", "amount": "Master minimum stipend: $31,793.40 CDN is guaranteed for the first 2 years, as well as tuition coverage for the first year", "eligibility": "All thesis-based graduate students are offered stipends based on their level of study"},
      note=PLACE + "It pays the first year's tuition and part of the second's")
-call("queens-biology", "Funding for every MSc and PhD student in biology", "Queen's University at Kingston", "https://biology.queensu.ca/current-students/graduate-students/fees-and-funding-0",
+call("queens-biology", "Funding for every master's and PhD student in biology", "Queen's University at Kingston", "https://biology.queensu.ca/current-students/graduate-students/fees-and-funding-0",
      host=["CA"], levels=["master", "phd"], fields=["natural_sciences"], category="fellowship", closes=None, varies=True, how="automatic", covers=["living", "tuition"], amount=(25750, 27750, "CAD", "per_year"),
      says={"name": "Fees and Funding", "amount": "$25,750 / year for MSc students for two years", "eligibility": "Funding is guaranteed for both domestic and international students"},
      note="There's no extra form. Write to a professor whose work fits yours, and check the programme's closing date first", only="degrees in biology", course="biology, biological sciences, ecology, genetics, zoology, botany, microbiology")

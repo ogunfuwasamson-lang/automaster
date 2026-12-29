@@ -124,6 +124,10 @@ describe("what belongs on a list by itself", () => {
   it("doesn't offer research money to someone who wants a taught master's, or an award in another subject", () => {
     expect(belongs(uni("Research Training Program (RTP) Stipend"), student())).toBe(false);
     expect(belongs(uni("Research Training Program (RTP) Stipend"), student({ level: "phd" }))).toBe(true);
+    // a research master's that pays its students is a master's: "MSc" says so as well as "master's" does
+    const paid = (who: string) => uni(`Funding for every ${who} student in finance`, { fields: ["business_law"], levels: ["master", "phd"], details: { open_call: true } });
+    for (const who of ["MSc and PhD", "M.Sc. and Ph.D.", "MASc and PhD", "master's and PhD"]) expect(belongs(paid(who), student()), who).toBe(true);
+    expect(belongs(paid("PhD"), student())).toBe(false);
     expect(belongs(uni("Undergraduate International Excellence Scholarships"), student())).toBe(false);
     expect(belongs(row({ fields: ["health"] }), student())).toBe(false);
     expect(belongs(uni("Forestry Education Scholarship"), student())).toBe(false);

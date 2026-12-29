@@ -255,7 +255,8 @@ export function belongs(r: CatalogRow, w: Wants): boolean {
   // DAAD pays for these at universities in africa, whatever the record's host says
   if (/in-country|in-region/i.test(r.name) && w.hosts.length && !w.hosts.some((h) => REGION_HOSTS.africa.includes(h))) return false;
   if (w.level !== "phd") {
-    if (RESEARCH.test(r.name) && !/\bmaster/i.test(r.name)) return false;
+    // "MSc and PhD students in biology" is for a master's student too
+    if (RESEARCH.test(r.name) && !/\b(master|m\.?a?sc\b)/i.test(r.name)) return false;
     // australian universities pay a yearly living stipend to research students only
     if (r.provider_type === "university" && r.levels.includes("phd") && r.host_countries.includes("AU") && r.amount_period?.startsWith("per_") && (r.amount_usd ?? 0) >= 15_000) return false;
   }
