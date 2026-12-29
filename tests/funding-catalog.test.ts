@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 import { describe, it, expect } from "vitest";
-import { asksFor, belongs, eligible, fieldsOf, isoOf, namedPeople, placeBy, scoreMatch, wantsOf, yearsWorked, type CatalogRow } from "@/lib/funding-catalog";
+import { REGION_HOSTS, asksFor, belongs, eligible, fieldsOf, isoOf, namedPeople, placeBy, scoreMatch, wantsOf, yearsWorked, type CatalogRow } from "@/lib/funding-catalog";
 
 const row = (r: Partial<CatalogRow>): CatalogRow => ({
   id: "x", name: "An award", sponsor: null, category: "scholarship", provider_type: "government", institution: null, amount_max: null, amount_usd: null,
@@ -44,6 +46,16 @@ describe("matching a student to the funding catalog", () => {
     expect(eligible(row({ status: "closed" }), ada)).toBe(false);
     expect(eligible(row({ deadline: "2026-11-30", status: "open" }), ada)).toBe(false);
     expect(eligible(row({ details: { closed_to_new_applicants: "renewal or invitation only" } }), ada)).toBe(false);
+  });
+
+  it("puts the country of every award we checked by hand in a part of the world a student can choose", () => {
+    // full scholarships in uganda, lebanon and brunei were in the library and reached nobody: their countries were in no region
+    const known = new Set(Object.values(REGION_HOSTS).flat());
+    const calls = gunzipSync(readFileSync("data/funding/opencalls.jsonl.gz")).toString("utf8").trim().split("\n").map((l) => JSON.parse(l) as { source_ref: string; host_countries: string[] });
+    expect(calls.length).toBeGreaterThan(150);
+    expect(calls.filter((c) => c.host_countries.length && !c.host_countries.some((h) => known.has(h))).map((c) => c.source_ref)).toEqual([]);
+    const africa = wantsOf({ identity: { citizenship: "Ethiopia" }, goals: { study_level: "phd", fields: ["History"] }, preferences: { regions: ["africa"] } }, [], "2026-12-29");
+    expect(eligible(row({ host_countries: ["UG"], levels: ["phd"], nationalities: ["ET", "UG"] }), africa)).toBe(true);
   });
 
   it("offers a university's own awards only for universities on the list", () => {

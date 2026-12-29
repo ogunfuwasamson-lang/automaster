@@ -59,7 +59,8 @@ const list = (xs: string[]) => (xs.length < 2 ? (xs[0] ?? "") : `${xs.slice(0, -
 
 // "Full funding: tuition, a living allowance and travel. For citizens of Ethiopia and other countries."
 export function awardLine(a: BestAward): string {
-  const covers = [...new Set(a.covers.map((c) => COVERS[c]).filter(Boolean))].slice(0, 4);
+  // the biggest cost first: a record lists them by the alphabet, and cutting that at four once left the tuition out
+  const covers = Object.keys(COVERS).filter((c) => a.covers.includes(c)).map((c) => COVERS[c]).slice(0, 4);
   const money = a.full ? `Full funding${covers.length ? `: ${list(covers)}` : ""}.` : a.amountUsd ? `Worth about $${(Math.round(a.amountUsd / 100) * 100).toLocaleString("en-US")}.` : a.off ? (a.off === 100 ? "Can pay the whole tuition fee." : `Takes up to ${a.off}% off tuition.`) : covers.length ? `Goes towards ${list(covers)}.` : "";
   return [
     money,
