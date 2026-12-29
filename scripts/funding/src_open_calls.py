@@ -103,6 +103,12 @@ call("manchester-global-futures-africa", "Global Futures Scholarships for Africa
      says={"name": "Global Futures Scholarships", "amount": "The value of The Global Futures Scholarships for African students is £19,000",
            "eligibility": "You must hold an unconditional offer to study a full-time, on-campus master’s course at The University of Manchester"},
      note="The form is sent to eligible students who already hold an offer")
+call("loughborough-ferguson-trust", "Loughborough-Ferguson Trust African Scholarship", "Loughborough University",
+     "https://www.lboro.ac.uk/study/postgraduate/fees-funding/masters-funding/loughborough-ferguson-trust-african-scholarship/", host=["GB"], levels=["master"], who="africa",
+     full=True, covers=["tuition", "living"], closes="The deadline to apply is 3 May 2027",
+     says={"name": "Loughborough-Ferguson Trust African Scholarship", "amount": "provides a 100% tuition fee discount and living expenses to exceptional students currently living in Africa",
+           "eligibility": "Currently be domiciled (permanently living) in Africa"},
+     note="You need an offer from Loughborough first, and usually a first-class degree")
 # ---------- the Nordic countries ----------
 call("helsinki-fee-waiver", "University of Helsinki scholarship programme: tuition fee waiver", "University of Helsinki",
      "https://www.helsinki.fi/en/admissions-and-education/apply-bachelors-and-masters-programmes/tuition-fees-and-scholarship-programme", host=["FI"], levels=["master"],
@@ -134,6 +140,35 @@ call("si-global-professionals", "Swedish Institute Scholarships for Global Profe
      same=["flagship/swedish-institute-global-professionals", "studyinsweden/swedish-institute-scholarships-for-global-professionals-sisgp"],
      says={"name": "Scholarship for Global Professionals", "amount": "A monthly allowance of SEK 12,000", "eligibility": "You must be a citizen of one of the"},
      note="Apply to the Swedish master's programme by 15 January 2027 first")
+call("kth-scholarship", "KTH Scholarship", "KTH Royal Institute of Technology",
+     "https://www.kth.se/en/studies/master/admissions/scholarships/kth-scholarship-1.72827", host=["SE"], levels=["master"],
+     fields=["engineering", "ict", "natural_sciences"], category="fee_waiver", covers=["tuition"], opens="2026-12-01", closes="15 January 2027: Application closes",
+     says={"name": "KTH Scholarship", "amount": "The KTH Scholarship covers the full tuition fee of a one or two year master's programme",
+           "eligibility": "you must be a fee-paying student and have applied for a master’s programme at KTH as your first priority"},
+     note="Apply for the master's at universityadmissions.se first, with KTH ranked first; living costs aren't covered")
+call("gothenburg-axel-adler", "Axel Adler Scholarship", "University of Gothenburg",
+     "https://www.gu.se/en/study-in-gothenburg/apply/scholarships-for-fee-paying-students/axel-adler-scholarship", host=["SE"], levels=["bachelor", "master"],
+     category="fee_waiver", covers=["tuition"], closes="submit your application for studies by 15 January 2027",
+     says={"name": "Axel Adler Scholarship", "amount": "The scholarship covers the tuition fee for the study program you are admitted to",
+           "eligibility": "apply for an international campus-based program at the University of Gothenburg, as your first choice"},
+     note="Rank Gothenburg first at universityadmissions.se by 15 January; the scholarship form is sent to you around 10 February")
+call("chalmers-scholarships-2027", "Chalmers scholarships for master's students", "Chalmers University of Technology",
+     "https://www.chalmers.se/en/education/application-and-admission/scholarships-for-fee-paying-students/", host=["SE"], levels=["master"], category="fee_waiver",
+     closes="The application period is open from mid December until 1 February", year=2027, says={"name": "Scholarships for Master's studies, administered by Chalmers"},
+     same=["studyinsweden/4833"])
+call("aarhus-danish-state", "Danish state scholarships at Aarhus University", "Aarhus University",
+     "https://masters.au.dk/scholarships-and-grants", host=["DK"], levels=["master"], category="fee_waiver", covers=["tuition", "stipend"], how="automatic",
+     closes="no later than 15 January (summer admission)", year=2027,
+     says={"name": "Danish state scholarships", "amount": "In other cases, the tuition waiver includes a monthly grant towards living expenses",
+           "eligibility": "the university automatically considers you for Danish State Scholarships"},
+     note="No separate form: apply for a master's by 15 January and you're considered. Usually one or two for each programme")
+call("aalto-excellence", "Aalto University Excellence Scholarship", "Aalto University",
+     "https://www.aalto.fi/en/admission-services/scholarships-and-tuition-fees", host=["FI"], levels=["master"], fields=["engineering", "ict", "natural_sciences", "business_law", "arts_humanities"],
+     also=["https://www.aalto.fi/en/admission-services/apply-to-masters-programmes"], category="fee_waiver", covers=["tuition"], opens="2026-12-07",
+     closes="will run from 7 December 2026 to 5 January 2027",
+     says={"name": "Aalto University Excellence Scholarship", "amount": "awarded as tuition fee waivers that cover the full tuition fee",
+           "eligibility": "Only students who are liable to pay tuition fees are eligible to apply for Aalto University Excellence Scholarship"},
+     note="Ask for it inside the master's application at studyinfo.fi. The application costs €100, and living costs aren't covered")
 # ---------- Hungary, Belgium, the Netherlands, Germany ----------
 call("stipendium-hungaricum-2027", "Stipendium Hungaricum 2027/2028", "Government of Hungary (Tempus Public Foundation)",
      "https://apply.stipendiumhungaricum.hu/news/new/142-application-deadline-extended-1-february-2027-important-updates-applicants", host=["HU"],
@@ -177,6 +212,11 @@ call("groningen-nl-scholarship", "NL Scholarship at the University of Groningen"
 call("boell-foundation", "Heinrich Böll Foundation Scholarships", "Heinrich Böll Foundation", "https://www.boell.de/en/scholarships", host=["DE"], levels=["phd"],
      kind="foundation", opens="2027-01-15", closes="The online application portal opens on January 15, 2027, and closes on March 1, 2027",
      covers=["stipend"], says={}, note="Good German is needed", same=["daad/a-10000113", "daad/a-10000124"])
+call("vu-fellowship", "VU Fellowship Programme (VUFP)", "Vrije Universiteit Amsterdam",
+     "https://vu.nl/en/education/more-about/incoming-master-scholarships", host=["NL"], levels=["master"], category="fee_waiver", covers=["tuition"],
+     closes="Deadline VUFP application: 1 February 2027",
+     says={"name": "VU Fellowship Programme (VUFP)", "amount": "is a merit-based tuition fee waiver", "eligibility": "you are not eligible for the lower tuition fee"},
+     note="For very high grades (a Dutch 8 or its equivalent), once the university has offered you a place")
 # ---------- Canada ----------
 call("york-presidents-international", "President's International Scholarship of Excellence", "York University",
      "https://futurestudents.yorku.ca/financing-your-degree/international-scholarships", host=["CA"], levels=["bachelor"],
@@ -233,6 +273,21 @@ call("ubc-international-tuition-award", "International Tuition Award", "Universi
      says={"name": "International Tuition Awards", "amount": "Up to $3,200 per year",
            "eligibility": "registered full-time in research-oriented master’s and doctoral programs at UBC - Vancouver campus"}, note="For research degrees")
 
+call("regina-distinction", "International Student of Distinction Scholarship", "University of Regina",
+     "https://www.uregina.ca/ur-international/scholarships.html", host=["CA"], levels=["bachelor"], how="automatic", covers=["housing", "living"], amount=(90000, 90000, "CAD", "total"),
+     closes="need to apply and submit all required supporting documents by the following deadlines: Fall Term April 30", year=2027,
+     says={"name": "International Student of Distinction Scholarship", "amount": "on-campus housing and a meal plan which is valued at $90,000 over 4 years",
+           "eligibility": "Students must have a minimum early conditional or overall final high school average of 90%"},
+     note="No separate form: apply for a degree straight from high school with 90% or more. It pays housing and meals, not tuition")
+call("regina-entrance", "International Entrance Scholarship", "University of Regina",
+     "https://www.uregina.ca/ur-international/scholarships.html", host=["CA"], levels=["bachelor"], closes=None, how="automatic", covers=["tuition"], amount=(12000, 12000, "CAD", "total"),
+     says={"name": "International Entrance Scholarship", "amount": "Students will receive $12,000 in tuition credit, distributed over four years",
+           "eligibility": "All international students applying to an undergraduate degree program will be automatically considered"}, note="For an admission average of 83% or higher")
+call("trent-international-entrance", "Trent International Entrance Scholarships", "Trent University",
+     "https://www.trentu.ca/international/discover-trent/tuition-scholarships/scholarships", host=["CA"], levels=["bachelor"], closes=None, how="automatic", covers=["tuition"],
+     amount=(2500, 5500, "CAD", "per_year"),
+     says={"name": "International Entrance Scholarships", "amount": "which range in value from $2,500 to $5,500",
+           "eligibility": "All international undergraduate students applying to Trent are automatically assessed"}, note="For a high school average of 80% or higher, renewed each year you keep 80%")
 # ---------- the United States ----------
 call("wesleyan-african-scholars", "Wesleyan African Scholars Program", "Wesleyan University", "https://www.wesleyan.edu/admission/informationfor/international.html",
      host=["US"], levels=["bachelor"], who="africa", full=True, covers=["tuition", "stipend"], closes="Regular Decision – January 15, 2027", how="automatic",
@@ -293,6 +348,23 @@ call("kaust-fellowship", "KAUST Fellowship", "King Abdullah University of Scienc
      says={"name": "KAUST Fellowship", "amount": "receive the fully-funded KAUST Fellowship, which covers tuition fees, housing, health insurance, relocation support",
            "eligibility": "all admitted master’s students"}, how="automatic",
      note="No separate form: every admitted master's student gets it, unless another sponsor pays")
+call("aub-mastercard-2027", "Mastercard Foundation Scholars Program at the American University of Beirut", "Mastercard Foundation",
+     "https://aub.edu.lb/mcf/Pages/Graduate.aspx", host=["LB"], levels=["master"], who="africa", kind="foundation", at="American University of Beirut", full=True,
+     closes="The deadline for applications is March 15, 2027",
+     says={"name": "Mastercard Foundation Scholars Program", "amount": "Applications for full scholarships for on-campus", "eligibility": "Citizens of countries on the African continent"},
+     note="For people of 35 or younger without a master's degree yet; an English test is due by 31 May 2027")
+call("ejust-ticad9", "E-JUST TICAD9 African Scholarship for STI", "Egypt-Japan University of Science and Technology (E-JUST)",
+     "https://ejust.edu.eg/international-scholarships", host=["EG"], levels=["master", "phd"], who=[c for c in AFRICA if c != "EG"], without=["EG"], kind="university",
+     fields=["engineering", "ict", "natural_sciences", "business_law", "arts_humanities"], full=True, covers=["tuition", "housing", "stipend", "insurance", "travel"], closes=None, varies=True,
+     says={"name": "E-JUST TICAD9 African Scholarship for STI", "amount": "E-JUST TICAD9 scholarship is a fully funded scholarship that covers",
+           "eligibility": "Applicant must be a holder of nationality of a country in Africa except for Egypt"},
+     note="20 master's and 22 PhD places for Fall 2027. The page gives no closing date, so apply early")
+call("ejust-toyota-tsusho", "Toyota Tsusho Corporation Scholarship at E-JUST", "Toyota Tsusho Corporation",
+     "https://ejust.edu.eg/international-scholarships", host=["EG"], levels=["master"], who=[c for c in AFRICA if c != "EG"], without=["EG"], kind="company",
+     at="Egypt-Japan University of Science and Technology (E-JUST)", fields=["business_law", "arts_humanities"], full=True, covers=["tuition", "housing", "stipend", "insurance", "travel"], closes=None, varies=True,
+     says={"name": "Toyota Tsusho Corporation Scholarship", "amount": "The Toyota Tsusho Corporation Scholarship is a fully funded scholarship that covers",
+           "eligibility": "Applicant must be a holder of nationality of a country in Africa except for Egypt"},
+     note="4 places at the faculty of international business and humanities for Fall 2027. The page gives no closing date, so apply early")
 # ---------- worldwide funders ----------
 call("jjwbgsp-window-1", "Joint Japan/World Bank Graduate Scholarship, window 1", "World Bank and the Government of Japan",
      "https://www.worldbank.org/en/programs/scholarships/jj-wbgsp", host=[], levels=["master"], kind="multilateral", fields=["any"], full=True,
@@ -368,7 +440,8 @@ def convert(c, text):
     if c["closes"]:
         words = re.sub(r"(\d) (st|nd|rd|th)\b", r"\1\2", c["closes"])
         if c["year"]:
-            words = re.sub(r"((?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2})\b", rf"\1, {c['year']}", words)
+            month = r"(?:January|February|March|April|May|June|July|August|September|October|November|December)"
+            words = re.sub(rf"\b(\d{{1,2}} {month})\b(?! \d)", rf"\1 {c['year']}", words) if re.search(rf"\d {month}\b", words) else re.sub(rf"({month} \d{{1,2}})\b", rf"\1, {c['year']}", words)
         found = [parse_date(re.sub(r"(\d)\s*(st|nd|rd|th)\b", r"\1", m.group(0)).replace(",", "")) for m in re.finditer(DATE, words, re.I)]
         found = [d for d in found if d]
         if not found:

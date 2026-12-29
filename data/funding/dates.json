@@ -1,146 +1,153 @@
 {
  "csc/commonwealth-masters-scholarships": {
-  "checked": "2026-12-28",
+  "checked": "2026-12-29",
   "closed": true,
   "page": "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-masters-scholarships/",
   "until": "2027-08-01",
   "words": "Applications for Commonwealth Master’s Scholarships for the 2027/28 academic year are now closed"
  },
  "csc/commonwealth-phd-scholarships-for-least-developed-countries-and-vulnerable-states": {
-  "checked": "2026-12-28",
+  "checked": "2026-12-29",
   "closed": true,
   "page": "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-phd-scholarships-for-least-developed-countries-and-fragile-states/",
   "until": "2027-08-01",
   "words": "Applications for Commonwealth PhD Scholarships for the 2027/28 academic year are now closed"
  },
  "csc/commonwealth-shared-scholarships-applications": {
-  "checked": "2026-12-28",
+  "checked": "2026-12-29",
   "closed": true,
   "page": "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-shared-scholarships/",
   "until": "2027-10-01",
   "words": "Applications for Commonwealth Shared Scholarships for the 2027/28 academic year are now closed"
  },
  "daad/a-10000113": {
-  "checked": "2026-12-28",
+  "checked": "2026-12-29",
   "deadline": "2027-03-01",
   "opens_on": "2027-01-15",
   "page": "https://www.boell.de/en/scholarships",
   "words": "The online application portal opens on January 15, 2027, and closes on March 1, 2027"
  },
  "daad/a-10000124": {
-  "checked": "2026-12-28",
+  "checked": "2026-12-29",
   "deadline": "2027-03-01",
   "opens_on": "2027-01-15",
   "page": "https://www.boell.de/en/scholarships",
   "words": "The online application portal opens on January 15, 2027, and closes on March 1, 2027"
  },
  "flagship/chevening": {
-  "checked": "2026-12-28",
+  "checked": "2026-12-29",
   "closed": true,
   "page": "https://www.chevening.org/scholarship/nigeria/",
   "until": "2027-08-01",
   "words": "Applications are closed Keep an eye on our channels to be the first to know when applications open again"
  },
  "flagship/commonwealth-masters": {
-  "checked": "2026-12-28",
+  "checked": "2026-12-29",
   "closed": true,
   "page": "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-masters-scholarships/",
   "until": "2027-08-01",
   "words": "Applications for Commonwealth Master’s Scholarships for the 2027/28 academic year are now closed"
  },
  "flagship/joint-japan-world-bank": {
-  "checked": "2026-12-28",
+  "checked": "2026-12-29",
   "deadline": "2027-02-26",
   "opens_on": "2027-01-18",
   "page": "https://www.worldbank.org/en/programs/scholarships/jj-wbgsp",
   "words": "from January 18 to February 26, 2027"
  },
  "flagship/knight-hennessy": {
-  "checked": "2026-12-28",
+  "checked": "2026-12-29",
   "closed": true,
   "page": "https://knight-hennessy.stanford.edu/admission",
   "until": "2027-06-01",
   "words": "The KHS application to join the 2027 cohort is now closed"
  },
  "flagship/lester-b-pearson": {
-  "checked": "2026-12-28",
+  "checked": "2026-12-29",
   "closed": true,
   "page": "https://future.utoronto.ca/pearson/",
   "until": "2027-07-01",
   "words": "The deadline to nominate a student is October 9, 2026"
  },
  "flagship/rhodes": {
-  "checked": "2026-12-28",
+  "checked": "2026-12-29",
   "closed": true,
   "page": "https://www.rhodeshouse.ox.ac.uk/scholarships/apply/",
   "until": "2027-06-01",
   "words": "when applications reopen in 2027, for entry to University of Oxford in 2028"
  },
  "flagship/stipendium-hungaricum": {
-  "checked": "2026-12-28",
+  "checked": "2026-12-29",
   "deadline": "2027-02-01",
   "opens_on": null,
   "page": "https://apply.stipendiumhungaricum.hu/news/new/142-application-deadline-extended-1-february-2027-important-updates-applicants",
   "words": "has been extended to 1 February 2027, 2 p.m."
  },
  "flagship/swedish-institute-global-professionals": {
-  "checked": "2026-12-28",
+  "checked": "2026-12-29",
   "deadline": "2027-02-24",
   "opens_on": "2027-02-08",
   "page": "https://si.se/en/apply/scholarships/swedish-institute-scholarships-for-global-professionals/",
   "words": "Submit your SI Scholarship application here between 8-24 February 2027"
  },
  "flagship/turkiye-burslari": {
-  "checked": "2026-12-28",
+  "checked": "2026-12-29",
   "deadline": "2027-02-20",
   "opens_on": "2027-01-10",
   "page": "https://turkiyeburslari.gov.tr/announcements/ytb-islamic-development-bank-isdb-joint-scholarship-program-2027-applicaiton-period-128",
   "words": "Application Dates: 10 January – 20 February 2027"
  },
  "stipendiumhungaricum/*": {
-  "checked": "2026-12-28",
+  "checked": "2026-12-29",
   "deadline": "2027-02-01",
   "opens_on": null,
   "page": "https://apply.stipendiumhungaricum.hu/news/new/142-application-deadline-extended-1-february-2027-important-updates-applicants",
   "words": "has been extended to 1 February 2027, 2 p.m."
  },
+ "studyinsweden/4833": {
+  "checked": "2026-12-29",
+  "deadline": "2027-02-01",
+  "opens_on": null,
+  "page": "https://www.chalmers.se/en/education/application-and-admission/scholarships-for-fee-paying-students/",
+  "words": "The application period is open from mid December until 1 February"
+ },
  "studyinsweden/halmstad-university-scholarships": {
-  "checked": "2026-12-28",
+  "checked": "2026-12-29",
   "deadline": "2027-02-24",
   "opens_on": "2027-02-08",
   "page": "https://www.hh.se/english/education/apply-to-halmstad-university/scholarships.html",
   "words": "for studies starting autumn 2027 is between 8 and 24 February, 2027"
  },
  "studyinsweden/orebro-university-scholarships": {
-  "checked": "2026-12-28",
+  "checked": "2026-12-29",
   "deadline": "2027-04-13",
   "opens_on": "2027-04-01",
   "page": "https://www.oru.se/english/study/master-students/scholarships/ORUscholarship/",
   "words": "The application round will be open from 01 - 13 April 2027"
  },
  "studyinsweden/swedish-institute-scholarships-for-global-professionals-sisgp": {
-  "checked": "2026-12-28",
+  "checked": "2026-12-29",
   "deadline": "2027-02-24",
   "opens_on": "2027-02-08",
   "page": "https://si.se/en/apply/scholarships/swedish-institute-scholarships-for-global-professionals/",
   "words": "Submit your SI Scholarship application here between 8-24 February 2027"
  },
  "studyinsweden/uppsala-university-scholarships": {
-  "checked": "2026-12-28",
+  "checked": "2026-12-29",
   "deadline": "2027-02-01",
   "opens_on": "2027-01-16",
   "page": "https://www.uu.se/en/study/masters-studies/scholarships/uppsala-university-scholarships",
   "words": "is 16 January to 1 February 2027"
  },
  "ukuniversities/leeds/12": {
-  "checked": "2026-12-28",
+  "checked": "2026-12-29",
   "deadline": "2027-02-28",
   "opens_on": null,
   "page": "https://www.leeds.ac.uk/scholarship/12/masters-international-excellence-scholarships",
   "words": "Application round one deadline: Sunday 28 February 2027"
  },
  "ukuniversities/leeds/43": {
-  "checked": "2026-12-28",
+  "checked": "2026-12-29",
   "closed": true,
   "page": "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-shared-scholarships/",
   "until": "2027-10-01",
