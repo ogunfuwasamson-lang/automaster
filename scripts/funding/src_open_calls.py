@@ -35,7 +35,7 @@ SHORT = {m[:3]: m for m in ["January", "February", "March", "April", "May", "Jun
 
 
 def call(ref, name, sponsor, url, *, host, levels, closes, says, who="world", fields=("any",), kind="university", category="scholarship",
-         full=None, amount=None, covers=(), opens=None, apply_url=None, also=(), without=(), note=None, how="direct", at=None, same=(), year=None, taught=None, varies=False, only=None, age=None):
+         full=None, amount=None, covers=(), opens=None, apply_url=None, also=(), without=(), note=None, how="direct", at=None, same=(), year=None, taught=None, varies=False, only=None, age=None, personal=False):
     """who: "world" (anyone from outside the host country), "africa", a list of country codes, or ("between", a, b): the
     countries the page names between those two phrases. closes: the page's own sentence with the closing date in it, or None
     when awards are made automatically. says: the page's own words for the name, the amount and who it's for. at: the
@@ -43,10 +43,12 @@ def call(ref, name, sponsor, url, *, host, levels, closes, says, who="world", fi
     hold this award. year: the year this call closes in, when the page's own sentence gives only the day and month.
     taught: the language most courses there are in, when it isn't English. varies: each course closes on a date of its own,
     so the award is neither open all year nor over on one day (the note says when most close). only: what it's for when that's
-    narrower than a level and a field ("programmes with a thesis"), read after "It's only for". age: the oldest you can be."""
+    narrower than a level and a field ("programmes with a thesis"), read after "It's only for". age: the oldest you can be.
+    personal: it turns on something about the person that Ivyward doesn't ask (being a woman, having fled a war) and its name
+    doesn't show it, so it's in the library for whoever looks for it and never put in everyone's matches."""
     CALLS.append(dict(ref=ref, name=name, sponsor=sponsor, url=url, host=list(host), levels=list(levels), closes=closes, says=says, who=who,
                       fields=list(fields), kind=kind, category=category, full=full, amount=amount, covers=list(covers), opens=opens,
-                      apply_url=apply_url, also=list(also), without=list(without), note=note, how=how, same=list(same), year=year, taught=taught, varies=varies, only=only, age=age,
+                      apply_url=apply_url, also=list(also), without=list(without), note=note, how=how, same=list(same), year=year, taught=taught, varies=varies, only=only, age=age, personal=personal,
                       at=at or (sponsor if kind == "university" else None)))
 
 
@@ -113,6 +115,46 @@ call("loughborough-ferguson-trust", "Loughborough-Ferguson Trust African Scholar
      says={"name": "Loughborough-Ferguson Trust African Scholarship", "amount": "provides a 100% tuition fee discount and living expenses to exceptional students currently living in Africa",
            "eligibility": "Currently be domiciled (permanently living) in Africa"},
      note="You need an offer from Loughborough first, and usually a first-class degree")
+call("aberdeen-global-undergraduate", "Aberdeen Global Scholarship for undergraduates", "University of Aberdeen", "https://www.abdn.ac.uk/study/funding/645", host=["GB"], levels=["bachelor"],
+     category="fee_waiver", closes=None, how="automatic", covers=["tuition"], amount=(6000, 6000, "GBP", "per_year"),
+     says={"name": "Aberdeen Global Scholarship - Undergraduate", "amount": "a £6,000 scholarship for every year of their programme",
+           "eligibility": "available to all self-funded full-time on campus undergraduate students classified as international fee status"},
+     note="There's no form: the university takes it off your fees. Medicine and dentistry aren't included")
+call("aberdeen-global-masters", "Aberdeen Global Scholarship for master's students", "University of Aberdeen", "https://www.abdn.ac.uk/study/funding/644", host=["GB"], levels=["master"],
+     category="fee_waiver", closes=None, how="automatic", covers=["tuition"], amount=(8000, 8000, "GBP", "total"),
+     says={"name": "Aberdeen Global Scholarship - Postgraduate", "amount": "a £8,000 tuition fee waiver",
+           "eligibility": "available to all self-funded full-time on campus Masters students classified as international fee status"},
+     note="There's no form: the university takes it off your fees. Taught and research master's both count, dentistry doesn't")
+call("uea-international-merit", "International Postgraduate Merit Scholarship", "University of East Anglia",
+     "https://www.uea.ac.uk/study/fees-and-funding/scholarships/international-postgraduate-merit-scholarship", host=["GB"], levels=["master"], category="tuition_discount",
+     closes=None, how="automatic", covers=["tuition"], amount=(4000, 9000, "GBP", "total"),
+     says={"name": "International Postgraduate Merit Scholarship", "amount": "up to £9,000 towards their tuition fees", "eligibility": "No separate application is required for this scholarship"},
+     note="For taught master's starting in September 2027 or January 2028. How much depends on your country and your grades: from £4,000 to £9,000")
+call("york-international-masters", "York International Masters Scholarship", "University of York",
+     "https://www.york.ac.uk/study/postgraduate-taught/funding/international/york-international-masters-scholarship/", host=["GB"], levels=["master"], category="tuition_discount",
+     who=("between", "Open to students from", "To be eligible"), closes="or have applied by 31 August 2027", how="automatic", covers=["tuition"], amount=(5000, 8000, "GBP", "per_year"),
+     says={"name": "York International Masters Scholarship", "amount": "£5,000 to £8,000 (for each year of study)", "eligibility": "All eligible postgraduate taught students will receive this scholarship automatically"},
+     note="There's no form: apply for a full-time taught master's starting in September 2027")
+call("stirling-vice-chancellor", "Vice Chancellor's Postgraduate International Scholarship", "University of Stirling",
+     "https://www.stir.ac.uk/scholarships/general/postgraduate/vice-chancellors-postgraduate-international-scholarship/", host=["GB"], levels=["master"], category="fee_waiver",
+     closes="15 December – 28 February 2027", covers=["tuition"], amount=(7000, 7000, "GBP", "total"),
+     says={"name": "Vice Chancellor's Postgraduate International Scholarship", "amount": "in the form of a £7,000 tuition fee waiver", "eligibility": "open to all full-time, self-funding students who are classed as International for tuition fee purposes"},
+     note="You need an offer from Stirling before you ask for it. This is the round open now: later ones run until 15 June 2027")
+call("stirling-ghana", "Postgraduate Ghana Scholarship", "University of Stirling", "https://www.stir.ac.uk/scholarships/general/postgraduate/postgraduate-ghana-scholarship/",
+     host=["GB"], levels=["master"], who=["GH"], category="fee_waiver", closes=None, how="automatic", covers=["tuition"], amount=(4000, 4000, "GBP", "total"),
+     says={"name": "Postgraduate Ghana Scholarship", "amount": "in the form of a £4,000 tuition fee waiver", "eligibility": "You must be living in Ghana at the point of application"},
+     note="There's no form: Stirling offers it with your place, if you're living in Ghana when you apply")
+call("stirling-kenya", "Postgraduate Kenya Scholarship", "University of Stirling", "https://www.stir.ac.uk/scholarships/general/postgraduate/postgraduate-kenya-scholarship/",
+     host=["GB"], levels=["master"], who=["KE"], category="fee_waiver", closes=None, how="automatic", covers=["tuition"], amount=(4000, 4000, "GBP", "total"),
+     says={"name": "Postgraduate Kenya Scholarship", "amount": "in the form of a £4,000 tuition fee waiver", "eligibility": "You must be living in Kenya at the point of application"},
+     note="There's no form: Stirling offers it with your place, if you're living in Kenya when you apply")
+call("birmingham-chancellors-mena", "Postgraduate Chancellor's Scholarship for the Middle East and North Africa", "University of Birmingham",
+     "https://www.birmingham.ac.uk/study/scholarships-funding/middle-east-and-north-africa-postgraduate-chancellors-scholarships", host=["GB"], levels=["master"],
+     who=["DZ", "BH", "EG", "IR", "JO", "KW", "LB", "MA", "OM", "QA", "SA", "AE"], covers=["tuition"], amount=(10000, 10000, "GBP", "total"),
+     closes="Submit your scholarship application through one of our local representatives by the deadline; 31 May 2027",
+     says={"name": "Postgraduate Chancellor's Scholarship for Middle East and North Africa", "amount": "The scholarship is for £10,000 towards tuition fees",
+           "eligibility": "students must be living in (domiciled) in the following countries: Algeria, Bahrain, Egypt, Iran, Jordan, Kuwait, Lebanon, Morocco, Oman, Qatar, Saudi Arabia, UAE"},
+     note="You need an offer first, and you apply through one of the university's local representatives. You have to be living in one of these countries")
 # ---------- the Nordic countries ----------
 call("helsinki-fee-waiver", "University of Helsinki scholarship programme: tuition fee waiver", "University of Helsinki",
      "https://www.helsinki.fi/en/admissions-and-education/apply-bachelors-and-masters-programmes/tuition-fees-and-scholarship-programme", host=["FI"], levels=["master"],
@@ -173,6 +215,60 @@ call("aalto-excellence", "Aalto University Excellence Scholarship", "Aalto Unive
      says={"name": "Aalto University Excellence Scholarship", "amount": "awarded as tuition fee waivers that cover the full tuition fee",
            "eligibility": "Only students who are liable to pay tuition fees are eligible to apply for Aalto University Excellence Scholarship"},
      note="Ask for it inside the master's application at studyinfo.fi. The application costs €100, and living costs aren't covered")
+call("aalborg-danish-state", "Danish state scholarships at Aalborg University", "Aalborg University", "https://www.en.aau.dk/education/apply/master/non-eu-applicants",
+     host=["DK"], levels=["master"], category="fee_waiver", full=True, covers=["tuition", "stipend"], how="automatic", amount=(11500, 11500, "DKK", "per_month"),
+     closes="The deadline for applying is 15 January for non-EU applicants", year=2027,
+     says={"name": "Scholarships", "amount": "A scholarship consists of a tuition fee waiver and a monthly stipend aimed at covering living expenses",
+           "eligibility": "All non-EU applicants are automatically considered when applying to a master’s programme"},
+     note="No separate form: apply for a master's by 15 January and you're considered. About 15 are given each year")
+call("cbs-scholarship", "CBS scholarship for students from outside Europe", "Copenhagen Business School",
+     "https://www.cbs.dk/en/study-programmes/master-programmes/application-and-admission", host=["DK"], levels=["master"], fields=["business_law", "social_sciences"],
+     category="fee_waiver", full=True, covers=["tuition", "stipend"], amount=(8000, 8000, "DKK", "per_month"), closes="you must apply for admission no later than 15 January, 23:59 CET", year=2027,
+     says={"name": "CBS scholarship", "amount": "Each scholarship includes a tuition fee waiver and a monthly stipend of DKK 8,000",
+           "eligibility": "are a non-EU/non-EEA/non-Swiss citizen need a student residence permit to study at CBS"},
+     note="About 25 a year. Say you want it in the application, add a personal statement, and pay the DKK 1,500 application fee by the closing date")
+call("dtu-fee-waiver", "Tuition fee waiver for MSc students from outside Europe", "Technical University of Denmark (DTU)",
+     "https://www.dtu.dk/english/education/graduate/fees-and-funding/tuition_fee_waivers", host=["DK"], levels=["master"], fields=["engineering", "ict", "natural_sciences"],
+     category="fee_waiver", covers=["tuition"], closes="To be considered for a waiver you must apply by 15 January", year=2027,
+     says={"name": "Tuition fee waivers for non-EU/EEA MSc students", "amount": "Waivers are allocated on the basis of excellent academic performance and cover the tuition fee for two years",
+           "eligibility": "The tuition fee waivers are offered to non-EU/EEA applicants with excellent academic performance"},
+     note="Add a separate personal statement that asks for the waiver, about your grades and achievements. Without it you aren't considered. Living costs aren't covered")
+call("roskilde-danish-state", "Danish state scholarships at Roskilde University", "Roskilde University", "https://ruc.dk/en/step-5-tuition-fees-tuition-fee-waivers-and-scholarships",
+     also=["https://ruc.dk/en/step-1-application-deadlines"], host=["DK"], levels=["master"], fields=["social_sciences", "natural_sciences", "ict"], category="fee_waiver", full=True,
+     covers=["tuition", "stipend"], amount=(7800, 7800, "DKK", "per_month"), closes="If you are required to pay tuition fees: January 15 (11.59 pm CET) for September study start", year=2027,
+     says={"name": "Tuition fee waivers and scholarships", "amount": "The scholarship amounts to DKK 7,800 per month, and is meant to cover living expenses in Denmark",
+           "eligibility": "highly talented students who come from countries outside of the EU/EEA"},
+     note="Say yes to the scholarship question in the application, and add a motivation letter and a CV when you send it",
+     only="five of its master's: media and communication, environmental science, Nordic urban planning, computer science, and global and development studies")
+FINLAND = "You ask for it inside your application for a place at studyinfo.fi. The joint round most of Finland's programmes use closes on 21 January"
+call("tampere-scholarship", "Tampere University tuition fee scholarship", "Tampere University", "https://www.tuni.fi/en/tau/financial-matters/tuition-fees-and-scholarships",
+     host=["FI"], levels=["bachelor", "master"], category="fee_waiver", closes=None, varies=True, covers=["tuition"],
+     says={"name": "Tampere University tuition fee scholarship", "amount": "scholarships awarded at admission cover 50% of the tuition fees for the programme duration",
+           "eligibility": "you must apply for the scholarship as part of your application for admission"},
+     note=FINLAND + ". Very few are given: nine in 2026")
+call("vaasa-excellence", "International Excellence Scholarship", "University of Vaasa",
+     "https://www.uwasa.fi/en/education/apply/general-information-about-applying/financing-your-studies", host=["FI"], levels=["master"], category="fee_waiver", closes=None, varies=True,
+     covers=["tuition"], amount=(4000, 4000, "EUR", "total"),
+     says={"name": "International Excellence Scholarship", "amount": "is granted as a first year tuition fee waiver as follows: EUR 4 000",
+           "eligibility": "applicants who have a GPA of at least 4/5"}, note=FINLAND + ". You then have to pay the rest of the first year within 60 days of your offer")
+call("jyvaskyla-nylund", "Ali & Tuija Nylund Foundation Scholarship", "University of Jyväskylä and the Ali & Tuija Nylund Foundation", "https://jyu.fi/en/study-with-us/scholarships-tuition-fees",
+     host=["FI"], levels=["master"], at="University of Jyväskylä", closes=None, varies=True, covers=["living"], amount=(800, 800, "EUR", "per_month"),
+     says={"name": "Nylund scholarships for the 2027 admission round", "amount": "The scholarship amount is 800 euros/month",
+           "eligibility": "The scholarship is available to female applicants admitted to an international Master's degree programme at the University of Jyväskylä"},
+     note="It pays living costs for two years, not tuition. Apply for a master's in January, and the university writes to those who can ask for it in spring", only="women from low and lower middle income countries", personal=True)
+# ---------- Italy, France ----------
+call("bocconi-graduate-merit", "Bocconi Graduate Merit Awards", "Bocconi University",
+     "https://www.unibocconi.it/en/applying-bocconi/master-science-and-ma-programs/funding/bocconi-graduate-merit-awards-ay-2027-28", host=["IT"], levels=["master"],
+     also=["https://www.unibocconi.it/en/applying-bocconi/master-science-and-ma-programs/application-and-admissions/admissions"], fields=["business_law", "social_sciences", "ict"], category="fee_waiver",
+     how="automatic", covers=["tuition"], closes="II round 30 October 2026 - 26 January 2027",
+     says={"name": "Bocconi Graduate merit Awards a.y. 2027-28", "amount": "The Merit Award includes a full tuition and fees waiver", "eligibility": "A separate application will not be required"},
+     note="It's decided from your application for a place. Two later rounds close on 11 March and 29 April, but most awards go in the earlier ones")
+call("ip-paris-phd-track", "PhD Track excellence scholarships", "Institut Polytechnique de Paris", "https://www.ip-paris.fr/en/education/useful-information/scholarships",
+     also=["https://www.ip-paris.fr/en/news/masters-and-phd-tracks-your-guide-2027-admissions"], host=["FR"], levels=["master", "phd"], fields=["engineering", "ict", "natural_sciences"], how="automatic",
+     covers=["living"], amount=(10000, 10000, "EUR", "per_year"), closes="PhD Track: single session through January 14, 2027",
+     says={"name": "awards excellence scholarships each year to PhD Track students", "amount": "including a Master's excellence scholarship (€10,000/year)",
+           "eligibility": "No additional steps are required when applying to the PhD Track program"},
+     note="A master's and a PhD in one, taught in English. Everyone admitted pays about €243 a year in fees during the master's years, and some also get their PhD funded", only="the five-year PhD Track, which starts after a bachelor's degree")
 # ---------- Hungary, Belgium, the Netherlands, Germany ----------
 call("stipendium-hungaricum-2027", "Stipendium Hungaricum 2027/2028", "Government of Hungary (Tempus Public Foundation)",
      "https://apply.stipendiumhungaricum.hu/news/new/142-application-deadline-extended-1-february-2027-important-updates-applicants", host=["HU"],
@@ -292,6 +388,42 @@ call("trent-international-entrance", "Trent International Entrance Scholarships"
      amount=(2500, 5500, "CAD", "per_year"),
      says={"name": "International Entrance Scholarships", "amount": "which range in value from $2,500 to $5,500",
            "eligibility": "All international undergraduate students applying to Trent are automatically assessed"}, note="For a high school average of 80% or higher, renewed each year you keep 80%")
+call("lakehead-international-entrance", "International Undergraduate Entrance Scholarships", "Lakehead University", "https://www.lakeheadu.ca/international/future/scholarships-awards",
+     host=["CA"], levels=["bachelor"], closes=None, how="automatic", covers=["tuition"], amount=(6000, 40000, "CAD", "total"),
+     says={"name": "International Undergraduate Entrance Scholarships 2027-2028", "amount": "$40,000 ($10,000 x 4 years)",
+           "eligibility": "Non-Canadian citizens who are entering Lakehead University from a high school, or who are transferring from an international college or university, will be considered"},
+     note="There's no form. CA$40,000 over four years for an average of 90% or more, CA$30,000 from 80%, and CA$6,000 once from 75%")
+call("mount-allison-entrance", "Entrance scholarships", "Mount Allison University", "https://mta.ca/costs-financial-aid/scholarships-and-awards-first-year-students", host=["CA"], levels=["bachelor"],
+     how="automatic", covers=["tuition"], amount=(4000, 20000, "CAD", "total"), year=2027,
+     closes="To be considered for entrance scholarships, your application for admission and scholarships must be submitted by March 1",
+     says={"name": "Entrance scholarships", "amount": "Ranging from $4,000-$20,000 ($1,000-$5,000 a year)",
+           "eligibility": "All entering students who have a calculated admission average of 80% and above will automatically be considered for entrance scholarships"},
+     note="For an average of 80% or more. Apply for your place and for scholarships together, by the closing date")
+call("viu-international-entrance", "International Student Entrance Scholarship", "Vancouver Island University", "https://services.viu.ca/financial-aid-awards/viu-entrance-awards",
+     host=["CA"], levels=["bachelor"], covers=["tuition"], amount=(5000, 5000, "CAD", "total"), closes="Entrance award applications will be open until 11:59 pm on February 28, 2027",
+     says={"name": "International Student Entrance Scholarship", "amount": "$5,000 each | 20 available", "eligibility": "Available to first year students in any undergraduate program at VIU"},
+     note="Apply to the university first: the form asks for the student number it gives you")
+call("ontario-tech-global-leadership", "Global Leadership Award", "Ontario Tech University",
+     "https://safa.ontariotechu.ca/awards-bursaries-and-scholarships/undergraduate-student-finances/scholarships/scholarships-and-awards-for-international-students.php",
+     also=["https://safa.ontariotechu.ca/awards-bursaries-and-scholarships/undergraduate-student-finances/scholarships/application-based-scholarships/index.php"], host=["CA"], levels=["bachelor"],
+     closes=None, varies=True, covers=["tuition", "living"], amount=(120000, 120000, "CAD", "total"),
+     says={"name": "Global Leadership Award (GLA)", "amount": "Valued at $120,000 CAD ($30,000 CAD a year for four years)", "eligibility": "the GLA recognizes international secondary school applicants with strong academic and leadership abilities"},
+     note="It usually closes in February. The form and the date are in the applicant portal you get when you apply for a place", only="students still in secondary school, or just finishing it, outside Canada")
+call("ontario-tech-international-merit", "International Merit Awards", "Ontario Tech University",
+     "https://safa.ontariotechu.ca/awards-bursaries-and-scholarships/undergraduate-student-finances/scholarships/scholarships-and-awards-for-international-students.php", host=["CA"], levels=["bachelor"],
+     closes=None, how="unknown", covers=["tuition"], amount=(20000, 20000, "CAD", "total"),
+     says={"name": "International Merit Awards", "amount": "International Merit Awards are valued at $20,000 CAD over four years ($5,000 Canadian per year)",
+           "eligibility": "If you are an international student entering an undergraduate program at the university on a study permit, you may be eligible"})
+call("ontario-tech-emergency", "International Emergency Bursary", "Ontario Tech University",
+     "https://safa.ontariotechu.ca/awards-bursaries-and-scholarships/undergraduate-student-finances/scholarships/scholarships-and-awards-for-international-students.php", host=["CA"], levels=["bachelor", "master", "phd"],
+     category="bursary", closes="Deadline: February 11, 2027", covers=["tuition"], amount=(20000, 20000, "CAD", "per_year"),
+     says={"name": "International Emergency Bursary for the 2027-2028 academic year", "amount": "There are 10 International Emergency bursaries valued at $20,000 CAD each",
+           "eligibility": "This bursary has been created for international students transferring to Canada due to war or environmental catastrophe"},
+     note="The university decides which emergencies count. It can be renewed for up to four years", only="students moving to Canada because of war or an environmental disaster", personal=True)
+call("laurier-entrance", "President's Gold entrance scholarship", "Wilfrid Laurier University", "https://www.wlu.ca/future-students/undergraduate/applicants/international/tuition-and-finances.html",
+     host=["CA"], levels=["bachelor"], closes=None, how="automatic", covers=["tuition"], amount=(6000, 6000, "CAD", "per_year"),
+     says={"name": "The President's Gold entrance scholarship", "amount": "is worth $6,000 CAD per year for international students",
+           "eligibility": "You are automatically assessed for an entrance scholarship when you apply to Laurier"}, note="There's no form: it's decided from your admission average")
 # universities and departments that pay every student they take on for research: no extra form
 THESIS = "For programmes with a thesis only, and there's no extra form. Each programme has its own closing date, many in January: check yours first"
 call("calgary-guaranteed-funding", "Guaranteed funding for thesis master's and PhD students", "University of Calgary", "https://grad.ucalgary.ca/awards-and-funding/funding-TB-students",
@@ -340,6 +472,39 @@ call("waterloo-environment", "Funding for international research master's studen
      says={"name": "Funding for international research master's students", "amount": "are guaranteed a funding offer of $22,500 over the course of their program",
            "eligibility": "Open to international students (those studying in Canada on a study permit)"},
      note="For geography, planning and sustainability master's with a thesis. Write to a possible supervisor before you apply", only="research master's in geography, planning and sustainability")
+call("saskatchewan-chemistry", "Funding for every master's and PhD student in chemistry", "University of Saskatchewan", "https://grad.usask.ca/programs/chemistry.php", host=["CA"], levels=["master", "phd"],
+     fields=["natural_sciences"], category="fellowship", closes=None, varies=True, how="automatic", covers=["living", "tuition"], amount=(26500, 28500, "CAD", "per_year"),
+     says={"name": "Chemistry", "amount": "In 2026/2027 M.Sc. students will receive a minimum of $26,500 and Ph.D. students will receive a minimum of $28,500",
+           "eligibility": "All eligible students will be guaranteed a stipend"}, note="There's no extra form. Check the programme's own closing date first", only="degrees in chemistry")
+call("sfu-biological-sciences", "Funding for every MSc and PhD student in biological sciences", "Simon Fraser University", "https://www.sfu.ca/biology/graduate/current/financial/funding-policy.html",
+     host=["CA"], levels=["master", "phd"], fields=["natural_sciences"], category="fellowship", closes=None, varies=True, how="automatic", covers=["living", "tuition"], amount=(31300, 34800, "CAD", "per_year"),
+     says={"name": "BISC Graduate Student Funding Policy", "amount": "Students in the MSc and MPM programs will receive guaranteed minimum funding in the amount of $31,300 per year",
+           "eligibility": "Students in the PhD program will receive guaranteed minimum funding"}, note="There's no extra form. Write to a professor whose work fits yours, and check the programme's closing date first", only="degrees in biological sciences")
+call("sfu-molecular-biology", "Funding for every MSc and PhD student in molecular biology and biochemistry", "Simon Fraser University", "https://www.sfu.ca/mbb/graduate/current/financial-aid.html",
+     host=["CA"], levels=["master", "phd"], fields=["natural_sciences"], category="fellowship", closes=None, varies=True, how="automatic", covers=["living", "tuition"], amount=(28500, 30500, "CAD", "per_year"),
+     says={"name": "Graduate Student Stipend", "amount": "Effective Fall 2026 the minimum stipend is $28,500 for MSc students and $30,500",
+           "eligibility": "Students accepted into the MBB graduate program are guaranteed financial support"}, note="There's no extra form. A professor has to agree to supervise you: write to one before you apply", only="degrees in molecular biology and biochemistry")
+call("sfu-environmental-science", "Funding for every research master's and PhD student in environmental science", "Simon Fraser University",
+     "http://www.sfu.ca/evsc/currentstudents/current-graduates/evsc-funding-policy-for-graduate-students.html", host=["CA"], levels=["master", "phd"], fields=["natural_sciences"], category="fellowship",
+     closes=None, varies=True, how="automatic", covers=["living", "tuition"], amount=(27000, 30000, "CAD", "per_year"),
+     says={"name": "EVSC Funding Policy for Graduate Students", "amount": "program will receive guaranteed minimum funding in the amount of $27,000",
+           "eligibility": "Students in the PhD program will receive guaranteed minimum funding in the amount of $30,000"}, note="There's no extra form. Write to a professor whose work fits yours, and check the programme's closing date first", only="research degrees in environmental science")
+call("mcmaster-psychology", "Funding for every MSc and PhD student in psychology, neuroscience and behaviour", "McMaster University",
+     "https://wikis.mcmaster.ca/mediawiki/pnbgraduatehandbook/index.php/Financial_Support", host=["CA"], levels=["master", "phd"], fields=["natural_sciences", "social_sciences", "health"], category="fellowship",
+     closes=None, varies=True, how="automatic", covers=["living", "tuition"], amount=(20127, 25254, "CAD", "per_year"),
+     says={"name": "Financial Support", "amount": "The minimum stipend for 2026-2027 is $20,127 for MSc and $25,254 for PhD students",
+           "eligibility": "all applicants are automatically considered for financial support within the Department"}, note="There's no extra form. Check the programme's own closing date first", only="degrees in psychology, neuroscience and behaviour")
+call("mcmaster-biology", "Funding for every MSc and PhD student in biology", "McMaster University", "https://biology.mcmaster.ca/graduate/grad-guide/", host=["CA"], levels=["master", "phd"], fields=["natural_sciences"],
+     category="fellowship", how="automatic", covers=["living", "tuition"], amount=(28797, 31387, "CAD", "per_year"),
+     closes="International Students: September Term Entry ONLY: Application deadline for September 2027 applications is January 31st, 2027",
+     says={"name": "Department Of Biology", "amount": "in 2026-2027 is at least $28,797 and for a Ph.D. student $31,387",
+           "eligibility": "Additional funding is provided for international students due to higher tuition fees"},
+     note="There's no extra form, but the department takes only one to three international students a year: write to a possible supervisor first", only="degrees in biology")
+call("victoria-physics", "Funding for every master's and PhD student in physics and astronomy", "University of Victoria", "https://www.uvic.ca/science/physics/current/doctorate/financial/index.php",
+     host=["CA"], levels=["master", "phd"], fields=["natural_sciences"], category="fellowship", closes=None, varies=True, how="automatic", covers=["living", "tuition"],
+     says={"name": "Financial support", "amount": "International students within the guaranteed minimum funding limits receive an additional $1,740 award per year",
+           "eligibility": "All students who are admitted to a graduate program in the Department of Physics and Astronomy have access to a funding package"},
+     note="There's no extra form. Check the programme's own closing date first", only="degrees in physics and astronomy")
 # ---------- the United States ----------
 call("wesleyan-african-scholars", "Wesleyan African Scholars Program", "Wesleyan University", "https://www.wesleyan.edu/admission/informationfor/international.html",
      host=["US"], levels=["bachelor"], who="africa", full=True, covers=["tuition", "stipend"], closes="Regular Decision – January 15, 2027", how="automatic",
@@ -370,6 +535,10 @@ call("usf-green-and-gold", "Green and Gold Waiver Awards for first-year internat
      amount=(5000, 11000, "USD", "per_year"), covers=["tuition"], closes="complete the freshman application for Summer or Fall 2027 by January 15, 2027",
      says={"name": "Green and Gold Presidential Waiver Award", "amount": "Green and Gold Presidential Waiver Award: ~$44,000 (up to $11,000 per year)",
            "eligibility": "USF will automatically consider you for competitive, merit-based scholarships"}, note="No separate form, but your whole application has to be in by the closing date")
+call("ndsu-international", "International Student Scholarship", "North Dakota State University", "https://www.ndsu.edu/international/apply/scholarships", host=["US"], levels=["bachelor"], how="automatic",
+     covers=["tuition"], amount=(8000, 12000, "USD", "total"), closes="You must be admitted to NDSU by July 1 (for August start)", year=2027,
+     says={"name": "International Student Scholarship", "amount": "3.5 - 4.0 U.S. cGPA equivalent $12,000 ($1,500/semester)", "eligibility": "No special application is necessary to receive these guaranteed awards"},
+     note="There's no form. It's guaranteed for grades worth 3.0 or more out of 4.0, but you must have your offer by 1 July, so apply well before")
 DOCTORAL = "Each programme has its own closing date, most of them between 1 December and mid-January: check yours first"
 call("yale-phd-funding", "PhD funding for every student", "Yale University", "https://gsas.yale.edu/graduate-financial-support-fellowships/funding-phd-students",
      host=["US"], levels=["phd"], category="fellowship", full=True, covers=["tuition", "stipend", "insurance"], closes=None, varies=True, how="automatic",
@@ -540,7 +709,7 @@ def convert(c, text):
         nationalities_excluded=c["without"], domestic_only=False, intl_eligible=True, category=c["category"], full_funding=c["full"],
         amount_min=lo, amount_max=hi, currency=cur, amount_period=per, amount_note=c["says"].get("amount"), covers=c["covers"],
         opens_on=c["opens"], deadline=closing, deadlines=[{"date": closing, "label": c["closes"]}] if closing else [], rolling=not closing and not c["varies"],
-        requirements={k: v for k, v in {"only_for": c["only"], "age_max": c["age"]}.items() if v},
+        requirements={k: v for k, v in {"only_for": c["only"], "age_max": c["age"], "personal": c["personal"]}.items() if v},
         application_mode=c["how"], description=c["note"], eligibility=c["says"].get("eligibility"), language="en",
         details={"open_call": True, **({"good_to_know": c["note"]} if c["note"] else {}), **({"taught_in": c["taught"]} if c["taught"] else {})}, evidence=evidence, review_state="reviewed")
     return r, check(r, text)
