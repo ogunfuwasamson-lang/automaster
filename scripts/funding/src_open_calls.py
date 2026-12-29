@@ -19,9 +19,10 @@ import os
 import re
 import sys
 import warnings
+from urllib.parse import urljoin
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import DATA, REGIONS, TODAY, Blocked, Fetcher, HTTPError, check, clean, html_text, on_page, parse_date, record, write
+from common import DATA, REGIONS, TODAY, Blocked, Fetcher, HTTPError, check, clean, html_text, on_page, parse_date, read, record, source_files, write
 from src_official_pages import DATE, countries_named, page
 
 SOURCE = "opencalls"
@@ -35,7 +36,7 @@ SHORT = {m[:3]: m for m in ["January", "February", "March", "April", "May", "Jun
 
 
 def call(ref, name, sponsor, url, *, host, levels, closes, says, who="world", fields=("any",), kind="university", category="scholarship",
-         full=None, amount=None, covers=(), opens=None, apply_url=None, also=(), without=(), note=None, how="direct", at=None, same=(), year=None, taught=None, varies=False, only=None, age=None, personal=False):
+         full=None, amount=None, covers=(), opens=None, apply_url=None, also=(), without=(), note=None, how="direct", at=None, same=(), year=None, taught=None, varies=False, only=None, age=None, personal=False, course=None):
     """who: "world" (anyone from outside the host country), "africa", a list of country codes, or ("between", a, b): the
     countries the page names between those two phrases. closes: the page's own sentence with the closing date in it, or None
     when awards are made automatically. says: the page's own words for the name, the amount and who it's for. at: the
@@ -45,10 +46,12 @@ def call(ref, name, sponsor, url, *, host, levels, closes, says, who="world", fi
     so the award is neither open all year nor over on one day (the note says when most close). only: what it's for when that's
     narrower than a level and a field ("programmes with a thesis"), read after "It's only for". age: the oldest you can be.
     personal: it turns on something about the person that Ivyward doesn't ask (being a woman, having fled a war) and its name
-    doesn't show it, so it's in the library for whoever looks for it and never put in everyone's matches."""
+    doesn't show it, so it's in the library for whoever looks for it and never put in everyone's matches. course: the
+    subjects of the one course (or few) it pays for, in the words a student would use: it's only offered to someone whose own
+    subject is among them, not to everyone in the same broad field."""
     CALLS.append(dict(ref=ref, name=name, sponsor=sponsor, url=url, host=list(host), levels=list(levels), closes=closes, says=says, who=who,
                       fields=list(fields), kind=kind, category=category, full=full, amount=amount, covers=list(covers), opens=opens,
-                      apply_url=apply_url, also=list(also), without=list(without), note=note, how=how, same=list(same), year=year, taught=taught, varies=varies, only=only, age=age, personal=personal,
+                      apply_url=apply_url, also=list(also), without=list(without), note=note, how=how, same=list(same), year=year, taught=taught, varies=varies, only=only, age=age, personal=personal, course=course,
                       at=at or (sponsor if kind == "university" else None)))
 
 
@@ -239,7 +242,7 @@ call("roskilde-danish-state", "Danish state scholarships at Roskilde University"
      says={"name": "Tuition fee waivers and scholarships", "amount": "The scholarship amounts to DKK 7,800 per month, and is meant to cover living expenses in Denmark",
            "eligibility": "highly talented students who come from countries outside of the EU/EEA"},
      note="Say yes to the scholarship question in the application, and add a motivation letter and a CV when you send it",
-     only="five of its master's: media and communication, environmental science, Nordic urban planning, computer science, and global and development studies")
+     only="five of its master's: media and communication, environmental science, Nordic urban planning, computer science, and global and development studies", course="media, communication, journalism, environmental science, urban planning, computer science, informatics, global studies, international development, development studies")
 FINLAND = "You ask for it inside your application for a place at studyinfo.fi. The joint round most of Finland's programmes use closes on 21 January"
 call("tampere-scholarship", "Tampere University tuition fee scholarship", "Tampere University", "https://www.tuni.fi/en/tau/financial-matters/tuition-fees-and-scholarships",
      host=["FI"], levels=["bachelor", "master"], category="fee_waiver", closes=None, varies=True, covers=["tuition"],
@@ -282,7 +285,10 @@ call("vliruos-icp-connect", "VLIR-UOS ICP Connect Scholarships", "VLIR-UOS (Flem
      who=("between", "Country List Sub-Saharan Africa", "$"), closes="Submission Deadline 28 February 2027",
      says={"name": "ICP Connect 2027-2028", "amount": "We are offering full scholarships for 12 programmes",
            "eligibility": "must hold the nationality of one of the eligible countries listed below"},
-     note="Each of the 12 programmes sets its own closing date, some as early as 1 February 2027; only one application a year", only="the 12 programmes on its list, such as food technology, road safety and development studies", age=35)
+     note="Each of the 12 programmes sets its own closing date, some as early as 1 February 2027; only one application a year", only="the 12 programmes on its list, such as food technology, road safety and development studies", age=35,
+     course="agriculture, agronomy, plant sciences, nematology, rural development, agricultural economics, aquaculture, fisheries, anthropology, development studies, governance, sustainable development, epidemiology, "
+            "public health, medicine, urban planning, architecture, food technology, food science, nutrition, marine science, biodiversity, ecology, land management, soil science, statistics, data science, mathematics, "
+            "transportation, road safety, civil engineering, water resources, hydrology")
 call("kuleuven-master-mind", "Master Mind Scholarship at KU Leuven", "Flemish Government and KU Leuven",
      "https://www.kuleuven.be/scholarships/year/2027-2028/master-mind-scholarship", at="KU Leuven", host=["BE"], levels=["master"], without=["RU"],
      closes="Deadline 15 January 2027, 23.59 CET",
@@ -304,7 +310,7 @@ call("twente-itc-excellence", "ITC Excellence Scholarship Programme", "Universit
      who=("between", "Countries eligible for this scholarship", "Application deadline"), amount=(25000, 25000, "EUR", "total"), covers=["stipend", "tuition"],
      closes="Application deadline 1 March 2027",
      says={"name": "ITC Excellence Scholarship Programme", "amount": "The ITC Excellence Scholarship provides €25,000 in financial support towards your studies"},
-     note="The student still pays 17,500 euros over the two years", only="master's programmes in geo-information and earth observation")
+     note="The student still pays 17,500 euros over the two years", only="master's programmes in geo-information and earth observation", course="geo-information, geoinformatics, geomatics, GIS, geography, remote sensing, earth observation, surveying, spatial engineering, land administration, natural hazards, water resources")
 call("groningen-nl-scholarship", "NL Scholarship at the University of Groningen", "Dutch Ministry of Education and the University of Groningen",
      "https://www.rug.nl/education/master/international-students/financial-matters/holland-scholarship/?lang=en", at="University of Groningen", host=["NL"], levels=["master"],
      amount=(5000, 5000, "EUR", "total"), closes="The deadline for the 2027–2028 academic year is 1 February 2027",
@@ -458,53 +464,53 @@ call("queens-ece-masc", "Funding for every MASc student in electrical and comput
      host=["CA"], levels=["master"], fields=["engineering", "ict"], category="fellowship", how="automatic", covers=["living", "tuition"], amount=(34704, 34704, "CAD", "per_year"),
      closes="Application due: January 31 (international)", year=2027,
      says={"name": "Master of Applied Science (MASc) in Electrical and Computer Engineering", "amount": "for international MASc students is $34,704 per year, up to two years"},
-     note="There's no extra form. Write to a professor whose work fits yours before you apply", only="the MASc in electrical and computer engineering")
+     note="There's no extra form. Write to a professor whose work fits yours before you apply", only="the MASc in electrical and computer engineering", course="electrical engineering, electronics, computer engineering, telecommunications, power systems, robotics, control")
 call("queens-chemistry", "Funding for every master's and PhD student in chemistry", "Queen's University at Kingston", "https://www.chem.queensu.ca/graduate/financial-support",
      host=["CA"], levels=["master", "phd"], fields=["natural_sciences"], category="fellowship", closes=None, varies=True, how="automatic", covers=["living", "tuition"], amount=(29530, 30652, "CAD", "per_year"),
      says={"name": "Financial Support", "amount": "guaranteed annual minimum stipend is $29,530 for Master's and $30,652 for PhD",
-           "eligibility": "The minimum stipend is guaranteed for all full-time graduate students, both domestic and international"}, note="There's no extra form. Check the programme's own closing date first", only="degrees in chemistry")
+           "eligibility": "The minimum stipend is guaranteed for all full-time graduate students, both domestic and international"}, note="There's no extra form. Check the programme's own closing date first", only="degrees in chemistry", course="chemistry, chemical sciences, biochemistry")
 call("western-epidemiology", "Funding for every MSc student in epidemiology and biostatistics", "Western University", "https://www.schulich.uwo.ca/epibio/graduate/student_finances.html",
      host=["CA"], levels=["master"], fields=["health"], category="fellowship", closes=None, varies=True, how="automatic", covers=["living", "tuition"], amount=(22800, 22800, "CAD", "per_year"),
-     says={"name": "Epidemiology and Biostatistics", "amount": "The minimum guaranteed base funding for full-time, international MSc students is"}, note="There's no extra form. Check the programme's own closing date first", only="the MSc in epidemiology and biostatistics")
+     says={"name": "Epidemiology and Biostatistics", "amount": "The minimum guaranteed base funding for full-time, international MSc students is"}, note="There's no extra form. Check the programme's own closing date first", only="the MSc in epidemiology and biostatistics", course="epidemiology, biostatistics, public health")
 call("waterloo-environment", "Funding for international research master's students in Environment", "University of Waterloo", "https://uwaterloo.ca/environment/funding-international-research-masters-students",
      host=["CA"], levels=["master"], fields=["natural_sciences", "social_sciences"], category="fellowship", closes=None, varies=True, how="automatic", covers=["living", "tuition"],
      amount=(22500, 22500, "CAD", "total"),
      says={"name": "Funding for international research master's students", "amount": "are guaranteed a funding offer of $22,500 over the course of their program",
            "eligibility": "Open to international students (those studying in Canada on a study permit)"},
-     note="For geography, planning and sustainability master's with a thesis. Write to a possible supervisor before you apply", only="research master's in geography, planning and sustainability")
+     note="For geography, planning and sustainability master's with a thesis. Write to a possible supervisor before you apply", only="research master's in geography, planning and sustainability", course="geography, urban planning, sustainability, environment, climate")
 call("saskatchewan-chemistry", "Funding for every master's and PhD student in chemistry", "University of Saskatchewan", "https://grad.usask.ca/programs/chemistry.php", host=["CA"], levels=["master", "phd"],
      fields=["natural_sciences"], category="fellowship", closes=None, varies=True, how="automatic", covers=["living", "tuition"], amount=(26500, 28500, "CAD", "per_year"),
      says={"name": "Chemistry", "amount": "In 2026/2027 M.Sc. students will receive a minimum of $26,500 and Ph.D. students will receive a minimum of $28,500",
-           "eligibility": "All eligible students will be guaranteed a stipend"}, note="There's no extra form. Check the programme's own closing date first", only="degrees in chemistry")
+           "eligibility": "All eligible students will be guaranteed a stipend"}, note="There's no extra form. Check the programme's own closing date first", only="degrees in chemistry", course="chemistry, chemical sciences, biochemistry")
 call("sfu-biological-sciences", "Funding for every MSc and PhD student in biological sciences", "Simon Fraser University", "https://www.sfu.ca/biology/graduate/current/financial/funding-policy.html",
      host=["CA"], levels=["master", "phd"], fields=["natural_sciences"], category="fellowship", closes=None, varies=True, how="automatic", covers=["living", "tuition"], amount=(31300, 34800, "CAD", "per_year"),
      says={"name": "BISC Graduate Student Funding Policy", "amount": "Students in the MSc and MPM programs will receive guaranteed minimum funding in the amount of $31,300 per year",
-           "eligibility": "Students in the PhD program will receive guaranteed minimum funding"}, note="There's no extra form. Write to a professor whose work fits yours, and check the programme's closing date first", only="degrees in biological sciences")
+           "eligibility": "Students in the PhD program will receive guaranteed minimum funding"}, note="There's no extra form. Write to a professor whose work fits yours, and check the programme's closing date first", only="degrees in biological sciences", course="biology, biological sciences, ecology, zoology, botany, physiology")
 call("sfu-molecular-biology", "Funding for every MSc and PhD student in molecular biology and biochemistry", "Simon Fraser University", "https://www.sfu.ca/mbb/graduate/current/financial-aid.html",
      host=["CA"], levels=["master", "phd"], fields=["natural_sciences"], category="fellowship", closes=None, varies=True, how="automatic", covers=["living", "tuition"], amount=(28500, 30500, "CAD", "per_year"),
      says={"name": "Graduate Student Stipend", "amount": "Effective Fall 2026 the minimum stipend is $28,500 for MSc students and $30,500",
-           "eligibility": "Students accepted into the MBB graduate program are guaranteed financial support"}, note="There's no extra form. A professor has to agree to supervise you: write to one before you apply", only="degrees in molecular biology and biochemistry")
+           "eligibility": "Students accepted into the MBB graduate program are guaranteed financial support"}, note="There's no extra form. A professor has to agree to supervise you: write to one before you apply", only="degrees in molecular biology and biochemistry", course="molecular biology, biochemistry, genetics, biotechnology, microbiology")
 call("sfu-environmental-science", "Funding for every research master's and PhD student in environmental science", "Simon Fraser University",
      "http://www.sfu.ca/evsc/currentstudents/current-graduates/evsc-funding-policy-for-graduate-students.html", host=["CA"], levels=["master", "phd"], fields=["natural_sciences"], category="fellowship",
      closes=None, varies=True, how="automatic", covers=["living", "tuition"], amount=(27000, 30000, "CAD", "per_year"),
      says={"name": "EVSC Funding Policy for Graduate Students", "amount": "program will receive guaranteed minimum funding in the amount of $27,000",
-           "eligibility": "Students in the PhD program will receive guaranteed minimum funding in the amount of $30,000"}, note="There's no extra form. Write to a professor whose work fits yours, and check the programme's closing date first", only="research degrees in environmental science")
+           "eligibility": "Students in the PhD program will receive guaranteed minimum funding in the amount of $30,000"}, note="There's no extra form. Write to a professor whose work fits yours, and check the programme's closing date first", only="research degrees in environmental science", course="environmental science, ecology, climate, earth sciences")
 call("mcmaster-psychology", "Funding for every MSc and PhD student in psychology, neuroscience and behaviour", "McMaster University",
      "https://wikis.mcmaster.ca/mediawiki/pnbgraduatehandbook/index.php/Financial_Support", host=["CA"], levels=["master", "phd"], fields=["natural_sciences", "social_sciences", "health"], category="fellowship",
      closes=None, varies=True, how="automatic", covers=["living", "tuition"], amount=(20127, 25254, "CAD", "per_year"),
      says={"name": "Financial Support", "amount": "The minimum stipend for 2026-2027 is $20,127 for MSc and $25,254 for PhD students",
-           "eligibility": "all applicants are automatically considered for financial support within the Department"}, note="There's no extra form. Check the programme's own closing date first", only="degrees in psychology, neuroscience and behaviour")
+           "eligibility": "all applicants are automatically considered for financial support within the Department"}, note="There's no extra form. Check the programme's own closing date first", only="degrees in psychology, neuroscience and behaviour", course="psychology, neuroscience")
 call("mcmaster-biology", "Funding for every MSc and PhD student in biology", "McMaster University", "https://biology.mcmaster.ca/graduate/grad-guide/", host=["CA"], levels=["master", "phd"], fields=["natural_sciences"],
      category="fellowship", how="automatic", covers=["living", "tuition"], amount=(28797, 31387, "CAD", "per_year"),
      closes="International Students: September Term Entry ONLY: Application deadline for September 2027 applications is January 31st, 2027",
      says={"name": "Department Of Biology", "amount": "in 2026-2027 is at least $28,797 and for a Ph.D. student $31,387",
            "eligibility": "Additional funding is provided for international students due to higher tuition fees"},
-     note="There's no extra form, but the department takes only one to three international students a year: write to a possible supervisor first", only="degrees in biology")
+     note="There's no extra form, but the department takes only one to three international students a year: write to a possible supervisor first", only="degrees in biology", course="biology, biological sciences, ecology, genetics, zoology, microbiology")
 call("victoria-physics", "Funding for every master's and PhD student in physics and astronomy", "University of Victoria", "https://www.uvic.ca/science/physics/current/doctorate/financial/index.php",
      host=["CA"], levels=["master", "phd"], fields=["natural_sciences"], category="fellowship", closes=None, varies=True, how="automatic", covers=["living", "tuition"],
      says={"name": "Financial support", "amount": "International students within the guaranteed minimum funding limits receive an additional $1,740 award per year",
            "eligibility": "All students who are admitted to a graduate program in the Department of Physics and Astronomy have access to a funding package"},
-     note="There's no extra form. Check the programme's own closing date first", only="degrees in physics and astronomy")
+     note="There's no extra form. Check the programme's own closing date first", only="degrees in physics and astronomy", course="physics, astronomy, astrophysics")
 # ---------- the United States ----------
 call("wesleyan-african-scholars", "Wesleyan African Scholars Program", "Wesleyan University", "https://www.wesleyan.edu/admission/informationfor/international.html",
      host=["US"], levels=["bachelor"], who="africa", full=True, covers=["tuition", "stipend"], closes="Regular Decision – January 15, 2027", how="automatic",
@@ -627,6 +633,141 @@ call("jjwbgsp", "Joint Japan/World Bank Graduate Scholarship", "World Bank and t
      note="Needs an admission first, from one of the 44 participating master's programmes", same=["flagship/joint-japan-world-bank"])
 
 
+# ---------- Africa and the Gulf: full scholarships for master's and PhD students ----------
+call("auc-african-graduate", "African Graduate Fellowships", "The American University in Cairo",
+     "https://aucegypt.edu/admissions/fellowships/listings/african-graduate", host=["EG"], levels=["master"], who=[c for c in AFRICA if c != "EG"], without=["EG"], category="fellowship",
+     also=["https://www.aucegypt.edu/admissions/fellowships"], covers=["tuition", "stipend", "insurance", "housing"], full=True, opens="2026-12-22",
+     closes="Fellowship cycle 2 is from April 6, 2027 until May 6, 2027",
+     says={"name": "African Graduate Fellowships", "amount": "Tuition fees, for a maximum of nine credits per semester Stipend Student services and activities fees Medical service and health insurance fees",
+           "eligibility": "Non-Egyptian African nationals. African nationals with dual non-African nationality are not eligible"},
+     note="Two rounds: until 17 January 2027, then 6 April to 6 May. Your application for the master's itself has to be in two weeks before a round closes")
+call("auc-mastercard", "Mastercard Foundation Scholars Program at AUC", "Mastercard Foundation and The American University in Cairo",
+     "https://www.aucegypt.edu/admissions/fellowships/mastercard-foundation-scholars-program", host=["EG"], levels=["master"], who="africa", kind="foundation", at="The American University in Cairo",
+     also=["https://www.aucegypt.edu/admissions/fellowships"], covers=["tuition", "stipend", "insurance", "housing", "travel"], full=True, opens="2026-12-22", age=35,
+     closes="Fellowship cycle 2 is from April 6, 2027 until May 6, 2027",
+     says={"name": "Mastercard Foundation Scholars Program", "amount": "provides full scholarships and comprehensive support to talented young people from across Africa",
+           "eligibility": "Currently residing in an African country and in possession of citizenship of at least one African country"},
+     note="Two rounds: until 17 January 2027, then 6 April to 6 May. Your application for the master's itself has to be in two weeks before a round closes, and you need an average of at least 3.2 out of 4")
+call("ughe-mastercard", "Mastercard Foundation Scholars Program at the University of Global Health Equity", "Mastercard Foundation and the University of Global Health Equity",
+     "https://ughe.org/mastercard-foundation-scholars-program-at-the-university-of-global-health-equity/", host=["RW"], levels=["master"], who="africa", kind="foundation", fields=["health"],
+     also=["https://ughe.org/admission-for-the-mghd-program-mastercard-foundation-scholars/"], at="University of Global Health Equity", full=True, age=35, opens="2026-12-14",
+     covers=["tuition", "living", "travel"], closes="Application Closes 31 January 2027",
+     says={"name": "Mastercard Foundation Scholars Program at the University of Global Health Equity",
+           "amount": "This full-cost scholarship is available to Masters students, covering tuition fees and living expenses",
+           "eligibility": "Applicants must be residents and citizens or hold refugee status in an African country"},
+     note="For the master's in global health delivery. A bachelor's in any subject counts, and women, refugees and people with disabilities are especially welcome")
+call("hbku-phd", "PhD scholarships at Hamad Bin Khalifa University", "Hamad Bin Khalifa University",
+     "https://hbku.edu.qa/scholarship", host=["QA"], levels=["phd"], also=["https://hbku.edu.qa/graduate-admissions"], fields=["engineering", "ict", "health", "social_sciences", "arts_humanities", "business_law"],
+     full=True, covers=["tuition", "stipend", "travel"], amount=(9000, 9000, "QAR", "per_month"), how="automatic",
+     closes="Admission application deadline for international graduate applicants 01 Feb 2027",
+     says={"name": "Scholarship Guidelines for HBKU Graduate Programs", "amount": "International PhD 9,000 QAR 108,000 QAR 45 months",
+           "eligibility": "You are considered for scholarships during the admissions process; no separate application is needed"},
+     note="Tuition is waived in full and the monthly pay runs for 45 months. Not guaranteed: it goes to selected students, who also work as research assistants")
+call("hbku-masters", "Master's scholarships at Hamad Bin Khalifa University", "Hamad Bin Khalifa University",
+     "https://hbku.edu.qa/scholarship", host=["QA"], levels=["master"], also=["https://hbku.edu.qa/graduate-admissions"], fields=["engineering", "ict", "health", "social_sciences", "arts_humanities"],
+     covers=["tuition", "stipend", "travel"], amount=(7000, 7000, "QAR", "per_month"), how="automatic",
+     closes="Admission application deadline for international graduate applicants 01 Feb 2027",
+     says={"name": "Scholarship Guidelines for HBKU Graduate Programs", "amount": "International Master’s 7,000 QAR 84,000 QAR 21 months",
+           "eligibility": "You are considered for scholarships during the admissions process; no separate application is needed"},
+     note="60% to 75% off tuition, and monthly pay for 21 months for selected students. Law and economics master's have no tuition waiver")
+call("khalifa-phd", "PhD scholarships at Khalifa University", "Khalifa University",
+     "https://www.ku.ac.ae/scholarships-graduate", host=["AE"], levels=["phd"], also=["https://ku.ac.ae/postgraduate-admissions"], fields=["engineering", "ict", "natural_sciences", "health"],
+     closes="Postgraduate Admissions for Fall 2027 are now open for PhD programs only. Applications will be accepted until 1 February 2027",
+     says={"name": "PhD Scholarships", "amount": "Khalifa University offers highly competitive, merit-based PhD scholarships to outstanding students",
+           "eligibility": "SCHOLARSHIPS FOR UAE NATIONAL AND INTERNATIONAL STUDENTS"},
+     note="Say in your PhD application that you'd like to be considered for a scholarship")
+
+# ---------- Asia ----------
+call("taiwan-icdf", "TaiwanICDF International Higher Education Scholarship", "International Cooperation and Development Fund (TaiwanICDF)",
+     "https://www.icdf.org.tw/wSite/np?ctNode=31562&CtUnit=364&BaseDSD=7&mp=2", host=["TW"], levels=["master", "phd"], kind="government",
+     also=["https://www.icdf.org.tw/wSite/DownloadFile?type=attach&file=f1798450197955.pdf&realname=2027+TaiwanICDF+Scholarship+Application+Guidebook_v3.pdf"],
+     who=("between", "52 countries across 7 regions", r"Note: \*"), fields=["agriculture", "business_law", "engineering", "health", "ict", "natural_sciences", "social_sciences"], full=True,
+     covers=["tuition", "stipend", "housing", "insurance", "travel"], opens="2026-12-01", closes="scholarship applications open from December 1, 2026 to March 15, 2027",
+     says={"name": "TaiwanICDF International Higher Education Scholarship Program", "amount": "offers full scholarships to outstanding students from partner countries",
+           "eligibility": "Be a national of an eligible partner country"},
+     note="You also apply to the university itself, and some of them close earlier: the first in late January 2027")
+call("brunei-government", "Government of Brunei Darussalam Scholarship to Foreign Students", "Government of Brunei Darussalam",
+     "https://www.mfa.gov.bn/scholarships/applications", host=["BN"], levels=["bachelor", "master"], kind="government", also=["https://www.mfa.gov.bn/scholarships/applications#app"],
+     opens="2026-12-15", closes="Applications close 15 February 2027",
+     says={"name": "Government of Brunei Darussalam Scholarship to Foreign Students",
+           "eligibility": "Applicants must be 25 years of age or below for Undergraduate and Diploma programmes, and 35 years of age or below for Postgraduate Master's Degree programmes"},
+     note="Up to 25 years old for a bachelor's or diploma, up to 35 for a master's, on 1 July 2027. Not for people who have already studied in Brunei")
+call("kaist-graduate", "KAIST Scholarship for international graduate students", "Korea Advanced Institute of Science and Technology (KAIST)",
+     "https://admission.kaist.ac.kr/intl-graduate/FinancialSupport/Scholarship", host=["KR"], levels=["master", "phd"], also=["https://admission.kaist.ac.kr/wz/api/board/44/2279/download/0"],
+     fields=["engineering", "ict", "natural_sciences", "business_law"], full=True, covers=["tuition", "stipend", "insurance"], opens="2027-01-07", closes="Online Application January 7 – February 5, 2027",
+     says={"name": "KAIST Scholarship", "amount": "The KAIST Scholarship covers full tuition fees and provides stipends, benefiting 94% of our international student body",
+           "eligibility": "Open to international applicants for KAIST graduate programs"},
+     note="Choose the KAIST Scholarship as your way of paying inside the application: there's no separate form")
+
+# ---------- Leiden, Ghent and London: smaller awards for a named course or group of countries ----------
+call("leiden-childrens-rights-2", "Children's Rights Scholarship 2", "Leiden University", "https://www.universiteitleiden.nl/en/scholarships/law/childrens-rights-scholarship-2", host=["NL"],
+     levels=["master"], who=["ET", "KE", "MW", "UG"], fields=["business_law"], full=True, amount=(50543, 50543, "EUR", "total"), covers=["tuition", "travel", "living"], closes="Deadline 1 February 2027",
+     only="the master of laws in international children's rights", course="law, laws, legal studies, human rights",
+     says={"name": "Children’s Rights Scholarship 2", "amount": "The scholarship covers the full costs of participation (tuition, travel, living expenses and accommodation costs)",
+           "eligibility": "be a national of Ethiopia, Kenya, Uganda or Malawi"}, note="Needs a law degree, two motivation letters, a two-minute video, and a €100 application fee that can't be waived")
+call("ghent-global-south-phd", "Doctoral Scholarships for Candidates from the Global South", "Ghent University (Special Research Fund)", "https://www.ugent.be/en/research/funding/bof/dos", host=["BE"], levels=["phd"],
+     also=["https://www.ugent.be/nl/onderzoek/financiering/bof/dos/countrylist.pdf"], who=("between", "Country list of the Global South", "$"), without=["KR"], at="Ghent University", closes="Application deadline: 9 February 2027",
+     covers=["stipend", "travel"],
+     says={"name": "Doctoral Scholarships for Candidates from the Global South", "amount": "grants annually 15 PhD “sandwich” scholarships to promising PhD students from Global South countries",
+           "eligibility": "Candidates need to come from - and have the nationality of – one of the selected Global South countries"},
+     note="Half the PhD is in Ghent and half at a university at home, which pays for its own half. You need a supervisor at both")
+call("soas-camhra", "CAMHRA Master's Scholarships", "SOAS University of London", "https://www.soas.ac.uk/study/student-life/finance/scholarships/camhra-masters-scholarships", host=["GB"], levels=["master"],
+     fields=["social_sciences", "health"], category="fee_waiver", covers=["tuition"], closes="on 26 March 2027", only="two master's in anthropology, on mental health", course="anthropology, mental health, psychology, sociology",
+     says={"name": "CAMHRA Masters Scholarships", "amount": "These are fee-only scholarships", "eligibility": "We welcome applications from all over the world and from all corners of society"},
+     note="Three of the places are for overseas students. It pays your tuition in full, not your living costs, and needs its own form as well as the course application")
+for _code, _who in (("IN", "India"), ("PK", "Pakistan"), ("NG", "Nigeria")):
+    call(f"newcastle-future-leaders-{_code.lower()}", f"Newcastle University {_who} Future Leaders Scholarship", "Newcastle University", "https://www.ncl.ac.uk/study/global-scholarships/", host=["GB"], levels=["master"],
+         who=[_code], category="tuition_discount", amount=(10000, 10000, "GBP", "total"), covers=["tuition"], closes="pay their tuition fee deposit in full by 31 July 2027", how="automatic",
+         says={"name": f"Newcastle University {_who} Future Leaders", "amount": "Award amount: £10,000 tuition fee awards",
+               "eligibility": f"Eligible candidates will automatically be awarded a Newcastle University {_who} Future Leaders Scholarship as part of their programme application"},
+         note="There's no form: apply for the master's, then accept your offer and pay the deposit in time")
+call("newcastle-vc-excellence", "Vice-Chancellor's Excellence Scholarships", "Newcastle University", "https://www.ncl.ac.uk/study/global-scholarships/", host=["GB"], levels=["master"],
+     category="tuition_discount", covers=["tuition"], closes="Application closing date: 8th June 2027",
+     says={"name": "Vice-Chancellor’s Excellence Scholarships", "amount": "Up to 50% off tuition fees", "eligibility": "Successful international and EU applicants can receive up to £10,000 or 50% tuition fee reduction"},
+     note="Up to half your tuition. Apply for the course first, then ask for it in the same portal")
+
+# ---------- Erasmus Mundus joint masters: the date to apply WITH a scholarship ----------
+# their own collector reads most of these. here are the ones whose page leaves out the year, writes the date in an unusual
+# way, or puts several calls side by side
+def erasmus(ref, url, closes, opens=None, year=None):
+    call(f"erasmus-{ref}", ref, "European Union (Erasmus+)", url, host=[], levels=["master"], closes=closes, says={}, opens=opens, year=year, same=[f"erasmusmundus/{ref}"])
+
+
+erasmus("amase", "https://www.eusmat.net/international-studies/master/amase/application/deadlines/", "LTU 15 January 2027 UPC, UdS, UL, MUL or UNIPD 15 February 2027")
+erasmus("biopham", "https://www.master-biopham.eu/apply/apply", "Deadline for electronic submission: 1 February 2027")
+erasmus("children-s-literature-media-and-cultural-entrepreneurship", "https://www.clmce-erasmusmundus.eu/", "Erasmus Mundus Scholarship deadline: 22nd January 2027")
+erasmus("coordinated-humanitarian-response-health-and-displacement", "https://humanresponse.eu/applications1/", "Scholarship round of Applications end 7 January 2027")
+erasmus("eesic", "https://eesic.eu/faq", "before the application deadline (18th January 2027)")
+erasmus("egei", "https://www.master-egei.eu/how-to-apply/", "ONLY APPLICATIONS SUBMITTED BY FEBRUARY 28TH 2027 WILL BE CONSIDERED FOR THE SCHOLARSHIP")
+erasmus("electric-vehicle-propulsion-control-plus", "https://master-epico.ec-nantes.fr/english-version/admission/deadlines", "applying for Erasmus+ EMJM and Consortium scholarships: 31 January 2027")
+erasmus("erasmus-mundus-joint-master-s-programme-in-surface-electro-radiation-and-photo-chemistry", "https://master-serp.com/", "will be open from November 2nd, 2026, to February 12th, 2027")
+erasmus("erasmus-mundus-master-of-science-in-imaging-and-light-in-extended-reality", "https://imlex.org/how-to-apply/", "Next application round is open from 2 December 2026 to 13 January 2027")
+erasmus("european-master-in-sustainable-systems-engineering", "https://www.emsse.eu", "will run from November 15 2026 to February 15 2027")
+erasmus("european-master-of-science-in-skin-health-and-care", "http://www.emotion-master.eu/", "Applications for E+ scholarships and Non fee-paying self-funded places are open until January 31st", year=2027)
+erasmus("european-master-on-control-of-renewable-energy-systems", "https://master-eu-core.ec-nantes.fr/admission/students/deadlines", "applying for Erasmus+ EMJM and Consortium scholarships: 31 January 2027")
+erasmus("europhotonics", "http://www.europhotonics.org/wordpress/", "The recruitment campaign for Intake 2027-2029 is opening soon - Nov 1st to Feb 4th", year=2027)
+erasmus("fipdes", "https://www.fipdes.eu/?FIPDes-application-Calendar-Deadlines", "First round: OPEN online application: before January 25 th , 2027")
+erasmus("ilspsd", "https://master-international-law-erasmusmundus.eu/", "with an EMJM Scholarship is open until 4 January 2027")
+erasmus("international-master-in-quaternary-and-prehistory", "https://quaternaryprehistory.eu/admissions", "Deadline MARCH 2ND 2027")
+erasmus("international-master-of-science-in-fire-safety-engineering", "https://imfse.be/deadlines", "Applying after 31 January is only possible for students who are able to come on a self-sponsored basis", year=2027)
+erasmus("international-master-s-in-advanced-research-in-criminology", "https://internationalmastercriminology.eu/admission/", "EMJM applications between 1 February 2027 and 15 March 2027", opens="2027-02-01")
+erasmus("lascala", "https://www.master-lascala.eu/", "Scholarship application deadline: February 17th, 2027")
+erasmus("lawgid", "https://lawgid.ius.bg.ac.rs/2026/11/30/call-for-applications-now-open-second-edition-of-the-lawgid-erasmus-mundus-joint-master-programme-academic-year-2027-2028/", "Application period is from 1st of December 2026 until 15th of February 2027")
+erasmus("maia", "https://maiamaster.org/admission/", "Erasmus+ scholarships Application deadline: 19 February", year=2027)
+erasmus("maisi", "https://www.maisi-project.eu/", "Erasmus Mundus Scholarships: February 1st", year=2027)
+erasmus("minder", "https://www.up.pt/minder/web/apply.html", "End date: 15 January 2027")
+erasmus("mitra", "https://www.master-mitra.eu/en/", "will take place from Friday, October 16, 2026, to Sunday, January 17, 2027")
+erasmus("msc-ef", "http://www.europeanforestry.eu", "The next call for student applications will be open 2 December 2026 – 13 January 2027")
+erasmus("msc-in-smart-cities-and-communities", "https://www.smaccs.eu/admissions/deadlines/", "1 st February 2026 / 1 st February 2027")
+erasmus("multiphase-systems-for-sustainable-engineering", "https://www.multiphase-master.eu/", "January 31, 2027 End of the applications")
+erasmus("nucphys", "https://www.emm-nucphys.eu/", "The application period for 2027-2029 will be open till 15 th of January 2027")
+erasmus("quanteem-plus", "https://www.quanteem.eu/registration/", "will open on January 25th, 2027 and will close on April, 4th, 2027", opens="2027-01-25")
+erasmus("social-psychology-of-transformation-understanding-and-mastering-social-change", "https://spot-psychology.eu/apply", "Application period 6 October 2026 – 31 January 2027")
+erasmus("ssi2", "https://ssi-master.eu/", "Application deadlines 10 January Scholarship and non-EU/EEA applicants", year=2027)
+erasmus("strains", "https://www.master-strains.eu/how-to-apply/application-procedure", "Call closes on: February 3 rd , 2027")
+erasmus("sustainable-information-technologies-for-societies-joint-masters", "https://aissprogram.eu/", "Applications 2 Dec 2026–2 Feb 2027")
+
+
 # well-known awards whose round for autumn 2027 is over: the page's own words say so. to_sql.py marks them closed until
 # the day given, so nobody is told to hurry for one that shut in october
 CLOSED = [
@@ -640,11 +781,46 @@ CLOSED = [
      "Applications for Commonwealth Shared Scholarships for the 2027/28 academic year are now closed", "2027-10-01"),
     (["csc/commonwealth-phd-scholarships-for-least-developed-countries-and-vulnerable-states"], "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-phd-scholarships-for-least-developed-countries-and-fragile-states/",
      "Applications for Commonwealth PhD Scholarships for the 2027/28 academic year are now closed", "2027-08-01"),
+    # Erasmus Mundus joint masters that are full, or take only students who pay for themselves, for autumn 2027
+    (["erasmusmundus/emmir"], "https://www.emmir.org/applications", "The deadline for scholarship applications has now passed", "2027-10-01"),
+    (["erasmusmundus/noha"], "https://www.nohanet.org/masters", "Deadlines: December 15th for Erasmus Mundus Grant Applications", "2027-10-01"),
+    (["erasmusmundus/quantum-research-master-level-education-network"], "http://www.master-quarmen.eu/", "Please note that no Erasmus Mundus scholarships will be available for that cohort", "2027-10-01"),
+    (["erasmusmundus/education-in-museums-and-heritage"], "https://www.gla.ac.uk/postgraduate/erasmusmundus/edumah/howtoapply/", "The 2027–2029 Edition is offered on a self-funded basis only", "2027-10-01"),
+    (["erasmusmundus/emjm-in-global-forestry"], "https://globalforestry.eu/", "Our Global Forestry MSc program will reopen for applications after 2027", "2028-01-01"),
+    (["erasmusmundus/master-of-applied-cybersecurity"], "http://cybermacs.eu/", "tuition fees are currently under discussion and have not yet been finalized", "2027-06-01"),
+    (["erasmusmundus/functional-advanced-materials-engineering-with-artificial-intelligence-for-sustainability"], "https://www.fame-master.eu/admissions/apply-to-be-master-student/", "BRIDGING COHORT 2027-2029 – SELF-FUNDED EDITION", "2027-10-01"),
+    (["erasmusmundus/master-program-in-advanced-materials-innovative-recycling-amir-em"], "https://www.amir-em-master.com/", "it is for EIT scholarship, not erasmus mundus", "2027-10-01"),
+    (["erasmusmundus/erasmus-mundus-master-impact-entrepreneurship"], "https://www.emmie.uliege.be/cms/c_7950389/en/emmie", "Applications are currently closed. EMMIE is being redesigned", "2027-06-01"),
+    (["erasmusmundus/erasmus-mundus-joint-master-in-sustainable-mineral-and-metal-processing-engineering"], "https://www.master-promise.eu/apply-online/",
+     "The fifth intake (to start in September 2026) has been cancelled", "2027-10-01"),
+    (["erasmusmundus/emcl-25"], "https://www.emcl.eu/", "Application for the intake 2027-2029 is closed", "2027-10-01"),
+    (["erasmusmundus/research-and-innovation-in-higher-education"], "https://www.marihe.eu/how-to-apply/", "application period for intake 2027 is closed", "2027-10-01"),
+    (["erasmusmundus/hydrogen-systems-and-enabling-technologies"], "https://www.hysetmaster.polito.it/", "application period closed on 15th November", "2027-10-01"),
+    (["erasmusmundus/tfmasa"], "https://tfmasa.com/key-dates-admission/", "Close: 1st December 2026", "2027-09-01"),
+    (["erasmusmundus/theatre-spaces"], "https://www.theatre-spaces.eu/", "Applications for the 2027 intake are now closed", "2027-11-01"),
+    (["erasmusmundus/international-master-on-wine-tourism-transitions-and-innovations"], "http://www.wintour-master.eu/en/apply/", "10 November to 17 December 2026 (23:59h CET) 1 st call for applications", "2027-10-01"),
+    (["erasmusmundus/erasmus-mundus-masters-program-in-public-policy"], "https://www.mundusmapp.org/admissions-calendar/",
+     "December 1, 2026, 23:59 Central European Time (CET) Application deadline for applicants who wish to be considered for financial aid", "2027-10-01"),
+    (["erasmusmundus/coastal-hazards-risks-climate-change-impacts-and-adaptation"], "https://www.coasthazar.eu", "Full Erasmus Mundus scholarships are not available for the 2027–2029 edition", "2027-10-01"),
+    (["erasmusmundus/erasmus-mundus-joint-master-in-archaeological-materials-science"], "http://www.erasmusmundus-archmat.eu/", "The call will be open for self-paying students", "2027-10-01"),
+    (["erasmusmundus/international-masters-in-environmental-technology-and-engineering-consolidation-phase"], "https://www.imete.eu/", "Please note that no scholarships are available", "2027-10-01"),
+    (["erasmusmundus/islands-and-sustainability"], "https://islandsmaster.eu/", "no Erasmus Mundus scholarships will be available for the 2027/28 academic year", "2027-10-01"),
+    (["erasmusmundus/jemaro"], "https://jemaro.ec-nantes.fr/english-version/admission/deadlines", "Applications for the 2027 intake (self-funded) are open", "2027-10-01"),
+    (["erasmusmundus/medfor"], "https://www.medfor.eu/content/how-apply", "applications for the MEDfOR programme are now closed", "2027-10-01"),
+    (["erasmusmundus/public-sector-innovation-and-egovernance"], "https://pioneer-master.eu/faqs/", "the PIONEER programme no longer awards Erasmus Mundus scholarships", "2028-10-01"),
+    (["erasmusmundus/sustainability-in-agriculture-food-production-and-food-technology-in-the-danube-region-danube-agrifood-master"], "http://www.agrifoodmaster.eu/",
+     "for this new intake no Erasmus Mundus Scholarships are available", "2027-10-01"),
+    (["erasmusmundus/tropimundo"], "https://www.tropimundo.eu/", "from self-funded applicants only from all countries will be open until the deadline of 30 April 2027", "2027-10-01"),
 ]
 
 
 def words_of(f, url):
-    if ".pdf" in url.lower():
+    if url.endswith("#app"):  # a page drawn by its own script (Brunei's foreign ministry): the words are in the script it loads
+        at = url[:-4]
+        script = re.search(r'<script[^>]+type="module"[^>]+src="([^"]+)"', f.get(at))
+        parts = f.get(urljoin(at, script.group(1))).split("`") if script else []
+        return clean(" ".join(parts[1::2] + parts[::2])) or ""  # its strings sit between backticks; one inside another shifts the pairs
+    if ".pdf" in url.lower() or "/download/" in url:
         import pdfplumber
         warnings.filterwarnings("ignore")
         with pdfplumber.open(io.BytesIO(f.get(url, binary=True))) as doc:
@@ -672,6 +848,24 @@ def hungary():
     return sorted(codes)
 
 
+MONTH = r"(?:January|February|March|April|May|June|July|August|September|October|November|December)"
+
+
+def dates_in(words, year=None):
+    """every full date in a sentence, however the page writes it: "31 st March 2027", "Jan. 15, 2027", "FEBRUARY 28TH 2027",
+    "15th of January 2027", "April, 4th, 2027", "2 Feb 2027". year: the one meant when the sentence gives only a day and a month."""
+    w = re.sub(r"\u00ad", "", words)
+    w = re.sub(r"(\d)\s*(?:st|nd|rd|th)\b\s*(?=,)|(\d)\s*(?:st|nd|rd|th)\b", lambda m: m.group(1) or m.group(2), w, flags=re.I)
+    w = re.sub(r"\b(Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\b\.?", lambda m: SHORT[m.group(1)[:3].title()], w, flags=re.I)
+    w = re.sub(rf"(\d) of ({MONTH})", r"\1 \2", w, flags=re.I)
+    w = re.sub(rf"\b({MONTH}), (?=\d)", r"\1 ", w, flags=re.I)
+    if year:
+        day_first = re.search(rf"\d {MONTH}\b", w, re.I)
+        w = re.sub(rf"\b(\d{{1,2}} {MONTH})\b(?!,? \d{{4}})", rf"\1 {year}", w, flags=re.I) if day_first else re.sub(rf"\b({MONTH} \d{{1,2}})\b(?!,? \d{{4}})", rf"\1, {year}", w, flags=re.I)
+    found = [d for d in (parse_date(m.group(0).replace(",", "")) for m in re.finditer(DATE, w, re.I)) if d]
+    return found[-1:] if year and found and found[0] > found[-1] else found  # "Nov 1st to Feb 4th": the year is the closing day's
+
+
 def convert(c, text):
     who, named = c["who"], None
     if who == "africa":
@@ -687,15 +881,10 @@ def convert(c, text):
             named = sorted(set(named) | set(AFRICA))
         if not named or len(named) < 3:
             return None, [f"who can apply: no list between {who[1]!r} and {who[2]!r}"]
+        named = [n for n in named if n not in c["without"]]
     closing = None
     if c["closes"]:
-        words = re.sub(r"(\d) (st|nd|rd|th)\b", r"\1\2", c["closes"])
-        words = re.sub(r"\b(Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\. (?=\d)", lambda m: SHORT[m.group(1)[:3]] + " ", words)  # "Jan. 15"
-        if c["year"]:
-            month = r"(?:January|February|March|April|May|June|July|August|September|October|November|December)"
-            words = re.sub(rf"\b(\d{{1,2}} {month})\b(?! \d)", rf"\1 {c['year']}", words) if re.search(rf"\d {month}\b", words) else re.sub(rf"({month} \d{{1,2}})\b", rf"\1, {c['year']}", words)
-        found = [parse_date(re.sub(r"(\d)\s*(st|nd|rd|th)\b", r"\1", m.group(0)).replace(",", "")) for m in re.finditer(DATE, words, re.I)]
-        found = [d for d in found if d]
+        found = dates_in(c["closes"], c["year"])
         if not found:
             return None, ["no closing date in the quoted sentence"]
         closing = max(found)
@@ -709,7 +898,7 @@ def convert(c, text):
         nationalities_excluded=c["without"], domestic_only=False, intl_eligible=True, category=c["category"], full_funding=c["full"],
         amount_min=lo, amount_max=hi, currency=cur, amount_period=per, amount_note=c["says"].get("amount"), covers=c["covers"],
         opens_on=c["opens"], deadline=closing, deadlines=[{"date": closing, "label": c["closes"]}] if closing else [], rolling=not closing and not c["varies"],
-        requirements={k: v for k, v in {"only_for": c["only"], "age_max": c["age"], "personal": c["personal"]}.items() if v},
+        requirements={k: v for k, v in {"only_for": c["only"], "age_max": c["age"], "personal": c["personal"], "course": c["course"]}.items() if v},
         application_mode=c["how"], description=c["note"], eligibility=c["says"].get("eligibility"), language="en",
         details={"open_call": True, **({"good_to_know": c["note"]} if c["note"] else {}), **({"taught_in": c["taught"]} if c["taught"] else {})}, evidence=evidence, review_state="reviewed")
     return r, check(r, text)
@@ -718,11 +907,25 @@ def convert(c, text):
 def main():
     f = Fetcher(delay=1.2)
     records, rejected, dates = [], [], {}
+    # a page that doesn't answer today keeps what it said last time, while that's still ahead: only a page that answers can
+    # take an award away. (a page whose words have changed is rejected as before)
+    today, path = TODAY.isoformat(), os.path.join(DATA, "dates.json")
+    last = {r["source_ref"]: r for r in read(SOURCE)} if all(map(os.path.exists, source_files(SOURCE))) else {}
+    before = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}
     for c in CALLS:
         try:
             text = " ".join(words_of(f, u) for u in [c["url"], *c["also"]])
         except (Blocked, HTTPError) as e:
-            rejected.append({"source_ref": c["ref"], "name": c["name"], "problems": [f"page: {e}"]})
+            dated = {w: before[w] for w in c["same"] if before.get(w, {}).get("page") == c["url"] and (before[w].get("deadline") or "") >= today}
+            old = last.get(c["ref"])
+            if dated:
+                dates.update(dated)
+            elif old and (old.get("deadline") or today) >= today:
+                records.append(old)
+            else:
+                rejected.append({"source_ref": c["ref"], "name": c["name"], "problems": [f"page: {e}"]})
+                continue
+            print("kept from last time:", c["ref"], e)
             continue
         r, bad = convert(c, text)
         if bad:
@@ -736,14 +939,14 @@ def main():
         try:
             said = on_page(words, words_of(f, url))
         except (Blocked, HTTPError) as e:
-            said = False
-            print("closed calls:", e)
-        if said and until > TODAY.isoformat():
+            said = all(before.get(w, {}).get("words") == words for w in refs)
+            print("closed calls:", e, "(kept from last time)" if said else "")
+        if said and until > today:
             for where in refs:
                 dates[where] = {"closed": True, "until": until, "words": words, "page": url, "checked": TODAY.isoformat()}
         else:
             print("closed calls: not marked,", refs[0])
-    with open(os.path.join(DATA, "dates.json"), "w", encoding="utf-8") as out:
+    with open(path, "w", encoding="utf-8") as out:
         json.dump(dates, out, ensure_ascii=False, indent=1, sort_keys=True)
         out.write("\n")
     return write(SOURCE, META, records, rejected), rejected

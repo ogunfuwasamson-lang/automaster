@@ -91,20 +91,20 @@
   "source_type": "manual",
   "country": "CN",
   "terms": "campuschina.org and csc.edu.cn refuse automated requests; embassies' own notices are read (robots.txt obeyed)",
-  "collected_at": "2026-12-05T05:14:39+00:00",
+  "collected_at": "2026-12-29T03:47:56+00:00",
   "records": 2,
   "rejected": 0,
   "by_status": {
    "open": 1,
    "unknown": 1
   },
-  "intl_eligible": 2,
-  "sha256": "24205ba0186cb48a3bcbaefdda8d98f2c19c20d6b8fc8b1c0d9caad202979eb2",
-  "parts": 1,
   "by_category": {
    "scholarship": 2
   },
-  "needs_review": 0
+  "needs_review": 0,
+  "intl_eligible": 2,
+  "sha256": "188c453678b33a87eb06b04337700262e9ce41a117c09a3fed6fbb709b68378c",
+  "parts": 1
  },
  "chevening": {
   "name": "Chevening Scholarships, fellowships and partner awards",
@@ -272,20 +272,20 @@
   "source_type": "university",
   "country": "GB",
   "terms": "study-uk.britishcouncil.org refuses automated requests; each university's own page is read (robots.txt obeyed)",
-  "collected_at": "2026-12-05T05:14:39+00:00",
-  "records": 7,
+  "collected_at": "2026-12-29T03:47:56+00:00",
+  "records": 27,
   "rejected": 0,
   "by_status": {
-   "open": 5,
-   "unknown": 2
+   "open": 24,
+   "unknown": 3
   },
-  "intl_eligible": 7,
-  "sha256": "087f0c394230382764b3cd517d29abfbc0bf4a62af8f264e882984e91494a05f",
-  "parts": 1,
   "by_category": {
-   "scholarship": 7
+   "scholarship": 27
   },
-  "needs_review": 0
+  "needs_review": 0,
+  "intl_eligible": 27,
+  "sha256": "ca6ee3562d3bf0f17f5733a0fe57295346f058f9d2e8e3e41f53cd1a3c91a95b",
+  "parts": 1
  },
  "ihk": {
   "name": "IHK apprenticeship market (Ausbildung in Germany)",
@@ -359,26 +359,26 @@
   "publisher": "each funder's or university's official page",
   "source_type": "manual",
   "terms": "facts quoted from each official page; every quote and closing date is confirmed on the live page at each run",
-  "collected_at": "2026-12-29T03:18:33+00:00",
-  "records": 99,
+  "collected_at": "2026-12-29T03:54:31+00:00",
+  "records": 115,
   "rejected": 0,
   "by_status": {
-   "open": 57,
+   "open": 72,
    "rolling": 16,
-   "upcoming": 4,
+   "upcoming": 5,
    "unknown": 22
   },
   "by_category": {
-   "scholarship": 47,
-   "fee_waiver": 26,
-   "fellowship": 16,
-   "tuition_discount": 6,
+   "scholarship": 57,
+   "fee_waiver": 27,
+   "fellowship": 17,
+   "tuition_discount": 10,
    "grant": 3,
    "bursary": 1
   },
   "needs_review": 0,
-  "intl_eligible": 99,
-  "sha256": "c9abd5b662bb043b8962f6c58cd6dec45553bf0e18114b466aee0f1437525c30",
+  "intl_eligible": 115,
+  "sha256": "283970c94271061e2c2d20ae453560f35328c950d05196da1db03ad3050d3ecd",
   "parts": 1
  },
  "prodigy": {

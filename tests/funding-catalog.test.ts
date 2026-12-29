@@ -158,6 +158,16 @@ describe("what belongs on a list by itself", () => {
     expect(belongs(bursary, student())).toBe(true);
     expect(belongs({ ...bursary, requirements: { only_for: "students who had to flee a war", personal: true } }, student())).toBe(false);
   });
+  it("offers one course's award to people in that subject, not to everyone in the same broad field", () => {
+    const law = uni("Children's Rights Scholarship", { fields: ["business_law"], requirements: { only_for: "the master of laws in children's rights", course: "law, legal studies, human rights" } });
+    const studies = (...subjects: string[]) => ({ ...student(), subjects, fields: fieldsOf(subjects) });
+    expect(belongs(law, studies("International Law"))).toBe(true);
+    expect(belongs(law, studies("Business Administration"))).toBe(false);
+    expect(belongs(law, studies("Business Administration", "Law"))).toBe(true);
+    const ece = uni("Funding for every MASc student", { fields: ["engineering", "ict"], requirements: { course: "electrical engineering, electronics, computer engineering" } });
+    expect(belongs(ece, studies("Electrical Engineering"))).toBe(true);
+    expect(belongs(ece, studies("Civil Engineering"))).toBe(false);
+  });
   it("leaves out a university that teaches in another language unless they speak it", () => {
     const laval = uni("Citizens of the World Scholarships", { host_countries: ["CA"], details: { taught_in: "French" } });
     expect(belongs(laval, student())).toBe(false);

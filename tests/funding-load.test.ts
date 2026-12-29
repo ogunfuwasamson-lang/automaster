@@ -89,3 +89,74 @@ it("a source that fails doesn't stop the ones after it, and the run still ends i
     server.close();
   }
 });
+
+describe("the dates in an official page's own words", () => {
+  const datesIn = async (rows: [string, number | null][]) => {
+    const r = await python(["-c", 'import sys,json; sys.path.insert(0,"scripts/funding"); import src_open_calls as o; print(json.dumps([o.dates_in(w, y) for w, y in json.load(sys.stdin)]))'], { input: JSON.stringify(rows) });
+    if (r.code !== 0) throw new Error(r.out);
+    return (JSON.parse(r.out) as string[][]).map((d) => d.at(-1) ?? null);
+  };
+  it("reads them however the page writes them, and takes the last one in the sentence", async () => {
+    expect(await datesIn([
+      ["ONLY APPLICATIONS SUBMITTED BY FEBRUARY 28TH 2027 WILL BE CONSIDERED FOR THE SCHOLARSHIP", null],
+      ["will be open till 15 th of January 2027", null],
+      ["will open on January 25th, 2027 and will close on April, 4th, 2027", null],
+      ["Applications 2 Dec 2026–2 Feb 2027", null],
+      ["Call closes on: February 3 rd , 2027", null],
+      ["due Jan. 15, 2027", null],
+      ["Online Application January 7 – February 5, 2027", null],
+    ])).toEqual(["2027-02-28", "2027-01-15", "2027-04-04", "2027-02-02", "2027-02-03", "2027-01-15", "2027-02-05"]);
+  });
+  it("adds the year only where the sentence leaves it out, and to the day it closes, not the day it opened", async () => {
+    expect(await datesIn([
+      ["are open until January 31st", 2027],
+      ["Erasmus Mundus Scholarships: February 1st", 2027],
+      ["Nov 1st to Feb 4th", 2027],
+      ["open until January 31st", null],
+    ])).toEqual(["2027-01-31", "2027-02-01", "2027-02-04", null]);
+  });
+});
+
+describe("a page that doesn't answer on the day", () => {
+  it("keeps what it said last time while that's ahead; a page that answers with other words still loses its award", async () => {
+    const r = await python(["-c", `
+import sys, os, json, tempfile
+sys.path.insert(0, "scripts/funding")
+import common, src_open_calls as o
+from datetime import timedelta
+common.DATA = o.DATA = tempfile.mkdtemp()
+day = lambda n: (o.TODAY + timedelta(days=n))
+long = lambda d: f"{d.day} {d:%B} {d.year}"
+says = {"name": "An Award", "amount": "full tuition", "eligibility": "students from every country"}
+o.CALLS, o.CLOSED = [], [(["erasmusmundus/over"], "https://over.example", "this round is over", day(200).isoformat())]
+for ref in ("steady", "silent", "changed"):
+    o.call(ref, "An Award", "A Sponsor", f"https://{ref}.example", host=["GB"], levels=["master"], closes="Closes " + long(day(60)), says=says)
+o.call("dated", "Dated", "A Sponsor", "https://dated.example", host=[], levels=["master"], closes="Closes " + long(day(60)), says={}, same=["erasmusmundus/dated"])
+down, other = set(), set()
+def words_of(f, url):
+    if url in down: raise o.HTTPError(url, 503)
+    if url in other: return "This page has moved"
+    return "An Award pays full tuition for students from every country. Closes " + long(day(60)) + ". Note: this round is over"
+o.words_of = words_of
+o.main()
+down |= {"https://silent.example", "https://dated.example", "https://over.example"}; other |= {"https://changed.example"}
+o.main()
+print("@@" + json.dumps([sorted(x["source_ref"] for x in common.read("opencalls")), sorted(json.load(open(os.path.join(o.DATA, "dates.json"))))]))
+`]);
+    if (r.code !== 0) throw new Error(r.out);
+    expect(JSON.parse(r.out.split("@@")[1])).toEqual([["silent", "steady"], ["erasmusmundus/dated", "erasmusmundus/over"]]);
+  });
+});
+
+describe("the countries a university names on its GREAT Scholarships page", () => {
+  it("takes the words quoted for it, not every country the page lists", async () => {
+    const page = "GREAT Scholarships. The scheme runs in Bangladesh, China, Egypt, Ghana, India, Kenya, Malaysia, Nigeria and Pakistan. To apply you must have permanent residency and a passport for India, Malaysia, or the USA. It is worth £13,000. Deadline 19 March 2027.";
+    const run = async (words: string | null) => {
+      const r = await python(["-c", `import sys,json; sys.path.insert(0,"scripts/funding"); import src_official_pages as o; t,w=json.load(sys.stdin); r=o.great(None,"University of Example (USA)","https://example.ac.uk/great",t,"GREAT",w); print(json.dumps([r["nationalities"],r["review_state"],r["institution"],r["deadline"]]))`], { input: JSON.stringify([page, words]) });
+      if (r.code !== 0) throw new Error(r.out);
+      return JSON.parse(r.out);
+    };
+    expect(await run("a passport for India, Malaysia, or the USA")).toEqual([["IN", "MY", "US"], "auto_verified", "University of Example", "2027-03-19"]);
+    expect((await run("a passport for Nigeria"))[1]).toBe("needs_review"); // the page doesn't say it (any more)
+  });
+});
