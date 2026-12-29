@@ -113,6 +113,14 @@ describe("what the Telegram bot says", () => {
     expect(awardsMessage(p, "Atlantis <i>", []).text).toContain("Atlantis &lt;i&gt;");
   });
 
+  it("is for everyone: a country with no list of its own still gets the awards that take any nationality", () => {
+    const s = awardsMessage(p, "Mongolia", []).text;
+    for (const name of ["Clarendon", "Erasmus Mundus", "Gates Cambridge"]) expect(s).toContain(name);
+    expect(s).not.toContain("Commonwealth");
+    expect(onText(p, "/scholarships").say!.text).not.toContain("Ethiopia");
+    for (const c of ["Nigeria", "India", "Brazil"]) expect(originFor(c)).toBeTruthy();
+  });
+
   it("stays inside Telegram's limits: 64 bytes in a button, 4,096 characters in a message", () => {
     const places: Person = { ...newPerson(), level: "undergraduate", fields: ["Law"], step: "where" };
     const says = [onText(null, "/start").say, onTap(newPerson(), "l:undergraduate").replace, onTap(places, "r:511:8").replace, onText(p, "/help").say, onText(p, "/scholarships").say];

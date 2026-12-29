@@ -1,7 +1,7 @@
 // the Telegram bot's conversation: three questions, programmes that fit, and the scholarships a passport opens. the same
 // search as the match page (lib/matches), so nothing here calls the AI or needs an account, and it works while the agents
 // are paused. pure (what they sent goes in, what to say comes out), so it's tested. lib/telegram sends it.
-import { ORIGINS } from "@/content/countries";
+import { ORIGINS, fitsFor } from "@/content/countries";
 import { parseGoal } from "@/lib/goal-parse";
 import type { StudyLevel } from "@/lib/match-rules";
 import { REGIONS } from "@/lib/profile";
@@ -81,7 +81,7 @@ function askWhere(p: Person, mask = 0): Say {
     ],
   };
 }
-const askPassport = (): Say => ({ text: "<b>Which passport do you hold?</b>\nType the country, for example Ethiopia or Nigeria.", buttons: [] });
+const askPassport = (): Say => ({ text: "<b>Which passport do you hold?</b>\nType your country, for example Nigeria, India or Brazil.", buttons: [] });
 const help = (p: Person): Say => ({
   text: "Ivyward AI helps you study abroad, from your first application to your first day in school: programmes and scholarships that fit you, your essays and application forms, then your visa and your move. You check and sign before anything is sent.\n\n/match finds programmes\n/scholarships shows the ones your passport can apply for\n/stop deletes what you told me here\n\nQuestions? hello@tryivyward.com",
   buttons: [[{ text: "Find programmes", data: "again" }], [{ text: "How Ivyward works", url: siteLink("/how-it-works", p) }]],
@@ -195,15 +195,20 @@ export const originFor = (typed: string) => {
   return ORIGINS.find((o) => [o.name, o.demonym, o.iso].some((x) => x.toLowerCase().replace(/^the\s+/, "") === t)) ?? null;
 };
 
+// the major awards that take every nationality, for a country we have no list of its own for. read from the country
+// guides, whose note on each award says so
+const FOR_EVERYONE = fitsFor(ORIGINS[0]).filter((f) => /^Open to all (nationalities|non-UK citizens)/.test(f.note));
+
 export function awardsMessage(p: Person, typed: string, open: { name: string; href: string }[]): Say {
   const o = originFor(typed);
   const again: Button[] = [{ text: "Find programmes", data: "again" }];
+  const row = (a: { name: string; href: string }) => `• <a href="${esc(siteLink(a.href, p))}">${esc(a.name)}</a>`;
   if (!o || !open.length)
     return {
-      text: `We don't have a list for ${o ? esc(o.name) : `"${esc(typed)}"`} yet. You can look through every scholarship we track, and who each one takes.`,
+      text: `We don't have a list of its own for ${o ? esc(o.name) : `"${esc(typed)}"`} yet. These take students of almost every nationality:\n\n${FOR_EVERYONE.map(row).join("\n")}\n\nYou can also look through every scholarship we track, and who each one takes.`,
       buttons: [[{ text: "See all scholarships", url: siteLink("/scholarships", p) }], [{ text: "Try another country", data: "p" }], again],
     };
-  const rows = open.slice(0, 10).map((a) => `• <a href="${esc(siteLink(a.href, p))}">${esc(a.name)}</a>`);
+  const rows = open.slice(0, 10).map(row);
   return {
     text: `<b>Major scholarships that take ${esc(o.demonym)} students</b>\n\n${rows.join("\n")}\n\nEach page has the dates and what you need. Some are between rounds now.`,
     buttons: [[{ text: "Start free", url: signUp(p) }], [{ text: `More for ${o.name}`, url: siteLink(`/study-abroad/${o.slug}`, p) }], again],
