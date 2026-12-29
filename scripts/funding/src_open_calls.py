@@ -185,6 +185,31 @@ call("edinburgh-doctoral-college", "Edinburgh Doctoral College Scholarships", "U
 call("york-wolfson", "Wolfson Postgraduate Scholarships in the Humanities", "The Wolfson Foundation", "https://www.york.ac.uk/study/postgraduate-research/funding/international/", host=["GB"], levels=["phd"], kind="foundation",
      at="University of York", category="studentship", full=True, covers=["tuition", "stipend"], fields=["arts_humanities"], closes="Application deadline Wednesday 20 January 2027, 5pm GMT",
      says={"name": "Wolfson", "amount": "Funding £38,000 per year"}, only="history, literature and languages", course="history, literature, english literature, languages, linguistics, philology")
+call("westminster-serum", "Serum Institute Pathways to Excellence in Health and Life Sciences Programme", "University of Westminster",
+     "https://www.westminster.ac.uk/study/fees-and-funding/scholarships/the-serum-institute-pathways-to-excellence-in-health-and-life-sciences-programme-for-international-students",
+     host=["GB"], levels=["bachelor"], who=["DZ", "BD", "EG", "IN", "KE", "MA", "NP", "NG", "PK", "ZA", "LK"], fields=["health", "natural_sciences", "social_sciences"], full=True,
+     covers=["tuition", "living", "travel"], amount=(15000, 15000, "GBP", "per_year"), closes="Number available 10 Deadline 16 April 2027",
+     course="biochemistry, biological sciences, biology, biomedical science, nutrition, medical sciences, medicine, pharmacology, physiology, neuroscience, psychology, public health, health sciences, nursing",
+     says={"name": "The Serum Institute Pathways to Excellence in Health and Life Sciences Programme", "amount": "The scholarship covers a full tuition fee waiver for the standard duration of the course, £15,000 per year to support accommodation and daily living expenses",
+           "eligibility": "you must be a passport holder from one of the countries listed and currently be residing in that country"},
+     note="Ten places. You can only ask for it once Westminster has offered you a place on one of its health or life science degrees, so apply for the course first. It looks at your results and at what your family can afford")
+call("rgu-vice-chancellor", "Vice-Chancellor's Undergraduate Scholarship", "Robert Gordon University", "https://www.rgu.ac.uk/study/finance-funding/funding-and-scholarships/vice-chancellor-s-undergraduate-scholarship",
+     host=["GB"], levels=["bachelor"], category="tuition_discount", covers=["tuition"], closes="Applications are open for September 2027 and will close on 1 June 2027",
+     says={"name": "Vice-Chancellor's Undergraduate Scholarship", "amount": "this scholarship includes the full first year’s tuition fee", "eligibility": "All countries are eligible for this scholarship, funding or discount"},
+     note="It pays the first year only: you pay the fee for the other years. You need an offer first, with every condition met by the closing date")
+call("lincoln-global-leaders", "Global Leaders Scholarship", "University of Lincoln",
+     "https://www.lincoln.ac.uk/media/universityoflincoln/document/scholarship/University,of,Lincoln,International,Scholarship,Terms,and,Conditions,2027-2028,V1.pdf",
+     host=["GB"], levels=["bachelor", "master"], category="tuition_discount", covers=["tuition"], closes="For a Programme of Study commencing in September 2027: Monday 7 June 2027",
+     says={"name": "Global Leaders Scholarship", "amount": "The Global Leaders Scholarship is worth 50% of tuition fees for one year of study at the University of Lincoln",
+           "eligibility": "students must have a conditional offer or unconditional offer of a place on an Undergraduate Programme, or Postgraduate Taught Programme"},
+     note="For one year only. Apply for the course first, then send the scholarship form")
+call("manchester-ghana-dual-phd", "Manchester and Ghana dual PhD award in Development Studies", "The University of Manchester and the University of Ghana",
+     "https://www.humanities.manchester.ac.uk/study/postgraduate-research/funding/list-of-awards/manchester-ghana-dual-award/", host=["GH", "GB"], levels=["phd"], who=["GH"], at="The University of Manchester",
+     fields=["social_sciences"], full=True, covers=["tuition", "travel", "stipend"], closes="Submit your initial proposal to isser-graduate@ug.edu.gh by 28 February 2027",
+     says={"name": "Fully funded dual-award for Ghanaian students studying a PhD related to Development Studies", "amount": "Tuition fee award for The University of Ghana and The University of Manchester",
+           "eligibility": "The scholarships are currently only available to Ghanaian students"},
+     note="Four years: three in Ghana and one in Manchester, where a living allowance is paid. Write to a possible supervisor at each university by 8 January 2027. You need IELTS 7.0")
+
 # ---------- the Nordic countries ----------
 call("helsinki-fee-waiver", "University of Helsinki scholarship programme: tuition fee waiver", "University of Helsinki",
      "https://www.helsinki.fi/en/admissions-and-education/apply-bachelors-and-masters-programmes/tuition-fees-and-scholarship-programme", host=["FI"], levels=["master"],
@@ -381,6 +406,14 @@ call("polito-mathematical-engineering", "Scholarships for the master's in Mathem
      says={"name": "Mathematical Engineering", "amount": "The total amount of each scholarship is €16,000.00 gross of all taxes payable by the recipient",
            "eligibility": "They have obtained a first-cycle foreign degree, or an equivalent qualification"},
      note="You have to have applied for the master's itself too", only="the master's in mathematical engineering", course="mathematics, mathematical engineering, applied mathematics, statistics, data science, physics, engineering")
+call("invest-your-talent-italy", "Invest Your Talent in Italy", "Italian Ministry of Foreign Affairs", "https://investyourtalentapplication.esteri.it/SitoIYT/EN/how-does-it-work",
+     also=["https://investyourtalentapplication.esteri.it/SitoIYT/EN/about-the-program"], host=["IT"], levels=["master"], kind="government", closes=None, varies=True, amount=(10800, 10800, "EUR", "per_year"), covers=["stipend", "tuition"],
+     who=["AR", "AM", "AZ", "BD", "BR", "CL", "CO", "EG", "ET", "GH", "IN", "ID", "IR", "KZ", "MX", "MN", "PY", "PE", "CN", "TN", "TR", "UY", "VN"],
+     fields=["engineering", "ict", "business_law", "arts_humanities"], only="the courses at Italian universities on its list",
+     says={"name": "Invest Your Talent in Italy", "amount": "Winners of scholarships offered by the IYT programme are exempt from paying enrolment fees and university contributions",
+           "eligibility": "Candidates must attach a certificate or attestation proving their English language skills, starting from level B2"},
+     note="Its last call ran from 20 April to 11 May 2026, and the next one isn't out yet. Apply to one of its courses early: you need the university's place or pre-selection. It comes with an internship at an Italian company")
+
 # ---------- Austria, Denmark ----------
 call("ceu-doctoral", "Doctoral scholarships at Central European University", "Central European University", "https://www.ceu.edu/admissions/financial-aid", also=["https://www.ceu.edu/admissions/doctoral"], host=["AT"], levels=["phd"],
      category="fellowship", full=True, covers=["tuition", "stipend"], amount=(2002, 2002, "EUR", "per_month"), fields=["social_sciences", "arts_humanities", "business_law", "natural_sciences"], how="automatic",
@@ -668,6 +701,26 @@ call("denison-need", "Need-based aid for international students", "Denison Unive
 call("lafayette-need", "Need-based aid for international students", "Lafayette College", "https://admissions.lafayette.edu/apply/international-students/",
      host=["US"], levels=["bachelor"], category="grant", covers=["tuition", "housing", "living"], closes="Regular Decision and Early Decision II applications are due by January 15", year=2027,
      says={"name": "International Applicants", "amount": "need of all admitted students, both domestic and international"}, note=NEED)
+call("grinnell-need", "Need-based aid for international students", "Grinnell College", "https://www.grinnell.edu/admission/apply/international",
+     host=["US"], levels=["bachelor"], category="grant", covers=["tuition", "housing", "living"], closes="RD Jan. 15 Jan. 15", year=2027,
+     says={"name": "International Financial Aid Packaging Policy", "amount": "Grinnell is committed to meeting 100% of institutionally determined need for all admitted international students who complete a financial aid application by the deadline",
+           "eligibility": "Outstanding international applicants may be considered for merit scholarships, regardless of their financial need profile"},
+     note=NEED + ". Applying is free, and so is Grinnell's own aid form")
+call("gettysburg-need", "Need-based aid for international students", "Gettysburg College", "https://www.gettysburg.edu/admissions-aid/international-students/financial-aid-international-students",
+     host=["US"], levels=["bachelor"], category="grant", covers=["tuition", "housing", "living"], closes="Regular Decision: January 15", year=2027,
+     says={"name": "Financial Aid", "amount": "We strive to meet the demonstrated financial need for all admitted international students"},
+     note="Money is limited and many people ask. The college works out what your family can pay and tries to cover the rest. Ask when you apply: you can't ask in a later year")
+call("macalester-turck", "Charles J. Turck Presidential Honor Scholarship", "Macalester College", "https://www.macalester.edu/financial-aid/apply/international/",
+     host=["US"], levels=["bachelor"], also=["https://www.macalester.edu/admissions/deadlines/"], how="automatic", amount=(None, 40000, "USD", "per_year"), covers=["tuition"],
+     closes="This is your deadline! Application Deadline Friday, January 15", year=2027,
+     says={"name": "Charles J. Turck Presidential Honor Scholarship", "amount": "The scholarship ranges up to $40,000 USD per year",
+           "eligibility": "Every international applicant is automatically considered for the Turck Scholarship"},
+     note="If you need more than that, ask for need-based aid with your application. The college's own form (ISAFA) stands in for the paid CSS Profile when its fee is hard for you")
+call("st-olaf-international", "Grants and scholarships for international students", "St. Olaf College", "https://wp.stolaf.edu/financialaid/how-to-apply-for-financial-aid-international/",
+     host=["US"], levels=["bachelor"], also=["https://wp.stolaf.edu/admissions/apply/"], category="tuition_discount", covers=["tuition"], closes="Regular Decision January 15", year=2027,
+     says={"name": "International Student Grant", "amount": "Non-UWC students can receive up to 100% of tuition in St. Olaf institutional need based grants + merit scholarships",
+           "eligibility": "Degree-seeking students are also automatically considered for international scholarships"},
+     note="It can pay the tuition, not your room and meals. Merit awards need no form; for a need-based grant, send the free ISFAA form")
 call("usf-green-and-gold", "Green and Gold Waiver Awards for first-year international students", "University of South Florida",
      "https://www.usf.edu/admissions/international/admission-information/cost-of-attendance/scholarships.aspx", host=["US"], levels=["bachelor"], how="automatic",
      amount=(5000, 11000, "USD", "per_year"), covers=["tuition"], closes="complete the freshman application for Summer or Fall 2027 by January 15, 2027",
@@ -799,6 +852,40 @@ call("auc-african-graduate", "African Graduate Fellowships", "The American Unive
      says={"name": "African Graduate Fellowships", "amount": "Tuition fees, for a maximum of nine credits per semester Stipend Student services and activities fees Medical service and health insurance fees",
            "eligibility": "Non-Egyptian African nationals. African nationals with dual non-African nationality are not eligible"},
      note="Two rounds: until 17 January 2027, then 6 April to 6 May. Your application for the master's itself has to be in two weeks before a round closes")
+call("makerere-henkel", "Gerda Henkel PhD scholarship at Makerere University", "Gerda Henkel Foundation and Makerere University",
+     "https://chuss.mak.ac.ug/en/2027-call-for-applications-inter-disciplinary-phd-programme-by-research/", host=["UG"], levels=["phd"], who="africa", without=["DZ", "EG", "LY", "MA", "TN"], kind="foundation",
+     at="Makerere University", fields=["arts_humanities", "social_sciences"], full=True, covers=["tuition", "stipend", "insurance", "travel"], age=39,
+     closes="must be submitted by Friday, January 29, 2027",
+     says={"name": "The 2027 Call for Applications", "amount": "The scholarship will cover all costs of PhD training listed below. Tuition Stipend Medical insurance",
+           "eligibility": "Be Ugandan nationals or nationals of a sub-Saharan African country"},
+     note="Ten places on a three-year PhD in Kampala that starts in July 2027. You need a master's in the humanities or social sciences, a proposal and two reference letters. Women can be up to 44")
+MAURITIUS = ("You don't send it to Mauritius: the office in your own country that picks up to 15 people takes your papers, and it closes its list weeks before that day (Kenya's on 23 February). "
+             "In Ethiopia it's the ministry in charge of higher education, in Nigeria the Federal Scholarship Board. Apply for a place at a public university there first: the receipt for its fee is enough")
+call("mauritius-africa-degree", "Mauritius-Africa Scholarship: diploma or bachelor's", "Government of Mauritius", "https://tertiaryeducation.govmu.org/te/wp-content/uploads/2026/10/Call-for-Application-2027.pdf",
+     host=["MU"], levels=["bachelor"], who="africa", without=["MU"], kind="government", how="nomination", covers=["tuition", "living", "travel"], age=25,
+     apply_url="https://tertiaryeducation.govmu.org/te/index.php/mass/", also=["https://tertiaryeducation.govmu.org/te/wp-content/uploads/2026/10/Guidelines-MASS-2027.pdf"],
+     closes="Soft copies of all documents Hard copies of all documents 17 March 2027",
+     says={"name": "MAURITIUS-AFRICA SCHOLARSHIP SCHEME 2027", "amount": "A monthly living allowance of MUR 16,500 will be paid to awardees as part support to meet their living expenses",
+           "eligibility": "deserving students who are resident citizens of active member states of the African Union or African Commonwealth countries"}, note=MAURITIUS)
+call("mauritius-africa-research", "Mauritius-Africa Scholarship: MPhil or PhD", "Government of Mauritius", "https://tertiaryeducation.govmu.org/te/wp-content/uploads/2026/10/Call-for-Application-2027.pdf",
+     host=["MU"], levels=["master", "phd"], who="africa", without=["MU"], kind="government", how="nomination", covers=["tuition", "living", "travel"], age=39,
+     only="research degrees (an MPhil or a PhD)", apply_url="https://tertiaryeducation.govmu.org/te/index.php/mass/", also=["https://tertiaryeducation.govmu.org/te/wp-content/uploads/2026/10/Guidelines-MASS-2027.pdf"],
+     closes="Soft copies of all documents Hard copies of all documents 17 March 2027",
+     says={"name": "MAURITIUS-AFRICA SCHOLARSHIP SCHEME 2027", "amount": "A monthly living allowance of MUR 16,500 will be paid to awardees as part support to meet their living expenses",
+           "eligibility": "deserving students who are resident citizens of active member states of the African Union or African Commonwealth countries"},
+     note=MAURITIUS + ". You also need a letter from the professor who would supervise you, and a short research proposal")
+call("auc-mastercard-bachelor", "Mastercard Foundation Scholars Program at AUC: bachelor's", "Mastercard Foundation and The American University in Cairo",
+     "https://www.aucegypt.edu/admissions/mastercard-foundation-scholars-program/FAQs", host=["EG"], levels=["bachelor"], who="africa", kind="foundation", at="The American University in Cairo",
+     covers=["tuition", "stipend", "insurance", "housing", "travel"], full=True, place="complete and submit their AUC admission applications by April 1 2027", year=2027,
+     closes="submit the scholarship/fellowship application as well as their English testing scores by May 6, 2027",
+     says={"name": "Mastercard Foundation Scholars Program", "amount": "The Mastercard Foundation Scholars Program covers tuition, housing, academic fees, health insurance, stipends, program fees and one round-trip flight per academic year",
+           "eligibility": "all applicants must possess citizenship of at least one African country and also reside in Africa"},
+     note="It's for people finishing secondary school this school year, not for changing university. Applying to AUC is free for Africans from outside Egypt who apply from inside Africa")
+call("alu-need", "Scholarships and grants for students with financial need", "African Leadership University", "https://www.alueducation.com/apply-now/", host=["RW"], levels=["bachelor"],
+     fields=["business_law", "ict", "social_sciences"], category="grant", covers=["tuition"], closes=None, varies=True, opens="2027-01-05",
+     says={"name": "Scholarships and grants are available to those with significant financial need", "amount": "Total annual tuition. $3000 for BEL and BSE and $4000 for IBT",
+           "eligibility": "Applications for the May 2027 intake will open on 5 January 2027"},
+     note="The fee is already low: $3,000 a year for its business and software degrees, $4,000 for international business. New students start in January, May and September, and you ask for aid once you've applied")
 call("auc-mastercard", "Mastercard Foundation Scholars Program at AUC", "Mastercard Foundation and The American University in Cairo",
      "https://www.aucegypt.edu/admissions/fellowships/mastercard-foundation-scholars-program", host=["EG"], levels=["master"], who="africa", kind="foundation", at="The American University in Cairo",
      also=["https://www.aucegypt.edu/admissions/fellowships"], covers=["tuition", "stipend", "insurance", "housing", "travel"], full=True, opens="2026-12-22", age=35,
@@ -828,6 +915,12 @@ call("hbku-masters", "Master's scholarships at Hamad Bin Khalifa University", "H
      says={"name": "Scholarship Guidelines for HBKU Graduate Programs", "amount": "International Master’s 7,000 QAR 84,000 QAR 21 months",
            "eligibility": "You are considered for scholarships during the admissions process; no separate application is needed"},
      note="60% to 75% off tuition, and monthly pay for 21 months for selected students. Law and economics master's have no tuition waiver")
+call("khalifa-bachelor", "Scholarships for international students: bachelor's", "Khalifa University", "https://www.ku.ac.ae/scholarships-undergraduate", host=["AE"], levels=["bachelor"],
+     also=["https://www.ku.ac.ae/undergraduate-admissions"], fields=["engineering", "ict", "natural_sciences"], category="fee_waiver", how="automatic", covers=["tuition"],
+     closes="Applications will be accepted until 1 February 2027",
+     says={"name": "Scholarships for International Students", "amount": "Tier I Full coverage of tuition fees. Textbooks provided by the University. Tier II Partial waiver of 75% of tuition fees",
+           "eligibility": "The scholarship supports UAE National and International students pursuing a Bachelor’s degree at Khalifa University"},
+     note="There are five levels, from the whole fee down to textbooks only, and few places. You need IELTS 6.0 or TOEFL 79, and to have finished school in the last two years")
 call("khalifa-phd", "PhD scholarships at Khalifa University", "Khalifa University",
      "https://www.ku.ac.ae/scholarships-graduate", host=["AE"], levels=["phd"], also=["https://ku.ac.ae/postgraduate-admissions"], fields=["engineering", "ict", "natural_sciences", "health"],
      closes="Postgraduate Admissions for Fall 2027 are now open for PhD programs only. Applications will be accepted until 1 February 2027",
@@ -850,6 +943,23 @@ call("brunei-government", "Government of Brunei Darussalam Scholarship to Foreig
      says={"name": "Government of Brunei Darussalam Scholarship to Foreign Students",
            "eligibility": "Applicants must be 25 years of age or below for Undergraduate and Diploma programmes, and 35 years of age or below for Postgraduate Master's Degree programmes"},
      note="Up to 25 years old for a bachelor's or diploma, up to 35 for a master's, on 1 July 2027. Not for people who have already studied in Brunei")
+call("kaist-bachelor", "KAIST Scholarship for international undergraduates", "Korea Advanced Institute of Science and Technology (KAIST)",
+     "https://admission.kaist.ac.kr/intl-undergraduate/support/scholarships/kaist", host=["KR"], levels=["bachelor"], also=["https://admission.kaist.ac.kr/intl-undergraduate/application/ApplicationGuide/ApplicationTimeline"],
+     fields=["engineering", "ict", "natural_sciences"], full=True, covers=["tuition", "stipend", "insurance"], amount=(350000, 350000, "KRW", "per_month"), opens="2026-11-10",
+     closes="November 10, 2026 ~ January 14, 2027, 6:00 PM (KST)",
+     says={"name": "KAIST Scholarships", "amount": "Full tuition fee: tuition exemption for 8 semesters Living expenses: 350,000 KRW per month", "eligibility": "We offer KAIST Scholarships to admitted students"},
+     note="There's no separate form: choose the KAIST Scholarship inside the application. Your recommendation letter can follow until 21 January")
+call("apu-tuition-reduction", "APU Tuition Reduction Scholarship", "Ritsumeikan Asia Pacific University",
+     "https://s3-ap-northeast-1.amazonaws.com/apumate-doc/international/ApplicationHandbook_UG_ENG_27_5_revised_linked%20%281%29.pdf", host=["JP"], levels=["bachelor"],
+     apply_url="https://admissions.apu.ac.jp/en/costs/", fields=["business_law", "social_sciences"], category="fee_waiver", covers=["tuition"], closes="GFA5 January 21, 2027 March 3, 2027",
+     says={"name": "APU Tuition Reduction Scholarship", "amount": "A tuition reduction of 100%, 80%, 65%, 50%, or 30%", "eligibility": "Apply for admission as an international applicant"},
+     note="Ask for it inside your application, with an essay and a letter of recommendation. There's an earlier round until 20 January, and applying early gives you a better chance. The courses are taught in English")
+call("hku-entrance", "Entrance scholarships for undergraduates", "The University of Hong Kong", "https://admissions.hku.hk/sites/default/files/2026-09/HKU_General_Information_NJ_2027.pdf",
+     host=["HK"], levels=["bachelor"], category="fee_waiver", how="automatic", covers=["tuition", "housing", "living"], closes="Applicants may still submit an application until August 25, 2027",
+     apply_url="https://admissions.hku.hk/",
+     says={"name": "Entrance Scholarship", "amount": "The entrance scholarship for top-ranking students may go up to a value equivalent to a full tuition fee waiver plus an accommodation scholarship and a living allowance per year",
+           "eligibility": "All applicants will be considered for entrance scholarships. Separate application is not required"},
+     note="It goes to the strongest school results. Places fill as offers go out, so apply now, not in August")
 call("kaist-graduate", "KAIST Scholarship for international graduate students", "Korea Advanced Institute of Science and Technology (KAIST)",
      "https://admission.kaist.ac.kr/intl-graduate/FinancialSupport/Scholarship", host=["KR"], levels=["master", "phd"], also=["https://admission.kaist.ac.kr/wz/api/board/44/2279/download/0"],
      fields=["engineering", "ict", "natural_sciences", "business_law"], full=True, covers=["tuition", "stipend", "insurance"], opens="2027-01-07", closes="Online Application January 7 – February 5, 2027",
@@ -866,6 +976,19 @@ def china(ref, uni, url, closes, amount, *, name="Chinese Government Scholarship
               "Some degrees are taught in English; the ones in Chinese ask for an HSK certificate" + (f". {note}" if note else ""))
 
 
+UCAS = "https://english.ucas.ac.cn/index.php/admission/international-students/financial-aid/"
+call("csc-ucas", "Chinese Government Scholarship at the University of Chinese Academy of Sciences", "China Scholarship Council", UCAS + "6824-call-for-2027-chinese-government-scholarship-for-international-students-to-study-at-ucas",
+     host=["CN"], levels=["master", "phd"], kind="government", at="University of Chinese Academy of Sciences", full=True, covers=["tuition", "stipend", "housing", "insurance"], amount=(3500, 5000, "CNY", "per_month"),
+     fields=["natural_sciences", "engineering", "ict", "agriculture", "health"], closes="APPLICATION DEADLINE February 28 th , 2027",
+     says={"name": "Call for 2027 Chinese Government Scholarship for International Students", "amount": "Successful PhD applicants will receive a monthly stipend of RMB 5,000", "eligibility": "Applicants must be non-Chinese citizens holding a valid passport"},
+     note="A master's pays RMB 3,500 a month. You apply on the university's own site and on the Chinese government's, with the same information, by the same day")
+call("cas-anso", "CAS-ANSO Scholarship", "Chinese Academy of Sciences and ANSO", "https://www.anso.org.cn/programmes/talent/scholarship/", host=["CN"], levels=["master", "phd"], kind="government",
+     at="University of Chinese Academy of Sciences", also=[UCAS + "6825-cas-anso-scholarship-2027-call-for-applications-to-study-at-ucas"], full=True, covers=["tuition", "stipend", "insurance", "travel"],
+     amount=(3000, 7000, "CNY", "per_month"), fields=["natural_sciences", "engineering", "ict", "agriculture", "health"], opens="2026-11-17", age=35,
+     closes="Deadline for Applicants and Referees: 28th February 2027",
+     says={"name": "CAS-ANSO Scholarship", "amount": "Monthly stipend: 6,000 or 7,000 CNY/month", "eligibility": "Applicants must be non-Chinese citizens holding a valid passport"},
+     note="A master's pays 3,000 a month and you have to be born in 1997 or later; for a PhD, 1992 or later. Choose this university or the University of Science and Technology of China, never both. "
+          "In the PhD form you can also ask for the TWAS and UNESCO places for developing countries")
 ALLOWANCE = "Master's students: CNY 3,000 per month; Doctoral students: CNY 3,500 per month"
 china("beihang", "Beihang University", "https://is.buaa.edu.cn/en/info/1416/3091.htm", "The third batch: January 22, 2027", "The scholarship covers: 1. Tuition fees 2. Free university dormitory or accommodation subsidy 3. Stipend 4. Comprehensive medical insurance",
       name="TYPE B", opens="2026-11-01", fields=["engineering", "ict", "natural_sciences", "business_law"])

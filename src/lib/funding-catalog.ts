@@ -17,11 +17,13 @@ export const REGION_HOSTS: Record<string, string[]> = {
   canada: ["CA"],
   uk: ["GB"],
   europe: ["AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE", "CH", "NO", "IS"],
-  asia: ["JP", "KR", "CN", "SG", "HK", "MY", "TW", "TH", "IN", "ID", "PH", "VN"],
+  asia: ["JP", "KR", "CN", "SG", "HK", "MO", "MY", "TW", "TH", "IN", "ID", "PH", "VN", "BN", "KH", "PK", "BD", "LK", "NP", "MN", "KZ", "UZ"],
   australia_nz: ["AU", "NZ"],
-  middle_east: ["AE", "SA", "QA", "TR", "IL", "JO", "KW", "OM", "BH"],
-  africa: ["ZA", "EG", "MA", "RW", "GH", "KE", "NG", "MU", "BW", "TN"],
-  latin_america: ["MX", "BR", "AR", "CL", "CO", "PE", "UY", "CR"],
+  middle_east: ["AE", "SA", "QA", "TR", "IL", "JO", "KW", "OM", "BH", "LB", "IQ"],
+  // every country there: full scholarships at makerere (uganda) and beirut reached nobody while a list named only the usual few
+  africa: ["DZ", "AO", "BJ", "BW", "BF", "BI", "CV", "CM", "CF", "TD", "KM", "CG", "CD", "CI", "DJ", "EG", "GQ", "ER", "SZ", "ET", "GA", "GM", "GH", "GN", "GW", "KE", "LS", "LR", "LY", "MG", "MW", "ML", "MR", "MU", "MA", "MZ",
+    "NA", "NE", "NG", "RW", "ST", "SN", "SC", "SL", "SO", "ZA", "SS", "SD", "TZ", "TG", "TN", "UG", "ZM", "ZW"],
+  latin_america: ["MX", "BR", "AR", "CL", "CO", "PE", "UY", "CR", "EC", "PA", "DO", "CU", "JM", "TT", "BB"],
 };
 
 // the catalog's subject groups (ISCED-F broad fields), from the words a student uses for their field

@@ -47,6 +47,8 @@ describe("the two scholarships", () => {
   });
   it("says what it pays and who it's for, from the record alone", () => {
     expect(awardLine(award({}))).toBe("Full funding: tuition and a living allowance. For citizens of Ethiopia and some other countries.");
+    // a record lists what's covered by the alphabet: the tuition is still named first, and it's never the one left out
+    expect(awardLine(award({ covers: ["housing", "insurance", "stipend", "travel", "tuition"], who: null }))).toBe("Full funding: tuition, a living allowance, travel and health insurance.");
     expect(awardLine(award({ full: false, amountUsd: 15875, covers: ["tuition"], who: null }))).toBe("Worth about $15,900.");
     expect(awardLine(award({ full: false, covers: [], who: "Open to international students." }))).toBe("Open to international students.");
     expect(awardLine(award({ full: false, covers: ["tuition"], off: 30, who: null }))).toBe("Takes up to 30% off tuition.");

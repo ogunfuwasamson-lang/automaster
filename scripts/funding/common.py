@@ -623,7 +623,7 @@ LEGACY_KIND = {"assistantship": "assistantship", "fee_waiver": "fee_waiver", "fe
 def share_of_tuition(words):
     """the most it can take off the fee, in per cent, from its own words: "10% to 30%" is 30, "the full tuition fee" and
     "part or all of the tuition fees" are 100. None when it doesn't say."""
-    whole = r"\b(?:full|whole|entire)[ -](?:international )?tuition\b|\ball of the tuition\b|\bfull or partial waiver of (?:the )?tuition\b"
+    whole = r"\b(?:full|whole|entire)[ -](?:international )?tuition\b|\ball of the tuition\b|\bfull or partial waiver of (?:the )?tuition\b|\bfull coverage of (?:the )?tuition\b"
     if re.search(whole, words, re.I) and not re.search(rf"\bnot\b[^.]{{0,40}}(?:{whole})", words, re.I):
         return 100
     found = [int(n) for n in re.findall(r"\b(\d{1,3})\s?(?:%|per ?cent\b)", words, re.I)]
