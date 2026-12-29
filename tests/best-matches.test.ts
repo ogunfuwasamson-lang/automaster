@@ -54,10 +54,11 @@ describe("the two scholarships", () => {
     expect(awardLine(award({ full: false, covers: ["tuition"], off: 30, who: null }))).toBe("Takes up to 30% off tuition.");
   });
   it("works to the day the place itself has to be applied for, when an award wants that first", () => {
-    const waiver = award({ id: "w", name: "Uppsala Global Scholarship", sponsor: "Uppsala University", full: false, amountUsd: null, off: 100, who: null, deadline: "2027-02-01", opens: "2027-01-16", place: "2027-01-15", score: 9 });
+    const waiver = award({ id: "w", name: "Uppsala Global Scholarship", sponsor: "Uppsala University", covers: ["tuition"], full: false, amountUsd: null, off: 100, who: null, deadline: "2027-02-01", opens: "2027-01-16", place: "2027-01-15", score: 9 });
     expect(awardLine(waiver)).toBe("Can pay the whole tuition fee. Apply for the place itself by 15 January, then for the scholarship from 16 January to 1 February.");
     expect(awardLine({ ...waiver, opens: "2026-11-09" })).toBe("Can pay the whole tuition fee. Apply for the place itself by 15 January, then for the scholarship by 1 February.");
     expect(awardLine({ ...waiver, deadline: null, opens: null })).toBe("Can pay the whole tuition fee. Apply for the place itself by 15 January.");
+    expect(awardLine({ ...waiver, covers: ["stipend", "tuition"], deadline: null, opens: null })).toBe("Can pay the whole tuition fee and a monthly allowance. Apply for the place itself by 15 January.");
     // after that day (or too close to it) nobody new is sent there, though the scholarship itself is still open
     expect(pickAwards([waiver], "2026-12-29").map((a) => a.id)).toEqual(["w"]);
     expect(pickAwards([waiver], "2027-01-12")).toEqual([]);
