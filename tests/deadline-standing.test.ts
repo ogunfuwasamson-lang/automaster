@@ -37,4 +37,11 @@ describe("how far a date on file can be trusted", () => {
     expect(standing(null, day)).toBeNull();
     expect(standing([row("Application deadline")], null)).toBeNull();
   });
+  it("doesn't call a day theirs when the listing says others apply on another one", () => {
+    const note = "Other deadlines apply for some applicants or semesters; check the course page.";
+    expect(standing([row("Next application deadline (DAAD listing)", note)], day)).toEqual({ sure: false, form: false, some: true });
+    expect(standing([row("Next application deadline (DAAD listing)")], day)).toEqual({ sure: true, form: false });
+    // another row for the same day that stands on its own is enough
+    expect(standing([row("Next application deadline (DAAD listing)", note), row("Non-EU applicants", "Per the official admissions page.")], day)?.sure).toBe(true);
+  });
 });

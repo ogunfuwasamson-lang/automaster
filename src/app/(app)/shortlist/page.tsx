@@ -20,6 +20,7 @@ import { applicantOf, pickDeadline, usableDates, type Applicant } from "@/lib/de
 import { chromeOnly, host as hostOf } from "@/lib/school-memory";
 import { previewMode } from "@/lib/supabase/preview";
 import { tuitionText } from "@/lib/tuition";
+import { AWARD_OFFLINE, COURSE_OFFLINE, offline } from "@/lib/offline";
 import { cleanSchool } from "@/lib/match-rules";
 
 export const dynamic = "force-dynamic";
@@ -133,6 +134,7 @@ function ProgramRow({ r, today, share, who, chrome }: { r: Row; today: string; s
   const flags = (r.fit_reasoning ?? "").split("\n").filter((l) => l.startsWith("⚑")).map((l) => l.slice(2));
   const reasoning = (r.fit_reasoning ?? "").split("\n").filter((l) => !l.startsWith("⚑")).join(" ");
   const tuition = tuitionText(p);
+  const shut = offline(p.url ?? r.portal_url, today);
   const [fund, fundTone] = FUND[fs.full_funding_realistic ?? "unknown"] ?? FUND.unknown;
   const place = [p.schools.city, p.schools.country].filter(Boolean).join(", ");
   return (
@@ -267,7 +269,7 @@ function ProgramRow({ r, today, share, who, chrome }: { r: Row; today: string; s
             </ButtonLink>
           )}
           {r.status === "researching" && <MoveButton id={r.id} to="shortlisted" label="Add to shortlist" />}
-          {(p.url || r.portal_url) && (
+          {(p.url || r.portal_url) && !shut && (
             <ButtonLink href={p.url ?? r.portal_url!} external size="sm" variant="secondary">
               Programme page <ExternalLink className="size-3.5" aria-hidden />
             </ButtonLink>
@@ -276,6 +278,7 @@ function ProgramRow({ r, today, share, who, chrome }: { r: Row; today: string; s
           {(r.status === "researching" || r.status === "shortlisted") && <MoveButton id={r.id} to="dropped" label="Drop" />}
           {p.source_urls?.length > 0 && <span className="label-mono ml-auto !text-[10px]">Checked against {p.source_urls.length} official pages</span>}
         </div>
+        {shut && <p className="mt-3 text-[13px] leading-relaxed text-muted">{COURSE_OFFLINE}</p>}
       </div>
     </details>
   );
@@ -534,12 +537,13 @@ export default async function Shortlist({ searchParams }: { searchParams: Promis
                             </span>
                           )}
                           {o.intl_eligible === false && <Tag tone="stop">Not for international students</Tag>}
-                          {o.url && (
+                          {o.url && !offline(o.url, today) && (
                             <a href={o.url} target="_blank" rel="noreferrer" className="ml-auto inline-flex items-center gap-1 font-medium text-brand hover:underline">
                               Details <ExternalLink className="size-3.5" aria-hidden />
                             </a>
                           )}
                         </div>
+                        {offline(o.url, today) && <p className="mt-2 text-[12px] leading-relaxed text-muted">{AWARD_OFFLINE}</p>}
                         {o.eligibility && <p className="mt-2 line-clamp-2 text-[12px] text-muted">{o.eligibility}</p>}
                         <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-4">
                           {x.application_id ? (

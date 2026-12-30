@@ -5,6 +5,7 @@ import { levelDoubt } from "@/lib/level-check";
 import { calledFrom } from "@/lib/names";
 import { cleanName, cleanSchool } from "@/lib/match-rules";
 import { tuitionFree } from "@/lib/tuition";
+import { offline } from "@/lib/offline";
 import { standing, type Round } from "@/lib/deadline";
 import { instantMatches } from "@/lib/matches";
 import { asksFor, type CatalogRow, headsUp, isoOf, onlyFor, paysOnly, percentOff, placeBy, wantsOf } from "@/lib/funding-catalog";
@@ -68,7 +69,7 @@ export async function bestFor(userId: string, now = new Date()): Promise<{ best:
     // a thin list: the next best the checked library has for them
     if (programmes.length < 2) {
       const more = (await instantMatches(userId, 6).catch(() => []))
-        .map((m): BestProgramme => ({ id: null, name: m.program, school: cleanSchool(m.school), country: m.country, deadline: m.deadline?.date ?? null, sure: m.deadline?.sure, form: m.deadline?.form, fit: 60, free: m.tuition === 0, funding: m.tuition === 0 ? fundingWords(null, true) : m.funding === "fully funded option" ? fundingWords("likely") : m.funding ? fundingWords("possible") : null }))
+        .map((m): BestProgramme => ({ id: null, name: m.program, school: cleanSchool(m.school), country: m.country, deadline: m.deadline?.date ?? null, sure: m.deadline?.sure, form: m.deadline?.form, some: m.deadline?.some, fit: 60, free: m.tuition === 0, funding: m.tuition === 0 ? fundingWords(null, true) : m.funding === "fully funded option" ? fundingWords("likely") : m.funding ? fundingWords("possible") : null }))
         .filter((m) => !programmes.some((x) => x.school.toLowerCase() === m.school.toLowerCase()));
       programmes = [...programmes, ...pickProgrammes(more, today, 2 - programmes.length)];
     }
@@ -92,10 +93,10 @@ export async function bestFor(userId: string, now = new Date()): Promise<{ best:
   };
 }
 
-type Extra = { id: string; covers: string[] | null; opens_on: string | null; application_mode: string | null };
+type Extra = { id: string; covers: string[] | null; opens_on: string | null; application_mode: string | null; url: string | null; apply_url: string | null };
 async function details(ids: string[]): Promise<Map<string, Extra>> {
   if (!ids.length) return new Map();
-  const { data } = await admin().from("funding_opportunities").select("id, covers, opens_on, application_mode").in("id", ids);
+  const { data } = await admin().from("funding_opportunities").select("id, covers, opens_on, application_mode, url, apply_url").in("id", ids);
   return new Map(((data ?? []) as Extra[]).map((x) => [x.id, x]));
 }
 
@@ -114,6 +115,7 @@ function awardOf(m: CatalogMatch, x: Extra | undefined, iso: string | null, work
     off: percentOff(r),
     pays: paysOnly(r),
     headsUp: headsUp(r, today),
+    shut: offline(x?.apply_url ?? x?.url, today),
     covers: x?.covers ?? [],
     who: mine ? `For citizens of ${mine}${r.nationalities.length > 1 ? " and some other countries" : ""}.` : r.nationalities.length || r.intl_eligible !== true ? null : "Open to international students.",
     score: m.score,

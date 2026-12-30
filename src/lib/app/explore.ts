@@ -21,6 +21,7 @@ import { inviteCode, shareProps } from "@/lib/share-data";
 import { admin } from "@/lib/supabase/admin";
 import { balance } from "@/lib/wallet";
 import type { ShareProgram } from "@/lib/share-school";
+import { AWARD_OFFLINE, COURSE_OFFLINE, offline } from "@/lib/offline";
 import { tuitionOf, tuitionText } from "@/lib/tuition";
 
 // the shortlist, one programme, scholarships. what a school "wants" is only ever what its own pages said, with the day
@@ -214,7 +215,7 @@ export async function programmeView(auth: Auth, applicationId: string) {
     months: p.duration_months,
     costs: tuitionText(p),
     fundingLine: fs.full_funding_realistic ? (FUND[fs.full_funding_realistic] ?? null) : null,
-    fundingWhy: fs.summary ?? null,
+    fundingWhy: [fs.summary, offline(p.url, today) ? COURSE_OFFLINE : null].filter(Boolean).join(" ") || null,
     why: why.map(sentence),
     toCheck: check.map(sentence),
     angle: r.angle,
@@ -230,9 +231,9 @@ export async function programmeView(auth: Auth, applicationId: string) {
     },
     after: fs.post_study_work ?? null,
     awards: (p.funding_opportunities ?? []).filter((x) => x.intl_eligible !== false).slice(0, 6).map((x) => ({ name: x.name, amount: x.amount_note, url: x.url })),
-    url: p.url,
+    url: offline(p.url, today) ? null : p.url,
     checkedAt: p.verified_at,
-    sources: [...new Set(p.source_urls ?? [])].slice(0, 6),
+    sources: [...new Set(p.source_urls ?? [])].filter((u) => !offline(u, today)).slice(0, 6),
     // starting it sets credits aside: they're spent when it's submitted, and come back if it's dropped first
     cost: { credits: CREDITS.application, balance: bill?.creditsKnown ? bill.credits : null, enoughFor: bill?.creditsKnown ? applicationsFor(bill.credits) : null, free: !!bill && (bill.exempt || bill.bonus > 0), locked },
     share: { url: share.url, title: `${p.schools.name}: ${p.name.split(" (")[0]}` },
@@ -251,13 +252,13 @@ export async function scholarshipView({ sb, user }: Auth, id: string) {
   return {
     ...awardOf(x, todayIso()),
     why: (x.why ?? "").split("\n").map((l) => l.replace(/^[-•⚑]\s*/, "").trim()).filter(Boolean).map(sentence),
-    eligibility: o.eligibility,
+    eligibility: [offline(o.url, todayIso()) ? AWARD_OFFLINE : null, o.eligibility].filter(Boolean).join(" ") || null,
     openTo: o.intl_eligible,
     covers: list(o.covers),
     needs: list(o.requirements),
     documents: list(o.documents),
     places: o.awards_count,
-    url: o.url,
+    url: offline(o.url, todayIso()) ? null : o.url,
     checkedAt: o.checked_at,
     page: o.slug ? `/scholarships/${o.slug}` : null,
     auto: !!(prof.data as { auto_scholarships?: boolean } | null)?.auto_scholarships,

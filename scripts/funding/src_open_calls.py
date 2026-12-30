@@ -1341,6 +1341,15 @@ call("jjwbgsp", "Joint Japan/World Bank Graduate Scholarship", "World Bank and t
      note="Needs an admission first, from one of the 44 participating master's programmes", same=["flagship/joint-japan-world-bank"])
 
 
+# germany, whatever the passport. the DAAD's own pages say it too, but they've been offline since a cyberattack on 17 december
+call("germany-no-tuition", "No tuition fees at Germany's public universities", "Germany's public universities", "https://www.deutschland.de/en/topic/knowledge/universities-in-germany",
+     also=["https://saudiarabien.diplo.de/ksa-en/topics/weitere-themen/-/1686436", "https://www.tum.de/en/studies/fees/tuition"],
+     host=["DE"], levels=["master"], category="fee_waiver", closes=None, varies=True, how="automatic", off=100, covers=["tuition"],
+     pays="only a contribution each semester, about €150 to €250",
+     says={"name": "How much does it cost to study in Germany?", "amount": "In general, state universities do not charge fees for the majority of their courses. There is an obligatory contribution of 150-250 Euro per semester for student services",
+           "eligibility": "Only in Baden-Württemberg are international students from non-EU countries required to pay €1,500 per semester"},
+     note="It isn't an award to win: a place is enough. Look for courses in Ivyward's library, which lists about 1,000 in Germany, and check the fee on each course's own page. Private universities charge tuition. Public ones in Baden-Württemberg take €1,500 a semester from students from outside the EU, and the Technical University of Munich will take €4,600 or €6,800 a semester for a master's from winter 2027/28. Plan on €800 to €1,200 a month to live on")
+
 # ---------- Africa and the Gulf: full scholarships for master's and PhD students ----------
 CMU_AFRICA = "https://www.africa.engineering.cmu.edu/"
 call("cmu-africa-mastercard", "Mastercard Foundation Scholars Program at Carnegie Mellon University Africa", "Mastercard Foundation and Carnegie Mellon University Africa", CMU_AFRICA + "impact/mastercard-foundation-scholars.html",

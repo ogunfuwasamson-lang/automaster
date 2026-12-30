@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { awardLine, bestEmail, bestText, bestWhatsApp, kept, pickAwards, pickProgrammes, type Best, type BestAward, type BestProgramme, whoAndWhere } from "@/lib/best-rules";
+import { awardLine, bestEmail, bestText, bestWhatsApp, kept, pickAwards, pickProgrammes, programmeLine, type Best, type BestAward, type BestProgramme, whoAndWhere } from "@/lib/best-rules";
 import { matchesNudge, rankNudges, TEMPLATES } from "@/lib/whatsapp-rules";
 import { emailHtml } from "@/lib/email-layout";
 
@@ -37,6 +37,11 @@ describe("the two programmes", () => {
     const rows = [prog({ id: "a", school: "A", fit: 80, deadline: "2027-02-01", sure: false }), prog({ id: "b", school: "B", fit: 78, deadline: "2027-02-01" }), prog({ id: "c", school: "C", fit: 77, deadline: "2027-02-01", form: true })];
     expect(pickProgrammes(rows, "2026-12-30").map((r) => r.id)).toEqual(["b", "a"]);
   });
+  it("says when a date may not be theirs", () => {
+    expect(programmeLine(prog({ school: "Friedrich Schiller University Jena", country: "Germany", deadline: "2027-08-31", sure: false, some: true, funding: "No tuition to pay, only a contribution each semester" }))).toBe(
+      "Friedrich Schiller University Jena, Germany. No tuition to pay, only a contribution each semester. Other dates apply to some applicants, so check which one is yours first.",
+    );
+  });
   it("puts one with no tuition to pay ahead of one that suits as well", () => {
     const rows = [prog({ id: "fee", school: "A", fit: 82 }), prog({ id: "other", school: "B", fit: 81 }), prog({ id: "free", school: "University of Potsdam", fit: 78, free: true, funding: "No tuition to pay, only a contribution each semester" })];
     expect(pickProgrammes(rows, today).map((r) => r.id)).toEqual(["free", "fee"]);
@@ -66,6 +71,16 @@ describe("the two scholarships", () => {
     expect(pickAwards([vienna, ghent], today).map((r) => r.id)).toEqual(["ghent"]);
     // it doesn't pay for living there, so it's never offered in a part of the world they didn't choose
     expect(pickAwards([award({ id: "hu" }), second, { ...ghent, outside: "Belgium" }], today).map((r) => r.id)).toEqual(["hu", "se"]);
+  });
+  it("leaves out one nobody can apply for today, because its site is offline", () => {
+    const daad = award({ id: "daad", sponsor: "DAAD", deadline: "2027-02-01", score: 12, shut: true });
+    expect(pickAwards([daad, award({ id: "hu" })], today).map((r) => r.id)).toEqual(["hu"]);
+  });
+  it("says each course has its own date when a lower fee has none", () => {
+    const germany = award({ id: "de", name: "No tuition fees at Germany's public universities", sponsor: "Germany's public universities", deadline: null, full: false, automatic: true, pays: "only a contribution each semester, about €150 to €250", covers: ["tuition"], who: null });
+    expect(awardLine(germany)).toBe("You'd pay only a contribution each semester, about €150 to €250. A place is all you need, but you'd still pay your own living costs. Each course closes on its own date.");
+    const row = bestEmail({ first: null, programmes: [], awards: [germany], setup: false }, today, "https://tryivyward.com").blocks.find((b) => b.t === "rows");
+    expect(row && "rows" in row ? row.rows[0].right : null).toBe("Dates vary");
   });
   it("ends with what has changed about applying", () => {
     expect(awardLine(award({ headsUp: "Its aid form is closed until about 15 January. Send the ISFAA form instead." }))).toMatch(/\. Its aid form is closed until about 15 January\. Send the ISFAA form instead\.$/);
