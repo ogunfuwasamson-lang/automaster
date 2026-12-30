@@ -184,8 +184,8 @@ describe("an award held back only because its dates weren't on the page its list
 import sys, os, json, tempfile; sys.path.insert(0, "scripts/funding"); import to_sql as t
 t.DATA = tempfile.mkdtemp()
 day = {"deadline": "2999-01-06", "opens_on": None, "words": "6 January 2999", "page": "https://a.example"}
-json.dump({"list/dates": day, "list/money": day}, open(os.path.join(t.DATA, "dates.json"), "w"))
-held = lambda ref, doubts: {"source_ref": ref, "review_state": "needs_review", "details": {"profile": "/x", "unconfirmed": doubts, "review_note": "not found"}}
+json.dump({"list/dates": {**day, "fill": {"covers": ["tuition", "stipend"]}}, "list/money": day}, open(os.path.join(t.DATA, "dates.json"), "w"))
+held = lambda ref, doubts: {"source_ref": ref, "review_state": "needs_review", "covers": ["travel", "stipend"], "details": {"profile": "/x", "unconfirmed": doubts, "review_note": "not found"}}
 rs = [held("dates", ["14 October 2998", "6 January 2999"]), held("money", ["6 January 2999", "€1,400"]), held("nobody", ["6 January 2999"])]
 t.apply_dates("list", rs)
 print("@@" + json.dumps(rs))
@@ -194,6 +194,7 @@ print("@@" + json.dumps(rs))
     const [dates, money, nobody] = JSON.parse(r.out.split("@@")[1]);
     expect(dates).toMatchObject({ review_state: "auto_verified", deadline: "2999-01-06", details: { profile: "/x" } });
     expect(dates.details.unconfirmed).toBeUndefined();
+    expect(dates.covers).toEqual(["stipend", "travel", "tuition"]); // the list left the fee out, and its page names it
     expect(money.review_state).toBe("needs_review");
     expect(nobody.review_state).toBe("needs_review");
   });
