@@ -61,11 +61,14 @@ export function nameParts(full: string | null | undefined, country?: string | nu
 }
 
 const JOINS = /^(ul|ur|al|el|ud|us|un|uz|e)$/i;
+// an answer typed where the name goes ("ok", "yes", "how do I apply?"): greeting someone with it is worse than no name.
+// words that are somebody's name (Can, My, An, Will) stay out of it
+const ANSWER = /^(ok(ay)?|yes|yeah|yep|no|nope|none|hi|hello|hey|test(ing)?|what|please|thanks|null|user|student|masters?|bachelors?|bsc|msc|phd|scholarships?)$/i;
 /** What to call them in a greeting, or nothing when their name doesn't say. */
 export function callName(full: string | null | undefined, country?: string | null): string | null {
   const { given, family, by } = split(full, country);
   const w = (given ?? "").split(" ").filter((x) => x && !TITLE.test(x) && !INITIAL.test(x));
-  if (!w.length) return null;
+  if (!w.length || ANSWER.test(w[0]!) || /[?@\d]/.test(full ?? "")) return null;
   let n = 1;
   if (by === "family first") {
     // Nguyễn Thị Ánh Tuyết is called Tuyết; Wang Xiao Ming is Xiao Ming, and Kim Min Jun is Min Jun
