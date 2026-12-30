@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { awardLine, bestEmail, bestText, bestWhatsApp, pickAwards, pickProgrammes, type Best, type BestAward, type BestProgramme } from "@/lib/best-rules";
+import { awardLine, bestEmail, bestText, bestWhatsApp, kept, pickAwards, pickProgrammes, type Best, type BestAward, type BestProgramme, whoAndWhere } from "@/lib/best-rules";
 import { matchesNudge, rankNudges, TEMPLATES } from "@/lib/whatsapp-rules";
 import { emailHtml } from "@/lib/email-layout";
 
@@ -21,6 +21,21 @@ describe("the two programmes", () => {
   it("keeps the library's own order when nothing has a score, with a known date first", () => {
     const rows = [prog({ id: "x", school: "X", deadline: null }), prog({ id: "y", school: "Y" }), prog({ id: "z", school: "Z" })];
     expect(pickProgrammes(rows, today).map((r) => r.id)).toEqual(["y", "z"]);
+  });
+  it("puts one with time to apply before one that suits as well but closes within two weeks", () => {
+    const rows = [prog({ id: "soon", school: "Soon", deadline: "2027-01-08", fit: 85 }), prog({ id: "b", school: "B", deadline: "2027-01-31", fit: 84 }), prog({ id: "c", school: "C", deadline: "2027-02-15", fit: 80 })];
+    expect(pickProgrammes(rows, today).map((r) => r.id)).toEqual(["b", "c"]);
+    // far the better match still leads, and one that closes soon beats having nothing
+    expect(pickProgrammes([...rows, prog({ id: "best", school: "Best", deadline: "2027-01-09", fit: 99 })], today).map((r) => r.id)).toEqual(["b", "best"]);
+    expect(pickProgrammes(rows.slice(0, 1), today).map((r) => r.id)).toEqual(["soon"]);
+  });
+  it("knows one university by both of its names", () => {
+    const rows = [prog({ id: "a", school: "TU Delft", fit: 90 }), prog({ id: "b", school: "Delft University of Technology", fit: 89 }), prog({ id: "c", school: "Lund University", fit: 60 })];
+    expect(pickProgrammes(rows, today).map((r) => r.id)).toEqual(["a", "c"]);
+  });
+  it("puts one whose date the school confirms before one we only think closes then", () => {
+    const rows = [prog({ id: "a", school: "A", fit: 80, deadline: "2027-02-01", sure: false }), prog({ id: "b", school: "B", fit: 78, deadline: "2027-02-01" }), prog({ id: "c", school: "C", fit: 77, deadline: "2027-02-01", form: true })];
+    expect(pickProgrammes(rows, "2026-12-30").map((r) => r.id)).toEqual(["b", "a"]);
   });
   it("offers a second one at the same school only when there's nothing else", () => {
     expect(pickProgrammes([prog({ id: "1" }), prog({ id: "2" })], today).map((r) => r.id)).toEqual(["1", "2"]);
@@ -97,6 +112,35 @@ const best: Best = {
   setup: false,
 };
 
+describe("who gives it", () => {
+  const said = (a: Partial<BestAward>) => whoAndWhere(award(a));
+  it("names the university or government behind a scholarship, and the country, when its name doesn't", () => {
+    expect(said({ name: "Axel Adler Scholarship", sponsor: "University of Gothenburg", where: "Sweden" })).toBe("University of Gothenburg, Sweden.");
+    expect(said({ name: "Stipendium Hungaricum", sponsor: "Government of Hungary (Tempus Public Foundation), with the sending partner", where: "Hungary" })).toBe("Government of Hungary.");
+    expect(said({ name: "International Cultural Service Program", sponsor: "University of Oregon", where: "the United States" })).toBe("University of Oregon, United States.");
+    expect(said({ name: "Grants and scholarships for international students", sponsor: "St. Olaf College", where: "the United States" })).toBe("St. Olaf College, United States.");
+    expect(said({ name: "Commonwealth Shared Scholarships", sponsor: "UK Foreign, Commonwealth and Development Office (FCDO) with the universities", where: "the United Kingdom" })).toBe("UK Foreign, Commonwealth and Development Office, United Kingdom.");
+    expect(said({ name: "PhD positions in the Solar System School", sponsor: "Max Planck Institute for Solar System Research", where: "Germany" })).toBe("Max Planck Institute for Solar System Research, Germany.");
+  });
+  it("doesn't repeat what the name or the line already says", () => {
+    expect(said({ name: "KAIST Scholarship for international undergraduates", sponsor: "KAIST", at: "KAIST", where: "South Korea" })).toBe("South Korea.");
+    expect(said({ name: "Danish state scholarships at Aalborg University", sponsor: "Aalborg University", where: "Denmark" })).toBe("Denmark.");
+    expect(said({ name: "Doctoral Programmes in Germany", sponsor: "DAAD (German Academic Exchange Service)", where: "Germany" })).toBe("DAAD.");
+    expect(said({ name: "Stipendium Hungaricum", sponsor: null, where: "Hungary", outside: "Hungary" })).toBe("");
+    expect(said({ name: "Türkiye Bursları (Türkiye Scholarships)", sponsor: "Government of Türkiye", where: "Türkiye" })).toBe("");
+  });
+});
+
+describe("the university it's for, when somebody else pays", () => {
+  const epsrc = { name: "Doctoral Landscape Award in Computer Science", sponsor: "Engineering and Physical Sciences Research Council", at: "University of Leeds", where: "the United Kingdom" };
+  it("says both in the email, and the university on WhatsApp", () => {
+    expect(whoAndWhere(award(epsrc))).toBe("Engineering and Physical Sciences Research Council, at the University of Leeds, United Kingdom.");
+    expect(bestWhatsApp({ programmes: [], awards: [award(epsrc)], setup: false }, today).awards).toBe("Doctoral Landscape Award in Computer Science, the University of Leeds (closes 1 February)");
+    expect(whoAndWhere(award({ ...epsrc, name: "Arts and Humanities Awards at Leeds" }))).toBe("Engineering and Physical Sciences Research Council, United Kingdom.");
+    expect(whoAndWhere(award({ ...epsrc, sponsor: null }))).toBe("At the University of Leeds, United Kingdom.");
+  });
+});
+
 describe("the message", () => {
   it("names all four with their dates, and says which closes first", () => {
     const m = bestEmail(best, today, "https://x.test");
@@ -119,6 +163,12 @@ describe("the message", () => {
     const only = bestEmail({ ...best, programmes: [] }, today, "https://x.test");
     expect(only.subject).toBe("Ada, start with these two scholarships");
     expect(JSON.stringify(only.blocks)).toContain("/shortlist?view=scholarships");
+    expect(JSON.stringify(only.blocks)).not.toContain("Which subject");
+  });
+  it("asks for their subject when that's why there's no programme", () => {
+    const text = bestText({ ...best, programmes: [], subject: true }, today, "https://x.test", "https://x.test/stop");
+    expect(text).toContain("Which subject do you want to study?");
+    expect(text).toContain("Add your subject: https://x.test/profile?tab=overview&fill=1#missing");
   });
   it("asks for the two missing answers when there's nothing to match on", () => {
     const m = bestEmail({ first: null, programmes: [], awards: [award({})], setup: true }, today, "https://x.test");
@@ -135,9 +185,37 @@ describe("on WhatsApp", () => {
     expect(n.template).toBe(TEMPLATES.matches);
     expect(n.path).toBe("shortlist");
     expect(n.params[1]).toBe("MSc Public Health at University of Leeds and MSc Global Health at Karolinska Institutet");
-    expect(n.params[2]).toContain("Stipendium Hungaricum 2027/2028 (closes 1 February)");
+    expect(n.params[2]).toContain("Stipendium Hungaricum 2027/2028, Government of Hungary (closes 1 February)");
     expect(n.params[3]).toBe("15 January 2027");
     expect(n.params.join("")).not.toMatch(/\n|\t| {4}/);
+  });
+  it("never states a date as the school's when it isn't", () => {
+    const now = "2026-12-30";
+    const guess: Best = { first: "Ada", setup: false, programmes: [prog({ name: "MSc Computing", school: "University of Ottawa", country: "Canada", deadline: "2027-02-01", sure: false, funding: null })], awards: [] };
+    const m = bestEmail(guess, now, "https://x.test");
+    const text = JSON.stringify(m);
+    expect(text).toContain("Likely 1 Feb");
+    expect(text).toContain("We couldn't confirm that date on the school's own page, so check it first.");
+    expect(text).toContain("University of Ottawa may close first, on 1 February");
+    expect(m.preheader).toContain("may close on 1 February");
+    expect(text).not.toMatch(/ closes (first|on)/);
+    const w = bestWhatsApp(JSON.parse(JSON.stringify(kept(guess))) as Best, now);
+    expect(w.first).toBe("1 February 2027 (check it with the school)");
+    expect(w.next).toContain("which may close on 1 February");
+  });
+  it("tells a scholarship's date from the course's own", () => {
+    const now = "2026-12-30";
+    const form: Best = { first: null, setup: false, programmes: [prog({ name: "Undergraduate admission", school: "Toronto Metropolitan University", country: "Canada", deadline: "2027-02-16", form: true, funding: null })], awards: [] };
+    const text = JSON.stringify(bestEmail(form, now, "https://x.test"));
+    expect(text).toContain("Funding 16 Feb");
+    expect(text).toContain("That date is for its scholarships. The course itself can close on another day, so check both.");
+    expect(text).toContain("Toronto Metropolitan University's scholarship round closes first, on 16 February");
+  });
+  it("says the same from what's kept of the email as from the picks themselves", () => {
+    const paid = { ...best, awards: [award({ name: "Doctoral Landscape Award", sponsor: "Engineering and Physical Sciences Research Council", at: "University of Leeds", place: "2027-01-20" }), ...best.awards.slice(1)] };
+    const later = JSON.parse(JSON.stringify(kept(paid))) as Best;
+    expect(bestWhatsApp(later, today)).toEqual(bestWhatsApp(paid, today));
+    expect(bestWhatsApp(later, today).awards).toContain("Doctoral Landscape Award, the University of Leeds (apply for the place by 20 January)");
   });
   it("uses the weekly update until Meta approves the new message", () => {
     const n = matchesNudge({ campaign: "c", ...best }, "Ada", today, new Set([TEMPLATES.weekly]))!;

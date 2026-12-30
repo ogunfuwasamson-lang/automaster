@@ -20,6 +20,7 @@ import { applicantOf, pickDeadline, usableDates, type Applicant } from "@/lib/de
 import { chromeOnly, host as hostOf } from "@/lib/school-memory";
 import { previewMode } from "@/lib/supabase/preview";
 import { tuitionText } from "@/lib/tuition";
+import { cleanSchool } from "@/lib/match-rules";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Shortlist" };
@@ -139,7 +140,7 @@ function ProgramRow({ r, today, share, who, chrome }: { r: Row; today: string; s
       <summary className={`${ROW} cursor-pointer list-none px-4 py-4 transition-colors hover:bg-neutral-50 sm:px-5 dark:hover:bg-neutral-900/60`}>
         <span className="min-w-0">
           <span className="flex items-baseline gap-2">
-            <span className="truncate font-serif text-[18px] leading-tight">{p.schools.name}</span>
+            <span className="truncate font-serif text-[18px] leading-tight">{cleanSchool(p.schools.name)}</span>
             {r.tier && <span className="label-mono shrink-0 !text-[10px]">{TIER[r.tier] ?? r.tier}</span>}
           </span>
           <span className="mt-0.5 block truncate text-[13px] text-muted">

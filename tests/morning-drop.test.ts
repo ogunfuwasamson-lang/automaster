@@ -64,6 +64,10 @@ describe("instant matches", () => {
   it("strips research notes from names", () => {
     expect(cleanName("Online MSc in Innovation & Entrepreneurship (recommended track; Executive MSc track also exists)")).toBe("Online MSc in Innovation & Entrepreneurship");
     expect(cleanName("ECT+ (Erasmus Mundus Master of Science, coordinated by EHU; consortium of six)")).toBe("ECT+ (Erasmus Mundus Master of Science)");
+    // a note to ourselves is never part of the name
+    expect(cleanName("Economics (major not verified)")).toBe("Economics");
+    expect(cleanName("BBA (Accounting major referenced in notes; BBA admission requirements not found on official pages)")).toBe("BBA (Accounting major referenced in notes)");
+    expect(cleanName("BBA (first-year admission)")).toBe("BBA (first-year admission)");
   });
 
   it("matches level, region and field, funded first, at most two a school", () => {

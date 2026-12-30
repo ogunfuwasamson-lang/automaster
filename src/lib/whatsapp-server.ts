@@ -16,6 +16,7 @@ import { sendSystem, systemMailReady } from "@/lib/mailer";
 import { ensureAiWorks, isOutage } from "@/lib/ai-health";
 import { yourTurn } from "@/lib/portal-progress";
 import { counted } from "@/lib/caught";
+import { cleanSchool } from "@/lib/match-rules";
 
 // WhatsApp for applicants: turning it on in Settings and linking their number, every message coming in (new numbers
 // sign up and set up in the chat, lib/whatsapp-onboard), Ivyward AI's replies, STOP, and the one message when
@@ -317,7 +318,7 @@ async function lastActive(userId: string): Promise<string | null> {
 // what a signed application's form, their credits, a fresh submission and the Sunday summary say for one applicant
 // (lib/whatsapp-rules PreNudge). each piece is a small query; a failure leaves that piece out
 async function preNudgeFor(userId: string, apps: { status: string }[], next: string | null, tz: string, now: Date): Promise<PreNudge> {
-  const school = (r: { programs?: unknown }) => (r.programs as { schools?: { name?: string } } | null)?.schools?.name ?? "your school";
+  const school = (r: { programs?: unknown }) => cleanSchool((r.programs as { schools?: { name?: string } } | null)?.schools?.name ?? "your school");
   const [{ data: stuck }, { count: parked }, { data: fresh }] = await Promise.all([
     db().from("applications").select("id, target_deadline, runner_mode, runner_note, runner_state, programs(schools(name))").eq("user_id", userId).eq("status", "packet_approved").eq("runner_status", "needs_you").order("target_deadline", { ascending: true, nullsFirst: false }).limit(5),
     db().from("jobs").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("status", "queued").ilike("last_error", "budget:%credits%"),

@@ -16,6 +16,15 @@ describe("cleanSchool", () => {
     expect(cleanSchool("University College London (UCL), Institute of Education")).toBe("University College London");
     expect(cleanSchool("Imperial College London (Imperial College Business School)")).toBe("Imperial College London");
   });
+  it("knows a university by its initials, and leaves out the person a faculty is named after", () => {
+    expect(cleanSchool("NYU Silver School of Social Work")).toBe("New York University");
+    expect(cleanSchool("UC Berkeley Haas School of Business")).toBe("University of California, Berkeley");
+    expect(cleanSchool("UBC Sauder School of Business (Robert H. Lee Graduate School)")).toBe("University of British Columbia");
+    expect(cleanSchool("University of Michigan School of Nursing")).toBe("University of Michigan");
+    expect(cleanSchool("University of Michigan Ross School of Business")).toBe("University of Michigan");
+    expect(cleanSchool("University of Cape Town Graduate School of Business (UCT GSB)")).toBe("University of Cape Town");
+    expect(cleanSchool("Schulich School of Business, York University")).toBe("York University");
+  });
   it("leaves standalone schools and campus names alone", () => {
     for (const n of ["London Business School", "London School of Economics and Political Science", "MIT Sloan School of Management", "Copenhagen Business School", "Tuck School of Business at Dartmouth", "University of California, Davis", "University of Maryland, College Park", "Technion – Israel Institute of Technology", "Teachers College, Columbia University", "The Chinese University of Hong Kong, Shenzhen"])
       expect(cleanSchool(n)).toBe(n);

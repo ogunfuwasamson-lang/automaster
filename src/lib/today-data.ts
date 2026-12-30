@@ -10,6 +10,7 @@ import { docChecklist, docCount } from "@/lib/doc-checklist";
 import { journeyMap, type JourneyMap } from "@/lib/journey-map";
 import { VERIFIED } from "@/lib/admission-rules";
 import { usStudyBlocked } from "@/lib/us-visa-suspension";
+import { cleanSchool } from "@/lib/match-rules";
 
 // everything today's task looks at, for one applicant (the dashboard and the morning email)
 export async function loadToday(userId: string): Promise<{ task: Task | null; journey: Journey; map: JourneyMap; input: TodayInput; move?: import("@/lib/move-data").MoveData | null }> {
@@ -44,7 +45,7 @@ export async function loadToday(userId: string): Promise<{ task: Task | null; jo
       if (!n) continue;
       const { missing } = docCount(docChecklist(n, held));
       if (missing.length) {
-        appDoc = { appId: a.id, school: a.programs!.schools.name, deadline: a.target_deadline, label: missing[0].label, missing: missing.length };
+        appDoc = { appId: a.id, school: cleanSchool(a.programs!.schools.name), deadline: a.target_deadline, label: missing[0].label, missing: missing.length };
         break;
       }
     }
@@ -52,7 +53,7 @@ export async function loadToday(userId: string): Promise<{ task: Task | null; jo
   const input: TodayInput = {
     apps: ((apps ?? []) as unknown as { id: string; status: string; target_deadline: string | null; programs: { degree: string | null; schools: { name: string } } | null }[])
       .filter((a) => a.programs)
-      .map((a) => ({ id: a.id, school: a.programs!.schools.name, status: a.status, deadline: a.target_deadline })),
+      .map((a) => ({ id: a.id, school: cleanSchool(a.programs!.schools.name), status: a.status, deadline: a.target_deadline })),
     // a record to start from: a CV, or a certificate or transcript, or their studies told to Ivyward AI (no CV yet)
     hasCv: kinds.has("cv") || kinds.has("transcript") || kinds.has("degree_certificate") || profile.education.length > 0,
     hasTranscript: kinds.has("transcript"),
@@ -85,7 +86,7 @@ export async function loadToday(userId: string): Promise<{ task: Task | null; jo
       .filter((a) => a.programs)
       .map((a) => ({
         id: a.id,
-        school: a.programs!.schools.name,
+        school: cleanSchool(a.programs!.schools.name),
         programme: a.programs!.name,
         country: a.programs!.schools.country,
         status: a.status,

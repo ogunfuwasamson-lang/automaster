@@ -1,13 +1,14 @@
 import "server-only";
 import { admin } from "@/lib/supabase/admin";
-import { loadProfile } from "@/lib/profile";
+import { loadProfile, searchFields } from "@/lib/profile";
 import { levelDoubt } from "@/lib/level-check";
 import { calledFrom } from "@/lib/names";
-import { cleanName } from "@/lib/match-rules";
+import { cleanName, cleanSchool } from "@/lib/match-rules";
+import { standing, type Round } from "@/lib/deadline";
 import { instantMatches } from "@/lib/matches";
 import { asksFor, isoOf, onlyFor, percentOff, placeBy, wantsOf, type CatalogRow } from "@/lib/funding-catalog";
 import { bestAwards, openAwards, place, placeAwards, studentSchools, type CatalogMatch } from "@/lib/funding-match";
-import { bestEmail, bestText, pickAwards, pickProgrammes, type Best, type BestAward, type BestProgramme } from "@/lib/best-rules";
+import { bestEmail, bestText, kept, pickAwards, pickProgrammes, type Best, type BestAward, type BestProgramme } from "@/lib/best-rules";
 import { emailHtml } from "@/lib/email-layout";
 import { sendSystem, systemMailReady } from "@/lib/mailer";
 import { isOptedOut, unsubscribeUrl } from "@/lib/broadcast";
@@ -25,8 +26,10 @@ import { SITE } from "@/lib/site";
 export const LISTED = ["shortlisted", "researching", "preparing", "ready_for_review", "packet_approved"];
 const PLACED = ["admitted", "accepted", "waitlisted", "enrolled"];
 
-type AppRow = { id: string; status: string; fit_score: number | null; target_deadline: string | null; created_at: string; programs: { name: string; degree: string | null; funding_signals: { full_funding_realistic?: string } | null; schools: { name: string; country: string | null } | null } | null };
+type AppRow = { id: string; status: string; fit_score: number | null; target_deadline: string | null; created_at: string; programs: { name: string; degree: string | null; deadlines: Round[] | null; funding_signals: { full_funding_realistic?: string } | null; schools: { name: string; country: string | null } | null } | null };
 
+// how sure we are of the day (lib/deadline). one no school row has is the student's own, or the school has changed it since
+const trust = (rounds: Round[] | null, day: string | null) => (day ? (standing(rounds, day) ?? { sure: false, form: false }) : {});
 const fundingWords = (ff: string | null | undefined) => (ff === "likely" ? "A fully funded option is on file" : ff === "possible" ? "Funding is possible here" : null);
 
 export async function bestFor(userId: string, now = new Date()): Promise<{ best: Best; placed: boolean; picks: CatalogMatch[] }> {
@@ -34,7 +37,7 @@ export async function bestFor(userId: string, now = new Date()): Promise<{ best:
   const today = now.toISOString().slice(0, 10);
   const [{ data: row, error }, { data: apps }, awards] = await Promise.all([
     db.from("profiles").select("full_name, billing_country, profile, portal_details").eq("id", userId).single(),
-    db.from("applications").select("id, status, fit_score, target_deadline, created_at, programs(name, degree, funding_signals, schools(name, country))").eq("user_id", userId).order("created_at").limit(300),
+    db.from("applications").select("id, status, fit_score, target_deadline, created_at, programs(name, degree, deadlines, funding_signals, schools(name, country))").eq("user_id", userId).order("created_at").limit(300),
     openAwards(now.getTime()),
   ]);
   if (error) throw new Error(`best matches: ${error.message}`);
@@ -50,9 +53,10 @@ export async function bestFor(userId: string, now = new Date()): Promise<{ best:
         .map((a) => ({
           id: a.id,
           name: cleanName(a.programs!.name),
-          school: (a.programs!.schools?.name ?? "").replace(/\s*\([^)]*\)/g, "").trim(),
+          school: cleanSchool(a.programs!.schools?.name ?? ""),
           country: a.programs!.schools?.country ?? null,
           deadline: a.target_deadline,
+          ...trust(a.programs!.deadlines, a.target_deadline),
           fit: a.fit_score,
           funding: fundingWords(a.programs!.funding_signals?.full_funding_realistic),
         }))
@@ -62,7 +66,7 @@ export async function bestFor(userId: string, now = new Date()): Promise<{ best:
     // a thin list: the next best the checked library has for them
     if (programmes.length < 2) {
       const more = (await instantMatches(userId, 6).catch(() => []))
-        .map((m): BestProgramme => ({ id: null, name: m.program, school: m.school, country: m.country, deadline: m.deadline?.date ?? null, fit: 60, funding: m.funding === "fully funded option" ? fundingWords("likely") : m.funding ? fundingWords("possible") : null }))
+        .map((m): BestProgramme => ({ id: null, name: m.program, school: cleanSchool(m.school), country: m.country, deadline: m.deadline?.date ?? null, sure: m.deadline?.sure, form: m.deadline?.form, fit: 60, funding: m.funding === "fully funded option" ? fundingWords("likely") : m.funding ? fundingWords("possible") : null }))
         .filter((m) => !programmes.some((x) => x.school.toLowerCase() === m.school.toLowerCase()));
       programmes = [...programmes, ...pickProgrammes(more, today, 2 - programmes.length)];
     }
@@ -80,7 +84,7 @@ export async function bestFor(userId: string, now = new Date()): Promise<{ best:
   const { workYears } = wantsOf(like, [], today);
   const chosen = pickAwards(matches.map((m) => awardOf(m, extra.get(m.row.id), from, workYears ?? null)), today);
   return {
-    best: { first: calledFrom(row.portal_details, p.identity.full_name || (row.full_name as string | null), p.identity.citizenship), programmes, awards: chosen, setup, doubt: levelDoubt(p, today) },
+    best: { first: calledFrom(row.portal_details, p.identity.full_name || (row.full_name as string | null), p.identity.citizenship), programmes, awards: chosen, setup, subject: !setup && !programmes.length && !searchFields(p).length, doubt: levelDoubt(p, today) },
     placed: rows.some((a) => PLACED.includes(a.status)),
     picks: chosen.map((c) => byId.get(c.id)!).map((m) => (told || !m.row.nationalities.length ? m : { ...m, why: `for citizens of ${place(from) ?? "some countries"}: check that's you; ${m.why}` })),
   };
@@ -114,6 +118,8 @@ function awardOf(m: CatalogMatch, x: Extra | undefined, iso: string | null, work
     nominated: x?.application_mode === "nomination",
     anytime: r.status === "rolling",
     automatic: x?.application_mode === "automatic",
+    at: r.institution,
+    where: r.host_countries.length === 1 ? place(r.host_countries[0]) : null,
     outside: m.outside ? ((r.host_countries.length === 1 ? place(r.host_countries[0]) : null) ?? "another part of the world") : null,
   };
 }
@@ -140,12 +146,7 @@ export async function sendBest(userId: string, o: { campaign: string; dry?: bool
   const { best, placed, picks } = await bestFor(userId, now);
   if (placed) return { skipped: "has an answer from a school already" };
   if (!best.setup && !best.programmes.length && !best.awards.length) return { skipped: "nothing to show yet" };
-  const said = {
-    setup: best.setup,
-    ...(best.doubt ? { doubt: true } : {}),
-    programmes: best.programmes.map(({ id, name, school, deadline }) => ({ id, name, school, deadline })),
-    awards: best.awards.map(({ id, name, deadline, place }) => ({ id, name, deadline, ...(place ? { place } : {}) })),
-  };
+  const said = kept(best);
   if (o.dry) return { setup: best.setup, programmes: best.programmes.length, awards: best.awards.length, email: mail, picks: { ...said, first: !!best.first, lines: best.awards.map((a) => a.who) } };
 
   // the two awards are on their Scholarships tab when they get there

@@ -1,27 +1,27 @@
 {
  "csc/commonwealth-masters-scholarships": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "closed": true,
   "page": "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-masters-scholarships/",
   "until": "2027-08-01",
   "words": "Applications for Commonwealth Master’s Scholarships for the 2027/28 academic year are now closed"
  },
  "csc/commonwealth-phd-scholarships-for-least-developed-countries-and-vulnerable-states": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "closed": true,
   "page": "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-phd-scholarships-for-least-developed-countries-and-fragile-states/",
   "until": "2027-08-01",
   "words": "Applications for Commonwealth PhD Scholarships for the 2027/28 academic year are now closed"
  },
  "csc/commonwealth-shared-scholarships-applications": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "closed": true,
   "page": "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-shared-scholarships/",
   "until": "2027-10-01",
   "words": "Applications for Commonwealth Shared Scholarships for the 2027/28 academic year are now closed"
  },
  "daad/a-10000113": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-03-01",
   "fill": {
    "application_mode": "direct",
@@ -41,7 +41,7 @@
   "words": "The online application portal opens on January 15, 2027, and closes on March 1, 2027"
  },
  "daad/a-10000124": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-03-01",
   "fill": {
    "application_mode": "direct",
@@ -61,434 +61,457 @@
   "words": "The online application portal opens on January 15, 2027, and closes on March 1, 2027"
  },
  "erasmusmundus/amase": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-02-15",
   "opens_on": null,
   "page": "https://www.eusmat.net/international-studies/master/amase/application/deadlines/",
   "words": "LTU 15 January 2027 UPC, UdS, UL, MUL or UNIPD 15 February 2027"
  },
  "erasmusmundus/biopham": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-02-01",
   "opens_on": null,
   "page": "https://www.master-biopham.eu/apply/apply",
   "words": "Deadline for electronic submission: 1 February 2027"
  },
  "erasmusmundus/children-s-literature-media-and-cultural-entrepreneurship": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-01-22",
   "opens_on": null,
   "page": "https://www.clmce-erasmusmundus.eu/",
   "words": "Erasmus Mundus Scholarship deadline: 22nd January 2027"
  },
  "erasmusmundus/coastal-hazards-risks-climate-change-impacts-and-adaptation": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "closed": true,
   "page": "https://www.coasthazar.eu",
   "until": "2027-10-01",
   "words": "Full Erasmus Mundus scholarships are not available for the 2027–2029 edition"
  },
  "erasmusmundus/coordinated-humanitarian-response-health-and-displacement": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-01-07",
   "opens_on": null,
   "page": "https://humanresponse.eu/applications1/",
   "words": "Scholarship round of Applications end 7 January 2027"
  },
  "erasmusmundus/education-in-museums-and-heritage": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "closed": true,
   "page": "https://www.gla.ac.uk/postgraduate/erasmusmundus/edumah/howtoapply/",
   "until": "2027-10-01",
   "words": "The 2027–2029 Edition is offered on a self-funded basis only"
  },
  "erasmusmundus/eesic": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-01-18",
   "opens_on": null,
   "page": "https://eesic.eu/faq",
   "words": "before the application deadline (18th January 2027)"
  },
  "erasmusmundus/egei": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-02-28",
   "opens_on": null,
   "page": "https://www.master-egei.eu/how-to-apply/",
   "words": "ONLY APPLICATIONS SUBMITTED BY FEBRUARY 28TH 2027 WILL BE CONSIDERED FOR THE SCHOLARSHIP"
  },
  "erasmusmundus/electric-vehicle-propulsion-control-plus": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-01-31",
   "opens_on": null,
   "page": "https://master-epico.ec-nantes.fr/english-version/admission/deadlines",
   "words": "applying for Erasmus+ EMJM and Consortium scholarships: 31 January 2027"
  },
  "erasmusmundus/emcl-25": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "closed": true,
   "page": "https://www.emcl.eu/",
   "until": "2027-10-01",
   "words": "Application for the intake 2027-2029 is closed"
  },
  "erasmusmundus/emjm-in-global-forestry": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "closed": true,
   "page": "https://globalforestry.eu/",
   "until": "2028-01-01",
   "words": "Our Global Forestry MSc program will reopen for applications after 2027"
  },
  "erasmusmundus/emmir": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "closed": true,
   "page": "https://www.emmir.org/applications",
   "until": "2027-10-01",
   "words": "The deadline for scholarship applications has now passed"
  },
  "erasmusmundus/erasmus-mundus-joint-master-in-archaeological-materials-science": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "closed": true,
   "page": "http://www.erasmusmundus-archmat.eu/",
   "until": "2027-10-01",
   "words": "The call will be open for self-paying students"
  },
  "erasmusmundus/erasmus-mundus-joint-master-in-sustainable-mineral-and-metal-processing-engineering": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "closed": true,
   "page": "https://www.master-promise.eu/apply-online/",
   "until": "2027-10-01",
   "words": "The fifth intake (to start in September 2026) has been cancelled"
  },
  "erasmusmundus/erasmus-mundus-joint-master-s-programme-in-surface-electro-radiation-and-photo-chemistry": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-02-12",
   "opens_on": null,
   "page": "https://master-serp.com/",
   "words": "will be open from November 2nd, 2026, to February 12th, 2027"
  },
  "erasmusmundus/erasmus-mundus-master-impact-entrepreneurship": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "closed": true,
   "page": "https://www.emmie.uliege.be/cms/c_7950389/en/emmie",
   "until": "2027-06-01",
   "words": "Applications are currently closed. EMMIE is being redesigned"
  },
  "erasmusmundus/erasmus-mundus-master-of-science-in-imaging-and-light-in-extended-reality": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-01-13",
   "opens_on": null,
   "page": "https://imlex.org/how-to-apply/",
   "words": "Next application round is open from 2 December 2026 to 13 January 2027"
  },
  "erasmusmundus/erasmus-mundus-masters-program-in-public-policy": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "closed": true,
   "page": "https://www.mundusmapp.org/admissions-calendar/",
   "until": "2027-10-01",
   "words": "December 1, 2026, 23:59 Central European Time (CET) Application deadline for applicants who wish to be considered for financial aid"
  },
  "erasmusmundus/european-master-in-sustainable-systems-engineering": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-02-15",
   "opens_on": null,
   "page": "https://www.emsse.eu",
   "words": "will run from November 15 2026 to February 15 2027"
  },
  "erasmusmundus/european-master-of-science-in-skin-health-and-care": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-01-31",
   "opens_on": null,
   "page": "http://www.emotion-master.eu/",
   "words": "Applications for E+ scholarships and Non fee-paying self-funded places are open until January 31st"
  },
  "erasmusmundus/european-master-on-control-of-renewable-energy-systems": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-01-31",
   "opens_on": null,
   "page": "https://master-eu-core.ec-nantes.fr/admission/students/deadlines",
   "words": "applying for Erasmus+ EMJM and Consortium scholarships: 31 January 2027"
  },
  "erasmusmundus/europhotonics": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-02-04",
   "opens_on": null,
   "page": "http://www.europhotonics.org/wordpress/",
   "words": "The recruitment campaign for Intake 2027-2029 is opening soon - Nov 1st to Feb 4th"
  },
  "erasmusmundus/fipdes": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-01-25",
   "opens_on": null,
   "page": "https://www.fipdes.eu/?FIPDes-application-Calendar-Deadlines",
   "words": "First round: OPEN online application: before January 25 th , 2027"
  },
  "erasmusmundus/functional-advanced-materials-engineering-with-artificial-intelligence-for-sustainability": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "closed": true,
   "page": "https://www.fame-master.eu/admissions/apply-to-be-master-student/",
   "until": "2027-10-01",
   "words": "BRIDGING COHORT 2027-2029 – SELF-FUNDED EDITION"
  },
  "erasmusmundus/hydrogen-systems-and-enabling-technologies": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "closed": true,
   "page": "https://www.hysetmaster.polito.it/",
   "until": "2027-10-01",
   "words": "application period closed on 15th November"
  },
  "erasmusmundus/ilspsd": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-01-04",
   "opens_on": null,
   "page": "https://master-international-law-erasmusmundus.eu/",
   "words": "with an EMJM Scholarship is open until 4 January 2027"
  },
  "erasmusmundus/international-master-in-quaternary-and-prehistory": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-03-02",
   "opens_on": null,
   "page": "https://quaternaryprehistory.eu/admissions",
   "words": "Deadline MARCH 2ND 2027"
  },
  "erasmusmundus/international-master-of-science-in-fire-safety-engineering": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-01-31",
   "opens_on": null,
   "page": "https://imfse.be/deadlines",
   "words": "Applying after 31 January is only possible for students who are able to come on a self-sponsored basis"
  },
  "erasmusmundus/international-master-on-wine-tourism-transitions-and-innovations": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "closed": true,
   "page": "http://www.wintour-master.eu/en/apply/",
   "until": "2027-10-01",
   "words": "10 November to 17 December 2026 (23:59h CET) 1 st call for applications"
  },
  "erasmusmundus/international-master-s-in-advanced-research-in-criminology": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-03-15",
   "opens_on": "2027-02-01",
   "page": "https://internationalmastercriminology.eu/admission/",
   "words": "EMJM applications between 1 February 2027 and 15 March 2027"
  },
  "erasmusmundus/international-masters-in-environmental-technology-and-engineering-consolidation-phase": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "closed": true,
   "page": "https://www.imete.eu/",
   "until": "2027-10-01",
   "words": "Please note that no scholarships are available"
  },
  "erasmusmundus/islands-and-sustainability": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "closed": true,
   "page": "https://islandsmaster.eu/",
   "until": "2027-10-01",
   "words": "no Erasmus Mundus scholarships will be available for the 2027/28 academic year"
  },
  "erasmusmundus/jemaro": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "closed": true,
   "page": "https://jemaro.ec-nantes.fr/english-version/admission/deadlines",
   "until": "2027-10-01",
   "words": "Applications for the 2027 intake (self-funded) are open"
  },
  "erasmusmundus/lascala": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-02-17",
   "opens_on": null,
   "page": "https://www.master-lascala.eu/",
   "words": "Scholarship application deadline: February 17th, 2027"
  },
  "erasmusmundus/lawgid": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-02-15",
   "opens_on": null,
   "page": "https://lawgid.ius.bg.ac.rs/2026/11/30/call-for-applications-now-open-second-edition-of-the-lawgid-erasmus-mundus-joint-master-programme-academic-year-2027-2028/",
   "words": "Application period is from 1st of December 2026 until 15th of February 2027"
  },
  "erasmusmundus/maia": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-02-19",
   "opens_on": null,
   "page": "https://maiamaster.org/admission/",
   "words": "Erasmus+ scholarships Application deadline: 19 February"
  },
  "erasmusmundus/maisi": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-02-01",
   "opens_on": null,
   "page": "https://www.maisi-project.eu/",
   "words": "Erasmus Mundus Scholarships: February 1st"
  },
  "erasmusmundus/master-of-applied-cybersecurity": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "closed": true,
   "page": "http://cybermacs.eu/",
   "until": "2027-06-01",
   "words": "tuition fees are currently under discussion and have not yet been finalized"
  },
  "erasmusmundus/master-program-in-advanced-materials-innovative-recycling-amir-em": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "closed": true,
   "page": "https://www.amir-em-master.com/",
   "until": "2027-10-01",
   "words": "it is for EIT scholarship, not erasmus mundus"
  },
  "erasmusmundus/medfor": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "closed": true,
   "page": "https://www.medfor.eu/content/how-apply",
   "until": "2027-10-01",
   "words": "applications for the MEDfOR programme are now closed"
  },
  "erasmusmundus/minder": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-01-15",
   "opens_on": null,
   "page": "https://www.up.pt/minder/web/apply.html",
   "words": "End date: 15 January 2027"
  },
  "erasmusmundus/mitra": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-01-17",
   "opens_on": null,
   "page": "https://www.master-mitra.eu/en/",
   "words": "will take place from Friday, October 16, 2026, to Sunday, January 17, 2027"
  },
  "erasmusmundus/msc-ef": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-01-13",
   "opens_on": null,
   "page": "http://www.europeanforestry.eu",
   "words": "The next call for student applications will be open 2 December 2026 – 13 January 2027"
  },
  "erasmusmundus/msc-in-smart-cities-and-communities": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-02-01",
   "opens_on": null,
   "page": "https://www.smaccs.eu/admissions/deadlines/",
   "words": "1 st February 2026 / 1 st February 2027"
  },
  "erasmusmundus/multiphase-systems-for-sustainable-engineering": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-01-31",
   "opens_on": null,
   "page": "https://www.multiphase-master.eu/",
   "words": "January 31, 2027 End of the applications"
  },
  "erasmusmundus/noha": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "closed": true,
   "page": "https://www.nohanet.org/masters",
   "until": "2027-10-01",
   "words": "Deadlines: December 15th for Erasmus Mundus Grant Applications"
  },
  "erasmusmundus/nucphys": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-01-15",
   "opens_on": null,
   "page": "https://www.emm-nucphys.eu/",
   "words": "The application period for 2027-2029 will be open till 15 th of January 2027"
  },
  "erasmusmundus/public-sector-innovation-and-egovernance": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "closed": true,
   "page": "https://pioneer-master.eu/faqs/",
   "until": "2028-10-01",
   "words": "the PIONEER programme no longer awards Erasmus Mundus scholarships"
  },
  "erasmusmundus/quanteem-plus": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-04-04",
   "opens_on": "2027-01-25",
   "page": "https://www.quanteem.eu/registration/",
   "words": "will open on January 25th, 2027 and will close on April, 4th, 2027"
  },
  "erasmusmundus/quantum-research-master-level-education-network": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "closed": true,
   "page": "http://www.master-quarmen.eu/",
   "until": "2027-10-01",
   "words": "Please note that no Erasmus Mundus scholarships will be available for that cohort"
  },
  "erasmusmundus/research-and-innovation-in-higher-education": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "closed": true,
   "page": "https://www.marihe.eu/how-to-apply/",
   "until": "2027-10-01",
   "words": "application period for intake 2027 is closed"
  },
  "erasmusmundus/social-psychology-of-transformation-understanding-and-mastering-social-change": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-01-31",
   "opens_on": null,
   "page": "https://spot-psychology.eu/apply",
   "words": "Application period 6 October 2026 – 31 January 2027"
  },
  "erasmusmundus/ssi2": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-01-10",
   "opens_on": null,
   "page": "https://ssi-master.eu/",
   "words": "Application deadlines 10 January Scholarship and non-EU/EEA applicants"
  },
  "erasmusmundus/strains": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-02-03",
   "opens_on": null,
   "page": "https://www.master-strains.eu/how-to-apply/application-procedure",
   "words": "Call closes on: February 3 rd , 2027"
  },
  "erasmusmundus/sustainability-in-agriculture-food-production-and-food-technology-in-the-danube-region-danube-agrifood-master": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "closed": true,
   "page": "http://www.agrifoodmaster.eu/",
   "until": "2027-10-01",
   "words": "for this new intake no Erasmus Mundus Scholarships are available"
  },
  "erasmusmundus/sustainable-information-technologies-for-societies-joint-masters": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-02-02",
   "opens_on": null,
   "page": "https://aissprogram.eu/",
   "words": "Applications 2 Dec 2026–2 Feb 2027"
  },
  "erasmusmundus/tfmasa": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "closed": true,
   "page": "https://tfmasa.com/key-dates-admission/",
   "until": "2027-09-01",
   "words": "Close: 1st December 2026"
  },
  "erasmusmundus/theatre-spaces": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "closed": true,
   "page": "https://www.theatre-spaces.eu/",
   "until": "2027-11-01",
   "words": "Applications for the 2027 intake are now closed"
  },
  "erasmusmundus/tropimundo": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "closed": true,
   "page": "https://www.tropimundo.eu/",
   "until": "2027-10-01",
   "words": "from self-funded applicants only from all countries will be open until the deadline of 30 April 2027"
  },
  "flagship/chevening": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "closed": true,
   "page": "https://www.chevening.org/scholarship/nigeria/",
   "until": "2027-08-01",
   "words": "Applications are closed Keep an eye on our channels to be the first to know when applications open again"
  },
  "flagship/commonwealth-masters": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "closed": true,
   "page": "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-masters-scholarships/",
   "until": "2027-08-01",
   "words": "Applications for Commonwealth Master’s Scholarships for the 2027/28 academic year are now closed"
  },
+ "flagship/eiffel-excellence": {
+  "checked": "2026-12-30",
+  "deadline": "2027-01-06",
+  "fill": {
+   "application_mode": "via_university",
+   "category": "scholarship",
+   "covers": [
+    "insurance",
+    "stipend",
+    "travel"
+   ],
+   "details": {
+    "open_call": true
+   },
+   "eligibility": "Only applications submitted by French higher education institutions are accepted",
+   "evidence": {
+    "eligibility": "Only applications submitted by French higher education institutions are accepted"
+   }
+  },
+  "opens_on": null,
+  "page": "https://www.campusfrance.org/en/france-excellence-eiffel-scholarship-program",
+  "words": "Deadline for the reception of applications by Campus France: January 6, 2027 included"
+ },
  "flagship/gates-cambridge": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-01-06",
   "fill": {
    "amount_max": 23152,
@@ -522,7 +545,7 @@
   "words": "usually either Tuesday 8th December 2026 or Wednesday 6th January 2027"
  },
  "flagship/joint-japan-world-bank": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-05-21",
   "fill": {
    "amount_note": "provides tuition, a monthly living stipend, round-trip airfare, health insurance, and travel allowance",
@@ -551,28 +574,28 @@
   "words": "Window #2 will open from March 29 to May 21, 2027"
  },
  "flagship/knight-hennessy": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "closed": true,
   "page": "https://knight-hennessy.stanford.edu/admission",
   "until": "2027-06-01",
   "words": "The KHS application to join the 2027 cohort is now closed"
  },
  "flagship/lester-b-pearson": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "closed": true,
   "page": "https://future.utoronto.ca/pearson/",
   "until": "2027-07-01",
   "words": "The deadline to nominate a student is October 9, 2026"
  },
  "flagship/rhodes": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "closed": true,
   "page": "https://www.rhodeshouse.ox.ac.uk/scholarships/apply/",
   "until": "2027-06-01",
   "words": "when applications reopen in 2027, for entry to University of Oxford in 2028"
  },
  "flagship/stipendium-hungaricum": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-02-01",
   "fill": {
    "application_mode": "nomination",
@@ -596,7 +619,7 @@
   "words": "has been extended to 1 February 2027, 2 p.m."
  },
  "flagship/swedish-institute-global-professionals": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-02-24",
   "fill": {
    "amount_max": 12000,
@@ -633,7 +656,7 @@
   "words": "Submit your SI Scholarship application here between 8-24 February 2027"
  },
  "flagship/turkiye-burslari": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-02-20",
   "fill": {
    "amount_note": "The scholarship covers a monthly stipend, accommodation support, tuition fees, health insurance",
@@ -661,7 +684,7 @@
   "words": "Application Dates: 10 January – 20 February 2027"
  },
  "stipendiumhungaricum/*": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-02-01",
   "fill": {
    "application_mode": "nomination",
@@ -685,7 +708,7 @@
   "words": "has been extended to 1 February 2027, 2 p.m."
  },
  "studyinsweden/4833": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-02-01",
   "fill": {
    "application_mode": "direct",
@@ -710,7 +733,7 @@
   "words": "The application period is open from mid December until 1 February"
  },
  "studyinsweden/bth-scholarships": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": null,
   "fill": {
    "amount_note": "BTH scholarship covers only the tuition fee in part",
@@ -739,7 +762,7 @@
   "words": null
  },
  "studyinsweden/halmstad-university-scholarships": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-02-24",
   "fill": {
    "amount_note": "The Halmstad University Scholarship covers 25% or 50% of the tuition fee",
@@ -769,7 +792,7 @@
   "words": "for studies starting autumn 2027 is between 8 and 24 February, 2027"
  },
  "studyinsweden/jonkoping-university-scholarships": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-05-02",
   "fill": {
    "amount_note": "Scholarships are awarded in amounts ranging from 10 % to 30% of the tuition fee",
@@ -795,7 +818,7 @@
   "words": "will be open from 16 October 2026 to 2 May 2027"
  },
  "studyinsweden/karlstad-university-scholarships": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-03-15",
   "fill": {
    "amount_note": "The scholarship covers 50% of the tuition fee for eligible master’s programmes",
@@ -825,7 +848,7 @@
   "words": "will be accepted from 1 - 15 March 2027"
  },
  "studyinsweden/kristianstad-university-scholarships": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": null,
   "fill": {
    "amount_note": "The scholarship normally covers 50% to 100% of the tuition fee",
@@ -855,7 +878,7 @@
   "words": null
  },
  "studyinsweden/linkoping-university-scholarships": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-04-05",
   "fill": {
    "amount_note": "The tuition fees for a student awarded a LiU International Scholarship are normally reduced by 50%",
@@ -885,7 +908,7 @@
   "words": "5 April – Application period will close at 23:59 CET"
  },
  "studyinsweden/lund-university-scholarships": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": null,
   "fill": {
    "amount_note": "Grants may cover part or all of the tuition fees",
@@ -915,7 +938,7 @@
   "words": null
  },
  "studyinsweden/malardalen-university-scholarships": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-02-01",
   "fill": {
    "amount_note": "The scholarship will cover a part of the tuition fee of the programme",
@@ -944,7 +967,7 @@
   "words": "Deadline for supporting documents for the application and Scholarship application is 1 February 2027"
  },
  "studyinsweden/malmo-university-scholarships": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": null,
   "fill": {
    "amount_note": "They cover partial or up to the full tuition fee but do not cover other expenses",
@@ -974,7 +997,7 @@
   "words": null
  },
  "studyinsweden/orebro-university-scholarships": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-04-13",
   "fill": {
    "amount_note": "The scholarship covers full tuition fees",
@@ -1004,7 +1027,7 @@
   "words": "The application round will be open from 01 - 13 April 2027"
  },
  "studyinsweden/slu-swedish-university-of-agricultural-sciences-scholarships": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-02-28",
   "fill": {
    "amount_note": "a full tuition waiver scholarship",
@@ -1034,7 +1057,7 @@
   "words": "The deadline for scholarship applications is 28 February 2027"
  },
  "studyinsweden/sodertorn-university-scholarships": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-02-01",
   "fill": {
    "amount_note": "The scholarship covers 90% of the tuition fees for one or two-year Master’s programmes at Södertörn University",
@@ -1064,7 +1087,7 @@
   "words": "The application period for the academic year 2027/2028 is 9 November 2026 - 1 February 2027"
  },
  "studyinsweden/stockholm-university-scholarships": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": null,
   "fill": {
    "amount_note": "covers the whole tuition fee for a Master's programme at Stockholm University",
@@ -1094,7 +1117,7 @@
   "words": null
  },
  "studyinsweden/swedish-institute-scholarships-for-global-professionals-sisgp": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-02-24",
   "fill": {
    "amount_max": 12000,
@@ -1131,7 +1154,7 @@
   "words": "Submit your SI Scholarship application here between 8-24 February 2027"
  },
  "studyinsweden/umea-university-scholarships": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-03-05",
   "fill": {
    "amount_note": "Selected candidates receive a full or partial waiver of the tuition fee",
@@ -1161,7 +1184,7 @@
   "words": "5 March (23:59 CET): Deadline to register interest for a scholarship"
  },
  "studyinsweden/university-of-boras-scholarships": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": null,
   "fill": {
    "amount_note": "are intended to cover the tuition fee by approximately 75 percent",
@@ -1191,7 +1214,7 @@
   "words": null
  },
  "studyinsweden/university-of-skovde-scholarships": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-02-15",
   "fill": {
    "amount_note": "The scholarships are partial tuition fee waivers (50% of the tuition fee)",
@@ -1221,7 +1244,7 @@
   "words": "Application period: 16 October 2026 until 15 February 2027 at 23:59 CET"
  },
  "studyinsweden/university-west-scholarships": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-01-15",
   "fill": {
    "amount_note": "The scholarship covers 15% of the tuition fee",
@@ -1251,7 +1274,7 @@
   "words": "from 1 November 2026 to 15 January 2027"
  },
  "studyinsweden/uppsala-university-scholarships": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-02-01",
   "fill": {
    "amount_note": "This scholarship covers the full tuition fee for an international Master's programme at Uppsala University",
@@ -1281,14 +1304,14 @@
   "words": "is 16 January to 1 February 2027"
  },
  "ukuniversities/leeds/12": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "deadline": "2027-02-28",
   "opens_on": null,
   "page": "https://www.leeds.ac.uk/scholarship/12/masters-international-excellence-scholarships",
   "words": "Application round one deadline: Sunday 28 February 2027"
  },
  "ukuniversities/leeds/43": {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "closed": true,
   "page": "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-shared-scholarships/",
   "until": "2027-10-01",

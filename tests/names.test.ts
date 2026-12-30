@@ -45,6 +45,12 @@ describe("what to call someone", () => {
     [null, null, null],
   ])("%s from %s is %s", (full, country, said) => expect(callName(full, country)).toBe(said));
 
+  it("greets nobody with an answer typed where the name goes", () => {
+    for (const typed of ["Ok", "yeah", "Hello", "Masters", "How do I apply?", "ada@school.edu", "PhD in Physics"]) expect(callName(typed)).toBeNull();
+    // these are names
+    for (const name of ["Can Yilmaz", "An Tran", "Will Smith", "My Hassan"]) expect(callName(name)).not.toBeNull();
+  });
+
   it("listens to what they said first", () => {
     expect(calledFrom({ preferred_name: "Kitan", legal_first_name: "Ọláolúwakitan" }, "Ọláolúwakitan Adébáyọ̀")).toBe("Kitan");
     expect(calledFrom({ legal_first_name: "ADA CHIAMAKA" }, "Okafor Ada")).toBe("Ada");

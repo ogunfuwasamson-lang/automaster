@@ -46,13 +46,14 @@ import { DeleteApplication } from "./delete-application";
 import { PayToSubmit } from "@/components/billing/pay";
 import { confirmReturn, paymentNeeded } from "@/lib/billing";
 import { loadSheet } from "@/lib/runner";
-import { applicantOf, pickDeadline } from "@/lib/deadline";
+import { applicantOf, pickDeadline, standing } from "@/lib/deadline";
 import { closedNow } from "@/lib/deadline-check";
 import { noEssays } from "@/lib/no-essays";
 import { basicsToAsk } from "@/lib/form-basics";
 import type { PortalDetails } from "@/lib/portal-fields";
 import { CREDITS } from "@/lib/credit-prices";
 import { ClosedCard } from "./closed-card";
+import { cleanSchool } from "@/lib/match-rules";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Application" };
@@ -303,7 +304,7 @@ export default async function ApplicationPage({
   // where the agents stand on the portal: one line of milestones and one sentence (lib/portal-progress)
   const rs = ((app as { runner_state?: RunView & { reason?: string | null; paused?: boolean; last_url?: string; debug?: { errors?: string[]; complaints?: string[] } } }).runner_state ?? {}) as RunView & { reason?: string | null; paused?: boolean; last_url?: string; debug?: { errors?: string[]; complaints?: string[] } };
   const runPaused = app.runner_status === "idle" && !!rs.paused;
-  const school = p.degree === "Scholarship" ? p.name : p.schools.name;
+  const school = p.degree === "Scholarship" ? p.name : cleanSchool(p.schools.name);
   const portalView = { status: app.status, runnerStatus: app.runner_status, reason: rs.reason ?? null, note: app.runner_note, paused: runPaused, pausedAll, school, fee: p.app_fee_usd, st: rs };
   const portalLine = portalSentence(portalView);
   const ours = ourSide(portalView);
@@ -334,7 +335,7 @@ export default async function ApplicationPage({
   const docsBlock = docs && (
         <DocChecklist
           userId={auth.user.id}
-          school={p.degree === "Scholarship" ? p.name : p.schools.name}
+          school={p.degree === "Scholarship" ? p.name : cleanSchool(p.schools.name)}
           deadline={app.target_deadline}
           rows={docs.rows}
           done={docs.done}
@@ -389,7 +390,7 @@ export default async function ApplicationPage({
               </p>
             )}
             <h1 className="text-[26px] font-bold leading-tight tracking-[-0.04em] sm:text-[30px]">
-              {p.degree === "Scholarship" ? p.name : p.schools.name}
+              {p.degree === "Scholarship" ? p.name : cleanSchool(p.schools.name)}
             </h1>
             <p className="mt-2 text-[15px] text-muted">
               {p.degree === "Scholarship" ? (
@@ -431,7 +432,7 @@ export default async function ApplicationPage({
             )}
             <DeleteApplication
               id={id}
-              school={p.degree === "Scholarship" ? p.name : p.schools.name}
+              school={p.degree === "Scholarship" ? p.name : cleanSchool(p.schools.name)}
               status={app.status}
             />
           </div>
@@ -474,6 +475,8 @@ export default async function ApplicationPage({
                 <span className="font-normal text-stop"> (passed)</span>
               ) : due?.state === "closed" && due.later?.date === app.target_deadline ? (
                 <span className="font-normal text-muted"> for {due.later?.start ?? "the next start"}</span>
+              ) : !sent && p.degree !== "Scholarship" && standing(p.deadlines, app.target_deadline)?.sure === false ? (
+                <span className="font-normal text-muted"> not confirmed on the school&apos;s own page, so check it</span>
               ) : null}
               {calendarOn === true || sp.calendar === "connected" ? (
                 <span className="ml-2 inline-flex items-center gap-1 text-[13px] font-normal text-muted">
@@ -566,7 +569,7 @@ export default async function ApplicationPage({
           applicationId={id}
           kind={pay.kind}
           label={pay.label}
-          school={p.degree === "Scholarship" ? p.name : p.schools.name}
+          school={p.degree === "Scholarship" ? p.name : cleanSchool(p.schools.name)}
           highlight={!!sp.pay}
           note={pay.note.replace(/^ready to submit: /, "")}
         />
@@ -641,7 +644,7 @@ export default async function ApplicationPage({
       {(asked ?? []).length > 0 && (
         <div id="questions" className="scroll-mt-24">
         <QuestionsCard
-          title={`${p.schools.name} is asking`}
+          title={`${cleanSchool(p.schools.name)} is asking`}
           questions={(asked ?? []).map((q) =>
             toAsk({
               id: q.id as string,

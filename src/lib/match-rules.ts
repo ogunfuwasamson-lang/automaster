@@ -1,7 +1,7 @@
 // instant matches: programmes our agents have already checked (the shared library), matched to what a new applicant
 // told us in the first minute (level, fields, regions). no model call, so it's free and shows on the next screen.
 // pure, so tests and the server agree.
-import { pickDeadline, type Round } from "@/lib/deadline";
+import { pickDeadline, standing, type Round } from "@/lib/deadline";
 import { isName, isSchoolName } from "@/lib/programme-name";
 import { tuitionOf } from "@/lib/tuition";
 
@@ -42,7 +42,7 @@ export interface Match {
   region: string | null;
   url: string | null;
   rankingNote: string | null;
-  deadline: { date: string; round: string } | null;
+  deadline: { date: string; round: string; sure?: boolean; form?: boolean } | null; // sure, form: lib/deadline standing
   funding: "fully funded option" | "funding possible" | null;
   fieldMatch: boolean;
   tuition: number | null;
@@ -183,9 +183,11 @@ export function fieldScore(name: string, fields: string[] | null | undefined): n
 }
 
 // the library's names carry research notes in brackets ("ECT+ (Erasmus Mundus Master of Science, coordinated by...")
+const NOTE = /\b(?:not|un)[ -]?(?:verified|confirmed|known|clear)\b|to be confirmed|\btb[cd]\b|\b(?:primary target|researched|likely|assumed)\b/i;
 export function cleanName(name: string): string {
   let n = name.replace(/\s*\([^)]*\)/g, " ").replace(/\s*\([^)]*$/, " ").split(";")[0].replace(/\s+/g, " ").replace(/\s+,/g, ",").replace(/,\s*$/, "").trim();
-  if (n.length < 10) n = name.replace(/\s*\(([^,;)]*)[^)]*\)?/, " ($1)").replace(/\s+/g, " ").trim();
+  // a short name keeps its first bracket ("BBA (first-year admission)"), unless that's a note to ourselves
+  if (n.length < 10 && !NOTE.test(name.slice(n.length))) n = name.replace(/\s*\(([^,;)]*)[^)]*\)?/, " ($1)").replace(/\s+/g, " ").trim();
   return n.length > 80 ? `${n.slice(0, 78).trimEnd()}…` : n;
 }
 
@@ -194,16 +196,24 @@ export function cleanName(name: string): string {
 // display only; standalone schools ("London Business School", "MIT Sloan School of Management") stay as they are.
 const UNI = /\b(?:University|College|Universidade|Universidad|Université|Universität|Universiteit|Università|Institute of Technology)\b/;
 const FACULTY = /\b(?:Business School|School of|Graduate School|College of|Faculty of|Institute of Education|Escola|Faculdade|Programa)\b/;
+// a faculty named after its university's initials ("NYU Silver School of Social Work"), and one named after a person,
+// which isn't part of the university's name ("University of Michigan Ross School of Business")
+const INITIALS: [RegExp, string][] = [
+  [/^NYU\b/, "New York University"], [/^UBC\b/, "University of British Columbia"], [/^UCLA\b/, "University of California, Los Angeles"], [/^UC (Berkeley|Irvine|Davis|San Diego|Santa Barbara|Riverside)\b/, "University of California, $1"],
+  [/^UVA\b/, "University of Virginia"], [/^USC\b/, "University of Southern California"], [/^UMKC\b/, "University of Missouri-Kansas City"], [/^CMU\b/, "Carnegie Mellon University"], [/^UCL\b/, "University College London"], [/^NUS\b/, "National University of Singapore"],
+];
+const NAMED = /\s+(?:Ross|Stephen M\. Ross|McIntire|Booth|Darden|McCombs|Marshall|Haskayne|Sauder|Telfer|Odette|Robins|Haslam|Eller|Manderson|Foster|Carlson|Price|Mendoza|Wharton|Rotman|Smith|Factor-Inwentash)$/;
 const trimFaculty = (s: string): string => {
   const m = FACULTY.exec(s);
   if (!m || m.index === 0) return s;
+  for (const [r, uni] of INITIALS) { const x = r.exec(s); if (x) return uni.replace("$1", x[1] ?? ""); }
   const before = s.slice(0, m.index).trim().replace(/,$/, "");
   const all = [...before.matchAll(new RegExp(UNI.source, "g"))];
   if (!all.length) return s;
   const last = all[all.length - 1];
   const end = (last.index ?? 0) + last[0].length;
   const rest = before.slice(end);
-  return rest === "" || /^\s+(?:of|at|de|do|da|del)\s/.test(rest) ? before : before.slice(0, end);
+  return rest === "" || /^\s+(?:of|at|de|do|da|del)\s/.test(rest) ? before.replace(NAMED, "") : before.slice(0, end);
 };
 export function cleanSchool(raw: string): string {
   const s = raw.replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").replace(/\s+,/g, ",").trim();
@@ -255,7 +265,7 @@ export function rankMatches(
     if (a.avoidTests && p.test_policy === "required") continue;
     const fs = terms.length ? fieldScore(p.name, a.fields) : 0;
     const fieldMatch = fs >= 40;
-    const deadline = due.state === "open" ? { date: due.date, round: due.round } : null;
+    const deadline = due.state === "open" ? { date: due.date, round: due.round, ...standing(p.deadlines, due.date) } : null;
     const ff = p.funding_signals?.full_funding_realistic ?? null;
     const funding = ff === "likely" ? "fully funded option" : ff === "possible" ? "funding possible" : null;
     const moi = p.funding_signals?.english_moi_waiver ?? null;

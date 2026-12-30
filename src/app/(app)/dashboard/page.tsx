@@ -57,6 +57,7 @@ import { calendarAccount, gcalReady } from "@/lib/gcal";
 import { WhatsAppChannel } from "@/components/growth/whatsapp-channel";
 import { MovePanel } from "@/components/move/move-panel";
 import { AppsLine } from "@/components/move/apps-line";
+import { cleanSchool } from "@/lib/match-rules";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Home" };
@@ -103,7 +104,7 @@ async function loadFresh(sb: NonNullable<Awaited<ReturnType<typeof requireUser>>
   ]);
   const programs = ((apps ?? []) as unknown as { id: string; fit_score: number | null; target_deadline: string | null; programs: { name: string; degree: string | null; schools: { name: string; country: string | null } } | null }[])
     .filter((a) => a.programs && a.programs.degree !== "Scholarship")
-    .map((a) => ({ id: a.id, school: a.programs!.schools.name, program: a.programs!.name.split(" (")[0], country: a.programs!.schools.country, deadline: a.target_deadline, fit: a.fit_score == null ? null : Number(a.fit_score) }));
+    .map((a) => ({ id: a.id, school: cleanSchool(a.programs!.schools.name), program: a.programs!.name.split(" (")[0], country: a.programs!.schools.country, deadline: a.target_deadline, fit: a.fit_score == null ? null : Number(a.fit_score) }));
   const awards = ((awardsQ.error ? [] : awardsQ.data ?? []) as unknown as { id: string; funding_opportunities: { name: string; amount_note: string | null; deadline: string | null } | null }[])
     .filter((a) => a.funding_opportunities)
     .map((a) => ({ id: a.id, name: a.funding_opportunities!.name, amount: a.funding_opportunities!.amount_note, deadline: a.funding_opportunities!.deadline }));
@@ -233,7 +234,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const list = apps ?? [];
   const isAdmin = !!(prof as { is_admin?: boolean } | null)?.is_admin;
   const pending = (approvals ?? []) as Decision[];
-  const schoolOf = (a: (typeof list)[number]) => (a.programs as unknown as Prog).schools.name;
+  const schoolOf = (a: (typeof list)[number]) => cleanSchool((a.programs as unknown as Prog).schools.name);
   const essaysOf = (a: (typeof list)[number]) => {
     const essays = ((a.artifacts ?? []) as unknown as Art[]).filter((x) => !NOT_ESSAYS.includes(x.kind));
     return { total: essays.length, done: essays.filter((x) => x.artifact_versions.find((v) => v.version === x.current_version)?.user_approved_at).length };
@@ -272,7 +273,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       const isStuck = waitingIds.has(a.id) && a.status === "packet_approved";
       return {
         id: a.id,
-        school: pr.schools.name,
+        school: cleanSchool(pr.schools.name),
         program: pr.name,
         status: a.status,
         turn: turnOf({ ...view(a), essaysTotal: essays.length, essaysApproved: done, essaysReady: a.status === "preparing" && (drafts ?? []).some((d) => d.application_id === a.id) ? Math.max(0, essays.length - done) : 0, closed: !!a.target_deadline && (daysUntil(a.target_deadline) ?? 0) < 0 }),
@@ -316,7 +317,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                 : move?.plan && !move.plan.accepted
                   ? "You have an offer to answer. Your agents compared them for you."
                   : next && nextDays !== null
-                    ? `${(next.programs as unknown as Prog).schools.name.split(",")[0]} closes ${nextDays === 0 ? "today" : `in ${nextDays} day${nextDays === 1 ? "" : "s"}`}.`
+                    ? `${cleanSchool((next.programs as unknown as Prog).schools.name).split(",")[0]} closes ${nextDays === 0 ? "today" : `in ${nextDays} day${nextDays === 1 ? "" : "s"}`}.`
                     : "No deadlines coming up yet."}
             </p>
           </div>
@@ -451,7 +452,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             {next && next.target_deadline ? (
               <DeadlineCard
                 id={next.id}
-                school={(next.programs as unknown as Prog).schools.name}
+                school={cleanSchool((next.programs as unknown as Prog).schools.name)}
                 program={(next.programs as unknown as Prog).name}
                 deadline={next.target_deadline}
                 blocker={waiting.find((w) => w.key.endsWith(`:${next.id}`))?.title ?? null}

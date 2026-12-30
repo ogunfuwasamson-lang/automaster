@@ -2,14 +2,17 @@
 // say it (founder, 28 dec 2026: "the top 2 schools and scholarships they qualify for", asking them to log in and act).
 // facts only: what's on file about each one, its real closing date, and what we couldn't check. pure, so it's tested.
 import type { Block } from "@/lib/email-layout";
+import { shortName } from "@/lib/school-name";
 
-export type BestProgramme = { id: string | null; name: string; school: string; country: string | null; deadline: string | null; fit: number | null; funding: string | null };
-export type BestAward = { id: string; name: string; sponsor: string | null; deadline: string | null; opens: string | null; place?: string | null; full: boolean; amountUsd: number | null; off?: number | null; covers: string[]; who: string | null; score: number; needs?: string | null; only?: string | null; nominated?: boolean; anytime?: boolean; automatic?: boolean; outside?: string | null };
+// sure false: the school's own page hasn't confirmed the date. form: the date is only its scholarships' (lib/deadline standing)
+export type BestProgramme = { id: string | null; name: string; school: string; country: string | null; deadline: string | null; sure?: boolean; form?: boolean; fit: number | null; funding: string | null };
+export type BestAward = { id: string; name: string; sponsor: string | null; at?: string | null; where?: string | null; deadline: string | null; opens: string | null; place?: string | null; full: boolean; amountUsd: number | null; off?: number | null; covers: string[]; who: string | null; score: number; needs?: string | null; only?: string | null; nominated?: boolean; anytime?: boolean; automatic?: boolean; outside?: string | null };
 export type Best = {
   first: string | null;
   programmes: BestProgramme[];
   awards: BestAward[];
   setup: boolean; // no level or no regions yet: they answer two questions before there's anything to match
+  subject?: boolean; // no programme to show, and they never said what they want to study: we ask
   doubt?: { title: string; text: string } | null; // the level they asked for doesn't fit the degree they hold (lib/level-check)
 };
 
@@ -24,15 +27,22 @@ const clip = (s: string, n: number) => {
   return t.length <= n ? t : `${t.slice(0, n - 1).replace(/[\s,;:(-]+\S*$/, "")}…`;
 };
 
+// one that closes within two weeks needs references and papers in days: with two that suit equally, the one with more
+// time goes first (the other is still in their list, with its date)
+const RUSH_DAYS = 14;
+const rushed = (day: string | null, today: string) => !!day && daysTo(day, today) < RUSH_DAYS;
+
 // the first two worth starting: still open for at least a few days, the best fit first (a list from the checked library
-// has no scores: its own order counts), one with a closing date ahead of one without, and two different schools
+// has no scores: its own order counts), one with a closing date the school confirms ahead of one without, and two
+// different schools
 export function pickProgrammes(rows: BestProgramme[], today: string, n = 2): BestProgramme[] {
   const left = (r: BestProgramme) => (r.deadline ? daysTo(r.deadline, today) : null);
   const open = rows.filter((r) => left(r) === null || left(r)! >= 4);
-  const worth = (r: BestProgramme) => (r.fit ?? 70) + (left(r) === null ? 0 : left(r)! <= 120 ? 12 : 6);
+  const worth = (r: BestProgramme) => (r.fit ?? 70) + (left(r) === null ? 0 : r.sure === false || r.form ? 3 : left(r)! <= 120 ? 12 : 6) - (rushed(r.deadline, today) ? 15 : 0);
   const ranked = open.map((r, i) => ({ r, i })).sort((a, b) => worth(b.r) - worth(a.r) || a.i - b.i).map((x) => x.r);
   const out: BestProgramme[] = [];
-  for (const r of ranked) if (out.length < n && !out.some((o) => same(o.school, r.school))) out.push(r);
+  // "TU Delft" and "Delft University of Technology" are one school
+  for (const r of ranked) if (out.length < n && !out.some((o) => same(shortName(o.school), shortName(r.school)))) out.push(r);
   for (const r of ranked) if (out.length < n && !out.includes(r)) out.push(r);
   return out;
 }
@@ -42,14 +52,12 @@ const placeFirst = (a: Pick<BestAward, "place" | "deadline">) => !!a.place && (!
 const firstDay = (a: Pick<BestAward, "place" | "deadline">) => (placeFirst(a) ? a.place! : a.deadline);
 
 // two scholarships they can do something about: a date to work to (or none needed, because applications are always
-// open) before one whose date isn't out yet, where they want to study before anywhere else, the better match first, and
-// never two from the same funder, or two that can't both be had. one that closes within two weeks needs a course chosen,
-// references and papers in days, so one with more time goes first (it's still in their list, with its date)
-const RUSH_DAYS = 14;
+// open) before one whose date isn't out yet, where they want to study before anywhere else, the better match first, one
+// with time to apply before one that closes within two weeks, and never two from the same funder, or two that can't both
+// be had
 export function pickAwards(rows: BestAward[], today: string, n = 2): BestAward[] {
   const open = rows.filter((r) => !firstDay(r) || daysTo(firstDay(r)!, today) >= 6);
-  const rushed = (r: BestAward) => !!firstDay(r) && daysTo(firstDay(r)!, today) < RUSH_DAYS;
-  const worth = (r: BestAward) => r.score + (firstDay(r) ? 3 : r.anytime ? 2 : -2) + (r.full ? 1 : 0) - (r.outside ? 6 : 0) - (rushed(r) ? 4 : 0);
+  const worth = (r: BestAward) => r.score + (firstDay(r) ? 3 : r.anytime ? 2 : -2) + (r.full ? 1 : 0) - (r.outside ? 6 : 0) - (rushed(firstDay(r), today) ? 4 : 0);
   const ranked = [...open].sort((a, b) => worth(b) - worth(a) || (firstDay(a) ?? "9").localeCompare(firstDay(b) ?? "9") || a.name.localeCompare(b.name));
   const out: BestAward[] = [];
   // sweden's all want their own university ranked first, and only one can be: never two of those
@@ -78,12 +86,40 @@ export function awardLine(a: BestAward): string {
     .filter(Boolean)
     .join(" ");
 }
-export const programmeLine = (p: BestProgramme) => [[p.school, p.country].filter(Boolean).join(", "), p.funding].filter(Boolean).join(". ").concat(p.funding ? "." : "");
+// a date nobody has confirmed is said as one: the student checks it before planning around it
+const caution = (p: BestProgramme) => (!p.deadline ? null : p.form ? "That date is for its scholarships. The course itself can close on another day, so check both" : p.sure === false ? "We couldn't confirm that date on the school's own page, so check it first" : null);
+export const programmeLine = (p: BestProgramme) => {
+  const more = [p.funding, caution(p)].filter(Boolean);
+  return [[p.school, p.country].filter(Boolean).join(", "), ...more].join(". ").concat(more.length ? "." : "");
+};
+const programmeWhen = (p: BestProgramme) => (!p.deadline ? "Check the date" : `${p.form ? "Funding" : p.sure === false ? "Likely" : "Closes"} ${short(p.deadline)}`);
+
+// who gives it, unless its name already says so, the university it's for, and where: "Axel Adler Scholarship" tells
+// nobody anything without "University of Gothenburg, Sweden"
+const PLAIN = new Set("the and for all with university universities college school institute foundation trust fund government ministry department scholarship scholarships program programme programmes international national state states united republic federal global technology science sciences students education".split(" "));
+const bare = (t: string) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+const within = (text: string, who: string) => {
+  const cues = (bare(who).match(/[a-z0-9]{3,}/g) ?? []).filter((w) => !PLAIN.has(w));
+  return cues.length ? cues.every((w) => new RegExp(`(^|[^a-z0-9])${w}([^a-z0-9]|$)`).test(bare(text))) : bare(text).includes(bare(who));
+};
+type Giver = Pick<BestAward, "name" | "sponsor" | "at">;
+export function givenBy(a: Giver): { by: string | null; at: string | null } {
+  const who = (a.sponsor ?? "").replace(/\s*\([^)]*\)/g, "").split(/,? (?:with|through|run by) |;/)[0].trim();
+  const at = (a.at ?? "").replace(/\s*\([^)]*\)/g, "").trim();
+  return { by: who && !within(a.name, who) ? clip(who, 90) : null, at: at && !within(`${a.name} ${who}`, at) ? clip(at, 70).replace(/^University of/, "the University of") : null };
+}
+export function whoAndWhere(a: Giver & Pick<BestAward, "where" | "outside">): string {
+  const land = a.where?.replace(/^the /, "") ?? "";
+  const { by, at } = givenBy(a);
+  const known = !land || !!a.outside || bare(`${a.name} ${by ?? ""} ${at ?? ""}`).includes(bare(land));
+  const said = [by, at && `at ${at}`, known ? null : land].filter(Boolean).join(", ");
+  return said ? `${said.charAt(0).toUpperCase()}${said.slice(1)}${said.endsWith(".") ? "" : "."}` : "";
+}
 
 const when = (d: string | null, opens: string | null, today: string, a?: BestAward) => (a && placeFirst(a) ? `Apply by ${short(a.place!)}` : opens && opens > today ? `Opens ${short(opens)}` : d ? `Closes ${short(d)}` : a?.anytime ? (a.automatic ? "No extra form" : "Open all year") : "Check the date");
-type Next = { name: string; d: string; place: boolean };
+type Next = { name: string; d: string; place: boolean; sure: boolean };
 const soonest = (b: Pick<Best, "programmes" | "awards">): Next | null =>
-  [...b.programmes.map((p) => ({ name: p.school, d: p.deadline, place: false })), ...b.awards.map((a) => ({ name: a.name, d: firstDay(a), place: placeFirst(a) }))].filter((x): x is Next => !!x.d).sort((x, y) => x.d.localeCompare(y.d))[0] ?? null;
+  [...b.programmes.map((p) => ({ name: p.form ? `${p.school}'s scholarship round` : p.school, d: p.deadline, place: false, sure: p.sure !== false })), ...b.awards.map((a) => ({ name: a.name, d: firstDay(a), place: placeFirst(a), sure: true }))].filter((x): x is Next => !!x.d).sort((x, y) => x.d.localeCompare(y.d))[0] ?? null;
 const needsPlace = (n: Next) => `${n.name} needs your application for the place itself by then. `;
 
 const CHECKED = "We matched these on what we can check: your level, your field, where you want to study and the countries each one is open to. Every school and funder makes its own decision, so read its full rules before you apply.";
@@ -99,7 +135,7 @@ export function bestEmail(b: Best, today: string, site: string): { subject: stri
           t: "rows",
           rows: b.awards.map((a) => ({
             title: a.name,
-            sub: [awardLine(a), !placeFirst(a) && a.opens && a.opens > today && a.deadline ? `Closes ${date(a.deadline)}.` : ""].filter(Boolean).join(" "),
+            sub: [whoAndWhere(a), awardLine(a), !placeFirst(a) && a.opens && a.opens > today && a.deadline ? `Closes ${date(a.deadline)}.` : ""].filter(Boolean).join(" "),
             right: when(a.deadline, a.opens, today, a),
             tone: firstDay(a) && daysTo(firstDay(a)!, today) <= 45 ? "signal" : "muted",
           })),
@@ -126,7 +162,7 @@ export function bestEmail(b: Best, today: string, site: string): { subject: stri
   const open = b.programmes[0]?.id ? `${site}/applications/${b.programmes[0].id}` : `${site}/shortlist`;
   return {
     subject: cap(`${hi}start with ${what}`),
-    preheader: next ? `${next.place ? "Your first date is" : "The first one closes on"} ${date(next.d)}. Log in to see what each one asks for.` : "Log in to see what each one asks for.",
+    preheader: next ? `${next.place ? "Your first date is" : `The first one ${next.sure ? "closes" : "may close"} on`} ${date(next.d)}. Log in to see what each one asks for.` : "Log in to see what each one asks for.",
     headline: cap(`${hi}start with ${what}`),
     blocks: [
       { t: "p", text: `Out of everything Ivyward has checked on official pages, ${p + a === 1 ? "this fits" : "these fit"} you best right now.` },
@@ -135,15 +171,21 @@ export function bestEmail(b: Best, today: string, site: string): { subject: stri
             { t: "heading", text: p === 1 ? "The programme" : "Programmes" },
             {
               t: "rows",
-              rows: b.programmes.map((x) => ({ title: x.name, sub: programmeLine(x), right: when(x.deadline, null, today), tone: x.deadline && daysTo(x.deadline, today) <= 45 ? "signal" : "muted", ...(x.id ? { href: `${site}/applications/${x.id}` } : {}) })),
+              rows: b.programmes.map((x) => ({ title: x.name, sub: programmeLine(x), right: programmeWhen(x), tone: x.deadline && daysTo(x.deadline, today) <= 45 ? "signal" : "muted", ...(x.id ? { href: `${site}/applications/${x.id}` } : {}) })),
             },
           ] as Block[])
         : []),
       ...awards,
-      ...(next ? ([{ t: "note", tone: daysTo(next.d, today) <= 45 ? "signal" : "plain", title: next.place ? `Your first date is ${date(next.d)}` : `${next.name} closes first, on ${date(next.d)}`, text: `${next.place ? needsPlace(next) : ""}That's ${daysTo(next.d, today)} days away. Transcripts, references and essays take longer than people expect, so start today.` }] as Block[]) : []),
+      ...(next ? ([{ t: "note", tone: daysTo(next.d, today) <= 45 ? "signal" : "plain", title: next.place ? `Your first date is ${date(next.d)}` : `${next.name} ${next.sure ? "closes" : "may close"} first, on ${date(next.d)}`, text: `${next.place ? needsPlace(next) : next.sure ? "" : "Check that date with the school today. "}That's ${daysTo(next.d, today)} days away. Transcripts, references and essays take longer than people expect, so start today.` }] as Block[]) : []),
       ...(b.doubt ? ([{ t: "note", tone: "plain", title: b.doubt.title, text: b.doubt.text }] as Block[]) : []),
       { t: "button", label: p ? "Log in and start" : "Log in and see them", href: p ? open : `${site}/shortlist?view=scholarships` },
       ...(p && a ? ([{ t: "button", label: "See all your scholarships", href: `${site}/shortlist?view=scholarships`, secondary: true }] as Block[]) : []),
+      ...(b.subject
+        ? ([
+            { t: "note", title: "Which subject do you want to study?", text: "You haven't told us yet, so there's no programme in this message. Add your subject and the ones that fit appear on your shortlist straight away." },
+            { t: "button", label: "Add your subject", href: `${site}/profile?tab=overview&fill=1#missing`, secondary: true },
+          ] as Block[])
+        : []),
     ],
     footer: CHECKED,
   };
@@ -163,12 +205,21 @@ export function bestText(b: Best, today: string, site: string, unsubscribe: stri
   return [m.headline, "", ...lines, m.footer, "", `Stop these emails: ${unsubscribe}`].join("\n");
 }
 
+// what's kept of a message that went out: enough for the WhatsApp one, sent later, to say the same (lib/whatsapp-server)
+export const kept = (b: Best) => ({
+  setup: b.setup,
+  ...(b.doubt ? { doubt: true } : {}),
+  ...(b.subject ? { subject: true } : {}),
+  programmes: b.programmes.map(({ id, name, school, deadline, sure, form }) => ({ id, name, school, deadline, ...(sure === false ? { sure } : {}), ...(form ? { form } : {}) })),
+  awards: b.awards.map(({ id, name, sponsor, at, deadline, place }) => ({ id, name, sponsor, ...(at ? { at } : {}), deadline, ...(place ? { place } : {}) })),
+});
+
 // what the WhatsApp message says: the names, the first date, and what to do next. one line each (Meta allows no line
 // breaks inside a value)
 export function bestWhatsApp(b: Pick<Best, "programmes" | "awards" | "setup">, today: string): { matches: string; awards: string; first: string; summary: string; next: string } {
   const site = "tryivyward.com";
   const ps = b.programmes.map((p) => clip(`${p.name} at ${p.school}`, 90));
-  const as = b.awards.map((a) => clip(a.name, 70) + (placeFirst(a) ? ` (apply for the place by ${date(a.place!)})` : a.deadline ? ` (closes ${date(a.deadline)})` : ""));
+  const as = b.awards.map((a) => [clip(a.name, 70), givenBy(a).at ?? givenBy(a).by].filter(Boolean).join(", ") + (placeFirst(a) ? ` (apply for the place by ${date(a.place!)})` : a.deadline ? ` (closes ${date(a.deadline)})` : ""));
   const next = soonest(b);
   if (b.setup) {
     return { matches: "", awards: list(as), first: "", summary: "your set-up isn't finished, so there are no programmes matched to you yet", next: "reply here with *ready* and answer two quick questions, the level you want to study and where" };
@@ -177,8 +228,8 @@ export function bestWhatsApp(b: Pick<Best, "programmes" | "awards" | "setup">, t
   return {
     matches: list(ps),
     awards: list(as),
-    first: next ? date(next.d, { day: "numeric", month: "long", year: "numeric" }) : "",
+    first: next ? `${date(next.d, { day: "numeric", month: "long", year: "numeric" })}${next.sure ? "" : " (check it with the school)"}` : "",
     summary: [ps.length ? `your best ${ps.length === 1 ? "match is" : "matches are"} ${list(ps)}` : "", as.length ? `${ps.length ? "and " : ""}you can apply for ${list(as)}` : ""].filter(Boolean).join(", "),
-    next: next ? `log in at ${site} today and start with ${clip(next.name, 60)}, which ${next.place ? "needs your application for the place by" : "closes on"} ${date(next.d)}` : `log in at ${site} and start with ${start}`,
+    next: next ? `log in at ${site} today and start with ${clip(next.name, 60)}, which ${next.place ? "needs your application for the place by" : next.sure ? "closes on" : "may close on"} ${date(next.d)}` : `log in at ${site} and start with ${start}`,
   };
 }

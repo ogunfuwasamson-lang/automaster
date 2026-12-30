@@ -304,7 +304,7 @@ Questions and documents:
 | `lib/approve-packet.ts`, `lib/attest.ts` | Signing: the attestation over every piece as it stands (website or WhatsApp); refuses a closed round or missing basics |
 | `lib/no-essays.ts` | A school that asks for nothing to be written: its application is handed over to sign once its plan is finished. Where the school's pages didn't settle it, the applicant looks first and says so. An hourly pass finds any still waiting |
 | `lib/signed.ts` | A signed application's essays don't change under the signature: editing one reopens it, and it's signed again |
-| `lib/deadline.ts` | The only place that decides which of a programme's dates is the applicant's (open, closed, rolling, not out, unknown). Pure, tested |
+| `lib/deadline.ts` | The only place that decides which of a programme's dates is the applicant's (open, closed, rolling, not out, unknown). `standing` says how far a date can be trusted before a message states it: the school's own page has it, or only another site does, and whether it's just a scholarship form's. Pure, tested |
 | `lib/deadline-check.ts` | The same against the database: is this round closed now, the nightly re-dating (`redate`), reminders for signed applications not in yet (`signedDue`), moving to the next start, the applicant's own date |
 | `lib/school-name.ts` | What people call a school ("UNC Chapel Hill", "LSE"), for the phone apps' headings and alerts, no two of a student's schools the same |
 | `lib/programme-name.ts` | Programme and school names tidied, and placeholders ("Not stated") refused before they're saved |
