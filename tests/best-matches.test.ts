@@ -33,6 +33,10 @@ describe("the two programmes", () => {
     const rows = [prog({ id: "a", school: "TU Delft", fit: 90 }), prog({ id: "b", school: "Delft University of Technology", fit: 89 }), prog({ id: "c", school: "Lund University", fit: 60 })];
     expect(pickProgrammes(rows, today).map((r) => r.id)).toEqual(["a", "c"]);
   });
+  it("puts one whose date the school confirms before one we only think closes then", () => {
+    const rows = [prog({ id: "a", school: "A", fit: 80, deadline: "2027-02-01", sure: false }), prog({ id: "b", school: "B", fit: 78, deadline: "2027-02-01" }), prog({ id: "c", school: "C", fit: 77, deadline: "2027-02-01", form: true })];
+    expect(pickProgrammes(rows, "2026-12-30").map((r) => r.id)).toEqual(["b", "a"]);
+  });
   it("offers a second one at the same school only when there's nothing else", () => {
     expect(pickProgrammes([prog({ id: "1" }), prog({ id: "2" })], today).map((r) => r.id)).toEqual(["1", "2"]);
   });
@@ -184,6 +188,28 @@ describe("on WhatsApp", () => {
     expect(n.params[2]).toContain("Stipendium Hungaricum 2027/2028, Government of Hungary (closes 1 February)");
     expect(n.params[3]).toBe("15 January 2027");
     expect(n.params.join("")).not.toMatch(/\n|\t| {4}/);
+  });
+  it("never states a date as the school's when it isn't", () => {
+    const now = "2026-12-30";
+    const guess: Best = { first: "Ada", setup: false, programmes: [prog({ name: "MSc Computing", school: "University of Ottawa", country: "Canada", deadline: "2027-02-01", sure: false, funding: null })], awards: [] };
+    const m = bestEmail(guess, now, "https://x.test");
+    const text = JSON.stringify(m);
+    expect(text).toContain("Likely 1 Feb");
+    expect(text).toContain("We couldn't confirm that date on the school's own page, so check it first.");
+    expect(text).toContain("University of Ottawa may close first, on 1 February");
+    expect(m.preheader).toContain("may close on 1 February");
+    expect(text).not.toMatch(/ closes (first|on)/);
+    const w = bestWhatsApp(JSON.parse(JSON.stringify(kept(guess))) as Best, now);
+    expect(w.first).toBe("1 February 2027 (check it with the school)");
+    expect(w.next).toContain("which may close on 1 February");
+  });
+  it("tells a scholarship's date from the course's own", () => {
+    const now = "2026-12-30";
+    const form: Best = { first: null, setup: false, programmes: [prog({ name: "Undergraduate admission", school: "Toronto Metropolitan University", country: "Canada", deadline: "2027-02-16", form: true, funding: null })], awards: [] };
+    const text = JSON.stringify(bestEmail(form, now, "https://x.test"));
+    expect(text).toContain("Funding 16 Feb");
+    expect(text).toContain("That date is for its scholarships. The course itself can close on another day, so check both.");
+    expect(text).toContain("Toronto Metropolitan University's scholarship round closes first, on 16 February");
   });
   it("says the same from what's kept of the email as from the picks themselves", () => {
     const paid = { ...best, awards: [award({ name: "Doctoral Landscape Award", sponsor: "Engineering and Physical Sciences Research Council", at: "University of Leeds", place: "2027-01-20" }), ...best.awards.slice(1)] };

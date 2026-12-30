@@ -55,7 +55,7 @@ const NEVER = /\b(deposit|payment|invoice|notif\w*|results?|reply|commit(ment)?|
 const OPENS = /\bopen(s|ing)?\b/i;
 const PAPERS = /\b(transcripts?|documents?|materials?|referees?|references?|recommendations?|letters|english[- ](certificate|proficiency|test)|supplemental (application|materials?|forms?)|supplements?|financial aid forms?|test results?|graduation letter)\b/i;
 const APPLY = /\b(applications?|apply|admission)\b.*\b(deadline|due|clos\w+|window|by)\b|\bdeadline (for|to) appl|\ball (application |the )?materials\b/i;
-const MONEY = /\b(scholarships?|fellowships?|grants?|awards?|funding|bursar\w+|assistantships?|studentships?|hkpfs|gates cambridge|knight-hennessy|questbridge|merit)\b/i;
+const MONEY = /\b(scholarships?|fellowships?|grants?|awards?|funding|bursar\w+|assistantships?|studentships?|hkpfs|gates cambridge|knight-hennessy|questbridge|merit|(?:graduate |student |financial )?support scheme)\b/i;
 // a separate form of its own, not "apply by this date to be considered for a scholarship"
 const OWN_FORM = /\b(separate (application|form|step)|scholarship application|entrance scholarship|supplemental)\b/i;
 const BINDING = /\b(early decision|ed ?(i{1,2}|1|2)\b|restrictive early|single[- ]choice early)/i;
@@ -340,6 +340,26 @@ function read(rounds: Round[] | null | undefined, today: string, who: Applicant,
   }
   if (/\brolling\b/i.test(`${main.last.name} ${tidy(main.last.r.notes)}`) && !/\bno rolling\b/i.test(text)) return out({ state: "rolling" });
   return out({ state: "closed", date: main.last.date, round: main.last.name, later: next ? { date: next.date, round: next.name, start: label(next.start) } : null });
+}
+
+// ---- how far a date on file can be trusted, for telling someone the day (the message with their best matches) ----
+
+// the picker's UNSURE is wide on purpose: any mention of another site counts against moving a date later. to say a day out
+// loud, a note that the school's own page has it is enough, and so is a page that prints the day without the year
+const YEAR_ONLY = /\b(?:the )?year (?:is |was )?(?:not (?:shown|stated|printed|given)|assumed|inferred)[^.;]*|\b(?:date )?assumed (?:for |from )?(?:the )?(?:fall|autumn|spring|winter)?[- ]?20\d\d(?:[-/]\d\d)?[- ](?:entry |intake )?cycle\b/gi;
+const OWN_PAGE = /\b(?:per|from|on|in) (?:the |its |an? )?official\b|\bofficial (?:[\w'’-]+ ){0,4}(?:page|site|website|calendar|table|portal)\b|\b(?:programme|program|department|admissions?|graduate school)(?:'s)? (?:page|site|website|lists|says|gives)\b|\bDAAD\b/i;
+const DOUBTED = /\b(?:unconfirmed|not (?:independently |officially )?confirmed|unverified|not verified|unofficial|not (?:found|listed) on (?:an |any |the )?(?:official|school)|inferred|estimated|probably)\b/i;
+const confirmed = (r: Round): boolean => {
+  const said = `${tidy(r.round)}. ${tidy(r.notes)}`.replace(YEAR_ONLY, "");
+  return !UNSURE.test(said) || (OWN_PAGE.test(said) && !DOUBTED.test(said));
+};
+// sure: a row for that day the school stands behind. form: the day is only its scholarships', not the application's.
+// null: no row has it (a date the applicant gave us, or one that's gone from the school's list)
+export function standing(rounds: Round[] | null | undefined, date: string | null | undefined): { sure: boolean; form: boolean } | null {
+  const rows = date ? (rounds ?? []).filter((r) => dayOf(r) === date) : [];
+  if (!rows.length) return null;
+  const kinds = rows.map(kindOf);
+  return { sure: rows.some(confirmed), form: kinds.includes("money") && !kinds.includes("apply") && !kinds.includes("fee") };
 }
 
 // what an application row stores: the open date, or the last one that applied (so it reads as passed), or nothing

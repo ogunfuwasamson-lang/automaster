@@ -1,7 +1,7 @@
 // instant matches: programmes our agents have already checked (the shared library), matched to what a new applicant
 // told us in the first minute (level, fields, regions). no model call, so it's free and shows on the next screen.
 // pure, so tests and the server agree.
-import { pickDeadline, type Round } from "@/lib/deadline";
+import { pickDeadline, standing, type Round } from "@/lib/deadline";
 import { isName, isSchoolName } from "@/lib/programme-name";
 import { tuitionOf } from "@/lib/tuition";
 
@@ -42,7 +42,7 @@ export interface Match {
   region: string | null;
   url: string | null;
   rankingNote: string | null;
-  deadline: { date: string; round: string } | null;
+  deadline: { date: string; round: string; sure?: boolean; form?: boolean } | null; // sure, form: lib/deadline standing
   funding: "fully funded option" | "funding possible" | null;
   fieldMatch: boolean;
   tuition: number | null;
@@ -265,7 +265,7 @@ export function rankMatches(
     if (a.avoidTests && p.test_policy === "required") continue;
     const fs = terms.length ? fieldScore(p.name, a.fields) : 0;
     const fieldMatch = fs >= 40;
-    const deadline = due.state === "open" ? { date: due.date, round: due.round } : null;
+    const deadline = due.state === "open" ? { date: due.date, round: due.round, ...standing(p.deadlines, due.date) } : null;
     const ff = p.funding_signals?.full_funding_realistic ?? null;
     const funding = ff === "likely" ? "fully funded option" : ff === "possible" ? "funding possible" : null;
     const moi = p.funding_signals?.english_moi_waiver ?? null;

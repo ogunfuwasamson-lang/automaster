@@ -4,6 +4,7 @@ import { loadProfile, searchFields } from "@/lib/profile";
 import { levelDoubt } from "@/lib/level-check";
 import { calledFrom } from "@/lib/names";
 import { cleanName, cleanSchool } from "@/lib/match-rules";
+import { standing, type Round } from "@/lib/deadline";
 import { instantMatches } from "@/lib/matches";
 import { asksFor, isoOf, onlyFor, percentOff, placeBy, wantsOf, type CatalogRow } from "@/lib/funding-catalog";
 import { bestAwards, openAwards, place, placeAwards, studentSchools, type CatalogMatch } from "@/lib/funding-match";
@@ -25,8 +26,10 @@ import { SITE } from "@/lib/site";
 export const LISTED = ["shortlisted", "researching", "preparing", "ready_for_review", "packet_approved"];
 const PLACED = ["admitted", "accepted", "waitlisted", "enrolled"];
 
-type AppRow = { id: string; status: string; fit_score: number | null; target_deadline: string | null; created_at: string; programs: { name: string; degree: string | null; funding_signals: { full_funding_realistic?: string } | null; schools: { name: string; country: string | null } | null } | null };
+type AppRow = { id: string; status: string; fit_score: number | null; target_deadline: string | null; created_at: string; programs: { name: string; degree: string | null; deadlines: Round[] | null; funding_signals: { full_funding_realistic?: string } | null; schools: { name: string; country: string | null } | null } | null };
 
+// how sure we are of the day (lib/deadline). one no school row has is the student's own, or the school has changed it since
+const trust = (rounds: Round[] | null, day: string | null) => (day ? (standing(rounds, day) ?? { sure: false, form: false }) : {});
 const fundingWords = (ff: string | null | undefined) => (ff === "likely" ? "A fully funded option is on file" : ff === "possible" ? "Funding is possible here" : null);
 
 export async function bestFor(userId: string, now = new Date()): Promise<{ best: Best; placed: boolean; picks: CatalogMatch[] }> {
@@ -34,7 +37,7 @@ export async function bestFor(userId: string, now = new Date()): Promise<{ best:
   const today = now.toISOString().slice(0, 10);
   const [{ data: row, error }, { data: apps }, awards] = await Promise.all([
     db.from("profiles").select("full_name, billing_country, profile, portal_details").eq("id", userId).single(),
-    db.from("applications").select("id, status, fit_score, target_deadline, created_at, programs(name, degree, funding_signals, schools(name, country))").eq("user_id", userId).order("created_at").limit(300),
+    db.from("applications").select("id, status, fit_score, target_deadline, created_at, programs(name, degree, deadlines, funding_signals, schools(name, country))").eq("user_id", userId).order("created_at").limit(300),
     openAwards(now.getTime()),
   ]);
   if (error) throw new Error(`best matches: ${error.message}`);
@@ -53,6 +56,7 @@ export async function bestFor(userId: string, now = new Date()): Promise<{ best:
           school: cleanSchool(a.programs!.schools?.name ?? ""),
           country: a.programs!.schools?.country ?? null,
           deadline: a.target_deadline,
+          ...trust(a.programs!.deadlines, a.target_deadline),
           fit: a.fit_score,
           funding: fundingWords(a.programs!.funding_signals?.full_funding_realistic),
         }))
@@ -62,7 +66,7 @@ export async function bestFor(userId: string, now = new Date()): Promise<{ best:
     // a thin list: the next best the checked library has for them
     if (programmes.length < 2) {
       const more = (await instantMatches(userId, 6).catch(() => []))
-        .map((m): BestProgramme => ({ id: null, name: m.program, school: cleanSchool(m.school), country: m.country, deadline: m.deadline?.date ?? null, fit: 60, funding: m.funding === "fully funded option" ? fundingWords("likely") : m.funding ? fundingWords("possible") : null }))
+        .map((m): BestProgramme => ({ id: null, name: m.program, school: cleanSchool(m.school), country: m.country, deadline: m.deadline?.date ?? null, sure: m.deadline?.sure, form: m.deadline?.form, fit: 60, funding: m.funding === "fully funded option" ? fundingWords("likely") : m.funding ? fundingWords("possible") : null }))
         .filter((m) => !programmes.some((x) => x.school.toLowerCase() === m.school.toLowerCase()));
       programmes = [...programmes, ...pickProgrammes(more, today, 2 - programmes.length)];
     }

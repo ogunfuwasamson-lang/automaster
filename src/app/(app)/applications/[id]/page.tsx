@@ -46,7 +46,7 @@ import { DeleteApplication } from "./delete-application";
 import { PayToSubmit } from "@/components/billing/pay";
 import { confirmReturn, paymentNeeded } from "@/lib/billing";
 import { loadSheet } from "@/lib/runner";
-import { applicantOf, pickDeadline } from "@/lib/deadline";
+import { applicantOf, pickDeadline, standing } from "@/lib/deadline";
 import { closedNow } from "@/lib/deadline-check";
 import { noEssays } from "@/lib/no-essays";
 import { basicsToAsk } from "@/lib/form-basics";
@@ -475,6 +475,8 @@ export default async function ApplicationPage({
                 <span className="font-normal text-stop"> (passed)</span>
               ) : due?.state === "closed" && due.later?.date === app.target_deadline ? (
                 <span className="font-normal text-muted"> for {due.later?.start ?? "the next start"}</span>
+              ) : !sent && p.degree !== "Scholarship" && standing(p.deadlines, app.target_deadline)?.sure === false ? (
+                <span className="font-normal text-muted"> not confirmed on the school&apos;s own page, so check it</span>
               ) : null}
               {calendarOn === true || sp.calendar === "connected" ? (
                 <span className="ml-2 inline-flex items-center gap-1 text-[13px] font-normal text-muted">
