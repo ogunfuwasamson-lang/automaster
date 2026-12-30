@@ -96,7 +96,7 @@ type Giver = Pick<BestAward, "name" | "sponsor" | "at">;
 export function givenBy(a: Giver): { by: string | null; at: string | null } {
   const who = (a.sponsor ?? "").replace(/\s*\([^)]*\)/g, "").split(/,? (?:with|through|run by) |;/)[0].trim();
   const at = (a.at ?? "").replace(/\s*\([^)]*\)/g, "").trim();
-  return { by: who && !within(a.name, who) ? clip(who, 70) : null, at: at && !within(`${a.name} ${who}`, at) ? clip(at, 70).replace(/^University of/, "the University of") : null };
+  return { by: who && !within(a.name, who) ? clip(who, 90) : null, at: at && !within(`${a.name} ${who}`, at) ? clip(at, 70).replace(/^University of/, "the University of") : null };
 }
 export function whoAndWhere(a: Giver & Pick<BestAward, "where" | "outside">): string {
   const land = a.where?.replace(/^the /, "") ?? "";
