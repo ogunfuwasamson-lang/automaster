@@ -597,7 +597,7 @@ call("groningen-nl-scholarship", "NL Scholarship at the University of Groningen"
      says={"name": "NL Scholarship", "amount": "The scholarship amounts to €5,000 and is awarded for one academic year only"})
 call("boell-foundation", "Heinrich Böll Foundation Scholarships", "Heinrich Böll Foundation", "https://www.boell.de/en/scholarships", host=["DE"], levels=["phd"],
      kind="foundation", opens="2027-01-15", closes="The online application portal opens on January 15, 2027, and closes on March 1, 2027",
-     covers=["stipend"], says={}, note="Good German is needed", same=["daad/a-10000113", "daad/a-10000124"])
+     covers=["stipend"], says={}, note="Good German is needed", same=["daad/a-10000113"])
 call("vu-fellowship", "VU Fellowship Programme (VUFP)", "Vrije Universiteit Amsterdam",
      "https://vu.nl/en/education/more-about/incoming-master-scholarships", host=["NL"], levels=["master"], category="fee_waiver", off=100, covers=["tuition"],
      closes="Deadline VUFP application: 1 February 2027",
@@ -1349,6 +1349,200 @@ call("germany-no-tuition", "No tuition fees at Germany's public universities", "
      says={"name": "How much does it cost to study in Germany?", "amount": "In general, state universities do not charge fees for the majority of their courses. There is an obligatory contribution of 150-250 Euro per semester for student services",
            "eligibility": "Only in Baden-Württemberg are international students from non-EU countries required to pay €1,500 per semester"},
      note="It isn't an award to win: a place is enough. Look for courses in Ivyward's library, which lists about 1,000 in Germany, and check the fee on each course's own page. Private universities charge tuition. Public ones in Baden-Württemberg take €1,500 a semester from students from outside the EU, and the Technical University of Munich will take €4,600 or €6,800 a semester for a master's from winter 2027/28. Plan on €800 to €1,200 a month to live on")
+
+# scholarships universities keep for students from africa
+IE_PAGE = "https://www.ie.edu/ie-foundation/our-pillars/scholarships-and-talent-development/masters-scholarship-programs/"
+call("ie-kistefos-africa", "Kistefos Young Talented Leaders Scholarship for Africa", "Kistefos and IE University", IE_PAGE, at="IE University, Madrid", also=["https://static.ie.edu/fundacion/pdf/Kistefos_Scholarship_Africa.pdf"],
+     host=["ES"], levels=["master"], who=["ET", "GH", "LR", "NG", "ZA", "TZ"], kind="foundation", off=100, covers=["tuition", "living", "housing"],
+     fields=["business_law", "ict", "social_sciences", "arts_humanities"], closes="April 15th for Master programs that begin in fall of the same year", year=2027,
+     says={"name": "Kistefos Young Talented Leaders Scholarship for Africa", "amount": "Scholarships, both full and partial, including room and board, are available for master’s programs in technology, business, and development",
+           "eligibility": "This scholarship is open to candidates from Africa (*Ethiopia, Ghana, Liberia, Nigeria, South Africa and Tanzania)"},
+     only="17 of its full-time master's", course="management, business, finance, strategy, sustainability, analytics, data science, computer science, artificial intelligence, financial technology, international relations, international development, economics, public policy, global affairs, design, law",
+     note="It can pay your living costs too, depending on what you need. You must have a place at IE first, which can take four weeks, so apply for the course by early March")
+call("mci-african-innovation", "African Innovation & Entrepreneurship Scholarship", "MCI Innsbruck", "https://www.mci.edu/en/african-innovation-entrepreneurship-scholarship",
+     host=["AT"], levels=["master"], who="africa", category="tuition_discount", covers=["tuition"], amount=(8250, 8250, "EUR", "per_year"), closes="Application Deadline March 31, 2027",
+     fields=["business_law", "engineering", "ict", "health", "natural_sciences"],
+     says={"name": "African Innovation & Entrepreneurship Scholarship", "amount": "Successful candidates will benefit from a scholarship valued at EUR 8,250.- per year", "eligibility": "applicable for nationals of African countries for the aforementioned masters' programs"},
+     only="nine of its master's and its MBA", course="biotechnology, entrepreneurship, tourism, environmental engineering, process engineering, energy, business, law, management, communication, information technology, health, social work, mechatronics, robotics, medical technology, sport",
+     note="It's for the first year, and they can renew it for the second. Apply for the course first, then send a letter about what you do for your community")
+call("loughborough-better-futures", "Creating Better Futures Master's Scholarship for African Students", "Loughborough University", "https://www.lboro.ac.uk/study/postgraduate/fees-funding/masters-funding/creating-better-futures-scholarship/",
+     host=["GB"], levels=["master"], who="africa", category="tuition_discount", covers=["tuition"], amount=(6000, 6000, "GBP", "one_off"), closes=None, how="automatic",
+     says={"name": "Creating Better Futures Master's Scholarship for African Students", "amount": "£6,000 tuition fee discount for one academic year", "eligibility": "Be domiciled (permanently living) in Africa"},
+     note="They take it off the fee by themselves once you have an offer, for January or September 2027")
+UML = "https://www.uml.edu/grad/costs/"
+UML_NOTE = "The page still gives the terms for 2026-27. They look at applications after 15 January too, if any are left"
+call("umass-lowell-africa", "Graduate Scholarship for Emerging Leaders: Africa", "University of Massachusetts Lowell", UML + "africa-scholarships.aspx", also=[UML + "graduate-scholarships.aspx"],
+     host=["US"], levels=["master"], who="africa", category="tuition_discount", covers=["tuition"], amount=(20000, 20000, "USD", "total"), closes="strongly encouraged to apply by January 15 of that year", year=2027, how="automatic",
+     says={"name": "Graduate Scholarship for Emerging Leaders: Africa", "amount": "will be awarded up to $20,000 in Graduate Scholarship funding", "eligibility": "supports international students from Africa who demonstrate academic achievement"},
+     note=UML_NOTE + ". For a Master of Public Health it's up to $25,000")
+call("umass-lowell-engineering", "Global Engineering Leaders Scholarship", "University of Massachusetts Lowell", UML + "global-engineering-leaders.aspx",
+     host=["US"], levels=["master"], fields=["engineering"], category="tuition_discount", covers=["tuition"], amount=(20000, 20000, "USD", "total"), closes="strongly encouraged to apply by January 15 of that year", year=2027, how="automatic",
+     says={"name": "Global Engineering Leaders Scholarship", "amount": "The Scholarship awards $5,000 per semester over four consecutive semesters", "eligibility": "Ten exceptional students from around the world who have demonstrated academic excellence"},
+     only="its master's in engineering", note=UML_NOTE)
+call("hec-future-leaders-africa", "Future Leaders of Africa", "HEC Paris", "https://www.hec.edu/en/hec-paris-scholarships",
+     host=["FR"], levels=["master"], who=["ZA", "NG", "GH", "KE", "UG"], fields=["business_law", "social_sciences", "ict"], category="tuition_discount", covers=["tuition"], amount=(15000, 15000, "EUR", "one_off"), closes=None, varies=True,
+     says={"name": "Future Leaders of Africa", "amount": "Up to 15.000 euros", "eligibility": "Applicants must be citizens of South Africa, Nigeria, Ghana, Kenya, or Uganda"},
+     note="Ten students a year. With your application you send a 350-word essay on Africa's challenges and how you'd meet them")
+
+# united states: degrees where the department pays for everyone it takes, and money that comes off by itself
+call("arkansas-art-education", "Full funding for every student in the MA in Art Education", "University of Arkansas", "https://art.uark.edu/graduate-program/master-of-arts-art-ed.php",
+     host=["US"], levels=["master"], fields=["arts_humanities", "social_sciences"], category="assistantship", full=True, covers=["tuition", "stipend"], amount=(19000, 19000, "USD", "per_year"), closes="application deadline of Jan. 15, 2027",
+     says={"name": "Art Education", "amount": "a full tuition waiver and an annual stipend of $15,000, and a Graduate Fellowship in the amount of $4,000 per year", "eligibility": "All accepted M.A. students are eligible for a full Graduate Assistantship"},
+     only="its MA in Art Education", course="art education, art, fine arts, education, teaching", note="You work up to 20 hours a week in the school for it", how="automatic")
+call("arkansas-chemistry-phd", "Full funding for every PhD student in chemistry and biochemistry", "University of Arkansas", "https://chemistry.uark.edu/academics/graduate/prospective/",
+     host=["US"], levels=["phd"], fields=["natural_sciences"], category="assistantship", full=True, covers=["tuition", "stipend"], amount=(21163, 21163, "USD", "per_year"),
+     closes="Must submit the application and all required admissions documents by January 15", year=2027, how="automatic",
+     says={"name": "Chemistry", "amount": "$21,163 stipend is provided for the 9-month academic year", "eligibility": "All PhD students admitted to the graduate program are supported by a graduate assistantship for the duration of their graduate studies"},
+     only="its PhD in chemistry and biochemistry", course="chemistry, biochemistry, chemical, pharmacy, materials science, molecular biology", note="They pay the whole fee. Your referees have until 24 January")
+call("wichita-global-select", "Global Select Scholarship", "Wichita State University", "https://www.wichita.edu/admissions/international/undergraduate/globalselect.php", also=["https://www.wichita.edu/academics/business/msba/tuition-scholarships-aid.php"],
+     host=["US"], levels=["bachelor", "master"], category="tuition_discount", covers=["tuition"], amount=(5500, 6000, "USD", "per_year"), closes=None, how="automatic",
+     says={"name": "Global Select", "amount": "Estimated Award per Academic Year $5,500 $6,000", "eligibility": "Available for incoming International Students (freshman, transfer, and graduate)"},
+     note="For a master's you need marks worth 3.30 out of 4.00. Answer the one scholarship question on the admission form")
+
+# canada: what universities take off the fee, or pay, by themselves. most students there never hear of it before they apply
+UDEM = "https://admission.umontreal.ca/en/scholarship-for-international-students/"
+UDEM_SAYS = "You don't have to ask for it: your marks decide, and they tell you soon after your offer. Most of its teaching is in French, so look for the programmes open to English speakers. These are the amounts for 2026-27; the scheme runs until the winter 2028 term"
+call("montreal-exemption-bachelor", "UdeM exemption scholarship for bachelor's students", "Université de Montréal", UDEM, host=["CA"], levels=["bachelor"], without=["FR", "BE"], category="tuition_discount", covers=["tuition"],
+     amount=(6879.6, 14436, "CAD", "per_year"), closes=None, varies=True, how="automatic", personal=True,
+     says={"name": "UdeM exemption scholarship for international students", "amount": "A $481,20 $7 218,00 $14 436,00 B $229,32 $3 439,80 $6 879,60", "eligibility": "The UdeM exemption scholarship is intended for international students (except French and French-speaking Belgian students)"},
+     note=UDEM_SAYS)
+call("montreal-exemption-master", "UdeM exemption scholarship for master's students", "Université de Montréal", UDEM, host=["CA"], levels=["master"], without=["FR", "BE"], category="tuition_discount", covers=["tuition"],
+     amount=(11334.6, 15916.05, "CAD", "per_year"), closes=None, varies=True, how="automatic", personal=True,
+     says={"name": "UdeM exemption scholarship for international students", "amount": "Research $353,69 $5 305,35 $15 916,05 Non-research $251,88 $3 778,20 $11 334,60", "eligibility": "The UdeM exemption scholarship is intended for international students (except French and French-speaking Belgian students)"},
+     note=UDEM_SAYS)
+call("montreal-exemption-phd", "UdeM exemption scholarship for doctoral students", "Université de Montréal", UDEM, host=["CA"], levels=["phd"], without=["FR", "BE"], category="fee_waiver", covers=["tuition"],
+     amount=(24067.8, 24067.8, "CAD", "per_year"), closes=None, varies=True, how="automatic", personal=True, pays="what Québec's own students pay",
+     says={"name": "UdeM exemption scholarship for international students", "amount": "This exemption bursary allows you to benefit from the same tuition fees as Québec graduate studies students", "eligibility": "The UdeM exemption scholarship is intended for international students (except French and French-speaking Belgian students)"},
+     note=UDEM_SAYS)
+MUN = "https://www.mun.ca/become/graduate/"
+call("memorial-graduate-funding", "Graduate funding at Memorial University", "Memorial University of Newfoundland", MUN + "tuition-fees-and-funding/graduate-funding--scholarships/", also=[MUN + "apply-to-memorial/application-deadlines/"],
+     host=["CA"], levels=["master", "phd"], category="fellowship", covers=["stipend"], amount=(4000, 12000, "CAD", "per_year"), closes=None, varies=True, how="automatic",
+     says={"name": "Memorial University offers competitive funding packages", "amount": "School of Graduate Studies fellowships – ranging from $4,000 to $12,000 per year",
+           "eligibility": "academically eligible full-time graduate students, both Canadian and international, in all eligible research programs"},
+     note="Paid work as an assistant ($3,000 to $6,000) and a supervisor's grant ($3,000 to $15,000 a year) can come on top. For autumn 2027 many programmes close on 15 January, 31 January or 1 February, others up to 1 April: check yours", only="its research degrees")
+call("ottawa-doctoral-admission", "Admission scholarship for doctoral students", "University of Ottawa", "https://www.uottawa.ca/study/graduate-studies/funding-financing/awards/admission-scholarship",
+     host=["CA"], levels=["phd"], category="scholarship", covers=["stipend"], amount=(72000, 72000, "CAD", "total"), closes=None, varies=True, how="automatic",
+     says={"name": "Admission Scholarship", "amount": "This financial support offers a minimum value of $72,000 over a period of four (4) years", "eligibility": "Have an admission average of 8.0/10 or higher"},
+     note="Half of it is paid work as an assistant, or another award from your department")
+call("ottawa-arts-merit", "Special Merit Scholarship, Faculty of Arts", "University of Ottawa", "https://www.uottawa.ca/faculty-arts/graduate-studies-office/admission-scholarships", at="University of Ottawa",
+     host=["CA"], levels=["master", "phd"], fields=["arts_humanities"], covers=["stipend"], amount=(7500, 7500, "CAD", "one_off"), closes=None, varies=True, how="automatic",
+     says={"name": "Special Merit Scholarships", "amount": "The total value of this scholarship is $7,500", "eligibility": "international candidates who have an admission average of 8.0 or higher at the time of admission"},
+     only="graduate degrees in its Faculty of Arts", course="arts, communication, english, french, geography, history, linguistics, music, philosophy, theatre, translation, religious studies, literature, classics, languages")
+call("lethbridge-research-award", "Lethbridge scholarship for thesis students (ULGRA)", "University of Lethbridge", "https://www.ulethbridge.ca/graduate-studies/awards/u-l-graduate-research-award-ulgra",
+     also=["https://www.ulethbridge.ca/graduate-studies/awards/school-graduate-studies-fellowship"],
+     host=["CA"], levels=["master", "phd"], covers=["stipend"], amount=(3000, 21000, "CAD", "per_year"), closes=None, varies=True, how="automatic",
+     says={"name": "U of L Graduate Research Award (ULGRA)", "amount": "up to a maximum of 7 units ($21,000) per annum", "eligibility": "All students applying for admission to a full or part time thesis program are automatically considered for ULGRA funding"},
+     only="degrees with a thesis", note="Find a supervisor first: their letter is part of what decides it. Once you have a place you can also try for the School of Graduate Studies Fellowship, $15,000, by 15 May 2027")
+call("usask-management", "Guaranteed funding for the MSc in Management", "University of Saskatchewan", "https://grad.usask.ca/programs/management.php",
+     host=["CA"], levels=["master"], fields=["business_law"], category="fellowship", covers=["tuition"], closes="International Deadline September April 30 January 15", year=("January 15", 2027), how="automatic",
+     says={"name": "Management", "amount": "These funding packages help offset tuition costs for both year one and two", "eligibility": "All accepted domestic and international applicants will be eligible for guaranteed funding packages"},
+     only="its MSc in Management", course="management, business, marketing, finance, accounting, commerce, economics",
+     note="Paid as a scholarship, or for work as a teaching assistant, if you apply by 15 January")
+call("smu-applied-economics", "Entrance scholarship for the Master of Applied Economics", "Saint Mary's University, Halifax", "https://www.smu.ca/academics/sobey/mae-tuition-and-fees.html",
+     host=["CA"], levels=["master"], fields=["business_law", "social_sciences"], covers=["tuition"], amount=(5000, 10000, "CAD", "one_off"), closes=None, how="automatic",
+     says={"name": "Entrance scholarships", "amount": "Entrance scholarships are available for well-qualified Canadian and international applicants, ranging from $5,000 – $10,000",
+           "eligibility": "Prospective students are automatically considered for scholarships when they submit their applications"},
+     only="its Master of Applied Economics", course="economics, finance, statistics, business, mathematics", note="They give them out as applications come in, so apply early")
+call("unb-chemistry", "Funding for graduate students in chemistry", "University of New Brunswick", "https://www.unb.ca/gradstudies/programs/chemistry.html",
+     host=["CA"], levels=["master", "phd"], fields=["natural_sciences"], category="assistantship", covers=["stipend"], amount=(20000, 21000, "CAD", "per_year"),
+     closes="Application Deadline: Open, April 1 for scholarship consideration", year=2027,
+     says={"name": "Chemistry", "amount": "Chemistry graduate students normally receive financial support of at least $20,000 or $21,000 / year (MSc or PhD, respectively)", "eligibility": "Potential applicants must contact faculty members with expertise in their area of interest to secure a position before applying on-line"},
+     only="its MSc and PhD in chemistry", course="chemistry, biochemistry, chemical, materials science", note="Write to a professor in your area first: you need their yes before you apply")
+call("unb-earth-sciences", "Funding for graduate students in earth sciences", "University of New Brunswick", "https://www.unb.ca/gradstudies/programs/earth-sciences.html",
+     host=["CA"], levels=["master", "phd"], fields=["natural_sciences", "engineering"], category="assistantship", covers=["stipend"], amount=(21000, 25000, "CAD", "per_year"), closes=None,
+     says={"name": "Earth Sciences", "amount": "Funding for graduate students, including teaching and research assistantships, is typically between $21,000 and $25,000 depending on the supervisor", "eligibility": "Prospective students should approach faculty with aligned interests directly to find out if projects and funding are available"},
+     only="its MSc and PhD in earth sciences", course="geology, earth science, geophysics, geochemistry, mining, petroleum, hydrogeology, geological engineering, environmental", note="Write to a professor in your area first and ask what they can fund")
+
+# grants for women who are already studying abroad
+MMEG_WHO = "For women aged 25 or more who are registered on a full-time, in-person degree and will study at least one more semester. They want essays you wrote yourself, without AI"
+call("mmeg-us-canada", "MMEG grant for women studying in the US or Canada", "Margaret McNamara Education Grants", "https://www.mmeg.org/apply", also=["https://www.mmeg.org/programs", "https://www.mmeg.org/eligibility-country-list"],
+     host=["US", "CA"], levels=["bachelor", "master", "phd"], who=("between", "inférieur ou égal à 1 175 $US en 2025)", "Based on The World Bank"), category="grant", kind="foundation", personal=True,
+     closes="Applications are accepted between September 15 and January 15 each year and successful grantees are notified by April", year=("January 15", 2027),
+     says={"name": "MMEG awards education grants", "amount": "MMEG awards education grants on a competitive basis to exceptional women from developing countries", "eligibility": "be a self-identifying woman, and at least 25 years old at time of application deadline"}, note=MMEG_WHO)
+call("mmeg-france", "MMEG grant for women studying in France", "Margaret McNamara Education Grants", "https://www.mmeg.org/programs", also=["https://www.mmeg.org/apply", "https://www.mmeg.org/eligibility-country-list"],
+     host=["FR"], levels=["bachelor", "master", "phd"], who=("between", "inférieur ou égal à 1 175 $US en 2025)", "Based on The World Bank"), category="grant", kind="foundation", personal=True,
+     closes="Applications are accepted between October 15 and January 15 each year and successful grantees are notified by April", year=("January 15", 2027),
+     says={"name": "MMEG awards grants", "amount": "MMEG awards grants on a competitive basis to exceptional women from developing countries", "eligibility": "enrolled as full-time students for the following academic term in accredited universities in France"},
+     note=MMEG_WHO + ". The interview is in French")
+
+# the 56 members, from https://thecommonwealth.org/our-member-countries
+COMMONWEALTH = "AG AU BS BD BB BZ BW BN CM CA CY DM SZ FJ GA GM GH GD GY IN JM KE KI LS MW MY MV MT MU MZ NA NR NZ NG PK PG RW KN LC VC WS SC SL SG SB ZA LK TG TO TT TV UG GB TZ VU ZM".split()
+# the scholarship's own site (acu.ac.uk) turns our reader away; one of the universities that send students prints the call
+call("qecs-commonwealth", "Queen Elizabeth Commonwealth Scholarship", "Association of Commonwealth Universities",
+     "https://kcmcu.ac.tz/call-for-applications-fully-funded-queen-elizabeth-commonwealth-scholarships-qecs-2027-2028/", also=["https://thecommonwealth.org/our-member-countries"],
+     apply_url="https://www.acu.ac.uk/funding-opportunities/for-students/scholarships/queen-elizabeth-commonwealth-scholarships/",
+     host=["GH", "KE", "UG", "LS", "SZ", "JM", "LK"], levels=["master"], who=COMMONWEALTH, kind="foundation", full=True,
+     closes="APPLICATION DEADLINE 13 January 2027", says={"name": "Queen Elizabeth Commonwealth Scholarships", "amount": "The QECS offer fully funded Master’s scholarships to Commonwealth citizens",
+           "eligibility": "Successful applicants can study in another Commonwealth country"},
+     only="the master's degrees listed on its page, at universities in seven countries", note="Seven places in this round, for a two-year master's in a Commonwealth country that isn't yours")
+
+# germany's foundations, from their own pages: the DAAD's list has some of them, but its links are switched off for now
+KAAD = "https://www.kaad.de/en/"
+KAAD_WHO = "It's for Christians, Catholics first; people of another religion can be put forward by a Catholic partner. They look for work experience at home, commitment, and a plan to come back"
+call("kaad-in-country", "KAAD scholarship for a master's at home in Ghana, Kenya, Ethiopia or Zimbabwe", "Catholic Academic Exchange Service (KAAD)",
+     KAAD + "stipendien/stipendienprogramm-1/sur-place-/drittlandstipendien", also=[KAAD + "stipendien/stipendienprogramm-1", KAAD + "kaad-network/africa/our-program-1"],
+     host=["GH", "KE", "ET", "ZW"], levels=["master"], who=["GH", "KE", "ET", "ZW"], kind="foundation", closes=None, varies=True, personal=True, apply_url=KAAD + "scholarship-application",
+     says={"name": "In-country and Third-country Scholarships", "amount": "scholarships for In-country Master's programmes can be granted in our partner countries Ghana, Kenya, Ethiopia and Zimbabwe",
+           "eligibility": "have a university degree and professional experience in your home country"},
+     note="You study in Kumasi, Addis Ababa, Nairobi or Harare. " + KAAD_WHO + ". Partner committees choose, and the site gives no closing day: send the short inquiry form")
+call("kaad-africa-doctorate", "KAAD scholarship for a doctorate in Germany", "Catholic Academic Exchange Service (KAAD)",
+     KAAD + "stipendien/stipendienprogramm-1", also=[KAAD + "kaad-network/africa/our-program-1"],
+     host=["DE"], levels=["phd"], who=["GH", "ET", "ZW", "KE", "UG", "TZ"], kind="foundation", closes=None, varies=True, personal=True, apply_url=KAAD + "scholarship-application",
+     says={"name": "KAAD Scholarship Programme 1", "amount": "KAAD can provide for a German language course of max. 6 months in Germany",
+           "eligibility": "come from and currently reside in a developing or emerging country in Africa, Asia, the Middle East or Latin America"},
+     note=KAAD_WHO + ". You need German at B1, or A2 for a programme in English. Its focus in Africa: health, social sciences, farming, the environment, engineering and culture. The site gives no closing day: send the short inquiry form")
+call("naumann-foundation", "Friedrich Naumann Foundation scholarship", "Friedrich Naumann Foundation for Freedom", "https://www.freiheit.org/faq", also=["https://www.freiheit.org/scholarships-friedrich-naumann-foundation-freedom"],
+     host=["DE"], levels=["master", "phd"], without=EEA, kind="foundation", opens="2027-04-01", closes="The application deadlines are 30 April and 31 October at 11:59 pm respectively", year=("30 April", 2027),
+     says={"name": "The scholarship programme of the Friedrich-Naumann-Foundation for Freedom", "amount": "Financial benefits in the funding of international applicants (non-EU)", "eligibility": "Non-EU-applicants can apply for support of their MA or PhD programme"},
+     note="They look for very good marks, social commitment and a liberal outlook. Apply with at least two semesters of the degree still to go. A second round runs from 1 to 31 October")
+call("kas-international", "Konrad Adenauer Foundation scholarship for international students", "Konrad-Adenauer-Stiftung",
+     "https://www.kas.de/en/web/begabtenfoerderung-und-kultur/international-talent-development", host=["DE"], levels=["master", "phd"], without=EEA, kind="foundation",
+     amount=(992, 1400, "EUR", "per_month"), covers=["stipend"], closes=None, varies=True,
+     says={"name": "International Scholarship Program", "amount": "recipients can receive up to €992 per month in scholarship funding", "eligibility": "German language proficiency: Minimum B2 level"},
+     note="You need German at B2 and a master's of four semesters; a doctorate gets up to €1,400 a month. If you live outside Germany you apply through the foundation's office in your country, and only some offices take part each year")
+
+# the netherlands' own 5,000 euros for students from outside europe. each school runs it by itself, with its own marks and day.
+# breda, nhl stenden, hanze and zuyd take part too, but their sites turn our reader away or give no day yet
+call("utrecht-nl-scholarship", "NL Scholarship at Utrecht University", "Dutch Ministry of Education and Utrecht University",
+     "https://www.uu.nl/en/masters/general-information/application-and-admission/scholarships-and-grants/nl-scholarship", at="Utrecht University", host=["NL"], levels=["master"], without=EEA,
+     amount=(5000, 15000, "EUR", "total"), closes="must apply before 1 February 23:59 CET", year=2027,
+     says={"name": "NL Scholarship", "amount": "Scholarship amount €5,000, €10,000 or €15,000",
+           "eligibility": "You must not hold an EU/EEA passport"},
+     note="Not every master's takes part: its page says so under tuition fees and financial support. They also ask how you'd pay the rest")
+call("saxion-nl-scholarship", "NL Scholarship at Saxion", "Dutch Ministry of Education and Saxion University of Applied Sciences",
+     "https://www.saxion.edu/studying-in-the-netherlands/finance-your-studies/scholarships", at="Saxion University of Applied Sciences", host=["NL"], levels=["bachelor"], without=EEA,
+     amount=(5000, 5000, "EUR", "total"), opens="2026-11-01", closes="Applications are open from 1 November 2026 until 30 April 2027",
+     says={"name": "NL Scholarship (NLS)", "amount": "Amount EUR 5,000", "eligibility": "GPA 80% or higher and IELTS 7.0 or higher"},
+     note="For marks of 80% and IELTS 7.0. The same application puts you forward for the Saxion Talent Scholarship, €2,750, which asks for 75% and IELTS 6.0. The names are drawn by lottery")
+call("han-nl-scholarship", "HAN NL Scholarship", "Dutch Ministry of Education and HAN University of Applied Sciences",
+     "https://www.hanuniversity.com/en/study-and-living/scholarships/", at="HAN University of Applied Sciences", host=["NL"], levels=["bachelor"], without=EEA + ["SR"],
+     amount=(5000, 12500, "EUR", "total"), closes="Submit before: Starting in September Starting in February 1 May", year=2027,
+     says={"name": "HAN NL Scholarship", "amount": "you receive € 2,500 in the 1st semester and € 2,500 in the 2nd semester. After that you can receive € 2,500 per year for the following 3 years of study",
+           "eligibility": "You have an IELTS score of at least 6.5"},
+     note="You need your place at HAN by 1 April; they then send you the form")
+call("han-nl-scholarship-master", "HAN NL Scholarship for master's students", "Dutch Ministry of Education and HAN University of Applied Sciences",
+     "https://www.hanuniversity.com/en/study-and-living/scholarships/", at="HAN University of Applied Sciences", host=["NL"], levels=["master"], without=EEA + ["SR"],
+     amount=(5000, 5000, "EUR", "total"), closes="Submit before: Starting in September Starting in February 1 May", year=2027,
+     says={"name": "HAN NL Scholarship", "amount": "HAN NL Scholarship You receive € 2,500 in the 1st semester and € 2,500 in the 2nd semester",
+           "eligibility": "You have an IELTS score of at least 6.5"},
+     note="You need your place at HAN by 1 April; they then send you the form")
+call("hz-nl-scholarship", "NL Scholarship at HZ", "Dutch Ministry of Education and HZ University of Applied Sciences",
+     "https://hz.nl/en/practical-information/fees-and-finances", at="HZ University of Applied Sciences", host=["NL"], levels=["bachelor"], without=EEA, fields=["engineering", "ict", "natural_sciences"],
+     amount=(5000, 5000, "EUR", "total"), closes="Send your application to study@hz.nl before 1 May 2027",
+     says={"name": "The NL Scholarship is a €5,000 scholarship", "amount": "Total amount of €5,000 Paid in two instalments of €2,500", "eligibility": "have an IELTS score of 6.5 or higher"},
+     only="its bachelor's in chemistry, civil engineering, engineering, industrial engineering, ICT, logistics, water management and global project management",
+     course="chemistry, civil engineering, engineering, industrial engineering, information technology, computer, software, logistics, water, project management")
+call("rotterdam-wdka-nl-scholarship", "NL Scholarship at Willem de Kooning Academy", "Dutch Ministry of Education and Rotterdam University of Applied Sciences",
+     "https://www.rotterdamuas.com/study-information/finance/scholarships/NL-scholarship/", at="Rotterdam University of Applied Sciences", host=["NL"], levels=["bachelor", "master"], without=EEA, fields=["arts_humanities"],
+     amount=(5000, 5000, "EUR", "total"), closes="Submission deadline: May 1st 2027",
+     says={"name": "Apply for the NL Scholarship!", "amount": "The scholarship amounts to € 5000. You will receive this in the first year of your studies"},
+     only="art and design bachelor's at the Willem de Kooning Academy and master's at the Piet Zwart Institute", course="art, design, animation, illustration, photography, fashion, film, audiovisual, advertising, media design, interior architecture")
+call("rotterdam-shipping-nl-scholarship", "NL Scholarship for the master's in shipping and transport", "Dutch Ministry of Education and Rotterdam Mainport Institute",
+     "https://www.rotterdamuas.com/study-information/finance/scholarships/NL-scholarship/", at="Rotterdam University of Applied Sciences", host=["NL"], levels=["master"], without=EEA, fields=["business_law", "engineering"],
+     amount=(5000, 5000, "EUR", "total"), closes="before May 1 st 2027",
+     says={"name": "Master Shipping and Transport", "amount": "The scholarship amounts to € 5000. You will receive this in the first year of your studies", "eligibility": "Your average grade on your Bachelor diploma is at least 8.0 or higher"},
+     only="its master's in shipping and transport", course="shipping, transport, logistics, supply chain, maritime, port",
+     note="They ask for a bachelor's average of 8.0 out of 10, IELTS 7.0, a short video and a two-page research plan")
 
 # ---------- Africa and the Gulf: full scholarships for master's and PhD students ----------
 CMU_AFRICA = "https://www.africa.engineering.cmu.edu/"
