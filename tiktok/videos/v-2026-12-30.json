@@ -1,0 +1,32 @@
+{
+  "id": "v-2026-12-30",
+  "kind": "hook-demo",
+  "title": "january deadline and no IELTS score yet",
+  "caption": "january deadline and no IELTS score yet? you may not need one. many programmes waive the english test if your degree was taught in english: ask your university for a medium-of-instruction (MOI) letter. many UK universities also accept a credit in WAEC or NECO english. each programme sets its own rules, and scholarships and visas can set different ones, so check the admissions page and ask in writing if your case is borderline 📝 from ivyward's guide to test waivers\n\n#ielts #ieltswaiver #moiletter #mastersabroad #studyinuk #studyabroad #internationalstudents #studytok",
+  "ai_people": true,
+  "facts": "Site guide tryivyward.com/guides/gre-gmat-ielts-waivers (src/content/guides/test-waivers.ts on main, updated 31 Oct 2026; page 200 on 30 Dec 2026): English tests are often waived if your degree was taught in English, proven with a medium-of-instruction (MOI) letter from your university; you may not need one if you're from a country the university considers majority English-speaking, if you have a qualifying school-leaving English grade (many UK universities accept a credit in WAEC or NECO English), or if you've studied or worked in English recently; scholarships and visas can set their own rules, separate from the university's; each programme sets its own rules, check the admissions page and ask in writing if your case is borderline. find_programmes reports per programme whether an English-medium letter is accepted. features.ts: none claimed beyond the free shortlist on the end card.",
+  "sources": "hook still: MiniMax image-01 (Monid), an AI person reacting to a situation, claims nothing about herself; hook clip: Kling 2.6 i2v 720p 5 s (Monid)",
+  "segments": [
+    {
+      "type": "clip",
+      "seconds": 5,
+      "url": "https://v16-kling-fdl.klingai.com/bs2/upload-ylab-stunt-sgp/muse/926143054183661598/VIDEO/20261230/a1b908080ec46c1d319063950d178944-f79a6967-4f11-4718-a08a-4ac04a968988_c2pa.mp4?cacheKey=ChtzZWN1cml0eS5rbGluZy5tZXRhX2VuY3J5cHQSsAEG8wNh8D70ChED9aAqHi1_8mBaLm7gROh9RcSeuGMOKhzCssuU1j9piFWeENFCI9u2rE2fKBLU6Gkvv1m6fBDQq3v-61Fvledlaik8YxCa1ZUyaulQyrd_D76APJbIsMlwVbLEjl_EQj3jczw9higMJ0m0v3IhcOPtn7NGdBQJweTvEUST_kyJ9Xjv6OkO6JdLc2ePOqPln4loRlsmJyVSffYwU8UOQI1E4qNWbpDh1xoSBJLSFVs3h7NB0bSL9MQcdiMhIiDMKFh7B6AheixEHVFlsF-VHcrOMdVHZzils3AnCtwVJygFMAE&x-kcdn-pid=112781&ksSecret=81ea9189a87ad40b2af781a14a534e78&ksTime=6b5c27bd",
+      "text": "pov: your deadline is in january and you still don't have an IELTS score 😭"
+    },
+    {
+      "type": "scroll",
+      "seconds": 9,
+      "url": "https://tryivyward.com/guides/gre-gmat-ielts-waivers",
+      "text": "degree taught in english? ask your university for an MOI letter. many programmes accept it",
+      "textPos": "bottom",
+      "from": 0,
+      "speed": 200
+    },
+    {
+      "type": "card",
+      "seconds": 2.5,
+      "text": "Ivyward",
+      "sub": "every deadline in one place, free, on tryivyward.com"
+    }
+  ]
+}
