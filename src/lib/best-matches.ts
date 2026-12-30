@@ -1,6 +1,6 @@
 import "server-only";
 import { admin } from "@/lib/supabase/admin";
-import { loadProfile } from "@/lib/profile";
+import { loadProfile, searchFields } from "@/lib/profile";
 import { levelDoubt } from "@/lib/level-check";
 import { calledFrom } from "@/lib/names";
 import { cleanName } from "@/lib/match-rules";
@@ -80,7 +80,7 @@ export async function bestFor(userId: string, now = new Date()): Promise<{ best:
   const { workYears } = wantsOf(like, [], today);
   const chosen = pickAwards(matches.map((m) => awardOf(m, extra.get(m.row.id), from, workYears ?? null)), today);
   return {
-    best: { first: calledFrom(row.portal_details, p.identity.full_name || (row.full_name as string | null), p.identity.citizenship), programmes, awards: chosen, setup, doubt: levelDoubt(p, today) },
+    best: { first: calledFrom(row.portal_details, p.identity.full_name || (row.full_name as string | null), p.identity.citizenship), programmes, awards: chosen, setup, subject: !setup && !programmes.length && !searchFields(p).length, doubt: levelDoubt(p, today) },
     placed: rows.some((a) => PLACED.includes(a.status)),
     picks: chosen.map((c) => byId.get(c.id)!).map((m) => (told || !m.row.nationalities.length ? m : { ...m, why: `for citizens of ${place(from) ?? "some countries"}: check that's you; ${m.why}` })),
   };
@@ -114,6 +114,7 @@ function awardOf(m: CatalogMatch, x: Extra | undefined, iso: string | null, work
     nominated: x?.application_mode === "nomination",
     anytime: r.status === "rolling",
     automatic: x?.application_mode === "automatic",
+    where: r.host_countries.length === 1 ? place(r.host_countries[0]) : null,
     outside: m.outside ? ((r.host_countries.length === 1 ? place(r.host_countries[0]) : null) ?? "another part of the world") : null,
   };
 }
@@ -143,6 +144,7 @@ export async function sendBest(userId: string, o: { campaign: string; dry?: bool
   const said = {
     setup: best.setup,
     ...(best.doubt ? { doubt: true } : {}),
+    ...(best.subject ? { subject: true } : {}),
     programmes: best.programmes.map(({ id, name, school, deadline }) => ({ id, name, school, deadline })),
     awards: best.awards.map(({ id, name, deadline, place }) => ({ id, name, deadline, ...(place ? { place } : {}) })),
   };

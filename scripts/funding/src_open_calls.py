@@ -209,11 +209,81 @@ call("liss-dtp", "LISS DTP social science studentships", "London Interdisciplina
      closes="The application deadline is 20th January 2027", says={"name": "LISS DTP", "amount": "Full-time students receive a stipend of £23,805 (2026/27 rate) per annum, and their fees are paid",
            "eligibility": "Fees for International students may not be paid in full"},
      note="It's for a PhD at King's, Imperial or Queen Mary. Ask the university how much of the overseas fee it would pay before you apply")
+call("eiffel-2027", "France Excellence Eiffel Scholarship", "French Ministry for Europe and Foreign Affairs (run by Campus France)", "https://www.campusfrance.org/en/france-excellence-eiffel-scholarship-program", host=["FR"], levels=["master", "phd"], kind="government",
+     covers=["stipend", "travel", "insurance"], how="via_university", closes="Deadline for the reception of applications by Campus France: January 6, 2027 included", same=["flagship/eiffel-excellence"],
+     says={"name": "France Excellence Eiffel scholarship program", "eligibility": "Only applications submitted by French higher education institutions are accepted"})
 call("white-rose-dtp", "ESRC White Rose DTP studentships", "White Rose Social Sciences Doctoral Training Partnership", "https://phd.leeds.ac.uk/funding/470-esrc-white-rose-dtp-studentships-2027-28",
      host=["GB"], levels=["phd"], fields=["social_sciences", "business_law"], category="studentship", covers=["tuition", "stipend", "research costs"], at="University of Leeds", amount=(21805, 21805, "GBP", "per_year"),
      closes="The deadline for applications will be: 17:00 (UK Time) 20 January 2027",
      says={"name": "ESRC White Rose DTP Studentships 2027/28", "amount": "A maintenance grant (£21,805 in Session 2026/27 for full-time study", "eligibility": "This award is open to all applicants, whether Home or International (including EU)"},
      note="It pays the fee at the UK rate: ask the university about the rest of the overseas fee. York, Sheffield, Hull and Manchester Metropolitan take part too, and set their own days")
+# funded doctorates at Leeds and Manchester whose own pages say they pay the overseas fee as well
+LEEDS, MANC = "https://phd.leeds.ac.uk/funding/", "https://www.humanities.manchester.ac.uk/study/postgraduate-research/funding/list-of-awards/"
+
+
+def paid_phd(ref, name, sponsor, url, fields, closes, says, *, note="It doesn't pay for the visa, the health surcharge or flights", **more):
+    return call(ref, name, sponsor, url, host=["GB"], levels=["phd"], category="studentship", full=True, covers=["tuition", "stipend"], amount=(21805, 21805, "GBP", "per_year"), fields=fields, closes=closes, says=says, note=note, **more)
+
+
+paid_phd("leeds-business-phd", "Leeds University Business School PhD Excellence Scholarships", "University of Leeds", LEEDS + "487-leeds-university-business-school-phd-excellence-scholarships-2027-28", ["business_law", "social_sciences"],
+     "Deadline Monday 15 March 2027", {"name": "Leeds University Business School PhD Excellence Scholarships 2027/28", "amount": "The award provides full academic fees and a maintenance grant (£21,805 in Session 2026/27)", "eligibility": "This scholarship opportunity is open to UK/ international applicants"},
+     course="accounting, finance, economics, business, management, marketing, analytics, operations, human resources")
+paid_phd("leeds-politics-phd", "PhD Politics of Global Challenges Scholarships", "University of Leeds", LEEDS + "488-phd-politics-of-global-challenges-scholarships-2027-28", ["social_sciences"],
+     "Deadline Wednesday 14 April 2027", {"name": "PhD Politics of Global Challenges Scholarships", "amount": "The award provides full academic fees and a maintenance grant (£21,805 in Session 2026/27)", "eligibility": "This scholarship opportunity is open to UK and international applicants"},
+     course="politics, international relations, international studies, development, public policy, peace, security")
+paid_phd("leeds-education-phd", "School of Education Postgraduate Research Scholarship (International)", "University of Leeds", LEEDS + "497-school-of-education-postgraduate-research-scholarship-in-education-childhood-or-youth-2027-28-international", ["social_sciences"],
+     "Deadline Wednesday 14 April 2027", {"name": "School of Education Postgraduate Research Scholarship", "amount": "The award provides full academic fees and a maintenance grant (£21,805 in 2026/27)", "eligibility": "This scholarship opportunity is open to International applicants"},
+     course="education, childhood, youth, teaching, language education")
+paid_phd("leeds-media-phd", "School of Media and Communication PhD Scholarships", "University of Leeds", LEEDS + "384-school-of-media-and-communication-phd-scholarships-2027", ["arts_humanities", "social_sciences"],
+     "Deadline Wednesday 17 March 2027", {"name": "School of Media and Communication PhD Scholarships 2027", "amount": "The award provides full academic fees and a maintenance grant (£21,805", "eligibility": "Two awards will be for International candidates"},
+     course="media, communication, journalism, film, digital media, public relations")
+paid_phd("leeds-performance-phd", "School of Performance and Cultural Industries PhD Scholarships", "University of Leeds", LEEDS + "391-school-of-performance-and-cultural-industries-pci-scholarships-2027", ["arts_humanities"],
+     "Deadline Wednesday 24 March 2027", {"name": "School of Performance and Cultural Industries (PCI) Scholarships 2027", "amount": "These include full PGR tuition fees", "eligibility": "Up to 3 scholarships are open to home and/or international students"},
+     course="performance, theatre, dance, cultural industries, arts management, creative industries",
+     note="Apply for the place itself by 24 February: you need your student number for the scholarship form. It doesn't pay for the visa, the health surcharge or flights")
+paid_phd("leeds-philosophy-phd", "School of Philosophy, Religion and History of Science Doctoral Scholarships", "University of Leeds", LEEDS + "382-prhs-doctoral-scholarships-2027", ["arts_humanities"],
+     "Deadline Wednesday 10 March 2027", {"name": "PRHS Doctoral Scholarships 2027", "amount": "The awards provide full academic fees and a maintenance grant (£21,805 in Session 2026/27)", "eligibility": "Up to one award will be available to International candidates"},
+     course="philosophy, religion, theology, history of science, ethics")
+paid_phd("leeds-ahrc", "Arts and Humanities Doctoral Landscape Awards at Leeds", "Arts and Humanities Research Council", LEEDS + "424-arts-and-humanities-research-council-doctoral-landscape-awards-2027-28", ["arts_humanities"],
+     "Deadline Wednesday 3 February 2027", {"name": "Arts and Humanities Research Council Doctoral Landscape Awards 2027/28", "amount": "A maintenance grant for 3.5 years (£21,805 in Session 2026/27)", "eligibility": "These awards are open to all applicants"}, at="University of Leeds",
+     note="Only two of them can go to students from outside the UK, one from the research council and one from the faculty. It doesn't pay for the visa, the health surcharge or flights")
+paid_phd("leeds-electrical-phd", "School of Electronic and Electrical Engineering PhD Scholarships", "University of Leeds", LEEDS + "507-school-of-electronic-electrical-engineering-school-scholarships-2027-28", ["engineering", "ict"],
+     "Deadline Friday 26 February 2027", {"name": "School of Electronic & Electrical Engineering School Scholarships 2027/28", "amount": "award of fees, together with a tax-free maintenance grant", "eligibility": "This opportunity is open to International and UK fee rated applicants"},
+     course="electrical engineering, electronic engineering, communications, robotics, computer engineering, power")
+paid_phd("leeds-mechanical-phd", "EPSRC International Doctoral Landscape Award in Mechanical Engineering", "Engineering and Physical Sciences Research Council", LEEDS + "504-epsrc-doctoral-landscape-award-international-2027-28-mechanical-engineering", ["engineering"],
+     "Deadline Friday 26 February 2027", {"name": "EPSRC Doctoral Landscape Award International 2027/28: Mechanical Engineering", "amount": "award of fees, together with a tax-free maintenance grant", "eligibility": "This opportunity is open to International and UK applicants"},
+     at="University of Leeds", course="mechanical engineering, manufacturing, materials, thermofluids, automotive engineering")
+paid_phd("leeds-computing-phd", "EPSRC International Doctoral Landscape Award in Computer Science", "Engineering and Physical Sciences Research Council", LEEDS + "494-epsrc-international-doctoral-landscape-award-2027-28-computer-science", ["ict"],
+     "Deadline Friday 29 January 2027", {"name": "EPSRC International Doctoral Landscape Award 2027/28: Computer Science", "amount": "The scholarships provide full academic fees, together with a tax-free maintenance grant", "eligibility": "Applicants must be eligible to pay fees at the International Fee rate"},
+     at="University of Leeds", course="computer science, artificial intelligence, data science, software, computing")
+paid_phd("leeds-maths-phd", "EPSRC Doctoral Landscape Award in Mathematics", "Engineering and Physical Sciences Research Council", LEEDS + "489-epsrc-doctoral-landscape-award-2027-28-funded-phd-studentship-in-mathematics", ["natural_sciences"],
+     "Deadline Friday 29 January 2027", {"name": "EPSRC Doctoral Landscape Award 2027/28 - Funded PhD Studentship in Mathematics", "amount": "The scholarships provide full academic fees, together with a tax-free maintenance grant", "eligibility": "only one award is available to an International rated applicant"},
+     at="University of Leeds", course="mathematics, applied mathematics, pure mathematics, statistics")
+paid_phd("leeds-physics-phd", "EPSRC Doctoral Landscape Award in Physics and Astronomy", "Engineering and Physical Sciences Research Council", LEEDS + "492-epsrc-doctoral-landscape-award-2027-28-funded-phd-studentship-in-physics-and-astronomy", ["natural_sciences"],
+     "Deadline Friday 29 January 2027", {"name": "EPSRC Doctoral Landscape Award 2027/28 - Funded PhD Studentship in Physics and Astronomy", "amount": "The scholarships provide full academic fees, together with a tax-free maintenance grant", "eligibility": "One studentship is available to an International fee-paying applicant"},
+     at="University of Leeds", course="physics, astronomy, materials physics, biophysics")
+paid_phd("leeds-fluids-cdt", "EPSRC Centre for Doctoral Training in Future Fluid Dynamics", "Engineering and Physical Sciences Research Council", LEEDS + "66-epsrc-centre-for-doctoral-training-in-future-fluid-dynamics", ["engineering", "natural_sciences"],
+     "Application deadline: 7 January 2027", {"name": "EPSRC Centre For Doctoral Training in Future Fluid Dynamics", "amount": "UK and International fees covered in full", "eligibility": "Open to: UK and Overseas rated students"},
+     at="University of Leeds", course="engineering, mathematics, physics, environmental science, chemical engineering, mechanical engineering")
+paid_phd("leeds-mobility-phd", "ERC ReCoGNiSe PhD studentships on how people move through cities", "European Research Council", LEEDS + "502-european-research-council-erc-recognise-studentships", ["social_sciences", "ict"],
+     "Deadline Friday 26 February 2027", {"name": "European Research Council (ERC) ReCoGNiSe Studentships", "amount": "The studentships provide full academic tuition fees, together with a tax-free maintenance grant", "eligibility": "Both studentships are open to UK and international applicants"},
+     at="University of Leeds", only="two set projects on how people move through cities", course="geography, data science, spatial analysis, psychology, urban planning, transport")
+paid_phd("manchester-ambs-phd", "Alliance Manchester Business School PhD Studentship", "University of Manchester", MANC + "ambs-phd-studentship/", ["business_law", "social_sciences"],
+     "Round 2 : 15 March 2027", {"name": "Manchester Business School PhD Studentship 2027 Entry", "amount": "Fees (Home or International) for 4 years", "eligibility": "This funding is available to all nationalities"},
+     course="accounting, finance, economics, business, management, marketing, innovation, operations, people management", note="It asks for a master's in a related subject. It doesn't pay for the visa or the health surcharge")
+paid_phd("manchester-seed-phd", "School of Environment, Education and Development PhD Studentships", "University of Manchester", MANC + "seed-pgr-studentships/", ["social_sciences", "engineering"],
+     "Your complete online application for your preferred PhD programme must be submitted by 18 January 2027", {"name": "School of Environment, Education and Development PhD Studentships 2027 Entry", "amount": "Fees (home or overseas) for 3.5 years", "eligibility": "This funding is available to all nationalities"},
+     course="architecture, counselling, education, geography, international development, planning, property, environmental management", note="An English test has to be met by 31 March 2027. It doesn't pay for the visa or the health surcharge")
+paid_phd("manchester-hcri-phd", "Humanitarianism and Conflict Response Institute PhD Studentships", "University of Manchester", MANC + "hcr-studentships/", ["social_sciences", "health"],
+     "Your complete online application for your preferred PhD programme must be submitted by 11 January 2027", {"name": "Humanitarianism and Conflict Response Institute PhD Studentships 2027 Entry", "amount": "Fees (Home or overseas) for 3 years", "eligibility": "This award is open to all nationalities"},
+     course="humanitarian, conflict, global health, disaster management, peace, international development", note="It doesn't pay for the visa or the health surcharge")
+paid_phd("manchester-economics-phd", "Economics PhD Studentship", "University of Manchester", MANC + "economics-phd-studentship/", ["social_sciences", "business_law"],
+     "Applications for September 2027 entry will be accepted until 30 June 2027", {"name": "Economics PhD Studentship 2027 Entry", "amount": "Fees (Home or overseas) for 4 or 5 years", "eligibility": "This award is open to all nationalities"},
+     course="economics, econometrics, finance, development economics", note="It can close as soon as its places are given, so apply early. The five-year route starts with a master's year. It doesn't pay for the visa or the health surcharge")
+paid_phd("manchester-enterprise-phd", "PhD by Enterprise", "University of Manchester", MANC + "phd-by-enterprise/", ["business_law", "social_sciences", "arts_humanities"],
+     "The application deadline is 1 February 2027", {"name": "PhD by Enterprise 2027", "amount": "annual maintenance stipend (£21,805 p/a 2026/27)", "eligibility": "have visa and immigration costs reimbursed for successful international postgraduate researchers"},
+     only="set projects that turn research into a business", note="Pick one of the advertised projects first. The visa and immigration costs are paid back")
+
 call("edinburgh-doctoral-college", "Edinburgh Doctoral College Scholarships", "University of Edinburgh", "https://www.eca.ed.ac.uk/scholarship/edinburgh-doctoral-college-scholarship", host=["GB"], levels=["phd"],
      category="studentship", full=True, covers=["tuition", "stipend"], fields=["arts_humanities", "social_sciences"], closes="Deadline 2 February 2027",
      says={"name": "Edinburgh Doctoral College Scholarship", "amount": "Tuition fees plus stipend at the UKRI level for 3.5 years", "eligibility": "Open to UK and Overseas students"},
