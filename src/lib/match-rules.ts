@@ -3,7 +3,7 @@
 // pure, so tests and the server agree.
 import { pickDeadline, standing, type Round } from "@/lib/deadline";
 import { isName, isSchoolName } from "@/lib/programme-name";
-import { tuitionOf } from "@/lib/tuition";
+import { tuitionFree, tuitionOf } from "@/lib/tuition";
 
 export type StudyLevel = "undergraduate" | "masters" | "phd";
 
@@ -232,7 +232,9 @@ export function prefScore(a: MatchPrefs, ff: string | null, tuition: number | nu
   if (a.need === "full") s += ff === "likely" ? 35 : ff === "possible" ? 15 : ff === "rare" ? -60 : 0;
   else if (a.need === "partial") s += ff === "likely" ? 15 : ff === "possible" ? 10 : 0;
   else s += ff === "likely" ? 15 : ff === "possible" ? 8 : 0;
-  if (a.need !== "full" && a.budget && tuition) s += tuition > a.budget * 1.5 ? -50 : tuition > a.budget ? -25 : 10;
+  // nothing to pay for teaching is sure, where an award has to be won: next to a programme that can pay for everything
+  if (tuition === 0) s += a.need === "full" ? 25 : a.need === "partial" ? 20 : 12;
+  else if (a.need !== "full" && a.budget && tuition) s += tuition > a.budget * 1.5 ? -50 : tuition > a.budget ? -25 : 10;
   if (a.waiver) s += moi === "accepted" ? 10 : moi === "case_by_case" ? 5 : moi === "not_accepted" ? -20 : 0;
   return s;
 }
@@ -269,7 +271,7 @@ export function rankMatches(
     const ff = p.funding_signals?.full_funding_realistic ?? null;
     const funding = ff === "likely" ? "fully funded option" : ff === "possible" ? "funding possible" : null;
     const moi = p.funding_signals?.english_moi_waiver ?? null;
-    const tuition = tuitionOf(p)?.yearUsd ?? null; // a year's, like the budget it's held against
+    const tuition = tuitionFree(p) ? 0 : (tuitionOf(p)?.yearUsd ?? null); // a year's, like the budget it's held against
     const score = fs + (deadline ? 20 : 0) + (p.school.ranking_note ? 3 : 0) + prefScore(a, ff, tuition, moi);
     scored.push({
       programId: p.id,

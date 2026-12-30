@@ -160,6 +160,7 @@ export async function firstMatchesView({ user, sb }: Auth): Promise<{ items: Fir
       const s = schools.get(m.programId);
       if (!s) return [];
       const points = [
+        m.tuition === 0 ? { good: true, text: "No tuition to pay" } : null,
         m.funding === "fully funded option" ? { good: true, text: "Funding can cover all of it" } : m.funding ? { good: true, text: "Full funding is possible" } : null,
         m.englishWaiver ? { good: true, text: "A letter works in place of an English test" } : null,
         m.awards ? { good: true, text: m.awards === 1 ? "One scholarship to go for" : `${m.awards} scholarships to go for` } : null,

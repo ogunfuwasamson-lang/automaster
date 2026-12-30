@@ -32,10 +32,14 @@ export function tuitionOf(p: FeeRow): Tuition | null {
   return { usd, per: "unknown", yearUsd: null };
 }
 
+// germany's public universities: the DAAD's list says "No tuition fees (a semester contribution for services still applies)"
+export const tuitionFree = (p: Pick<FeeRow, "funding_signals">): boolean => /^No tuition fees\b/i.test(p.funding_signals?.summary ?? "");
+
 const money = (n: number) => `$${(n >= 1000 ? Math.round(n / 100) * 100 : Math.round(n)).toLocaleString("en-US")}`;
 
 // "about $24,000 a year ($96,100 for the whole programme)"
 export function tuitionText(p: FeeRow): string | null {
+  if (tuitionFree(p)) return "none to pay, only a contribution each semester";
   const t = tuitionOf(p);
   if (!t) return null;
   if (t.per === "year") return `about ${money(t.usd)} a year`;

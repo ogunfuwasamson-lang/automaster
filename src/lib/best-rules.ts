@@ -5,7 +5,7 @@ import type { Block } from "@/lib/email-layout";
 import { shortName } from "@/lib/school-name";
 
 // sure false: the school's own page hasn't confirmed the date. form: the date is only its scholarships' (lib/deadline standing)
-export type BestProgramme = { id: string | null; name: string; school: string; country: string | null; deadline: string | null; sure?: boolean; form?: boolean; fit: number | null; funding: string | null };
+export type BestProgramme = { id: string | null; name: string; school: string; country: string | null; deadline: string | null; sure?: boolean; form?: boolean; free?: boolean; fit: number | null; funding: string | null };
 export type BestAward = { id: string; name: string; sponsor: string | null; at?: string | null; where?: string | null; deadline: string | null; opens: string | null; place?: string | null; full: boolean; amountUsd: number | null; off?: number | null; pays?: string | null; headsUp?: string | null; covers: string[]; who: string | null; score: number; needs?: string | null; only?: string | null; nominated?: boolean; anytime?: boolean; automatic?: boolean; outside?: string | null };
 export type Best = {
   first: string | null;
@@ -38,7 +38,7 @@ const rushed = (day: string | null, today: string) => !!day && daysTo(day, today
 export function pickProgrammes(rows: BestProgramme[], today: string, n = 2): BestProgramme[] {
   const left = (r: BestProgramme) => (r.deadline ? daysTo(r.deadline, today) : null);
   const open = rows.filter((r) => left(r) === null || left(r)! >= 4);
-  const worth = (r: BestProgramme) => (r.fit ?? 70) + (left(r) === null ? 0 : r.sure === false || r.form ? 3 : left(r)! <= 120 ? 12 : 6) - (rushed(r.deadline, today) ? 15 : 0);
+  const worth = (r: BestProgramme) => (r.fit ?? 70) + (r.free ? 6 : 0) + (left(r) === null ? 0 : r.sure === false || r.form ? 3 : left(r)! <= 120 ? 12 : 6) - (rushed(r.deadline, today) ? 15 : 0);
   const ranked = open.map((r, i) => ({ r, i })).sort((a, b) => worth(b.r) - worth(a.r) || a.i - b.i).map((x) => x.r);
   const out: BestProgramme[] = [];
   // "TU Delft" and "Delft University of Technology" are one school

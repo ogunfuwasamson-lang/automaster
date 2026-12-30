@@ -161,7 +161,7 @@ export function Matcher({ regions: allRegions, initial }: { regions: Record<stri
                         <Tag>{m.deadline ? `Closes ${day(m.deadline.date)}` : "Deadline being checked"}</Tag>
                         {m.funding && <Tag tone="go">{m.funding === "fully funded option" ? "Fully funded option" : "Funding possible"}</Tag>}
                         {m.awards ? <Tag tone="accent">{m.awards} scholarship{m.awards > 1 ? "s" : ""} on file</Tag> : null}
-                          {m.tuition ? <Tag>Tuition about ${Math.round(m.tuition / 1000)}k a year</Tag> : null}
+                          {m.tuition ? <Tag>Tuition about ${Math.round(m.tuition / 1000)}k a year</Tag> : m.tuition === 0 ? <Tag>No tuition to pay</Tag> : null}
                           {m.englishWaiver ? <Tag tone="go">Accepts an English-medium letter</Tag> : null}
                       </div>
                     </li>

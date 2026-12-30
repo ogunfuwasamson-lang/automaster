@@ -50,6 +50,11 @@ describe("sharpen your matches", () => {
     expect(prefScore({ need: "full" }, "likely", null, null)).toBeGreaterThan(prefScore({}, "likely", null, null));
     expect(prefScore({ need: "self", budget: 15000 }, null, 40000, null)).toBe(-50);
     expect(prefScore({ need: "self", budget: 15000 }, null, 12000, null)).toBe(10);
+    // no tuition at all: behind one that can pay for everything, ahead of one where an award is only possible
+    const full = (ff: string | null, fee: number | null) => prefScore({ need: "full" }, ff, fee, null);
+    expect(full("likely", null)).toBeGreaterThan(full(null, 0));
+    expect(full(null, 0)).toBeGreaterThan(full("possible", null));
+    expect(prefScore({ need: "self", budget: 15000 }, null, 0, null)).toBeGreaterThan(prefScore({ need: "self", budget: 15000 }, null, 12000, null));
     expect(prefScore({ waiver: true }, null, null, "accepted")).toBe(10);
     const prog = (name: string, o: Partial<LibraryProgram> = {}): LibraryProgram => ({ id: name, name, degree: "MSc", url: null, kind: "program", deadlines: [{ date: "2027-01-15" }], funding_signals: null, school: { name: `${name} U`, country: null, region: "uk", ranking_note: null }, ...o });
     const lib = [prog("MSc Finance A", { test_policy: "required" }), prog("MSc Finance B", { funding_signals: { full_funding_realistic: "rare" } }), prog("MSc Finance C", { funding_signals: { full_funding_realistic: "likely" } })];

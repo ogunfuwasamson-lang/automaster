@@ -66,7 +66,7 @@ export default async function SharedProgramme({ params }: P) {
               </ul>
             </Fact>
           )}
-          {f.tuition && <Fact label="Tuition">{f.tuition}, converted to US dollars</Fact>}
+          {f.tuition && <Fact label="Tuition">{f.tuition}{f.tuition.includes("$") && ", converted to US dollars"}</Fact>}
           {f.fee && <Fact label="Application fee">{f.fee}</Fact>}
           {f.waiver && <Fact label="Fee waiver">{f.waiver}</Fact>}
           {f.english && <Fact label="English">{f.english}</Fact>}

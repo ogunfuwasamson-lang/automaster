@@ -37,6 +37,10 @@ describe("the two programmes", () => {
     const rows = [prog({ id: "a", school: "A", fit: 80, deadline: "2027-02-01", sure: false }), prog({ id: "b", school: "B", fit: 78, deadline: "2027-02-01" }), prog({ id: "c", school: "C", fit: 77, deadline: "2027-02-01", form: true })];
     expect(pickProgrammes(rows, "2026-12-30").map((r) => r.id)).toEqual(["b", "a"]);
   });
+  it("puts one with no tuition to pay ahead of one that suits as well", () => {
+    const rows = [prog({ id: "fee", school: "A", fit: 82 }), prog({ id: "other", school: "B", fit: 81 }), prog({ id: "free", school: "University of Potsdam", fit: 78, free: true, funding: "No tuition to pay, only a contribution each semester" })];
+    expect(pickProgrammes(rows, today).map((r) => r.id)).toEqual(["free", "fee"]);
+  });
   it("offers a second one at the same school only when there's nothing else", () => {
     expect(pickProgrammes([prog({ id: "1" }), prog({ id: "2" })], today).map((r) => r.id)).toEqual(["1", "2"]);
   });
