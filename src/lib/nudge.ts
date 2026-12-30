@@ -7,6 +7,7 @@ import { notify } from "@/lib/notify";
 import { logEvent } from "@/lib/events";
 import { dueStep, emailNudge, pickNudge, seedOf, type Nudge, type NudgeCtx } from "@/lib/nudge-rules";
 import { every } from "@/lib/paging";
+import { cleanSchool } from "@/lib/match-rules";
 
 // asking applicants to pay (lib/nudge-rules has the angles and words; the Credit tab in the operator console turns
 // each on or off and edits the wording). only free accounts (no credit yet), and the emails only once they've uploaded
@@ -35,7 +36,7 @@ export async function nudgeContext(userId: string): Promise<NudgeCtx> {
     programs: list.length,
     essays: list.reduce((n, a) => n + (a.artifacts ?? []).filter((x) => !NOT_ESSAYS.includes(x.kind)).length, 0),
     ready: list.filter((a) => (a.status === "ready_for_review" || a.status === "packet_approved") && !a.paid_at).length,
-    nearest: ahead ? { school: ahead.programs?.schools?.name ?? "Your next school", days: Math.max(0, Math.floor((Date.parse(ahead.target_deadline!) - now) / DAY)) } : null,
+    nearest: ahead ? { school: cleanSchool(ahead.programs?.schools?.name ?? "Your next school"), days: Math.max(0, Math.floor((Date.parse(ahead.target_deadline!) - now) / DAY)) } : null,
     freeLeft: bill.pricing.model === "subscription" ? Math.max(0, bill.pricing.free + bill.bonus - used) : null,
   };
 }

@@ -3,7 +3,7 @@ import { admin } from "@/lib/supabase/admin";
 import { loadProfile, searchFields } from "@/lib/profile";
 import { levelDoubt } from "@/lib/level-check";
 import { calledFrom } from "@/lib/names";
-import { cleanName } from "@/lib/match-rules";
+import { cleanName, cleanSchool } from "@/lib/match-rules";
 import { instantMatches } from "@/lib/matches";
 import { asksFor, isoOf, onlyFor, percentOff, placeBy, wantsOf, type CatalogRow } from "@/lib/funding-catalog";
 import { bestAwards, openAwards, place, placeAwards, studentSchools, type CatalogMatch } from "@/lib/funding-match";
@@ -50,7 +50,7 @@ export async function bestFor(userId: string, now = new Date()): Promise<{ best:
         .map((a) => ({
           id: a.id,
           name: cleanName(a.programs!.name),
-          school: (a.programs!.schools?.name ?? "").replace(/\s*\([^)]*\)/g, "").trim(),
+          school: cleanSchool(a.programs!.schools?.name ?? ""),
           country: a.programs!.schools?.country ?? null,
           deadline: a.target_deadline,
           fit: a.fit_score,
@@ -62,7 +62,7 @@ export async function bestFor(userId: string, now = new Date()): Promise<{ best:
     // a thin list: the next best the checked library has for them
     if (programmes.length < 2) {
       const more = (await instantMatches(userId, 6).catch(() => []))
-        .map((m): BestProgramme => ({ id: null, name: m.program, school: m.school, country: m.country, deadline: m.deadline?.date ?? null, fit: 60, funding: m.funding === "fully funded option" ? fundingWords("likely") : m.funding ? fundingWords("possible") : null }))
+        .map((m): BestProgramme => ({ id: null, name: m.program, school: cleanSchool(m.school), country: m.country, deadline: m.deadline?.date ?? null, fit: 60, funding: m.funding === "fully funded option" ? fundingWords("likely") : m.funding ? fundingWords("possible") : null }))
         .filter((m) => !programmes.some((x) => x.school.toLowerCase() === m.school.toLowerCase()));
       programmes = [...programmes, ...pickProgrammes(more, today, 2 - programmes.length)];
     }

@@ -2,6 +2,7 @@
 // say it (founder, 28 dec 2026: "the top 2 schools and scholarships they qualify for", asking them to log in and act).
 // facts only: what's on file about each one, its real closing date, and what we couldn't check. pure, so it's tested.
 import type { Block } from "@/lib/email-layout";
+import { shortName } from "@/lib/school-name";
 
 export type BestProgramme = { id: string | null; name: string; school: string; country: string | null; deadline: string | null; fit: number | null; funding: string | null };
 export type BestAward = { id: string; name: string; sponsor: string | null; at?: string | null; where?: string | null; deadline: string | null; opens: string | null; place?: string | null; full: boolean; amountUsd: number | null; off?: number | null; covers: string[]; who: string | null; score: number; needs?: string | null; only?: string | null; nominated?: boolean; anytime?: boolean; automatic?: boolean; outside?: string | null };
@@ -38,7 +39,8 @@ export function pickProgrammes(rows: BestProgramme[], today: string, n = 2): Bes
   const worth = (r: BestProgramme) => (r.fit ?? 70) + (left(r) === null ? 0 : left(r)! <= 120 ? 12 : 6) - (rushed(r.deadline, today) ? 15 : 0);
   const ranked = open.map((r, i) => ({ r, i })).sort((a, b) => worth(b.r) - worth(a.r) || a.i - b.i).map((x) => x.r);
   const out: BestProgramme[] = [];
-  for (const r of ranked) if (out.length < n && !out.some((o) => same(o.school, r.school))) out.push(r);
+  // "TU Delft" and "Delft University of Technology" are one school
+  for (const r of ranked) if (out.length < n && !out.some((o) => same(shortName(o.school), shortName(r.school)))) out.push(r);
   for (const r of ranked) if (out.length < n && !out.includes(r)) out.push(r);
   return out;
 }

@@ -6,6 +6,7 @@ import { logEvent } from "@/lib/events";
 import { notify } from "@/lib/notify";
 import { chunks, every } from "@/lib/paging";
 import { ourSide, yourTurn } from "@/lib/portal-progress";
+import { cleanSchool } from "@/lib/match-rules";
 
 // deadlines, kept right after the day they were found (audit, 22 dec 2026: 216 live applications showed a date that had
 // passed, and one in four signed ones was for a round that had closed). every night each application's date is chosen
@@ -68,7 +69,7 @@ export async function closedNow(applicationId: string): Promise<Closed | null> {
     if (pick.later?.date === cur) return null; // they chose the next start
     if ((await byHand([r.id])).get(r.id) === cur) return null; // the school told them it's open
   }
-  return { school: r.programs.schools.name, date: pick.date, round: pick.round, later: pick.later, line: closedLine(r.programs.schools.name, pick) };
+  return { school: cleanSchool(r.programs.schools.name), date: pick.date, round: pick.round, later: pick.later, line: closedLine(cleanSchool(r.programs.schools.name), pick) };
 }
 
 // the agents were about to work on a school that has closed: say so instead, once
@@ -114,7 +115,7 @@ export async function redateApplications(): Promise<{ checked: number; changed: 
     changed++;
     await logEvent({ userId: r.user_id, actor: "system", action: "application.deadline_changed", applicationId: r.id, programId: r.program_id, context: { from: r.target_deadline, to: to.date, why: to.why, round: "round" in pick ? pick.round : null } }).catch(() => "");
     if (!["preparing", "ready_for_review", "packet_approved"].includes(r.status)) continue;
-    const school = r.programs.schools.name;
+    const school = cleanSchool(r.programs.schools.name);
     if (to.why === "closed" && pick.state === "closed") await sayClosed(r.user_id, r.id, { school, date: pick.date, round: pick.round, later: pick.later, line: closedLine(school, pick) });
     else if (to.date && (to.why === "next_round" || to.why === "corrected")) {
       const long = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
@@ -146,7 +147,7 @@ export async function remindSigned(): Promise<number> {
     const days = daysTo(r.target_deadline!, day);
     const bucket = signedBucket(days);
     if (!bucket || !r.programs) continue;
-    const school = r.programs.schools.name;
+    const school = cleanSchool(r.programs.schools.name);
     const when = days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`;
     // whose stop it is, said truthfully: a "stuck" run is ours, and it used to read as the applicant's
     const view = { status: r.status, runnerStatus: r.runner_status, reason: r.reason ?? null, note: r.runner_note };

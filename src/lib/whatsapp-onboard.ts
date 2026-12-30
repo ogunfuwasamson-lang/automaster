@@ -14,6 +14,7 @@ import { downloadMedia, sendButtons, sendList, sendText } from "@/lib/whatsapp";
 import { isSignWord, isStop, maskEmail, newCode, sameNumber } from "@/lib/whatsapp-rules";
 import * as F from "@/lib/whatsapp-flow";
 import { tuitionText } from "@/lib/tuition";
+import { cleanSchool } from "@/lib/match-rules";
 
 // starting on WhatsApp and everything after it (founder, 26 nov 2026: "build all"): sign-up with an email code, the
 // setup questions, the shortlist in the chat, starting an application, files, the quick form questions, and the
@@ -565,7 +566,7 @@ async function noShortlist(phone: string): Promise<string> {
 // ---- the shortlist, one programme, starting it ----
 
 type AppRow = { id: string; status: string; target_deadline: string | null; programs: { name: string; schools: { name: string } | null } | null };
-const appOf = (a: AppRow): F.ShortApp => ({ id: a.id, school: a.programs?.schools?.name ?? "A school", program: a.programs?.name ?? "", deadline: a.target_deadline, status: a.status });
+const appOf = (a: AppRow): F.ShortApp => ({ id: a.id, school: cleanSchool(a.programs?.schools?.name ?? "A school"), program: a.programs?.name ?? "", deadline: a.target_deadline, status: a.status });
 
 export async function sendShortlist(userId: string, phone: string): Promise<number> {
   const { data, count } = await db()
@@ -600,7 +601,7 @@ async function showApp(userId: string, phone: string, id: string): Promise<strin
     F.appOut({
       id: data.id as string,
       status: data.status as string,
-      school: p?.schools?.name ?? "A school",
+      school: cleanSchool(p?.schools?.name ?? "A school"),
       program: p?.name ?? "",
       deadline: data.target_deadline as string | null,
       degree: p?.degree ?? null,

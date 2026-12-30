@@ -29,6 +29,10 @@ describe("the two programmes", () => {
     expect(pickProgrammes([...rows, prog({ id: "best", school: "Best", deadline: "2027-01-09", fit: 99 })], today).map((r) => r.id)).toEqual(["b", "best"]);
     expect(pickProgrammes(rows.slice(0, 1), today).map((r) => r.id)).toEqual(["soon"]);
   });
+  it("knows one university by both of its names", () => {
+    const rows = [prog({ id: "a", school: "TU Delft", fit: 90 }), prog({ id: "b", school: "Delft University of Technology", fit: 89 }), prog({ id: "c", school: "Lund University", fit: 60 })];
+    expect(pickProgrammes(rows, today).map((r) => r.id)).toEqual(["a", "c"]);
+  });
   it("offers a second one at the same school only when there's nothing else", () => {
     expect(pickProgrammes([prog({ id: "1" }), prog({ id: "2" })], today).map((r) => r.id)).toEqual(["1", "2"]);
   });

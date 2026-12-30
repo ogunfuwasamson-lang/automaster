@@ -3,6 +3,7 @@ import "server-only";
 import { looksFor, lookOf, type Look } from "@/lib/app/looks";
 import { daysTo } from "@/lib/deadline";
 import { decidesIn } from "@/lib/decision-words";
+import { cleanSchool } from "@/lib/match-rules";
 import { shortName, shortNames } from "@/lib/school-name";
 import { applicationPlatform, hostOfUrl, openHosting, sameSite } from "@/lib/site-trust";
 import type { Auth } from "@/lib/app/http";
@@ -27,11 +28,11 @@ export async function schoolBook(sb: Auth["sb"]): Promise<Book> {
 
 export function bookOf(mine: (RawSchool & { at: string; website?: string | null })[]): Book {
   const looks = looksFor(mine);
-  const say = shortNames(mine.map((s) => s.name));
+  const say = shortNames(mine.map((s) => cleanSchool(s.name)));
   const of = (s: RawSchool): School => ({
     id: idOf(s),
-    name: s.name,
-    short: say.get(s.name) ?? shortName(s.name),
+    name: cleanSchool(s.name),
+    short: say.get(cleanSchool(s.name)) ?? shortName(cleanSchool(s.name)),
     city: s.city ?? null,
     country: s.country ?? null,
     look: looks.get(idOf(s)) ?? lookOf(idOf(s)),
