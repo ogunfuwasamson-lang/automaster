@@ -1088,6 +1088,24 @@ call("waterloo-recreation", "Funding for every research master's student in recr
      says={"name": "FUNDING", "amount": "for a minimum total of $30,696 ($15,348 per year)", "eligibility": "Full-time domestic and international students enrolled in the thesis-based master’s program are guaranteed funding"},
      note="For the master's with a thesis. Check the programme's own closing date first", only="the MA with a thesis in recreation and leisure studies", course="tourism, hospitality, recreation, leisure, sport, event management")
 
+# ---------- sponsors at home: they pay for a place abroad ----------
+call("ptdf-overseas", "PTDF Overseas Postgraduate Scholarship 2027", "Petroleum Technology Development Fund, Nigeria", "https://scholarship.ptdf.gov.ng/guidelines",
+     host=["GB", "DE", "FR", "MY"], levels=["master", "phd"], who=["NG"], kind="government", apply_url="https://scholarship.ptdf.gov.ng/", full=True,
+     covers=["tuition", "living", "travel", "insurance"], fields=["engineering", "natural_sciences", "ict", "business_law"], only="courses that matter to the oil, gas and energy industry",
+     closes="The closing date for applications is 10th February 2027",
+     says={"name": "invites applicants for its 2027 Overseas MSc and PhD Scholarships",
+           "amount": "Return flight tickets Health insurance Tuition and bench fees (where applicable) Allowances for accommodation and living expenses",
+           "eligibility": "Possess a minimum of Second Class Upper (2.1) in the first degree, or a Second Class Lower (2.2) with relevant industry experience"},
+     note="You need your NYSC certificate, five O'level credits with English and maths, a local government letter and a verified NIN: verify the NIN first, it can take days. Choose a course at a university on the Fund's list. "
+          "UK doctorates are split between the UK and the Fund's university in Kaduna. One application only: a second one disqualifies you")
+call("inlaks-scholarship", "Inlaks Scholarship 2027", "Inlaks Shivdasani Foundation", "https://onlineapplication.inlaksfoundation.org/Application/IndexTemp",
+     host=["GB", "US"] + EEA, levels=["master", "phd"], who=["IN"], kind="foundation", full=True, amount=(120000, 120000, "USD", "total"), covers=["tuition", "living", "travel", "insurance"], age=30,
+     closes="The last day to submit your application is till 12:00pm (afternoon) on 31st March 2027",
+     says={"name": "Inlaks Scholarships are awarded across a wide range of subjects to young Indian graduates",
+           "amount": "covers tuition fees, living expenses, one-way travel, visa and health allowance, up to USD 120,000",
+           "eligibility": "The applicant must be an Indian passport holder who is resident in India at the time of application"},
+     note="You need the university's offer before you apply, and marks of 65% (arts, social sciences, law) or 70% (science, maths). The form is done in one sitting: it can't be saved")
+
 # ---------- the United States ----------
 call("wesleyan-african-scholars", "Wesleyan African Scholars Program", "Wesleyan University", "https://www.wesleyan.edu/admission/informationfor/international.html",
      host=["US"], levels=["bachelor"], who="africa", full=True, covers=["tuition", "stipend"], closes="Regular Decision – January 15, 2027", how="automatic",
@@ -1339,6 +1357,51 @@ call("hbku-masters", "Master's scholarships at Hamad Bin Khalifa University", "H
      says={"name": "Scholarship Guidelines for HBKU Graduate Programs", "amount": "International Master’s 7,000 QAR 84,000 QAR 21 months",
            "eligibility": "You are considered for scholarships during the admissions process; no separate application is needed"},
      note="60% to 75% off tuition, and monthly pay for 21 months for selected students. Law and economics master's have no tuition waiver")
+NTU = "https://www.ntu.edu.sg/admissions/graduate/"
+call("ntu-research-scholarship", "NTU Research Scholarship", "Nanyang Technological University, Singapore", NTU + "financialmatters/scholarships/rss",
+     host=["SG"], levels=["master", "phd"], also=[NTU + "radmissionguide"], fields=["engineering", "ict", "natural_sciences", "business_law"], full=True,
+     amount=(2900, 3000, "SGD", "per_month"), covers=["tuition", "stipend"], only="degrees by research, with a thesis", at="Nanyang Technological University",
+     closes="August (Semester 1) 1 October 31 January", year=("31 January", 2027),
+     says={"name": "The NTU Research Scholarship is awarded to outstanding graduate students for research",
+           "amount": "In addition to the monthly stipend, the award also covers the annual tuition fee",
+           "eligibility": "You are eligible for this scholarship if you are a local or international student seeking admission as a full-time candidate pursuing a Graduate Research programme at NTU"},
+     note="Ask for it inside your application for the place. S$3,000 a month for a PhD, S$2,900 for a master's by research, and nothing to pay back in work. Citizens of the countries it lists, Ethiopia, Uganda and Tanzania among them, "
+          "who have always lived there don't pay the S$50 application fee. Arts, social sciences, communication, medicine and international studies have closed for this year")
+call("uiii-scholarship", "UIII Scholarship for master's students", "Universitas Islam Internasional Indonesia (UIII)", "https://admissions.uiii.ac.id/home/en",
+     host=["ID"], levels=["master"], fields=["social_sciences", "business_law", "arts_humanities", "ict"], age=35, opens="2027-04-22", covers=["tuition"],
+     closes="22 – 29 Apr 2027 Scholarship Application Period", place="31 Mar 2027 Admissions Deadline",
+     says={"name": "UIII Scholarship", "eligibility": "This scholarship is intended for Indonesian and International students pursuing Master's program offered at UIII"},
+     note="Only for people without a master's degree yet. Its guide, on the same page, says what it pays. Applying for the place costs 50 US dollars and needs TOEFL iBT 80 or IELTS 6.0, unless you studied in English")
+QU = "https://www.qu.edu.qa/en-us/"
+QU_HOW = "Apply for the place by that day at Qatar University's admissions portal: the department then puts forward the ones it admits, after an interview. You study full-time and can't hold a job. "
+call("qatar-university-masters", "Full Scholarship Package for master's students at Qatar University", "Qatar University", QU + "newsroom/newsdetails/33938",
+     host=["QA"], levels=["master"], fields=["health", "ict", "natural_sciences", "engineering"], full=True, amount=(10000, 10000, "QAR", "per_month"), covers=["tuition", "stipend", "housing", "travel", "insurance"],
+     course="public health, nutrition, biomedical sciences, pharmacy, computing, computer science, materials science",
+     closes="The application period for the Fall 2027 semester runs until Sunday, 28 February 2027",
+     says={"name": "The Full Scholarship Package combines a full tuition waiver with a monthly financial stipend",
+           "amount": "International students receiving the Full Scholarship Package also benefit from a monthly housing allowance of QAR 4,000, in addition to airfare and healthcare",
+           "eligibility": "international students are eligible to apply for the Full Scholarship Package only"},
+     note=QU_HOW + "QAR 6,000 a month and QAR 4,000 for housing. Only for six master's: public health, nutrition, biomedical sciences, pharmacy, computing, and materials science")
+call("qatar-university-phd", "Full Scholarship Package for PhD students at Qatar University", "Qatar University", QU + "newsroom/newsdetails/33938",
+     host=["QA"], levels=["phd"], fields=["health", "ict", "natural_sciences", "engineering"], full=True, amount=(14000, 14000, "QAR", "per_month"), covers=["tuition", "stipend", "housing", "travel", "insurance"],
+     course="health sciences, public health, biology, environmental science, computer science, computer engineering, electrical engineering, civil engineering",
+     closes="The application period for the Fall 2027 semester runs until Sunday, 28 February 2027",
+     says={"name": "The Full Scholarship Package combines a full tuition waiver with a monthly financial stipend",
+           "amount": "PhD level: QAR 20,000 for Qatari students. QAR 10,000 for non-Qatari students residing in the State of Qatar. QAR 10,000 for international students",
+           "eligibility": "international students are eligible to apply for the Full Scholarship Package only"},
+     note=QU_HOW + "QAR 10,000 a month and QAR 4,000 for housing. Only for PhDs in health sciences, biological and environmental sciences, computer science, and computer, electrical or civil engineering")
+call("kfupm-undergraduate", "Scholarship Program for Undergraduate Students at KFUPM", "King Fahd University of Petroleum and Minerals", "https://ses.kfupm.edu.sa/scholarships",
+     host=["SA"], levels=["bachelor"], fields=["engineering", "ict", "natural_sciences", "business_law"], category="tuition_discount", amount=(2000, 20000, "SAR", "per_year"), covers=["tuition"],
+     closes="Application deadline: 30 June 2027",
+     says={"name": "Scholarship Program for Undergraduate Students", "amount": "starting from 10% up to 100% of tuition fee",
+           "eligibility": "This scholarship is for international students (inside or outside the Kingdom) who are admitted to KFUPM on a full-time basis"},
+     note="The fee is SAR 20,000 a year, and the committee decides from your family's income and your marks. Apply for the place first: check on the university's admissions page when that closes")
+call("kfupm-masters-discount", "Vision 2030 Destination KSA Discount for master's students at KFUPM", "King Fahd University of Petroleum and Minerals", "https://ms.kfupm.edu.sa/",
+     host=["SA"], levels=["master"], fields=["engineering", "ict", "natural_sciences", "business_law"], category="tuition_discount", off=25, covers=["tuition"], how="automatic", opens="2027-01-03",
+     closes="07 Feb 2027 Last Day for submitting Online Application and Uploading Documents",
+     says={"name": "Vision 2030 Destination KSA Discount", "amount": "Vision 2030 Destination KSA Discount: 25% for international students",
+           "eligibility": "Open to Saudi and International students of both genders"},
+     note="For the project-based master's degrees. Registering in the early cycle takes another 25% off")
 call("khalifa-bachelor", "Scholarships for international students: bachelor's", "Khalifa University", "https://www.ku.ac.ae/scholarships-undergraduate", host=["AE"], levels=["bachelor"],
      also=["https://www.ku.ac.ae/undergraduate-admissions"], fields=["engineering", "ict", "natural_sciences"], category="fee_waiver", how="automatic", covers=["tuition"],
      closes="Applications will be accepted until 1 February 2027",
