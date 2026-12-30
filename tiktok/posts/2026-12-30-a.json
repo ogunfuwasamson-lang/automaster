@@ -1,0 +1,83 @@
+{
+  "id": "2026-12-30-a",
+  "format": "tips",
+  "modelled_on": "ReelFarm library: \"8 BRUTALLY honest premed tips that no advisor will tell you\" (10.9M views, 790K saves)",
+  "accent": "#ffd166",
+  "title": "7 honest tips for applying to a master's in Sweden by mid-January",
+  "caption": "applying for a master's in sweden? you apply once, on universityadmissions.se, and pick up to four programmes in order. the main round for autumn 2027 closes in mid-january (KTH's programmes close 15 january 2027), and non-EU/EEA applicants pay a SEK 900 fee by its own deadline 🇸🇪 from ivyward's sweden guide and programme data checked on 28 november 2026. dates can move, so check universityadmissions.se for the exact date\n\n#studyinsweden #sweden #mastersabroad #universityadmissions #swedishinstitute #studyabroad #internationalstudents #studytok",
+  "facts": "Site guide tryivyward.com/guides/study-in-sweden (src/content/guides/wave3.ts on main, updated 1 Nov 2026, source universityadmissions.se fee page; page 200 on 30 Dec 2026): apply centrally through universityadmissions.se, up to four master's programmes in priority order; upload transcripts, degree certificate, English proof and any programme-specific documents; non-EU/EEA applicants pay a SEK 900 application fee by the fee deadline or the application counts as late; main autumn round usually opens mid-October and closes mid-January, results late March or early April; tuition set by each university for non-EU/EEA students, plus living costs, proof of funds needed for the residence permit; Swedish Institute Scholarships for Global Professionals cover tuition, a living allowance, travel and insurance for professionals from eligible countries; university tuition-fee waivers and scholarships usually applied for alongside admission. Site guide wave9.ts (scholarships-closing-january-to-march-2027): Swedish Institute: university application by 15 January 2027, SI from 9 to 25 February 2027. Ivyward find_programmes 30 Dec 2026: KTH MSc Cybersecurity and MSc Chemical Engineering for Energy and Environment, next deadline 15 Jan 2027 (checked 28 Nov 2026). Ivyward scholarship_deadlines 30 Dec 2026: SISGP status soon, university application mid-January 2027, SI application in February. features.ts finding-programs (free shortlist), funding (fee waivers asked for before you pay, you approve every request).",
+  "photos": "Unsplash (Unsplash License): Tom Podmore (Stockholm waterfront, summer morning), No Revisions, Maddi Bazzocco, Hatim Champeli, FOTOGRAFÍA EDITORIAL, ThePowerCouple (Uppsala Cathedral), Andreas M (Stockholm from the air)",
+  "alt": [
+    "The Stockholm waterfront on a sunny morning, with the text: 7 honest tips for a master's in Sweden. The main round closes in mid-January.",
+    "Tip 1: one application, up to four programmes. Apply on universityadmissions.se and list up to four master's programmes in order of preference. Photo of a hand with sticky notes beside a laptop.",
+    "Tip 2: the deadline is mid-January. The main round for autumn 2027 closes in mid-January. KTH's programmes close on 15 January 2027. Photo of a January calendar.",
+    "Tip 3: the fee has its own deadline. Non-EU/EEA applicants pay SEK 900. If it arrives late, your application counts as late. Photo of a laptop keyboard in the dark.",
+    "Tip 4: upload every document. Transcripts, degree certificate, English proof, and anything your programme asks for. Photo of a woman with a folder at a wooden desk with a laptop.",
+    "Tip 5: get a free shortlist on Ivyward, with Ivyward's Sweden guide on a phone.",
+    "Tip 6: ask about funding now. University tuition waivers are usually applied for with your admission. The Swedish Institute scholarship needs the university application by 15 January 2027, then its own form from 9 to 25 February. Photo of Uppsala Cathedral by the river.",
+    "Tip 7: plan for results and money. Results come in late March or early April. Non-EU/EEA students pay tuition and need proof of funds for the residence permit. Photo of Stockholm from the air."
+  ],
+  "slides": [
+    {
+      "type": "hook",
+      "text": "7 *honest* tips for a master's in sweden",
+      "sub": "the main round closes in mid-january.",
+      "image": "https://images.unsplash.com/photo-1667382988243-6a1e5e85224e?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "1. one application, four choices",
+      "body": "you apply once, on universityadmissions.se.\nlist up to four master's programmes, in the order you want them.",
+      "image": "https://images.unsplash.com/photo-1608048608477-30389696fdc1?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "2. the deadline is mid-january",
+      "body": "the main round for autumn 2027 closes in mid-january.\nKTH's programmes close on 15 january 2027.",
+      "image": "https://images.unsplash.com/photo-1543168256-4ae2229821f1?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "3. the fee has its own deadline",
+      "body": "non-EU/EEA applicants pay SEK 900.\nif the fee arrives late, your application counts as late.",
+      "image": "https://images.unsplash.com/photo-1657195588910-e9fa662ab92d?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "4. upload every document",
+      "body": "transcripts.\ndegree certificate.\nenglish proof.\nanything your programme asks for.",
+      "image": "https://images.unsplash.com/flagged/photo-1765650113679-43ba631afde1?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "app",
+      "heading": "5. get a free shortlist",
+      "labels": [
+        "programmes you can realistically get into",
+        "fee waivers asked for before you pay",
+        "you approve every request"
+      ],
+      "image": {
+        "shot": {
+          "url": "https://tryivyward.com/guides/study-in-sweden",
+          "width": 390,
+          "height": 693,
+          "scale": 3,
+          "scrollY": 0,
+          "wait": 1500
+        }
+      }
+    },
+    {
+      "type": "tip",
+      "heading": "6. ask about funding now",
+      "body": "university tuition waivers are usually applied for with your admission.\nthe swedish institute scholarship needs your university application by 15 january, then its own form from 9 to 25 february.",
+      "image": "https://images.unsplash.com/photo-1565560665357-03c4546f0e69?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "7. plan for results and money",
+      "body": "results come in late march or early april.\nnon-EU/EEA students pay tuition, and need proof of funds for the residence permit.",
+      "image": "https://images.unsplash.com/photo-1578004771849-96788f5354ce?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "id": "2026-12-30-b",
+  "format": "grid",
+  "modelled_on": "ReelFarm library: \"How to study smart...\" (807.9K views), 2x2 photo grid hook, then clean cards with arrow bullets",
+  "title": "Chemical engineering masters closing between 5 and 15 January",
+  "caption": "chemical engineering master's with deadlines between 5 and 15 january ⚗️ dates checked by ivyward on 28 november 2026. dates can move, so check each programme's official page before you apply\n\n#chemicalengineering #engineering #mastersabroad #studyineurope #studyinsweden #studyinuk #internationalstudents #studytok",
+  "facts": "Ivyward find_programmes (chemical engineering, master's), 30 Dec 2026, all checked 28 Nov 2026: Aalto University Master's Programme in Chemical and Metallurgical Engineering, MSc (Tech), Finland, next deadline 5 Jan 2027, tuition USD 18,600 a year, full funding possible, GRE unknown; Imperial College London MSc Advanced Chemical Engineering and MSc Advanced Chemical Engineering with Biotechnology, 6 Jan 2027, tuition USD 61,945 a year, full funding rare, GRE not required; KTH Royal Institute of Technology MSc Chemical Engineering for Energy and Environment, Sweden, 15 Jan 2027, tuition USD 18,800 a year, full funding possible, GRE not required, English-medium letter case by case. Left out: University of Strathclyde MEng (undergraduate integrated route, no official page), Hamburg, UBC, Delft (March and April deadlines). features.ts finding-programs (free shortlist).",
+  "photos": "Unsplash (Unsplash License): CDC, Vedrana Filipović, Johan Putter (two)",
+  "alt": [
+    "Four photos: a gloved hand pipetting into vials, a glass flask on a periodic table, refinery towers, and white industrial storage tanks, with the text: chemical engineering masters closing 5 to 15 January",
+    "Finland, Aalto University: Master's in Chemical and Metallurgical Engineering, closes 5 January 2027. Tuition is about 18,600 US dollars a year. Full funding is possible.",
+    "UK, Imperial College London: MSc Advanced Chemical Engineering, also with Biotechnology, closes 6 January 2027. Tuition is about 61,900 US dollars a year. The GRE is not required. Full funding is rare.",
+    "Sweden, KTH Royal Institute of Technology: MSc Chemical Engineering for Energy and Environment, closes 15 January 2027. Tuition is about 18,800 US dollars a year. The GRE is not required. An English-medium letter is decided case by case. Full funding is possible.",
+    "Do this now: open each official page, check the deadline for your start date, check the English rules, and ask about funding before you pay a fee."
+  ],
+  "slides": [
+    {
+      "type": "hook",
+      "text": "chemical engineering masters closing *5 to 15 january*",
+      "images": [
+        "https://images.unsplash.com/photo-1582560475093-ba66accbc424?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600",
+        "https://images.unsplash.com/photo-1628864005140-7770b9b8e7dd?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600",
+        "https://images.unsplash.com/photo-1794097546246-1af666772647?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600",
+        "https://images.unsplash.com/photo-1794096638954-82940486946d?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+      ]
+    },
+    {
+      "type": "card",
+      "title": "finland: aalto university",
+      "kicker": "chemical and metallurgical engineering, MSc (tech)",
+      "items": [
+        "closes *5 january 2027*",
+        "tuition about $18,600 a year",
+        "full funding is possible"
+      ],
+      "note": "the soonest one on this list",
+      "bodySize": 46
+    },
+    {
+      "type": "card",
+      "title": "UK: imperial college london",
+      "kicker": "MSc advanced chemical engineering (also with biotechnology)",
+      "items": [
+        "closes *6 january 2027*",
+        "tuition about $61,900 a year",
+        "no GRE needed",
+        "full funding is rare"
+      ],
+      "note": "two courses, same deadline",
+      "bodySize": 46
+    },
+    {
+      "type": "card",
+      "title": "sweden: KTH",
+      "kicker": "MSc chemical engineering for energy and environment",
+      "items": [
+        "closes *15 january 2027*",
+        "tuition about $18,800 a year",
+        "no GRE needed",
+        "english-medium letter: case by case",
+        "full funding is possible"
+      ],
+      "note": "you apply on universityadmissions.se",
+      "bodySize": 44
+    },
+    {
+      "type": "card",
+      "title": "do this now",
+      "kicker": "before you apply anywhere",
+      "items": [
+        "open each programme's official page",
+        "check the deadline for *your* start date",
+        "check the english rules",
+        "ask about funding before you pay a fee"
+      ],
+      "note": "a free shortlist of programmes on tryivyward.com",
+      "bodySize": 44
+    }
+  ]
+}
