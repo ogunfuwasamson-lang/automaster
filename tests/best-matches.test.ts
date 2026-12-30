@@ -63,6 +63,9 @@ describe("the two scholarships", () => {
     // it doesn't pay for living there, so it's never offered in a part of the world they didn't choose
     expect(pickAwards([award({ id: "hu" }), second, { ...ghent, outside: "Belgium" }], today).map((r) => r.id)).toEqual(["hu", "se"]);
   });
+  it("ends with what has changed about applying", () => {
+    expect(awardLine(award({ headsUp: "Its aid form is closed until about 15 January. Send the ISFAA form instead." }))).toMatch(/\. Its aid form is closed until about 15 January\. Send the ISFAA form instead\.$/);
+  });
   it("says what's left to pay, and that living costs stay theirs", () => {
     const line = awardLine(award({ full: false, amountUsd: null, off: 100, automatic: true, pays: "no tuition", covers: ["tuition"], who: "For citizens of Ethiopia and some other countries." }));
     expect(line).toBe("You'd pay no tuition. For citizens of Ethiopia and some other countries. A place is all you need, but you'd still pay your own living costs.");

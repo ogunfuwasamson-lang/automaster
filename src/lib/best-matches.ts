@@ -6,7 +6,7 @@ import { calledFrom } from "@/lib/names";
 import { cleanName, cleanSchool } from "@/lib/match-rules";
 import { standing, type Round } from "@/lib/deadline";
 import { instantMatches } from "@/lib/matches";
-import { asksFor, type CatalogRow, isoOf, onlyFor, paysOnly, percentOff, placeBy, wantsOf } from "@/lib/funding-catalog";
+import { asksFor, type CatalogRow, headsUp, isoOf, onlyFor, paysOnly, percentOff, placeBy, wantsOf } from "@/lib/funding-catalog";
 import { bestAwards, openAwards, place, placeAwards, studentSchools, type CatalogMatch } from "@/lib/funding-match";
 import { bestEmail, bestText, kept, pickAwards, pickProgrammes, type Best, type BestAward, type BestProgramme } from "@/lib/best-rules";
 import { emailHtml } from "@/lib/email-layout";
@@ -82,7 +82,7 @@ export async function bestFor(userId: string, now = new Date()): Promise<{ best:
   const byId = new Map(matches.map((m) => [m.row.id, m]));
   const extra = await details(matches.map((m) => m.row.id));
   const { workYears } = wantsOf(like, [], today);
-  const chosen = pickAwards(matches.map((m) => awardOf(m, extra.get(m.row.id), from, workYears ?? null)), today);
+  const chosen = pickAwards(matches.map((m) => awardOf(m, extra.get(m.row.id), from, workYears ?? null, today)), today);
   return {
     best: { first: calledFrom(row.portal_details, p.identity.full_name || (row.full_name as string | null), p.identity.citizenship), programmes, awards: chosen, setup, subject: !setup && !programmes.length && !searchFields(p).length, doubt: levelDoubt(p, today) },
     placed: rows.some((a) => PLACED.includes(a.status)),
@@ -97,7 +97,7 @@ async function details(ids: string[]): Promise<Map<string, Extra>> {
   return new Map(((data ?? []) as Extra[]).map((x) => [x.id, x]));
 }
 
-function awardOf(m: CatalogMatch, x: Extra | undefined, iso: string | null, workYears: number | null): BestAward {
+function awardOf(m: CatalogMatch, x: Extra | undefined, iso: string | null, workYears: number | null, today: string): BestAward {
   const r: CatalogRow = m.row;
   const mine = iso && r.nationalities.includes(iso) ? place(iso) : null;
   return {
@@ -111,6 +111,7 @@ function awardOf(m: CatalogMatch, x: Extra | undefined, iso: string | null, work
     amountUsd: r.amount_usd,
     off: percentOff(r),
     pays: paysOnly(r),
+    headsUp: headsUp(r, today),
     covers: x?.covers ?? [],
     who: mine ? `For citizens of ${mine}${r.nationalities.length > 1 ? " and some other countries" : ""}.` : r.nationalities.length || r.intl_eligible !== true ? null : "Open to international students.",
     score: m.score,

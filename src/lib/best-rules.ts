@@ -6,7 +6,7 @@ import { shortName } from "@/lib/school-name";
 
 // sure false: the school's own page hasn't confirmed the date. form: the date is only its scholarships' (lib/deadline standing)
 export type BestProgramme = { id: string | null; name: string; school: string; country: string | null; deadline: string | null; sure?: boolean; form?: boolean; fit: number | null; funding: string | null };
-export type BestAward = { id: string; name: string; sponsor: string | null; at?: string | null; where?: string | null; deadline: string | null; opens: string | null; place?: string | null; full: boolean; amountUsd: number | null; off?: number | null; pays?: string | null; covers: string[]; who: string | null; score: number; needs?: string | null; only?: string | null; nominated?: boolean; anytime?: boolean; automatic?: boolean; outside?: string | null };
+export type BestAward = { id: string; name: string; sponsor: string | null; at?: string | null; where?: string | null; deadline: string | null; opens: string | null; place?: string | null; full: boolean; amountUsd: number | null; off?: number | null; pays?: string | null; headsUp?: string | null; covers: string[]; who: string | null; score: number; needs?: string | null; only?: string | null; nominated?: boolean; anytime?: boolean; automatic?: boolean; outside?: string | null };
 export type Best = {
   first: string | null;
   programmes: BestProgramme[];
@@ -87,6 +87,7 @@ export function awardLine(a: BestAward): string {
     a.nominated ? "Your own country has to nominate you too, and it can close earlier." : "",
     a.pays && !a.full ? "A place is all you need, but you'd still pay your own living costs." : a.automatic ? "It's decided from your application for a place, so there's no extra form." : "",
     a.outside ? `It's in ${a.outside}, outside the places you chose, but it pays for everything.` : "",
+    a.headsUp ?? "",
   ]
     .filter(Boolean)
     .join(" ");

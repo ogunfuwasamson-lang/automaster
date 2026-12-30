@@ -147,6 +147,11 @@ export function asksFor(r: Pick<CatalogRow, "requirements">, w: Pick<Wants, "wor
 // "40% off tuition", for an award stated that way
 // a lower fee that comes with the passport: anyone from a listed country who gets a place has it ("no tuition")
 export const paysOnly = (r: Pick<CatalogRow, "details">): string | null => (typeof r.details?.pays === "string" && r.details.pays ? r.details.pays : null);
+// something about applying that only holds for a while (a college's aid form is switched off), and the last day to say it
+export function headsUp(r: Pick<CatalogRow, "details">, today: string): string | null {
+  const h = r.details?.heads_up as { text?: unknown; until?: unknown } | null | undefined;
+  return typeof h?.text === "string" && typeof h.until === "string" && today <= h.until ? h.text : null;
+}
 export const percentOff = (r: Pick<CatalogRow, "details">): number | null => (typeof r.details?.percent_off === "number" ? r.details.percent_off : null);
 export const onlyFor = (r: Pick<CatalogRow, "requirements">): string | null => (typeof r.requirements?.only_for === "string" ? r.requirements.only_for : null);
 // the last day to apply for the place itself, when the award wants that first and its own form closes later: sweden's

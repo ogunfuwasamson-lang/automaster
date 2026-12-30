@@ -359,7 +359,7 @@
   "publisher": "each funder's or university's official page",
   "source_type": "manual",
   "terms": "facts quoted from each official page; every quote and closing date is confirmed on the live page at each run",
-  "collected_at": "2026-12-30T12:38:45+00:00",
+  "collected_at": "2026-12-30T12:46:09+00:00",
   "records": 283,
   "rejected": 0,
   "by_status": {
@@ -379,7 +379,7 @@
   },
   "needs_review": 0,
   "intl_eligible": 283,
-  "sha256": "396482d0d1a2b2d39140b8a16b87ab6ce8973fd8294b4218b5dfbbc5363d2ef9",
+  "sha256": "e8dccfe912b29569ad26af3794674dbecff8b1614c636ec8904255449c50a7d3",
   "parts": 1
  },
  "prodigy": {

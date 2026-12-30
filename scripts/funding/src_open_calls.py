@@ -47,7 +47,7 @@ SHORT = {m[:3]: m for m in ["January", "February", "March", "April", "May", "Jun
 
 
 def call(ref, name, sponsor, url, *, host, levels, closes, says, who="world", fields=("any",), kind="university", category="scholarship",
-         full=None, amount=None, covers=(), opens=None, apply_url=None, also=(), without=(), note=None, how="direct", at=None, same=(), year=None, taught=None, varies=False, only=None, age=None, personal=False, course=None, place=None, off=None, pays=None):
+         full=None, amount=None, covers=(), opens=None, apply_url=None, also=(), without=(), note=None, how="direct", at=None, same=(), year=None, taught=None, varies=False, only=None, age=None, personal=False, course=None, place=None, off=None, pays=None, aid=None):
     """who: "world" (anyone from outside the host country), "africa", a list of country codes, or ("between", a, b): the
     countries the page names between those two phrases. closes: the page's own sentence with the closing date in it, or None
     when awards are made automatically. says: the page's own words for the name, the amount and who it's for. at: the
@@ -65,11 +65,18 @@ def call(ref, name, sponsor, url, *, host, levels, closes, says, who="world", fi
     and after it the award is only for those who already applied. off: how much of the tuition it takes off, in per cent, when
     the page says it another way than "50%" or "full tuition" ("covers the tuition fee", "about half"): the quote for the
     amount has to say it. pays: for a lower fee that comes with the passport and a place, with nothing to win: what's left to
-    pay, read after "You'd pay" ("no tuition"). Only where that's little: every figure in it has to be in a quote."""
+    pay, read after "You'd pay" ("no tuition"). Only where that's little: every figure in it has to be in a quote. aid: this
+    college asks for the CSS Profile, and what a student does while that form is closed (CSS below)."""
     CALLS.append(dict(ref=ref, name=name, sponsor=sponsor, url=url, host=list(host), levels=list(levels), closes=closes, says=says, who=who,
                       fields=list(fields), kind=kind, category=category, full=full, amount=amount, covers=list(covers), opens=opens,
-                      apply_url=apply_url, also=list(also), without=list(without), note=note, how=how, same=list(same), year=year, taught=taught, varies=varies, only=only, age=age, personal=personal, course=course, place=place, off=off, pays=pays,
+                      apply_url=apply_url, also=list(also), without=list(without), note=note, how=how, same=list(same), year=year, taught=taught, varies=varies, only=only, age=age, personal=personal, course=course, place=place, off=off, pays=pays, aid=aid,
                       at=at or (sponsor if kind == "university" else None)))
+
+
+# the aid form most us colleges take was switched off after a break-in at the college board (november 2026). as long as its own
+# page says so, a student sent to one of those colleges is told, with what that college takes instead. the last date is when
+# we stop saying it whatever the page says
+CSS = ("https://cssprofile.collegeboard.org/", "We have temporarily disabled the CSS Profile system", "2027-01-20", "Its aid form, the CSS Profile, is closed until about 15 January")
 
 
 # ---------- the United Kingdom ----------
@@ -1113,31 +1120,36 @@ call("wesleyan-african-scholars", "Wesleyan African Scholars Program", "Wesleyan
      host=["US"], levels=["bachelor"], who="africa", full=True, covers=["tuition", "stipend"], closes="Regular Decision – January 15, 2027", how="automatic",
      says={"name": "Wesleyan African Scholars Program", "amount": "full scholarships for four years of undergraduate study",
            "eligibility": "Financial aid applicants who are citizens or permanent residents of any of Africa’s 54 countries will be considered"},
-     note="No separate form: apply for a place and ask for financial aid by the closing date")
+     note="No separate form: apply for a place and ask for financial aid by the closing date",
+     aid="Apply by the date anyway: Wesleyan also takes the ISFAA form, and says it's being flexible on every aid date")
 call("wesleyan-freeman-asian", "Wesleyan Freeman Asian Scholarship Program", "Wesleyan University", "https://www.wesleyan.edu/admission/informationfor/international.html",
      host=["US"], levels=["bachelor"], who=["CN", "HK", "ID", "JP", "MY", "PH", "SG", "KR", "TW", "TH", "VN"], full=True, covers=["tuition", "stipend"],
      closes="Regular Decision – January 15, 2027", how="automatic",
      says={"name": "Wesleyan Freeman Asian Scholarship Program", "amount": "full scholarships for four years of undergraduate study",
            "eligibility": "citizens or permanent residents of China, Hong Kong, Indonesia, Japan, Malaysia, the Philippines, Singapore, South Korea, Taiwan, Thailand, and Vietnam"},
-     note="No separate form: apply for a place and ask for financial aid by the closing date")
+     note="No separate form: apply for a place and ask for financial aid by the closing date",
+     aid="Apply by the date anyway: Wesleyan also takes the ISFAA form, and says it's being flexible on every aid date")
 # colleges that meet all the need a student can show, whatever their citizenship: the aid is asked for with the application
 NEED = "It isn't a full scholarship for everyone: the college works out what your family can pay and covers the rest. Ask for aid when you apply, not after"
 call("colgate-need", "Need-based aid for international students", "Colgate University", "https://www.colgate.edu/admission-aid/apply/international-applicants",
      host=["US"], levels=["bachelor"], category="grant", covers=["tuition", "housing", "living"], closes="Regular Decision Application Deadline: Jan. 15", year=2027,
      says={"name": "International Applicants", "amount": "Colgate meets 100% of demonstrated financial need for every admitted student, including those who would require a full financial package",
-           "eligibility": "To be considered for financial aid, international applicants must submit the CSS Profile by the application deadline"}, note=NEED)
+           "eligibility": "To be considered for financial aid, international applicants must submit the CSS Profile by the application deadline"}, note=NEED,
+     aid="Apply by the date anyway: the aid form is due by 1 February, and it's free this year")
 call("denison-need", "Need-based aid for international students", "Denison University", "https://denison.edu/campus/admission/international-applicant-financial-aid",
      host=["US"], levels=["bachelor"], category="grant", covers=["tuition", "housing", "living"], closes="Regular Decision: January 15", year=2027,
      says={"name": "International Applicant Financial Aid", "amount": "We meet 100% of all demonstrated need",
            "eligibility": "international students are eligible for the same"}, note=NEED + ". The aid form is free")
 call("lafayette-need", "Need-based aid for international students", "Lafayette College", "https://admissions.lafayette.edu/apply/international-students/",
      host=["US"], levels=["bachelor"], category="grant", covers=["tuition", "housing", "living"], closes="Regular Decision and Early Decision II applications are due by January 15", year=2027,
-     says={"name": "International Applicants", "amount": "need of all admitted students, both domestic and international"}, note=NEED)
+     says={"name": "International Applicants", "amount": "need of all admitted students, both domestic and international"}, note=NEED,
+     aid="Apply by the date anyway, then ask Lafayette about its own aid form")
 call("grinnell-need", "Need-based aid for international students", "Grinnell College", "https://www.grinnell.edu/admission/apply/international",
      host=["US"], levels=["bachelor"], category="grant", covers=["tuition", "housing", "living"], closes="RD Jan. 15 Jan. 15", year=2027,
      says={"name": "International Financial Aid Packaging Policy", "amount": "Grinnell is committed to meeting 100% of institutionally determined need for all admitted international students who complete a financial aid application by the deadline",
            "eligibility": "Outstanding international applicants may be considered for merit scholarships, regardless of their financial need profile"},
-     note=NEED + ". Applying is free, and so is Grinnell's own aid form")
+     note=NEED + ". Applying is free, and so is Grinnell's own aid form",
+     aid="Use the aid form in Grinnell's own portal instead")
 call("gettysburg-need", "Need-based aid for international students", "Gettysburg College", "https://www.gettysburg.edu/admissions-aid/international-students/financial-aid-international-students",
      host=["US"], levels=["bachelor"], category="grant", covers=["tuition", "housing", "living"], closes="Regular Decision: January 15", year=2027,
      says={"name": "Financial Aid", "amount": "We strive to meet the demonstrated financial need for all admitted international students"},
@@ -1147,12 +1159,14 @@ call("macalester-turck", "Charles J. Turck Presidential Honor Scholarship", "Mac
      closes="This is your deadline! Application Deadline Friday, January 15", year=2027,
      says={"name": "Charles J. Turck Presidential Honor Scholarship", "amount": "The scholarship ranges up to $40,000 USD per year",
            "eligibility": "Every international applicant is automatically considered for the Turck Scholarship"},
-     note="If you need more than that, ask for need-based aid with your application. The college's own form (ISAFA) stands in for the paid CSS Profile when its fee is hard for you")
+     note="If you need more than that, ask for need-based aid with your application. The college's own form (ISAFA) stands in for the CSS Profile",
+     aid="Apply for the place by the date anyway: Macalester has moved its date for the aid form to 31 January")
 call("st-olaf-international", "Grants and scholarships for international students", "St. Olaf College", "https://wp.stolaf.edu/financialaid/how-to-apply-for-financial-aid-international/",
      host=["US"], levels=["bachelor"], also=["https://wp.stolaf.edu/admissions/apply/"], category="tuition_discount", covers=["tuition"], closes="Regular Decision January 15", year=2027,
      says={"name": "International Student Grant", "amount": "Non-UWC students can receive up to 100% of tuition in St. Olaf institutional need based grants + merit scholarships",
            "eligibility": "Degree-seeking students are also automatically considered for international scholarships"},
-     note="It can pay the tuition, not your room and meals. Merit awards need no form; for a need-based grant, send the free ISFAA form")
+     note="It can pay the tuition, not your room and meals. Merit awards need no form; for a need-based grant, send the free ISFAA form",
+     aid="Send the ISFAA form instead, which St. Olaf also takes")
 call("whitman-need", "Need-based aid for international students", "Whitman College", "https://www.whitman.edu/admission-and-aid/applying-to-whitman/international-students/financial-aid",
      host=["US"], levels=["bachelor"], category="grant", covers=["tuition", "housing", "living"], also=["https://www.whitman.edu/admission-and-aid/applying-to-whitman/first-year-students/deadlines"],
      closes="Regular Decision: Jan. 15", year=2027,
@@ -1161,7 +1175,8 @@ call("whitman-need", "Need-based aid for international students", "Whitman Colle
      note=NEED + ". Whitman's own aid form is free. It says fewer than two in a hundred of the international students who need everything paid are offered a place")
 call("fandm-need", "Need-based aid for international students", "Franklin & Marshall College", "https://www.fandm.edu/apply/international-student-admission/",
      host=["US"], levels=["bachelor"], category="grant", covers=["tuition", "housing", "living"], closes="Regular Decision* January 15", year=2027,
-     says={"name": "International Student", "amount": "we will meet 100% of your institutionally determined financial need for all four years"}, note=NEED)
+     says={"name": "International Student", "amount": "we will meet 100% of your institutionally determined financial need for all four years"}, note=NEED,
+     aid="Send the Application for Financial Assistance instead, which the college also takes")
 call("depauw-rector", "Rector Scholarship and merit awards for international students", "DePauw University",
      "https://www.depauw.edu/admission-aid/apply/international-applicants/international-students/scholarships-and-financial-aid-for-international-students/",
      host=["US"], levels=["bachelor"], how="automatic", category="tuition_discount", covers=["tuition"], off=100, also=["https://www.depauw.edu/admission-aid/apply/international-applicants/application-checklist/"],
@@ -1174,12 +1189,14 @@ call("hobart-william-smith-merit", "Merit and need-based aid for international s
      amount=(None, 40000, "USD", "per_year"), also=["https://www.hws.edu/admissions/apply/international-students.aspx"], closes="Fall 2027 Regular Decision February 1, 2027",
      says={"name": "Financial Aid for International Students", "amount": "Merit scholarships are awarded at the time of admission and can be as much as $40,000 per year",
            "eligibility": "Highly competitive applicants may be considered for a full tuition scholarship"},
-     note="Everyone sends a form about their family's money. The colleges' own form (ISDOF) is free, if the CSS Profile's fee is hard for you")
+     note="Everyone sends a form about their family's money. The colleges' own form (ISDOF) stands in for the CSS Profile",
+     aid="Send the ISDOF form instead, which the college also takes")
 call("lake-forest-merit", "Merit award for international students", "Lake Forest College", "https://www.lakeforest.edu/admissions/financial-aid/financial-aid-for-international-students",
      host=["US"], levels=["bachelor"], how="automatic", covers=["tuition"], amount=(None, 37000, "USD", "per_year"), closes="Regular Decision - February 15", year=2027,
      says={"name": "Financial Aid for International Students", "amount": "International students offered admission may receive a merit-based award of up to $37,000 per year",
            "eligibility": "You may receive additional funds by applying for need-based financial aid"},
-     note="To ask for more because of need, send the College Board's CSS Profile by the same day. It has a fee")
+     note="To ask for more because of need, send the College Board's CSS Profile by the same day. It's free this year",
+     aid="You'd still have a month to send it")
 call("wooster-deans-scholar", "Dean's Scholar award", "The College of Wooster", "https://wooster.edu/scholarship-aid/merit-scholarships",
      host=["US"], levels=["bachelor"], how="automatic", covers=["tuition"], amount=(25000, 43000, "USD", "per_year"), also=["https://wooster.edu/admissions/international"],
      closes="Regular Decision ( Standard Timeline ) February 15", year=2027,
@@ -1190,7 +1207,8 @@ call("beloit-merit", "Merit scholarships for international students", "Beloit Co
      closes="Regular Decision January 15", year=2027,
      says={"name": "Merit Based Scholarships", "amount": "All international applicants are considered for merit scholarships that can total up to $50,000 per year",
            "eligibility": "additional financial assistance is available on a competitive basis"},
-     note="A few full-tuition awards go to strong applicants who also need the money. Beloit says it doesn't pay for everything. Its own aid form is free")
+     note="A few full-tuition awards go to strong applicants who also need the money. Beloit says it doesn't pay for everything. Its own aid form is free",
+     aid="Use the aid form on Beloit's own applicant page instead")
 call("luther-merit", "Academic merit scholarships for international students", "Luther College", "https://www.luther.edu/admission-aid/how-to-apply/international/financial-aid",
      host=["US"], levels=["bachelor"], how="automatic", covers=["tuition"], amount=(None, 39000, "USD", "per_year"), closes=None,
      says={"name": "Academic Merit Scholarships", "amount": "Current academic scholarships are valued at up to $39,000 per academic year",
@@ -1979,6 +1997,16 @@ def main():
                 dates[where] = {"opens_on": r["opens_on"], "deadline": r["deadline"], "words": c["closes"], "page": c["url"], "checked": TODAY.isoformat(), **filling(c, r)}
         else:
             records.append(r)
+    try:
+        shut = today <= CSS[2] and on_page(CSS[1], words_of(f, CSS[0]))
+    except (Blocked, HTTPError):
+        shut = today <= CSS[2]  # its page doesn't answer: nothing says the form is back
+    aid = {c["ref"]: c["aid"] for c in CALLS if c["aid"]}
+    for r in records:
+        if r["source_ref"] in aid:
+            said = f"{CSS[3]}. {aid[r['source_ref']]}"
+            r["details"] = {k: v for k, v in r["details"].items() if k != "heads_up"} | ({"heads_up": {"text": said + ".", "until": CSS[2]}} if shut else {})
+            r["description"] = ". ".join(x for x in ((r.get("description") or "").replace(f". {said}", "").replace(said, ""), said if shut else "") if x) or None
     for refs, url, words, until in CLOSED:
         try:
             said = on_page(words, words_of(f, url))
