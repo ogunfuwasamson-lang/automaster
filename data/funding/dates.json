@@ -40,26 +40,6 @@
   "page": "https://www.boell.de/en/scholarships",
   "words": "The online application portal opens on January 15, 2027, and closes on March 1, 2027"
  },
- "daad/a-10000124": {
-  "checked": "2026-12-30",
-  "deadline": "2027-03-01",
-  "fill": {
-   "application_mode": "direct",
-   "category": "scholarship",
-   "covers": [
-    "stipend"
-   ],
-   "description": "Good German is needed",
-   "details": {
-    "good_to_know": "Good German is needed",
-    "open_call": true
-   },
-   "evidence": {}
-  },
-  "opens_on": "2027-01-15",
-  "page": "https://www.boell.de/en/scholarships",
-  "words": "The online application portal opens on January 15, 2027, and closes on March 1, 2027"
- },
  "erasmusmundus/amase": {
   "checked": "2026-12-30",
   "deadline": "2027-02-15",
