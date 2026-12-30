@@ -7,7 +7,7 @@ import { cleanName, cleanSchool } from "@/lib/match-rules";
 import { instantMatches } from "@/lib/matches";
 import { asksFor, isoOf, onlyFor, percentOff, placeBy, wantsOf, type CatalogRow } from "@/lib/funding-catalog";
 import { bestAwards, openAwards, place, placeAwards, studentSchools, type CatalogMatch } from "@/lib/funding-match";
-import { bestEmail, bestText, pickAwards, pickProgrammes, type Best, type BestAward, type BestProgramme } from "@/lib/best-rules";
+import { bestEmail, bestText, kept, pickAwards, pickProgrammes, type Best, type BestAward, type BestProgramme } from "@/lib/best-rules";
 import { emailHtml } from "@/lib/email-layout";
 import { sendSystem, systemMailReady } from "@/lib/mailer";
 import { isOptedOut, unsubscribeUrl } from "@/lib/broadcast";
@@ -142,13 +142,7 @@ export async function sendBest(userId: string, o: { campaign: string; dry?: bool
   const { best, placed, picks } = await bestFor(userId, now);
   if (placed) return { skipped: "has an answer from a school already" };
   if (!best.setup && !best.programmes.length && !best.awards.length) return { skipped: "nothing to show yet" };
-  const said = {
-    setup: best.setup,
-    ...(best.doubt ? { doubt: true } : {}),
-    ...(best.subject ? { subject: true } : {}),
-    programmes: best.programmes.map(({ id, name, school, deadline }) => ({ id, name, school, deadline })),
-    awards: best.awards.map(({ id, name, deadline, place }) => ({ id, name, deadline, ...(place ? { place } : {}) })),
-  };
+  const said = kept(best);
   if (o.dry) return { setup: best.setup, programmes: best.programmes.length, awards: best.awards.length, email: mail, picks: { ...said, first: !!best.first, lines: best.awards.map((a) => a.who) } };
 
   // the two awards are on their Scholarships tab when they get there

@@ -197,6 +197,15 @@ export function bestText(b: Best, today: string, site: string, unsubscribe: stri
   return [m.headline, "", ...lines, m.footer, "", `Stop these emails: ${unsubscribe}`].join("\n");
 }
 
+// what's kept of a message that went out: enough for the WhatsApp one, sent later, to say the same (lib/whatsapp-server)
+export const kept = (b: Best) => ({
+  setup: b.setup,
+  ...(b.doubt ? { doubt: true } : {}),
+  ...(b.subject ? { subject: true } : {}),
+  programmes: b.programmes.map(({ id, name, school, deadline }) => ({ id, name, school, deadline })),
+  awards: b.awards.map(({ id, name, sponsor, at, deadline, place }) => ({ id, name, sponsor, ...(at ? { at } : {}), deadline, ...(place ? { place } : {}) })),
+});
+
 // what the WhatsApp message says: the names, the first date, and what to do next. one line each (Meta allows no line
 // breaks inside a value)
 export function bestWhatsApp(b: Pick<Best, "programmes" | "awards" | "setup">, today: string): { matches: string; awards: string; first: string; summary: string; next: string } {

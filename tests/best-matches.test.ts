@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { awardLine, bestEmail, bestText, bestWhatsApp, pickAwards, pickProgrammes, type Best, type BestAward, type BestProgramme, whoAndWhere } from "@/lib/best-rules";
+import { awardLine, bestEmail, bestText, bestWhatsApp, kept, pickAwards, pickProgrammes, type Best, type BestAward, type BestProgramme, whoAndWhere } from "@/lib/best-rules";
 import { matchesNudge, rankNudges, TEMPLATES } from "@/lib/whatsapp-rules";
 import { emailHtml } from "@/lib/email-layout";
 
@@ -184,6 +184,12 @@ describe("on WhatsApp", () => {
     expect(n.params[2]).toContain("Stipendium Hungaricum 2027/2028, Government of Hungary (closes 1 February)");
     expect(n.params[3]).toBe("15 January 2027");
     expect(n.params.join("")).not.toMatch(/\n|\t| {4}/);
+  });
+  it("says the same from what's kept of the email as from the picks themselves", () => {
+    const paid = { ...best, awards: [award({ name: "Doctoral Landscape Award", sponsor: "Engineering and Physical Sciences Research Council", at: "University of Leeds", place: "2027-01-20" }), ...best.awards.slice(1)] };
+    const later = JSON.parse(JSON.stringify(kept(paid))) as Best;
+    expect(bestWhatsApp(later, today)).toEqual(bestWhatsApp(paid, today));
+    expect(bestWhatsApp(later, today).awards).toContain("Doctoral Landscape Award, the University of Leeds (apply for the place by 20 January)");
   });
   it("uses the weekly update until Meta approves the new message", () => {
     const n = matchesNudge({ campaign: "c", ...best }, "Ada", today, new Set([TEMPLATES.weekly]))!;
