@@ -70,6 +70,7 @@ describe("matching a student to the funding catalog", () => {
   });
 
   it("says a year only when the award is paid by the year", () => {
+    expect(scoreMatch(row({ details: { pays: "no tuition", percent_off: 100 } }), ada).why).toContain("you'd pay no tuition");
     expect(scoreMatch(row({ amount_usd: 15_875, amount_period: "one_off" }), ada).why).toContain("worth about $15,900");
     expect(scoreMatch(row({ amount_usd: 12_960, amount_period: "per_year" }), ada).why).toContain("about $13,000 a year");
   });

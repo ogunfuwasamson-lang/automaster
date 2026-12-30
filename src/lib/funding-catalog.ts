@@ -145,6 +145,8 @@ export function asksFor(r: Pick<CatalogRow, "requirements">, w: Pick<Wants, "wor
 }
 // what it's for, when that's narrower than a level and a field: "programmes with a thesis". it can't be ticked off for them
 // "40% off tuition", for an award stated that way
+// a lower fee that comes with the passport: anyone from a listed country who gets a place has it ("no tuition")
+export const paysOnly = (r: Pick<CatalogRow, "details">): string | null => (typeof r.details?.pays === "string" && r.details.pays ? r.details.pays : null);
 export const percentOff = (r: Pick<CatalogRow, "details">): number | null => (typeof r.details?.percent_off === "number" ? r.details.percent_off : null);
 export const onlyFor = (r: Pick<CatalogRow, "requirements">): string | null => (typeof r.requirements?.only_for === "string" ? r.requirements.only_for : null);
 // the last day to apply for the place itself, when the award wants that first and its own form closes later: sweden's
@@ -280,6 +282,9 @@ export function scoreMatch(r: CatalogRow, w: Wants): { score: number; fit: Fit; 
   if (r.full_funding) {
     score += 4;
     why.push("fully funded");
+  } else if (paysOnly(r)) {
+    score += 3.5;
+    why.push(`you'd pay ${paysOnly(r)}`);
   } else if (percentOff(r) === 100) {
     // the whole fee, and sometimes an allowance beside it: worth more than the allowance alone would say
     score += 3.5;

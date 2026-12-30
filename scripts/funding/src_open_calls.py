@@ -20,6 +20,7 @@ import os
 import re
 import sys
 import warnings
+from datetime import date, timedelta
 from urllib.parse import urljoin
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -46,7 +47,7 @@ SHORT = {m[:3]: m for m in ["January", "February", "March", "April", "May", "Jun
 
 
 def call(ref, name, sponsor, url, *, host, levels, closes, says, who="world", fields=("any",), kind="university", category="scholarship",
-         full=None, amount=None, covers=(), opens=None, apply_url=None, also=(), without=(), note=None, how="direct", at=None, same=(), year=None, taught=None, varies=False, only=None, age=None, personal=False, course=None, place=None, off=None):
+         full=None, amount=None, covers=(), opens=None, apply_url=None, also=(), without=(), note=None, how="direct", at=None, same=(), year=None, taught=None, varies=False, only=None, age=None, personal=False, course=None, place=None, off=None, pays=None):
     """who: "world" (anyone from outside the host country), "africa", a list of country codes, or ("between", a, b): the
     countries the page names between those two phrases. closes: the page's own sentence with the closing date in it, or None
     when awards are made automatically. says: the page's own words for the name, the amount and who it's for. at: the
@@ -63,10 +64,11 @@ def call(ref, name, sponsor, url, *, host, levels, closes, says, who="world", fi
     for the place itself, when that comes before the scholarship's own closing date: it's the day a student has to work to,
     and after it the award is only for those who already applied. off: how much of the tuition it takes off, in per cent, when
     the page says it another way than "50%" or "full tuition" ("covers the tuition fee", "about half"): the quote for the
-    amount has to say it."""
+    amount has to say it. pays: for a lower fee that comes with the passport and a place, with nothing to win: what's left to
+    pay, read after "You'd pay" ("no tuition"). Only where that's little: every figure in it has to be in a quote."""
     CALLS.append(dict(ref=ref, name=name, sponsor=sponsor, url=url, host=list(host), levels=list(levels), closes=closes, says=says, who=who,
                       fields=list(fields), kind=kind, category=category, full=full, amount=amount, covers=list(covers), opens=opens,
-                      apply_url=apply_url, also=list(also), without=list(without), note=note, how=how, same=list(same), year=year, taught=taught, varies=varies, only=only, age=age, personal=personal, course=course, place=place, off=off,
+                      apply_url=apply_url, also=list(also), without=list(without), note=note, how=how, same=list(same), year=year, taught=taught, varies=varies, only=only, age=age, personal=personal, course=course, place=place, off=off, pays=pays,
                       at=at or (sponsor if kind == "university" else None)))
 
 
@@ -1151,6 +1153,49 @@ call("st-olaf-international", "Grants and scholarships for international student
      says={"name": "International Student Grant", "amount": "Non-UWC students can receive up to 100% of tuition in St. Olaf institutional need based grants + merit scholarships",
            "eligibility": "Degree-seeking students are also automatically considered for international scholarships"},
      note="It can pay the tuition, not your room and meals. Merit awards need no form; for a need-based grant, send the free ISFAA form")
+call("whitman-need", "Need-based aid for international students", "Whitman College", "https://www.whitman.edu/admission-and-aid/applying-to-whitman/international-students/financial-aid",
+     host=["US"], levels=["bachelor"], category="grant", covers=["tuition", "housing", "living"], also=["https://www.whitman.edu/admission-and-aid/applying-to-whitman/first-year-students/deadlines"],
+     closes="Regular Decision: Jan. 15", year=2027,
+     says={"name": "International Applicant Financial Aid", "amount": "Whitman will meet 100% of demonstrated need for international students who are offered admission",
+           "eligibility": "Whitman College provides both need-based and merit-based scholarships to assist international students in financing a college education"},
+     note=NEED + ". Whitman's own aid form is free. It says fewer than two in a hundred of the international students who need everything paid are offered a place")
+call("fandm-need", "Need-based aid for international students", "Franklin & Marshall College", "https://www.fandm.edu/apply/international-student-admission/",
+     host=["US"], levels=["bachelor"], category="grant", covers=["tuition", "housing", "living"], closes="Regular Decision* January 15", year=2027,
+     says={"name": "International Student", "amount": "we will meet 100% of your institutionally determined financial need for all four years"}, note=NEED)
+call("depauw-rector", "Rector Scholarship and merit awards for international students", "DePauw University",
+     "https://www.depauw.edu/admission-aid/apply/international-applicants/international-students/scholarships-and-financial-aid-for-international-students/",
+     host=["US"], levels=["bachelor"], how="automatic", category="tuition_discount", covers=["tuition"], off=100, also=["https://www.depauw.edu/admission-aid/apply/international-applicants/application-checklist/"],
+     closes="Regular Decision Feb. 1", year=2027,
+     says={"name": "Rector Scholarship", "amount": "the Rector scholarship provides full tuition scholarship",
+           "eligibility": "DePauw provides generous merit scholarships and financial aid grants to international students"},
+     note="There's no application fee. Full tuition goes to about the best five in a hundred applicants, and others can get part of it. For help based on need, send DePauw's own finances form with your application")
+call("hobart-william-smith-merit", "Merit and need-based aid for international students", "Hobart and William Smith Colleges",
+     "https://www.hws.edu/admissions/tuition-scholarships-and-aid/international-student-financial-aid.aspx", host=["US"], levels=["bachelor"], how="automatic", covers=["tuition"],
+     amount=(None, 40000, "USD", "per_year"), also=["https://www.hws.edu/admissions/apply/international-students.aspx"], closes="Fall 2027 Regular Decision February 1, 2027",
+     says={"name": "Financial Aid for International Students", "amount": "Merit scholarships are awarded at the time of admission and can be as much as $40,000 per year",
+           "eligibility": "Highly competitive applicants may be considered for a full tuition scholarship"},
+     note="Everyone sends a form about their family's money. The colleges' own form (ISDOF) is free, if the CSS Profile's fee is hard for you")
+call("lake-forest-merit", "Merit award for international students", "Lake Forest College", "https://www.lakeforest.edu/admissions/financial-aid/financial-aid-for-international-students",
+     host=["US"], levels=["bachelor"], how="automatic", covers=["tuition"], amount=(None, 37000, "USD", "per_year"), closes="Regular Decision - February 15", year=2027,
+     says={"name": "Financial Aid for International Students", "amount": "International students offered admission may receive a merit-based award of up to $37,000 per year",
+           "eligibility": "You may receive additional funds by applying for need-based financial aid"},
+     note="To ask for more because of need, send the College Board's CSS Profile by the same day. It has a fee")
+call("wooster-deans-scholar", "Dean's Scholar award", "The College of Wooster", "https://wooster.edu/scholarship-aid/merit-scholarships",
+     host=["US"], levels=["bachelor"], how="automatic", covers=["tuition"], amount=(25000, 43000, "USD", "per_year"), also=["https://wooster.edu/admissions/international"],
+     closes="Regular Decision ( Standard Timeline ) February 15", year=2027,
+     says={"name": "Dean's Scholar", "amount": "Dean's Scholar $25,000 – $43,000", "eligibility": "Eligible applicants are new entering domestic and international First-Year students"},
+     note="The college's own financial aid forms are free. Its full-tuition award for this year has closed")
+call("beloit-merit", "Merit scholarships for international students", "Beloit College", "https://www.beloit.edu/admission/tuition-aid/international-student-aid/",
+     host=["US"], levels=["bachelor"], how="automatic", covers=["tuition"], amount=(None, 50000, "USD", "per_year"), also=["https://www.beloit.edu/admission/apply/application-deadlines/"],
+     closes="Regular Decision January 15", year=2027,
+     says={"name": "Merit Based Scholarships", "amount": "All international applicants are considered for merit scholarships that can total up to $50,000 per year",
+           "eligibility": "additional financial assistance is available on a competitive basis"},
+     note="A few full-tuition awards go to strong applicants who also need the money. Beloit says it doesn't pay for everything. Its own aid form is free")
+call("luther-merit", "Academic merit scholarships for international students", "Luther College", "https://www.luther.edu/admission-aid/how-to-apply/international/financial-aid",
+     host=["US"], levels=["bachelor"], how="automatic", covers=["tuition"], amount=(None, 39000, "USD", "per_year"), closes=None,
+     says={"name": "Academic Merit Scholarships", "amount": "Current academic scholarships are valued at up to $39,000 per academic year",
+           "eligibility": "Students are automatically considered for academic merit scholarships"},
+     note="Need-based aid is decided from the same application, with no form and no closing date. A job on campus is guaranteed. The college puts a year's whole cost at about $78,700")
 call("iwu-merit", "Merit scholarships for international students", "Illinois Wesleyan University", "https://www.iwu.edu/international/scholarships.html",
      host=["US"], levels=["bachelor"], how="automatic", covers=["tuition"], also=["https://www.iwu.edu/international/admission.html"], amount=(None, 38000, "USD", "per_year"),
      closes="The preferred international application deadline for the fall semester is March 15th", year=2027,
@@ -1357,6 +1402,67 @@ call("hbku-masters", "Master's scholarships at Hamad Bin Khalifa University", "H
      says={"name": "Scholarship Guidelines for HBKU Graduate Programs", "amount": "International Master’s 7,000 QAR 84,000 QAR 21 months",
            "eligibility": "You are considered for scholarships during the admissions process; no separate application is needed"},
      note="60% to 75% off tuition, and monthly pay for 21 months for selected students. Law and economics master's have no tuition waiver")
+# austria charges citizens of the countries on its own list nothing, for the whole degree: only the students' union fee
+AT_NAME, AT_NOTE = "Tuition fee waiver for students from developing countries", "It lasts for the whole degree and there's nothing to win: a place is enough. You pay the students' union fee, about €26 a semester, and your own living costs. "
+call("wu-vienna-waiver", AT_NAME, "WU Vienna University of Economics and Business", "https://www.wu.ac.at/en/students/getting-organized/tuition-fees-students-union-oeh-dues",
+     host=["AT"], levels=["master"], fields=["business_law", "social_sciences"], category="fee_waiver", how="automatic", covers=["tuition"], off=100, pays="no tuition",
+     who=("between", "The permanent waiver of tuition fees applies to students from any of the following countries:", "Non-degree program students"),
+     also=["https://www.wu.ac.at/en/programs/application-and-admission/deadlines-rolling-admission"], closes="March 8, 2027 (23:59 CET) Deadline Priority deadline III",
+     says={"name": "tuition fees", "amount": "A permanent waiver of tuition fees is granted to degree program students who are citizens of one of the least developed countries according to the Tuition Fee Ordinance"},
+     note=AT_NOTE + "Its English-taught master's degrees take applications in batches. Apply as early as you can: WU warns that a late residence permit can cost you the start of the year")
+call("tu-wien-waiver", AT_NAME, "TU Wien", "https://www.tuwien.at/en/studies/admission/students-union-fee-and-tuition-fee/tuition-fee",
+     host=["AT"], levels=["master", "phd"], fields=["engineering", "ict", "natural_sciences"], category="fee_waiver", how="automatic", covers=["tuition"], off=100, pays="no tuition", opens="2027-01-16",
+     who=("between", "Only the ÖH fee is to be paid for the entire duration of studies.", "Other non-EU-countries"), also=["https://www.tuwien.at/en/studies/admission/academic-calendar"],
+     closes="Winter semester 2027/28 16 January until 15 July 2027",
+     says={"name": "Exemption, waiver and reimbursement of tuition fees", "amount": "are generally exempt from paying tuition fees"},
+     note=AT_NOTE + "Check the language: many of its master's degrees are taught in English, not all")
+call("vienna-waiver", AT_NAME, "University of Vienna", "https://studieren.univie.ac.at/en/studying-and-learning/financial-matters/amount-of-the-tuition-fee/students-union-fee",
+     host=["AT"], levels=["master", "phd"], category="fee_waiver", how="automatic", covers=["tuition"], off=100, pays="no tuition", opens="2027-03-01",
+     who=("between", "with citizenship from one of the following countries during the full duration of their studies.", "Exemption 2"),
+     also=["https://studieren.univie.ac.at/en/applying-for-a-programme/deadlines"], closes="Academic year 2027/28: 1 March to 6 April 2027",
+     says={"name": "Students from designated developing countries",
+           "amount": "The tuition fee is remitted for students with citizenship from one of the following countries during the full duration of their studies"},
+     note=AT_NOTE + "6 April is for master's degrees that choose their students. The others take applications from abroad from 31 May to 28 June")
+call("boku-waiver", AT_NAME, "BOKU University, Vienna", "https://boku.ac.at/en/studienservices/themen/studienbeitraege-foerderungen/hoehe-des-studienbeitrages",
+     host=["AT"], levels=["master", "phd"], fields=["agriculture", "natural_sciences", "engineering"], category="fee_waiver", how="automatic", covers=["tuition"], off=100, pays="no tuition", opens="2027-03-01",
+     who=("between", "irrespective of any tuition fee waivers.", "Non-degree programme students"), also=["https://boku.ac.at/en/studienservices/themen/zulassung"],
+     closes="from March 1 to May 31st for admission in the winter semester", year=2027,
+     says={"name": "waiver of tuition fees", "amount": "A permanent waiver of tuition fees is granted to degree programme students who are citizens of one of the least developed countries"},
+     note=AT_NOTE + "It teaches farming, forests, water, food and the environment. Check that your master's is taught in English")
+call("innsbruck-waiver", AT_NAME, "University of Innsbruck", "https://www.uibk.ac.at/en/admission-department/admission/tuition-fee-and-financial-support/",
+     host=["AT"], levels=["master", "phd"], category="fee_waiver", how="automatic", covers=["tuition"], off=100, pays="no tuition", varies=True, closes=None,
+     who=("between", "Least Developing countries »", "Students, who are enrolled in a joint study programme"),
+     says={"name": "Degree students from developing countries", "amount": "Degree students from developing countries are automatically exempted from paying tuition fees by the system"},
+     note=AT_NOTE + "The dates for autumn 2027 aren't out. For autumn 2026 people from outside Europe could apply from 1 April to 15 May")
+# flanders: students from the poorest countries pay what europeans do, where everyone else from outside europe pays far more
+GENT = "https://www.ugent.be/student/en/administration/tuition/tuition-fee-master-programme-not-advanced-and-masters-programme-in-teaching.htm/tuitionmasterteacher20272028.htm"
+# the countries in the first two columns of the oecd's list, less those that have left the least developed ones since
+LEAST = "AF AO BF BI KH CF TD KM CD DJ ER ET GM GN GW HT KI LS LR MG MW ML MR MZ MM NE RW SN SL SB SO SS SD TZ TL TG TV UG YE ZM KP SY".split()
+call("vub-european-fee", "European tuition fee for students from developing countries", "Vrije Universiteit Brussel", "https://www.vub.be/sites/default/files/2026-12/2026_Studiegeld_tarieven_NEER_2728_ENG.pdf",
+     host=["BE"], levels=["master"], category="tuition_discount", how="automatic", covers=["tuition"], off=70, who=LEAST, pays="€1,229.70 a year, what Europeans pay",
+     course="biomedical engineering, photonics, optics, marine science, oceanography, aquatic science, limnology",
+     only="the master's degrees in biomedical engineering, photonics engineering, and marine and lacustrine science",
+     also=["https://www.vub.be/en/studying-vub/apply-and-enrol-vub/admission-requirements-and-deadlines/when-can-you-apply"], closes="apply before 1 April 2027 (last day: 31 March)",
+     says={"name": "Tuition Fee under EEA Rate", "amount": "fixed amount € 317,70 + € 15,20 per ECTS = € 1229,70", "eligibility": "Students from countries listed in the 2 left columns of the OECD/DAC list"},
+     note="Nothing to win: a place is enough. You'd still pay your own living costs. Everyone else from outside Europe pays about €5,300 a year or more")
+call("ghent-european-fee", "European tuition fee for students from developing countries", "Ghent University", GENT, host=["BE"], levels=["master"], category="tuition_discount", how="automatic",
+     covers=["tuition"], off=90, pays="€1,229.70 a year instead of €12,557.70", year=2027, closes="Students who need a visa Students who don’t need a visa Start up online application October - March October - May Submit application Before 1 APRIL",
+     who=("between", "(per capita GNI < $1005 in 2010)", "$"),
+     also=["https://www.ugent.be/student/nl/administratie/studiegeld/oeso-dac/list-of-developing-countries-from-2027-28.pdf", "https://www.ugent.be/prospect/en/administration/application/application-degree/deadlines.htm"],
+     says={"name": "Tuition Fee for EEA-students and non-EEA-students who pay the same tuition fee as EEA-students", "amount": "€ 317.70 fixed amount + € 15.20 per credit. For 60 credits: € 1229.70",
+           "eligibility": "Student from OESO/DAC recognised developing country (lowest 2 categories)",
+           "full fee": "For all new enrolments in the AY 2027-2028 € 317.70 fixed amount + € 103.20 per credit + € 100.80 per credit For 60 credits: € 12557.70"},
+     note="Nothing to win: a place is enough. You'd still pay your own living costs. Your whole application, with your degree already verified, has to be in before 1 April. Some master's degrees close earlier, so check yours")
+KUL_SCI = "https://www.kuleuven.be/scholarships/year/2027-2028/science-fee-waiver"
+call("kuleuven-science-waiver", "Faculty of Science Fee Waiver", "KU Leuven", KUL_SCI, host=["BE"], levels=["master"], fields=["natural_sciences"], category="tuition_discount", how="automatic",
+     covers=["tuition"], closes=None, who=("between", "Procedure 1 applies to the following nationalities", "Procedure 2 for the following countries"),
+     says={"name": "The Faculty of Science Fee Waiver", "amount": "will pay EUR 5.368,6 in the 2027-2028 academic year",
+           "eligibility": "There is no selection procedure. Students who are accepted onto an eligible programme and are eligible for this waiver based on their nationality will automatically receive the waiver"},
+     note="You'd pay €5,368.60 for the year and not the full fee, for the whole master's. A place on one of its science master's degrees is enough")
+call("kuleuven-science-waiver-register", "Faculty of Science Fee Waiver", "KU Leuven", KUL_SCI, host=["BE"], levels=["master"], fields=["natural_sciences"], category="tuition_discount",
+     covers=["tuition"], closes="Procedure 2 : 1 March 2027", who=("between", "Procedure 2 for the following countries", "Academic requirements"),
+     says={"name": "The Faculty of Science Fee Waiver", "amount": "will pay EUR 5.368,6 in the 2027-2028 academic year"},
+     note="You'd pay €5,368.60 for the year and not the full fee, for the whole master's. Register on the faculty's form by 1 March, with proof that you've applied for the master's")
 NTU = "https://www.ntu.edu.sg/admissions/graduate/"
 call("ntu-research-scholarship", "NTU Research Scholarship", "Nanyang Technological University, Singapore", NTU + "financialmatters/scholarships/rss",
      host=["SG"], levels=["master", "phd"], also=[NTU + "radmissionguide"], fields=["engineering", "ict", "natural_sciences", "business_law"], full=True,
@@ -1447,6 +1553,39 @@ call("hku-entrance", "Entrance scholarships for undergraduates", "The University
      says={"name": "Entrance Scholarship", "amount": "The entrance scholarship for top-ranking students may go up to a value equivalent to a full tuition fee waiver plus an accommodation scholarship and a living allowance per year",
            "eligibility": "All applicants will be considered for entrance scholarships. Separate application is not required"},
      note="It goes to the strongest school results. Places fill as offers go out, so apply now, not in August")
+HKBU = "https://admissions.hkbu.edu.hk/"
+call("hkbu-overseas", "Admission Scholarship Scheme for Overseas Applicants", "Hong Kong Baptist University", HKBU + "fees-and-scholarships.html",
+     host=["HK"], levels=["bachelor"], category="fee_waiver", how="automatic", covers=["tuition", "living"], off=100, amount=(None, 292500, "HKD", "per_year"),
+     also=[HKBU + "content/ito/en/_jcr_content.ssocheck.json?pathPdf=%2Fcontent%2Fdam%2Fao-assets%2Fdocument%2Fdownload-area%2Finternational-qualifications.pdf"],
+     closes="17 Nov 1 Feb 2 2 Feb 31 May", year=("1 Feb", 2027),
+     says={"name": "Admission Scholarship Scheme for Overseas Applicants", "amount": "Full Scholarship (100% tuition HKD240,000 + living subsidies HKD52,500)",
+           "eligibility": "These scholarships* are available to non-local applicants at the time of entrance into HKBU. No separate application is required"},
+     note="There are three sizes: everything above, the whole tuition fee, or half. They go to the strongest school results. After 1 February the university still takes applications until 31 May, for the places that are left")
+call("eduhk-non-local", "Entrance Scholarship for Non-local Students", "The Education University of Hong Kong", "https://www.apply.eduhk.hk/ug/scholarships",
+     host=["HK"], levels=["bachelor"], category="fee_waiver", covers=["tuition", "living"], off=100, amount=(105000, 270000, "HKD", "per_year"), also=["https://www.apply.eduhk.hk/ug/nonlocal_dates"],
+     closes="7 May 2027 Late Round Application Deadline",
+     says={"name": "EdUHK Entrance Scholarship for Non-local Students", "amount": "Full Scholarship: $270,000 p.a. (renewable) Tuition Scholarship: $210,000 p.a. (renewable) Half-tuition Scholarship: $105,000 p.a. (renewable)"},
+     note="The main round closes on 6 January. The late round, until 7 May, fills the places that are left as applications arrive")
+call("lingnan-non-local", "Non-local Student Scholarships", "Lingnan University, Hong Kong", "https://www.ln.edu.hk/admissions/ug/your-future-begins-now-apply/fees-and-scholarships",
+     host=["HK"], levels=["bachelor"], category="fee_waiver", how="automatic", covers=["tuition", "housing", "living"], off=100,
+     also=["https://www.ln.edu.hk/admissions/ug/apply-now/overseas-and-mainland-applicants-holding-international-qualifications"], closes="28 February 2027 Main Round Deadline",
+     says={"name": "Lingnan University Non-local Student Scholarships", "amount": "Full Scholarship (covering tuition, hostel, and partial academic and living expenses) Full-tuition Scholarship Half-tuition Scholarship",
+           "eligibility": "Applicants of the University's UGC-funded first-year programme will be considered automatically for the following scholarships"},
+     note="A last round for students from abroad closes on 30 June, for the places that are left")
+call("hkust-admissions", "University Admissions Scholarship", "The Hong Kong University of Science and Technology", "https://join.hkust.edu.hk/university-admissions-scholarship-for-other-qualifications-holders",
+     host=["HK"], levels=["bachelor"], category="fee_waiver", how="automatic", covers=["tuition", "living"], off=100,
+     also=["https://join.hkust.edu.hk/admissions/international-qualifications", "https://join.hkust.edu.hk/global-learners-scholarship"],
+     closes="June 30 Year 2027 Description Title Application Closes", year=("June 30", 2027),
+     says={"name": "University Admissions Scholarship for Other Qualifications Holders",
+           "amount": "The largest amount of scholarship funding is equivalent to the full tuition fee plus an allowance of HKD65,000 per academic year",
+           "eligibility": "All undergraduate program applicants from underrepresented nationalities are automatically considered"},
+     note="Its Global Learners Scholarship pays the whole tuition fee for people from countries with few students there. Applications are read as they arrive, so apply now, not in June")
+call("cuhk-admission", "Admission scholarships for undergraduates", "The Chinese University of Hong Kong", "https://admission.cuhk.edu.hk/fees-financing-your-studies/scholarships/admission-scholarships-for-undergraduates-only/",
+     host=["HK"], levels=["bachelor"], category="fee_waiver", how="automatic", covers=["tuition", "living"], off=100,
+     also=["https://admission.cuhk.edu.hk/application/overseas-other-qualifications-non-local-international-team/important-dates/"], closes="7 Jan 2027 Application Deadline for Regular Round",
+     says={"name": "Admission Scholarships", "amount": "The value of each Admission Scholarship ranges from HK$5,000 to a full-tuition coverage",
+           "eligibility": "There is no need for the students to apply for these scholarships"},
+     note="Some also pay an allowance of up to HK$66,000 a year. They go to the strongest school results")
 call("kaist-graduate", "KAIST Scholarship for international graduate students", "Korea Advanced Institute of Science and Technology (KAIST)",
      "https://admission.kaist.ac.kr/intl-graduate/FinancialSupport/Scholarship", host=["KR"], levels=["master", "phd"], also=["https://admission.kaist.ac.kr/wz/api/board/44/2279/download/0"],
      fields=["engineering", "ict", "natural_sciences", "business_law"], full=True, covers=["tuition", "stipend", "insurance"], opens="2027-01-07", closes="Online Application January 7 – February 5, 2027",
@@ -1734,6 +1873,15 @@ def dates_in(words, year=None):
     return found[-1:] if year and found and found[0] > found[-1] else found  # "Nov 1st to Feb 4th": the year is the closing day's
 
 
+# "before 1 April" means the last day is 31 March, unless a time of day follows ("before 15 January, 23:59")
+BEFORE = re.compile(r"\bbefore (?:the )?(?:\d{1,2}(?:st|nd|rd|th)? [a-z]+|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d{1,2}(?: ?(?:st|nd|rd|th))?)\b(?:[ ,]+20\d\d)?(?![ ,]*(?:at )?\d{1,2}(?:[:.]\d\d| ?[ap]m))", re.I)
+
+
+def eve(sentence, day):
+    said = [d for m in BEFORE.finditer(sentence) for d in dates_in(m.group(0), day[:4])]
+    return (date.fromisoformat(day) - timedelta(days=1)).isoformat() if day in said else day
+
+
 def convert(c, text):
     who, named = c["who"], None
     if who == "africa":
@@ -1759,7 +1907,7 @@ def convert(c, text):
         found = dates_in(day, year) if day in c["closes"] else []
         if not found:
             return None, ["no closing date in the quoted sentence"]
-        closing = max(found)
+        closing = eve(c["closes"], max(found))
         if closing < TODAY.isoformat():
             return None, [f"closed on {closing}"]
     by = None
@@ -1767,10 +1915,13 @@ def convert(c, text):
         found = dates_in(c["place"], year)
         if not found:
             return None, ["no date to apply for the place by in the quoted sentence"]
-        by = max(found)
+        by = eve(c["place"], max(found))
         if closing and by > closing:
             return None, [f"the place closes on {by}, after the scholarship does ({closing})"]
     lo, hi, cur, per = c["amount"] or (None, None, None, None)
+    said = " ".join(c["says"].values())
+    if c["pays"] and (gone := [n for n in re.findall(r"\d[\d.,]*\d", c["pays"]) if re.sub(r"[.,]", "", n) not in re.sub(r"[.,]", "", said)]):
+        return None, [f"what it leaves to pay isn't in its quotes: {gone}"]
     evidence = {k: v for k, v in {**c["says"], "deadline": c["closes"], "place": c["place"]}.items() if v}
     r = record(
         SOURCE, c["ref"], name=c["name"], url=c["url"], apply_url=c["apply_url"], source_url=c["url"], sponsor=c["sponsor"], provider_type=c["kind"], institution=c["at"],
@@ -1780,7 +1931,7 @@ def convert(c, text):
         opens_on=c["opens"], deadline=closing, deadlines=[{"date": closing, "label": c["closes"]}] if closing else [], rolling=not closing and not c["varies"],
         requirements={k: v for k, v in {"only_for": c["only"], "age_max": c["age"], "personal": c["personal"], "course": c["course"], "place_by": by}.items() if v},
         application_mode=c["how"], description=c["note"], eligibility=c["says"].get("eligibility"), language="en",
-        details={"open_call": True, **({"good_to_know": c["note"]} if c["note"] else {}), **({"taught_in": c["taught"]} if c["taught"] else {}), **({"percent_off": c["off"]} if c["off"] else {})}, evidence=evidence, review_state="reviewed")
+        details={"open_call": True, **({"good_to_know": c["note"]} if c["note"] else {}), **({"taught_in": c["taught"]} if c["taught"] else {}), **({"percent_off": c["off"]} if c["off"] else {}), **({"pays": c["pays"]} if c["pays"] else {})}, evidence=evidence, review_state="reviewed")
     return r, check(r, text)
 
 

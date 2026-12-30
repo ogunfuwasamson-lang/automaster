@@ -6,7 +6,7 @@ import { calledFrom } from "@/lib/names";
 import { cleanName, cleanSchool } from "@/lib/match-rules";
 import { standing, type Round } from "@/lib/deadline";
 import { instantMatches } from "@/lib/matches";
-import { asksFor, isoOf, onlyFor, percentOff, placeBy, wantsOf, type CatalogRow } from "@/lib/funding-catalog";
+import { asksFor, type CatalogRow, isoOf, onlyFor, paysOnly, percentOff, placeBy, wantsOf } from "@/lib/funding-catalog";
 import { bestAwards, openAwards, place, placeAwards, studentSchools, type CatalogMatch } from "@/lib/funding-match";
 import { bestEmail, bestText, kept, pickAwards, pickProgrammes, type Best, type BestAward, type BestProgramme } from "@/lib/best-rules";
 import { emailHtml } from "@/lib/email-layout";
@@ -110,6 +110,7 @@ function awardOf(m: CatalogMatch, x: Extra | undefined, iso: string | null, work
     full: r.full_funding === true,
     amountUsd: r.amount_usd,
     off: percentOff(r),
+    pays: paysOnly(r),
     covers: x?.covers ?? [],
     who: mine ? `For citizens of ${mine}${r.nationalities.length > 1 ? " and some other countries" : ""}.` : r.nationalities.length || r.intl_eligible !== true ? null : "Open to international students.",
     score: m.score,

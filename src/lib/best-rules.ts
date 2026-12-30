@@ -6,7 +6,7 @@ import { shortName } from "@/lib/school-name";
 
 // sure false: the school's own page hasn't confirmed the date. form: the date is only its scholarships' (lib/deadline standing)
 export type BestProgramme = { id: string | null; name: string; school: string; country: string | null; deadline: string | null; sure?: boolean; form?: boolean; fit: number | null; funding: string | null };
-export type BestAward = { id: string; name: string; sponsor: string | null; at?: string | null; where?: string | null; deadline: string | null; opens: string | null; place?: string | null; full: boolean; amountUsd: number | null; off?: number | null; covers: string[]; who: string | null; score: number; needs?: string | null; only?: string | null; nominated?: boolean; anytime?: boolean; automatic?: boolean; outside?: string | null };
+export type BestAward = { id: string; name: string; sponsor: string | null; at?: string | null; where?: string | null; deadline: string | null; opens: string | null; place?: string | null; full: boolean; amountUsd: number | null; off?: number | null; pays?: string | null; covers: string[]; who: string | null; score: number; needs?: string | null; only?: string | null; nominated?: boolean; anytime?: boolean; automatic?: boolean; outside?: string | null };
 export type Best = {
   first: string | null;
   programmes: BestProgramme[];
@@ -61,7 +61,12 @@ export function pickAwards(rows: BestAward[], today: string, n = 2): BestAward[]
   const ranked = [...open].sort((a, b) => worth(b) - worth(a) || (firstDay(a) ?? "9").localeCompare(firstDay(b) ?? "9") || a.name.localeCompare(b.name));
   const out: BestAward[] = [];
   // sweden's all want their own university ranked first, and only one can be: never two of those
-  for (const r of ranked) if (out.length < n && !out.some((o) => same(o.sponsor, r.sponsor) || (placeFirst(o) && placeFirst(r) && o.place === r.place))) out.push(r);
+  const clash = (o: BestAward, r: BestAward) => same(o.sponsor, r.sponsor) || (placeFirst(o) && placeFirst(r) && o.place === r.place);
+  // one of each kind when both are there: a scholarship to compete for, and a lower fee that's theirs with a place. never
+  // two such fees, and none in a part of the world they didn't choose, because it doesn't pay for living there
+  const certain = ranked.find((r) => r.pays && !r.outside);
+  for (const r of ranked) if (!r.pays && out.length < (certain && n > 1 ? n - 1 : n) && !out.some((o) => clash(o, r))) out.push(r);
+  if (certain && out.length < n) out.push(certain);
   return out;
 }
 
@@ -72,7 +77,7 @@ const list = (xs: string[]) => (xs.length < 2 ? (xs[0] ?? "") : `${xs.slice(0, -
 export function awardLine(a: BestAward): string {
   // the biggest cost first: a record lists them by the alphabet, and cutting that at four once left the tuition out
   const covers = Object.keys(COVERS).filter((c) => a.covers.includes(c)).map((c) => COVERS[c]).slice(0, 4);
-  const money = a.full ? `Full funding${covers.length ? `: ${list(covers)}` : ""}.` : a.off === 100 ? `Can pay the whole tuition fee${a.covers.includes("stipend") ? " and a monthly allowance" : ""}.` : a.amountUsd ? `Worth about $${(Math.round(a.amountUsd / 100) * 100).toLocaleString("en-US")}.` : a.off ? `Takes up to ${a.off}% off tuition.` : covers.length ? `Goes towards ${list(covers)}.` : "";
+  const money = a.full ? `Full funding${covers.length ? `: ${list(covers)}` : ""}.` : a.pays ? `You'd pay ${a.pays}.` : a.off === 100 ? `Can pay the whole tuition fee${a.covers.includes("stipend") ? " and a monthly allowance" : ""}.` : a.amountUsd ? `Worth about $${(Math.round(a.amountUsd / 100) * 100).toLocaleString("en-US")}.` : a.off ? `Takes up to ${a.off}% off tuition.` : covers.length ? `Goes towards ${list(covers)}.` : "";
   return [
     money,
     a.who,
@@ -80,7 +85,7 @@ export function awardLine(a: BestAward): string {
     a.needs ? `It ${a.needs.startsWith("at least") ? "asks for" : "has"} ${a.needs}.` : "",
     placeFirst(a) ? `Apply for the place itself by ${date(a.place!)}${a.deadline ? `, then for the scholarship ${a.opens && a.opens > a.place! ? `from ${date(a.opens)} to` : "by"} ${date(a.deadline)}` : ""}.` : "",
     a.nominated ? "Your own country has to nominate you too, and it can close earlier." : "",
-    a.automatic ? "It's decided from your application for a place, so there's no extra form." : "",
+    a.pays && !a.full ? "A place is all you need, but you'd still pay your own living costs." : a.automatic ? "It's decided from your application for a place, so there's no extra form." : "",
     a.outside ? `It's in ${a.outside}, outside the places you chose, but it pays for everything.` : "",
   ]
     .filter(Boolean)

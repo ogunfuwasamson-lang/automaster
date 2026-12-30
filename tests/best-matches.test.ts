@@ -53,6 +53,20 @@ describe("the two scholarships", () => {
     ];
     expect(pickAwards(rows, today).map((r) => r.id)).toEqual(["hu", "se"]);
   });
+  it("gives one scholarship to compete for and one lower fee that comes with a place, never two such fees", () => {
+    const vienna = award({ id: "vienna", sponsor: "University of Vienna", deadline: "2027-04-06", full: false, pays: "no tuition", score: 7.5 });
+    const ghent = award({ id: "ghent", sponsor: "Ghent University", deadline: "2027-03-31", full: false, pays: "€1,229.70 a year instead of €12,557.70", score: 7.5 });
+    const second = award({ id: "se", sponsor: "Swedish Institute", deadline: "2027-02-24", score: 8 });
+    expect(pickAwards([vienna, second, ghent, award({ id: "hu", score: 9 })], today).map((r) => r.id)).toEqual(["hu", "ghent"]);
+    // nothing to compete for: still never two of them
+    expect(pickAwards([vienna, ghent], today).map((r) => r.id)).toEqual(["ghent"]);
+    // it doesn't pay for living there, so it's never offered in a part of the world they didn't choose
+    expect(pickAwards([award({ id: "hu" }), second, { ...ghent, outside: "Belgium" }], today).map((r) => r.id)).toEqual(["hu", "se"]);
+  });
+  it("says what's left to pay, and that living costs stay theirs", () => {
+    const line = awardLine(award({ full: false, amountUsd: null, off: 100, automatic: true, pays: "no tuition", covers: ["tuition"], who: "For citizens of Ethiopia and some other countries." }));
+    expect(line).toBe("You'd pay no tuition. For citizens of Ethiopia and some other countries. A place is all you need, but you'd still pay your own living costs.");
+  });
   it("prefers one where they want to study, then a full one elsewhere with a date, then one whose date isn't out", () => {
     const here = award({ id: "here", sponsor: "York University", deadline: "2027-01-27", full: false, score: 4 });
     const there = award({ id: "there", sponsor: "Hungary", score: 8, outside: "Hungary" });
