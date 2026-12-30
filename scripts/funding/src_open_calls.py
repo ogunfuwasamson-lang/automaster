@@ -1350,6 +1350,63 @@ call("germany-no-tuition", "No tuition fees at Germany's public universities", "
            "eligibility": "Only in Baden-Württemberg are international students from non-EU countries required to pay €1,500 per semester"},
      note="It isn't an award to win: a place is enough. Look for courses in Ivyward's library, which lists about 1,000 in Germany, and check the fee on each course's own page. Private universities charge tuition. Public ones in Baden-Württemberg take €1,500 a semester from students from outside the EU, and the Technical University of Munich will take €4,600 or €6,800 a semester for a master's from winter 2027/28. Plan on €800 to €1,200 a month to live on")
 
+# canada: what universities take off the fee, or pay, by themselves. most students there never hear of it before they apply
+UDEM = "https://admission.umontreal.ca/en/scholarship-for-international-students/"
+UDEM_SAYS = "You don't have to ask for it: your marks decide, and they tell you soon after your offer. Most of its teaching is in French, so look for the programmes open to English speakers. These are the amounts for 2026-27; the scheme runs until the winter 2028 term"
+call("montreal-exemption-bachelor", "UdeM exemption scholarship for bachelor's students", "Université de Montréal", UDEM, host=["CA"], levels=["bachelor"], without=["FR", "BE"], category="tuition_discount", covers=["tuition"],
+     amount=(6879.6, 14436, "CAD", "per_year"), closes=None, varies=True, how="automatic", personal=True,
+     says={"name": "UdeM exemption scholarship for international students", "amount": "A $481,20 $7 218,00 $14 436,00 B $229,32 $3 439,80 $6 879,60", "eligibility": "The UdeM exemption scholarship is intended for international students (except French and French-speaking Belgian students)"},
+     note=UDEM_SAYS)
+call("montreal-exemption-master", "UdeM exemption scholarship for master's students", "Université de Montréal", UDEM, host=["CA"], levels=["master"], without=["FR", "BE"], category="tuition_discount", covers=["tuition"],
+     amount=(11334.6, 15916.05, "CAD", "per_year"), closes=None, varies=True, how="automatic", personal=True,
+     says={"name": "UdeM exemption scholarship for international students", "amount": "Research $353,69 $5 305,35 $15 916,05 Non-research $251,88 $3 778,20 $11 334,60", "eligibility": "The UdeM exemption scholarship is intended for international students (except French and French-speaking Belgian students)"},
+     note=UDEM_SAYS)
+call("montreal-exemption-phd", "UdeM exemption scholarship for doctoral students", "Université de Montréal", UDEM, host=["CA"], levels=["phd"], without=["FR", "BE"], category="fee_waiver", covers=["tuition"],
+     amount=(24067.8, 24067.8, "CAD", "per_year"), closes=None, varies=True, how="automatic", personal=True, pays="what Québec's own students pay",
+     says={"name": "UdeM exemption scholarship for international students", "amount": "This exemption bursary allows you to benefit from the same tuition fees as Québec graduate studies students", "eligibility": "The UdeM exemption scholarship is intended for international students (except French and French-speaking Belgian students)"},
+     note=UDEM_SAYS)
+MUN = "https://www.mun.ca/become/graduate/"
+call("memorial-graduate-funding", "Graduate funding at Memorial University", "Memorial University of Newfoundland", MUN + "tuition-fees-and-funding/graduate-funding--scholarships/", also=[MUN + "apply-to-memorial/application-deadlines/"],
+     host=["CA"], levels=["master", "phd"], category="fellowship", covers=["stipend"], amount=(4000, 12000, "CAD", "per_year"), closes=None, varies=True, how="automatic",
+     says={"name": "Memorial University offers competitive funding packages", "amount": "School of Graduate Studies fellowships – ranging from $4,000 to $12,000 per year",
+           "eligibility": "academically eligible full-time graduate students, both Canadian and international, in all eligible research programs"},
+     note="Paid work as an assistant ($3,000 to $6,000) and a supervisor's grant ($3,000 to $15,000 a year) can come on top. For autumn 2027 many programmes close on 15 January, 31 January or 1 February, others up to 1 April: check yours", only="its research degrees")
+call("ottawa-doctoral-admission", "Admission scholarship for doctoral students", "University of Ottawa", "https://www.uottawa.ca/study/graduate-studies/funding-financing/awards/admission-scholarship",
+     host=["CA"], levels=["phd"], category="scholarship", covers=["stipend"], amount=(72000, 72000, "CAD", "total"), closes=None, varies=True, how="automatic",
+     says={"name": "Admission Scholarship", "amount": "This financial support offers a minimum value of $72,000 over a period of four (4) years", "eligibility": "Have an admission average of 8.0/10 or higher"},
+     note="Half of it is paid work as an assistant, or another award from your department")
+call("ottawa-arts-merit", "Special Merit Scholarship, Faculty of Arts", "University of Ottawa", "https://www.uottawa.ca/faculty-arts/graduate-studies-office/admission-scholarships", at="University of Ottawa",
+     host=["CA"], levels=["master", "phd"], fields=["arts_humanities"], covers=["stipend"], amount=(7500, 7500, "CAD", "one_off"), closes=None, varies=True, how="automatic",
+     says={"name": "Special Merit Scholarships", "amount": "The total value of this scholarship is $7,500", "eligibility": "international candidates who have an admission average of 8.0 or higher at the time of admission"},
+     only="graduate degrees in its Faculty of Arts", course="arts, communication, english, french, geography, history, linguistics, music, philosophy, theatre, translation, religious studies, literature, classics, languages")
+call("lethbridge-research-award", "Lethbridge scholarship for thesis students (ULGRA)", "University of Lethbridge", "https://www.ulethbridge.ca/graduate-studies/awards/u-l-graduate-research-award-ulgra",
+     host=["CA"], levels=["master", "phd"], covers=["stipend"], amount=(3000, 21000, "CAD", "per_year"), closes=None, varies=True, how="automatic",
+     says={"name": "U of L Graduate Research Award (ULGRA)", "amount": "up to a maximum of 7 units ($21,000) per annum", "eligibility": "All students applying for admission to a full or part time thesis program are automatically considered for ULGRA funding"},
+     only="degrees with a thesis", note="Find a supervisor first: their letter is part of what decides it")
+call("lethbridge-fellowship", "School of Graduate Studies Fellowship", "University of Lethbridge", "https://www.ulethbridge.ca/graduate-studies/awards/school-graduate-studies-fellowship",
+     host=["CA"], levels=["master", "phd"], category="fellowship", covers=["stipend"], amount=(15000, 15000, "CAD", "one_off"), closes="Deadline: Saturday, May 15, 2027",
+     says={"name": "School of Graduate Studies Fellowship", "amount": "Amount: $15,000", "eligibility": "students entering full-time MA, MSc or PhD thesis-based graduate programs"},
+     only="degrees with a thesis", note="They ask for an average of 3.3 out of 4 for a master's and 3.5 for a doctorate")
+call("usask-management", "Guaranteed funding for the MSc in Management", "University of Saskatchewan", "https://grad.usask.ca/programs/management.php",
+     host=["CA"], levels=["master"], fields=["business_law"], category="fellowship", covers=["tuition"], closes="International Deadline September April 30 January 15", year=("January 15", 2027), how="automatic",
+     says={"name": "Management", "amount": "These funding packages help offset tuition costs for both year one and two", "eligibility": "All accepted domestic and international applicants will be eligible for guaranteed funding packages"},
+     only="its MSc in Management", course="management, business, marketing, finance, accounting, commerce, economics",
+     note="Paid as a scholarship, or for work as a teaching assistant, if you apply by 15 January")
+call("smu-applied-economics", "Entrance scholarship for the Master of Applied Economics", "Saint Mary's University, Halifax", "https://www.smu.ca/academics/sobey/mae-tuition-and-fees.html",
+     host=["CA"], levels=["master"], fields=["business_law", "social_sciences"], covers=["tuition"], amount=(5000, 10000, "CAD", "one_off"), closes=None, how="automatic",
+     says={"name": "Entrance scholarships", "amount": "Entrance scholarships are available for well-qualified Canadian and international applicants, ranging from $5,000 – $10,000",
+           "eligibility": "Prospective students are automatically considered for scholarships when they submit their applications"},
+     only="its Master of Applied Economics", course="economics, finance, statistics, business, mathematics", note="They give them out as applications come in, so apply early")
+call("unb-chemistry", "Funding for graduate students in chemistry", "University of New Brunswick", "https://www.unb.ca/gradstudies/programs/chemistry.html",
+     host=["CA"], levels=["master", "phd"], fields=["natural_sciences"], category="assistantship", covers=["stipend"], amount=(20000, 21000, "CAD", "per_year"),
+     closes="Application Deadline: Open, April 1 for scholarship consideration", year=2027,
+     says={"name": "Chemistry", "amount": "Chemistry graduate students normally receive financial support of at least $20,000 or $21,000 / year (MSc or PhD, respectively)", "eligibility": "Potential applicants must contact faculty members with expertise in their area of interest to secure a position before applying on-line"},
+     only="its MSc and PhD in chemistry", course="chemistry, biochemistry, chemical, materials science", note="Write to a professor in your area first: you need their yes before you apply")
+call("unb-earth-sciences", "Funding for graduate students in earth sciences", "University of New Brunswick", "https://www.unb.ca/gradstudies/programs/earth-sciences.html",
+     host=["CA"], levels=["master", "phd"], fields=["natural_sciences", "engineering"], category="assistantship", covers=["stipend"], amount=(21000, 25000, "CAD", "per_year"), closes=None,
+     says={"name": "Earth Sciences", "amount": "Funding for graduate students, including teaching and research assistantships, is typically between $21,000 and $25,000 depending on the supervisor", "eligibility": "Prospective students should approach faculty with aligned interests directly to find out if projects and funding are available"},
+     only="its MSc and PhD in earth sciences", course="geology, earth science, geophysics, geochemistry, mining, petroleum, hydrogeology, geological engineering, environmental", note="Write to a professor in your area first and ask what they can fund")
+
 # grants for women who are already studying abroad
 MMEG_WHO = "For women aged 25 or more who are registered on a full-time, in-person degree and will study at least one more semester. They want essays you wrote yourself, without AI"
 call("mmeg-us-canada", "MMEG grant for women studying in the US or Canada", "Margaret McNamara Education Grants", "https://www.mmeg.org/apply", also=["https://www.mmeg.org/programs", "https://www.mmeg.org/eligibility-country-list"],
