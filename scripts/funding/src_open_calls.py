@@ -1380,13 +1380,10 @@ call("ottawa-arts-merit", "Special Merit Scholarship, Faculty of Arts", "Univers
      says={"name": "Special Merit Scholarships", "amount": "The total value of this scholarship is $7,500", "eligibility": "international candidates who have an admission average of 8.0 or higher at the time of admission"},
      only="graduate degrees in its Faculty of Arts", course="arts, communication, english, french, geography, history, linguistics, music, philosophy, theatre, translation, religious studies, literature, classics, languages")
 call("lethbridge-research-award", "Lethbridge scholarship for thesis students (ULGRA)", "University of Lethbridge", "https://www.ulethbridge.ca/graduate-studies/awards/u-l-graduate-research-award-ulgra",
+     also=["https://www.ulethbridge.ca/graduate-studies/awards/school-graduate-studies-fellowship"],
      host=["CA"], levels=["master", "phd"], covers=["stipend"], amount=(3000, 21000, "CAD", "per_year"), closes=None, varies=True, how="automatic",
      says={"name": "U of L Graduate Research Award (ULGRA)", "amount": "up to a maximum of 7 units ($21,000) per annum", "eligibility": "All students applying for admission to a full or part time thesis program are automatically considered for ULGRA funding"},
-     only="degrees with a thesis", note="Find a supervisor first: their letter is part of what decides it")
-call("lethbridge-fellowship", "School of Graduate Studies Fellowship", "University of Lethbridge", "https://www.ulethbridge.ca/graduate-studies/awards/school-graduate-studies-fellowship",
-     host=["CA"], levels=["master", "phd"], category="fellowship", covers=["stipend"], amount=(15000, 15000, "CAD", "one_off"), closes="Deadline: Saturday, May 15, 2027",
-     says={"name": "School of Graduate Studies Fellowship", "amount": "Amount: $15,000", "eligibility": "students entering full-time MA, MSc or PhD thesis-based graduate programs"},
-     only="degrees with a thesis", note="They ask for an average of 3.3 out of 4 for a master's and 3.5 for a doctorate")
+     only="degrees with a thesis", note="Find a supervisor first: their letter is part of what decides it. Once you have a place you can also try for the School of Graduate Studies Fellowship, $15,000, by 15 May 2027")
 call("usask-management", "Guaranteed funding for the MSc in Management", "University of Saskatchewan", "https://grad.usask.ca/programs/management.php",
      host=["CA"], levels=["master"], fields=["business_law"], category="fellowship", covers=["tuition"], closes="International Deadline September April 30 January 15", year=("January 15", 2027), how="automatic",
      says={"name": "Management", "amount": "These funding packages help offset tuition costs for both year one and two", "eligibility": "All accepted domestic and international applicants will be eligible for guaranteed funding packages"},
