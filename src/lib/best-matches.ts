@@ -4,9 +4,10 @@ import { loadProfile, searchFields } from "@/lib/profile";
 import { levelDoubt } from "@/lib/level-check";
 import { calledFrom } from "@/lib/names";
 import { cleanName, cleanSchool } from "@/lib/match-rules";
+import { tuitionFree } from "@/lib/tuition";
 import { standing, type Round } from "@/lib/deadline";
 import { instantMatches } from "@/lib/matches";
-import { asksFor, isoOf, onlyFor, percentOff, placeBy, wantsOf, type CatalogRow } from "@/lib/funding-catalog";
+import { asksFor, type CatalogRow, headsUp, isoOf, onlyFor, paysOnly, percentOff, placeBy, wantsOf } from "@/lib/funding-catalog";
 import { bestAwards, openAwards, place, placeAwards, studentSchools, type CatalogMatch } from "@/lib/funding-match";
 import { bestEmail, bestText, kept, pickAwards, pickProgrammes, type Best, type BestAward, type BestProgramme } from "@/lib/best-rules";
 import { emailHtml } from "@/lib/email-layout";
@@ -26,11 +27,11 @@ import { SITE } from "@/lib/site";
 export const LISTED = ["shortlisted", "researching", "preparing", "ready_for_review", "packet_approved"];
 const PLACED = ["admitted", "accepted", "waitlisted", "enrolled"];
 
-type AppRow = { id: string; status: string; fit_score: number | null; target_deadline: string | null; created_at: string; programs: { name: string; degree: string | null; deadlines: Round[] | null; funding_signals: { full_funding_realistic?: string } | null; schools: { name: string; country: string | null } | null } | null };
+type AppRow = { id: string; status: string; fit_score: number | null; target_deadline: string | null; created_at: string; programs: { name: string; degree: string | null; deadlines: Round[] | null; funding_signals: { full_funding_realistic?: string; summary?: string | null } | null; schools: { name: string; country: string | null } | null } | null };
 
 // how sure we are of the day (lib/deadline). one no school row has is the student's own, or the school has changed it since
 const trust = (rounds: Round[] | null, day: string | null) => (day ? (standing(rounds, day) ?? { sure: false, form: false }) : {});
-const fundingWords = (ff: string | null | undefined) => (ff === "likely" ? "A fully funded option is on file" : ff === "possible" ? "Funding is possible here" : null);
+const fundingWords = (ff: string | null | undefined, free = false) => (free ? "No tuition to pay, only a contribution each semester" : ff === "likely" ? "A fully funded option is on file" : ff === "possible" ? "Funding is possible here" : null);
 
 export async function bestFor(userId: string, now = new Date()): Promise<{ best: Best; placed: boolean; picks: CatalogMatch[] }> {
   const db = admin();
@@ -58,7 +59,8 @@ export async function bestFor(userId: string, now = new Date()): Promise<{ best:
           deadline: a.target_deadline,
           ...trust(a.programs!.deadlines, a.target_deadline),
           fit: a.fit_score,
-          funding: fundingWords(a.programs!.funding_signals?.full_funding_realistic),
+          funding: fundingWords(a.programs!.funding_signals?.full_funding_realistic, tuitionFree(a.programs!)),
+          free: tuitionFree(a.programs!),
         }))
         .filter((x) => x.school),
       today,
@@ -66,7 +68,7 @@ export async function bestFor(userId: string, now = new Date()): Promise<{ best:
     // a thin list: the next best the checked library has for them
     if (programmes.length < 2) {
       const more = (await instantMatches(userId, 6).catch(() => []))
-        .map((m): BestProgramme => ({ id: null, name: m.program, school: cleanSchool(m.school), country: m.country, deadline: m.deadline?.date ?? null, sure: m.deadline?.sure, form: m.deadline?.form, fit: 60, funding: m.funding === "fully funded option" ? fundingWords("likely") : m.funding ? fundingWords("possible") : null }))
+        .map((m): BestProgramme => ({ id: null, name: m.program, school: cleanSchool(m.school), country: m.country, deadline: m.deadline?.date ?? null, sure: m.deadline?.sure, form: m.deadline?.form, fit: 60, free: m.tuition === 0, funding: m.tuition === 0 ? fundingWords(null, true) : m.funding === "fully funded option" ? fundingWords("likely") : m.funding ? fundingWords("possible") : null }))
         .filter((m) => !programmes.some((x) => x.school.toLowerCase() === m.school.toLowerCase()));
       programmes = [...programmes, ...pickProgrammes(more, today, 2 - programmes.length)];
     }
@@ -82,7 +84,7 @@ export async function bestFor(userId: string, now = new Date()): Promise<{ best:
   const byId = new Map(matches.map((m) => [m.row.id, m]));
   const extra = await details(matches.map((m) => m.row.id));
   const { workYears } = wantsOf(like, [], today);
-  const chosen = pickAwards(matches.map((m) => awardOf(m, extra.get(m.row.id), from, workYears ?? null)), today);
+  const chosen = pickAwards(matches.map((m) => awardOf(m, extra.get(m.row.id), from, workYears ?? null, today)), today);
   return {
     best: { first: calledFrom(row.portal_details, p.identity.full_name || (row.full_name as string | null), p.identity.citizenship), programmes, awards: chosen, setup, subject: !setup && !programmes.length && !searchFields(p).length, doubt: levelDoubt(p, today) },
     placed: rows.some((a) => PLACED.includes(a.status)),
@@ -97,7 +99,7 @@ async function details(ids: string[]): Promise<Map<string, Extra>> {
   return new Map(((data ?? []) as Extra[]).map((x) => [x.id, x]));
 }
 
-function awardOf(m: CatalogMatch, x: Extra | undefined, iso: string | null, workYears: number | null): BestAward {
+function awardOf(m: CatalogMatch, x: Extra | undefined, iso: string | null, workYears: number | null, today: string): BestAward {
   const r: CatalogRow = m.row;
   const mine = iso && r.nationalities.includes(iso) ? place(iso) : null;
   return {
@@ -110,6 +112,8 @@ function awardOf(m: CatalogMatch, x: Extra | undefined, iso: string | null, work
     full: r.full_funding === true,
     amountUsd: r.amount_usd,
     off: percentOff(r),
+    pays: paysOnly(r),
+    headsUp: headsUp(r, today),
     covers: x?.covers ?? [],
     who: mine ? `For citizens of ${mine}${r.nationalities.length > 1 ? " and some other countries" : ""}.` : r.nationalities.length || r.intl_eligible !== true ? null : "Open to international students.",
     score: m.score,

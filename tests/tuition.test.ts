@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { feeNumber, tuitionOf, tuitionText } from "@/lib/tuition";
+import { feeNumber, tuitionFree, tuitionOf, tuitionText } from "@/lib/tuition";
 
 const row = (tuition_usd: number | null, duration_months: number | null, summary = "", tuition_basis?: string) => ({ tuition_usd, duration_months, funding_signals: { summary, tuition_basis } });
 
@@ -28,6 +28,13 @@ describe("what a stored fee is", () => {
     expect(tuitionOf(row(40000, 24, "", "a_year"))?.yearUsd).toBe(40000);
     expect(tuitionOf(row(40000, 24, "", "whole_programme"))?.yearUsd).toBe(20000);
     expect(tuitionOf(row(40000, null, "", "whole_programme"))?.yearUsd).toBeNull();
+  });
+  it("says when there's none to pay", () => {
+    const potsdam = row(null, 24, "No tuition fees (a semester contribution for services still applies). Taught in English. Length: 4 semesters.");
+    expect(tuitionFree(potsdam)).toBe(true);
+    expect(tuitionText(potsdam)).toBe("none to pay, only a contribution each semester");
+    expect(tuitionFree(row(null, 24, "Tuition varies by applicant (for example, fees for non-EU students in some states); see the course page."))).toBe(false);
+    expect(tuitionFree(row(null, 24, "Domestic students pay no tuition; international candidates pay the full fee"))).toBe(false);
   });
   it("never takes a year for a price", () => {
     expect(tuitionOf(row(2027, 24))).toBeNull();

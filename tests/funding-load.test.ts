@@ -96,6 +96,12 @@ describe("the dates in an official page's own words", () => {
     if (r.code !== 0) throw new Error(r.out);
     return (JSON.parse(r.out) as string[][]).map((d) => d.at(-1) ?? null);
   };
+  it("knows that before 1 April means 31 March, unless a time of day follows", async () => {
+    const rows = [["Submit application Before 1 APRIL", "2027-04-01"], ["before January 25 th , 2027", "2027-01-25"], ["apply before 1 April 2027 (last day: 31 March)", "2027-04-01"], ["application before 15 January, 23:59 CET", "2027-01-15"], ["before 4pm (UK time) on Tuesday 6 July 2027", "2027-07-06"], ["by 1 April 2027", "2027-04-01"], ["before you apply by 1 March 2027", "2027-03-01"]];
+    const r = await python(["-c", 'import sys,json; sys.path.insert(0,"scripts/funding"); import src_open_calls as o; print(json.dumps([o.eve(w, d) for w, d in json.load(sys.stdin)]))'], { input: JSON.stringify(rows) });
+    if (r.code !== 0) throw new Error(r.out);
+    expect(JSON.parse(r.out)).toEqual(["2027-03-31", "2027-01-24", "2027-03-31", "2027-01-15", "2027-07-06", "2027-04-01", "2027-03-01"]);
+  });
   it("reads them however the page writes them, and takes the last one in the sentence", async () => {
     expect(await datesIn([
       ["ONLY APPLICATIONS SUBMITTED BY FEBRUARY 28TH 2027 WILL BE CONSIDERED FOR THE SCHOLARSHIP", null],

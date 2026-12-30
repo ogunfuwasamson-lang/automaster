@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { describe, it, expect } from "vitest";
-import { REGION_HOSTS, asksFor, belongs, eligible, fieldsOf, isoOf, namedPeople, placeBy, scoreMatch, wantsOf, yearsWorked, type CatalogRow } from "@/lib/funding-catalog";
+import { REGION_HOSTS, asksFor, belongs, eligible, fieldsOf, headsUp, isoOf, namedPeople, placeBy, scoreMatch, wantsOf, yearsWorked, type CatalogRow } from "@/lib/funding-catalog";
 
 const row = (r: Partial<CatalogRow>): CatalogRow => ({
   id: "x", name: "An award", sponsor: null, category: "scholarship", provider_type: "government", institution: null, amount_max: null, amount_usd: null,
@@ -70,6 +70,9 @@ describe("matching a student to the funding catalog", () => {
   });
 
   it("says a year only when the award is paid by the year", () => {
+    expect(scoreMatch(row({ details: { pays: "no tuition", percent_off: 100 } }), ada).why).toContain("you'd pay no tuition");
+    const shut = row({ details: { heads_up: { text: "Its aid form is closed.", until: "2027-01-20" } } });
+    expect([headsUp(shut, "2027-01-20"), headsUp(shut, "2027-01-21"), headsUp(row({}), "2027-01-01")]).toEqual(["Its aid form is closed.", null, null]);
     expect(scoreMatch(row({ amount_usd: 15_875, amount_period: "one_off" }), ada).why).toContain("worth about $15,900");
     expect(scoreMatch(row({ amount_usd: 12_960, amount_period: "per_year" }), ada).why).toContain("about $13,000 a year");
   });
