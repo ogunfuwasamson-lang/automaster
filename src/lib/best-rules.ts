@@ -4,8 +4,9 @@
 import type { Block } from "@/lib/email-layout";
 import { shortName } from "@/lib/school-name";
 
-// sure false: the school's own page hasn't confirmed the date. form: the date is only its scholarships' (lib/deadline standing)
-export type BestProgramme = { id: string | null; name: string; school: string; country: string | null; deadline: string | null; sure?: boolean; form?: boolean; free?: boolean; fit: number | null; funding: string | null };
+// sure false: the school's own page hasn't confirmed the date. form: the date is only its scholarships'. some: others
+// apply on another day (lib/deadline standing)
+export type BestProgramme = { id: string | null; name: string; school: string; country: string | null; deadline: string | null; sure?: boolean; form?: boolean; some?: boolean; free?: boolean; fit: number | null; funding: string | null };
 export type BestAward = { id: string; name: string; sponsor: string | null; at?: string | null; where?: string | null; deadline: string | null; opens: string | null; place?: string | null; full: boolean; amountUsd: number | null; off?: number | null; pays?: string | null; headsUp?: string | null; shut?: boolean; covers: string[]; who: string | null; score: number; needs?: string | null; only?: string | null; nominated?: boolean; anytime?: boolean; automatic?: boolean; outside?: string | null };
 export type Best = {
   first: string | null;
@@ -94,7 +95,7 @@ export function awardLine(a: BestAward): string {
     .join(" ");
 }
 // a date nobody has confirmed is said as one: the student checks it before planning around it
-const caution = (p: BestProgramme) => (!p.deadline ? null : p.form ? "That date is for its scholarships. The course itself can close on another day, so check both" : p.sure === false ? "We couldn't confirm that date on the school's own page, so check it first" : null);
+const caution = (p: BestProgramme) => (!p.deadline ? null : p.form ? "That date is for its scholarships. The course itself can close on another day, so check both" : p.some ? "Other dates apply to some applicants, so check which one is yours first" : p.sure === false ? "We couldn't confirm that date on the school's own page, so check it first" : null);
 export const programmeLine = (p: BestProgramme) => {
   const more = [p.funding, caution(p)].filter(Boolean);
   return [[p.school, p.country].filter(Boolean).join(", "), ...more].join(". ").concat(more.length ? "." : "");

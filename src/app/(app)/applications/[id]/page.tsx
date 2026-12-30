@@ -476,7 +476,7 @@ export default async function ApplicationPage({
               ) : due?.state === "closed" && due.later?.date === app.target_deadline ? (
                 <span className="font-normal text-muted"> for {due.later?.start ?? "the next start"}</span>
               ) : !sent && p.degree !== "Scholarship" && standing(p.deadlines, app.target_deadline)?.sure === false ? (
-                <span className="font-normal text-muted"> not confirmed on the school&apos;s own page, so check it</span>
+                <span className="font-normal text-muted">{standing(p.deadlines, app.target_deadline)?.some ? " other dates apply to some applicants, so check which is yours" : " not confirmed on the school's own page, so check it"}</span>
               ) : null}
               {calendarOn === true || sp.calendar === "connected" ? (
                 <span className="ml-2 inline-flex items-center gap-1 text-[13px] font-normal text-muted">

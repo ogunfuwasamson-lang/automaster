@@ -42,7 +42,7 @@ export interface Match {
   region: string | null;
   url: string | null;
   rankingNote: string | null;
-  deadline: { date: string; round: string; sure?: boolean; form?: boolean } | null; // sure, form: lib/deadline standing
+  deadline: { date: string; round: string; sure?: boolean; form?: boolean; some?: boolean } | null; // sure, form, some: lib/deadline standing
   funding: "fully funded option" | "funding possible" | null;
   fieldMatch: boolean;
   tuition: number | null;

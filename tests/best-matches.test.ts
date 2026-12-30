@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { awardLine, bestEmail, bestText, bestWhatsApp, kept, pickAwards, pickProgrammes, type Best, type BestAward, type BestProgramme, whoAndWhere } from "@/lib/best-rules";
+import { awardLine, bestEmail, bestText, bestWhatsApp, kept, pickAwards, pickProgrammes, programmeLine, type Best, type BestAward, type BestProgramme, whoAndWhere } from "@/lib/best-rules";
 import { matchesNudge, rankNudges, TEMPLATES } from "@/lib/whatsapp-rules";
 import { emailHtml } from "@/lib/email-layout";
 
@@ -36,6 +36,11 @@ describe("the two programmes", () => {
   it("puts one whose date the school confirms before one we only think closes then", () => {
     const rows = [prog({ id: "a", school: "A", fit: 80, deadline: "2027-02-01", sure: false }), prog({ id: "b", school: "B", fit: 78, deadline: "2027-02-01" }), prog({ id: "c", school: "C", fit: 77, deadline: "2027-02-01", form: true })];
     expect(pickProgrammes(rows, "2026-12-30").map((r) => r.id)).toEqual(["b", "a"]);
+  });
+  it("says when a date may not be theirs", () => {
+    expect(programmeLine(prog({ school: "Friedrich Schiller University Jena", country: "Germany", deadline: "2027-08-31", sure: false, some: true, funding: "No tuition to pay, only a contribution each semester" }))).toBe(
+      "Friedrich Schiller University Jena, Germany. No tuition to pay, only a contribution each semester. Other dates apply to some applicants, so check which one is yours first.",
+    );
   });
   it("puts one with no tuition to pay ahead of one that suits as well", () => {
     const rows = [prog({ id: "fee", school: "A", fit: 82 }), prog({ id: "other", school: "B", fit: 81 }), prog({ id: "free", school: "University of Potsdam", fit: 78, free: true, funding: "No tuition to pay, only a contribution each semester" })];

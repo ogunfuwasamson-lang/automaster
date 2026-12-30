@@ -354,12 +354,15 @@ const confirmed = (r: Round): boolean => {
   return !UNSURE.test(said) || (OWN_PAGE.test(said) && !DOUBTED.test(said));
 };
 // sure: a row for that day the school stands behind. form: the day is only its scholarships', not the application's.
+// some: the listing says others apply on another day (half of germany's courses), so it may not be theirs, and isn't sure.
 // null: no row has it (a date the applicant gave us, or one that's gone from the school's list)
-export function standing(rounds: Round[] | null | undefined, date: string | null | undefined): { sure: boolean; form: boolean } | null {
+const OTHERS = /\b(?:other|different|earlier|separate) (?:deadlines?|dates?) appl(?:y|ies) (?:for|to) (?:some|other|certain)\b/i;
+export function standing(rounds: Round[] | null | undefined, date: string | null | undefined): { sure: boolean; form: boolean; some?: boolean } | null {
   const rows = date ? (rounds ?? []).filter((r) => dayOf(r) === date) : [];
   if (!rows.length) return null;
   const kinds = rows.map(kindOf);
-  return { sure: rows.some(confirmed), form: kinds.includes("money") && !kinds.includes("apply") && !kinds.includes("fee") };
+  const some = rows.every((r) => OTHERS.test(tidy(r.notes)));
+  return { sure: !some && rows.some(confirmed), form: kinds.includes("money") && !kinds.includes("apply") && !kinds.includes("fee"), ...(some ? { some } : {}) };
 }
 
 // what an application row stores: the open date, or the last one that applied (so it reads as passed), or nothing
