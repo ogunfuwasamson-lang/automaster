@@ -4,7 +4,7 @@
 import type { Block } from "@/lib/email-layout";
 
 export type BestProgramme = { id: string | null; name: string; school: string; country: string | null; deadline: string | null; fit: number | null; funding: string | null };
-export type BestAward = { id: string; name: string; sponsor: string | null; where?: string | null; deadline: string | null; opens: string | null; place?: string | null; full: boolean; amountUsd: number | null; off?: number | null; covers: string[]; who: string | null; score: number; needs?: string | null; only?: string | null; nominated?: boolean; anytime?: boolean; automatic?: boolean; outside?: string | null };
+export type BestAward = { id: string; name: string; sponsor: string | null; at?: string | null; where?: string | null; deadline: string | null; opens: string | null; place?: string | null; full: boolean; amountUsd: number | null; off?: number | null; covers: string[]; who: string | null; score: number; needs?: string | null; only?: string | null; nominated?: boolean; anytime?: boolean; automatic?: boolean; outside?: string | null };
 export type Best = {
   first: string | null;
   programmes: BestProgramme[];
@@ -84,21 +84,26 @@ export function awardLine(a: BestAward): string {
 }
 export const programmeLine = (p: BestProgramme) => [[p.school, p.country].filter(Boolean).join(", "), p.funding].filter(Boolean).join(". ").concat(p.funding ? "." : "");
 
-// who gives it, unless its name already says so, and where: "Axel Adler Scholarship" tells nobody anything without
-// "University of Gothenburg, Sweden"
+// who gives it, unless its name already says so, the university it's for, and where: "Axel Adler Scholarship" tells
+// nobody anything without "University of Gothenburg, Sweden"
 const PLAIN = new Set("the and for all with university universities college school institute foundation trust fund government ministry department scholarship scholarships program programme programmes international national state states united republic federal global technology science sciences students education".split(" "));
 const bare = (t: string) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-const says = (text: string, word: string) => new RegExp(`(^|[^a-z0-9])${word}([^a-z0-9]|$)`).test(bare(text));
-export function givenBy(a: Pick<BestAward, "name" | "sponsor">): string | null {
+const within = (text: string, who: string) => {
+  const cues = (bare(who).match(/[a-z0-9]{3,}/g) ?? []).filter((w) => !PLAIN.has(w));
+  return cues.length ? cues.every((w) => new RegExp(`(^|[^a-z0-9])${w}([^a-z0-9]|$)`).test(bare(text))) : bare(text).includes(bare(who));
+};
+type Giver = Pick<BestAward, "name" | "sponsor" | "at">;
+export function givenBy(a: Giver): { by: string | null; at: string | null } {
   const who = (a.sponsor ?? "").replace(/\s*\([^)]*\)/g, "").split(/,? (?:with|through|run by) |;/)[0].trim();
-  const words = (bare(who).match(/[a-z0-9]{3,}/g) ?? []).filter((w) => !PLAIN.has(w));
-  return who && !words.some((w) => says(a.name, w)) ? clip(who, 70) : null;
+  const at = (a.at ?? "").replace(/\s*\([^)]*\)/g, "").trim();
+  return { by: who && !within(a.name, who) ? clip(who, 70) : null, at: at && !within(`${a.name} ${who}`, at) ? clip(at, 70).replace(/^University of/, "the University of") : null };
 }
-export function whoAndWhere(a: Pick<BestAward, "name" | "sponsor" | "where" | "outside">): string {
+export function whoAndWhere(a: Giver & Pick<BestAward, "where" | "outside">): string {
   const land = a.where?.replace(/^the /, "") ?? "";
-  const by = givenBy(a);
-  const known = !land || !!a.outside || bare(`${a.name} ${by ?? ""}`).includes(bare(land));
-  return [by, known ? null : land].filter(Boolean).join(", ").replace(/\.?$/, (d) => d || ".").replace(/^\.$/, "");
+  const { by, at } = givenBy(a);
+  const known = !land || !!a.outside || bare(`${a.name} ${by ?? ""} ${at ?? ""}`).includes(bare(land));
+  const said = [by, at && `at ${at}`, known ? null : land].filter(Boolean).join(", ");
+  return said ? `${said.charAt(0).toUpperCase()}${said.slice(1)}${said.endsWith(".") ? "" : "."}` : "";
 }
 
 const when = (d: string | null, opens: string | null, today: string, a?: BestAward) => (a && placeFirst(a) ? `Apply by ${short(a.place!)}` : opens && opens > today ? `Opens ${short(opens)}` : d ? `Closes ${short(d)}` : a?.anytime ? (a.automatic ? "No extra form" : "Open all year") : "Check the date");
@@ -195,7 +200,7 @@ export function bestText(b: Best, today: string, site: string, unsubscribe: stri
 export function bestWhatsApp(b: Pick<Best, "programmes" | "awards" | "setup">, today: string): { matches: string; awards: string; first: string; summary: string; next: string } {
   const site = "tryivyward.com";
   const ps = b.programmes.map((p) => clip(`${p.name} at ${p.school}`, 90));
-  const as = b.awards.map((a) => [clip(a.name, 70), givenBy(a)].filter(Boolean).join(", ") + (placeFirst(a) ? ` (apply for the place by ${date(a.place!)})` : a.deadline ? ` (closes ${date(a.deadline)})` : ""));
+  const as = b.awards.map((a) => [clip(a.name, 70), givenBy(a).at ?? givenBy(a).by].filter(Boolean).join(", ") + (placeFirst(a) ? ` (apply for the place by ${date(a.place!)})` : a.deadline ? ` (closes ${date(a.deadline)})` : ""));
   const next = soonest(b);
   if (b.setup) {
     return { matches: "", awards: list(as), first: "", summary: "your set-up isn't finished, so there are no programmes matched to you yet", next: "reply here with *ready* and answer two quick questions, the level you want to study and where" };

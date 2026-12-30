@@ -114,6 +114,7 @@ function awardOf(m: CatalogMatch, x: Extra | undefined, iso: string | null, work
     nominated: x?.application_mode === "nomination",
     anytime: r.status === "rolling",
     automatic: x?.application_mode === "automatic",
+    at: r.institution,
     where: r.host_countries.length === 1 ? place(r.host_countries[0]) : null,
     outside: m.outside ? ((r.host_countries.length === 1 ? place(r.host_countries[0]) : null) ?? "another part of the world") : null,
   };

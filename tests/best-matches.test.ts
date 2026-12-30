@@ -111,14 +111,25 @@ describe("who gives it", () => {
     expect(said({ name: "Stipendium Hungaricum", sponsor: "Government of Hungary (Tempus Public Foundation), with the sending partner", where: "Hungary" })).toBe("Government of Hungary.");
     expect(said({ name: "International Cultural Service Program", sponsor: "University of Oregon", where: "the United States" })).toBe("University of Oregon, United States.");
     expect(said({ name: "Grants and scholarships for international students", sponsor: "St. Olaf College", where: "the United States" })).toBe("St. Olaf College, United States.");
-    expect(said({ name: "Commonwealth Shared Scholarships", sponsor: "UK Foreign, Commonwealth and Development Office (FCDO) with the universities", where: "the United Kingdom" })).toBe("United Kingdom.");
+    expect(said({ name: "Commonwealth Shared Scholarships", sponsor: "UK Foreign, Commonwealth and Development Office (FCDO) with the universities", where: "the United Kingdom" })).toBe("UK Foreign, Commonwealth and Development Office, United Kingdom.");
+    expect(said({ name: "PhD positions in the Solar System School", sponsor: "Max Planck Institute for Solar System Research", where: "Germany" })).toBe("Max Planck Institute for Solar System Research, Germany.");
   });
   it("doesn't repeat what the name or the line already says", () => {
-    expect(said({ name: "KAIST Scholarship for international undergraduates", sponsor: "KAIST", where: "South Korea" })).toBe("South Korea.");
+    expect(said({ name: "KAIST Scholarship for international undergraduates", sponsor: "KAIST", at: "KAIST", where: "South Korea" })).toBe("South Korea.");
     expect(said({ name: "Danish state scholarships at Aalborg University", sponsor: "Aalborg University", where: "Denmark" })).toBe("Denmark.");
     expect(said({ name: "Doctoral Programmes in Germany", sponsor: "DAAD (German Academic Exchange Service)", where: "Germany" })).toBe("DAAD.");
     expect(said({ name: "Stipendium Hungaricum", sponsor: null, where: "Hungary", outside: "Hungary" })).toBe("");
     expect(said({ name: "Türkiye Bursları (Türkiye Scholarships)", sponsor: "Government of Türkiye", where: "Türkiye" })).toBe("");
+  });
+});
+
+describe("the university it's for, when somebody else pays", () => {
+  const epsrc = { name: "Doctoral Landscape Award in Computer Science", sponsor: "Engineering and Physical Sciences Research Council", at: "University of Leeds", where: "the United Kingdom" };
+  it("says both in the email, and the university on WhatsApp", () => {
+    expect(whoAndWhere(award(epsrc))).toBe("Engineering and Physical Sciences Research Council, at the University of Leeds, United Kingdom.");
+    expect(bestWhatsApp({ programmes: [], awards: [award(epsrc)], setup: false }, today).awards).toBe("Doctoral Landscape Award in Computer Science, the University of Leeds (closes 1 February)");
+    expect(whoAndWhere(award({ ...epsrc, name: "Arts and Humanities Awards at Leeds" }))).toBe("Engineering and Physical Sciences Research Council, United Kingdom.");
+    expect(whoAndWhere(award({ ...epsrc, sponsor: null }))).toBe("At the University of Leeds, United Kingdom.");
   });
 });
 
