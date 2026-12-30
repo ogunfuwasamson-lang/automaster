@@ -178,6 +178,27 @@ print("@@" + json.dumps([n, thin, over, nodate, late]))
   });
 });
 
+describe("an award held back only because its dates weren't on the page its list reads", () => {
+  it("is shown once its own page gives the date, and stays held when something else is in doubt", async () => {
+    const r = await python(["-c", `
+import sys, os, json, tempfile; sys.path.insert(0, "scripts/funding"); import to_sql as t
+t.DATA = tempfile.mkdtemp()
+day = {"deadline": "2999-01-06", "opens_on": None, "words": "6 January 2999", "page": "https://a.example"}
+json.dump({"list/dates": day, "list/money": day}, open(os.path.join(t.DATA, "dates.json"), "w"))
+held = lambda ref, doubts: {"source_ref": ref, "review_state": "needs_review", "details": {"profile": "/x", "unconfirmed": doubts, "review_note": "not found"}}
+rs = [held("dates", ["14 October 2998", "6 January 2999"]), held("money", ["6 January 2999", "€1,400"]), held("nobody", ["6 January 2999"])]
+t.apply_dates("list", rs)
+print("@@" + json.dumps(rs))
+`]);
+    if (r.code !== 0) throw new Error(r.out);
+    const [dates, money, nobody] = JSON.parse(r.out.split("@@")[1]);
+    expect(dates).toMatchObject({ review_state: "auto_verified", deadline: "2999-01-06", details: { profile: "/x" } });
+    expect(dates.details.unconfirmed).toBeUndefined();
+    expect(money.review_state).toBe("needs_review");
+    expect(nobody.review_state).toBe("needs_review");
+  });
+});
+
 describe("a page that doesn't answer on the day", () => {
   it("keeps what it said last time while that's ahead; a page that answers with other words still loses its award", async () => {
     const r = await python(["-c", `
