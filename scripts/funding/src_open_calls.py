@@ -1350,6 +1350,55 @@ call("germany-no-tuition", "No tuition fees at Germany's public universities", "
            "eligibility": "Only in Baden-Württemberg are international students from non-EU countries required to pay €1,500 per semester"},
      note="It isn't an award to win: a place is enough. Look for courses in Ivyward's library, which lists about 1,000 in Germany, and check the fee on each course's own page. Private universities charge tuition. Public ones in Baden-Württemberg take €1,500 a semester from students from outside the EU, and the Technical University of Munich will take €4,600 or €6,800 a semester for a master's from winter 2027/28. Plan on €800 to €1,200 a month to live on")
 
+# scholarships universities keep for students from africa
+IE_PAGE = "https://www.ie.edu/ie-foundation/our-pillars/scholarships-and-talent-development/masters-scholarship-programs/"
+call("ie-kistefos-africa", "Kistefos Young Talented Leaders Scholarship for Africa", "Kistefos and IE University", IE_PAGE, at="IE University, Madrid", also=["https://static.ie.edu/fundacion/pdf/Kistefos_Scholarship_Africa.pdf"],
+     host=["ES"], levels=["master"], who=["ET", "GH", "LR", "NG", "ZA", "TZ"], kind="foundation", off=100, covers=["tuition", "living", "housing"],
+     fields=["business_law", "ict", "social_sciences", "arts_humanities"], closes="April 15th for Master programs that begin in fall of the same year", year=2027,
+     says={"name": "Kistefos Young Talented Leaders Scholarship for Africa", "amount": "Scholarships, both full and partial, including room and board, are available for master’s programs in technology, business, and development",
+           "eligibility": "This scholarship is open to candidates from Africa (*Ethiopia, Ghana, Liberia, Nigeria, South Africa and Tanzania)"},
+     only="17 of its full-time master's", course="management, business, finance, strategy, sustainability, analytics, data science, computer science, artificial intelligence, financial technology, international relations, international development, economics, public policy, global affairs, design, law",
+     note="It can pay your living costs too, depending on what you need. You must have a place at IE first, which can take four weeks, so apply for the course by early March")
+call("mci-african-innovation", "African Innovation & Entrepreneurship Scholarship", "MCI Innsbruck", "https://www.mci.edu/en/african-innovation-entrepreneurship-scholarship",
+     host=["AT"], levels=["master"], who="africa", category="tuition_discount", covers=["tuition"], amount=(8250, 8250, "EUR", "per_year"), closes="Application Deadline March 31, 2027",
+     fields=["business_law", "engineering", "ict", "health", "natural_sciences"],
+     says={"name": "African Innovation & Entrepreneurship Scholarship", "amount": "Successful candidates will benefit from a scholarship valued at EUR 8,250.- per year", "eligibility": "applicable for nationals of African countries for the aforementioned masters' programs"},
+     only="nine of its master's and its MBA", course="biotechnology, entrepreneurship, tourism, environmental engineering, process engineering, energy, business, law, management, communication, information technology, health, social work, mechatronics, robotics, medical technology, sport",
+     note="It's for the first year, and they can renew it for the second. Apply for the course first, then send a letter about what you do for your community")
+call("loughborough-better-futures", "Creating Better Futures Master's Scholarship for African Students", "Loughborough University", "https://www.lboro.ac.uk/study/postgraduate/fees-funding/masters-funding/creating-better-futures-scholarship/",
+     host=["GB"], levels=["master"], who="africa", category="tuition_discount", covers=["tuition"], amount=(6000, 6000, "GBP", "one_off"), closes=None, how="automatic",
+     says={"name": "Creating Better Futures Master's Scholarship for African Students", "amount": "£6,000 tuition fee discount for one academic year", "eligibility": "Be domiciled (permanently living) in Africa"},
+     note="They take it off the fee by themselves once you have an offer, for January or September 2027")
+UML = "https://www.uml.edu/grad/costs/"
+UML_NOTE = "The page still gives the terms for 2026-27. They look at applications after 15 January too, if any are left"
+call("umass-lowell-africa", "Graduate Scholarship for Emerging Leaders: Africa", "University of Massachusetts Lowell", UML + "africa-scholarships.aspx", also=[UML + "graduate-scholarships.aspx"],
+     host=["US"], levels=["master"], who="africa", category="tuition_discount", covers=["tuition"], amount=(20000, 20000, "USD", "total"), closes="strongly encouraged to apply by January 15 of that year", year=2027, how="automatic",
+     says={"name": "Graduate Scholarship for Emerging Leaders: Africa", "amount": "will be awarded up to $20,000 in Graduate Scholarship funding", "eligibility": "supports international students from Africa who demonstrate academic achievement"},
+     note=UML_NOTE + ". For a Master of Public Health it's up to $25,000")
+call("umass-lowell-engineering", "Global Engineering Leaders Scholarship", "University of Massachusetts Lowell", UML + "global-engineering-leaders.aspx",
+     host=["US"], levels=["master"], fields=["engineering"], category="tuition_discount", covers=["tuition"], amount=(20000, 20000, "USD", "total"), closes="strongly encouraged to apply by January 15 of that year", year=2027, how="automatic",
+     says={"name": "Global Engineering Leaders Scholarship", "amount": "The Scholarship awards $5,000 per semester over four consecutive semesters", "eligibility": "Ten exceptional students from around the world who have demonstrated academic excellence"},
+     only="its master's in engineering", note=UML_NOTE)
+call("hec-future-leaders-africa", "Future Leaders of Africa", "HEC Paris", "https://www.hec.edu/en/hec-paris-scholarships",
+     host=["FR"], levels=["master"], who=["ZA", "NG", "GH", "KE", "UG"], fields=["business_law", "social_sciences", "ict"], category="tuition_discount", covers=["tuition"], amount=(15000, 15000, "EUR", "one_off"), closes=None, varies=True,
+     says={"name": "Future Leaders of Africa", "amount": "Up to 15.000 euros", "eligibility": "Applicants must be citizens of South Africa, Nigeria, Ghana, Kenya, or Uganda"},
+     note="Ten students a year. With your application you send a 350-word essay on Africa's challenges and how you'd meet them")
+
+# united states: degrees where the department pays for everyone it takes, and money that comes off by itself
+call("arkansas-art-education", "Full funding for every student in the MA in Art Education", "University of Arkansas", "https://art.uark.edu/graduate-program/master-of-arts-art-ed.php",
+     host=["US"], levels=["master"], fields=["arts_humanities", "social_sciences"], category="assistantship", full=True, covers=["tuition", "stipend"], amount=(19000, 19000, "USD", "per_year"), closes="application deadline of Jan. 15, 2027",
+     says={"name": "Art Education", "amount": "a full tuition waiver and an annual stipend of $15,000, and a Graduate Fellowship in the amount of $4,000 per year", "eligibility": "All accepted M.A. students are eligible for a full Graduate Assistantship"},
+     only="its MA in Art Education", course="art education, art, fine arts, education, teaching", note="You work up to 20 hours a week in the school for it", how="automatic")
+call("arkansas-chemistry-phd", "Full funding for every PhD student in chemistry and biochemistry", "University of Arkansas", "https://chemistry.uark.edu/academics/graduate/prospective/",
+     host=["US"], levels=["phd"], fields=["natural_sciences"], category="assistantship", full=True, covers=["tuition", "stipend"], amount=(21163, 21163, "USD", "per_year"),
+     closes="Must submit the application and all required admissions documents by January 15", year=2027, how="automatic",
+     says={"name": "Chemistry", "amount": "$21,163 stipend is provided for the 9-month academic year", "eligibility": "All PhD students admitted to the graduate program are supported by a graduate assistantship for the duration of their graduate studies"},
+     only="its PhD in chemistry and biochemistry", course="chemistry, biochemistry, chemical, pharmacy, materials science, molecular biology", note="They pay the whole fee. Your referees have until 24 January")
+call("wichita-global-select", "Global Select Scholarship", "Wichita State University", "https://www.wichita.edu/admissions/international/undergraduate/globalselect.php", also=["https://www.wichita.edu/academics/business/msba/tuition-scholarships-aid.php"],
+     host=["US"], levels=["bachelor", "master"], category="tuition_discount", covers=["tuition"], amount=(5500, 6000, "USD", "per_year"), closes=None, how="automatic",
+     says={"name": "Global Select", "amount": "Estimated Award per Academic Year $5,500 $6,000", "eligibility": "Available for incoming International Students (freshman, transfer, and graduate)"},
+     note="For a master's you need marks worth 3.30 out of 4.00. Answer the one scholarship question on the admission form")
+
 # canada: what universities take off the fee, or pay, by themselves. most students there never hear of it before they apply
 UDEM = "https://admission.umontreal.ca/en/scholarship-for-international-students/"
 UDEM_SAYS = "You don't have to ask for it: your marks decide, and they tell you soon after your offer. Most of its teaching is in French, so look for the programmes open to English speakers. These are the amounts for 2026-27; the scheme runs until the winter 2028 term"

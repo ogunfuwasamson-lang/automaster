@@ -359,28 +359,28 @@
   "publisher": "each funder's or university's official page",
   "source_type": "manual",
   "terms": "facts quoted from each official page; every quote and closing date is confirmed on the live page at each run",
-  "collected_at": "2026-12-30T13:31:30+00:00",
-  "records": 309,
+  "collected_at": "2026-12-30T13:37:34+00:00",
+  "records": 318,
   "rejected": 0,
   "by_status": {
-   "open": 227,
-   "rolling": 23,
+   "open": 233,
+   "rolling": 25,
    "upcoming": 17,
-   "unknown": 42
+   "unknown": 43
   },
   "by_category": {
-   "scholarship": 140,
+   "scholarship": 141,
    "fee_waiver": 63,
    "studentship": 42,
-   "tuition_discount": 26,
+   "tuition_discount": 32,
    "fellowship": 25,
    "grant": 10,
-   "assistantship": 2,
+   "assistantship": 4,
    "bursary": 1
   },
   "needs_review": 0,
-  "intl_eligible": 309,
-  "sha256": "48369a4f2afaa9988dbde9381cd28e7c0e8c73c13a7a54a9dafca48a68944c19",
+  "intl_eligible": 318,
+  "sha256": "69185377d00f1a551478f2505040d71325db4d3cc8c0b1157c8e0051606fb8cc",
   "parts": 1
  },
  "prodigy": {
