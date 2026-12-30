@@ -3,6 +3,7 @@ import { Band, Body, Cta, Faq, LibraryShell, Related, ShortAnswer } from "@/comp
 import { ShowAll } from "@/components/library/show-all";
 import { Script } from "@/components/seo/json-ld";
 import { SITE } from "@/lib/site";
+import { offline } from "@/lib/offline";
 import { nextDeadline, programmeColumns, shortDate, shortDegree, sourceText, type PublicProgramme } from "@/lib/programme-pages";
 
 // a page lists at most this many rows (Australia alone has thousands of checked programmes); the rest are one search away
@@ -13,47 +14,50 @@ const SHOWN = 300;
 export function ProgrammeTable({ rows, today, showDate }: { rows: PublicProgramme[]; today: string; showDate?: (p: PublicProgramme) => string | null }) {
   const cols = programmeColumns(rows, (p) => (showDate ? showDate(p) : nextDeadline(p, today)));
   return (
-    <ShowAll total={rows.length} noun="programmes">
-      <div className="grid-table">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Programme</th>
-              {cols.map(({ name }) => (
-                <th key={name} scope="col">
-                  {name}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((p) => (
-              <tr key={p.id}>
-                <td>
-                  {p.url ? (
-                    <a href={p.url} target="_blank" rel="noopener">
-                      {p.name}
-                    </a>
-                  ) : (
-                    <b>{p.name}</b>
-                  )}
-                  <small>
-                    {p.school}
-                    {p.country ? `, ${p.country}` : ""}
-                  </small>
-                  <small>{shortDegree(p.degree, p.name)}</small>
-                </td>
-                {cols.map(({ name, of, num }) => (
-                  <td key={name} data-label={name} className={num ? "num" : undefined}>
-                    {of(p) ?? "—"}
-                  </td>
+    <>
+      {rows.some((p) => offline(p.url, today)) && <p className="mb-4 text-[14px] text-muted">Courses without a link are on the DAAD&apos;s website, which has been offline since a cyberattack on 17 December. For now, look for them on the university&apos;s own website.</p>}
+      <ShowAll total={rows.length} noun="programmes">
+        <div className="grid-table">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Programme</th>
+                {cols.map(({ name }) => (
+                  <th key={name} scope="col">
+                    {name}
+                  </th>
                 ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </ShowAll>
+            </thead>
+            <tbody>
+              {rows.map((p) => (
+                <tr key={p.id}>
+                  <td>
+                    {p.url && !offline(p.url, today) ? (
+                      <a href={p.url} target="_blank" rel="noopener">
+                        {p.name}
+                      </a>
+                    ) : (
+                      <b>{p.name}</b>
+                    )}
+                    <small>
+                      {p.school}
+                      {p.country ? `, ${p.country}` : ""}
+                    </small>
+                    <small>{shortDegree(p.degree, p.name)}</small>
+                  </td>
+                  {cols.map(({ name, of, num }) => (
+                    <td key={name} data-label={name} className={num ? "num" : undefined}>
+                      {of(p) ?? "—"}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </ShowAll>
+    </>
   );
 }
 

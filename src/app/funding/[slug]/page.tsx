@@ -1,3 +1,4 @@
+import { AWARD_OFFLINE, offline } from "@/lib/offline";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ArticleJsonLd } from "@/components/seo/json-ld";
@@ -99,6 +100,7 @@ export default async function FundingPage({ params }: P) {
       <Band tone="ox" trail={crumbs} title={<>{r.name}</>} meta={r.checked_at ? <p>Checked against the official page on {longDate(r.checked_at.slice(0, 10))}</p> : null} actions={<><Link className="btn white" href={SIGNUP}>Apply with Ivyward</Link>{official ? <a className="btn line" href={official} target="_blank" rel="noopener">Official page</a> : null}</>} />
       <Body aside={<Helper title="How Ivyward helps with this one" points={["Checks you against the rules on this page", "Drafts the essays from your own story", "Reminds you before it closes"]} label="Draft my essays"><Link className="link" href="/funding">All funding, by country</Link></Helper>}>
         <ShortAnswer>{summaryLine(r)}</ShortAnswer>
+        {offline(official, day) && <p className="mt-6 rounded-2xl border border-line p-4 text-[15px] leading-relaxed">{AWARD_OFFLINE}</p>}
 
         <dl className="mt-8 grid overflow-hidden rounded-2xl border border-line sm:grid-cols-2">
           {shown.map(([k, v], i) => (

@@ -6,7 +6,7 @@ import { shortName } from "@/lib/school-name";
 
 // sure false: the school's own page hasn't confirmed the date. form: the date is only its scholarships' (lib/deadline standing)
 export type BestProgramme = { id: string | null; name: string; school: string; country: string | null; deadline: string | null; sure?: boolean; form?: boolean; free?: boolean; fit: number | null; funding: string | null };
-export type BestAward = { id: string; name: string; sponsor: string | null; at?: string | null; where?: string | null; deadline: string | null; opens: string | null; place?: string | null; full: boolean; amountUsd: number | null; off?: number | null; pays?: string | null; headsUp?: string | null; covers: string[]; who: string | null; score: number; needs?: string | null; only?: string | null; nominated?: boolean; anytime?: boolean; automatic?: boolean; outside?: string | null };
+export type BestAward = { id: string; name: string; sponsor: string | null; at?: string | null; where?: string | null; deadline: string | null; opens: string | null; place?: string | null; full: boolean; amountUsd: number | null; off?: number | null; pays?: string | null; headsUp?: string | null; shut?: boolean; covers: string[]; who: string | null; score: number; needs?: string | null; only?: string | null; nominated?: boolean; anytime?: boolean; automatic?: boolean; outside?: string | null };
 export type Best = {
   first: string | null;
   programmes: BestProgramme[];
@@ -56,7 +56,8 @@ const firstDay = (a: Pick<BestAward, "place" | "deadline">) => (placeFirst(a) ? 
 // with time to apply before one that closes within two weeks, and never two from the same funder, or two that can't both
 // be had
 export function pickAwards(rows: BestAward[], today: string, n = 2): BestAward[] {
-  const open = rows.filter((r) => !firstDay(r) || daysTo(firstDay(r)!, today) >= 6);
+  // shut: its application site is offline for now, so there's nothing they could do about it today
+  const open = rows.filter((r) => !r.shut && (!firstDay(r) || daysTo(firstDay(r)!, today) >= 6));
   const worth = (r: BestAward) => r.score + (firstDay(r) ? 3 : r.anytime ? 2 : -2) + (r.full ? 1 : 0) - (r.outside ? 6 : 0) - (rushed(firstDay(r), today) ? 4 : 0);
   const ranked = [...open].sort((a, b) => worth(b) - worth(a) || (firstDay(a) ?? "9").localeCompare(firstDay(b) ?? "9") || a.name.localeCompare(b.name));
   const out: BestAward[] = [];
@@ -85,7 +86,7 @@ export function awardLine(a: BestAward): string {
     a.needs ? `It ${a.needs.startsWith("at least") ? "asks for" : "has"} ${a.needs}.` : "",
     placeFirst(a) ? `Apply for the place itself by ${date(a.place!)}${a.deadline ? `, then for the scholarship ${a.opens && a.opens > a.place! ? `from ${date(a.opens)} to` : "by"} ${date(a.deadline)}` : ""}.` : "",
     a.nominated ? "Your own country has to nominate you too, and it can close earlier." : "",
-    a.pays && !a.full ? "A place is all you need, but you'd still pay your own living costs." : a.automatic ? "It's decided from your application for a place, so there's no extra form." : "",
+    a.pays && !a.full ? `A place is all you need, but you'd still pay your own living costs.${a.deadline || a.anytime ? "" : " Each course closes on its own date."}` : a.automatic ? "It's decided from your application for a place, so there's no extra form." : "",
     a.outside ? `It's in ${a.outside}, outside the places you chose, but it pays for everything.` : "",
     a.headsUp ?? "",
   ]
@@ -122,7 +123,7 @@ export function whoAndWhere(a: Giver & Pick<BestAward, "where" | "outside">): st
   return said ? `${said.charAt(0).toUpperCase()}${said.slice(1)}${said.endsWith(".") ? "" : "."}` : "";
 }
 
-const when = (d: string | null, opens: string | null, today: string, a?: BestAward) => (a && placeFirst(a) ? `Apply by ${short(a.place!)}` : opens && opens > today ? `Opens ${short(opens)}` : d ? `Closes ${short(d)}` : a?.anytime ? (a.automatic ? "No extra form" : "Open all year") : "Check the date");
+const when = (d: string | null, opens: string | null, today: string, a?: BestAward) => (a && placeFirst(a) ? `Apply by ${short(a.place!)}` : opens && opens > today ? `Opens ${short(opens)}` : d ? `Closes ${short(d)}` : a?.anytime ? (a.automatic ? "No extra form" : "Open all year") : a?.pays ? "Dates vary" : "Check the date");
 type Next = { name: string; d: string; place: boolean; sure: boolean };
 const soonest = (b: Pick<Best, "programmes" | "awards">): Next | null =>
   [...b.programmes.map((p) => ({ name: p.form ? `${p.school}'s scholarship round` : p.school, d: p.deadline, place: false, sure: p.sure !== false })), ...b.awards.map((a) => ({ name: a.name, d: firstDay(a), place: placeFirst(a), sure: true }))].filter((x): x is Next => !!x.d).sort((x, y) => x.d.localeCompare(y.d))[0] ?? null;

@@ -67,6 +67,16 @@ describe("the two scholarships", () => {
     // it doesn't pay for living there, so it's never offered in a part of the world they didn't choose
     expect(pickAwards([award({ id: "hu" }), second, { ...ghent, outside: "Belgium" }], today).map((r) => r.id)).toEqual(["hu", "se"]);
   });
+  it("leaves out one nobody can apply for today, because its site is offline", () => {
+    const daad = award({ id: "daad", sponsor: "DAAD", deadline: "2027-02-01", score: 12, shut: true });
+    expect(pickAwards([daad, award({ id: "hu" })], today).map((r) => r.id)).toEqual(["hu"]);
+  });
+  it("says each course has its own date when a lower fee has none", () => {
+    const germany = award({ id: "de", name: "No tuition fees at Germany's public universities", sponsor: "Germany's public universities", deadline: null, full: false, automatic: true, pays: "only a contribution each semester, about €150 to €250", covers: ["tuition"], who: null });
+    expect(awardLine(germany)).toBe("You'd pay only a contribution each semester, about €150 to €250. A place is all you need, but you'd still pay your own living costs. Each course closes on its own date.");
+    const row = bestEmail({ first: null, programmes: [], awards: [germany], setup: false }, today, "https://tryivyward.com").blocks.find((b) => b.t === "rows");
+    expect(row && "rows" in row ? row.rows[0].right : null).toBe("Dates vary");
+  });
   it("ends with what has changed about applying", () => {
     expect(awardLine(award({ headsUp: "Its aid form is closed until about 15 January. Send the ISFAA form instead." }))).toMatch(/\. Its aid form is closed until about 15 January\. Send the ISFAA form instead\.$/);
   });

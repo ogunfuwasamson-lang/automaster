@@ -413,6 +413,7 @@ Questions and documents:
 | `app/guides`, `app/universities`, `app/scholarships`, `app/glossary`, `app/study-abroad` | The library (`src/content/`, `lib/markdown.ts`, `lib/library-md.ts`) |
 | `app/schools/` | Public school directory, one page per institution (`lib/directory.ts`, `lib/institutions.ts`; what each says about applying from abroad, by country: `lib/directory-copy.ts`) |
 | `app/programmes/` | Public programme lists by destination, field and kind, from the checked library (`lib/programme-pages.ts`, `lib/programme-data.ts`, public fields only), own sitemap |
+| `lib/offline.ts` | Official sites that are closed for now (the DAAD's, after its cyberattack of 17 December 2026): their links are switched off with a line saying why, on every screen and both phones, and an award that can't be applied for stays out of the best-matches message. Ends by itself on 15 January 2027 |
 | `lib/tuition.ts` | What a stored fee is, a year's or the whole programme's, and how it's said on every screen, list and message. `tuitionFree` knows Germany's public programmes that charge none, so they count as the cheapest and say so |
 | `app/deadlines/[month]` | Every application deadline in one month, soonest first |
 | `app/match/`, `lib/goal-parse.ts` | The public matcher: plain words ("a master's in finance, in Canada or the UK") to level, fields and regions |
