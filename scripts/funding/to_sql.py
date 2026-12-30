@@ -75,6 +75,8 @@ def fill(r, own):
     for k, v in own.items():
         if k in ("requirements", "details", "evidence"):
             r[k] = {**v, **(r.get(k) or {})}
+        elif k == "covers":  # a list that names the flight and the visa and not the fee: what the page adds counts too
+            r[k] = sorted({*(r.get(k) or []), *v})
         elif k == "description":
             said = (r.get("description") or "").strip()
             r[k] = said if v in said else " ".join(x for x in [v.rstrip(". ") + ".", said] if x)

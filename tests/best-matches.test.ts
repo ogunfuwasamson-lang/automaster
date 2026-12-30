@@ -45,6 +45,12 @@ describe("the two scholarships", () => {
     expect(pickAwards([undated, there, here], today).map((r) => r.id)).toEqual(["here", "there"]);
     expect(pickAwards([undated, { ...there, deadline: null }, { ...undated, id: "anytime", sponsor: "Always", anytime: true }], today)[0].id).toBe("anytime");
   });
+  it("puts one with time to apply before one that closes within two weeks, and still offers that one when there's nothing else", () => {
+    const soon = award({ id: "soon", name: "Mastercard Foundation Scholars Program at Cambridge", sponsor: "Cambridge", deadline: "2027-01-06", score: 9 });
+    const rows = [soon, award({ id: "hu", score: 8 }), award({ id: "se", sponsor: "Swedish Institute", deadline: "2027-02-24", score: 7 })];
+    expect(pickAwards(rows, today).map((r) => r.id)).toEqual(["hu", "se"]);
+    expect(pickAwards([soon], today).map((r) => r.id)).toEqual(["soon"]);
+  });
   it("says what it pays and who it's for, from the record alone", () => {
     expect(awardLine(award({}))).toBe("Full funding: tuition and a living allowance. For citizens of Ethiopia and some other countries.");
     // a record lists what's covered by the alphabet: the tuition is still named first, and it's never the one left out

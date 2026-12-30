@@ -43,10 +43,13 @@ const firstDay = (a: Pick<BestAward, "place" | "deadline">) => (placeFirst(a) ? 
 
 // two scholarships they can do something about: a date to work to (or none needed, because applications are always
 // open) before one whose date isn't out yet, where they want to study before anywhere else, the better match first, and
-// never two from the same funder, or two that can't both be had
+// never two from the same funder, or two that can't both be had. one that closes within two weeks needs a course chosen,
+// references and papers in days, so one with more time goes first (it's still in their list, with its date)
+const RUSH_DAYS = 14;
 export function pickAwards(rows: BestAward[], today: string, n = 2): BestAward[] {
   const open = rows.filter((r) => !firstDay(r) || daysTo(firstDay(r)!, today) >= 6);
-  const worth = (r: BestAward) => r.score + (firstDay(r) ? 3 : r.anytime ? 2 : -2) + (r.full ? 1 : 0) - (r.outside ? 6 : 0);
+  const rushed = (r: BestAward) => !!firstDay(r) && daysTo(firstDay(r)!, today) < RUSH_DAYS;
+  const worth = (r: BestAward) => r.score + (firstDay(r) ? 3 : r.anytime ? 2 : -2) + (r.full ? 1 : 0) - (r.outside ? 6 : 0) - (rushed(r) ? 4 : 0);
   const ranked = [...open].sort((a, b) => worth(b) - worth(a) || (firstDay(a) ?? "9").localeCompare(firstDay(b) ?? "9") || a.name.localeCompare(b.name));
   const out: BestAward[] = [];
   // sweden's all want their own university ranked first, and only one can be: never two of those
