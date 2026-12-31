@@ -575,7 +575,7 @@
   "words": "when applications reopen in 2027, for entry to University of Oxford in 2028"
  },
  "flagship/stipendium-hungaricum": {
-  "checked": "2026-12-30",
+  "checked": "2026-12-31",
   "deadline": "2027-02-01",
   "fill": {
    "application_mode": "nomination",
@@ -586,9 +586,9 @@
     "stipend",
     "tuition"
    ],
-   "description": "Also needs a nomination from the student's own government (its sending partner), which can close earlier",
+   "description": "Also needs a nomination from the student's own government (its sending partner), which can close earlier: ask its scholarship office now. You can only send one application, and flights aren't paid",
    "details": {
-    "good_to_know": "Also needs a nomination from the student's own government (its sending partner), which can close earlier",
+    "good_to_know": "Also needs a nomination from the student's own government (its sending partner), which can close earlier: ask its scholarship office now. You can only send one application, and flights aren't paid",
     "open_call": true
    },
    "evidence": {},
@@ -636,7 +636,7 @@
   "words": "Submit your SI Scholarship application here between 8-24 February 2027"
  },
  "flagship/turkiye-burslari": {
-  "checked": "2026-12-30",
+  "checked": "2026-12-31",
   "deadline": "2027-02-20",
   "fill": {
    "amount_note": "The scholarship covers a monthly stipend, accommodation support, tuition fees, health insurance",
@@ -649,7 +649,9 @@
     "travel",
     "tuition"
    ],
+   "description": "You need an average of at least 70% for a bachelor's, 75% for a master's or PhD, and 90% for medicine, dentistry or pharmacy. You can't be studying for the same level in Türkiye already",
    "details": {
+    "good_to_know": "You need an average of at least 70% for a bachelor's, 75% for a master's or PhD, and 90% for medicine, dentistry or pharmacy. You can't be studying for the same level in Türkiye already",
     "open_call": true
    },
    "eligibility": "General Application Period Application Period January 10 – February 20",
@@ -664,7 +666,7 @@
   "words": "Application Dates: 10 January – 20 February 2027"
  },
  "stipendiumhungaricum/*": {
-  "checked": "2026-12-30",
+  "checked": "2026-12-31",
   "deadline": "2027-02-01",
   "fill": {
    "application_mode": "nomination",
@@ -675,9 +677,9 @@
     "stipend",
     "tuition"
    ],
-   "description": "Also needs a nomination from the student's own government (its sending partner), which can close earlier",
+   "description": "Also needs a nomination from the student's own government (its sending partner), which can close earlier: ask its scholarship office now. You can only send one application, and flights aren't paid",
    "details": {
-    "good_to_know": "Also needs a nomination from the student's own government (its sending partner), which can close earlier",
+    "good_to_know": "Also needs a nomination from the student's own government (its sending partner), which can close earlier: ask its scholarship office now. You can only send one application, and flights aren't paid",
     "open_call": true
    },
    "evidence": {},
@@ -686,6 +688,67 @@
   "opens_on": null,
   "page": "https://apply.stipendiumhungaricum.hu/news/new/142-application-deadline-extended-1-february-2027-important-updates-applicants",
   "words": "has been extended to 1 February 2027, 2 p.m."
+ },
+ "stipendiumhungaricum/nigeria": {
+  "checked": "2026-12-31",
+  "closed": true,
+  "page": "https://education.gov.ng/stipendium-hungaricum-scholarship-2027-2028-academic-year/",
+  "until": "2027-10-01",
+  "words": "THE DEADLINE FOR SUBMISSION OF THE ABOVE LISTED DOCUMENTS IS 28th December 2026"
+ },
+ "stipendiumhungaricum/rwanda": {
+  "checked": "2026-12-31",
+  "deadline": "2027-01-15",
+  "fill": {
+   "application_mode": "nomination",
+   "category": "scholarship",
+   "covers": [
+    "housing",
+    "insurance",
+    "stipend",
+    "tuition"
+   ],
+   "description": "Send it on both sites by 15 January: the Higher Education Council's and Hungary's",
+   "details": {
+    "good_to_know": "Send it on both sites by 15 January: the Higher Education Council's and Hungary's",
+    "open_call": true
+   },
+   "eligibility": "Applicants must submit applications through both portals to be considered eligible",
+   "evidence": {
+    "eligibility": "Applicants must submit applications through both portals to be considered eligible"
+   },
+   "full_funding": true
+  },
+  "opens_on": null,
+  "page": "https://www.hec.gov.rw/fileadmin/user_upload/HEC/Scholarships/REPUBLIC_OF_HUNGARY_-_GOVERNMENT_OF_RWANDA_SCHOLARSHIPS.pdf",
+  "words": "Application Deadline: 15/01/2027"
+ },
+ "stipendiumhungaricum/uganda": {
+  "checked": "2026-12-31",
+  "deadline": "2027-01-15",
+  "fill": {
+   "application_mode": "nomination",
+   "category": "scholarship",
+   "covers": [
+    "housing",
+    "insurance",
+    "stipend",
+    "tuition"
+   ],
+   "description": "Apply on Hungary's site and get your papers to the Ministry of Education and Sports by 15 January. Uganda has 24 places this year: civil engineering, medicine, pharmacy and dentistry, and postgraduate computer science, agriculture and electrical engineering",
+   "details": {
+    "good_to_know": "Apply on Hungary's site and get your papers to the Ministry of Education and Sports by 15 January. Uganda has 24 places this year: civil engineering, medicine, pharmacy and dentistry, and postgraduate computer science, agriculture and electrical engineering",
+    "open_call": true
+   },
+   "eligibility": "Applications are invited from suitably qualified Ugandan",
+   "evidence": {
+    "eligibility": "Applications are invited from suitably qualified Ugandan"
+   },
+   "full_funding": true
+  },
+  "opens_on": null,
+  "page": "https://www.education.go.ug/wp-content/uploads/2026/12/ADVERT-FOR-THE-HUNGARY-GOVERNMENT-SCHOLARSHIP-FOR-AY-2027-2028.pdf",
+  "words": "To reach not later than Friday 15th January, 2027"
  },
  "studyinsweden/4833": {
   "checked": "2026-12-30",

@@ -98,6 +98,7 @@ call("sheffield-ferguson-trust", "Allan and Nesta Ferguson Charitable Trust Mast
      "https://sheffield.ac.uk/international/fees-and-funding/scholarships/postgraduate/ferguson", host=["GB"], levels=["master"], fields=["social_sciences"],
      who=("between", "List of eligible countries", "How to apply|Applicants|Please note"), full=True, amount=(12500, 12500, "GBP", "total"), covers=["tuition", "stipend"],
      closes="must apply by 1pm (UK time) on Tuesday 1 June 2027", at="University of Sheffield",
+     only="people who have never studied outside their own country, pay for themselves and hold no other award",
      note="Only for applicants who hold an offer for one of its five courses by 7 May 2027 and are shortlisted",
      says={"name": "Allan and Nesta Ferguson Charitable Trust Masters Scholarships", "amount": "A full tuition fee waiver A £12,500 maintenance stipend",
            "eligibility": "low or lower middle income countries"})
@@ -294,9 +295,10 @@ paid_phd("manchester-enterprise-phd", "PhD by Enterprise", "University of Manche
      only="set projects that turn research into a business", note="Pick one of the advertised projects first. The visa and immigration costs are paid back")
 
 call("edinburgh-doctoral-college", "Edinburgh Doctoral College Scholarships", "University of Edinburgh", "https://www.eca.ed.ac.uk/scholarship/edinburgh-doctoral-college-scholarship", host=["GB"], levels=["phd"],
-     category="studentship", full=True, covers=["tuition", "stipend"], fields=["arts_humanities", "social_sciences"], closes="Deadline 2 February 2027",
+     category="studentship", full=True, covers=["tuition", "stipend"], fields=["arts_humanities", "social_sciences"], closes="Deadline 2 February 2027", place="PhD application deadline – 19th January 2027",
+     only="a PhD at Edinburgh College of Art: art, design, architecture, history of art or music", course="art, fine art, design, architecture, landscape architecture, history of art, music",
      says={"name": "Edinburgh Doctoral College Scholarship", "amount": "Tuition fees plus stipend at the UKRI level for 3.5 years", "eligibility": "Open to UK and Overseas students"},
-     note="Some of its schools want the PhD application itself earlier, one of them by 19 January: check your school's page")
+     note="There are two steps, and you need both: the PhD application, then the scholarship's own form")
 call("york-wolfson", "Wolfson Postgraduate Scholarships in the Humanities", "The Wolfson Foundation", "https://www.york.ac.uk/study/postgraduate-research/funding/international/", host=["GB"], levels=["phd"], kind="foundation",
      at="University of York", category="studentship", full=True, covers=["tuition", "stipend"], fields=["arts_humanities"], closes="Application deadline Wednesday 20 January 2027, 5pm GMT",
      says={"name": "Wolfson", "amount": "Funding £38,000 per year"}, only="history, literature and languages", course="history, literature, english literature, languages, linguistics, philology")
@@ -414,7 +416,7 @@ call("lulea-lkab", "LKAB scholarship for mining, geology and geotechnics", "Lule
      at="Luleå University of Technology", kind="company", category="fee_waiver", off=100, covers=["tuition"], opens="2026-10-16", closes="The application period for the scholarship is open between the 16th of October to 28th of February", year=2027,
      fields=["engineering", "natural_sciences"], also=[SWEDEN], place=RANK,
      says={"name": "LKAB Scholarships", "amount": "Can apply for a scholarship that covers the tuition fee at LTU for the whole length of the programme", "eligibility": "Students from a country outside the EU/EEA and Switzerland"},
-     note=FIRST + ". " + NOT_LIVING, only="four degrees: mineral resource engineering, environmental geochemistry, mining and geotechnical engineering, and exploration geoscience",
+     note="Apply for the degree at universityadmissions.se by 15 January, and pay the application fee and send your papers by 1 February. People who rank the programme first are chosen first. " + NOT_LIVING, only="four degrees: mineral resource engineering, environmental geochemistry, mining and geotechnical engineering, and exploration geoscience",
      course="mining, mineral engineering, geology, geoscience, geochemistry, geotechnical engineering, civil engineering, metallurgy")
 call("ki-global-masters", "KI Global Master's Scholarships", "Karolinska Institutet",
      "https://education.ki.se/bachelors-masters-studies/scholarships/the-ki-global-masters-scholarships-for-fee-paying-students", host=["SE"], levels=["master"],
@@ -558,14 +560,25 @@ call("stipendium-hungaricum-2027", "Stipendium Hungaricum 2027/2028", "Governmen
      levels=["bachelor", "master", "phd"], kind="government", who="hungary", full=True, covers=["tuition", "stipend", "housing", "insurance"],
      closes="has been extended to 1 February 2027, 2 p.m.", apply_url="https://apply.stipendiumhungaricum.hu/",
      says={"name": "future Stipendium Hungaricum applicants"}, how="nomination", same=["stipendiumhungaricum/*", "flagship/stipendium-hungaricum"],
-     note="Also needs a nomination from the student's own government (its sending partner), which can close earlier")
+     note="Also needs a nomination from the student's own government (its sending partner), which can close earlier: ask its scholarship office now. You can only send one application, and flights aren't paid")
+# the date that counts is the one of the student's own country, wherever its ministry has published it
+HUNGARY = dict(host=["HU"], levels=["bachelor", "master", "phd"], kind="government", full=True, covers=["tuition", "stipend", "housing", "insurance"], apply_url="https://apply.stipendiumhungaricum.hu/", how="nomination")
+call("stipendium-hungaricum-uganda", "Stipendium Hungaricum for Uganda", "Government of Hungary (Tempus Public Foundation)",
+     "https://www.education.go.ug/wp-content/uploads/2026/12/ADVERT-FOR-THE-HUNGARY-GOVERNMENT-SCHOLARSHIP-FOR-AY-2027-2028.pdf", who=["UG"], closes="To reach not later than Friday 15th January, 2027",
+     says={"name": "SCHOLARSHIP OFFER FROM HUNGARY GOVERNMENT FOR ACADEMIC YEAR 2027/2028", "eligibility": "Applications are invited from suitably qualified Ugandan"}, same=["stipendiumhungaricum/uganda"], **HUNGARY,
+     note="Apply on Hungary's site and get your papers to the Ministry of Education and Sports by 15 January. Uganda has 24 places this year: civil engineering, medicine, pharmacy and dentistry, and postgraduate computer science, agriculture and electrical engineering")
+call("stipendium-hungaricum-rwanda", "Stipendium Hungaricum for Rwanda", "Government of Hungary (Tempus Public Foundation)",
+     "https://www.hec.gov.rw/fileadmin/user_upload/HEC/Scholarships/REPUBLIC_OF_HUNGARY_-_GOVERNMENT_OF_RWANDA_SCHOLARSHIPS.pdf", who=["RW"], closes="Application Deadline: 15/01/2027",
+     says={"name": "Stipendium Hungaricum Scholarship Program", "eligibility": "Applicants must submit applications through both portals to be considered eligible"}, same=["stipendiumhungaricum/rwanda"], **HUNGARY,
+     note="Send it on both sites by 15 January: the Higher Education Council's and Hungary's")
+
 call("vliruos-icp-connect", "VLIR-UOS ICP Connect Scholarships", "VLIR-UOS (Flemish universities, funded by Belgium)",
      "https://www.vliruos.be/get-funded/calls/icp-connect-2027-2028", host=["BE"], levels=["bachelor", "master"], fields=["agriculture", "engineering", "health", "natural_sciences", "social_sciences"], kind="government", full=True,
      covers=["tuition", "stipend", "travel", "insurance"], also=["https://www.vliruos.be/icp-connect-scholarship-country-list"],
      who=("between", "Country List Sub-Saharan Africa", "$"), closes="Submission Deadline 28 February 2027",
      says={"name": "ICP Connect 2027-2028", "amount": "We are offering full scholarships for 12 programmes",
            "eligibility": "must hold the nationality of one of the eligible countries listed below"},
-     note="Each of the 12 programmes sets its own closing date, some as early as 1 February 2027; only one application a year", only="the 12 programmes on its list, such as food technology, road safety and development studies", age=35,
+     note="Each of the 12 programmes sets its own closing date, some as early as 1 February 2027; only one application a year. You also have to be living in one of the countries on its list when you apply", only="the 12 programmes on its list, such as food technology, road safety and development studies (some of them close on 1 February)", age=35,
      course="agriculture, agronomy, plant sciences, nematology, rural development, agricultural economics, aquaculture, fisheries, anthropology, development studies, governance, sustainable development, epidemiology, "
             "public health, medicine, urban planning, architecture, food technology, food science, nutrition, marine science, biodiversity, ecology, land management, soil science, statistics, data science, mathematics, "
             "transportation, road safety, civil engineering, water resources, hydrology")
@@ -748,7 +761,9 @@ call("cerge-ei-maer", "Master in Economic Research with no tuition fee", "CERGE-
 call("york-presidents-international", "President's International Scholarship of Excellence", "York University",
      "https://futurestudents.yorku.ca/financing-your-degree/international-scholarships", host=["CA"], levels=["bachelor"], amount=(45000, 45000, "CAD", "per_year"), covers=["tuition"],
      closes="Student Application Deadline: January 27, 2027", says={"name": "President's International Scholarship of Excellence", "amount": "International award valued at $180,000 ($45,000 x 4 years)",
-           "eligibility": "will be awarded to international high school applicants who demonstrate academic excellence"})
+           "eligibility": "will be awarded to international high school applicants who demonstrate academic excellence"},
+     only="students coming from secondary school, under 21, whose school nominates them", also=["https://futurestudents.yorku.ca/presidents-international-scholarship-excellence-application-guides"],
+     note="Your school has to nominate you by 4 February, and may only name two people a year. Apply for a place at York first, because the form asks for its reference number. You need an average of at least 80%")
 call("laval-citizens-of-the-world", "Citizens of the World Scholarships", "Université Laval",
      "https://www.ulaval.ca/en/student-zone/student-awards-and-financial-aid/scholarships/citizens-of-the-world-scholarships-excellence-and-commitment-components",
      host=["CA"], levels=["master", "phd"], amount=(20000, 30000, "CAD", "total"), closes="Deadline: January 15, 2027",
@@ -759,11 +774,13 @@ call("ubc-international-entrance", "International Major Entrance Scholarship", "
      also=["https://you.ubc.ca/applying-ubc/dates-deadlines/"], covers=["tuition"], amount=(10000, 25000, "CAD", "per_year"), closes="January 15, 2027 (11:59PM PCT) Applications due", how="automatic",
      says={"name": "International Major Entrance Scholarships (IMES) are awarded to exceptional international students", "amount": "IMES awards will be valued at $10,000 – $25,000/year",
            "eligibility": "If you are an international student applying to UBC, you will automatically be considered for our entrance awards"},
-     note="Decided from your application for a place: apply to UBC by the closing date")
+     only="students coming straight from secondary school", note="Decided from your application for a place: apply to UBC by the closing date")
 call("tmu-international-leadership", "International Student Leadership Award", "Toronto Metropolitan University",
      "https://www.torontomu.ca/international/admissions/paying-for-your-education/scholarships-awards/", host=["CA"], levels=["bachelor"],
      amount=(10000, 10000, "CAD", "total"), closes="until the deadline to apply, February 16, 2027",
-     says={"name": "International Student Leadership Award (ISLA)", "amount": "up to 53 $10,000"})
+     says={"name": "International Student Leadership Award (ISLA)", "amount": "has a value of $10,000 CAD for up to 53 recipients",
+           "eligibility": "You must have a final admission average of at least 86%, an A, or an equivalent"},
+     only="new first-year students with an average of at least 86%", note="You also write a personal statement, and you can't have been out of school for more than a year. It's paid once")
 call("carleton-prestige", "Prestige Scholarships", "Carleton University", "https://carleton.ca/awards/scholarships/prestige/", host=["CA"], levels=["bachelor"],
      covers=["tuition"], amount=(20000, 32000, "CAD", "total"), closes="Application deadline: March 1, 2027",
      says={"name": "Prestige Scholarships", "amount": "Awards range from $20,000 to full tuition and are renewable for up to four years of undergraduate study",
@@ -772,7 +789,8 @@ call("guelph-presidents-international", "Dr. Franco J. Vaccarino President's Sch
      "https://www.uoguelph.ca/admission/undergraduate/international/funding", host=["CA"], levels=["bachelor"], amount=(42500, 42500, "CAD", "total"),
      closes="Applications are due March 8, 2027",
      says={"name": "Dr. Franco J. Vaccarino President’s Scholarship: $42,500 CAD", "amount": "$42,500 CAD",
-           "eligibility": "2 awards for top international fee-paying students entering U of G"})
+           "eligibility": "2 awards for top international fee-paying students entering U of G"},
+     only="new first-year students with an average of at least 90%", note="Apply for a place first, because the form asks for your Guelph student number. The reference letters are due by 15 March")
 call("waterloo-imae", "International Master's Award of Excellence", "University of Waterloo",
      "https://uwaterloo.ca/future-graduate-students/funding/funding-research-based-graduate-programs", host=["CA"], levels=["master"], closes=None, how="automatic",
      amount=(2500, 2500, "CAD", "per_semester"), also=["https://uwaterloo.ca/engineering/graduate-students/funding-scholarships-and-awards/international-students-funding"],
@@ -1107,13 +1125,14 @@ call("ptdf-overseas", "PTDF Overseas Postgraduate Scholarship 2027", "Petroleum 
            "eligibility": "Possess a minimum of Second Class Upper (2.1) in the first degree, or a Second Class Lower (2.2) with relevant industry experience"},
      note="You need your NYSC certificate, five O'level credits with English and maths, a local government letter and a verified NIN: verify the NIN first, it can take days. Choose a course at a university on the Fund's list. "
           "UK doctorates are split between the UK and the Fund's university in Kaduna. One application only: a second one disqualifies you")
-call("inlaks-scholarship", "Inlaks Scholarship 2027", "Inlaks Shivdasani Foundation", "https://onlineapplication.inlaksfoundation.org/Application/IndexTemp",
-     host=["GB", "US"] + EEA, levels=["master", "phd"], who=["IN"], kind="foundation", full=True, amount=(120000, 120000, "USD", "total"), covers=["tuition", "living", "travel", "insurance"], age=30,
-     closes="The last day to submit your application is till 12:00pm (afternoon) on 31st March 2027",
+call("inlaks-scholarship", "Inlaks Scholarship 2027", "Inlaks Shivdasani Foundation", "https://inlaksfoundation.org/opportunities/scholarship/",
+     host=["GB", "US"] + EEA, levels=["master", "phd"], who=["IN"], kind="foundation", also=["https://onlineapplication.inlaksfoundation.org/Application/IndexTemp"], apply_url="https://onlineapplication.inlaksfoundation.org/Application/IndexTemp",
+     fields=["natural_sciences", "social_sciences", "arts_humanities", "education", "agriculture"], full=True, amount=(120000, 120000, "USD", "total"), covers=["tuition", "living", "travel", "insurance"], age=30,
+     opens="2027-02-15", closes="Applications close: 30 March", year=2027,
      says={"name": "Inlaks Scholarships are awarded across a wide range of subjects to young Indian graduates",
-           "amount": "covers tuition fees, living expenses, one-way travel, visa and health allowance, up to USD 120,000",
+           "amount": "covers tuition fees, living expenses, one-way travel, visa costs and health allowance, up to USD 120,000",
            "eligibility": "The applicant must be an Indian passport holder who is resident in India at the time of application"},
-     note="You need the university's offer before you apply, and marks of 65% (arts, social sciences, law) or 70% (science, maths). The form is done in one sitting: it can't be saved")
+     note="Not for engineering, computer science, business, management or medicine. You need the university's offer before you apply, and marks of 65% (arts, social sciences, law) or 70% (science, maths). The form is done in one sitting: it can't be saved")
 
 # ---------- the United States ----------
 call("wesleyan-african-scholars", "Wesleyan African Scholars Program", "Wesleyan University", "https://www.wesleyan.edu/admission/informationfor/international.html",
@@ -1121,7 +1140,7 @@ call("wesleyan-african-scholars", "Wesleyan African Scholars Program", "Wesleyan
      says={"name": "Wesleyan African Scholars Program", "amount": "full scholarships for four years of undergraduate study",
            "eligibility": "Financial aid applicants who are citizens or permanent residents of any of Africa’s 54 countries will be considered"},
      note="No separate form: apply for a place and ask for financial aid by the closing date",
-     aid="Apply by the date anyway: Wesleyan also takes the ISFAA form, and says it's being flexible on every aid date")
+     aid="Apply by the date anyway: Wesleyan also takes the ISFAA form")
 call("wesleyan-freeman-asian", "Wesleyan Freeman Asian Scholarship Program", "Wesleyan University", "https://www.wesleyan.edu/admission/informationfor/international.html",
      host=["US"], levels=["bachelor"], who=["CN", "HK", "ID", "JP", "MY", "PH", "SG", "KR", "TW", "TH", "VN"], full=True, covers=["tuition", "stipend"],
      closes="Regular Decision – January 15, 2027", how="automatic",
@@ -1269,7 +1288,7 @@ call("emory-phd-funding", "Laney Graduate School PhD support", "Emory University
 call("oregon-icsp", "International Cultural Service Program", "University of Oregon", "https://isss.uoregon.edu/icsp", host=["US"], levels=["bachelor", "master", "phd"],
      category="fee_waiver", off=50, covers=["tuition"], closes="Application Deadline: February 1, 2027",
      says={"name": "International Cultural Service Program (ICSP)", "amount": "a scholarship covering approximately half their tuition",
-           "eligibility": "New and continuing international students may apply"}, note="In return, you talk about your home culture in local schools and groups")
+           "eligibility": "New and continuing international students may apply"}, note="Apply for a place first, because you can't ask for a scholarship without one. You need an average of about 3.5 out of 4 and money for the part it doesn't pay. In return, you talk about your home culture in local schools and groups")
 
 call("texas-am-bush-mia", "Funding for every full-time student in the Master of International Affairs", "Texas A&M University, Bush School", "https://bush.tamu.edu/admissions/graduate/masters/mia/",
      host=["US"], levels=["master"], fields=["social_sciences"], category="scholarship", how="automatic", covers=["tuition"], closes="Application Deadline for International Applicants: January 31, 2027", at="Texas A&M University",
@@ -1289,7 +1308,8 @@ call("turkiye-scholarships-2027", "Türkiye Scholarships 2027", "Government of T
      levels=["bachelor", "master", "phd"], kind="government", also=["https://turkiyeburslari.gov.tr/calendar"], full=True, covers=["tuition", "stipend", "housing", "insurance", "travel"],
      opens="2027-01-10", closes="Application Dates: 10 January – 20 February 2027",
      says={"name": "Türkiye Scholarships", "amount": "The scholarship covers a monthly stipend, accommodation support, tuition fees, health insurance",
-           "eligibility": "General Application Period Application Period January 10 – February 20"}, same=["flagship/turkiye-burslari"])
+           "eligibility": "General Application Period Application Period January 10 – February 20"}, same=["flagship/turkiye-burslari"],
+     note="You need an average of at least 70% for a bachelor's, 75% for a master's or PhD, and 90% for medicine, dentistry or pharmacy. You can't be studying for the same level in Türkiye already")
 call("kaust-fellowship", "KAUST Fellowship", "King Abdullah University of Science and Technology (KAUST)",
      "https://admissions.kaust.edu.sa/study/master's-degree", host=["SA"], levels=["master"], fields=["natural_sciences", "engineering", "ict"],
      also=["https://www.kaust.edu.sa/en/study/masters-program"], full=True, covers=["tuition", "stipend", "housing", "insurance", "travel"],
@@ -1559,15 +1579,15 @@ call("auc-african-graduate", "African Graduate Fellowships", "The American Unive
      closes="Fellowship cycle 2 is from April 6, 2027 until May 6, 2027",
      says={"name": "African Graduate Fellowships", "amount": "Tuition fees, for a maximum of nine credits per semester Stipend Student services and activities fees Medical service and health insurance fees",
            "eligibility": "Non-Egyptian African nationals. African nationals with dual non-African nationality are not eligible"},
-     note="Two rounds: until 17 January 2027, then 6 April to 6 May. Your application for the master's itself has to be in two weeks before a round closes")
+     note="Two rounds: until 17 January 2027, then 6 April to 6 May. Your application for the master's itself has to be in two weeks before a round closes, and they ask for proof of financial need and an English test")
 call("makerere-henkel", "Gerda Henkel PhD scholarship at Makerere University", "Gerda Henkel Foundation and Makerere University",
      "https://chuss.mak.ac.ug/en/2027-call-for-applications-inter-disciplinary-phd-programme-by-research/", host=["UG"], levels=["phd"], who="africa", without=["DZ", "EG", "LY", "MA", "TN"], kind="foundation",
      at="Makerere University", fields=["arts_humanities", "social_sciences"], full=True, covers=["tuition", "stipend", "insurance", "travel"], age=39,
      closes="must be submitted by Friday, January 29, 2027",
      says={"name": "The 2027 Call for Applications", "amount": "The scholarship will cover all costs of PhD training listed below. Tuition Stipend Medical insurance",
            "eligibility": "Be Ugandan nationals or nationals of a sub-Saharan African country"},
-     note="Ten places on a three-year PhD in Kampala that starts in July 2027. You need a master's in the humanities or social sciences, a proposal and two reference letters. Women can be up to 44")
-MAURITIUS = ("You don't send it to Mauritius: the office in your own country that picks up to 15 people takes your papers, and it closes its list weeks before that day (Kenya's on 23 February). "
+     note="Ten places on a three-year PhD in Kampala that starts in July 2027. You need a master's in the humanities or social sciences, a proposal and two reference letters. If you have a job, your employer has to give you study leave. Women can be up to 44")
+MAURITIUS = ("You don't send it to Mauritius: the office in your own country that picks up to 15 people takes your papers, and it closes its list weeks before that day (Kenya's on 23 February, and there you apply for your place by the end of January). "
              "In Ethiopia it's the ministry in charge of higher education, in Nigeria the Federal Scholarship Board. Apply for a place at a public university there first: the receipt for its fee is enough")
 call("mauritius-africa-degree", "Mauritius-Africa Scholarship: diploma or bachelor's", "Government of Mauritius", "https://tertiaryeducation.govmu.org/te/wp-content/uploads/2026/10/Call-for-Application-2027.pdf",
      host=["MU"], levels=["bachelor"], who="africa", without=["MU"], kind="government", how="nomination", covers=["tuition", "living", "travel"], age=25,
@@ -1600,7 +1620,7 @@ call("auc-mastercard", "Mastercard Foundation Scholars Program at AUC", "Masterc
      closes="Fellowship cycle 2 is from April 6, 2027 until May 6, 2027",
      says={"name": "Mastercard Foundation Scholars Program", "amount": "provides full scholarships and comprehensive support to talented young people from across Africa",
            "eligibility": "Currently residing in an African country and in possession of citizenship of at least one African country"},
-     note="Two rounds: until 17 January 2027, then 6 April to 6 May. Your application for the master's itself has to be in two weeks before a round closes, and you need an average of at least 3.2 out of 4")
+     note="Two rounds: until 17 January 2027, then 6 April to 6 May. Your application for the master's itself has to be in two weeks before a round closes, and people who apply for it by 1 April are looked at first. You need an average of at least 3.2 out of 4")
 call("ughe-mastercard", "Mastercard Foundation Scholars Program at the University of Global Health Equity", "Mastercard Foundation and the University of Global Health Equity",
      "https://ughe.org/mastercard-foundation-scholars-program-at-the-university-of-global-health-equity/", host=["RW"], levels=["master"], who="africa", kind="foundation", fields=["health"],
      also=["https://ughe.org/admission-for-the-mghd-program-mastercard-foundation-scholars/"], at="University of Global Health Equity", full=True, age=35, opens="2026-12-14",
@@ -1643,7 +1663,7 @@ call("vienna-waiver", AT_NAME, "University of Vienna", "https://studieren.univie
      also=["https://studieren.univie.ac.at/en/applying-for-a-programme/deadlines"], closes="Academic year 2027/28: 1 March to 6 April 2027",
      says={"name": "Students from designated developing countries",
            "amount": "The tuition fee is remitted for students with citizenship from one of the following countries during the full duration of their studies"},
-     note=AT_NOTE + "6 April is for master's degrees that choose their students. The others take applications from abroad from 31 May to 28 June")
+     note=AT_NOTE + "6 April is for master's degrees that choose their students. Most of the others take applications from abroad from 31 May to 28 June, and most PhDs take them all year")
 call("boku-waiver", AT_NAME, "BOKU University, Vienna", "https://boku.ac.at/en/studienservices/themen/studienbeitraege-foerderungen/hoehe-des-studienbeitrages",
      host=["AT"], levels=["master", "phd"], fields=["agriculture", "natural_sciences", "engineering"], category="fee_waiver", how="automatic", covers=["tuition"], off=100, pays="no tuition", opens="2027-03-01",
      who=("between", "irrespective of any tuition fee waivers.", "Non-degree programme students"), also=["https://boku.ac.at/en/studienservices/themen/zulassung"],
@@ -1750,7 +1770,7 @@ call("taiwan-icdf", "TaiwanICDF International Higher Education Scholarship", "In
      covers=["tuition", "stipend", "housing", "insurance", "travel"], opens="2026-12-01", closes="scholarship applications open from December 1, 2026 to March 15, 2027",
      says={"name": "TaiwanICDF International Higher Education Scholarship Program", "amount": "offers full scholarships to outstanding students from partner countries",
            "eligibility": "Be a national of an eligible partner country"},
-     note="You also apply to the university itself, and some of them close earlier: the first in late January 2027")
+     note="You also apply to the university itself, and some of them close earlier: the first on 28 January 2027")
 call("brunei-government", "Government of Brunei Darussalam Scholarship to Foreign Students", "Government of Brunei Darussalam",
      "https://www.mfa.gov.bn/scholarships/applications", host=["BN"], levels=["bachelor", "master"], kind="government", also=["https://www.mfa.gov.bn/scholarships/applications#app"],
      opens="2026-12-15", closes="Applications close 15 February 2027",
@@ -1821,13 +1841,13 @@ call("nthu-bachelor", "NTHU International Student Scholarship for undergraduates
      says={"name": "NTHU International Student Scholarship for Fall 2027 Prospective Students",
            "amount": "Provides full subsidies covering tuition, miscellaneous fees and Full Scholarship 獎學金種類 credit fees, and includes a monthly living allowance NTD 5000",
            "eligibility": "An individual of foreign nationality, who has never held Republic of China"},
-     note="There are two kinds: the whole fee with a small monthly allowance, or the whole fee alone. It's for up to four years, one year at a time. The form closes at 15:00 Taiwan time")
+     note="There are two kinds: the whole fee with a small monthly allowance, or the whole fee alone. It's for up to four years, one year at a time. The form closes at 15:00 Taiwan time, and everyone uploads a bank statement showing 4,000 US dollars or proof of a scholarship they already have")
 call("nthu-graduate", "NTHU International Student Scholarship for master's and PhD students", "National Tsing Hua University",
-     "https://oga.site.nthu.edu.tw/var/file/524/1524/img/NTHU_Scholarship_Regulation_20230414.pdf", host=["TW"], levels=["master", "phd"], category="fee_waiver", covers=["tuition", "stipend"],
+     "https://oga.site.nthu.edu.tw/var/file/524/1524/img/4339/320629346.pdf", host=["TW"], levels=["master", "phd"], category="fee_waiver", covers=["tuition", "stipend"],
      also=["https://apply.nthu.edu.tw/en/article/215-admission"], apply_url="https://apply.nthu.edu.tw/en/article/215-admission", opens="2026-12-15", closes="Application Deadline: 3:00 p.m., February 25, 2027",
-     says={"name": "National Tsing Hua University International Students Scholarship", "amount": "Type A: Full Scholarship (Monthly stipend + Tuition fee waiver): A fixed lump sum will be disbursed based on University regulations and recipients are exempt from tuition and fees",
-           "eligibility": "Priority is given to the applicants of master’s and doctorate programs"},
-     note="Ask for it inside the course application. Some students get the fee waiver alone. It lasts up to two years for a master's and five for a PhD")
+     says={"name": "National Tsing Hua University International Students Scholarship Regulations", "amount": "Provides full subsidies covering tuition, miscellaneous fees and credit fees, and includes a monthly living allowance as follows",
+           "eligibility": "New international students applying for admission to NTHU"},
+     note="Ask for it inside the course application. The monthly allowance is small: 5,000 Taiwan dollars for a master's and at least 10,000 for a PhD, and some students get the fee waiver alone. It lasts up to two years for a master's and five for a PhD")
 call("ncku-elite-phd", "NCKU Elite Doctoral Scholarship", "National Cheng Kung University", "https://oia.ncku.edu.tw/p/404-1032-229890.php?Lang=en",
      host=["TW"], levels=["phd"], category="fee_waiver", how="automatic", covers=["tuition", "stipend"], also=["https://oia.ncku.edu.tw/p/404-1032-229817.php?Lang=en"], opens="2026-12-11", closes="Application Deadline March 3, 2027",
      says={"name": "NCKU Elite Doctoral Scholarship", "amount": "Full waiver of tuition and miscellaneous fees (including basic credit fees), along with a monthly stipend of up to NT$25,000",
@@ -1996,6 +2016,7 @@ erasmus("sustainable-information-technologies-for-societies-joint-masters", "htt
 # well-known awards whose round for autumn 2027 is over: the page's own words say so. to_sql.py marks them closed until
 # the day given, so nobody is told to hurry for one that shut in october
 CLOSED = [
+    (["stipendiumhungaricum/nigeria"], "https://education.gov.ng/stipendium-hungaricum-scholarship-2027-2028-academic-year/", "THE DEADLINE FOR SUBMISSION OF THE ABOVE LISTED DOCUMENTS IS 28th December 2026", "2027-10-01"),
     (["flagship/knight-hennessy"], "https://knight-hennessy.stanford.edu/admission", "The KHS application to join the 2027 cohort is now closed", "2027-06-01"),
     (["flagship/lester-b-pearson"], "https://future.utoronto.ca/pearson/", "The deadline to nominate a student is October 9, 2026", "2027-07-01"),
     (["flagship/rhodes"], "https://www.rhodeshouse.ox.ac.uk/scholarships/apply/", "when applications reopen in 2027, for entry to University of Oxford in 2028", "2027-06-01"),
