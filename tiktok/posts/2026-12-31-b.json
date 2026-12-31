@@ -1,0 +1,69 @@
+{
+  "id": "2026-12-31-b",
+  "format": "label",
+  "modelled_on": "ReelFarm library: \"Where the Elite Educate Their Children\" (365.8K views), serif text on white line boxes over real photos",
+  "title": "Law masters closing between 6 January and 19 March",
+  "caption": "law master's and LL.M. programmes with deadlines between 6 january and 19 march ⚖️ dates from each programme's official page, checked by ivyward between 28 november and 1 december 2026. dates can move, so check the page before you apply\n\n#law #llm #lawschool #mastersabroad #studyingermany #studyinuk #internationalstudents #studytok",
+  "facts": "Ivyward connector find_programmes (field law, 31 Dec 2026): University of Cambridge Master of Corporate Law, next deadline 2027-01-06, GRE not required, full funding rare (checked 2026-11-28); University of Hamburg European Master's in Law & Economics 2027-01-15 and Master's in European and International Law 2027-01-31 (2026-11-28); TU Dresden International Studies in Intellectual Property Law and Data Law 2027-01-15 (2026-11-28); Georgetown University LL.M. in General Studies 2027-02-05 (2026-11-28) and M.S.L. in Taxation 2027-03-19 (2026-12-01); Freie Universität Berlin Master of European and International Business, Competition and Regulatory Law 2027-03-15 (2026-11-28). Left out: King's College London LLB (deadline today, undergraduate). features.ts finding-programs: the first shortlist is free.",
+  "photos": "Unsplash (Unsplash License): Nasser Eledroos (law library shelves), Craig Whitehead (a Cambridge college), Robin G (Hamburg Speicherstadt), July (the Frauenkirche in Dresden), Sebastian Schuster (US Capitol, Washington DC), Tim Hüfner (Brandenburger Tor, Berlin), Unsplash laptop photo reused from 2026-12-29-a",
+  "alt": [
+    "Shelves of law books in a dark library, with the text: law masters closing 6 January to 19 March",
+    "A Cambridge college with people walking past. UK, University of Cambridge: Master of Corporate Law, closes 6 January 2027. The GRE isn't required. Full funding is rare.",
+    "A boat on a canal in Hamburg's Speicherstadt. Germany, University of Hamburg: European Master's in Law and Economics closes 15 January 2027, European and International Law closes 31 January 2027.",
+    "The Frauenkirche in Dresden. Germany, TU Dresden: Intellectual Property Law and Data Law, closes 15 January 2027.",
+    "The US Capitol dome in Washington DC at sunset. USA, Georgetown University: LL.M. in General Studies closes 5 February 2027, Master of Studies in Law in Taxation closes 19 March 2027.",
+    "The Brandenburg Gate in Berlin. Germany, Freie Universität Berlin: European and International Business, Competition and Regulatory Law, closes 15 March 2027.",
+    "An open laptop on a wooden desk, with the text: dates move, check each one on the official page before you apply. A free shortlist of programmes you can realistically get into, on Ivyward."
+  ],
+  "slides": [
+    {
+      "type": "slide",
+      "hook": true,
+      "text": "law masters closing *6 jan to 19 march*",
+      "sub": "dates from each programme's official page\n(checked late november 2026)",
+      "image": "https://images.unsplash.com/photo-1619771678310-9f1e06085d86?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "slide",
+      "text": "uk: university of cambridge",
+      "size": 60,
+      "sub": "master of corporate law. closes 6 january 2027.\nno GRE needed. full funding is rare.",
+      "image": "https://images.unsplash.com/photo-1494018405518-a1c52e534bad?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "slide",
+      "text": "germany: university of hamburg",
+      "size": 58,
+      "sub": "european master's in law and economics: closes 15 january 2027.\neuropean and international law: closes 31 january 2027.",
+      "image": "https://images.unsplash.com/photo-1653466364748-8a2325d4e239?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "slide",
+      "text": "germany: TU dresden",
+      "size": 60,
+      "sub": "intellectual property law and data law.\ncloses 15 january 2027.",
+      "image": "https://images.unsplash.com/photo-1647531744005-1f51438d4dd1?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "slide",
+      "text": "usa: georgetown university",
+      "size": 60,
+      "sub": "LL.M. in general studies: closes 5 february 2027.\nMSL in taxation: closes 19 march 2027.",
+      "image": "https://images.unsplash.com/photo-1775521037295-86f750e113dd?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "slide",
+      "text": "germany: freie universität berlin",
+      "size": 56,
+      "sub": "european and international business, competition and regulatory law.\ncloses 15 march 2027.",
+      "image": "https://images.unsplash.com/photo-1597932552386-ad91621e4c8a?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "slide",
+      "text": "dates move. check each one on the official page before you apply.",
+      "size": 56,
+      "sub": "a free shortlist of programmes you can realistically get into, on ivyward",
+      "image": "https://images.unsplash.com/photo-1541807084-5c52b6b3adef?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    }
+  ]
+}

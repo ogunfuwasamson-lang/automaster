@@ -1,0 +1,32 @@
+{
+  "id": "v-2026-12-31",
+  "kind": "hook-demo",
+  "title": "most german public universities charge no tuition for a master's",
+  "caption": "most public universities in germany charge no tuition for a master's, only a semester contribution of a few hundred euros, which often includes a public transport ticket. but the state of baden-württemberg charges most non-EU students, some programmes charge fees, and private universities charge tuition. you apply to each university directly or through uni-assist, and many master's programmes are taught in english 🇩🇪 from ivyward's guide to a master's in germany. check each programme's page before you apply\n\n#studyingermany #germany #mastersabroad #tuitionfree #uniassist #studyabroad #internationalstudents #studytok",
+  "ai_people": true,
+  "facts": "Site guide tryivyward.com/guides/study-in-germany-tuition-free (src/content/guides/germany.ts on main, updated 31 Oct 2026; page 200 on 31 Dec 2026): most public universities charge no tuition for master's degrees, only a semester contribution (Semesterbeitrag) of a few hundred euros, which often includes a public transport ticket; Baden-Württemberg charges tuition to most non-EU students, some states or programmes charge fees for certain degrees; private universities charge tuition; apply to each university directly or through uni-assist; many master's programmes are taught in English. The blocked-account amount was left out on purpose: the guide gives the 2026 figure and the video posts on 31 Dec. features.ts: none claimed beyond the free deadline list on the end card.",
+  "sources": "hook still: MiniMax image-01 (Monid), an AI person reacting to a situation, claims nothing about himself; hook clip: Kling 2.6 i2v 720p 5 s (Monid)",
+  "segments": [
+    {
+      "type": "clip",
+      "seconds": 5,
+      "url": "https://v16-kling-fdl.klingai.com/bs2/upload-ylab-stunt-sgp/muse/926143054183661598/VIDEO/20261231/938ebb852aabf4d6d81c7430c49ceae0-af98b5d2-aa24-41a8-8b7f-2e7e4acc7afc_c2pa.mp4?cacheKey=ChtzZWN1cml0eS5rbGluZy5tZXRhX2VuY3J5cHQSsAHCfMLXyIKq8VfntW5QS0QN4VQuqTKZfKK9gZZXIKbPZveDgbBg_OWnC0hfzr8OV9F0CxI8Nnzzr0yJbcbHurU-A22NceffR2rV6d79Zb8hsQ78CWjUKQIUJI1j8QiD5jypdzfP-uM7quzfc60U01xtW9mGo9d1ewfhmzV7bOcUVsQpsqLmhc-zXXqQM2ZsvoyUUvKqUlNvhYHb45oIYuIuyaSxHgrMj--wGPhdUgyv2xoSLL46pEJbTw3u2hySdPDYoj5mIiBhT6WD9LHVIBSacC3__Y15OmkzlGoxg7pm5aR73slS9CgFMAE&x-kcdn-pid=112781&ksSecret=9d7e0beb84f77bb3ed100e12faa4ed37&ksTime=6b5d7961",
+      "text": "pov: you find out most german public universities charge no tuition for a master's 😳"
+    },
+    {
+      "type": "scroll",
+      "seconds": 9,
+      "url": "https://tryivyward.com/guides/study-in-germany-tuition-free",
+      "text": "only a semester contribution. but baden-württemberg charges most non-EU students",
+      "textPos": "bottom",
+      "from": 0,
+      "speed": 200
+    },
+    {
+      "type": "card",
+      "seconds": 2.5,
+      "text": "Ivyward",
+      "sub": "every deadline in one place, free, on tryivyward.com"
+    }
+  ]
+}
