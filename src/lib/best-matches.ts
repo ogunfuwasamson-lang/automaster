@@ -7,6 +7,7 @@ import { cleanName, cleanSchool } from "@/lib/match-rules";
 import { tuitionFree } from "@/lib/tuition";
 import { offline } from "@/lib/offline";
 import { standing, type Round } from "@/lib/deadline";
+import { checkedDate } from "@/lib/checked-dates";
 import { instantMatches } from "@/lib/matches";
 import { asksFor, type CatalogRow, headsUp, isoOf, onlyFor, paysOnly, percentOff, placeBy, wantsOf } from "@/lib/funding-catalog";
 import { bestAwards, openAwards, place, placeAwards, studentSchools, type CatalogMatch } from "@/lib/funding-match";
@@ -28,7 +29,7 @@ import { SITE } from "@/lib/site";
 export const LISTED = ["shortlisted", "researching", "preparing", "ready_for_review", "packet_approved"];
 const PLACED = ["admitted", "accepted", "waitlisted", "enrolled"];
 
-type AppRow = { id: string; status: string; fit_score: number | null; target_deadline: string | null; created_at: string; programs: { name: string; degree: string | null; deadlines: Round[] | null; funding_signals: { full_funding_realistic?: string; summary?: string | null } | null; schools: { name: string; country: string | null } | null } | null };
+type AppRow = { id: string; status: string; fit_score: number | null; target_deadline: string | null; created_at: string; programs: { id: string; name: string; degree: string | null; deadlines: Round[] | null; funding_signals: { full_funding_realistic?: string; summary?: string | null } | null; schools: { name: string; country: string | null } | null } | null };
 
 // how sure we are of the day (lib/deadline). one no school row has is the student's own, or the school has changed it since
 const trust = (rounds: Round[] | null, day: string | null) => (day ? (standing(rounds, day) ?? { sure: false, form: false }) : {});
@@ -39,7 +40,7 @@ export async function bestFor(userId: string, now = new Date()): Promise<{ best:
   const today = now.toISOString().slice(0, 10);
   const [{ data: row, error }, { data: apps }, awards] = await Promise.all([
     db.from("profiles").select("full_name, billing_country, profile, portal_details").eq("id", userId).single(),
-    db.from("applications").select("id, status, fit_score, target_deadline, created_at, programs(name, degree, deadlines, funding_signals, schools(name, country))").eq("user_id", userId).order("created_at").limit(300),
+    db.from("applications").select("id, status, fit_score, target_deadline, created_at, programs(id, name, degree, deadlines, funding_signals, schools(name, country))").eq("user_id", userId).order("created_at").limit(300),
     openAwards(now.getTime()),
   ]);
   if (error) throw new Error(`best matches: ${error.message}`);
@@ -52,13 +53,15 @@ export async function bestFor(userId: string, now = new Date()): Promise<{ best:
     programmes = pickProgrammes(
       rows
         .filter((a) => LISTED.includes(a.status) && a.programs && a.programs.degree !== "Scholarship")
-        .map((a) => ({
+        .map((a) => ({ a, read: checkedDate(a.programs!.id, today) }))
+        .filter((x) => !x.read?.out)
+        .map(({ a, read }) => ({
           id: a.id,
           name: cleanName(a.programs!.name),
           school: cleanSchool(a.programs!.schools?.name ?? ""),
           country: a.programs!.schools?.country ?? null,
-          deadline: a.target_deadline,
-          ...trust(a.programs!.deadlines, a.target_deadline),
+          deadline: read?.date ?? a.target_deadline,
+          ...(read?.date ? { sure: true, moved: !!a.target_deadline && a.target_deadline !== read.date } : trust(a.programs!.deadlines, a.target_deadline)),
           fit: a.fit_score,
           funding: fundingWords(a.programs!.funding_signals?.full_funding_realistic, tuitionFree(a.programs!)),
           free: tuitionFree(a.programs!),
@@ -69,7 +72,9 @@ export async function bestFor(userId: string, now = new Date()): Promise<{ best:
     // a thin list: the next best the checked library has for them
     if (programmes.length < 2) {
       const more = (await instantMatches(userId, 6).catch(() => []))
-        .map((m): BestProgramme => ({ id: null, name: m.program, school: cleanSchool(m.school), country: m.country, deadline: m.deadline?.date ?? null, sure: m.deadline?.sure, form: m.deadline?.form, some: m.deadline?.some, fit: 60, free: m.tuition === 0, funding: m.tuition === 0 ? fundingWords(null, true) : m.funding === "fully funded option" ? fundingWords("likely") : m.funding ? fundingWords("possible") : null }))
+        .map((m) => ({ m, read: checkedDate(m.programId, today) }))
+        .filter((x) => !x.read?.out)
+        .map(({ m, read }): BestProgramme => ({ id: null, name: m.program, school: cleanSchool(m.school), country: m.country, ...(read?.date ? { deadline: read.date, sure: true } : { deadline: m.deadline?.date ?? null, sure: m.deadline?.sure, form: m.deadline?.form, some: m.deadline?.some }), fit: 60, free: m.tuition === 0, funding: m.tuition === 0 ? fundingWords(null, true) : m.funding === "fully funded option" ? fundingWords("likely") : m.funding ? fundingWords("possible") : null }))
         .filter((m) => !programmes.some((x) => x.school.toLowerCase() === m.school.toLowerCase()));
       programmes = [...programmes, ...pickProgrammes(more, today, 2 - programmes.length)];
     }

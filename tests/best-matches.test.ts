@@ -37,6 +37,11 @@ describe("the two programmes", () => {
     const rows = [prog({ id: "a", school: "A", fit: 80, deadline: "2027-02-01", sure: false }), prog({ id: "b", school: "B", fit: 78, deadline: "2027-02-01" }), prog({ id: "c", school: "C", fit: 77, deadline: "2027-02-01", form: true })];
     expect(pickProgrammes(rows, "2026-12-30").map((r) => r.id)).toEqual(["b", "a"]);
   });
+  it("says to go by a date just read on the school's page when their own list still shows another", () => {
+    const line = programmeLine(prog({ school: "York University", country: "Canada", deadline: "2027-03-24", sure: true, moved: true, funding: null }));
+    expect(line).toBe("York University, Canada. That date is from the school's own page, so go by it even if your list still shows another.");
+    expect(programmeLine(prog({ school: "York University", country: "Canada", deadline: "2027-03-24", sure: true, moved: false, funding: null }))).toBe("York University, Canada");
+  });
   it("says when a date may not be theirs", () => {
     expect(programmeLine(prog({ school: "Friedrich Schiller University Jena", country: "Germany", deadline: "2027-08-31", sure: false, some: true, funding: "No tuition to pay, only a contribution each semester" }))).toBe(
       "Friedrich Schiller University Jena, Germany. No tuition to pay, only a contribution each semester. Other dates apply to some applicants, so check which one is yours first.",

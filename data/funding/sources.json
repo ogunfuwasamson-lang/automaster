@@ -359,13 +359,13 @@
   "publisher": "each funder's or university's official page",
   "source_type": "manual",
   "terms": "facts quoted from each official page; every quote and closing date is confirmed on the live page at each run",
-  "collected_at": "2026-12-30T13:37:34+00:00",
+  "collected_at": "2026-12-31T14:59:51+00:00",
   "records": 318,
   "rejected": 0,
   "by_status": {
-   "open": 233,
+   "open": 232,
    "rolling": 25,
-   "upcoming": 17,
+   "upcoming": 18,
    "unknown": 43
   },
   "by_category": {
@@ -380,7 +380,7 @@
   },
   "needs_review": 0,
   "intl_eligible": 318,
-  "sha256": "69185377d00f1a551478f2505040d71325db4d3cc8c0b1157c8e0051606fb8cc",
+  "sha256": "d651e7471dfccec890c51efdf310b955a323420f655f9406b373e2a784c22d03",
   "parts": 1
  },
  "prodigy": {
