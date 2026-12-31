@@ -61,7 +61,7 @@ export async function bestFor(userId: string, now = new Date()): Promise<{ best:
           school: cleanSchool(a.programs!.schools?.name ?? ""),
           country: a.programs!.schools?.country ?? null,
           deadline: read?.date ?? a.target_deadline,
-          ...(read?.date ? { sure: true, moved: !!a.target_deadline && a.target_deadline !== read.date } : trust(a.programs!.deadlines, a.target_deadline)),
+          ...(read?.date ? { sure: true, moved: !!a.target_deadline && a.target_deadline !== read.date } : { ...trust(a.programs!.deadlines, a.target_deadline), ...(read?.doubt ? { sure: false } : {}) }),
           fit: a.fit_score,
           funding: fundingWords(a.programs!.funding_signals?.full_funding_realistic, tuitionFree(a.programs!)),
           free: tuitionFree(a.programs!),
@@ -74,7 +74,7 @@ export async function bestFor(userId: string, now = new Date()): Promise<{ best:
       const more = (await instantMatches(userId, 6).catch(() => []))
         .map((m) => ({ m, read: checkedDate(m.programId, today) }))
         .filter((x) => !x.read?.out)
-        .map(({ m, read }): BestProgramme => ({ id: null, name: m.program, school: cleanSchool(m.school), country: m.country, ...(read?.date ? { deadline: read.date, sure: true } : { deadline: m.deadline?.date ?? null, sure: m.deadline?.sure, form: m.deadline?.form, some: m.deadline?.some }), fit: 60, free: m.tuition === 0, funding: m.tuition === 0 ? fundingWords(null, true) : m.funding === "fully funded option" ? fundingWords("likely") : m.funding ? fundingWords("possible") : null }))
+        .map(({ m, read }): BestProgramme => ({ id: null, name: m.program, school: cleanSchool(m.school), country: m.country, ...(read?.date ? { deadline: read.date, sure: true } : { deadline: m.deadline?.date ?? null, sure: read?.doubt ? false : m.deadline?.sure, form: m.deadline?.form, some: m.deadline?.some }), fit: 60, free: m.tuition === 0, funding: m.tuition === 0 ? fundingWords(null, true) : m.funding === "fully funded option" ? fundingWords("likely") : m.funding ? fundingWords("possible") : null }))
         .filter((m) => !programmes.some((x) => x.school.toLowerCase() === m.school.toLowerCase()));
       programmes = [...programmes, ...pickProgrammes(more, today, 2 - programmes.length)];
     }

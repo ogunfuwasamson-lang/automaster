@@ -9,6 +9,10 @@
    "date": "2027-05-01",
    "page": "https://law.umn.edu/academics/degree-programs/llm/how-apply"
   },
+  "02d3382a-5533-4aaa-afc5-d3e788eb6da2": {
+   "date": "2027-04-30",
+   "page": "https://www.uni-siegen.de/en/eti-international-master-in-computer-science-how-to-apply"
+  },
   "04799c8d-67ce-4a6b-a3ac-4dda08a90032": {
    "date": "2027-08-12",
    "page": "https://www.bristol.ac.uk/study/postgraduate/taught/msc-accounting-finance-and-management/"
@@ -45,6 +49,14 @@
    "date": "2027-07-08",
    "page": "https://www.gla.ac.uk/postgraduate/taught/computingscience/"
   },
+  "0af05f52-4a2c-4985-b9ff-a72add99c7f4": {
+   "doubt": true,
+   "page": "https://www.imperial.ac.uk/business-school/study/masters/global-health-management/"
+  },
+  "0aff7306-58dd-4090-a577-ae360d781cd2": {
+   "date": "2027-04-01",
+   "page": "https://ug.degroote.mcmaster.ca/apply/"
+  },
   "0b7bd7de-9ae6-4349-b015-45a44885be58": {
    "out": "unknown",
    "page": "https://www.ku.ac.ae/postgraduate-admissions"
@@ -69,6 +81,10 @@
    "date": "2027-02-01",
    "page": "https://uwaterloo.ca/future-graduate-students/programs/by-faculty/engineering/electrical-and-computer-engineering-nanotechnology-master"
   },
+  "0e8fb0a8-e2e8-4bb4-ba1a-29f2f8142cb2": {
+   "date": "2027-06-15",
+   "page": "https://www.theorie.physik.uni-muenchen.de/TMP/application/index.html"
+  },
   "0e9c40c3-6f65-4f4f-8fad-bc7e79be2756": {
    "date": "2027-01-15",
    "page": "https://www.cbs.dk/en/study-programmes/master-programmes/application-and-admission"
@@ -89,6 +105,10 @@
    "out": "closed",
    "page": "https://www.unsw.edu.au/study/postgraduate/master-of-global-health-public-health"
   },
+  "0fbad1ff-fc42-4dfe-a665-ce414faa1b08": {
+   "date": "2027-01-01",
+   "page": "https://content.commonapp.org/Files/ReqGrid.pdf"
+  },
   "1221a323-e92f-4920-b4be-fdcf816a8c74": {
    "date": "2027-01-15",
    "page": "https://bentley.edu/undergraduate/applying/international-first-year-applicants"
@@ -104,6 +124,22 @@
   "138efa0c-3f2c-4fc6-a0fd-6acea5685507": {
    "out": "unknown",
    "page": "https://www.mq.edu.au/"
+  },
+  "13d544ec-80da-4a32-91e9-b0facb48f55f": {
+   "out": "gone",
+   "page": "https://publicpolicy.stanford.edu/graduate/graduate-faqs"
+  },
+  "158cd916-51ac-4b33-a08e-91549a9f689a": {
+   "date": "2027-01-04",
+   "page": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-education-early-childhood-education"
+  },
+  "1594c552-6a9c-4ca9-87cc-0d924555317a": {
+   "date": "2027-04-30",
+   "page": "https://mik.uni-pannon.hu/en/for-admissions/application-procedure"
+  },
+  "15a6d0be-bff1-4c2d-9b98-7f486458c3f8": {
+   "out": "unknown",
+   "page": "https://www.ecu.edu.au/future-students/applying/important-dates"
   },
   "15ad5139-ad98-480c-bd24-560886c801da": {
    "date": "2027-02-28",
@@ -129,6 +165,14 @@
    "out": "unknown",
    "page": "https://www.acu.edu.au/course/master-of-psychology-educational-and-developmental?type=International"
   },
+  "1a08f523-d602-4f18-b8b8-c9f234a5170e": {
+   "date": "2027-01-12",
+   "page": "https://www.mccombs.utexas.edu/graduate/specialized-masters/ms-marketing/"
+  },
+  "1a74797c-763c-4439-8de9-791ab5654ac6": {
+   "doubt": true,
+   "page": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/clinical-pharmacy-international-practice-and-policy-extended-placement-msc"
+  },
   "1abc5806-89a1-4147-867b-ed4a794b80c9": {
    "date": "2027-04-28",
    "page": "https://www.hec.edu/en/master-s-programs/master-marketing/admissions"
@@ -136,6 +180,10 @@
   "1b336bbc-bb16-440e-8d1c-351c058fd194": {
    "date": "2027-07-16",
    "page": "https://w3.bilkent.edu.tr/international/how-to-apply/"
+  },
+  "1b84a36e-4896-4b88-bf10-dc86c8a96ff3": {
+   "out": "unknown",
+   "page": "https://kelley.iu.edu/programs/full-time-mba/admissions/process-timeline.html"
   },
   "1b90d7ce-566e-48ba-b3a5-91acb7ef7b23": {
    "date": "2027-03-15",
@@ -161,9 +209,21 @@
    "date": "2027-05-31",
    "page": "https://www.tum.de/en/studies/degree-programs/detail/informatics-master-of-science-msc"
   },
+  "1e0d5c85-8d0b-4360-9e7b-066b29cbab5c": {
+   "date": "2027-01-01",
+   "page": "https://content.commonapp.org/Files/ReqGrid.pdf"
+  },
+  "1ef3eb2c-f051-4d84-91ca-2f482ad6afe2": {
+   "doubt": true,
+   "page": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/clinical-pharmacy-international-practice-and-policy-msc"
+  },
   "2035d644-8dcd-4550-aa3b-b67b53b8b2b9": {
    "date": "2027-01-22",
    "page": "https://balsillieschool.ca/admissions/"
+  },
+  "207a3e96-4093-4ee1-97f9-2cfb5f75dfdb": {
+   "date": "2027-03-31",
+   "page": "https://wiso.uni-koeln.de/en/studies/application/master/master-international-management-cems-mim"
   },
   "20db1db8-714a-4bd1-8d42-4b34057f185c": {
    "date": "2027-03-01",
@@ -172,6 +232,10 @@
   "214922b7-f744-4ade-a103-442c41ca3684": {
    "date": "2027-01-07",
    "page": "https://statistics.stanford.edu/admissions/graduate-admissions"
+  },
+  "217d5ff9-9100-488b-8636-35e702cc4c07": {
+   "doubt": true,
+   "page": "https://management.buffalo.edu/degree-programs/master-of-science-ms/"
   },
   "2193800d-02e5-4317-ac09-412791e1ff65": {
    "out": "closed",
@@ -189,6 +253,10 @@
    "out": "closed",
    "page": "https://www.wiu.edu/provost/docs/ProgramInventory.pdf"
   },
+  "22955918-1a1d-4cb2-ae50-928ce7fedec5": {
+   "doubt": true,
+   "page": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/human-computer-interaction-msc"
+  },
   "22983192-6e3c-439c-a194-9e5a253a7631": {
    "date": "2027-04-30",
    "page": "https://study.uq.edu.au/study-options/programs/master-finance-and-investment-management-5765?student_type=international"
@@ -196,6 +264,10 @@
   "241bef9d-6eca-475a-9da8-6cc14ed27a8d": {
    "out": "closed",
    "page": "https://gradschool.duke.edu/admissions/application-deadlines/"
+  },
+  "24c142a7-4b4f-473f-af18-9d8510609ccb": {
+   "date": "2027-05-15",
+   "page": "https://wiso.uni-koeln.de/de/studium/bewerbung/master/double-masters-programme-in-health-economics-and-management"
   },
   "252178da-751f-4b47-9107-1aefcf605a5f": {
    "out": "unknown",
@@ -208,6 +280,14 @@
   "255fa816-cece-4818-ad5e-b11c313db714": {
    "date": "2027-01-28",
    "page": "https://munkschool.utoronto.ca/mga/how-apply"
+  },
+  "25e580a9-9605-41b3-824c-c7175303bb98": {
+   "date": "2027-03-01",
+   "page": "https://it.illinoisstate.edu/academics/systems-development-masters/admissions/"
+  },
+  "26b5af59-a8d4-438b-b4f8-81097d42f706": {
+   "date": "2027-01-04",
+   "page": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-economics"
   },
   "274e8b41-00c2-4bf6-b931-129e01ba6ee0": {
    "date": "2027-01-08",
@@ -229,9 +309,17 @@
    "date": "2027-02-15",
    "page": "https://www.ilr1.uni-bonn.de/afeco/en/application"
   },
+  "299bf636-42c5-4db3-834d-0da977311180": {
+   "doubt": true,
+   "page": "https://www.imperial.ac.uk/study/courses/postgraduate-taught/2027/advanced-computing/"
+  },
   "29ed7618-a8ea-4543-a337-50ed9c78692f": {
    "out": "closed",
    "page": "https://www.unsw.edu.au/research/hdr/application/hdr-calendar-and-deadlines"
+  },
+  "2a232696-9065-4d3f-bbbc-dea134753c54": {
+   "date": "2027-02-01",
+   "page": "https://bloomington.iu.edu/admissions/apply/international/deadlines.html"
   },
   "2a2910b9-62ce-46e4-8940-f03d9a3004a3": {
    "out": "gone",
@@ -240,6 +328,14 @@
   "2a4a2292-9734-4fee-908c-708daeaa7344": {
    "date": "2027-01-15",
    "page": "https://www.ku.dk/studies/masters/food-science-and-technology"
+  },
+  "2ca8a28b-8405-43d6-8d28-feffd57d8500": {
+   "date": "2027-02-01",
+   "page": "https://www.nursing.umaryland.edu/admissions/apply/"
+  },
+  "2cc945fe-0453-4911-898e-7cb04c0c59d9": {
+   "date": "2027-01-05",
+   "page": "https://www.commerce.virginia.edu/ms-accounting/admissions/deadlines"
   },
   "2cd42324-6ab4-4aaa-8400-0393dc8aaaba": {
    "out": "closed",
@@ -261,6 +357,10 @@
    "out": "closed",
    "page": "https://www.unsw.edu.au/research/hdr/application/hdr-calendar-and-deadlines"
   },
+  "2dd751c5-1c2c-4dae-8ad5-f746ac81afc9": {
+   "date": "2027-07-15",
+   "page": "https://www.uni-saarland.de/en/study/programmes/master/physics.html"
+  },
   "2e104d3c-9511-42ef-96ec-f7c899435f0a": {
    "date": "2027-07-08",
    "page": "https://www.gla.ac.uk/postgraduate/taught/economics-msc/"
@@ -281,6 +381,10 @@
    "date": "2027-01-31",
    "page": "https://www.su.ac.za/en/programmes/postgraduate/master-engineering-electrical-engineering"
   },
+  "3238b55f-9d4a-40a2-90d3-0ae5af2e6acf": {
+   "date": "2027-01-08",
+   "page": "https://www.wu.ac.at/en/students/my-program/masters-programs/quantitative-finance/application-admission/deadline-application"
+  },
   "3284898b-fe5d-4e34-beb3-b0fceec226e0": {
    "date": "2027-07-15",
    "page": "https://www.informatik.tu-darmstadt.de/studium_fb20/im_studium/studiengaenge_liste/aim_msc.en.jsp"
@@ -297,13 +401,33 @@
    "out": "closed",
    "page": "https://www.unsw.edu.au/research/hdr/application/hdr-calendar-and-deadlines"
   },
+  "353b641d-a7af-4721-8dde-c84f17ba733d": {
+   "date": "2027-01-05",
+   "page": "https://mitsloan.mit.edu/master-of-business-analytics/admissions/how-to-apply"
+  },
+  "357f3348-6d40-472f-b740-8afbb62f5d4b": {
+   "out": "closed",
+   "page": "https://ece.gatech.edu/future-students/graduate-admissions"
+  },
   "36efdf36-b8ae-44d9-bec1-b104c9e32f96": {
    "out": "unknown",
    "page": "https://ce.gatech.edu/academics/graduate/faqs"
   },
+  "36fd2f1d-047d-4c12-9335-83b4cb36bab2": {
+   "date": "2027-01-05",
+   "page": "https://kelley.iu.edu/programs/ms-finance/admissions/index.html"
+  },
   "372b1eb0-26e1-4eb5-a3dc-81ce954d5888": {
    "date": "2027-05-31",
    "page": "https://study.uq.edu.au/study-options/programs/master-economics-5399"
+  },
+  "375e830c-c38a-4c9d-9054-04349f7e51ad": {
+   "date": "2027-03-31",
+   "page": "https://www.gsefm.eu/applicants/application-dossiers-and-deadlines"
+  },
+  "383601ea-573e-482d-a567-80eb63ade986": {
+   "date": "2027-02-17",
+   "page": "https://www.hec.edu/en/masters-programs/msc-international-finance/admissions"
   },
   "38403156-de16-444c-9f2e-32c9e197efc9": {
    "date": "2027-01-15",
@@ -313,9 +437,17 @@
    "date": "2027-01-28",
    "page": "https://munkschool.utoronto.ca/mpp/how-apply"
   },
+  "3936b2c8-ef67-4deb-a5bb-5acb9946dc23": {
+   "date": "2027-04-16",
+   "page": "https://www.unsw.edu.au/research/hdr/application/hdr-calendar-and-deadlines"
+  },
   "39c9befd-011f-439d-9d2a-72b7e58b62c4": {
    "date": "2027-01-15",
    "page": "https://gradstudies.ok.ubc.ca/academics/deadlines/"
+  },
+  "39f9d1ba-d29a-4bd9-b67b-12fb3bd78c69": {
+   "doubt": true,
+   "page": "https://management.buffalo.edu/degree-programs/master-of-science-ms/finance/admissions.html"
   },
   "3aab28ec-e20a-45ed-b611-37297f1d1b01": {
    "date": "2027-01-04",
@@ -333,9 +465,17 @@
    "date": "2027-03-01",
    "page": "https://law.ku.edu/apply/llm-international"
   },
+  "3e0f2bb3-5832-4635-aae7-16692eaeec22": {
+   "date": "2027-01-10",
+   "page": "https://www.heinz.cmu.edu/programs/arts-management-master/admissions-how-to-apply"
+  },
   "3eb54d85-4713-4b56-bc73-8046302364ca": {
    "out": "unknown",
    "page": "https://www.frankfurt-school.de/en/study/master/master-of-finance"
+  },
+  "3f49b2a2-f4bd-41df-bf64-4db429d6a24f": {
+   "date": "2027-01-07",
+   "page": "https://www.ece.utoronto.ca/graduates/"
   },
   "402d4bbf-a6bf-427f-b688-cdda6f59353e": {
    "out": "unknown",
@@ -348,6 +488,10 @@
   "406f2af9-dc25-4970-acb1-580d93bfc41b": {
    "date": "2027-01-15",
    "page": "https://www.lunduniversity.lu.se/lubas/i-uoh-lu-SASMA-SUCM"
+  },
+  "41dddacf-d44d-4fd1-a68f-28dd075fed5e": {
+   "date": "2027-06-15",
+   "page": "https://www.uni-bayreuth.de/en/master/global-food-nutrition-and-health"
   },
   "43446caf-19d9-4a32-bc71-c1c6b507a66a": {
    "out": "unknown",
@@ -372,6 +516,14 @@
   "45f70b4d-80a3-4a3f-9138-3ac99d64442f": {
    "date": "2027-01-15",
    "page": "https://www.maastrichtuniversity.nl/education/bachelor/programmes/international-business/admission-requirements"
+  },
+  "4606101e-f0a0-4449-a30b-6fb4e9446446": {
+   "date": "2027-04-15",
+   "page": "https://tu-freiberg.de/en/study/master-groundwater-management"
+  },
+  "493a1454-9444-496b-80c3-29aada0260ac": {
+   "doubt": true,
+   "page": "https://www.imperial.ac.uk/business-school/study/masters/strategic-marketing/"
   },
   "49865d6f-899b-4404-b2cf-0d5a245d52e4": {
    "out": "closed",
@@ -401,6 +553,10 @@
    "date": "2027-01-31",
    "page": "https://www.uni-goettingen.de/en/122863.html"
   },
+  "4c80dd24-f706-4cc2-8b07-3eb3edf32f3e": {
+   "doubt": true,
+   "page": "https://www.imperial.ac.uk/study/courses/postgraduate-taught/2027/computing/"
+  },
   "4d464adb-6fd8-405a-91da-2a363f345562": {
    "date": "2027-01-19",
    "page": "https://www.helsinki.fi/en/admissions-and-education/apply-bachelors-and-masters-programmes/apply-international-masters-programmes/how-apply"
@@ -408,6 +564,14 @@
   "4daf518c-b49e-41ea-8bf1-24c85f4891fc": {
    "date": "2027-01-01",
    "page": "https://admission.princeton.edu/apply"
+  },
+  "52e3f2d2-252a-42e3-896c-d1bcc02983f7": {
+   "doubt": true,
+   "page": "https://www.imperial.ac.uk/business-school/study/masters/ai-economics-policy/"
+  },
+  "542df0ef-cc4c-4994-a69c-d4eeaa6c1b94": {
+   "date": "2027-02-01",
+   "page": "https://mse.utoronto.ca/future/graduate/deadlines/"
   },
   "55b6b0e6-7017-4fe0-aa9d-cad191f1a484": {
    "date": "2027-07-23",
@@ -417,9 +581,25 @@
    "out": "closed",
    "page": "https://www.unsw.edu.au/research/hdr/application/hdr-calendar-and-deadlines"
   },
+  "57b63030-5c0a-44c4-81a1-a07f45288954": {
+   "doubt": true,
+   "page": "https://cdn.ithq.qc.ca/uploads/2024/08/Ecole_guide-admission_2024-2025.pdf"
+  },
+  "586bb687-c1c8-4990-9b87-712dc4e76f38": {
+   "out": "gone",
+   "page": "https://publicpolicy.stanford.edu/graduate/graduate-faqs"
+  },
+  "587fcbc2-14ca-4093-8732-0a7f83c3b0a2": {
+   "doubt": true,
+   "page": "https://courses.leeds.ac.uk/j644/sustainable-agriculture-and-food-production-msc"
+  },
   "59e73321-c4db-4483-89f9-12a24dd8c158": {
    "date": "2027-04-30",
    "page": "https://www.utwente.nl/en/education/bachelor/programmes/chemical-science-engineering/enrolment/application-deadline/"
+  },
+  "5a69faf4-0b49-4efd-8ca8-8e3df93ad844": {
+   "date": "2027-01-08",
+   "page": "https://www.scheller.gatech.edu/explore-programs/ms-management/on-campus/admissions/index.html"
   },
   "5a9cf6ca-a2c0-40f8-a2d4-9a62c976e7c3": {
    "date": "2027-02-01",
@@ -457,6 +637,18 @@
    "out": "closed",
    "page": "https://www.unsw.edu.au/research/hdr/application/hdr-calendar-and-deadlines"
   },
+  "6146d79e-b282-4e70-a4c1-115fe74ddc9a": {
+   "doubt": true,
+   "page": "https://www.monash.edu/business/research/phd-programs/how-to-apply/integrated"
+  },
+  "615d378e-d95f-4f2f-902c-bc86ed2001a4": {
+   "out": "closed",
+   "page": "https://ethz.ch/en/studies/master/application/dates.html"
+  },
+  "618b2033-2492-4377-88a0-628f24acce4e": {
+   "out": "unknown",
+   "page": "https://management.buffalo.edu/degree-programs/master-of-science-ms/management/admissions-apply.html"
+  },
   "624c461d-b557-4747-a28d-c14b9f9ca1b7": {
    "date": "2027-01-15",
    "page": "https://www.mcgill.ca/gradapplicants/program/materials-engineering-msc"
@@ -473,9 +665,25 @@
    "date": "2027-03-31",
    "page": "https://www.epfl.ch/education/admission/admission-2/master-admission-criteria-application/"
   },
+  "64541037-e63e-4013-b3c3-47ef6ec353e3": {
+   "date": "2027-01-05",
+   "page": "https://mitsloan.mit.edu/mfin/admissions/how-to-apply"
+  },
+  "651fb46b-4268-4a77-9a26-029795e2466b": {
+   "doubt": true,
+   "page": "https://sowi.rptu.de/en/dpts/cognitive-neuroscience/cognitive-science/admission-requirements-and-application"
+  },
   "659bd7ac-5dce-4c3d-80f5-3b8834da1553": {
    "date": "2027-02-01",
    "page": "https://www.hec.ca/en/programs/masters/master-finance/admission-en-us/index.html"
+  },
+  "65bf25d6-505c-4085-8927-839f2ab2c843": {
+   "date": "2027-03-02",
+   "page": "https://www.sauder.ubc.ca/ubc-mba/application-process/ftmba-how-apply-application-deadlines"
+  },
+  "663c96f1-dbb1-4a6f-a797-da525c4a3643": {
+   "date": "2027-01-05",
+   "page": "https://admissions.upenn.edu/how-to-apply/first-year-applicants"
   },
   "66cef08e-49a3-4c36-a6ce-c505a4021af0": {
    "date": "2027-01-04",
@@ -489,6 +697,14 @@
    "date": "2027-01-15",
    "page": "https://filelist.tudelft.nl/TUDelft/Onderwijs/Opleidingen/Bachelor/Computer%20science%20engineering/selectieprocedure/Regulation%20CSE%20MS%202027-2028.pdf"
   },
+  "676c54c4-43eb-4ff2-b01d-c150037084ce": {
+   "doubt": true,
+   "page": "https://www.imperial.ac.uk/business-school/study/mba/full-time-mba/"
+  },
+  "689dea9e-e655-491c-94d3-5184c1dcd06a": {
+   "doubt": true,
+   "page": "https://michiganross.umich.edu/undergraduate/bba/admissions/first-year-applicants"
+  },
   "68d48402-47d7-48ab-85a6-954651f01d25": {
    "date": "2027-03-05",
    "page": "https://www.ie.edu/university/admission/admission-process/admissions-rounds/"
@@ -501,9 +717,21 @@
    "out": "unknown",
    "page": "https://grad.ucdavis.edu/programs/gpbi"
   },
+  "6979d697-a063-4cb2-ad95-37817e4ee867": {
+   "date": "2027-02-01",
+   "page": "https://chem-eng.utoronto.ca/graduate-studies/masc-and-phd-applications/"
+  },
   "69b449d5-1768-4dfc-9b0b-a7744b3e861c": {
    "out": "unknown",
    "page": "https://www.unsw.edu.au/study/postgraduate/master-of-pre-doctoral-business-studies"
+  },
+  "69f1b79b-9030-4b3a-9b48-3adcac79c850": {
+   "doubt": true,
+   "page": "https://www.imperial.ac.uk/business-school/study/masters/economics-strategy-business/"
+  },
+  "6ab9e66a-f027-47a6-b2b6-1f6bda438798": {
+   "doubt": true,
+   "page": "https://ssw.umich.edu/academic-programs/msw/apply"
   },
   "6ace2df6-8623-4979-907d-6533001abb5b": {
    "out": "unknown",
@@ -525,6 +753,14 @@
    "out": "gone",
    "page": "https://www.tcd.ie/nursing-midwifery/undergraduate/bachelor-in-science-nursing-childrens-and-general-nursing-integrated/apply/"
   },
+  "6d119ef7-8b4b-464e-b7bd-78d37ed0f2c3": {
+   "date": "2027-01-15",
+   "page": "https://you.ubc.ca/applying-ubc/dates-deadlines/"
+  },
+  "6dca628d-3e75-43a8-a5f8-687888a84f99": {
+   "date": "2027-01-15",
+   "page": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-applied-science-electrical-computer-engineering"
+  },
   "6dfb69cc-c53e-4d12-a9f9-ef1f68eded40": {
    "out": "closed",
    "page": "https://www.unsw.edu.au/research/hdr/application/hdr-calendar-and-deadlines"
@@ -545,9 +781,21 @@
    "date": "2027-05-15",
    "page": "https://www.med.lmu.de/en/study/masters-of-science/epidemiology/how-to-apply/"
   },
+  "704ed200-361f-426c-a45e-af482f7b2dd1": {
+   "date": "2027-03-02",
+   "page": "https://www.sauder.ubc.ca/ubc-mba/application-process/ftmba-how-apply-application-deadlines"
+  },
+  "71f49b3f-54e3-49c6-b8f9-4aa81fa23476": {
+   "date": "2027-01-07",
+   "page": "https://www.ece.utoronto.ca/graduates/"
+  },
   "72bb083c-155a-451e-ba47-b90df43341a4": {
    "date": "2027-04-01",
    "page": "https://www.eur.nl/en/ese/education/master/admission-requirements/students-international-diploma/economics-and-business"
+  },
+  "73342817-2cf7-4714-ae0e-e17674ba1715": {
+   "date": "2027-01-03",
+   "page": "https://www.kaust.edu.sa/en/study/masters-program"
   },
   "7366d66a-00bc-4779-8208-c574053ab38f": {
    "date": "2027-01-05",
@@ -565,9 +813,29 @@
    "date": "2027-01-26",
    "page": "https://www.sciencespo.fr/ecole-recherche/en/admissions/phd/"
   },
+  "7536aeaa-6d3e-47da-9644-0ce3b26f28c6": {
+   "date": "2027-02-25",
+   "page": "https://www.polimi.it/en/prospective-students/how-to-apply/admission-to-laurea-magistrale/foreign-qualification/deadlines"
+  },
   "753fc76b-625c-48ef-9dec-b696edbb79da": {
    "date": "2027-01-05",
    "page": "https://mitsloan.mit.edu/mfin/admissions"
+  },
+  "75ea87c9-5f74-4aa4-9d3b-6390b3061824": {
+   "date": "2027-02-02",
+   "page": "https://civmin.utoronto.ca/home/admissions/graduate-admissions/"
+  },
+  "761067be-8737-491f-899a-5c255e48c604": {
+   "date": "2027-02-15",
+   "page": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/phd-chemistry"
+  },
+  "761a5744-b528-4de5-9cf8-5314b9b9cd6c": {
+   "date": "2027-01-08",
+   "page": "https://www.cmu.edu/tepper/programs/mba/admissions/apply-full-time-mba"
+  },
+  "763b08d8-8216-4c0a-be7a-fcec691bdd63": {
+   "doubt": true,
+   "page": "https://www.ucl.ac.uk/"
   },
   "769948c5-f321-4846-999d-2ac62893c951": {
    "date": "2027-01-29",
@@ -589,9 +857,17 @@
    "date": "2027-04-15",
    "page": "https://biology.anu.edu.au/research/divisions/division-ecology-and-evolution/phd-applications-in-ecology-evolution"
   },
+  "7861499b-ec19-4e67-bea9-71503861e36c": {
+   "date": "2027-01-12",
+   "page": "https://mse.stanford.edu/academics-admissions/how-to-apply"
+  },
   "78b092ff-b85a-4b10-a014-8998426df88c": {
    "date": "2027-02-25",
    "page": "https://www.polimi.it/en/prospective-students/how-to-apply/admission-to-laurea-magistrale/foreign-qualification/deadlines"
+  },
+  "798d858a-a74a-47d6-bd2b-2e0e92ad8d52": {
+   "out": "closed",
+   "page": "https://ethz.ch/en/studies/master/application/dates.html"
   },
   "7aaef405-2625-46d3-a307-8445338653c2": {
    "date": "2027-02-01",
@@ -617,6 +893,10 @@
    "out": "unknown",
    "page": "https://www.ku.ac.ae/undergraduate-admissions"
   },
+  "7e0d7e93-932d-430e-90e5-ac7bc7d081f2": {
+   "date": "2027-01-04",
+   "page": "https://collegeadmissions.uchicago.edu/page-data/apply/application/page-data.json"
+  },
   "7f41542f-5037-40ef-9215-6d2729969658": {
    "date": "2027-01-31",
    "page": "https://masterdatascience.ubc.ca/admissions"
@@ -628,6 +908,10 @@
   "7f5d3a16-f45c-4acd-bfe9-574af68ed030": {
    "date": "2027-01-15",
    "page": "https://www.tudelft.nl/en/education/admission-and-application/msc-international-diploma/dates-deadlines"
+  },
+  "7f864717-af60-4301-a67e-078ba7f32131": {
+   "doubt": true,
+   "page": "https://www.engineering.columbia.edu/admissions-aid/graduate-admissions/application-requirements-deadlines"
   },
   "800a5324-e945-4efa-8365-b01af5e42b30": {
    "date": "2027-01-15",
@@ -673,6 +957,10 @@
    "date": "2027-01-19",
    "page": "https://zuseschoolrelai.de/application/"
   },
+  "878c6759-d514-452c-97a7-c6416ed5eb4c": {
+   "date": "2027-08-16",
+   "page": "https://study.ed.ac.uk/programmes/postgraduate-taught/871-high-performance-computing-with-data-science"
+  },
   "87d2bf64-d2d8-4c5f-bf56-ebb53dffa772": {
    "date": "2027-04-01",
    "page": "https://vu.nl/en/education/bachelor/computer-science/admissions"
@@ -705,6 +993,30 @@
    "out": "closed",
    "page": "https://www.lse.ac.uk/study-at-lse/Undergraduate/Prospective-Students/How-to-Apply"
   },
+  "8b1cec2f-93c7-48ac-a353-465c91efda16": {
+   "date": "2027-02-15",
+   "page": "https://www.cs.jhu.edu/academic-programs/graduate-studies/masters-computer-science/admissions/"
+  },
+  "8ba8a9f9-a8c1-4e11-8f55-9c9a05bec504": {
+   "doubt": true,
+   "page": "https://study.unimelb.edu.au/find/courses/graduate/master-of-mechanical-engineering/how-to-apply/"
+  },
+  "8bf926a9-7a20-4b57-944c-789f3d0a1d39": {
+   "doubt": true,
+   "page": "https://www.bihealth.org/en/platforms-programs/bih-biomedical-innovation-academy-bia/promotion-of-young-talents/bih-phd-program"
+  },
+  "8c329793-0751-41c9-b286-7d59abdf356c": {
+   "doubt": true,
+   "page": "https://study.unimelb.edu.au/find/courses/graduate/master-of-mechanical-engineering/how-to-apply/"
+  },
+  "8c5f4e8b-56cf-4bac-a6b9-0db2a880148f": {
+   "doubt": true,
+   "page": "https://study.unimelb.edu.au/find/courses/graduate/master-of-mechanical-engineering/how-to-apply/"
+  },
+  "8c63bb56-f826-4001-aa1b-ca89e365dae0": {
+   "doubt": true,
+   "page": "https://www.amherst.edu/admission/apply"
+  },
   "8d6c1ce1-3de8-48ac-9809-2b4315c3593d": {
    "date": "2027-02-25",
    "page": "https://www.polimi.it/en/prospective-students/how-to-apply/admission-to-laurea-magistrale/foreign-qualification/deadlines"
@@ -716,6 +1028,14 @@
   "8ee07837-464d-4ea8-baac-12d04a20aee5": {
    "date": "2027-05-02",
    "page": "https://ju.se/en/study-at-ju/application-and-admission/how-to-apply---masters.html"
+  },
+  "8f421334-1362-4626-a9bb-be848705955f": {
+   "doubt": true,
+   "page": "https://www.ucl.ac.uk/"
+  },
+  "8f65e11c-4fdd-4242-a4ce-c3ccee76a931": {
+   "date": "2027-02-02",
+   "page": "https://med.stanford.edu/epidemiology-dept/education/MS-overview2/MS-apply.html"
   },
   "8fa4753f-c38c-46b7-813d-99e2fc1e6c54": {
    "date": "2027-01-15",
@@ -732,6 +1052,10 @@
   "929617bd-8509-4422-a32c-17a38b0738cd": {
    "date": "2027-06-01",
    "page": "https://www.aucegypt.edu/admissions/undergraduate/deadlines"
+  },
+  "92ac84c7-8e5b-416f-9b53-dc5e3e90eb1a": {
+   "date": "2027-01-05",
+   "page": "https://mitsloan.mit.edu/mfin/admissions/how-to-apply"
   },
   "9401b3dc-ecb0-4609-95df-45830aa2513b": {
    "date": "2027-01-15",
@@ -757,6 +1081,14 @@
    "date": "2027-01-31",
    "page": "https://www.gsb.uct.ac.za/academic-programmes/mcom-development-finance"
   },
+  "985ad4d9-5434-4e8d-8397-94f7160d59e5": {
+   "doubt": true,
+   "page": "https://english.phbs.pku.edu.cn/Academics/Master/How_to_apply.htm"
+  },
+  "98710233-f677-40be-8ae2-77d39859701a": {
+   "date": "2027-05-31",
+   "page": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/politikwissenschaft/institut/lehrende/internationale-beziehungen-friedens-und-konfliktforschung-professuren-diez-und-hasenclever/master-of-peace-research-and-international-relations-ma/admission/"
+  },
   "998a00e3-43d0-4db2-b611-a30c18a2a326": {
    "date": "2027-01-31",
    "page": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-engineering-civil-engineering"
@@ -765,9 +1097,17 @@
    "date": "2027-02-01",
    "page": "https://umbc.edu/admissions/undergraduate/dates-deadlines/"
   },
+  "9a0b1e70-0f45-4849-84eb-219f70abf620": {
+   "date": "2027-02-01",
+   "page": "https://teamdynamix.umich.edu/TDClient/154/Portal/KB/Article/7497/Admissions-Application-Deadline"
+  },
   "9add24c8-8d45-48d3-b82c-d82fb8223a32": {
    "date": "2027-05-31",
    "page": "https://www.gsefm.eu/applicants/application-dossiers-and-deadlines"
+  },
+  "9b734268-f089-4382-bb1d-9156b463c848": {
+   "date": "2027-01-05",
+   "page": "https://admissions.upenn.edu/how-to-apply/first-year-applicants"
   },
   "9b75ffb1-b2b3-4781-a5b7-35df7a7bcdaf": {
    "date": "2027-01-15",
@@ -789,9 +1129,17 @@
    "date": "2027-01-13",
    "page": "https://www.mmu.ac.uk/study/open-days/undergraduate/applicant-visit-days/when-to-apply"
   },
+  "a06b495d-df32-4af4-820c-770bd9bda2b3": {
+   "doubt": true,
+   "page": "https://www.ucl.ac.uk/"
+  },
   "a44c4e05-7923-487a-a1df-9ec9b6e92f20": {
    "out": "closed",
    "page": "https://lnat.ac.uk/registration/dates-and-deadlines/"
+  },
+  "a59c0a2e-90a8-47b9-a425-37218ac1c36d": {
+   "date": "2027-01-06",
+   "page": "https://www.ece.ucsd.edu/graduate/graduate-admissions"
   },
   "a804275b-32f9-42e4-aad9-db96d5cd5d82": {
    "date": "2027-02-15",
@@ -821,6 +1169,10 @@
    "out": "closed",
    "page": "https://www.unsw.edu.au/business/study-with-us/postgraduate-research/phd-degrees/doctor-philosophy-phd-banking-finance"
   },
+  "a9a66ec8-c30f-49ba-bf6e-97963c90820b": {
+   "date": "2027-01-03",
+   "page": "https://www.kaust.edu.sa/en/study/masters-program"
+  },
   "aa5daac4-4a6a-4523-a0af-fd9b551bb4a8": {
    "date": "2027-02-21",
    "page": "https://www.sciencespo.fr/en/news/all-you-need-to-know-about-the-graduate-admissions-procedure/"
@@ -832,6 +1184,10 @@
   "ace759ab-9777-4d0a-bf88-8f50f756e196": {
    "date": "2027-04-01",
    "page": "https://www.maastrichtuniversity.nl/education/bachelor/programmes/health-sciences/admission-requirements"
+  },
+  "ad016837-9d7d-48b1-aa13-5fc635e8d865": {
+   "date": "2027-01-10",
+   "page": "https://www.marshall.usc.edu/programs/graduate-programs/accounting-masters/master-of-accounting/admissions"
   },
   "ad96fb06-c282-4070-8b72-5e3991935cf7": {
    "date": "2027-06-15",
@@ -865,6 +1221,10 @@
    "date": "2027-07-08",
    "page": "https://www.gla.ac.uk/postgraduate/taught/economic-development/"
   },
+  "b2488d1f-9308-48de-ae70-3303c668710d": {
+   "date": "2027-01-06",
+   "page": "https://eecs.berkeley.edu/academics/graduate/industry-programs/meng/"
+  },
   "b2612b6e-866c-402b-8d3f-350c0e56bd2a": {
    "out": "gone",
    "page": "https://www.chem.purdue.edu/admissions/application.html"
@@ -884,6 +1244,14 @@
   "b44be803-f3fc-4b8b-9a37-65b4a64ed1d8": {
    "date": "2027-01-15",
    "page": "https://www.mcgill.ca/gradapplicants/program/experimental-medicine-phd"
+  },
+  "b597bc96-d6b6-450e-8c08-5f0a1a063b82": {
+   "date": "2027-01-15",
+   "page": "https://www.oberlin.edu/admissions-and-aid/arts-and-sciences"
+  },
+  "b5eeab38-379d-4ff5-b0f3-b3cc0063fb9a": {
+   "date": "2027-01-15",
+   "page": "https://www.tudelft.nl/en/education/admission-and-application/msc-international-diploma/dates-deadlines"
   },
   "b5fb1ec5-7c36-41d4-be54-0e21e5d75fe1": {
    "date": "2027-02-01",
@@ -908,6 +1276,10 @@
   "b7f0e02e-aa29-4785-aacc-1bd62b960d3f": {
    "date": "2027-05-15",
    "page": "https://study.anu.edu.au/apply/international-applications"
+  },
+  "b8385e26-509a-4858-a817-0c9115e70c95": {
+   "doubt": true,
+   "page": "https://dnn.uottawa.ca/en/Utilities/Specific-Requirements/Graduate-programs"
   },
   "b8494f55-cbb7-471a-b3da-4f4b7907abeb": {
    "out": "gone",
@@ -961,13 +1333,33 @@
    "date": "2027-03-15",
    "page": "https://graduateadmissions.stonybrook.edu/portal/deadline_dates"
   },
+  "bdc0fe71-2ff6-4cbb-bffa-d01ecb5b44eb": {
+   "doubt": true,
+   "page": "https://me.jhu.edu/education/graduate-studies/masters-program/"
+  },
+  "be7ca2b5-1db7-4825-9e21-fb5d080ab659": {
+   "doubt": true,
+   "page": "https://www.imperial.ac.uk/study/courses/postgraduate-taught/2027/computational-methods/"
+  },
+  "bf354cbb-2978-4f88-8807-7f0fc4ed2299": {
+   "date": "2027-05-01",
+   "page": "https://www.hotelschool.nl/apply/bachelor/"
+  },
   "bf62c441-d238-4ecf-bc44-c0c9a65656ae": {
    "out": "closed",
    "page": "https://www.unsw.edu.au/research/hdr/application/hdr-calendar-and-deadlines"
   },
+  "bf7dca87-b777-4b7e-ab06-8dac4f205a17": {
+   "date": "2027-02-15",
+   "page": "https://futurestudents.yorku.ca/graduate/programs/human-resources-management"
+  },
   "c1498ba8-0d96-44f1-b57d-eb9c8c916df8": {
    "date": "2027-03-15",
    "page": "https://www.jura.fu-berlin.de/en/studium/masterstudiengaenge/mbl-fu/application/dates-and-deadlines/index.html"
+  },
+  "c162594e-56f9-47a0-b0a7-c268be00dc07": {
+   "date": "2027-02-01",
+   "page": "https://www.essec.edu/en/program/global-mba/"
   },
   "c1a685cb-9aab-4aca-9ea0-89fb5100a2aa": {
    "date": "2027-01-04",
@@ -984,6 +1376,10 @@
   "c55c98d0-01b8-4d2a-af38-3577b9d760d8": {
    "date": "2027-01-15",
    "page": "https://www.tudelft.nl/en/education/programmes/masters/ee/msc-electrical-engineering/admission-and-application/non-eu-efta-applicants-with-an-international-bachelor-degree-1"
+  },
+  "c6fd5b08-7da0-49ed-8d86-dc633f7e992c": {
+   "date": "2027-02-21",
+   "page": "https://www.sciencespo.fr/admissions/en/graduate/international-admissions/deadlines/"
   },
   "c8096031-40c3-474d-bd53-661002c28548": {
    "out": "closed",
@@ -1008,6 +1404,30 @@
   "cc62cece-bca0-42fe-a01e-72f27efbcd00": {
    "date": "2027-02-05",
    "page": "https://admission.kaist.ac.kr/intl-graduate/Admission/YearlyTimelines"
+  },
+  "cc86d385-a182-42fb-9fba-2a50bc80ab3f": {
+   "date": "2027-01-15",
+   "page": "https://www.tudelft.nl/en/education/admission-and-application/msc-international-diploma/dates-deadlines"
+  },
+  "ccb46e0f-0b5a-464f-a0b7-792d04ad0100": {
+   "date": "2027-01-31",
+   "page": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-applied-science-civil-engineering"
+  },
+  "cd52c10c-5711-491d-9da4-9ccb0b30e5f0": {
+   "date": "2027-03-31",
+   "page": "https://www.csis.uni-wuppertal.de/en/"
+  },
+  "cdf8cd22-de98-4baf-b6bf-960e56656441": {
+   "date": "2027-01-15",
+   "page": "https://www.maxwell.syr.edu/academics/public-administration-international-affairs-department/public-administration-all-programs/phd-in-public-administration/admission"
+  },
+  "cea05247-c755-4cab-b00e-cc9f8157ead0": {
+   "date": "2027-03-01",
+   "page": "https://ae.gatech.edu/ae-graduate-apply"
+  },
+  "cf3969be-b9c2-4fea-a30c-7a8776780b13": {
+   "doubt": true,
+   "page": "https://study.unimelb.edu.au/find/courses/graduate/doctor-of-philosophy-engineering-and-it/how-to-apply/"
   },
   "d00c0d06-461c-4036-989c-61c53b5cec52": {
    "date": "2027-04-15",
@@ -1057,9 +1477,17 @@
    "date": "2027-05-15",
    "page": "https://study.anu.edu.au/apply/international-applications"
   },
+  "d756b258-101c-410b-a61c-47e1eff5a84e": {
+   "date": "2027-02-25",
+   "page": "https://www.polimi.it/en/prospective-students/how-to-apply/admission-to-laurea-magistrale/foreign-qualification/deadlines"
+  },
   "d7770928-71e1-4e91-a295-9597e771a6e7": {
    "out": "closed",
    "page": "https://www.wits.ac.za/course-finder/postgraduate/ebe/master-of-engineering-professional-mia/"
+  },
+  "d7814f21-7ceb-4b2f-b6d8-2a9036f2ae9d": {
+   "date": "2027-01-15",
+   "page": "https://www.tudelft.nl/en/onderwijs/opleidingen/bachelors/computer-science-and-engineering/bachelor-of-computer-science-and-engineering/from-application-to-enrollment"
   },
   "d918c0da-a284-471f-8389-283a658fd40b": {
    "out": "closed",
@@ -1101,6 +1529,14 @@
    "date": "2027-05-15",
    "page": "https://www.cbu.ca/academics/programs/bachelor-of-hospitality-and-tourism-management/"
   },
+  "dec75920-cdcf-4271-b9d2-8e6d92b2d6ec": {
+   "out": "unknown",
+   "page": "https://kelley.iu.edu/programs/full-time-mba/admissions/process-timeline.html"
+  },
+  "df988dbf-f64b-438e-bdec-d2508355f358": {
+   "doubt": true,
+   "page": "https://www.novasbe.unl.pt/en/programs/apply/masters/admission"
+  },
   "dfca152f-db12-40b7-b2d9-845cf67efa98": {
    "date": "2027-01-15",
    "page": "https://www.economics.utoronto.ca/index.php/index/graduate/procedures"
@@ -1113,17 +1549,37 @@
    "date": "2027-04-01",
    "page": "https://www.tudelft.nl/en/education/admission-and-application/msc-international-diploma/dates-deadlines"
   },
+  "e1a98b39-97a2-4edc-83cf-06887b9d3977": {
+   "doubt": true,
+   "page": "https://www.ucl.ac.uk/"
+  },
+  "e1f26374-f914-44b6-a1e3-1adf751962fd": {
+   "date": "2027-01-15",
+   "page": "https://www.marshall.usc.edu/programs/graduate-programs/specialized-masters/ms-business-analytics/admissions"
+  },
   "e29bf0cb-28d8-43ca-b71b-633ff0d03a8e": {
    "date": "2027-03-15",
    "page": "https://www.econ.lmu.de/en/study/master-in-economics/master-of-science-in-research-mqe/application/"
+  },
+  "e2e16cfb-043f-44d1-bac6-bf621a672ec3": {
+   "date": "2027-01-15",
+   "page": "https://internationalprograms.utoronto.ca/international-foundation-program/prospective-students/how-to-apply/application-document-deadlines/"
   },
   "e327b234-ce46-43df-92f5-bbf7e8e98875": {
    "out": "unknown",
    "page": "https://onlinemba.ucdavis.edu/master-of-management/admissions/"
   },
+  "e4cde254-f03c-49cf-8bf0-d1ca409c93eb": {
+   "date": "2027-02-01",
+   "page": "https://teamdynamix.umich.edu/TDClient/154/Portal/KB/Article/7497/Admissions-Application-Deadline"
+  },
   "e4dfbb8c-2dea-4265-b8e4-2e8e884987ee": {
    "date": "2027-05-15",
    "page": "https://study.anu.edu.au/apply/international-applications"
+  },
+  "e6078267-6ce5-4d9d-8d83-8ace545f893d": {
+   "doubt": true,
+   "page": "https://hhsp.healthsci.mcmaster.ca/future-students/level-i-program/"
   },
   "e6aaef0e-5c99-4ca4-9651-966cf26183d8": {
    "date": "2027-01-28",
@@ -1132,6 +1588,10 @@
   "e6f8bf77-7bdc-49e3-a53a-a2cce0ff329a": {
    "date": "2027-04-15",
    "page": "https://uol.de/en/course-of-study/european-master-in-renewable-energy-master-558"
+  },
+  "e91eee33-3c22-4d8f-afdd-d2a7402f404a": {
+   "date": "2027-01-05",
+   "page": "https://www.hmc.edu/admission/apply/"
   },
   "e926f6cb-516f-4800-a142-27e3cbf66124": {
    "out": "unknown",
@@ -1160,6 +1620,26 @@
   "ed5eb2c8-ec3b-4add-a467-dd2c41188c4b": {
    "out": "closed",
    "page": "https://www.unsw.edu.au/research/hdr/application/hdr-calendar-and-deadlines"
+  },
+  "ef19927f-cecc-4913-9a9c-0e9f70690364": {
+   "date": "2027-01-05",
+   "page": "https://admissions.upenn.edu/how-to-apply/first-year-applicants"
+  },
+  "ef6e06eb-98f2-43cd-892a-1e2fc1bcd35e": {
+   "date": "2027-03-31",
+   "page": "https://www.wiso.uni-hamburg.de/en/studienbuero-sozialwissenschaften/studiengaenge/ma-comsustain1.html"
+  },
+  "f0ef3dfd-6568-4489-a7f5-17c5ab4f8bc6": {
+   "doubt": true,
+   "page": "https://www.ualberta.ca/en/admissions/how-to-apply/dates-deadlines/index.html"
+  },
+  "f0f1457c-3713-413e-b99f-c87c53125432": {
+   "date": "2027-01-06",
+   "page": "https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/master-of-arts-english"
+  },
+  "f28823d8-1129-4394-9e13-d6d6ed97706d": {
+   "out": "unknown",
+   "page": "https://www.lasalle.edu.sg/study/programmes/ba-hons/fashion-design-and-textiles/"
   },
   "f348f1c3-4385-478d-9259-b3ab4de8e671": {
    "date": "2027-05-15",
@@ -1193,9 +1673,17 @@
    "date": "2027-02-15",
    "page": "https://www.pace.edu/admission-and-aid/undergraduate-admission/how-apply"
   },
+  "f90620fb-604d-442e-98fc-e456cb40228f": {
+   "out": "unknown",
+   "page": "https://plantbiology.natsci.msu.edu/graduate-program/application-materials.aspx"
+  },
   "fa95d81d-f858-436d-9a54-7a294bdcf2b7": {
    "date": "2027-01-15",
    "page": "https://bentley.edu/undergraduate/applying/international-first-year-applicants"
+  },
+  "fadb38b4-8526-46f8-a715-31dd8f260f3b": {
+   "out": "unknown",
+   "page": "https://le.ac.uk/courses/management-msc/2026"
   },
   "fc98ee93-bada-4939-9c36-7913efff7a05": {
    "out": "unknown",
@@ -1216,6 +1704,10 @@
   "ff107e29-3046-4500-afb6-c260d23c0fed": {
    "out": "closed",
    "page": "https://healthtech.unistra.fr/admission/how-to-apply/"
+  },
+  "ff70ee03-f692-40e6-ab82-6124de034f76": {
+   "doubt": true,
+   "page": "https://www.imperial.ac.uk/business-school/study/masters/finance-accounting/"
   }
  }
 }
