@@ -291,7 +291,6 @@ Questions and documents:
 | `lib/level-check.ts` | Someone who asked for an undergraduate place but already holds a degree: what to ask them (in the best-matches email). It never changes the level for them |
 | `lib/doc-checklist.ts`, `lib/doc-data.ts` | The documents one application needs, which the applicant has, and a way through for the rest; whether a paper has been read, is being read, or waits for the agents (`docState`) |
 | `lib/readable-file.ts`, `lib/upload-client.ts` | Which files the agents can read, checked before and after upload |
-| `lib/desk.ts`, `api/worker/desk` | The reading desk (temporary, shuts by itself on 31 Dec 2026): papers that have waited too long are read by hand, one at a time, behind a one-time key whose hash sits in `billing_settings` (`reading_desk`); no row, no desk. It never hands over a passport or a paused person's papers, writes down each one it opens, and what was found is kept by the intake agent's own code (`fileReading`), filling blanks only (`onlyNew` in `lib/profile.ts`) |
 | `lib/document-register.ts` | Routes an uploaded proof to the agent that reads it (a visa decision to the visa agent, the rest to the planner); once an hour, puts a paper that's waiting with no job to read it back in line (`sweepUnread`) |
 | `lib/tailored-cv.ts`, `lib/cv-check.ts` | A CV for one programme from the applicant's own facts; every number and organisation in it must already be in them |
 

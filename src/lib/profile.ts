@@ -236,28 +236,6 @@ const SAME = {
   stories: (st: Profile["stories"][number]) => norm(st.title),
 };
 
-// a patch that only fills blanks: whatever the profile already says stays as it is. used when the reading isn't the
-// applicant's own word (lib/desk): a paper never overrules an answer they gave
-export function onlyNew(base: Profile, patch: ProfilePatch): ProfilePatch {
-  const blank = (v: unknown) => v === null || v === undefined || v === "" || (Array.isArray(v) && !v.length);
-  const fill = <T extends Record<string, unknown>>(b: T, p: T): T => Object.fromEntries(Object.entries(p).map(([k, v]) => [k, blank(b[k]) ? v : null])) as T;
-  const list = <T extends Record<string, unknown>>(b: T[], p: T[] | undefined, key: (t: T) => string) =>
-    p?.map((x) => {
-      const mine = b.find((y) => key(y) === key(x));
-      return mine ? { ...fill(mine, x), ...Object.fromEntries(Object.entries(mine).filter(([, v]) => !blank(v))) } : x;
-    });
-  const out: Record<string, unknown> = { ...patch };
-  for (const [k, v] of Object.entries(patch)) {
-    if (!v || Array.isArray(v)) continue;
-    out[k] = fill(base[k as keyof Profile] as unknown as Record<string, unknown>, v as Record<string, unknown>);
-  }
-  if (patch.education) out.education = list(base.education, patch.education, SAME.education);
-  if (patch.work) out.work = list(base.work, patch.work, SAME.work);
-  if (patch.tests) out.tests = list(base.tests, patch.tests, SAME.tests);
-  if (patch.stories) out.stories = list(base.stories, patch.stories, SAME.stories);
-  return out as ProfilePatch;
-}
-
 export function mergeProfile(base: Profile, patch: ProfilePatch): Profile {
   return {
     identity: mergeObj(base.identity, patch.identity),
