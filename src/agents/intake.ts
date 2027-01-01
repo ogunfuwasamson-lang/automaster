@@ -8,7 +8,7 @@ import type { ContentBlockParam } from "@anthropic-ai/sdk/resources/messages/mes
 import type { Handler } from "./index";
 import { admin } from "@/lib/supabase/admin";
 import { runStructured } from "@/lib/llm";
-import { WirePatch, fromWire, onlyNew, WIRE_GUIDE } from "@/lib/profile";
+import { WirePatch, fromWire, WIRE_GUIDE } from "@/lib/profile";
 import { applyPatch, getProfile } from "@/lib/profile-store";
 import { logEvent } from "@/lib/events";
 import { enqueue } from "@/lib/queue";
@@ -112,18 +112,12 @@ export async function markUnreadable(userId: string, doc: { id: string; kind: st
   }).catch(() => {});
 }
 
-// what a reading leaves behind, whoever read it: the facts on the profile, the lines on the paper's own page, and the
-// work that was waiting for it. onlyBlanks: a reading by hand fills what's empty and changes nothing else (lib/desk);
-// its facts are already sorted out between a person's papers, so the profile needs no tidying run after it
-export async function fileReading(
-  userId: string,
-  doc: { id: string; kind: string; filename: string },
-  output: z.infer<typeof ExtractOut>,
-  how: { runId?: string; onlyBlanks?: boolean; by?: string } = {},
-): Promise<void> {
+// what a reading leaves behind: the facts on the profile, the lines on the paper's own page, and the work that was
+// waiting for it
+async function fileReading(userId: string, doc: { id: string; kind: string; filename: string }, output: z.infer<typeof ExtractOut>, runId: string): Promise<void> {
   const db = admin();
   const patch = fromWire(output.patch);
-  await applyPatch(userId, how.onlyBlanks ? onlyNew(await getProfile(userId), patch) : patch, { actor: "agent:intake", label: `document:${doc.filename}`, agentRunId: how.runId, documentId: doc.id });
+  await applyPatch(userId, patch, { actor: "agent:intake", label: `document:${doc.filename}`, agentRunId: runId, documentId: doc.id });
   await db
     .from("documents")
     .update({
@@ -138,8 +132,8 @@ export async function fileReading(
     userId,
     actor: "agent:intake",
     action: "document.extracted",
-    agentRunId: how.runId,
-    context: { documentId: doc.id, kind: output.detected_kind, issues: output.issues, ...(how.by ? { by: how.by } : {}) },
+    agentRunId: runId,
+    context: { documentId: doc.id, kind: output.detected_kind, issues: output.issues },
   });
   // an admission letter uploaded without saying what it is: read it as one (agents/admission)
   if (output.detected_kind === "admission_letter")
@@ -149,7 +143,7 @@ export async function fileReading(
     const { routeMoveDocument } = await import("@/lib/document-register");
     await routeMoveDocument(userId, doc.id, output.detected_kind);
   }
-  if (!how.onlyBlanks) await scheduleConsolidate(userId);
+  await scheduleConsolidate(userId);
   // it may complete an application's documents: refresh (or close) those asks
   await refreshDocAsks(userId).catch(() => {});
   // a document is read: with a level and regions on file, that's enough to start the shortlist
@@ -197,7 +191,7 @@ extract the facts from the document.`,
         maxTokens: 12000,
       });
 
-      await fileReading(job.user_id, doc, output, { runId });
+      await fileReading(job.user_id, doc, output, runId);
       return { kind: output.detected_kind, issues: output.issues.length };
     } catch (e) {
       const reason = unreadableFrom(e);

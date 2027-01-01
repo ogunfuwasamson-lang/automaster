@@ -16,7 +16,6 @@ left open; incident handling is in `INCIDENT_RESPONSE_PLAN.md`. Nothing here was
 | Next.js app (pages, 63 API routes) | server, holds service-role key | all secrets, via environment variables |
 | Supabase Postgres | RLS on every table; the browser has select-only policies on its own rows | profiles, applications, documents, encrypted portal logins and mail tokens |
 | Job worker (`/api/worker`, `/api/runner/work`) | bearer `CRON_SECRET`, compared in constant time | runs agents and the cloud browser |
-| Reading desk (`/api/worker/desk`, temporary) | 404 unless `billing_settings.reading_desk` holds the SHA-256 of the key sent and an end time that hasn't passed; compared in constant time; shut for good on 31 December 2026 | hands over one waiting paper at a time (never a passport, never for someone who paused their agents), logs each to the applicant's activity |
 | Cloud browser (Playwright/Chromium) | loads untrusted school pages and links | portal cookies for one run |
 | Chrome extension | per-device bearer token, stored hashed (sha256), max 5 live per user | acts in the applicant's own browser |
 | Bachs webhooks | HMAC-SHA256 signature, 5-minute replay window, idempotent by reference | payment state |
