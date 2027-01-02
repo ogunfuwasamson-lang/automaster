@@ -9,9 +9,9 @@ export const metadata = {
 
 export default function Terms() {
   return (
-    <LegalPage title="Terms of use" updated="26 December 2026">
+    <LegalPage title="Terms of use" updated="2 January 2027">
       <section>
-        <p>These terms cover your use of Ivyward, on the website and in the apps for iPhone and Android. By creating an account, you agree to them.</p>
+        <p>These terms cover your use of Ivyward, on the website and in the apps for iPhone and Android. Ivyward is run by Flolyt Technology Limited: &ldquo;we&rdquo; and &ldquo;us&rdquo; mean that company. By creating an account, you agree to these terms.</p>
       </section>
       <section>
         <h2>Who can use Ivyward</h2>
