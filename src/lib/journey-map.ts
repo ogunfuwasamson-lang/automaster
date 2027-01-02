@@ -256,14 +256,16 @@ export function journeyMap(i: MapInput): JourneyMap {
     }
   };
   // an admission from before Ivyward skips the stages before it: those count as done once it's confirmed
-  let seenCurrent = false;
+  const dones = raw.map((s, n) => isDone(s) || (!!dest && n < 4));
+  // before a yes, where they are is how far they've got: a phone number still missing doesn't send someone with three
+  // applications in back to the start (the profile stop says what's missing, and so does their list). a shortlist nobody
+  // has started from is where they are, not behind them. after a yes it's the first step still open: a flight booked early
+  // doesn't put them past a visa they don't have
+  const furthest = dones.lastIndexOf(true);
+  const begun = i.apps.some((a) => !["researching", "shortlisted"].includes(a.status));
+  const here = dest ? dones.indexOf(false) : furthest === 1 && !begun ? 1 : dones.findIndex((done, n) => !done && n > furthest);
   const stages: Stage[] = raw.map((s, n) => {
-    const done = isDone(s) || (!!dest && n < 4);
-    let state: StageState = done ? "done" : "todo";
-    if (!done && !seenCurrent) {
-      state = "current";
-      seenCurrent = true;
-    }
+    const state: StageState = n === here ? "current" : dones[n] ? "done" : "todo";
     const steps = s.steps ?? [];
     return { ...s, state, attention: waitingOnYou(s.items), brief: s.brief ?? (!dest ? "Opens after a yes" : `${steps.filter((x) => x.done).length} of ${steps.length} done`) };
   });

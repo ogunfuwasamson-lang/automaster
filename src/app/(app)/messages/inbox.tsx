@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { SchoolTile } from "@/components/home/app-list";
+import { SchoolTile } from "@/components/home/school-tile";
 
 export interface InboxMsg {
   id: string;

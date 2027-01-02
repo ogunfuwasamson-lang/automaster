@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CirclePause, Coins } from "lucide-react";
+import { CirclePause } from "lucide-react";
 import { requireUser } from "@/lib/supabase/server";
 import { loadProfile } from "@/lib/profile";
 import { Wordmark } from "@/components/wordmark";
 import { Suspense } from "react";
-import { TopNav, TabBar, UserMenu } from "./nav";
+import { AskButton, TopNav, TabBar, UserMenu } from "./nav";
+import { Shell } from "./shell";
 import { ChatDock } from "@/components/chat/chat-dock";
 import { PageInk } from "@/components/landing/page-ink";
 import { NotificationBell } from "@/components/notifications/bell";
@@ -14,6 +15,7 @@ import { createHmac } from "node:crypto";
 import { headers } from "next/headers";
 import { admin } from "@/lib/supabase/admin";
 import { balance } from "@/lib/wallet";
+import { turnsNow } from "@/lib/app/home";
 import { CREDITS } from "@/lib/credit-prices";
 
 // the signed-in app is private: keep it out of search results
@@ -28,9 +30,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const country = head.get("x-vercel-ip-country");
   // what every page's header shows, all at once: none of these waits on another (review G2: they used to run one
   // after another, four or five extra round trips on every page)
-  const [{ count: approvals }, { count: runner }, { data: cords }, { data: prof }, { count: admits }, unreadQ, noticeQ, credits, bc] = await Promise.all([
-    sb.from("approvals").select("id", { count: "exact", head: true }).eq("status", "pending"),
-    sb.from("applications").select("id", { count: "exact", head: true }).in("runner_status", ["needs_you", "failed"]),
+  const [needsYou, { data: cords }, { data: prof }, { count: admits }, unreadQ, noticeQ, credits, bc] = await Promise.all([
+    // what Home lists as theirs to do, so the number beside it is the same on every page (read once: lib/app/home)
+    turnsNow(auth).then((t) => t.count).catch(() => 0),
     sb.from("ripcords").select("id").eq("active", true).eq("scope_kind", "all").limit(1),
     sb.from("profiles").select("profile").single(),
     // "Your move" in the nav, once a school has admitted them
@@ -43,7 +45,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     country ? admin().from("profiles").select("billing_country").eq("id", user.id).maybeSingle() : Promise.resolve(null),
   ]);
   const hasMove = (admits ?? 0) > 0;
-  const needsYou = (approvals ?? 0) + (runner ?? 0);
   const unread = unreadQ.error ? 0 : (unreadQ.count ?? 0);
   const notices = noticeQ.error ? 0 : (noticeQ.count ?? 0);
   const paused = !!cords?.length;
@@ -56,42 +57,36 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const ujSignature = ujSecret ? createHmac("sha256", ujSecret).update(user.id).digest("hex") : null;
 
   return (
-    <div className="relative min-h-dvh">
-      <header className="glass sticky top-0 z-30 border-b border-line">
-        <div className="mx-auto flex h-16 max-w-[1320px] items-center gap-8 px-4 sm:px-6 lg:px-8">
-          <Wordmark href="/dashboard" small />
+    <Shell
+      ink={<PageInk />}
+      header={
+        <>
+          <Wordmark href="/dashboard" />
           <TopNav needsYou={needsYou} unread={unread} hasMove={hasMove} />
-          <div className="ml-auto flex items-center gap-2">
+          <div className="app-tools ml-auto flex items-center gap-1">
             {paused ? (
-              <Link href="/dashboard" className="inline-flex items-center gap-1.5 rounded-md border border-stop/25 px-2.5 py-1 text-xs font-medium text-stop">
-                <CirclePause className="size-3.5" aria-hidden />
+              <Link href="/dashboard" className="app-paused mr-1 inline-flex min-h-9 items-center gap-1.5 rounded-full bg-stop/10 px-3 text-[13px] font-semibold text-stop">
+                <CirclePause className="size-4" aria-hidden />
                 Paused
               </Link>
             ) : null}
-            {credits !== null ? (
-              <Link
-                href="/credits"
-                aria-label={`${credits} credit${credits === 1 ? "" : "s"}. Open credits`}
-                title={low ? `Not enough for an application (${CREDITS.application} credits). Get more` : "Your credits"}
-                className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-focus ${low ? "bg-signal/10 text-signal hover:bg-signal/15" : "text-muted hover:bg-neutral-100 hover:text-foreground dark:hover:bg-neutral-800"}`}
-              >
-                <Coins className="size-[17px]" aria-hidden />
-                <span className={`font-semibold tabular ${low ? "" : "text-foreground"}`}>{credits}</span>
-                <span className="hidden sm:inline">credit{credits === 1 ? "" : "s"}</span>
-              </Link>
-            ) : null}
+            <AskButton />
             <NotificationBell initialUnread={notices} />
-            <UserMenu name={name} email={user.email ?? ""} paused={paused} needsYou={needsYou} />
+            <UserMenu name={name} email={user.email ?? ""} paused={paused} needsYou={needsYou} credits={credits} low={low} />
           </div>
-        </div>
-      </header>
-      <PageInk />
-      <main id="main" tabIndex={-1} className="relative z-10 mx-auto max-w-[1320px] px-4 pb-32 pt-7 sm:px-6 lg:px-8 lg:pb-16 lg:pt-10">{children}</main>
-      <TabBar needsYou={needsYou} unread={unread} hasMove={hasMove} />
-      <UserJot user={{ id: user.id, email: user.email ?? "", firstName, lastName: rest.join(" ") || undefined, signature: ujSignature }} />
-      <Suspense>
-        <ChatDock />
-      </Suspense>
-    </div>
+        </>
+      }
+      after={
+        <>
+          <TabBar needsYou={needsYou} unread={unread} hasMove={hasMove} />
+          <UserJot user={{ id: user.id, email: user.email ?? "", firstName, lastName: rest.join(" ") || undefined, signature: ujSignature }} />
+          <Suspense>
+            <ChatDock />
+          </Suspense>
+        </>
+      }
+    >
+      {children}
+    </Shell>
   );
 }

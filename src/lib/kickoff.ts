@@ -52,7 +52,7 @@ export async function kickoff(userId: string, source: string): Promise<{ shortli
   const asks: { id: string; need: boolean; ask: Omit<Ask, "userId" | "key" | "kind"> }[] = [
     { id: "goals", need: !profile.goals.study_level || !regions.length, ask: { urgent: true, title: "Tell the agents what and where to study", body: "Pick your degree level and the regions to search. The shortlist can't start without them.", href: "/onboarding?step=1", actionLabel: "Finish setup" } },
     { id: "cv", need: !kinds.has("cv"), ask: { title: "Add your CV", body: "One upload: the agents build most of your profile and your forms from it, so there's less to type.", href: "/documents", actionLabel: "Upload CV" } },
-    { id: "details", need: blank.length > 0, ask: { urgent: true, title: "Fill in your form details", body: `Every portal asks for these: ${blank.map((f) => f.label).join(", ")}.`, href: "/profile?tab=details&setup=1", actionLabel: "Fill in details" } },
+    { id: "details", need: blank.length > 0, ask: { urgent: true, title: "Fill in your form details", body: `Every application form asks for these: ${blank.map((f) => f.label).join(", ")}.`, href: "/profile?tab=details&setup=1", actionLabel: "Fill in details" } },
     { id: "transcript", need: !kinds.has("transcript"), ask: { title: "Add your transcript", body: "Almost every application asks for it, and agents read your grades and courses from it.", href: "/documents", actionLabel: "Upload transcript" } },
     {
       id: "degree_certificate",
@@ -62,7 +62,7 @@ export async function kickoff(userId: string, source: string): Promise<{ shortli
           ? { title: "Add your school-leaving certificate", body: "WAEC, NECO, A-levels or your national exam results: schools check them against their entry requirements. Predicted grades work until results are out.", href: "/documents", actionLabel: "Upload certificate" }
           : { title: "Add your degree certificate", body: "Some forms won't accept the application without proof you finished. Still studying? A letter from your university with your expected finish date works for now.", href: "/documents", actionLabel: "Upload certificate" },
     },
-    { id: "gmail", need: mail?.status !== "active" && !!inProgress, ask: { urgent: true, title: "Connect Gmail so applications don't wait on you", body: "School portals email a code or a link while the agents create your accounts. With Gmail connected the agents read them and carry on. No Gmail? Paste a school's email in Messages and they'll do the same.", href: "/settings", actionLabel: "Connect Gmail" } },
+    { id: "gmail", need: mail?.status !== "active" && !!inProgress, ask: { urgent: true, title: "Connect Gmail so applications don't wait on you", body: "Schools email a code or a link while the agents create your accounts. With Gmail connected the agents read them and carry on. No Gmail? Paste a school's email in Messages and they'll do the same.", href: "/settings", actionLabel: "Connect Gmail" } },
     // the form questions are quick cards now (lib/cards): the reminder counts those and opens them in the chat panel
     { id: "interview", need: quickLeft > 0, ask: { title: `${quickLeft} quick question${quickLeft === 1 ? "" : "s"} left for your forms`, body: "Tap through them: every application form fills from your answers. A few minutes, and most need no typing.", href: "/dashboard?chat=open", actionLabel: "Answer them" } },
   ];
@@ -193,7 +193,7 @@ export async function autoPrepare(userId: string): Promise<number> {
   }
   // every portal emails a code or a link on the way: without gmail, each one waits for the applicant
   if (n && !(await canReadMail(userId).catch(() => true))) {
-    await notify({ userId, key: "setup:gmail", kind: "setup", urgent: true, title: "Connect Gmail so applications don't wait on you", body: "School portals email a code or a link while the agents create your accounts. With Gmail connected the agents read them and carry on; without it, each one waits for you.", href: "/settings", actionLabel: "Connect Gmail" }).catch(() => {});
+    await notify({ userId, key: "setup:gmail", kind: "setup", urgent: true, title: "Connect Gmail so applications don't wait on you", body: "Schools email a code or a link while the agents create your accounts. With Gmail connected the agents read them and carry on; without it, each one waits for you.", href: "/settings", actionLabel: "Connect Gmail" }).catch(() => {});
   }
   return n;
 }

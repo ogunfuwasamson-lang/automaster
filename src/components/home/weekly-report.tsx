@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ArrowUp, House, X } from "lucide-react";
 import { Mark } from "@/components/wordmark";
+import { Button } from "@/components/ui/button";
 
 export interface ReportItem {
   title: string;
@@ -112,23 +113,12 @@ export function ReportBody({ id, r, onDismiss }: { id: string; r: WeeklyReport; 
   );
 }
 
-const SEEN = "ivw-report-seen";
-const seen = () => {
-  try {
-    return localStorage.getItem(SEEN);
-  } catch {
-    return null;
-  }
-};
+// the week's report has a row on the home page until it's been opened (app/(app)/dashboard reads this)
 const markSeen = (id: string) => {
-  try {
-    localStorage.setItem(SEEN, id);
-  } catch {
-    /* private mode */
-  }
+  document.cookie = `iw_report_seen=${encodeURIComponent(id)}; path=/; max-age=${60 * 60 * 24 * 30}; samesite=lax`;
 };
 
-// the report as a window over the home page. it opens when they ask for it (the card below, or the link in the email):
+// the report as a window over the home page. it opens when they ask for it (its row on the page, or the link in the email):
 // it used to open by itself over the first thing they had to do
 export function WeeklyReportDialog({ id, r }: { id: string; r: WeeklyReport }) {
   const router = useRouter();
@@ -146,9 +136,9 @@ export function WeeklyReportDialog({ id, r }: { id: string; r: WeeklyReport }) {
   }, []);
   const close = () => {
     markSeen(id);
-    window.dispatchEvent(new Event("ivw:report-seen"));
     setOpen(false);
     if (params.get("report")) router.replace("/dashboard", { scroll: false });
+    else router.refresh();
   };
   return (
     <Dialog.Root open={open} onOpenChange={(o) => (o ? setOpen(true) : close())}>
@@ -204,38 +194,16 @@ export function WeeklyReportDialog({ id, r }: { id: string; r: WeeklyReport }) {
   );
 }
 
-// a new report on the home page: its headline, one line, until it's been opened
-export function ReportCard({ id, r, created }: { id: string; r: WeeklyReport; created: string }) {
-  const [show, setShow] = useState(false);
-  useEffect(() => {
-    const check = () => setShow(Date.now() - Date.parse(created) < 7 * 86_400_000 && seen() !== id);
-    check();
-    window.addEventListener("ivw:report-seen", check);
-    return () => window.removeEventListener("ivw:report-seen", check);
-  }, [id, created]);
-  if (!show) return null;
-  return (
-    <button type="button" onClick={() => window.dispatchEvent(new Event("ivw:open-report"))} className="flex w-full items-center gap-4 rounded-2xl border border-line bg-surface px-5 py-4 text-left shadow-card transition-colors hover:border-neutral-300 dark:hover:border-neutral-700">
-      <Mark className="size-5 shrink-0" />
-      <span className="min-w-0 flex-1">
-        <span className="block text-[13px] text-muted">Your weekly report, {nice(r.week_of)}</span>
-        <span className="line-clamp-2 text-[15px] font-medium leading-snug sm:line-clamp-1">{r.headline}</span>
-      </span>
-      <span className="shrink-0 text-[14px] font-semibold text-brand">Read it</span>
-    </button>
-  );
-}
-
-// the home page entry point: reopen the latest report, or ask for the first one
-export function ReportButton({ hasReport }: { hasReport: boolean }) {
+// asks for the first report, before Monday's
+export function ReportButton() {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   return (
-    <button
+    <Button
       type="button"
+      variant="secondary"
       disabled={busy}
       onClick={async () => {
-        if (hasReport) return window.dispatchEvent(new Event("ivw:open-report"));
         setBusy(true);
         const r = await fetch("/api/reports", { method: "POST" }).catch(() => null);
         const j = r ? ((await r.json().catch(() => ({}))) as { id?: string }) : {};
@@ -243,10 +211,8 @@ export function ReportButton({ hasReport }: { hasReport: boolean }) {
         if (j.id) router.push(`/dashboard?report=${j.id}`);
         router.refresh();
       }}
-      className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/90 px-3 py-1 text-[13px] text-muted shadow-[0_1px_2px_rgb(9_9_11/0.04)] transition-colors hover:text-foreground"
     >
-      <Mark className="size-3.5" />
-      {busy ? "Writing your report…" : hasReport ? "Weekly report" : "Get this week's report"}
-    </button>
+      {busy ? "Writing your report…" : "Get this week's report"}
+    </Button>
   );
 }

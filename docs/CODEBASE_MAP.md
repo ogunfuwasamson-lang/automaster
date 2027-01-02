@@ -92,7 +92,7 @@ queues the planner each day), and every email, booking and offer reply waits for
 | `lib/move-plan.ts` | The plan: four tracks (funding and fees, visa, travel and housing, settling in) worked back from the first day; who does each task, by when, what is late, each task's button (`cta`), and a status sentence. The visa runs on its own clock: the decision by the best time to book the flight, worked back by the published processing time and wait (`weeksOf()`), with a "tight" or "late" risk; when it's behind, the flight becomes a changeable fare. Pure, tested |
 | `lib/move-money.ts` | The Money tab: the first year's cost and who covers it, what's due when (deposit, housing, the visa's fees, the flight, tuition, living costs), proof of funds. Pure, tested |
 | `lib/move-feed.ts` | "What your agents did": the move agents' events as plain lines with a time. Pure, tested |
-| `lib/move-ui.ts` | The tab each track lives in, due-date labels, and the dashboard's four track tiles (`trackTiles()`) |
+| `lib/move-ui.ts` | The tab each track lives in, due-date labels, and where each of the four tracks stands, as the home page shows it (`trackTiles()`) |
 | `lib/move-data.ts`, `lib/move-types.ts` | `loadMove()` reads everything the plan needs for one applicant |
 | `lib/sponsors.ts` | Sponsor contacts (`sponsor_contacts`) and their status |
 | `lib/monid.ts`, `lib/monid-agent.ts` | Monid (`MONID_API_KEY`): run a provider's endpoint, poll, inspect its input schema, cache. `callTool()` lets the model fill the input from the schema; bookings run in sensitive mode (no cache, no logged input, `scrubPersonal()` on the answer) |
@@ -106,7 +106,6 @@ queues the planner each day), and every email, booking and offer reply waits for
 | `lib/drafts.ts`, `lib/markdown-safe.ts` | Draft helpers; model-written markdown rendered without raw HTML or unsafe links |
 | `lib/move-switch-rules.ts`, `lib/move-switches.ts`, `app/admin/move-switches.tsx` | Operator switches to turn each part off |
 | `app/(app)/move/page.tsx` | The Your move page: a boarding pass (`components/move/boarding-pass.tsx`), the offers folded into a line once one is accepted (`offer-line.tsx`), then tabs (`move-tabs.tsx`, synced to the address's hash so `/move#travel` links keep working): Overview (`this-week.tsx`, `agents-feed.tsx`, `road.tsx`), Money (`money.tsx`, `sponsors.tsx`), Visa, Travel (`travel.tsx`: Book on each flight asks (a) or (b)), Settling in, City; the scam check and share link below |
-| `components/move/move-panel.tsx`, `apps-line.tsx` | The dashboard card: route and countdown, this week, what the agents did, the four tracks with a status. Once an offer is accepted the application map folds into `apps-line.tsx` |
 | `app/(app)/practice/`, `components/move/practice-chat.tsx` | The mock interview |
 | `app/p/[token]/page.tsx` | The progress page an applicant shares (`progress_links`): no emails, documents or amounts; not indexed |
 | `app/api/move`, `app/api/sponsors`, `app/api/scam-check`, `app/api/practice`, `app/api/admin/move` | Their API routes |
@@ -323,12 +322,17 @@ Questions and documents:
 | File | Role |
 |---|---|
 | `lib/today.ts`, `lib/today-data.ts` | Today's task: the one small thing that moves the applicant closest to a submission (the dashboard leads with it, the morning email names it) |
-| `lib/waiting.ts` | One list of what's waiting on the applicant, each with one button; `firstThing()` picks the one the home screen opens with |
+| `lib/home-screen.ts` | What the home page shows at every stage: before the first application, while the agents search, under way, a quiet day, paused, resting on our side, offers, the move. It decides the one thing the page opens with, the list beside it, the schools as cards (what each one waits for, and how far along five steps it is), and the boxes under them: the agents at work, next dates, what's new. A fit is claimed only from a real score, a date only when a school's page confirms it, and nothing is asked twice. Pure, tested (`tests/home-screen.test.ts`) |
+| `lib/home-data.ts` | Reads the facts for it, on top of `lib/app/home.ts` (the same answer the phone apps get) |
+| `lib/look-art.ts` | The pictures: each school's landmark and colour, the scenes, the objects beside a task, and the stretch of road an applicant is on. The files are in `public/site/home` and are the phone apps' own drawings |
+| `lib/waiting.ts` | One list of what's waiting on the applicant, each with one button. `homeTurns()` is the website's, and the number beside Home in the menu is its length; `firstThing()` picks the one the apps open with |
 | `lib/who-next.ts`, `components/ui/turn.tsx` | Whose turn it is on an application (you, the agents, the school), in one line |
 | `lib/journey-map.ts`, `lib/journey-steps.ts` | The whole journey from profile to first day in school, as a map; the steps after an admission by destination |
 | `lib/ask-cards.ts` | The cards under an answer from Ivyward AI in the apps: the applications it's about, or the letter that's waiting |
 | `lib/assistant.ts`, `lib/chat-routing.ts` | Ivyward AI's view of the season and the actions it hands to the agents; which model a chat turn goes to |
-| `components/home/`, `components/chat/` | The dashboard's cards (today, deadlines, journey map, weekly report, new for you) and the chat dock (on a phone it opens from the tab bar's "Ask") |
+| `app/(app)/dashboard`, `app/(app)/agents`, `app/(app)/journey` | Home; what the agents are doing now, what goes out soon, what they did in the last day, and the button that pauses them; the whole road from the profile to the first day |
+| `components/home/`, `components/chat/` | Home's parts: the opening in the school's colour (`hero.tsx`), a school as a card (`card.tsx`) in a row that scrolls (`shelf.tsx`), the lists, the agents' box and the road (`parts.tsx`), what's answered on the page itself (`act.tsx`), the weekly report, the map on `/journey`. The chat dock opens from "Ask Ivyward" in the header, and from the middle tab on a phone |
+| `app/(app)/layout.tsx`, `nav.tsx`, `shell.tsx` | The frame of every signed-in page: the menu with its numbers, the account menu (profile, credits, the agents, settings), and on a phone the tabs at the foot. On Home the header lies over the picture |
 | `components/billing/after-paying.tsx` | What the credits page says after a payment, and that the agents are paused when they are |
 
 ## WhatsApp
@@ -473,6 +477,7 @@ accounts are listed in `lib/team.ts`. Staff verdicts on catalog records are save
 | `runner-guard.test.ts`, `school-id.test.ts`, `issued-login.test.ts` | Runner rules, label mapping, email parsing |
 | `ai-health.test.ts`, `resting.test.ts`, `keep-place.test.ts`, `pricing.test.ts` | Outages, what people are told during one, that nobody loses their place in line, enum repair, cost |
 | `answer-report.test.ts`, `delete-account.test.ts` | Reporting an AI answer; deleting an account, and that the public page says the same |
+| `home-screen.test.ts` | The website's home page at every stage, the order of what waits and of the cards, and that every picture it can ask for is there |
 | `app-words.test.ts` | The sentences the apps' home and inbox say, with real-looking names and subjects |
 | `policy.test.ts`, `security.test.ts` | The dial and security guards |
 | `db.test.ts` | Database rules, and every column the code reads exists (needs `TEST_DATABASE_URL`) |

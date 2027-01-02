@@ -414,7 +414,7 @@ export default async function Shortlist({ searchParams }: { searchParams: Promis
       {active.length > 0 && <AutoRefresh every={20000} />}
       <PageHeader
         title="Shortlist"
-        description={rows.length ? `${allRows.length} program${allRows.length === 1 ? "" : "s"} checked against their official pages` : "Programmes checked against their official pages for funding, tests and deadlines"}
+        description={rows.length ? `${allRows.length} ${allRows.length === 1 ? "programme" : "programmes"} checked against their official pages` : "Programmes checked against their official pages for funding, tests and deadlines"}
         actions={
           <>
             <ScholarshipButton running={active.some((j) => j.task === "scholarships")} />

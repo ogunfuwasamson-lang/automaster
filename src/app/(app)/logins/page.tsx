@@ -4,7 +4,7 @@ import { requireUser } from "@/lib/supabase/server";
 import { admin } from "@/lib/supabase/admin";
 import { PageHeader, Empty } from "@/components/ui/page";
 import { Tag } from "@/components/ui/chip";
-import { SchoolTile } from "@/components/home/app-list";
+import { SchoolTile } from "@/components/home/school-tile";
 import { Reveal, CopyText } from "./reveal";
 import { AddLogin } from "./add";
 

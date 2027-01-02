@@ -30,7 +30,7 @@ export default async function Reports() {
           })}
         </ul>
       ) : (
-        <Empty title="No reports yet" body="Your first one arrives on Monday morning. You can also get this week's now." action={<ReportButton hasReport={false} />} />
+        <Empty title="No reports yet" body="Your first one arrives on Monday morning. You can also get this week's now." action={<ReportButton />} />
       )}
     </div>
   );

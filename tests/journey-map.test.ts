@@ -12,6 +12,22 @@ describe("the journey map", () => {
     expect(m.done).toBe(0);
   });
 
+  it("is as far as they've got, whatever is still missing from the profile", () => {
+    const at = (...statuses: string[]) => journeyMap({ hasCv: true, basicsMissing: 1, apps: statuses.map((status, n) => app({ id: `a${n}`, status })), ticks: new Set() });
+    expect(at("shortlisted", "shortlisted").current?.id).toBe("shortlist"); // nothing started yet
+    expect(at("shortlisted", "preparing").current?.id).toBe("apply");
+    expect(at("packet_approved").current?.id).toBe("submitted");
+    const m = at("submitted", "preparing");
+    expect(m.current?.id).toBe("admitted");
+    expect(m.stages[0]).toMatchObject({ id: "profile", state: "todo", attention: 1 }); // and the profile stop still asks
+    expect(m.stages.filter((s) => s.state === "current")).toHaveLength(1);
+  });
+
+  it("after a yes, waits at the first step still open", () => {
+    const ticks = new Set([tickKey("a1", "funding", "accept"), tickKey("a1", "travel", "housing"), tickKey("a1", "travel", "flight"), tickKey("a1", "travel", "pickup")]);
+    expect(journeyMap({ hasCv: true, basicsMissing: 0, apps: [app({ status: "accepted", verified: true })], ticks }).current?.id).toBe("visa");
+  });
+
   it("moves to admitted, and asks to confirm an admission nothing backs yet", () => {
     const m = journeyMap({ hasCv: true, basicsMissing: 0, apps: [app({ status: "admitted" })], ticks: new Set() });
     expect(m.current?.id).toBe("admitted");

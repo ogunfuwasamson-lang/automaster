@@ -2,15 +2,17 @@
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, BadgeCheck, Check, ChevronDown, ChevronRight, GraduationCap, HandCoins, ListChecks, Mailbox, PenLine, Plane, Receipt, Send, Stamp, UserRound } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, Check, ChevronRight, GraduationCap, HandCoins, ListChecks, Mailbox, PenLine, Plane, Receipt, Send, Stamp, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import type { JourneyMap as JM, MapItem, Stage, StageId, Tone } from "@/lib/journey-map";
+import { roadAt } from "@/lib/look-art";
 import { ButtonLink } from "@/components/ui/button";
 import { UploadButtons } from "@/components/docs/upload-button";
 
-// the dashboard's map of the whole journey (lib/journey-map), drawn as a route with two legs: getting in (profile
-// to admission) and getting there (funding to the first day). each stop opens to the applicant's own things there:
-// the schools waiting on a decision, the admissions, the visa steps. it folds away to one line, and remembers.
+// the map of the whole journey (lib/journey-map), drawn as a route with two legs: getting in (profile to admission) and
+// getting there (funding to the first day). each stop opens to the applicant's own things there: the schools waiting on
+// a decision, the admissions, the visa steps. home shows the stretch they're on (components/home/parts Road) and opens
+// this page (app/(app)/journey)
 
 const ICON: Record<StageId, ComponentType<{ className?: string }>> = {
   profile: UserRound,
@@ -32,45 +34,28 @@ const PILL: Record<Tone, string> = {
   muted: "text-muted",
 };
 
-const FOLD_KEY = "ivyward.journey.folded";
 const SHOWN = 5;
 
 export function JourneyMap({ map, userId }: { map: JM; userId: string }) {
   const stages = map.stages;
   const [open, setOpen] = useState<StageId>(map.current?.id ?? "arrival");
-  const [folded, setFolded] = useState(false);
   const [all, setAll] = useState(false);
   const [ticks, setTicks] = useState<Record<string, boolean>>({});
   const router = useRouter();
   const track = useRef<HTMLDivElement>(null);
 
-  // folded or not is this viewer's choice, kept in their browser
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(FOLD_KEY);
-      // on a phone it starts as one line: open, it pushed their applications two screens down
-      setFolded(saved ? saved === "1" : window.matchMedia("(max-width: 639px)").matches);
-    } catch {}
-  }, []);
-  const fold = (v: boolean) => {
-    setFolded(v);
-    try {
-      localStorage.setItem(FOLD_KEY, v ? "1" : "0");
-    } catch {}
-  };
   // on a phone the route scrolls: bring your stop into view (the route scrolls, not the page)
   useEffect(() => {
     const box = track.current;
     const here = box?.querySelector<HTMLElement>("[data-here]");
     if (box && here) box.scrollLeft = Math.max(0, here.offsetLeft - box.clientWidth / 2 + here.clientWidth / 2);
-  }, [folded]);
+  }, []);
 
   const at = Math.max(0, stages.findIndex((s) => s.state === "current"));
   const reached = map.current ? at : stages.length - 1;
   const stage = stages.find((s) => s.id === open) ?? stages[0];
   const n = stages.indexOf(stage);
   const dest = map.destination;
-  const needs = stages.reduce((sum, s) => sum + s.attention, 0);
   const items = all ? stage.items : stage.items.slice(0, SHOWN);
 
   async function tick(s: Stage, step: string, done: boolean) {
@@ -90,57 +75,11 @@ export function JourneyMap({ map, userId }: { map: JM; userId: string }) {
   };
 
   return (
-    <section id="journey" aria-labelledby="journey-h" className="scroll-mt-24 overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
-      {/* always shown: where you are, and the fold */}
-      <div className="flex items-start justify-between gap-4 px-5 pt-5 sm:px-7 sm:pt-6">
-        <div className="min-w-0">
-          <h2 id="journey-h" className="font-serif text-[20px] leading-tight sm:text-[27px]">
-            From application to your first day in school
-          </h2>
-          <p className="mt-1 text-[14px] text-muted">
-            {map.current ? (
-              <>
-                You&apos;re at <span className="font-medium text-foreground">{map.current.label.toLowerCase()}</span>
-                {dest ? `, on your way to ${dest.school.split(",")[0]}` : ""}.
-              </>
-            ) : (
-              "Every stop done. Enjoy your first day."
-            )}
-            {needs ? (
-              <span className="ml-1.5 font-medium text-signal">
-                {needs} {needs === 1 ? "thing needs" : "things need"} you.
-              </span>
-            ) : null}
-          </p>
-        </div>
-        <div className="flex shrink-0 items-center gap-3">
-          <p className="hidden text-[13.5px] text-muted tabular sm:block">
-            <span className="font-serif text-[24px] leading-none text-foreground">{map.done}</span> of {stages.length}
-          </p>
-          <button
-            type="button"
-            onClick={() => fold(!folded)}
-            aria-expanded={!folded}
-            aria-controls="journey-body"
-            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-[13px] font-medium text-muted transition-colors hover:border-foreground/25 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2"
-          >
-            {folded ? "Show map" : "Hide"}
-            <ChevronDown className={`size-4 transition-transform duration-300 motion-reduce:transition-none ${folded ? "" : "rotate-180"}`} aria-hidden />
-          </button>
-        </div>
-      </div>
-
-      {/* folded: the route as one thin strip; tap it to open */}
-      {folded && (
-        <button type="button" onClick={() => fold(false)} aria-label="Show the journey map" className="group mx-5 mb-5 mt-4 flex w-[calc(100%-2.5rem)] gap-1 sm:mx-7 sm:w-[calc(100%-3.5rem)]">
-          {stages.map((s) => (
-            <span key={s.id} className={`h-1.5 flex-1 rounded-full transition-colors ${s.state === "done" ? "bg-go" : s.state === "current" ? "bg-brand" : "bg-line group-hover:bg-neutral-300 dark:group-hover:bg-neutral-600"}`} />
-          ))}
-        </button>
-      )}
-
-      <div id="journey-body" className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${folded ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100"}`} aria-hidden={folded} inert={folded}>
-        <div className="min-h-0 overflow-hidden">
+    <section id="journey" aria-label="The whole road" className="overflow-hidden rounded-[26px] border border-line bg-surface">
+      <p className="px-5 pt-5 text-[15px] text-muted sm:px-7 sm:pt-6">
+        <span className="font-semibold text-foreground">{roadAt(map.current?.id ?? null).at}</span>
+        {map.current ? `${dest ? `, on your way to ${dest.school.split(",")[0]}` : ""}. ${map.done} of ${stages.length} stops done.` : ". Every stop is done."}
+      </p>
           {/* the route */}
           <div ref={track} className="overflow-x-auto px-5 pb-1 pt-6 [mask-image:linear-gradient(to_right,transparent,black_20px,black_calc(100%-28px),transparent)] [scrollbar-width:none] sm:px-7 md:[mask-image:none]">
             <div className="relative min-w-[680px]">
@@ -245,8 +184,6 @@ export function JourneyMap({ map, userId }: { map: JM; userId: string }) {
               )}
             </div>
           </div>
-        </div>
-      </div>
     </section>
   );
 }
