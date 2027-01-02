@@ -3,6 +3,7 @@
 // arrival, and the government's minimum for living costs where it publishes one. general rules as the governments
 // state them (late 2026); every line carries its official page, and the app always says to confirm there, because
 // these rules change. pure, so it's tested.
+import type { Step } from "@/lib/journey-steps";
 
 export type Living = {
   amount: number;
@@ -10,6 +11,7 @@ export type Living = {
   currency: string;
   note: string;
   url: string;
+  held?: number; // days in a row it has to have been in the account before they apply
   city?: { match: RegExp; amount: number; year: number; note: string };
   own?: { match: RegExp; note: string };
 };
@@ -31,7 +33,7 @@ export type Destination = {
   workUrl: string;
   postStudy: string; // after the degree
   postStudyUrl: string;
-  arrival: { id: string; label: string; href?: string }[]; // after landing, beyond registering with the school
+  arrival: Step[]; // after landing, beyond registering with the school (lib/journey-steps arrivalSteps puts them in order)
   // the money for living costs the visa asks to see, in its currency (null when the government doesn't set one: the
   // school states it on the visa document). `year` is twelve months at the same rate, for comparing offers: the UK asks
   // for nine. `city`: a different rate there (London). `own`: a place that sets its own (Quebec). the same figures are in
@@ -41,12 +43,16 @@ export type Destination = {
   // to decide after it. not an official figure: the move plan uses the times the visa agent read on the official
   // pages (move_plans.facts.visa) as soon as it has them, and says when it's still using these
   visaWeeks: { wait: number; processing: number };
+  enterFrom?: number; // the earliest they can land, in days before the course starts
   health: string;
   carCountry: boolean; // students commonly need a car outside the big cities
   officialSenders: string[]; // email domains of the visa system, fee payments and visa centres for this country
 };
 
 const fold = (s: string | null | undefined) => (s ?? "").toLowerCase().trim();
+
+// "£10,827", "CA$23,448"
+export const inMoney = (amount: number, currency: string) => new Intl.NumberFormat("en-GB", { style: "currency", currency, maximumFractionDigits: 0 }).format(amount);
 
 const VISA_CENTRES = ["vfsglobal.com", "tlscontact.com", "blsinternational.com"];
 
@@ -64,12 +70,14 @@ const TABLE: { match: RegExp; d: Destination }[] = [
       postStudy: "Optional Practical Training (OPT): up to 12 months of work after the degree, and up to 24 months more after a STEM degree.",
       postStudyUrl: "https://studyinthestates.dhs.gov/",
       arrival: [
-        { id: "permit", label: "Check in with the international student office so your SEVIS record is active" },
+        // "no later than the program start date listed on your form i-20": after that the school may end the record
+        { id: "permit", label: "Check in with the international student office by your first day, so your SEVIS record is active", href: "https://studyinthestates.dhs.gov/2014/07/when-report-changes-your-dso", by: 0 },
         // DHS final rule, in force since 15 september 2026: a fixed date instead of "duration of status"
         { id: "i94", label: "Check the \"admit until\" date on your I-94: it's how long you can stay (up to four years)", href: "https://i94.cbp.dhs.gov" },
       ],
       living: null,
       visaWeeks: { wait: 8, processing: 2 },
+      enterFrom: 30,
       health: "Most schools enrol you in their student health plan unless you show equal cover.",
       carCountry: true,
       officialSenders: ["state.gov", "fmjfee.com", "usvisa-info.com", "ustraveldocs.com", "ice.gov", "dhs.gov"],
@@ -96,10 +104,12 @@ const TABLE: { match: RegExp; d: Destination }[] = [
         year: 1203 * 12,
         currency: "GBP",
         note: "£1,203 a month for up to 9 months, held for 28 days in a row",
+        held: 28, // and those 28 days end no more than 31 before the application
         url: "https://www.gov.uk/student-visa/money",
         city: { match: /\blondon\b/i, amount: 1570 * 9, year: 1570 * 12, note: "£1,570 a month in London for up to 9 months, held for 28 days in a row" },
       },
       visaWeeks: { wait: 2, processing: 3 },
+      enterFrom: 30, // a month, for a course longer than six months
       health: "You pay the Immigration Health Surcharge with the visa, which covers the NHS.",
       carCountry: false,
       officialSenders: ["gov.uk", "homeoffice.gov.uk", "ukvi.gov.uk", "service.gov.uk"],
@@ -161,7 +171,10 @@ const TABLE: { match: RegExp; d: Destination }[] = [
       workUrl: "https://www.make-it-in-germany.com/en/",
       postStudy: "A residence permit of up to 18 months to look for work after your degree.",
       postStudyUrl: "https://www.make-it-in-germany.com/en/",
-      arrival: [{ id: "permit", label: "Register your address (Anmeldung), then apply for your residence permit" }],
+      arrival: [
+        { id: "address", label: "Register your address (Anmeldung) within two weeks of moving in", href: "https://www.daad.de/en/study-and-research-in-germany/first-steps-germany/registering/", within: 12 },
+        { id: "permit", label: "Apply for your residence permit, before your visa runs out", by: 30 },
+      ],
       living: { amount: 11904, year: 11904, currency: "EUR", note: "€992 a month, usually in a blocked account", url: "https://www.auswaertiges-amt.de/en/sperrkonto/388600" },
       visaWeeks: { wait: 8, processing: 8 },
       health: "Health insurance is required to enrol, usually public student insurance.",
@@ -218,7 +231,7 @@ const TABLE: { match: RegExp; d: Destination }[] = [
       workUrl: "https://ind.nl/en/residence-permits/study",
       postStudy: "The orientation year lets you stay to look for work after your degree.",
       postStudyUrl: "https://ind.nl/en/residence-permits/work/residence-permit-for-orientation-year",
-      arrival: [{ id: "permit", label: "Register with your municipality to get your BSN" }],
+      arrival: [{ id: "address", label: "Register with your municipality within 5 days of arriving, and get your citizen service number (BSN)", href: "https://www.government.nl/documents/question-and-answer/when-should-i-register-with-the-personal-records-database-as-a-resident", within: 4 }],
       living: { amount: 14011.68, year: 14011.68, currency: "EUR", note: "€1,167.64 a month from 1 January 2027", url: "https://ind.nl/en/news/fees-and-required-amounts-for-2027-known" },
       visaWeeks: { wait: 1, processing: 6 },
       health: "Check whether you need Dutch health insurance once you work.",
@@ -256,7 +269,10 @@ const TABLE: { match: RegExp; d: Destination }[] = [
       workUrl: "https://www.visaforchina.cn",
       postStudy: "Graduates need a work permit sponsored by an employer.",
       postStudyUrl: "https://www.visaforchina.cn",
-      arrival: [{ id: "permit", label: "Apply for your residence permit within 30 days of arriving" }],
+      arrival: [
+        { id: "police", label: "Register your address with the local police within 24 hours of arriving (a hotel does it for you)", within: 1 },
+        { id: "permit", label: "Apply for your residence permit within 30 days of arriving", within: 20 },
+      ],
       living: null,
       visaWeeks: { wait: 2, processing: 1 },
       health: "Schools usually require their student insurance.",

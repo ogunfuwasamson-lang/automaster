@@ -167,6 +167,18 @@ const LISTED = [
 const APPS = STAGE === "finding" || STAGE === "none" ? [] : NEW ? LISTED : STAGE === "quiet" ? UNDER_WAY.filter((a) => ["a5", "a6", "a7"].includes(a.id)) : UNDER_WAY;
 
 const ADMITTED = STAGE === "move" || STAGE === "offers";
+// where they're going: Toronto, or with AM_PREVIEW_MOVE another of the places the move is rehearsed for (tests/move-rehearsal),
+// as it looks before the visa agent has read anything
+const PLACES = {
+  canada: { name: "University of Toronto", country: "Canada", city: "Toronto", airport: "YYZ" },
+  uk: { name: "University of Leeds", country: "United Kingdom", city: "Leeds", airport: "MAN" },
+  us: { name: "Boston University", country: "United States", city: "Boston", airport: "BOS" },
+  germany: { name: "Technical University of Munich", country: "Germany", city: "Munich", airport: "MUC" },
+  australia: { name: "University of Melbourne", country: "Australia", city: "Melbourne", airport: "MEL" },
+};
+// (AM_PREVIEW_MOVE=uk-new: the day they say yes, when nobody knows the first day of class)
+const [WHERE, NEWLY] = (process.env.AM_PREVIEW_MOVE ?? "").split("-");
+const TO = PLACES[WHERE as keyof typeof PLACES] ?? PLACES.canada, READ = TO === PLACES.canada && !NEWLY;
 const admit = (id: string, s: { name: string; country: string; city: string }, prog: string, status: string, aid: number, acceptBy: number, facts: Record<string, unknown>) => ({
   ...app(id, { name: s.name, country: s.country }, prog, status, null, "submitted", null, []),
   aid_offered: { amount_usd: aid, note: aid ? "Merit scholarship" : "", accept_by: day(acceptBy) },
@@ -177,22 +189,22 @@ const admit = (id: string, s: { name: string; country: string; city: string }, p
 });
 const ADMITS = ADMITTED
   ? [
-      admit("m1", { name: "University of Toronto", country: "Canada", city: "Toronto" }, "Master of Financial Risk Management", STAGE === "move" ? "accepted" : "admitted", 12000, 9, { start_date: day(112), orientation_date: day(106), tuition_usd_year: 38000, living_usd_year: 21000, pickup: "offered", pickup_note: "Sign up on the international student centre's page by two weeks before you land.", housing_deadline: day(30), checked_at: ago(600) }),
+      admit("m1", { name: TO.name, country: TO.country, city: TO.city }, "Master of Financial Risk Management", STAGE === "move" ? "accepted" : "admitted", 12000, 9, { ...(NEWLY ? {} : { start_date: day(READ ? 112 : 190), orientation_date: day(READ ? 106 : 184) }), ...(READ ? { tuition_usd_year: 38000, living_usd_year: 21000, pickup: "offered", pickup_note: "Sign up on the international student centre's page by two weeks before you land.", housing_deadline: day(30), checked_at: ago(600) } : {}) }),
       admit("m2", { name: "University of Edinburgh", country: "United Kingdom", city: "Edinburgh" }, "MSc Finance and Technology", "admitted", 0, 12, { start_date: day(100), tuition_usd_year: 44000, living_usd_year: 17000, checked_at: ago(900) }),
     ]
   : [];
 const MOVE_TABLES: Record<string, Record<string, unknown>[]> =
   STAGE === "move"
     ? {
-        move_plans: [{ application_id: "m1", user_id: "u1", city: "Toronto", country: "Canada", start_date: day(112), orientation_date: day(106), arrive_by: null, home_airport: "LOS", dest_airport: "YYZ", booking_mode: null, facts: { visa: { where: "VFS Global, Lagos (biometrics)", book_url: "https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/study-permit.html", wait: "about 4 weeks for processing", processing: "8 weeks on average", fees: [{ what: "Study permit", amount: "CAD 150", url: "https://www.canada.ca" }, { what: "Biometrics", amount: "CAD 85", url: "https://www.canada.ca" }], documents: ["Letter of acceptance", "Provincial attestation letter", "Proof of funds for a year", "Passport"], notes: [], sources: [], checked_at: ago(300) }, visa_answers: { md: "## Personal details\n- Full name: Ada Okafor\n- Passport number: (copy from your passport)\n\n## Study\n- School: University of Toronto", at: ago(300) }, sponsor_ideas: [{ organization: "Paystack", who: "Your line manager, then People and Learning", why: "Paystack publishes a learning budget for staff.", programme_url: "" }] } }],
+        move_plans: [{ application_id: "m1", user_id: "u1", city: TO.city, country: TO.country, start_date: NEWLY ? null : day(READ ? 112 : 190), orientation_date: NEWLY ? null : day(READ ? 106 : 184), arrive_by: null, home_airport: "LOS", dest_airport: TO.airport, booking_mode: null, facts: !READ ? {} : { visa: { where: "VFS Global, Lagos (biometrics)", book_url: "https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/study-permit.html", wait: "about 4 weeks for processing", processing: "8 weeks on average", fees: [{ what: "Study permit", amount: "CAD 150", url: "https://www.canada.ca" }, { what: "Biometrics", amount: "CAD 85", url: "https://www.canada.ca" }], documents: ["Letter of acceptance", "Provincial attestation letter", "Proof of funds for a year", "Passport"], notes: [], sources: [], checked_at: ago(300) }, visa_answers: { md: "## Personal details\n- Full name: Ada Okafor\n- Passport number: (copy from your passport)\n\n## Study\n- School: University of Toronto", at: ago(300) }, sponsor_ideas: [{ organization: "Paystack", who: "Your line manager, then People and Learning", why: "Paystack publishes a learning budget for staff.", programme_url: "" }] } }],
         trip_options: [
-          { id: "t1", application_id: "m1", kind: "flight", source: "monid:jinko", title: "Air Canada: LOS to YYZ", detail: "1 stop · 18h 40m · 2 bags", price: 812, currency: "USD", starts_at: new Date(Date.now() + 102 * 86_400_000).toISOString(), ends_at: null, url: null, offer_ref: "off_1", chosen_at: null, created_at: ago(60) },
-          { id: "t2", application_id: "m1", kind: "flight", source: "monid:jinko", title: "Ethiopian: LOS to YYZ", detail: "1 stop · 21h 05m · 2 bags", price: 768, currency: "USD", starts_at: new Date(Date.now() + 102 * 86_400_000).toISOString(), ends_at: null, url: null, offer_ref: "off_2", chosen_at: null, created_at: ago(60) },
+          { id: "t1", application_id: "m1", kind: "flight", source: "monid:jinko", title: `Air Canada: LOS to ${TO.airport}`, detail: "1 stop · 18h 40m · 2 bags", price: 812, currency: "USD", starts_at: new Date(Date.now() + 102 * 86_400_000).toISOString(), ends_at: null, url: null, offer_ref: "off_1", chosen_at: null, created_at: ago(60) },
+          { id: "t2", application_id: "m1", kind: "flight", source: "monid:jinko", title: `Ethiopian: LOS to ${TO.airport}`, detail: "1 stop · 21h 05m · 2 bags", price: 768, currency: "USD", starts_at: new Date(Date.now() + 102 * 86_400_000).toISOString(), ends_at: null, url: null, offer_ref: "off_2", chosen_at: null, created_at: ago(60) },
           { id: "t3", application_id: "m1", kind: "flight", source: "links", title: "Search on Google Flights", detail: null, price: null, currency: null, starts_at: null, ends_at: null, url: "https://www.google.com/travel/flights", offer_ref: null, chosen_at: null, created_at: ago(60) },
         ],
         price_watch: [{ day: day(-2), low: 801, currency: "USD" }, { day: day(-1), low: 790, currency: "USD" }, { day: day(0), low: 768, currency: "USD" }],
         sponsor_contacts: [{ id: "s1", name: "Tunde Bakare", email: "tunde@example.com", relationship: "manager", organization: "Paystack", role: "VP Partnerships", ask: "Support with tuition", status: "drafted", message_id: "msg1", reply_summary: null, pledge_usd: null, pledge_note: null, last_contacted_at: null }],
-        city_picks: [
+        city_picks: !READ ? [] : [
           { id: "c1", city: "toronto, canada", kind: "career", title: "Spring career fair: finance and fintech", starts_at: new Date(Date.now() + 115 * 86_400_000).toISOString(), venue: "Rotman School", url: null, price_note: "Free", tags: ["career"] },
           { id: "c2", city: "toronto, canada", kind: "community", title: "Nigerian Students' Association welcome", starts_at: new Date(Date.now() + 108 * 86_400_000).toISOString(), venue: "Hart House", url: null, price_note: "Free", tags: ["community"] },
         ],

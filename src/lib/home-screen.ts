@@ -6,7 +6,7 @@ import type { School } from "@/lib/app/shared";
 import { BAND, type Chance } from "@/lib/chance-words";
 import { CREDITS } from "@/lib/credit-prices";
 import type { StageId } from "@/lib/journey-map";
-import { thingFor, type Backdrop, type Thing } from "@/lib/look-art";
+import { movingTo, thingFor, type Backdrop, type Thing } from "@/lib/look-art";
 import type { TileStatus } from "@/lib/move-ui";
 import { NO_CV_PROMPT } from "@/lib/today";
 import type { Turn } from "@/lib/who-next";
@@ -34,9 +34,11 @@ export type HomeAward = { id: string; name: string; amount: string | null; date:
 export type HomeOffer = { id: string; school: School; yearUsd: number | null; aidUsd: number; replyBy: string | null; replyDays: number | null };
 export type HomeMove = {
   city: string;
+  look?: Look; // their school's, for the picture the page opens with
   school: string;
   first: string | null; // the first day of class
   days: number | null; // to the first class, or to landing when that's all we know
+  unknown?: boolean; // nobody knows the first day yet: the plan's dates are worked back from a usual one
   orientation: string | null;
   land: string | null;
   from: { code: string; city: string } | null;
@@ -578,11 +580,11 @@ function moveScreen(i: HomeInput, m: HomeMove): Built {
   const label = m.first ? (m.days === 1 ? "day to your first class" : "days to your first class") : `${m.days === 1 ? "day" : "days"} to ${m.city}`;
   const dates = ([["Land by", m.land], ["Orientation", m.orientation], ["First class", m.first]] as [string, string | null][]).filter((x): x is [string, string] => !!x[1]).map(([k, v]): [string, string] => [k, shortDay(v)]);
   const hero: Hero = {
-    backdrop: { scene: "city" },
+    backdrop: movingTo(m.city, m.look),
     hello: helloOf(i),
-    title: counting ? `${m.days} ${label}` : `Welcome to ${m.city}`,
-    lines: counting ? [] : ["Your first weeks, one step at a time."],
-    act: counting ? null : { do: "go", label: "Your plan", href: "/move" },
+    title: counting ? `${m.days} ${label}` : m.unknown ? `You're going to ${m.city}` : `Welcome to ${m.city}`,
+    lines: counting ? [] : m.unknown ? ["When is your first day of class? It's in your offer letter, and your plan's dates are worked back from it."] : ["Your first weeks, one step at a time."],
+    act: counting ? null : m.unknown ? { do: "go", label: "Add your first day", href: "/move#start" } : { do: "go", label: "Your plan", href: "/move" },
     also: null,
     ...(counting ? { big: { n: m.days!, label } } : {}),
     ...(m.to ? { pass: { from: m.from, to: m.to, dates } } : {}),

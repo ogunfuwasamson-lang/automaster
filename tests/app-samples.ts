@@ -1041,6 +1041,7 @@ const move = {
     city: "Toronto",
     country: "Canada",
     accepted: true,
+    guessed: null,
     acceptedAt: "2027-04-12",
     status: { tone: "ok", text: "On time. Your study permit is the next big thing." },
     countdown: { days: 98, label: "days to your first class" },
@@ -1095,6 +1096,8 @@ const move = {
     processingWeeks: 8,
     checked: true,
     risk: "ok",
+    overdue: false,
+    note: null,
     url: "https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/study-permit.html",
     bookUrl: "https://visa.vfsglobal.com",
     steps: [

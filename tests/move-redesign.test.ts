@@ -31,7 +31,7 @@ describe("the money view", () => {
     expect(v.rows.map((r) => r.key)).toEqual(["deposit", "visa", "housing", "flight", "tuition", "living"]);
     expect(v.rows.find((r) => r.key === "deposit")).toMatchObject({ date: "2027-05-10", amount: "On your offer" });
     expect(v.rows.find((r) => r.key === "deposit")?.note).toMatch(/asked to waive/);
-    expect(v.rows.find((r) => r.key === "tuition")).toMatchObject({ amount: "$26,000 a year", note: "$38,000 less $12,000 aid, paid on the school's own page." });
+    expect(v.rows.find((r) => r.key === "tuition")).toMatchObject({ amount: "$26,000 a year", note: "$38,000 less $12,000 aid, paid on the school's own page, by the day it gives." });
     expect(v.rows.find((r) => r.key === "living")?.amount).toBe("about $1,750 a month");
     expect(v.rows.find((r) => r.key === "flight")?.amount).toBe("about $768");
   });

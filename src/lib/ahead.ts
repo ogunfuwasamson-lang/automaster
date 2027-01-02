@@ -2,7 +2,7 @@
 // start. passports take weeks, and some governments want the money to have sat in the account for a month: after the offer
 // is late to hear it. it's the move plan (lib/move-plan) with nothing in it yet, so the two agree, and once a school says yes
 // that plan takes over with the school's own dates. every rule and amount is the one in lib/destinations. pure
-import { destinationFor, ownRule, roughUsd } from "@/lib/destinations";
+import { destinationFor, inMoney, ownRule, roughUsd } from "@/lib/destinations";
 import { parseTerm, type Term } from "@/lib/intake";
 import { visaSteps } from "@/lib/journey-steps";
 import { movePlan, shift, type MoveInput } from "@/lib/move-plan";
@@ -41,13 +41,24 @@ export function startOf(country: string, term: Term | null, today: string): stri
   return day > today ? day : `${Number(today.slice(0, 4)) + (md > today.slice(5) ? 0 : 1)}-${md}`;
 }
 
+// the first day to plan from until the school's own is known: the month the offer letter names ("September 2027"), else the
+// term they're applying for
+export function guessStart(country: string | null | undefined, o: { intake?: string | null; term?: string | null; today: string }): string {
+  const m = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(20\d\d)\b/i.exec(o.intake ?? "");
+  if (m) {
+    const mm = String(MONTHS.findIndex((x) => x.toLowerCase().startsWith(m[1].toLowerCase())) + 1).padStart(2, "0");
+    const usual = Object.values(STARTS[destinationFor(country).key] ?? ANYWHERE).find((d) => d.startsWith(mm)) ?? `${mm}-15`;
+    if (`${m[2]}-${usual}` > o.today) return `${m[2]}-${usual}`;
+  }
+  return startOf(country ?? "", parseTerm(o.intake) ?? parseTerm(o.term), o.today);
+}
+
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 // "late September 2027": as exact as a date worked back from a guess can be
 export function around(day: string, today?: string): string {
   const d = Number(day.slice(8, 10)), y = day.slice(0, 4);
   return `${d <= 10 ? "early" : d <= 20 ? "mid" : "late"} ${MONTHS[Number(day.slice(5, 7)) - 1]}${today && today.slice(0, 4) === y ? "" : ` ${y}`}`;
 }
-const money = (n: number, currency: string) => new Intl.NumberFormat("en-GB", { style: "currency", currency, maximumFractionDigits: 0 }).format(n);
 
 const weeks = (n: number) => (n === 1 ? "a week" : `${n} weeks`);
 const sentence = (s: string) => `${s.charAt(0).toUpperCase()}${s.slice(1)}.`;
@@ -88,15 +99,15 @@ export function aheadPlan(country: string, o: { place?: string | null; term?: st
     .map((t) => step(t.key, TITLE[t.key] ?? t.title, t.key === "visa.apply" || t.key === "visa.form" ? waits : t.key === "visa.passport" ? (t.detail ?? null) : null, t.due, t.key === "visa.passport" ? (t.href ?? null) : (t.official ?? null), t.key === "visa.passport" ? (t.cta ?? null) : t.official ? "Official page" : null));
 
   // the money the visa asks to see. where it has to have been there for 28 days, that month comes first
-  const own = ownRule(dest, o.place), living = own ? null : dest.living, held = /28 days/.test(living?.note ?? "");
-  const amount = living ? money(living.amount, living.currency) : null, tuition = tuitionOn(dest.key);
+  const own = ownRule(dest, o.place), living = own ? null : dest.living, held = living?.held ?? 0;
+  const amount = living ? inMoney(living.amount, living.currency) : null, tuition = tuitionOn(dest.key);
   const ready = dest.key === "germany" ? `Have ${amount} ready, usually in a blocked account` : dest.key === "netherlands" ? `Have ${amount} ready for the university to check` : `Have ${amount} ready to show`;
   const show = free
     ? null
     : { amount, usd: living ? roughUsd(living.amount, living.currency) : null, note: own ? `${own}.` : living ? `${sentence(living.note.split(";")[0])}${/tuition/.test(living.note) ? "" : ` ${tuition}`}` : dest.key === "us" ? "The school says how much when it makes your I-20: usually the first year's tuition and living costs." : "The school or the embassy's own page says how much.", url: living?.url ?? (own ? (dest.living?.url ?? null) : null) };
   if (show)
     steps.push(
-      step("visa.funds", held ? `Have ${amount} in the account, and leave it there for 28 days` : amount ? ready : "Be ready to show how you'll pay for your first year", held ? `Counted back from the day you apply. ${tuition}` : amount ? `For living costs. ${tuition}` : null, held ? shift(applyBy, -35) : shift(applyBy, -21), null, null),
+      step("visa.funds", held ? `Have ${amount} in the account, and leave it there for ${held} days` : amount ? ready : "Be ready to show how you'll pay for your first year", held ? `Counted back from the day you apply. ${tuition}` : amount ? `For living costs. ${tuition}` : null, held ? (plan.tasks.find((t) => t.key === "visa.funds")?.due ?? null) : shift(applyBy, -21), null, null),
     );
   steps.sort((a, b) => Number(b.key === "visa.passport") - Number(a.key === "visa.passport") || (a.day ?? "").localeCompare(b.day ?? ""));
   // the same official page once: beside the amount, or on the step that's done there

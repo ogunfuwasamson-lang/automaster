@@ -8,9 +8,12 @@
 // the flight (a month before landing), so the appointment (biometrics or the interview) is due that many weeks of
 // processing earlier, and applying is due the wait for a slot before that. the times are the ones the visa agent read
 // on the official pages, else the destination's planning buffer. when the decision is running behind, the flight
-// becomes a fare that can be changed instead of waiting for the visa, and when it may come after landing, it's late
+// becomes a fare that can be changed instead of waiting for the visa, and when it may come after landing, it's late.
+// once they've applied, the decision is counted from that day, and not from today: counted from today it moved on a day
+// every day, and told students who had done everything on time that their visa may come too late (rehearsal with made-up
+// students, 2 jan 2027: tests/move-rehearsal). being at the school means it came
 import { FEE_STEPS, TRAVEL_STEPS, arrivalSteps, visaSteps } from "@/lib/journey-steps";
-import { destinationFor, ownRule } from "@/lib/destinations";
+import { destinationFor, inMoney, ownRule } from "@/lib/destinations";
 
 export type Track = "funding" | "visa" | "travel" | "settle";
 export type MoveStage = "funding" | "fees" | "visa" | "travel" | "arrival"; // the journey map's stops
@@ -25,6 +28,7 @@ export type MoveTask = {
   title: string;
   detail?: string;
   due: string | null; // YYYY-MM-DD
+  theirs: boolean; // the school's own day, from its pages or the offer. false: a day this plan worked out
   owner: Owner;
   state: TaskState;
   href?: string; // where to do it in Ivyward
@@ -38,6 +42,7 @@ export type MoveInput = {
   dest: { id: string; school: string; programme: string; country: string | null; city: string | null; status: string; acceptBy: string | null; acceptedAt?: string | null; offerAt?: string | null };
   startDate: string | null;
   orientationDate: string | null;
+  guess?: string | null; // when courses there usually begin, for the days until somebody has the real one (lib/ahead guessStart)
   arriveBy: string | null;
   months: number | null;
   usBlocked: boolean;
@@ -50,6 +55,7 @@ export type MoveInput = {
   practiced: boolean;
   visaAnswersReady: boolean;
   visaTimes?: { wait: string | null; processing: string | null } | null; // as the official pages word them (move_plans.facts.visa)
+  days?: Record<string, string>; // the day each mark was made: "visa.apply" on 2027-07-12
 };
 
 export type VisaTiming = {
@@ -57,21 +63,25 @@ export type VisaTiming = {
   applyBy: string | null; // apply, and book the appointment
   apptBy: string | null; // biometrics or the interview
   decisionBy: string | null; // the decision, in time to book the flight
-  expected: string | null; // when the decision is likely, from where things stand today (null once granted)
+  expected: string | null; // when the decision is likely, from the day they applied or from where things stand today (null once granted)
+  overdue: boolean; // that day has passed and nobody has said it came
+  behind: boolean; // it's likely after the best time to book the flight
+  hold: { amount: string; days: number } | null; // the money isn't in yet, and applying waits for it
   waitWeeks: number;
   processingWeeks: number;
   checked: boolean; // the times come from the official pages, not the planning buffer
   applied: boolean; // they've applied (or booked or had the appointment)
-  risk: "ok" | "tight" | "late"; // tight: apply within two weeks, or running behind; late: may come after landing
+  risk: "ok" | "tight" | "late"; // tight: time to apply (within two weeks), or running behind; late: may come after landing
 };
 
 export type MoveStatus = { tone: "ok" | "soon" | "late" | "choose"; text: string };
 
 export type MovePlan = {
   accepted: boolean;
-  startDate: string | null;
+  startDate: string | null; // the first day of class, when it's known
   orientation: string | null;
   arriveBy: string | null;
+  guessed: string | null; // the first day isn't known, and the tasks' dates are worked back from this one
   countdown: { days: number; label: string } | null;
   tasks: MoveTask[];
   tracks: { id: Track; label: string; done: number; total: number }[];
@@ -112,7 +122,8 @@ export function weeksOf(text: string | null | undefined): number | null {
 
 export function movePlan(i: MoveInput): MovePlan {
   const accepted = i.dest.status === "accepted";
-  const S = i.startDate ?? i.orientationDate;
+  const known = i.startDate ?? i.orientationDate, guessed = known ? null : (i.guess ?? null);
+  const S = known ?? guessed;
   const orient = i.orientationDate ?? S;
   const arriveBy = i.arriveBy ?? shift(orient, -3);
   const dest = destinationFor(i.dest.country, i.dest.city || i.dest.school);
@@ -126,13 +137,13 @@ export function movePlan(i: MoveInput): MovePlan {
   const startedAt = i.dest.acceptedAt ?? i.dest.offerAt ?? null; // the plan starts when they accept, or before that when the offer came
   const started = startedAt ? startedAt.slice(0, 10) : null;
   const catchUp = shift(started, 7);
-  const add = (t: Omit<MoveTask, "key" | "track" | "state"> & { done: boolean; doing?: boolean; waiting?: boolean; hard?: boolean }) => {
+  const add = (t: Omit<MoveTask, "key" | "track" | "state" | "theirs"> & { done: boolean; doing?: boolean; waiting?: boolean; hard?: boolean }) => {
     const { done, doing, waiting, hard, ...rest } = t;
     const due = t.due && !hard && started && t.due < started ? catchUp : t.due;
     // only the applicant's own tasks can be late: the agents', the school's and the embassy's are theirs to chase
     const late = !done && !waiting && t.owner === "you" && !!due && due < i.today;
     const state: TaskState = done ? "done" : waiting ? "waiting" : late ? "late" : doing ? "doing" : "todo";
-    tasks.push({ ...rest, due, key: `${t.stage}.${t.step}`, track: STAGE_TRACK[t.stage], state });
+    tasks.push({ ...rest, due, theirs: !!hard && !!due, key: `${t.stage}.${t.step}`, track: STAGE_TRACK[t.stage], state });
   };
   // before an offer is accepted, the move itself waits: funding work and the reply come first
   const afterAccept = !accepted;
@@ -146,17 +157,33 @@ export function movePlan(i: MoveInput): MovePlan {
   const bookBy = shift(arriveBy, -30);
   const decisionBy = bookBy;
   const apptBy = shift(decisionBy, -processingWeeks * 7);
-  const applyBy = shift(apptBy, -waitWeeks * 7);
-  const prepBy = shift(applyBy, -7);
-  const granted = has("visa.granted");
+  const planned = shift(apptBy, -waitWeeks * 7);
+  const on = (...keys: string[]) => keys.filter(has).map((k) => i.days?.[k]?.slice(0, 10)).filter((d): d is string => !!d).sort()[0] ?? null;
+  // the money some governments want to have sat in the account first: in by a month and a week before applying, and where
+  // it's late going in, applying waits for it
+  const held = dest.living?.held && !ownRule(dest, i.dest.city || i.dest.school) ? dest.living.held : 0;
+  const prepBy = shift(planned, -7), fundsBy = held ? shift(planned, -held - 7) : prepBy;
+  const fundsIn = has("visa.funds") ? on("visa.funds") : later(started && fundsBy && fundsBy < started ? catchUp : fundsBy, i.today);
+  const waitForMoney = held && !!fundsIn && !!planned && shift(fundsIn, held)! > planned;
+  const applyBy = waitForMoney ? shift(fundsIn, held) : planned;
+  const arrived = has("arrival.register") || has("arrival.first");
+  const granted = has("visa.granted") || arrived; // they're there
   const apptDone = has("visa.bio") || has("visa.interview");
   const applied = apptDone || has("visa.apply") || has("visa.form") || has("visa.booked");
-  const remaining = apptDone ? 1 : applied ? processingWeeks : waitWeeks + processingWeeks; // weeks, from today
-  const expected = granted || !decisionBy ? null : later(decisionBy, shift(i.today, remaining * 7));
-  const behind = !!expected && !!decisionBy && expected > decisionBy;
-  const risk: VisaTiming["risk"] = granted || i.usBlocked || !arriveBy ? "ok" : expected && expected > shift(arriveBy, -7)! ? "late" : behind || (!applied && !!applyBy && applyBy <= shift(i.today, 14)!) ? "tight" : "ok";
-  const timing: VisaTiming = { word, applyBy, apptBy, decisionBy, expected, waitWeeks, processingWeeks, checked: readWait != null || readProcessing != null, applied, risk };
-  const visaDue: Record<string, string | null> = { doc: prepBy, funds: prepBy, tb: prepBy, oshc: prepBy, insurance: prepBy, collect: shift(decisionBy, 7), fee: applyBy, form: applyBy, apply: applyBy, bio: apptBy, interview: apptBy, granted: later(decisionBy, expected) }; // the embassy's step sits where it's likely, not where it was planned
+  // where the application is handed in at the embassy, the day they applied is the appointment
+  const atDesk = has("visa.apply") && /embassy|consulate/i.test(visa.steps.find((s) => s.id === "apply")?.label ?? "");
+  const since = apptDone ? on("visa.bio", "visa.interview") : atDesk ? on("visa.apply") : on("visa.apply", "visa.form", "visa.booked");
+  const left = (apptDone || atDesk ? 0 : waitWeeks) + processingWeeks; // weeks, from that day
+  const expected = granted || !decisionBy ? null : applied ? shift(since ?? i.today, left * 7) : later(decisionBy, shift(later(i.today, waitForMoney ? applyBy : null), left * 7));
+  const overdue = applied && !!expected && expected < i.today;
+  const likely = overdue ? i.today : expected; // an answer that's late comes today at the earliest
+  const behind = !!likely && !!decisionBy && likely > decisionBy;
+  const gone = !!S && i.today > S; // the course has started: too late to warn about landing
+  const risk: VisaTiming["risk"] = granted || i.usBlocked || !arriveBy || gone ? "ok" : likely && likely > shift(arriveBy, -7)! ? "late" : behind || (!applied && !!applyBy && applyBy <= shift(i.today, 14)!) ? "tight" : "ok";
+  const amount = dest.living && !ownRule(dest, i.dest.city || i.dest.school) ? inMoney(dest.living.amount, dest.living.currency) : null;
+  const hold = waitForMoney && amount && !applied && !granted && !has("visa.funds") ? { amount, days: held } : null;
+  const timing: VisaTiming = { word, applyBy, apptBy, decisionBy, expected, overdue, behind, hold, waitWeeks, processingWeeks, checked: readWait != null || readProcessing != null, applied, risk };
+  const visaDue: Record<string, string | null> = { doc: prepBy, funds: fundsBy, tb: prepBy, oshc: prepBy, insurance: prepBy, collect: shift(decisionBy, 7), fee: applyBy, form: applyBy, apply: applyBy, bio: apptBy, interview: apptBy, granted: applied ? expected : later(decisionBy, expected) }; // the embassy's step sits where it's likely, not where it was planned
 
   // ---- funding and fees ----
   add({ stage: "funding", step: "accept", title: accepted ? `Offer accepted: ${school}` : `Accept your offer${i.dest.acceptBy ? ` by ${dayLabel(i.dest.acceptBy)}` : ""}`, detail: accepted ? undefined : "Compare your offers, then accept the one you choose.", due: accepted ? null : i.dest.acceptBy, owner: "you", done: accepted || has("funding.accept"), href: "/move#offers", hard: true, cta: accepted ? undefined : "Compare and accept" });
@@ -174,7 +201,7 @@ export function movePlan(i: MoveInput): MovePlan {
 
   // what to show for living costs, on the step that asks for it
   const own = ownRule(dest, i.dest.city || i.dest.school);
-  const proof = own ? `${own}. First-year tuition comes on top.` : dest.living ? `${dest.living.currency} ${Math.round(dest.living.amount).toLocaleString("en-US")} to live on (${dest.living.note}), plus your first year's unpaid tuition.` : undefined;
+  const proof = own ? `${own}. First-year tuition comes on top.` : amount ? `${amount} to live on (${dest.living!.note}), plus your first year's unpaid tuition.` : undefined;
 
   // ---- the visa ----
   const visaWait = afterAccept || i.usBlocked;
@@ -187,30 +214,33 @@ export function movePlan(i: MoveInput): MovePlan {
   for (const v of visa.steps) {
     const owner: Owner = v.id === "doc" ? "school" : v.id === "granted" ? "embassy" : "you";
     const done =
+      (arrived && v.id !== "collect") ||
       has(`visa.${v.id}`) ||
       (v.id === "doc" && (i.docs.has("visa_document") || has("visa.docissued"))) ||
       (v.id === "funds" && i.docs.has("financial") && has("visa.funds")) ||
       (v.id === "granted" && granted);
     const doing = (v.id === "interview" || v.id === "apply" || v.id === "bio") && has("visa.booked");
     const answers = v.id === "form" && i.visaAnswersReady;
-    const title = answers ? `${v.label}: your answer sheet is ready` : v.label;
+    const title = answers ? `${v.label}: your answer sheet is ready` : v.id === "funds" && held ? `Have ${amount} in the account, and leave it there for ${held} days` : v.label;
     const official = v.href ?? (v.id === "granted" ? undefined : v.id === "funds" && dest.living ? dest.living.url : dest.visaUrl || undefined);
-    const detail = v.id === "apply" ? `${timing.checked ? "It takes" : "Plan on"} about ${processingWeeks} week${processingWeeks === 1 ? "" : "s"} to decide after your appointment, and about ${waitWeeks} for a slot.` : v.id === "granted" && expected && decisionBy && expected > decisionBy ? `Later than the ${dayLabel(decisionBy)} your agents planned for, at today's times.` : v.id === "funds" ? proof : undefined;
+    const detail = v.id === "apply" ? `${timing.checked ? "It takes" : "Plan on"} about ${processingWeeks} week${processingWeeks === 1 ? "" : "s"} to decide after your appointment, and about ${waitWeeks} for a slot.` : v.id === "granted" && overdue ? `It was likely by ${dayLabel(expected!)}. Tick it when it comes.` : v.id === "granted" && expected && decisionBy && expected > decisionBy ? `Later than the ${dayLabel(decisionBy)} your agents planned for, at today's times.` : v.id === "funds" ? proof : undefined;
     add({ stage: "visa", step: v.id, title, detail, due: visaDue[v.id] ?? applyBy, owner, done, doing, waiting: visaWait && v.id !== "doc", official, href: "/move#visa", auto: done && !has(`visa.${v.id}`), cta: owner !== "you" ? undefined : answers ? "Open your answers" : v.id === "funds" ? "What counts" : official ? "Open the official page" : "See how" });
   }
   if (dest.key === "us" || visa.steps.some((s) => s.id === "interview")) add({ stage: "visa", step: "practice", title: "Practise your visa interview", detail: "A mock interview with Ivyward AI, with notes on each answer.", due: shift(apptBy, -7), owner: "you", done: i.practiced || has("visa.practice"), waiting: visaWait, href: "/practice?kind=visa", cta: "Practise now" });
 
   // ---- travel and housing ----
-  // the decision is running behind the best time to book: book a fare that can move, rather than wait for the visa
-  const changeable = !granted && behind;
+  // they've applied, and the decision is running behind the best time to book: a fare that can move, rather than wait for
+  // the visa. before they've applied there's no day to book for, and the visa is what needs them
+  const changeable = !granted && applied && behind;
+  const flyBy = changeable ? later(bookBy, shift(since ?? i.today, 7)) : granted ? later(bookBy, shift(on("visa.granted"), 7)) : shift(arriveBy, -25);
   add({ stage: "travel", step: "airport", title: i.travel.homeAirport ? `Flying from ${i.travel.homeAirport}` : "Tell your agents where you're flying from", detail: i.travel.homeAirport ? undefined : "Your home airport and when you want to land. Then they watch fares for you.", due: shift(S, -75), owner: "you", done: !!i.travel.homeAirport, waiting: afterAccept, href: "/move#travel", cta: "Add your airport" });
   add({ stage: "travel", step: "options", title: i.travel.flightOptions ? `Flight options${i.travel.cheapest ? ` from ${i.travel.cheapest}` : ""}${arriveBy ? `, landing by ${dayLabel(arriveBy)}` : ""}` : `Your agents look for flights${arriveBy ? ` landing by ${dayLabel(arriveBy)}` : ""}`, detail: "Compared daily; you hear when a fare drops.", due: shift(S, -60), owner: "agents", done: i.travel.flightOptions > 0, doing: i.travel.searching || (!!i.travel.homeAirport && !i.travel.flightOptions), waiting: afterAccept || !i.travel.homeAirport, href: "/move#travel" });
   add({
     stage: "travel",
     step: "flight",
     title: i.travel.awaitingPayment ? "Pay for your flight on the provider's page" : changeable ? "Book a changeable fare" : granted ? "Book your flight" : TRAVEL_STEPS[1].label,
-    detail: i.travel.awaitingPayment ? undefined : changeable ? `Your ${word} is likely around ${dayLabel(expected!)}. A ticket you can change lets you move the date if it's late.` : granted ? undefined : "Your agents keep watching fares until then.",
-    due: changeable || granted ? bookBy : shift(arriveBy, -25),
+    detail: i.travel.awaitingPayment ? undefined : changeable ? `${overdue ? `Your ${word} hasn't come yet` : `Your ${word} is likely around ${dayLabel(expected!)}`}. A ticket you can change lets you move the date if it's late.` : granted ? undefined : "Your agents keep watching fares until then.",
+    due: flyBy,
     owner: "you",
     done: i.travel.flightBooked || has("travel.flight"),
     doing: i.travel.awaitingPayment,
@@ -226,15 +256,11 @@ export function movePlan(i: MoveInput): MovePlan {
   // ---- settling in ----
   add({ stage: "arrival", step: "pack", title: "Your pre-departure pack", detail: "A packing list for the weather, a first-month budget, and how to pay tuition from home.", due: shift(arriveBy, -30), owner: "agents", done: i.settle.packReady, waiting: afterAccept, auto: i.settle.packReady, href: "/move#settle" });
   add({ stage: "arrival", step: "guide", title: `Your ${city} guide`, detail: "Transit, a SIM, a bank, groceries and places near campus.", due: shift(arriveBy, -14), owner: "agents", done: i.settle.guideReady, waiting: afterAccept, auto: i.settle.guideReady, href: "/move#settle" });
-  const arrive = arrivalSteps(i.dest.country);
-  const seen = new Set(arrive.map((a) => a.id));
-  const extras = dest.arrival.filter((a) => !seen.has(a.id));
-  for (const a of arrive.filter((x) => x.id !== "first")) add({ stage: "arrival", step: a.id, title: a.label, due: a.id === "register" ? (orient ?? S) : shift(S, 30), owner: "you", done: has(`arrival.${a.id}`), waiting: afterAccept, official: a.href, href: "/move#settle", cta: a.href ? "Open the official page" : "See how" });
-  for (const a of extras) add({ stage: "arrival", step: a.id, title: a.label, due: shift(S, 21), owner: "you", done: has(`arrival.${a.id}`), waiting: afterAccept, official: a.href, href: "/move#settle", cta: a.href ? "Open the official page" : "See how" });
+  for (const a of arrivalSteps(i.dest.country).filter((x) => x.id !== "first")) add({ stage: "arrival", step: a.id, title: a.label, due: a.id === "register" ? (orient ?? S) : a.within != null ? shift(arriveBy, a.within) : shift(S, a.by ?? 21), hard: a.id === "register" && !!i.orientationDate, owner: "you", done: has(`arrival.${a.id}`), waiting: afterAccept, official: a.href, href: "/move#settle", cta: a.href ? "Open the official page" : "See how" });
   add({ stage: "arrival", step: "work", title: "What your visa lets you work", detail: dest.work, due: S, owner: "you", done: has("arrival.work"), waiting: afterAccept, official: dest.workUrl || undefined, href: "/move#settle", cta: "Read the rules" });
   add({ stage: "arrival", step: "career", title: "A head start on internships", detail: "Recruiting dates, career fairs and a CV in the local format.", due: shift(S, 14), owner: "agents", done: i.settle.careerReady, waiting: afterAccept, auto: i.settle.careerReady, href: "/move#settle" });
   add({ stage: "arrival", step: "events", title: i.settle.events ? `${i.settle.events} ${i.settle.events === 1 ? "thing" : "things"} on in ${city} this week` : `What's on in ${city}`, detail: "Concerts, conferences in your field, career fairs and student groups, every week.", due: shift(arriveBy, -7), owner: "agents", done: false, doing: i.settle.events > 0, waiting: afterAccept, href: "/move#city" });
-  add({ stage: "arrival", step: "first", title: "Your first day in class", due: S, owner: "you", done: has("arrival.first") || (!!S && S < i.today && has("arrival.register")), waiting: afterAccept, href: "/move#settle" });
+  add({ stage: "arrival", step: "first", title: "Your first day in class", due: S, hard: !!i.startDate, owner: "you", done: has("arrival.first") || (!!S && S < i.today && has("arrival.register")), waiting: afterAccept, href: "/move#settle" });
 
   // what the applicant does next: their own open tasks, late ones first, then by date (no date last)
   const open = (t: MoveTask) => t.state === "late" || t.state === "todo";
@@ -245,7 +271,7 @@ export function movePlan(i: MoveInput): MovePlan {
     const xs = tasks.filter((t) => t.track === id);
     return { id, label: TRACK_LABEL[id], done: xs.filter((t) => t.state === "done").length, total: xs.length };
   });
-  const target = arriveBy ?? S;
+  const target = guessed ? null : (arriveBy ?? S);
   const countdown = target && accepted ? { days: Math.round((ms(target) - ms(i.today)) / DAY), label: city } : null;
 
   // the one sentence on the boarding pass and the dashboard
@@ -253,18 +279,23 @@ export function movePlan(i: MoveInput): MovePlan {
   const applyDue = tasks.find((t) => t.key === "visa.apply" || t.key === "visa.form")?.due ?? applyBy;
   const week = mine.filter((t) => t.due && t.due <= shift(i.today, 7)!);
   const things = (n: number, verb: [string, string]) => (n === 1 ? `One thing ${verb[0]}` : `${n} things ${verb[1]}`);
-  const status: MoveStatus = !accepted
-    ? { tone: "choose", text: i.dest.acceptBy ? `Choose where you're going: ${school} needs your answer by ${dayLabel(i.dest.acceptBy)}.` : "Choose where you're going, and your agents plan the move from there." }
-    : late.length
-      ? { tone: "late", text: `${things(late.length, ["is", "are"])} late: ${late[0].title}.` }
-      : risk === "late"
-        ? { tone: "late", text: `Your ${word} may come after you need to fly. Apply as soon as you can, and book a fare you can change.` }
-        : risk === "tight"
-          ? { tone: "soon", text: applied || !applyDue ? `Your ${word} is likely around ${dayLabel(expected!)}: book a fare you can change.` : `The ${word} timing is tight: apply by ${dayLabel(applyDue)}.` }
-          : week.length
-            ? { tone: "ok", text: `On track. ${things(week.length, ["needs", "need"])} you this week.` }
-            : { tone: "ok", text: next[0]?.due ? `On track. Nothing needs you this week; next is ${dayLabel(next[0].due)}.` : "On track. Nothing needs you this week." };
-  return { accepted, startDate: S, orientation: orient, arriveBy, countdown, tasks, tracks, next, agentsOn, visa: timing, status };
+  // some countries let a student in only so long before the course starts
+  const opens = dest.enterFrom && S ? shift(earlier(orient, S), dest.key === "uk" && (i.months ?? 12) <= 6 ? -7 : -dest.enterFrom) : null;
+  const tooSoon = !!i.arriveBy && !!opens && i.arriveBy < opens && i.today < i.arriveBy;
+  const say = (): MoveStatus => {
+    if (!accepted) return { tone: "choose", text: i.dest.acceptBy ? `Choose where you're going: ${school} needs your answer by ${dayLabel(i.dest.acceptBy)}.` : "Choose where you're going, and your agents plan the move from there." };
+    if (guessed) return { tone: "soon", text: "Add your first day of class, and your plan gets its real dates." };
+    if (late.length) return { tone: "late", text: `${things(late.length, ["is", "are"])} late: ${late[0].title}.` };
+    if (tooSoon) return { tone: "late", text: `${dest.name.replace(/^t/, "T")} lets you in from ${dayLabel(opens!)}, and you plan to land on ${dayLabel(i.arriveBy!)}. Choose a later day.` };
+    if (hold) return { tone: risk === "late" ? "late" : "soon", text: `Put ${hold.amount} in your account now: it has to be there for ${hold.days} days before you apply.` };
+    if (risk === "late") return { tone: "late", text: !applied ? `Your ${word} may come after you need to fly. Apply as soon as you can.` : overdue ? `Your ${word} hasn't come yet. Ask where it is, and book a fare you can change.` : `Your ${word} may come after you need to fly. Book a fare you can change.` };
+    if (overdue && !gone) return { tone: "soon", text: `Your ${word} was likely by ${dayLabel(expected!)}. Tell your agents when it comes.` };
+    if (risk === "tight") return { tone: "soon", text: applied || !applyDue ? `Your ${word} is likely around ${dayLabel(expected!)}: book a fare you can change.` : behind ? `The ${word} timing is tight: apply by ${dayLabel(applyDue)}.` : `Your ${word} is next: apply by ${dayLabel(applyDue)}.` };
+    if (week.length) return { tone: "ok", text: `On track. ${things(week.length, ["needs", "need"])} you this week.` };
+    return { tone: "ok", text: next[0]?.due ? `On track. Nothing needs you this week; next is ${dayLabel(next[0].due)}.` : "On track. Nothing needs you this week." };
+  };
+  const status = say();
+  return { accepted, startDate: i.startDate, orientation: guessed ? null : orient, arriveBy: guessed ? i.arriveBy : arriveBy, guessed, countdown, tasks, tracks, next, agentsOn, visa: timing, status };
 }
 
 // the tasks due soon that the applicant hasn't done: what reminders are about

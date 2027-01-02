@@ -197,7 +197,7 @@ export const TOOLS: Tool[] = [
       const r = regionOf(where);
       const guide = r === "uk" ? "/guides/uk-student-visa-after-admission" : r === "canada" ? "/guides/canada-study-permit-after-admission" : r === "us" ? "/guides/us-f1-student-visa-after-admission" : null;
       const text = `${v.name} for ${where}:\n${v.steps.map((s, i) => `${i + 1}. ${s.label}${s.href ? ` (${s.href})` : ""}`).join("\n")}\n\nAfter the visa: pay the deposit and tuition on the school's own payment page and keep the receipts, book housing, then your flight.\nOn arrival:\n${arrive.map((s) => `- ${s.label}${s.href ? ` (${s.href})` : ""}`).join("\n")}\n\nFees and processing times change: read them on the official pages.${guide ? `\nStep-by-step guide: ${link(guide, "student_visa_steps")}` : ""}`;
-      return ok(text, { visa: v.name, visa_steps: v.steps, arrival_steps: arrive });
+      return ok(text, { visa: v.name, visa_steps: v.steps, arrival_steps: arrive.map(({ id, label, href }) => ({ id, label, ...(href ? { href } : {}) })) });
     },
   },
 ];

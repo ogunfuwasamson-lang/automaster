@@ -83,7 +83,7 @@ export function known(r: Pick<Referee, "relationship" | "organization">): string
   const at = (r.organization ?? "").trim();
   if (!how || how.length > 60 || /\d|@|https?:/i.test(how)) return at && at.length <= 80 ? `You know my work from ${at}.` : null;
   const role = /^[A-Z]{2,}$/.test(how) ? how : how.charAt(0).toLowerCase() + how.slice(1);
-  return `You know my work as my ${role}${at && at.length <= 80 && !role.toLowerCase().includes(at.toLowerCase()) ? ` at ${at}` : ""}.`;
+  return `You know my work, as my ${role}${at && at.length <= 80 && !role.toLowerCase().includes(at.toLowerCase()) ? ` at ${at}` : ""}.`;
 }
 
 // who is asked for which application: the people on file in their order, the ones already asked for it first

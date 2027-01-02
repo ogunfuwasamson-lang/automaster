@@ -67,7 +67,9 @@ describe("the visa and the money, before there's an offer", () => {
   });
   it("says now for what can't wait, and takes the next start when the term has gone", () => {
     const soon = plan("United Kingdom", { today: "2027-07-20" });
-    expect(soon.steps.filter((s) => s.when === "Now").map((s) => s.key)).toEqual(["visa.passport", "visa.funds", "visa.doc", "visa.tb", "visa.apply"]);
+    expect(soon.steps.filter((s) => s.when === "Now").map((s) => s.key)).toEqual(["visa.passport", "visa.funds", "visa.doc", "visa.tb"]);
+    // the money goes in today at the earliest, and they can apply once it has been there for 28 days
+    expect(soon.steps.find((s) => s.key === "visa.apply")).toMatchObject({ day: "2027-08-17", when: "By mid August" });
     expect(startOf("United Kingdom", { season: "Fall", year: 2026 }, TODAY)).toBe("2027-09-20");
     expect(startOf("Australia", { season: "Spring", year: 2027 }, TODAY)).toBe("2027-02-24");
     expect([around("2027-06-03", TODAY), around("2028-02-24", TODAY), around("2027-09-20")]).toEqual(["early June", "late February 2028", "mid September 2027"]);

@@ -25,7 +25,7 @@ export type OfferRow = Offer & {
   years: number;
   living: number | null; // a year: the school's figure, else twelve months at the government's rate
   livingSource: "school" | "government" | null;
-  netYearUsd: number | null; // tuition + living - aid, a year
+  netYearUsd: number | null; // tuition + living - aid, a year; null until both are known
   totalUsd: number | null; // over the programme
   replyDays: number | null; // days left to reply
   flags: string[];
@@ -40,7 +40,9 @@ export function offerRow(o: Offer, today: string): OfferRow {
   const gov = dest.living ? roughUsd(dest.living.year, dest.living.currency) : null;
   const living = o.livingUsd ?? gov;
   const livingSource = o.livingUsd != null ? "school" : gov != null ? "government" : null;
-  const netYearUsd = o.tuitionUsd == null && living == null ? null : Math.max(0, (o.tuitionUsd ?? 0) + (living ?? 0) - o.aidUsd);
+  // both or nothing: with the tuition left out, a year at $30,000 read as $6,600, "your first year is covered" followed from
+  // it, and that school was named the cheapest (rehearsal, 2 jan 2027)
+  const netYearUsd = o.tuitionUsd == null || living == null ? null : Math.max(0, o.tuitionUsd + living - o.aidUsd);
   const replyDays = o.acceptBy && o.status === "admitted" ? days(today, o.acceptBy) : null;
   const flags: string[] = [];
   if (o.usBlocked && dest.key === "us") flags.push("New US student visas are suspended for your nationality");
@@ -48,6 +50,7 @@ export function offerRow(o: Offer, today: string): OfferRow {
   if (replyDays != null && replyDays >= 0 && replyDays <= 7) flags.push(replyDays === 0 ? "Reply due today" : `Reply due in ${replyDays} day${replyDays === 1 ? "" : "s"}`);
   if (replyDays != null && replyDays < 0) flags.push("The reply date has passed: check with the school");
   if (o.tuitionUsd == null) flags.push("Tuition still being checked");
+  if (living == null) flags.push("Living costs still being checked");
   return { ...o, dest, years, living, livingSource, netYearUsd, totalUsd: netYearUsd == null ? null : Math.round(netYearUsd * years), replyDays, flags };
 }
 
@@ -55,12 +58,14 @@ export function offerRow(o: Offer, today: string): OfferRow {
 export function compareOffers(offers: Offer[], today: string): { rows: OfferRow[]; cheapest: string | null; line: string } {
   const rows = offers.filter((o) => o.status === "admitted" || o.status === "accepted").map((o) => offerRow(o, today));
   rows.sort((a, b) => (a.totalUsd ?? Infinity) - (b.totalUsd ?? Infinity) || (a.acceptBy ?? "9999").localeCompare(b.acceptBy ?? "9999"));
-  const open = rows.filter((r) => !(r.usBlocked && r.dest.key === "us") && r.totalUsd != null);
-  const cheapest = open[0] ?? null;
+  const could = rows.filter((r) => !(r.usBlocked && r.dest.key === "us")), priced = could.filter((r) => r.totalUsd != null);
+  // the least of all of them is only known once each has a cost
+  const all = priced.length === could.length, cheapest = all && priced.length > 1 ? priced[0] : null;
   const soonest = rows.filter((r) => r.replyDays != null && r.replyDays >= 0).sort((a, b) => a.replyDays! - b.replyDays!)[0];
   const parts: string[] = [];
-  if (cheapest && open.length > 1) parts.push(`${short(cheapest.school)} costs you the least: about ${usd(cheapest.netYearUsd!)} a year after aid.`);
-  else if (cheapest) parts.push(`${short(cheapest.school)}: about ${usd(cheapest.netYearUsd!)} a year after aid.`);
+  const low = priced[0];
+  if (low && priced.length > 1) parts.push(`${all ? "" : "Of those priced so far, "}${short(low.school)} costs you the least: about ${usd(low.netYearUsd!)} a year after aid.`);
+  else if (low) parts.push(`${short(low.school)}: about ${usd(low.netYearUsd!)} a year after aid.`);
   if (soonest) parts.push(`${short(soonest.school)} needs your reply ${soonest.replyDays === 0 ? "today" : `in ${soonest.replyDays} day${soonest.replyDays === 1 ? "" : "s"}`}.`);
   return { rows, cheapest: cheapest?.id ?? null, line: parts.join(" ") };
 }

@@ -10,6 +10,7 @@ import { getProfile } from "@/lib/profile-store";
 import { searchFields } from "@/lib/profile";
 import { cityKeyOf, loadMove } from "@/lib/move-data";
 import { destinationFor } from "@/lib/destinations";
+import { arrivalSteps } from "@/lib/journey-steps";
 import { moveOn } from "@/lib/move-switches";
 import { monidReady } from "@/lib/monid";
 import { callTool } from "@/lib/monid-agent";
@@ -91,7 +92,7 @@ find: getting around (the transit card and any student discount), a SIM or eSIM 
       tier: "cheap",
       promptVersion: "city-guide-v1",
       system: `write a city guide for a new international student in markdown, short sections: "Getting around", "Your phone", "Money and a bank account", "Groceries and food from home", "Near campus", "People like you" (the international office, the student association for their country, welcome events), "Registering" (from the steps given). facts only from the research, each with its link inline when the notes give one. plain words, no padding. also list the community groups and places the notes name, with their links ("" when there's none).`,
-      prompt: `registration steps after arriving: ${dest.arrival.map((a) => a.label).join("; ") || "register with the school"}\nhealth: ${dest.health}\n\nresearch:\n${found.text.slice(0, 9000)}\n\nsources:\n${found.sources.slice(0, 20).join("\n")}`,
+      prompt: `registration steps after arriving: ${arrivalSteps(d.country).slice(0, -1).map((a) => a.label).join("; ")}\nhealth: ${dest.health}\n\nresearch:\n${found.text.slice(0, 9000)}\n\nsources:\n${found.sources.slice(0, 20).join("\n")}`,
       schema: Guide,
       maxTokens: 4000,
       lessons: false,

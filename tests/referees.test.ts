@@ -15,9 +15,9 @@ describe("asking for a reference", () => {
     expect(greeting({ name: " ", title: null })).toBe("Hello");
   });
   it("says how they know each other only when it reads as a sentence", () => {
-    expect(known({ relationship: "Lecturer", organization: "Made-up University" })).toBe("You know my work as my lecturer at Made-up University.");
-    expect(known({ relationship: "He was my supervisor", organization: null })).toBe("You know my work as my supervisor.");
-    expect(known({ relationship: "HOD", organization: null })).toBe("You know my work as my HOD.");
+    expect(known({ relationship: "Lecturer", organization: "Made-up University" })).toBe("You know my work, as my lecturer at Made-up University.");
+    expect(known({ relationship: "He was my supervisor", organization: null })).toBe("You know my work, as my supervisor.");
+    expect(known({ relationship: "HOD", organization: null })).toBe("You know my work, as my HOD.");
     expect(known({ relationship: "", organization: "Made-up University" })).toBe("You know my work from Made-up University.");
     expect(known({ relationship: "call 0800 111 222", organization: null })).toBeNull();
     expect(known({ relationship: null, organization: null })).toBeNull();
@@ -29,7 +29,7 @@ describe("asking for a reference", () => {
     expect(l.subject).toBe("Would you write me a reference for Lakemoor?");
     expect(l.body).toBe(`Dear Dr Bello,
 
-I hope you're well. I'm applying for the MSc Finance at Lakemoor, and I'd be grateful if you would write me a reference. You know my work as my lecturer at Made-up University.
+I hope you're well. I'm applying for the MSc Finance at Lakemoor, and I'd be grateful if you would write me a reference. You know my work, as my lecturer at Made-up University.
 
 The closing date is 15 March 2027. If you say yes, the school will write to you itself, usually with a link to its own form. I can send you my CV and the points I'd like them to hear about.
 

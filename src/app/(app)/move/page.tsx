@@ -4,16 +4,17 @@ import { admin } from "@/lib/supabase/admin";
 import { loadMove } from "@/lib/move-data";
 import { offerViews } from "@/lib/move-view";
 import { dayLabel, shift, type MoveTask, type Track } from "@/lib/move-plan";
-import { TRACK_THING, trackTiles } from "@/lib/move-ui";
+import { TRACK_THING, trackTiles, visaDay, visaNote } from "@/lib/move-ui";
 import { destinationFor } from "@/lib/destinations";
 import { visaSteps } from "@/lib/journey-steps";
 import { monidReady } from "@/lib/monid";
 import { walletState } from "@/lib/wallet";
 import { safeMarkdown } from "@/lib/markdown-safe";
 import { FUNDING_PURPOSES } from "@/lib/billing";
+import { around } from "@/lib/ahead";
 import { daysLeft, schoolBook } from "@/lib/app/shared";
 import type { Look } from "@/lib/app/looks";
-import { PLACES } from "@/lib/look-art";
+import { movingTo, PLACES } from "@/lib/look-art";
 import { SITE } from "@/lib/site";
 import { Band, Under } from "@/components/ui/band";
 import { PageHeader, Empty, h2Class, Notice, Panel, Section } from "@/components/ui/page";
@@ -23,6 +24,7 @@ import { OpenRow } from "@/components/ui/open-row";
 import { TaskList } from "@/components/move/task-list";
 import { OfferCompare } from "@/components/move/offer-compare";
 import { StillWaiting } from "@/components/move/offer-line";
+import { StartDay } from "@/components/move/start-day";
 import { Sponsors } from "@/components/move/sponsors";
 import { Travel } from "@/components/move/travel";
 import { DraftButton, SaveEvent, ScamCheck, ShareProgress } from "@/components/move/tools";
@@ -147,29 +149,16 @@ export default async function MovePage() {
   const needs = (tr: Track) => p.tasks.filter((t) => t.track === tr && t.owner === "you" && (t.state === "late" || (t.state === "todo" && !!t.due && t.due <= soon))).length;
 
   // the boarding pass
-  const granted = p.tasks.find((t) => t.key === "visa.granted")?.state === "done";
   const fly = m.trips.flights.find((f) => f.chosen_at && f.starts_at)?.starts_at?.slice(0, 10) ?? null;
-  const decision = p.visa.expected ?? p.visa.decisionBy;
   const dates = [
-    granted ? { label: `${cap(p.visa.word)}`, value: "Granted" } : decision ? { label: `${cap(p.visa.word)} decision`, value: `about ${dayLabel(decision)}` } : null,
+    visaDay(p),
     fly ? { label: "You fly", value: dayLabel(fly) } : p.arriveBy ? { label: "Land by", value: dayLabel(p.arriveBy) } : null,
     p.orientation && p.orientation !== p.startDate ? { label: "Orientation", value: dayLabel(p.orientation) } : null,
     p.startDate ? { label: "First class", value: dayLabel(p.startDate) } : null,
   ].filter((x): x is { label: string; value: string } => !!x);
   const others = confirmed.filter((o) => o.id !== d.id && o.status === "admitted").map((o) => ({ id: o.id, school: o.school.split(",")[0], acceptBy: o.acceptBy }));
 
-  // the visa's timing, in words
-  const applyDue = p.tasks.find((t) => t.key === "visa.apply" || t.key === "visa.form")?.due ?? p.visa.applyBy;
-  const behind = !!p.visa.expected && !!p.visa.decisionBy && p.visa.expected > p.visa.decisionBy;
-  const clock = `${cap(dest.name)} takes about ${p.visa.processingWeeks} weeks to decide after your appointment, and a slot takes about ${p.visa.waitWeeks}${p.visa.checked ? "" : " (planning figures until your agents check the published times)"}.`;
-  const timingNote =
-    p.visa.risk === "late"
-      ? `Your ${p.visa.word} may come after you need to fly: about ${dayLabel(p.visa.expected!)} at today's times. ${p.visa.applied ? "" : `Apply as soon as you can, by ${dayLabel(applyDue!)} at the latest, and `}book a fare you can change. If it runs late, your agents can ask ${school} about starting a term later.`
-      : p.visa.risk === "tight"
-        ? p.visa.applied
-          ? `Your ${p.visa.word} is likely around ${dayLabel(p.visa.expected!)}, after the best time to book. Book a fare you can change.`
-          : `The timing is tight. ${clock} Apply by ${dayLabel(applyDue!)}.${behind ? ` Even then the decision is likely around ${dayLabel(p.visa.expected!)}, after the best time to book, so book a fare you can change.` : ` That brings the decision by ${dayLabel(p.visa.decisionBy!)}, in time to book your flight.`}`
-        : null;
+  const timingNote = visaNote(p, { country: dest.name, school });
 
   const money = m.money;
   const gapRows = [
@@ -557,15 +546,16 @@ export default async function MovePage() {
   return (
     <>
       <Band
-        sky={{ scene: "city" }}
-        title={days != null && days >= 0 ? String(days) : `You're in ${city}`}
-        spoken={days != null && days >= 0 ? `${days} ${until}` : undefined}
-        under={days != null && days >= 0 ? until : `${d.programme}, ${school}`}
+        sky={movingTo(city, looks[d.id])}
+        title={p.guessed ? `You're going to ${city}` : days != null && days >= 0 ? String(days) : `You're in ${city}`}
+        spoken={!p.guessed && days != null && days >= 0 ? `${days} ${until}` : undefined}
+        under={!p.guessed && days != null && days >= 0 ? until : `${d.programme}, ${school}`}
       >
         <Ticket from={{ city: details.city || m.citizenship || "Home", code: m.settings?.home_airport ?? null }} to={{ city, code: m.settings?.dest_airport ?? null }} dates={dates} status={p.status} />
       </Band>
       <Under className="space-y-8 !pt-3 md:!pt-5">
         {ai.down ? <AiPaused since={ai.since} note="Your plan and its dates still work, and so do reminders. New searches and drafts start when they're back." /> : null}
+        {p.guessed && <StartDay around={around(p.guessed)} today={m.today} />}
         <StillWaiting open={others} />
         <MoveTabs tabs={tabs} />
         {tools}

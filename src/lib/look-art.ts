@@ -42,6 +42,10 @@ export function pictureOf(b: Backdrop): Picture {
   return { tall: `${AT}/${scene ? "scene" : "land"}/${a.file}.webp`, wide: `${AT}/wide/${a.file}.webp`, sky: a.sky, light: !!a.light };
 }
 
+// the city someone is moving to. the skyline is Toronto's, tower and all: anywhere else opens with the landmark their school
+// has everywhere in the app
+export const movingTo = (city: string | null | undefined, look: Look | null | undefined): Backdrop => (!look || /toronto/i.test(city ?? "") ? { scene: "city" } : { look });
+
 export const crestOf = (look: Look) => `${AT}/crest/${ART[look].file}.webp`;
 // the landmark by itself, with nothing behind it: it stands at the edge of a card in the school's colour
 export const cutOf = (look: Look) => `${AT}/cut/${ART[look].file}.webp`;
