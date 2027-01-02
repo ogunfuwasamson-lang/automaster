@@ -65,7 +65,7 @@ describe("the journey map", () => {
   it("says each stop in a few words, for the map itself", () => {
     const brief = (m: ReturnType<typeof journeyMap>) => Object.fromEntries(m.stages.map((s) => [s.id, s.brief]));
     const none = brief(journeyMap({ hasCv: false, basicsMissing: 3, apps: [], ticks: new Set() }));
-    expect(none).toMatchObject({ profile: "Add 2 things first", shortlist: "None yet", apply: "None right now", submitted: "None yet", admitted: "None yet", visa: "Opens after a yes", arrival: "At your new school" });
+    expect(none).toMatchObject({ profile: "Add 2 things first", shortlist: "None yet", apply: "None right now", submitted: "None yet", admitted: "None yet", funding: "Opens after a yes", visa: "Start before the offer", arrival: "At your new school" });
     const busy = [
       app({ id: "s1", status: "submitted" }),
       app({ id: "s2", status: "waitlisted" }),

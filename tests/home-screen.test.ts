@@ -216,6 +216,19 @@ describe("applications under way", () => {
     expect(titles(s, "idle")).toEqual(["Add your transcript", "Put your dates on your calendar", "Practise an interview"]);
     expect(part(s, "idle")!.slot).toBe("side");
   });
+
+  it("says what the visa and the money need before there's an offer, in words and not as a day", () => {
+    const soon = [{ key: "visa.funds", title: "Have CA$23,448 ready to show", when: "By late April", day: "2027-04-27" }, { key: "visa.doc", title: "Get your letter of acceptance", when: "By mid May", day: "2027-05-18" }];
+    const ahead = { title: "Your visa and money for Canada", line: "Check your passport now. Have the money to show by late April", soon };
+    const s = screen({ apps: [app("a", { day: "2027-05-01", days: 21 })], today: "2027-04-10", ahead });
+    expect(part(s, "idle")!.rows![0]).toMatchObject({ title: ahead.title, detail: ahead.line, href: "/journey#ahead", picture: { thing: "passport" } });
+    expect(part(s, "dates")!.rows!.map((r) => [r.title, r.detail, r.picture])).toEqual([
+      ["Have CA$23,448 ready to show", "By late April", { thing: "coins" }],
+      ["a closes", "MSc Finance", { day: "2027-05-01" }],
+      ["Get your letter of acceptance", "By mid May", { thing: "passport" }],
+    ]);
+    expect(every(screen({ apps: [app("a")], ahead: null })).some((r) => r.href === "/journey#ahead")).toBe(false);
+  });
 });
 
 describe("when the agents stop", () => {

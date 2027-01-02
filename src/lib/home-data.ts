@@ -1,5 +1,7 @@
 import "server-only";
 import { describe } from "@/lib/activity";
+import { aheadFor, aheadHome } from "@/lib/ahead";
+import { placeOf } from "@/lib/ahead-data";
 import { inOrder } from "@/lib/app/decide";
 import { askMaker, homeData, soonestFirst, turnsNow, type Ask } from "@/lib/app/home";
 import type { Auth } from "@/lib/app/http";
@@ -205,6 +207,8 @@ export async function loadHome(auth: Auth, o: { snooze: number | null; read?: st
       const day = (f.event_start as string | null)?.slice(0, 10) ?? (f.deadline as string | null);
       return { id: f.id as string, title: f.title as string, detail: [f.school, brief(f.why as string | null, 60)].filter(Boolean).join(". ") || null, day, at: f.event_start as string | null, href: open ?? (f.application_id ? `/applications/${f.application_id}` : "/messages"), away: !!open, state: f.status === "needs_you" ? "you" : f.status === "done" ? "done" : "agents" };
     }),
+    // the visa and the money for where they're going, until a school's yes gives the move plan its dates
+    ahead: d.today?.map.destination || move?.plan?.accepted ? null : aheadHome(aheadFor({ apps: [...d.now.apps, ...listed.map((r) => ({ status: "shortlisted", programs: r.programs }))].flatMap((a) => placeOf(a) ?? []), profile, details, today }), today),
     notes: [...(o.notice ? [o.notice] : []), ...limitNotes((waitingQ.data ?? []).map((j) => String(j.last_error ?? "")), { free: !d.bill?.pro, pack: d.bill?.pricing.model === "pack", down: d.ai.down })],
   };
   return { input, staff: d.staff, stuck: byId.size ? d.view.counts.stopped : 0, nudge: d.nudge && !d.ai.down ? d.nudge : null, weekly: d.weekly, unread: d.view.unread };

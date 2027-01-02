@@ -4,6 +4,7 @@ import type { Auth } from "@/lib/app/http";
 import { agentLines, type AgentLine, type Work } from "@/lib/app/agent-lines";
 import { decisionOf, inOrder, type DecisionRow } from "@/lib/app/decide";
 import { brief, daysLeft, essayCount, firstNameOf, initialsOf, schoolBook, todayIso, type ArtRow, type Book, type School } from "@/lib/app/shared";
+import { loadAhead } from "@/lib/ahead-data";
 import { aiStatus } from "@/lib/ai-health";
 import { billingState } from "@/lib/billing";
 import { CHANCE_COLUMNS, chanceOf, factsOf, type Chance, type ChanceFacts } from "@/lib/chance";
@@ -371,7 +372,7 @@ export async function agentsView({ sb }: Auth) {
 
 // the road from the profile to the first day
 export async function journeyView({ sb, user }: Auth) {
-  const [data, book, appsQ] = await Promise.all([loadToday(user.id), schoolBook(sb), sb.from("applications").select("id, programs(schools(id, name, city, country))").limit(300)]);
+  const [data, book, appsQ, ahead] = await Promise.all([loadToday(user.id), schoolBook(sb), sb.from("applications").select("id, programs(schools(id, name, city, country))").limit(300), loadAhead(user.id).catch(() => [])]);
   const schools = new Map(((appsQ.data ?? []) as unknown as { id: string; programs: { schools: Parameters<Book["of"]>[0] } | null }[]).filter((a) => a.programs).map((a) => [a.id, book.of(a.programs!.schools)]));
   const m = data.map;
   return {
@@ -392,5 +393,6 @@ export async function journeyView({ sb, user }: Auth) {
       items: s.items.map((i) => ({ ...i, school: schools.get(i.id) ?? null })),
       steps: (s.steps ?? []).map((x) => ({ id: x.id, label: x.label, href: x.href ?? null, done: x.done, auto: !!x.auto })),
     })),
+    ahead: m.destination ? [] : ahead, // the visa and the money for the countries they've picked, before there's an offer
   };
 }

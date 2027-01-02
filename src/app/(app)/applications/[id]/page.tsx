@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
-import { CalendarCheck, CalendarPlus, ExternalLink, FileCheck2 } from "lucide-react";
+import { CalendarCheck, CalendarPlus, ExternalLink, FileCheck2, Stamp } from "lucide-react";
+import { aheadId } from "@/lib/ahead";
 import { planFor } from "@/lib/app-plan";
 import { ourSide, portalSentence, portalStages, yourTurn, type RunView } from "@/lib/portal-progress";
 import { accountUrls } from "@/lib/portal-platforms";
@@ -353,6 +354,7 @@ export default async function ApplicationPage({
   const before = ["preparing", "ready_for_review", "packet_approved"].includes(app.status);
   // the school has answered, or they've let it go: no papers to add and no steps left here. a yes carries on in Your move
   const decided = ["admitted", "accepted", "rejected", "declined", "withdrawn"].includes(app.status);
+  const there = aheadId(p.schools.country); // where the visa and the money for it are
   const gone = before && (!!closed || (days !== null && days < 0));
   const turn = turnOf({ status: app.status, runnerStatus: app.runner_status, reason: rs.reason ?? null, note: app.runner_note, paused: runPaused, essaysTotal: pieces.length, essaysApproved: approved, essaysReady: ready, closed: gone, asked: waiting });
   const words = formWords({ runnerStatus: app.runner_status ?? "idle", reason: rs.reason ?? null, school: short, fee: p.app_fee_usd, sentence: portalLine, stages: portalStages(portalView), ours, paused: runPaused, pausedAll, resting: !!rs.resting && app.runner_status === "ready" });
@@ -665,6 +667,14 @@ export default async function ApplicationPage({
                 {p.degree !== "Scholarship" && app.status !== "researching" && !decided && (
                   <li>
                     <CvButton id={id} has={hasCv} />
+                  </li>
+                )}
+                {p.degree !== "Scholarship" && !decided && there && (
+                  <li>
+                    <Link href={`/journey?for=${there}#ahead`} className={actionRow}>
+                      <ActionIcon icon={Stamp} />
+                      <span className={actionWords}>Your visa and money</span>
+                    </Link>
                   </li>
                 )}
                 {app.attested_at && (
