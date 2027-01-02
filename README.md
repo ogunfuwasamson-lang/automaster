@@ -46,9 +46,11 @@ runbook is [scripts/funding/README.md](scripts/funding/README.md).
 - **next.js 15** on agent37 (`deploy/agent37/`, deployed by GitHub Actions once the checks pass on `main`), behind a
   cloudflare worker that keeps tryivyward.com's DNS. server routes only; the service-role key never touches the
   browser. module-by-module guide: [docs/CODEBASE_MAP.md](docs/CODEBASE_MAP.md).
-- **supabase**: auth (email link, code or Google), postgres, storage (private `documents` bucket). 60 migrations in
-  `supabase/migrations/`, numbered `0001` to `0060` (0013 was never used; 0043 and 0044 have two files each).
-- **job queue in postgres** (`jobs` table + `claim_jobs()` with `skip locked`). no extra service.
+- **supabase**: auth (email link, code or Google), postgres, storage (private `documents` bucket). 61 migrations in
+  `supabase/migrations/`, numbered `0001` to `0061` (0013 was never used; 0043 and 0044 have two files each).
+- **job queue in postgres** (`jobs` table + `claim_jobs_for()` with `skip locked`). no extra service. what closes first is
+  done first: a paper somebody just sent, then schools' letters, then the applications closing within 60 days, nearest
+  first, then the rest in the order they came (`0061`).
   `deploy/agent37/cron.mjs` calls `/api/worker` every minute (supabase `pg_cron` can stay on as a backup ping); new
   jobs also get kicked inline with `after()`. recurring passes (retention, learning, prices, the library, funding
   rechecks, the move, pay nudges, WhatsApp, creator pay, deadlines, reminders for signed applications) run on their own clock: `src/lib/worker-schedule.ts`.
@@ -272,11 +274,14 @@ everyone gets the whole product; what differs is how they pay (`lib/geo-pricing.
   checks it.
 - the funding catalog's rechecks have their own allowance (`FUNDING_DAILY_USD`, `FUNDING_MONTHLY_USD`).
 - when the provider account fails or runs out, the AI pauses everywhere (`lib/ai-health.ts`) and the operator gets a
-  warning before the credit runs out; queued work waits and resumes after a test call passes. applicants are told on
+  warning before the credit runs out; queued work waits and resumes after a test call passes, and work that needs no AI
+  goes on (`lib/free-work.ts`). a Monday report that waited three days is dropped. applicants are told on
   their home, credits and payment pages, pay prompts stop, and the days it's down don't count towards a pack's 30.
 - a payment and its credits are saved in one database step (`record_payment`, `0054`), and every hour checkouts that never
   reported back are looked up, so nobody who paid is left without credits.
 - system prompts and fact sheets are prompt-cached. program research is shared across users for 30 days.
+- a research run is a few short requests (`legs()` in `lib/research.ts`), because past 100,000 tokens in one request Haiku
+  costs five times as much. `agent_runs.output.biggest` is the longest one, to check it stays under.
 
 ## email
 

@@ -201,7 +201,7 @@ const SYNONYMS: Record<string, string> = {
 };
 const norm = (v: string) => v.trim().toLowerCase().replace(/[\s-]+/g, "_");
 // fields where a cautious value beats throwing the whole answer away (a program's research failed on its tier)
-const SAFE_DEFAULT: Record<string, string> = { tier: "reach", intl_eligible: "unknown", full_funding_realistic: "unknown" };
+const SAFE_DEFAULT: Record<string, string> = { tier: "unknown", intl_eligible: "unknown", full_funding_realistic: "unknown" };
 
 export function repairEnums(json: unknown, issues: readonly { code: string; path: PropertyKey[]; values?: readonly unknown[] }[]): unknown {
   const copy = structuredClone(json) as Record<string, unknown>;

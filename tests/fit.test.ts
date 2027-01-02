@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { screen, upcomingDeadlines, daysUntil, type ProgramFactsLite } from "@/lib/fit";
+import { fitOf, screen, tierOf, upcomingDeadlines, daysUntil, type ProgramFactsLite } from "@/lib/fit";
 import { emptyProfile, mergeProfile } from "@/lib/profile";
 
 const today = "2026-10-24";
@@ -49,5 +49,17 @@ describe("deadlines", () => {
   });
   it("counts days", () => {
     expect(daysUntil("2026-11-03", today)).toBe(10);
+  });
+});
+
+describe("a fit somebody gave", () => {
+  it("is a number from 1 to 10, however it was written", () => {
+    expect(["8", "8/10", "7.5 out of 10", "fit: 6", "80%", "10"].map(fitOf)).toEqual([8, 8, 7.5, 6, 8, 10]);
+  });
+  it("is nothing when there was no number, never a nought", () => {
+    expect(["", "unknown", "0", "0/10", "strong", "2027", null, undefined].map(fitOf)).toEqual(Array(8).fill(null));
+  });
+  it("says how hard it is to get in only when the agent knew", () => {
+    expect(["reach", "target", "safety", "unknown", "", null].map(tierOf)).toEqual(["reach", "target", "safety", null, null, null]);
   });
 });

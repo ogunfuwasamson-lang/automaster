@@ -276,6 +276,43 @@ d("database invariants", () => {
     expect(browser.rows.map((r) => r.agent)).toEqual(["runner"]);
   });
 
+  it("takes the nearest closing date first, and what a student is waiting for before that", async () => {
+    await db.query(`delete from jobs`);
+    const sch = (await db.query(`select id from schools limit 1`)).rows[0].id;
+    const app = async (name: string, days: number | null) => {
+      const p = (await db.query(`insert into programs(school_id, name, degree) values ($1, $2, 'MS') returning id`, [sch, name])).rows[0].id;
+      return (await db.query(`insert into applications(user_id, program_id, target_deadline) values ($1, $2, current_date + $3::int) returning id`, [ALICE, p, days])).rows[0].id as string;
+    };
+    const [far, soon, near, gone] = [await app("Far", 200), await app("Soon", 3), await app("Near", 30), await app("Gone", -2)];
+    const art = (await db.query(`insert into artifacts(user_id, application_id, kind, title) values ($1, $2, 'sop', 'SOP') returning id`, [ALICE, near])).rows[0].id;
+    const ver = (await db.query(`insert into artifact_versions(artifact_id, user_id, version, content, author) values ($1, $2, 1, 'x', 'agent:writer') returning id`, [art, ALICE])).rows[0].id;
+    const job = (agent: string, task: string, payload: object, ago: string) => db.query(`insert into jobs(user_id, agent, task, payload, run_at) values ($1, $2, $3, $4, ${ago})`, [ALICE, agent, task, JSON.stringify(payload)]);
+    await job("strategist", "plan", { applicationId: gone }, "now() - interval '9 days'");
+    await job("recon", "research_program", {}, "now() - interval '8 days'");
+    await job("strategist", "plan", { applicationId: far }, "now() - interval '7 days'");
+    await job("redteam", "review", { versionId: ver }, "now() - interval '2 hours'");
+    await job("writer", "draft", { artifactId: art }, "now() - interval '3 hours'");
+    await job("strategist", "plan", { applicationId: soon }, "now() - interval '1 minute'");
+    await job("system", "inbox", {}, "now() - interval '1 minute'");
+    await job("intake", "extract", { documentId: "not-a-uuid" }, "'2000-01-01'");
+    await job("strategist", "plan", { applicationId: "nonsense" }, "now() - interval '1 hour'");
+    const order: string[] = [];
+    for (let i = 0; i < 9; i++) {
+      const { rows } = await db.query(`select agent, payload from claim_jobs_for('w', 1, null)`);
+      const id = rows[0].payload.applicationId;
+      order.push(id ? `${rows[0].agent}:${{ [far]: "far", [soon]: "soon", [near]: "near", [gone]: "gone" }[id as string] ?? "?"}` : rows[0].agent);
+    }
+    expect(order).toEqual(["intake", "system", "strategist:soon", "writer", "redteam", "recon", "strategist:far", "strategist:?", "strategist:gone"]);
+  });
+
+  it("while the AI is stopped, only the work named is handed out, and only to the server", async () => {
+    await db.query(`delete from jobs`);
+    await db.query(`insert into jobs(user_id, agent, task) values ($1, 'recon', 'discover'), ($1, 'advisor', 'destinations'), ($1, 'advisor', 'else')`, [ALICE]);
+    const { rows } = await db.query(`select agent, task from claim_free_jobs('w', 10, array['advisor.destinations', 'funding.sweep'])`);
+    expect(rows).toEqual([{ agent: "advisor", task: "destinations" }]);
+    for (const call of [`claim_free_jobs('w', 1, array['x'])`, `claim_jobs_for('w', 1, null)`, `claim_jobs('w', 1)`]) await as(ALICE, async () => void (await expect(db.query(`select id from ${call}`)).rejects.toThrow(/permission denied/)));
+  });
+
   it("deleting an application unlinks its events but keeps them, and nothing else can be edited", async () => {
     const sch = await db.query(`select id from schools limit 1`);
     const s = await db.query(`insert into programs(school_id, name, degree) values ($1, 'MS Data', 'MS') returning id`, [sch.rows[0].id]);

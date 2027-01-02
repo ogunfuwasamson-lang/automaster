@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { MAIL_AGENT, MAIL_BATCH, MAIL_PARALLEL, REPORT_AGENT, mailDrainNeeded, pooled, staleDigest } from "@/lib/mail-batch";
+import { MAIL_AGENT, MAIL_BATCH, MAIL_PARALLEL, REPORT_AGENT, mailDrainNeeded, pooled, staleDigest, staleReport } from "@/lib/mail-batch";
 import { getsWeekly } from "@/lib/weekly-recipients";
 
 // review, Capacity: the morning digests and Monday emails go out a hundred a minute, not behind every other job
@@ -60,5 +60,14 @@ describe("who gets the Monday report", () => {
     expect(getsWeekly({ inProgress: false, lastSeen: "2026-12-14T08:00:00Z" }, now)).toBe(true);
     expect(getsWeekly({ inProgress: false, lastSeen: "2026-12-13T07:00:00Z" }, now)).toBe(false);
     expect(getsWeekly({ inProgress: false, lastSeen: null }, now)).toBe(false);
+  });
+});
+
+describe("a Monday report that waited", () => {
+  it("is dropped after three days, and by the agent itself", () => {
+    const monday = "2026-12-28T07:00:00Z", at = (iso: string) => staleReport(monday, Date.parse(iso));
+    expect([at("2026-12-28T09:00:00Z"), at("2026-12-31T06:59:00Z"), at("2026-12-31T07:01:00Z"), staleReport(null)]).toEqual([false, false, true, false]);
+    const system = readFileSync("src/agents/system.ts", "utf8");
+    for (const t of ["report.weekly", "mail.weekly", "system.weekly"]) expect(system).toContain(`"${t}": monday`);
   });
 });

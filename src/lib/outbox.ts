@@ -77,6 +77,13 @@ export async function sentOrGone(userId: string, applicationId: string | null, p
   if (!error && !count) await resolve(userId, askKey(applicationId, purpose));
 }
 
+// a fee waiver counts as asked for once a letter has gone, from here or from their own email. it used to be written when
+// the letter was drafted, and 29 applications said "waiver asked for" with nothing sent (31 dec 2026)
+export async function waiverAsked(userId: string, applicationId: string | null, purpose: string | null) {
+  if (purpose !== "fee_waiver" || !applicationId) return;
+  await admin().from("applications").update({ fee_waiver_status: "requested" }).eq("id", applicationId).eq("user_id", userId).is("fee_waiver_status", null);
+}
+
 export async function schedule(userId: string, messageId: string, by: "user" | "agent"): Promise<Result> {
   const m = await messageRow(userId, messageId);
   if (!m) return { ok: false, reason: "message not found" };
@@ -232,6 +239,7 @@ async function sendOne(userId: string, messageId: string, attempt: number) {
   try {
     await chargeRequestSent(userId, messageId).catch(counted("payments", undefined));
     await db.from("threads").update({ status: "open", gmail_thread_id: sent.threadId }).eq("id", m.thread_id);
+    await waiverAsked(userId, m.applicationId, m.purpose as string | null).catch(counted("sending", undefined));
     const personal = PERSONAL_PURPOSES.includes(m.purpose as string);
     await db.from("contacts").upsert(
       { user_id: userId, school_id: personal ? null : m.schoolId, email: m.to_email!.toLowerCase(), contact_class: personal ? "other" : m.purpose === "supervisor_intro" ? "faculty" : m.purpose === "fee_waiver" || m.purpose === "offer_decline" || m.purpose === "deferral_request" || m.purpose === "loci" ? "admissions" : "aid_office", first_contacted_at: new Date().toISOString() },

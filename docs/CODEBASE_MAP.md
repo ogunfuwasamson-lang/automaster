@@ -15,7 +15,7 @@ audit's fixes, migrations to 0058).
 | `src/components/` | React components, grouped by area |
 | `src/content/` | Written library content (guides, university notes, glossary) |
 | `src/middleware.ts` | Sign-in gate; lists the public paths |
-| `supabase/migrations/` | Database schema, numbered (`0001_init.sql` to `0060`: 61 files, as 0013 was never used and 0043 and 0044 have two files each); `cron.sql` schedules the worker from `pg_cron` (a backup to Agent37's scheduler) |
+| `supabase/migrations/` | Database schema, numbered (`0001_init.sql` to `0061`: 62 files, as 0013 was never used and 0043 and 0044 have two files each); `cron.sql` schedules the worker from `pg_cron` (a backup to Agent37's scheduler) |
 | `supabase/functions/` | Edge functions that load the institution registries into `hed_institutions` (`import-hed`, `import-ipeds`, `import-ofs`) |
 | `extension/` | The Chrome extension (built from source by `scripts/build-extension.mjs`, `npm run build:extension`) |
 | `phone/` | The form engine for the phone apps (built by `scripts/build-phone.mjs`, `npm run build:phone`), and the made-up school people can watch it fill in (`phone/demo/`) |
@@ -33,12 +33,13 @@ audit's fixes, migrations to 0058).
 
 1. A page or API route under `src/app/` handles the request. Signed-in pages are in `src/app/(app)/`.
 2. Work that takes time is queued as a job (`lib/queue.ts` → `jobs` table).
-3. `deploy/agent37/cron.mjs` calls `/api/worker` every minute; `lib/jobs.ts` claims due jobs (5 a minute) and runs the
-   handler from `src/agents/index.ts`. When more are due, the worker starts up to `WORKER_FANOUT` extra drains
+3. `deploy/agent37/cron.mjs` calls `/api/worker` every minute; `lib/jobs.ts` claims due jobs (5 a minute, the nearest
+   closing date first: `0061_nearest_date_first.sql`) and runs the handler from `src/agents/index.ts`. When more are due, the worker starts up to `WORKER_FANOUT` extra drains
    (`/api/worker/drain`). Morning digests and reminders are `mail` jobs with their own drain
    (`/api/worker/drain?only=mail`, `lib/mail-batch.ts`): 100 a call, 3 sent at a time. No AI writes them, so they keep
-   going while AI is paused; everything else waits. While the AI provider refuses calls (`aiDown()`), nothing is
-   claimed from the general queue and a job it refused goes back where it was, so nobody loses their place. The Monday reports are `report` jobs (`?only=report`): a model
+   going while AI is paused; everything else waits. While the AI provider refuses calls (`aiDown()`), only
+   work with no model in it is claimed from the general queue (`lib/free-work.ts`), and a job it refused goes back where it
+   was, so nobody loses their place. The Monday reports are `report` jobs (`?only=report`): a model
    writes them, for people with an application in progress or here in the last 14 days (`lib/weekly-recipients.ts`).
    Gmail is read every 5
    minutes for applicants a school or sponsor may write to soon, hourly for the rest (`lib/inbox-cadence.ts`), or
@@ -221,11 +222,12 @@ The engine hooks the extension uses: `onFilled` (each answer put in), `beforeNex
 | File | Role |
 |---|---|
 | `lib/llm.ts` | Model calls with structured output, retries, cost recording, enum repair |
-| `lib/research.ts` | Web research with Claude's search and fetch tools |
+| `lib/research.ts` | Web research with Claude's search and fetch tools, in short requests: at most four looks each, and the next starts from the notes of the last, only for what's still missing |
 | `lib/pricing.ts` | Per-token prices and `costOf()` |
 | `lib/budget.ts` | Monthly AI allowance per user (`budgetFor()` is shared with the admin) |
 | `lib/extension.ts` | The latest extension version and `olderThan()` for update notices |
 | `lib/runs.ts` | Reads every `agent_runs` row (pages past Supabase's 1,000-row limit) |
+| `lib/free-work.ts` | The jobs that go on while the AI is stopped, because they call no model |
 | `lib/ai-health.ts` | Circuit breaker when the provider account fails; `ensureAiWorks()` test call before work resumes; `aiStatus()` is what the app tells people while it's down; `resting()` is the answer to someone asking the AI for something right then |
 | `lib/answer-reports.ts` | "Report this answer", on the website and in the apps: the reasons, and how the operator's page reads them. `app/api/answers/report` keeps each one as an event |
 | `lib/credit.ts` | How long a top-up of the AI account lasts, for the "running low" warning |
@@ -312,7 +314,7 @@ Questions and documents:
 | `lib/scholarships.ts`, `lib/scholarship-kind.ts` | Applying for a scholarship as an application whose programme is the award |
 | `lib/match-round.ts` | Once a day, with no AI: a shortlist from the checked library for anyone still without one, and for everyone the funding catalog's awards they may apply for (`bestAwards` in `lib/funding-match.ts`: the open pool is read once and matched in memory). A new applicant gets theirs as setup ends (`awardsNow`). The list is mixed: at most four from one funder and five in one country until the rest have had their turn (`varied`). `eligible` in `lib/funding-catalog.ts` is what the record says, with the day the place itself has to be applied for (`placeBy`); `belongs` keeps off a list what only its name gives away (a refugees' fund, another country's award, one course's scholarship, a stay that isn't a degree). Where there's little in the places they chose, up to four that pay for everything elsewhere are added, and say so |
 | `lib/best-rules.ts`, `lib/best-matches.ts` | One message about the two programmes and two scholarships to start with (one to compete for and one lower fee that comes with a place, when there is one: `paysOnly`): `mail.best_matches` (payload `campaign`; `dry` returns the picks and sends nothing; `team` for our own accounts only) sends the email, and `matches.sent` carries the picks to the WhatsApp sweep. Never to an address its owner hasn't confirmed, or twice for one campaign |
-| `lib/fit.ts`, `lib/match-rules.ts`, `lib/matches.ts`, `lib/kickoff.ts` | Shortlist rules the model can't override; instant matches from the checked library (no model call); a new applicant's first shortlist jumps the queue |
+| `lib/fit.ts`, `lib/match-rules.ts`, `lib/matches.ts`, `lib/kickoff.ts` | Shortlist rules the model can't override, and its fit as a number somebody gave (`fitOf`: nothing, never 0, when it gave none); instant matches from the checked library (no model call); a new applicant's first shortlist jumps the queue |
 | `lib/library-targets.ts` | Which searches grow the checked programme list most usefully (`agents/library`) |
 | `lib/us-visa-suspension.ts`, `lib/us-hold.ts`, `lib/destination-advice.ts`, `lib/advice-server.ts` | The 2026 US student visa suspension by nationality and what the agents do about it; where an applicant's chances look better than the places they picked |
 | `lib/first-submission.ts` | Time from sign-up to the first submission, step by step (the console's measure) |
@@ -475,6 +477,7 @@ accounts are listed in `lib/team.ts`. Staff verdicts on catalog records are save
 |---|---|
 | `engine-e2e.test.ts` | The runner against fake portals in a real browser (sign-up, sign-in, Slate, PeopleSoft, Salesforce, uploads…) |
 | `runner-guard.test.ts`, `school-id.test.ts`, `issued-login.test.ts` | Runner rules, label mapping, email parsing |
+| `research.test.ts`, `free-work.test.ts` | How a research run is shared out into short requests, and that what goes on without the AI calls none |
 | `ai-health.test.ts`, `resting.test.ts`, `keep-place.test.ts`, `pricing.test.ts` | Outages, what people are told during one, that nobody loses their place in line, enum repair, cost |
 | `answer-report.test.ts`, `delete-account.test.ts` | Reporting an AI answer; deleting an account, and that the public page says the same |
 | `home-screen.test.ts` | The website's home page at every stage, the order of what waits and of the cards, and that every picture it can ask for is there |

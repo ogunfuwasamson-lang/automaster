@@ -32,3 +32,6 @@ export async function pooled<T, R>(items: readonly T[], size: number, fn: (t: T)
 // a digest is for its own morning: one that waited out a long stop is dropped, the next morning's covers it
 export const DIGEST_STALE_MS = 12 * 3600_000;
 export const staleDigest = (createdAt: string | null | undefined, now = Date.now()) => !!createdAt && now - Date.parse(createdAt) > DIGEST_STALE_MS;
+// and a Monday report is for the start of its week: after three days the next Monday's says it better
+export const REPORT_STALE_MS = 3 * 24 * 3600_000;
+export const staleReport = (createdAt: string | null | undefined, now = Date.now()) => !!createdAt && now - Date.parse(createdAt) > REPORT_STALE_MS;

@@ -21,7 +21,7 @@ import { BudgetExceeded } from "@/lib/budget";
 import { NO_CREDITS_REASON } from "@/lib/credit-rules";
 import { daySlot, researchAt } from "@/lib/drop";
 import { applicantOf, dateOf, pickDeadline, type Applicant } from "@/lib/deadline";
-import { screen } from "@/lib/fit";
+import { fitOf, screen, TIERS, tierOf } from "@/lib/fit";
 import { canTransition, type AppStatus } from "@/lib/app-state";
 import { findInstitution, isDefunct, linkSchool, registryBrief } from "@/lib/institutions";
 import { namesFor } from "@/lib/programme-name";
@@ -123,8 +123,9 @@ export const ProgramFacts = z.object({
   full_funding_realistic: z.enum(["likely", "possible", "rare", "unknown"]),
   funding_summary: z.string(),
   portal_notes: z.string(),
-  tier: z.enum(["reach", "target", "safety"]),
-  fit_score: z.string(),
+  // reach: it admits few people like this applicant. target: they meet what it asks. safety: they're well above it
+  tier: z.enum(TIERS),
+  fit_score: z.string(), // 1 to 10, "" when the notes give no number (lib/fit)
   fit_reasoning: z.string(),
   angle: z.string(), // the applicant's strongest angle for this program, one line
   red_flags: z.array(z.string()),
@@ -251,8 +252,8 @@ async function placeApplication(userId: string, programId: string, f: ProgramFac
   const db = admin();
   const due = pickDeadline(f.deadlines, today(), who, f);
   const fields = {
-    tier: f.tier,
-    fit_score: Math.max(0, Math.min(10, parseFloat(f.fit_score) || 0)),
+    tier: tierOf(f.tier),
+    fit_score: fitOf(f.fit_score),
     fit_reasoning: [f.fit_reasoning, ...reasons.map((r) => `⚑ ${r}`), ...f.red_flags.map((r) => `⚑ ${r}`)].join("\n"),
     angle: f.angle,
     target_deadline: dateOf(due),
@@ -496,7 +497,7 @@ ${profileBrief(profile, row?.target_term)}
 
 ${levelGuide(levelOf(profile))}
 
-find and report: degree type and length; ${programChecklist(levelOf(profile))}; admissions tests (GRE/GMAT/other) required, optional or waivable, and waiver rules; english requirements and whether a medium-of-instruction letter from ${undergrad} is accepted; application fee and fee waiver options; tuition; post-study work rights for internationals in that country; every application round with its date and whether it's the priority/scholarship round; every scholarship, assistantship or fellowship open to international students (and to ${profile.identity.citizenship ?? "their"} citizens specifically) in this program, with amounts; how to apply (portal). then judge this applicant's fit.\n${p.url ? "read the starting url first, then the fees, funding and how-to-apply pages it links to. search only for what those pages don't answer." : ""}`,
+find and report: degree type and length; ${programChecklist(levelOf(profile))}; admissions tests (GRE/GMAT/other) required, optional or waivable, and waiver rules; english requirements and whether a medium-of-instruction letter from ${undergrad} is accepted; application fee and fee waiver options; tuition; post-study work rights for internationals in that country; every application round with its date and whether it's the priority/scholarship round; every scholarship, assistantship or fellowship open to international students (and to ${profile.identity.citizenship ?? "their"} citizens specifically) in this program, with amounts; how to apply (portal). then judge this applicant's fit: one number from 1 to 10 (10: they meet everything it asks with room to spare; 5: something important is missing; 1: they can't be admitted), and in one line what they meet and what's missing. say "reach", "target" or "safety" only when the page shows how selective it is (its admission rate, or the grades and scores of the people it takes): otherwise say you don't know.\n${p.url ? "read the starting url first, then the fees, funding and how-to-apply pages it links to. search only for what those pages don't answer." : ""}`,
       // the programme's own page is already known: read it (and the pages it links) and search once for what's missing
       maxSearches: p.url ? 1 : 2,
       maxFetches: 4,
@@ -508,7 +509,7 @@ find and report: degree type and length; ${programChecklist(levelOf(profile))}; 
       jobId: job.id,
       tier: "cheap",
       promptVersion: "program-parse-v2",
-      system: `turn research notes into structured program data. use only what the notes say. "unknown" or "" when the notes don't say. dates as YYYY-MM-DD; if a date has no year, assume the ${row?.target_term ?? "fall-2027"} cycle. fit judgement comes from the notes' assessment. when admission is rolling with no closing date, add one deadline row with round "rolling admission", date "" and the intake.`,
+      system: `turn research notes into structured program data. use only what the notes say. "unknown" or "" when the notes don't say. dates as YYYY-MM-DD; if a date has no year, assume the ${row?.target_term ?? "fall-2027"} cycle. fit judgement comes from the notes' assessment: fit_score is its number from 1 to 10, or "" when it gives none, and tier is "unknown" unless the notes show how selective the programme is. when admission is rolling with no closing date, add one deadline row with round "rolling admission", date "" and the intake.`,
       prompt: `${cached ? "stored program facts (judge fit for THIS applicant from them):" : "research notes:"}\n${found.text}${
         cached ? `\n\napplicant:\n${profileBrief(profile, row?.target_term)}` : ""
       }`,

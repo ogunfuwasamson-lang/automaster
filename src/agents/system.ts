@@ -10,7 +10,7 @@ import { admin } from "@/lib/supabase/admin";
 import { readPasted, remind, say } from "@/lib/followups";
 import { notify } from "@/lib/notify";
 import { runWeekly } from "@/lib/weekly";
-import { staleDigest } from "@/lib/mail-batch";
+import { staleDigest, staleReport } from "@/lib/mail-batch";
 import type { Job } from "@/lib/queue";
 import { operatorEmail } from "@/lib/operator";
 
@@ -25,6 +25,8 @@ async function reminder(job: Job) {
   }
   return { reminded: true };
 }
+
+const monday: Handler = async (job) => (staleReport(job.created_at) ? { skipped: "too late: the next Monday has its own" } : runWeekly(job.user_id));
 
 // smoke test for the whole loop: queue -> worker -> claude -> agent_runs -> events.
 const PingOut = z.object({ status: z.literal("ok"), note: z.string() });
@@ -56,7 +58,7 @@ export const system: Record<string, Handler> = {
   // a school's email they pasted or shared while the agents were out
   "system.pasted": async (job) => readPasted(job.user_id, String((job.payload as { mailId?: string }).mailId ?? ""), job.id),
   // the monday report from Ivyward AI
-  "system.weekly": async (job) => runWeekly(job.user_id),
+  "system.weekly": monday,
   // the mail queue (lib/mail-batch): no AI writes these, so they go out while AI is paused
   "mail.digest": async (job) => (staleDigest(job.created_at) ? { skipped: "too late in the day: the next morning's covers it" } : runDigest(job.user_id)),
   "mail.remind": reminder,
@@ -66,8 +68,8 @@ export const system: Record<string, Handler> = {
     return p.campaign ? { result: await sendBest(job.user_id, { campaign: p.campaign, dry: !!p.dry, team: !!p.team }) } : { skipped: "no campaign" };
   },
   // the Monday report, written by a model: a queue of its own ("mail.weekly" is how it was queued until 22 dec 2026)
-  "report.weekly": async (job) => runWeekly(job.user_id),
-  "mail.weekly": async (job) => runWeekly(job.user_id),
+  "report.weekly": monday,
+  "mail.weekly": monday,
   // the admin email check (lib/mailer mailCheck): a test through each provider to the operator's alert address
   "system.mail_check": async () => {
     const to = await operatorEmail();
