@@ -15,7 +15,7 @@ export const SECTIONS = [
   {
     key: "system",
     label: "Agents and system",
-    views: [["system", "Health and queue"], ["failures", "Failures"], ["costs", "AI costs"], ["switches", "Switches"], ["learning", "Learning"], ["email", "Email and WhatsApp"]],
+    views: [["system", "Health and queue"], ["scores", "Agent scores"], ["failures", "Failures"], ["costs", "AI costs"], ["switches", "Switches"], ["learning", "Learning"], ["email", "Email and WhatsApp"]],
   },
 ] as const;
 

@@ -8,6 +8,7 @@ import { CostsView, CreditView, GrowthView } from "./money-view";
 import { UserView, UsersView } from "./users-view";
 import { HomeView } from "./home-view";
 import { FundingMatchesView, FundingRechecksView, FundingReviewView, FundingSourcesView, FundingView } from "./funding-view";
+import { ScoresView } from "./scores-view";
 import { FailuresView, SwitchesView, SystemHome } from "./system-view";
 import { SearchView } from "./search-view";
 import { EmailView } from "./email-view";
@@ -153,6 +154,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         {view === "funding-rechecks" && <FundingRechecksView />}
         {view === "funding-matches" && <FundingMatchesView range={range} everyone={everyone} />}
         {view === "system" && <SystemHome range={range} everyone={everyone} />}
+        {view === "scores" && <ScoresView />}
         {view === "failures" && <FailuresView range={range} />}
         {view === "costs" && <CostsView range={range} everyone={everyone} />}
         {view === "switches" && <SwitchesView />}
