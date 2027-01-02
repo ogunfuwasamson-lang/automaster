@@ -89,6 +89,19 @@ export function goingRound(ring: string[]): string[] | null {
   return [...count.keys()].sort();
 }
 
+// three failed tries on one page, and the run ends (founder, 31 dec 2026: an application had gone round a site's news pages
+// for three days). a try fails when a page comes back and nothing has moved since it was last in view: no page that's new on
+// this run, nobody signed in, nothing uploaded, no step taken that is only ever taken once. pure
+export const TRIES = 3;
+export function movedBy(st: EngineState): string {
+  const n = (x: unknown) => (Array.isArray(x) ? x.length : typeof x === "boolean" ? Number(x) : (x ?? 0));
+  return [st.seen, st.signedIn, st.accountAt, st.accountExists, st.triedCreate, st.wentBackToCreate, st.createNext, st.triedMailLogin, st.reset?.stage, st.reset?.tries, st.passwordChanges, st.policyRotations, st.usernameTries, st.signupTries, st.codeTries, st.resumeLinkTries, st.restarts, st.leadBacks, st.offSite, st.strayBacks, st.idpBacks, st.englishTried, st.lookups, st.uploads, st.typedUploads, st.entries?.edu, st.entries?.work, st.sectionsOpened, st.unfolded, st.pressedAsked, st.createClicks, st.questions, st.waits].map(n).join(".");
+}
+export function failedTries(tries: NonNullable<EngineState["tries"]>, page: string, moved: string): NonNullable<EngineState["tries"]> {
+  const was = tries[page];
+  return { ...tries, [page]: { n: was && was.at === moved ? was.n + 1 : 0, at: moved } };
+}
+
 // an upload box (a document to add) or an essay too long for its box: never a question the applicant can type into
 // a portal account's security question or answer box ("Question 3" / "Answer 3", calgary's "Your answer: enter your
 // answer to question 3"): the login's made-up answers go there, never a question for the applicant

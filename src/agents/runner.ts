@@ -6,8 +6,8 @@ import { enqueue, otherRunActive, otherRunOnPortal } from "@/lib/queue";
 import { logEvent } from "@/lib/events";
 import { research } from "@/lib/research";
 import { runStructured } from "@/lib/llm";
-import { platformOf, SHARED } from "@/lib/portal-platforms";
-import { levelOf, wrongAudience } from "@/lib/portal-check";
+import { accountUrls, platformOf, SHARED } from "@/lib/portal-platforms";
+import { levelOf, otherProgramme, pageText, wrongAudience } from "@/lib/portal-check";
 import { alert } from "@/lib/alerts";
 import { ourSide } from "@/lib/portal-progress";
 import { netError } from "@/lib/net-errors";
@@ -24,7 +24,9 @@ import { fromPlaywright } from "@/lib/engine-page";
 import { recordQuestions } from "@/lib/portal-questions";
 import { LEAN_VISION, leanRun, REPEAT_NOTE, recheckDelay, recheckLimit, stuckBudget, stuckMark } from "@/lib/runner-guard";
 import { looksLikePortal, normalizeUrl } from "@/lib/portal-url";
-import { checkPortal, crawlForApply } from "@/lib/apply-crawl";
+import { checkPortal, crawlForApply, fetchPage } from "@/lib/apply-crawl";
+import { accountThere, askForAccount } from "@/lib/school-account";
+import { passwordPolicy } from "@/lib/password-policy";
 import { hostRoot as rootOf } from "@/lib/site-trust";
 import { notify } from "@/lib/notify";
 import { ownDeviceAsk } from "@/lib/app-store";
@@ -84,6 +86,12 @@ async function findProgramPage(userId: string, jobId: string | undefined, p: { n
   if (!u || /mastersportal|findamasters|topuniversities|timeshighereducation|shiksha|yocket|collegedunia|careers360|studyportals|wikipedia|reddit|gmatclub|linkedin|facebook/i.test(u)) return null;
   return found.text.includes(u.replace(/^https:\/\//, "").slice(0, 30)) || found.sources.some((x) => x.startsWith(new URL(u).origin)) ? u : null;
 }
+
+// what the sign-up page says about passwords, so the one we give is one it takes. null when it doesn't say
+const signUpRules = async (url: string, platform: string | null = null) => {
+  const html = await fetchPage(accountUrls(url, "", platform)?.create ?? url).catch(() => null);
+  return html ? passwordPolicy(pageText(html)) : null;
+};
 
 const FOLLOWUP_GOAL: Record<string, string> = {
   register_event: "register the applicant for this event (webinar, info session, open day) with their details, then confirm the registration. this is not the university application itself",
@@ -244,25 +252,34 @@ export const runner: Record<string, Handler> = {
     }
   },
 
+  // the same look with no model in it, while the essays are being written: once their form is found, the applicant makes
+  // their account there (lib/school-account). free work, so it goes on while the AI is paused (lib/free-work)
+  "runner.find_form": async (job) => runner["runner.find_portal"]({ ...job, payload: { applicationId: job.payload.applicationId, free: true } }),
+
   // find where the online application for this program starts, and check it really is one before any browser opens:
   // a sign-in or create-account page, or one of the application systems schools use. remembered per school and level
   "runner.find_portal": async (job) => {
     const { applicationId, avoid = [] } = job.payload as { applicationId: string; avoid?: string[] };
     const thenRun = !!(job.payload as { thenRun?: boolean }).thenRun;
+    const free = !!(job.payload as { free?: boolean }).free;
     const app = await loadApp(job.user_id, applicationId);
     if (!app) return { skipped: "gone" };
+    if (free && !["preparing", "ready_for_review", "packet_approved"].includes(app.status)) return { skipped: "not being prepared" };
     const p = app.programs as unknown as { name: string; degree: string | null; url: string | null; school_id: string; schools: { name: string } };
     const level = levelOf(p.degree, p.name);
     const db = admin();
     const avoided = (u: string | null | undefined) => !!u && avoid.some((a) => normalizeUrl(a) === normalizeUrl(u));
     const tried: string[] = [];
+    const silent = new Set<string>(); // pages our server got no answer from (a bot wall, a timeout), as against one that isn't a form
 
-    const settle = async (url: string, how: string, check: { ok: boolean; verdict?: string; platform?: string | null }) => {
+    const settle = async (url: string, how: string, check: { ok: boolean; verdict?: string; platform?: string | null; join?: boolean }) => {
+      const rules = check.ok && check.join ? await signUpRules(url, check.platform ?? null) : null;
+      const there = check.ok && (await accountThere(job.user_id, hostOfUrl(url), applicationId).catch(() => false));
       const { data: row } = await db.from("applications").select("runner_state").eq("id", applicationId).maybeSingle();
       const st = (row?.runner_state ?? {}) as RunnerState;
       await db
         .from("applications")
-        .update({ portal_url: url, runner_state: { ...st, portal: { url, ok: check.ok, at: Date.now(), verdict: check.verdict, platform: check.platform ?? null, how } } })
+        .update({ portal_url: url, runner_state: { ...st, portal: { url, ok: check.ok, at: Date.now(), verdict: check.verdict, platform: check.platform ?? null, how, join: !!check.join, ...(rules ? { rules } : {}) }, ...(there && !st.accountAt ? { accountAt: Date.now() } : {}) } })
         .eq("id", applicationId);
       if (check.ok) {
         await learn(job.user_id, p.school_id, "apply_url", app.program_id, { url, platform: check.platform ?? null, verdict: check.verdict ?? null }).catch(counted("schoolMemory", undefined));
@@ -271,6 +288,8 @@ export const runner: Record<string, Handler> = {
       }
       await logEvent({ userId: job.user_id, actor: "agent:runner", action: "runner.portal_found", applicationId, context: { url, notes: how, verdict: check.verdict ?? null, platform: check.platform ?? null, checked: check.ok, tried: tried.slice(0, 8) } });
       if (thenRun) await enqueue({ userId: job.user_id, agent: "runner", task: "run", payload: { applicationId, portalChecked: true } });
+      // signed already, and waiting for the agents: making the account is the step that can be done now
+      if (free) await askForAccount(job.user_id, applicationId);
       return { url, via: how, verified: check.ok };
     };
     const tryUrl = async (u: string | null | undefined) => {
@@ -278,14 +297,18 @@ export const runner: Record<string, Handler> = {
       if (!url || avoided(url) || tried.includes(url)) return null;
       tried.push(url);
       const c = await checkPortal(url).catch(() => null);
+      if (c?.verdict === "unknown") silent.add(url);
       return c?.ok ? { url, ...c } : null;
     };
 
     // 1. another applicant got into this program's application (or this school's system, at this level) from a link
     for (const known of await knownApplyUrls(p.school_id, app.program_id, level).catch(counted("schoolMemory", []))) {
+      if (otherProgramme(known, `${p.degree ?? ""} ${p.name}`) || wrongAudience(new URL(normalizeUrl(known) ?? "https://x.invalid").pathname, level)) continue;
       const hit = await tryUrl(known);
       if (hit) return settle(hit.url, "the link other Ivyward applicants used", hit);
-      if (!avoided(known)) await learn(job.user_id, p.school_id, "apply_url", app.program_id, {}, false).catch(counted("schoolMemory", undefined));
+      // a site that won't answer our server still opens for a person, and somebody has checked this link
+      if (free && silent.has(normalizeUrl(known) ?? "")) return settle(known, "the link other Ivyward applicants used", { ok: true, verdict: "unknown", platform: platformOf(known), join: true });
+      if (!free && !avoided(known)) await learn(job.user_id, p.school_id, "apply_url", app.program_id, {}, false).catch(counted("schoolMemory", undefined));
     }
     // a saved "portal" on a university system that isn't admissions (accommodation, library...) is a wrong turn
     if (app.portal_url && !looksLikePortal(app.portal_url) && /accommodation|housing|rooms\.|residence|library|alumni|request-?info|enquir|inquir/i.test(app.portal_url)) {
@@ -296,7 +319,7 @@ export const runner: Record<string, Handler> = {
     const onFile = await tryUrl(app.portal_url);
     if (onFile) return settle(onFile.url, "the link on file, checked", onFile);
     // no course page on file: find it first (the "Apply now" button usually lives there), and keep it for everyone
-    if (!p.url) {
+    if (!p.url && !free) {
       const page = await findProgramPage(job.user_id, job.id ?? undefined, p).catch(counted("formFilling", null));
       if (page) {
         await db.from("programs").update({ url: page }).eq("id", app.program_id);
@@ -305,7 +328,15 @@ export const runner: Record<string, Handler> = {
     }
     // 3. the way a person does it: open the program page and follow its apply links, reading each "portal" it finds
     const walk = await crawlForApply([app.portal_url, p.url].filter((u): u is string => !!u && !avoided(u)), 12, level).catch(counted("formFilling", null));
-    if (walk?.portal && !avoided(walk.portal)) return settle(walk.portal, `followed "${walk.best?.text ?? "apply"}" from the program page`, { ok: true, verdict: walk.verdict, platform: walk.platform });
+    if (walk?.portal && !avoided(walk.portal)) return settle(walk.portal, `followed "${walk.best?.text ?? "apply"}" from the program page`, { ok: true, verdict: walk.verdict, platform: walk.platform, join: walk.join });
+    // everything from here on asks a model. the free look leaves a mark, so it isn't done again; once it's signed, the
+    // agents look properly
+    if (free) {
+      const { data: row } = await db.from("applications").select("runner_state").eq("id", applicationId).maybeSingle();
+      const st = (row?.runner_state ?? {}) as RunnerState;
+      if (!st.portal) await db.from("applications").update({ runner_state: { ...st, portal: { ok: false, at: Date.now(), how: "not on the school's pages" } } }).eq("id", applicationId);
+      return { found: false };
+    }
     // 4. a web search for the application system, each link it turns up read before it's believed
     const found = await research({
       userId: job.user_id,
@@ -346,7 +377,7 @@ export const runner: Record<string, Handler> = {
     }
     // 5. the school pages the search turned up: walk those for the apply link
     const more = await crawlForApply(found.sources.filter((u) => /apply|admission|how-to|study|course|program/i.test(u) && !avoided(u)).slice(0, 4), 10, level).catch(counted("formFilling", null));
-    if (more?.portal && !avoided(more.portal)) return settle(more.portal, `followed "${more.best?.text ?? "apply"}" from the school's pages`, { ok: true, verdict: more.verdict, platform: more.platform });
+    if (more?.portal && !avoided(more.portal)) return settle(more.portal, `followed "${more.best?.text ?? "apply"}" from the school's pages`, { ok: true, verdict: more.verdict, platform: more.platform, join: more.join });
     // nothing checked out. the best "apply online" page still beats the brochure as a place to start, but it isn't
     // called found: the progress line keeps "Portal found" open and the operator is told
     const lead = [walk?.best, more?.best].filter((b): b is NonNullable<typeof b> => !!b && b.score >= 10 && !avoided(b.url) && !wrongAudience(`${b.text} ${b.url}`, level)).sort((a, b) => b.score - a.score)[0];
@@ -386,8 +417,9 @@ export const runner: Record<string, Handler> = {
     const st0 = (row0?.runner_state ?? {}) as RunnerState;
     // a first run on this application: the portal is found and read before a browser opens, even when the link on
     // file looks like one (ku leuven's "/english/apply" is an information page)
-    const untouched = !st0.portal && !st0.signedIn && !st0.accountAt && !st0.totalSteps && !st0.last_url;
-    if (!portal || (!looksLikePortal(portal) && !checked && !st0.last_url) || (untouched && !checked)) {
+    const untouched = !st0.portal?.url && !st0.signedIn && !st0.accountAt && !st0.totalSteps && !st0.last_url;
+    const read = !!st0.portal?.ok && normalizeUrl(st0.portal.url) === portal; // found and read while the essays were written
+    if (!portal || (!looksLikePortal(portal) && !checked && !read && !st0.last_url) || (untouched && !checked)) {
       await enqueue({ userId: job.user_id, agent: "runner", task: "find_portal", payload: { applicationId, thenRun: true } });
       await setRunner(applicationId, { runner_status: "running", runner_note: "finding the application portal" });
       return { next: "finding the portal" };
@@ -430,10 +462,13 @@ export const runner: Record<string, Handler> = {
     const schoolId = (app.programs as unknown as { school_id: string }).school_id;
     const portalHost = hostOf(normalizeUrl(state.last_url) ?? portal);
 
+    // no account there yet: theirs to make, before a browser opens and runs into the sign-up page (lib/school-account)
+    if (!state.signedIn && !state.accountAt && !state.totalSteps && (await askForAccount(job.user_id, applicationId).catch(counted("formFilling", false)))) return { outcome: "needs_you", reason: "account", first: true };
     // other applicants found this portal blocks automated sign-ups or cloud browsers: go straight to their own browser
-    // (Chrome, or the app on their phone)
+    // (Chrome, or the app on their phone). a block on sign-ups is no matter when they've made the account themselves
     if (!state.signedIn && !state.totalSteps) {
-      const why = await portalNeedsChrome(schoolId, portalHost).catch(counted("schoolMemory", null));
+      const blocks = await portalNeedsChrome(schoolId, portalHost).catch(counted("schoolMemory", null));
+      const why = blocks && state.accountBy === "them" && /sign-ups/.test(blocks) ? null : blocks;
       const moved = why ? await handOff(job.user_id, applicationId, state, why, /sign-ups/.test(why) ? "account" : "blocked") : null;
       if (moved) return { outcome: moved, why: "school memory" };
       // known to refuse cloud browsers and no Chrome connected: a cloud attempt only burns a run and ends at the

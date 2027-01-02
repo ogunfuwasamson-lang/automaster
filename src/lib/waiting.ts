@@ -103,10 +103,12 @@ function withSetup(items: WaitItem[], setup: WaitSetup[]): WaitItem[] {
 // the website's home page (lib/home-screen): the same list, and the steps that used to show only as a word beside an
 // application: essays to read, an interview to prepare for, an offer to answer, one they paused. an application whose
 // date has passed asks only what to do about that, because signing it now does nothing. apps come soonest date first
-export type HomeWait = WaitApp & { closed?: boolean; paused?: boolean; essaysReady?: number };
+export type HomeWait = WaitApp & { closed?: boolean; paused?: boolean; essaysReady?: number; door?: string | null };
+const DOORS = 3; // accounts to make, listed at once
 export function homeTurns(apps: HomeWait[], setup: WaitSetup[] = [], mails = 0): WaitItem[] {
   const before = (a: HomeWait) => ["preparing", "ready_for_review", "packet_approved"].includes(a.status);
   const items: WaitItem[] = [], last: WaitItem[] = [];
+  let doors = 0;
   for (const a of apps) {
     const at = `/applications/${a.id}`, own = { school: a.school };
     if (before(a) && a.closed) {
@@ -120,6 +122,8 @@ export function homeTurns(apps: HomeWait[], setup: WaitSetup[] = [], mails = 0):
     const w = appWaiting(a);
     if (w) items.push(w);
     else if (a.status === "preparing" && a.essaysReady) items.push({ key: `draft:${a.id}`, ...own, title: `Read ${a.essaysReady === 1 ? "an essay" : `${a.essaysReady} essays`} for ${a.school}`, body: "Written and checked, ready for you", href: `${at}#essays`, action: "Read" });
+    // nothing else waits for them on this one: their account on the school's site, while the agents write (lib/open-door)
+    else if (a.door && ++doors <= DOORS) items.push({ key: `door:${a.id}`, ...own, title: `Make your ${a.door} account`, body: "The link, the email and a password are ready", href: `${at}#account`, action: "Show me", minutes: 2 });
     else if (a.status === "interview") items.push({ key: `practice:${a.id}`, ...own, title: `Get ready for your ${a.school} interview`, body: "Seven questions, one at a time", href: `/practice?app=${a.id}`, action: "Practise" });
   }
   const offers = apps.filter((a) => a.status === "admitted");

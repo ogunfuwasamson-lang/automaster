@@ -14,6 +14,7 @@ export type PlanInput = {
   runnerNote: string | null;
   openQuestions: number;
   essayQuestions?: number; // what the agents need to know before they write (lib/essay-ask)
+  account?: "open" | "made" | null; // their account on the school's site: theirs to make, or made (lib/open-door)
   fee: number | null;
   waiver: string | null;
   deadline: string | null;
@@ -29,6 +30,11 @@ export function planFor(a: PlanInput): PlanStep[] {
 
   steps.push({ key: "research", label: "Check what the programme asks for, and when", who: "agents" });
   if (past(a.status, "shortlisted") || a.essaysTotal) done.add("research");
+
+  // their account on the school's site, made while the essays are written. it holds nothing up until it's signed
+  const waits = a.account === "open" && a.attested && !submitted;
+  if (a.account && !submitted) steps.push({ key: "account", label: "Make your account on their site", who: "you", href: a.attested ? "#portal" : "#account" });
+  if (a.account === "made") done.add("account");
 
   // a school that asks for no essays has nothing to write or read (lib/no-essays): it's ready with none
   const none = !a.essaysTotal && past(a.status, "preparing");
@@ -50,7 +56,7 @@ export function planFor(a: PlanInput): PlanStep[] {
 
   if (a.openQuestions > 0 && !submitted) steps.push({ key: "questions", label: `Answer ${a.openQuestions} question${a.openQuestions === 1 ? "" : "s"} the form asks`, who: "you", href: "#questions" });
 
-  const stuck = a.runnerStatus === "needs_you" && !submitted;
+  const stuck = a.runnerStatus === "needs_you" && !submitted && !waits;
   steps.push({ key: "submit", label: "Fill in the form and send it", who: stuck ? "you" : "agents", detail: stuck ? (a.runnerNote ?? "your agents need you on the form") : a.runnerStatus === "running" ? "on the form now" : undefined, href: "#portal" });
   // sent, by the agents or by the applicant's own hand: nothing before the school's answer is left to do
   if (submitted) for (const k of ["research", "write", "approve", "sign", "submit"]) done.add(k);
@@ -59,10 +65,11 @@ export function planFor(a: PlanInput): PlanStep[] {
   if (["admitted", "accepted", "declined", "rejected", "waitlisted", "withdrawn"].includes(a.status)) done.add("decision");
 
   // the first step not done is the one happening now. a fee waiver runs alongside, so it never holds the line
+  const beside = (key: string) => key === "waiver" || (key === "account" && !waits);
   let nowGiven = false;
   return steps.map((st) => {
     if (done.has(st.key)) return { ...st, state: "done" as const };
-    if (!nowGiven && st.key !== "waiver") {
+    if (!nowGiven && !beside(st.key)) {
       nowGiven = true;
       return { ...st, state: "now" as const };
     }

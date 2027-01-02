@@ -21,7 +21,7 @@ export const aiApplyForMe: Guide = {
 - **Shortlist**: read each programme's official pages (requirements, deadlines, fees, funding) and match them to your profile.
 - **Essays**: draft statements and short answers from facts you've confirmed, for you to rewrite in your own words.
 - **Emails**: ask admissions offices for fee waivers, and remind your referees.
-- **Portals**: create your account, fill in every page from your profile, upload your documents, and stop at the fee.
+- **Portals**: sign in with the account you make, fill in every page from your profile, upload your documents, and stop at the fee.
 
 ## What stays yours
 
@@ -401,7 +401,7 @@ export const slate: Guide = {
 
 ## Ivyward and Slate
 
-[Ivyward](/) works on Slate portals. It creates the account, reads the PIN from your connected Gmail, fills in each section, registers your recommenders, and stops for the fee. Where Slate's bot check blocks cloud browsers, the Ivyward extension finishes in your own Chrome.
+[Ivyward](/) works on Slate portals. You make the account with the email and password it gives you, and type in the PIN Slate emails you. Then it fills in each section, registers your recommenders, and stops for the fee. Where Slate's bot check blocks cloud browsers, the Ivyward extension finishes in your own Chrome.
 `,
   faq: [
     ["Do I need a separate Slate account for each university?", "Yes. Each university runs its own Slate, with its own login."],

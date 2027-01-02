@@ -3,7 +3,7 @@ import { TellAgents } from "./tell-agents";
 import { useState, type ComponentProps, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Check, Copy, ExternalLink, Eye, Info, Laptop, MessageSquare, MonitorPlay, Pause, Play, Send, Smartphone } from "lucide-react";
+import { Check, ExternalLink, Info, Laptop, MessageSquare, MonitorPlay, Pause, Play, Send, Smartphone } from "lucide-react";
 import { toast } from "sonner";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
@@ -15,6 +15,7 @@ import { PortalProgress, type ProgressTone } from "@/components/runner/portal-pr
 import { askExtension, useExtension } from "@/components/runner/use-extension";
 import { formWords } from "@/lib/form-words";
 import type { Stage } from "@/lib/portal-progress";
+import { AccountSteps } from "./account-steps";
 import { LoginCard, type Login } from "./login-card";
 
 
@@ -433,7 +434,7 @@ export function RunnerPanel(props: {
 
       {aboutOpen && (
         <p className="text-sm leading-relaxed text-muted">
-          They find the application form and check it&apos;s the real one, create your account with your email, fill each section from your profile, upload your approved essays and documents, tick the certification with the statement you signed
+          They find the application form and check it&apos;s the real one, sign in with your account there, fill each section from your profile, upload your approved essays and documents, tick the certification with the statement you signed
           {attested ? "" : " (sign it first)"}, and submit. You&apos;re only asked when a site shows a bot check, wants the {fee ? `$${fee} ` : ""}fee paid, or asks something your profile doesn&apos;t answer. Anything else that goes wrong on a site is ours to fix.
         </p>
       )}
@@ -538,66 +539,5 @@ function QuietButton({ muted = false, danger = false, className = "", ...rest }:
       className={`inline-flex min-h-11 items-center gap-2 rounded-full px-2 text-[15px] underline-offset-4 hover:underline disabled:opacity-45 ${danger ? "font-medium text-stop" : muted ? "text-muted hover:text-foreground" : "text-foreground"} ${className}`}
       {...rest}
     />
-  );
-}
-
-// the account the applicant creates themselves: where, and exactly which email and password, with copy buttons
-function AccountSteps({ school, signupUrl, email, login, reveal, copy, hasLogin }: { school: string; signupUrl: string | null; email: string | null; login: Login | null; reveal: () => Promise<Login | null>; copy: (t: string, what: string) => void; hasLogin: boolean }) {
-  const num = (n: number) => <span className="grid size-7 shrink-0 place-items-center rounded-full bg-surface text-[14.5px] font-semibold text-signal">{n}</span>;
-  return (
-    <ol className="-mt-1 divide-y divide-signal/20">
-      <li className="flex flex-wrap items-center gap-3 pb-3">
-        {num(1)}
-        <span className="min-w-0 flex-1 basis-52 text-[16px] font-semibold">Open {school}&apos;s sign-up page</span>
-        {signupUrl ? (
-          <ButtonLink href={signupUrl} external variant="secondary" className="max-sm:ml-10">
-            Open sign-up page <ExternalLink className="size-3.5" aria-hidden />
-          </ButtonLink>
-        ) : null}
-      </li>
-      <li className="flex gap-3 py-3">
-        {num(2)}
-        <div className="min-w-0 flex-1 space-y-2">
-          <span className="block text-[16px] font-semibold">Use this email</span>
-          {/* the email isn't a secret: shown as it is */}
-          <CopyRow value={login?.email ?? email} hidden={!login && !email} onShow={reveal} onCopy={(v) => copy(v, "Email")} label="email" disabled={!hasLogin} />
-        </div>
-      </li>
-      <li className="flex gap-3 pt-3">
-        {num(3)}
-        <div className="min-w-0 flex-1 space-y-2">
-          <span className="block text-[16px] font-semibold">And this password</span>
-          <CopyRow value={login?.password ?? null} hidden={!login} onShow={reveal} onCopy={(v) => copy(v, "Password")} label="password" mono disabled={!hasLogin} />
-          <span className="block text-[15px] text-muted">Made one before with another password? Change it on {school}&apos;s site to this one.</span>
-        </div>
-      </li>
-    </ol>
-  );
-}
-
-function CopyRow({ value, hidden, onShow, onCopy, label, mono = false, disabled = false }: { value: string | null; hidden: boolean; onShow: () => Promise<Login | null>; onCopy: (v: string) => void; label: string; mono?: boolean; disabled?: boolean }) {
-  if (disabled) return <span className="block text-[15px] text-muted">Shown here once the agents have made it. Refresh in a minute.</span>;
-  return (
-    <span className="flex h-[52px] items-center gap-1.5 rounded-2xl bg-[var(--quiet)] pl-4 pr-1.5">
-      <span className={`min-w-0 flex-1 truncate text-[15px] ${mono ? "font-mono tracking-wide" : ""}`}>{hidden ? "••••••••••••" : value}</span>
-      {hidden ? (
-        <button type="button" onClick={() => void onShow()} className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-[15px] font-semibold hover:bg-soft">
-          <Eye className="size-3.5" aria-hidden />
-          Show
-        </button>
-      ) : null}
-      <button
-        type="button"
-        onClick={async () => {
-          const v = value ?? (label === "email" ? (await onShow())?.email : (await onShow())?.password);
-          if (v) onCopy(v);
-        }}
-        className="inline-flex h-10 items-center gap-1.5 rounded-full bg-soft px-3.5 text-[15px] font-semibold hover:bg-soft-line/70"
-        aria-label={`Copy ${label}`}
-      >
-        <Copy className="size-3.5" aria-hidden />
-        Copy
-      </button>
-    </span>
   );
 }

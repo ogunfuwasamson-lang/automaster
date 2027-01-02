@@ -14,6 +14,7 @@ import { counted } from "@/lib/caught";
 import { noEssays } from "@/lib/no-essays";
 import { unmatched } from "@/lib/essay-questions";
 import { closeAsks } from "@/lib/essay-ask";
+import { askForAccount } from "@/lib/school-account";
 
 // signing an application: the applicant's attestation (lib/attest) over every piece as it stands now. the website's
 // "Approve and sign" (api/applications/[id]/status) and WhatsApp's "Sign" button (lib/whatsapp-sign) both land here.
@@ -82,7 +83,11 @@ export async function approvePacket(
     .eq("id", id);
   if (error) return { ok: false, error: error.message };
   const runner = grant?.mode === "auto";
-  if (runner) await queueRunner(uid, id);
+  if (runner) {
+    await queueRunner(uid, id);
+    // no account on the school's site yet: that's the next step, and it's theirs (lib/school-account)
+    await askForAccount(uid, id).catch(counted("signing", false));
+  }
   await closeAsks(uid, id).catch(counted("signing", undefined));
   await resolve(uid, new RegExp(`^review(-due)?:${id}`)).catch(counted("signing", undefined));
   const { count: waiting } = await db.from("applications").select("id", { count: "exact", head: true }).eq("user_id", uid).eq("status", "ready_for_review").neq("id", id);

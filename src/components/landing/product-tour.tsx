@@ -37,7 +37,7 @@ export const VIEWS = [
     nav: "Application forms",
     Icon: ClipboardList,
     title: "Application forms, filled for you",
-    line: "Agents find each school's online application, create your account, fill every page and upload your documents. Nothing is submitted without your approval.",
+    line: "Agents find each school's online application, sign in with your account, fill every page and upload your documents. Nothing is submitted without your approval.",
     href: "/features/application-forms",
     more: "See how application forms work",
     path: "Northfield · online application",

@@ -13,6 +13,7 @@ const LABEL: Record<string, string> = {
   "packet.approved": "You signed the application packet",
   "runner.moved_to_chrome": "Moved to your Chrome",
   "runner.account_created": "Portal account created",
+  "runner.account_made": "You made the account on the school's site",
   "runner.submitted": "Submitted on the portal",
   "runner.answers_changed": "The portal shortened or changed some answers",
   "fee_waiver.granted": "Application fee waived",

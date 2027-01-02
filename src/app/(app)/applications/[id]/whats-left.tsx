@@ -41,7 +41,7 @@ export function WhatsLeft({ steps }: { steps: PlanStep[] }) {
           );
           return (
             <li key={s.key} aria-current={s.state === "now" ? "step" : undefined}>
-              {s.href && s.state === "now" && mine ? (
+              {s.href && mine && (s.state === "now" || s.key === "account") ? (
                 <Link href={s.href} className="group block">
                   {body}
                 </Link>

@@ -9,7 +9,7 @@ import { cleanLabel } from "@/lib/labels";
 import { nextLimit, TOO_LARGE } from "@/lib/upload-limits";
 import { NEVER_FILL } from "@/lib/never-fill";
 import { type EngineDeps, type EngineState, type Outcome, type Snapshot } from "@/lib/engine-types";
-import { ADD_ANOTHER, APPLY_STRONG, bestApply, CHANGE_PW, classify, clean, CLOSED, confirmationNumber, couldBeSubmitted, CREATE, CREATE_LOOSE, CREATE_SUBMIT, DEAD_END, DOWN, EMAIL_EXISTS, FINAL, FORGOT, goesSomewhere, goingRound, here, IDP_HOST, insideApplication, insideForm, isBlank, isBlockPage, isCodeBox, isSignIn, LEAD_PAGE, LOCKED, lockMinutes, LOGIN_LINK, LOGIN_REFUSED, missingNote, namedButton, NEXT, nextSection, offSite, onApplicationSite, PDF_ONLY, realFields, REGISTER_PAGE, risky, saysAlreadySubmitted, SEC_A, SEC_Q, SECURITY_QA, SIGNIN, START, stepOf, USERNAME_TAKEN, VERIFY_BTN, withNumber, WRONG_PROGRAM } from "@/lib/engine-words";
+import { failedTries, movedBy, TRIES, ADD_ANOTHER, APPLY_STRONG, bestApply, CHANGE_PW, classify, clean, CLOSED, confirmationNumber, couldBeSubmitted, CREATE, CREATE_LOOSE, CREATE_SUBMIT, DEAD_END, DOWN, EMAIL_EXISTS, FINAL, FORGOT, goesSomewhere, goingRound, here, IDP_HOST, insideApplication, insideForm, isBlank, isBlockPage, isCodeBox, isSignIn, LEAD_PAGE, LOCKED, lockMinutes, LOGIN_LINK, LOGIN_REFUSED, missingNote, namedButton, NEXT, nextSection, offSite, onApplicationSite, PDF_ONLY, realFields, REGISTER_PAGE, risky, saysAlreadySubmitted, SEC_A, SEC_Q, SECURITY_QA, SIGNIN, START, stepOf, USERNAME_TAKEN, VERIFY_BTN, withNumber, WRONG_PROGRAM } from "@/lib/engine-words";
 import { click, fillText, frameOf, lookUp, recentDialogs, Redrawn, sleep, snap } from "@/lib/engine-acts";
 import { hasAnswer, acceptTerms, applyFills, applyList, ask, checkBeforeNext, dateRedo, securityQuestions, uploadByType, valueOf } from "@/lib/engine-fill";
 import { unfold } from "@/lib/engine-controls";
@@ -89,6 +89,9 @@ export async function runEngine(page: Page, deps: EngineDeps, state: EngineState
   const end = Date.now() + budgetMs;
   // a Submit pressed before this run, with no confirmation since (a confirmation ends the application's runs)
   state.submitEarlier = !!state.submitClicked;
+  state.seen = [];
+  state.tries = {};
+  state.still = 0;
   // a page that redraws a box mid-fill starts the pass again from a fresh look, a few times at most
   for (let i = 0; i < 8; i++) {
     try {
@@ -97,6 +100,7 @@ export async function runEngine(page: Page, deps: EngineDeps, state: EngineState
       // won't move on", three one-minute looks for an email ended the run as "the portal didn't accept this page", the
       // commonest stop of all (33 in the six weeks to 22 dec 2026)
       if (r.outcome.kind === "wait") {
+        state.waits = (state.waits ?? 0) + 1;
         state.samePageCount = 0;
         state.lastFingerprint = undefined;
       }
@@ -119,7 +123,7 @@ async function runPass(page: Page, deps: EngineDeps, state: EngineState, budgetM
     state.totalSteps = (state.totalSteps ?? 0) + 1;
     // one run ends at 150 steps and the next carries on straight away; only a portal that never ends stops for good
     if (state.steps > 150) return { outcome: { kind: "continue", note: "continuing on the next pages" }, state, filled };
-    if (state.totalSteps > 1500) return { outcome: { kind: "needs_you", reason: "stuck", note: "the agents have been through this portal hundreds of pages without finishing; please check where it stands" }, state, filled };
+    if (state.totalSteps > 500) return { outcome: { kind: "needs_you", reason: "stuck", note: "the agents have been through this portal hundreds of pages without finishing; please check where it stands" }, state, filled };
     await page.waitForLoadState("domcontentloaded").catch(() => {});
     await sleep(800);
     let s = await snap(page);
@@ -200,13 +204,22 @@ async function runPass(page: Page, deps: EngineDeps, state: EngineState, budgetM
     if (alertText && !(state.navHistory ?? []).at(-1)?.startsWith("the page said:")) state.navHistory = [...(state.navHistory ?? []), `the page said: ${alertText.slice(0, 200)}`].slice(-12);
     state.samePageCount = s.fingerprint === state.lastFingerprint ? (state.samePageCount ?? 0) + 1 : 0;
     state.lastFingerprint = s.fingerprint;
-    // going round a few pages with the same boxes empty each time: ask about those boxes (or hand over) instead
+    const thisPage = `${pageKey(s.url, s.title)}|${(s.fingerprint ?? "").slice(0, 80)}`;
+    if (!state.seen?.includes(thisPage)) state.seen = [...(state.seen ?? []), thisPage].slice(-200);
+    const moved = movedBy(state);
+    const look = `${moved}|${s.fields.length}|${(s.errors ?? []).join(";").slice(0, 200)}|${s.buttons.map((b) => clean(b.label)).join("/").slice(0, 800)}`;
+    state.still = state.samePageCount && look === state.lastLook ? (state.still ?? 0) + 1 : 0;
+    state.lastLook = look;
+    // going round a few pages with the same boxes empty each time, or back on one for the third time with nothing moved: ask
+    // about those boxes (or hand over) instead
     if (s.fingerprint && state.samePageCount === 0) {
       const at = `${s.fingerprint.slice(0, 80)}#${s.fields.length}`;
+      state.tries = failedTries(state.tries ?? {}, at, moved);
+      const spent = state.tries[at].n >= TRIES;
       state.ring = [...(state.ring ?? []), at].slice(-12);
       const keep = new Set(state.ring);
       state.ringFields = Object.fromEntries(Object.entries({ ...(state.ringFields ?? {}), [at]: s.fields.slice(0, 8).map((f) => ({ label: f.label, type: f.type, options: f.options?.slice(0, 40), required: f.required })) }).filter(([k]) => keep.has(k)));
-      const round = goingRound(state.ring);
+      const round = goingRound(state.ring) ?? (spent ? [at] : null);
       const mark = round?.join("|");
       if (round && mark && !(state.roundsAsked ?? []).includes(mark)) {
         state.roundsAsked = [...(state.roundsAsked ?? []), mark].slice(-6);
@@ -219,8 +232,11 @@ async function runPass(page: Page, deps: EngineDeps, state: EngineState, budgetM
           return { outcome: { kind: "needs_you", reason: "question", note: questionNote(state).slice(0, 290) }, state, filled };
         }
         const names = left.map((f) => cleanLabel(f.label, f.options).slice(0, 50)).filter(Boolean);
+        if (round.length === 1) return { outcome: { kind: "needs_you", reason: "stuck", note: `three tries, and ${s.title ? `"${clean(s.title).slice(0, 60)}"` : "the same page"} came back each time${names.length ? `; still empty there: ${[...new Set(names)].slice(0, 4).join("; ")}` : ""}. Open the portal and do that page yourself, then choose Try again` }, state, filled };
         return { outcome: { kind: "needs_you", reason: "stuck", note: `the portal keeps going round ${round.length} sections without finishing${names.length ? `; still empty there: ${[...new Set(names)].slice(0, 4).join("; ")}` : ""}. Open the portal, complete those, then choose Try again` }, state, filled };
       }
+      // asked about those boxes before, and it's going round all the same
+      if (spent) return { outcome: { kind: "needs_you", reason: "stuck", note: "three tries, and the same page came back each time. Open the portal and do that page yourself, then choose Try again" }, state, filled };
     }
     // a sign-up form that won't move even though everything is filled: the portal blocks automated sign-ups.
     // the applicant creates the account once (with our generated password); we sign in from then on.
@@ -330,7 +346,7 @@ async function runPass(page: Page, deps: EngineDeps, state: EngineState, budgetM
       // a field the profile has a value for isn't a question for the applicant: the portal just didn't take it
       const notTaken = stillEmpty.filter((f) => hasAnswer(deps, state, f));
       stillEmpty = stillEmpty.filter((f) => !notTaken.includes(f));
-      if (notTaken.length && !stillEmpty.length && state.samePageCount < 6) {
+      if (notTaken.length && !stillEmpty.length && state.samePageCount < 6 && (state.still ?? 0) <= TRIES) {
         const o = await stuckStep(page, deps, s, state, `these fields have the applicant's details but the page didn't keep them (they may be locked until an earlier section is finished, or need a different control): ${notTaken.map((f) => cleanLabel(f.label, f.options).slice(0, 40)).join("; ")}`, { kind: "needs_you", reason: "stuck", note: `the portal won't take ${notTaken.map((f) => cleanLabel(f.label, f.options).slice(0, 30)).slice(0, 3).join(", ")} yet; it may need an earlier section finished first` });
         if (o) return { outcome: o, state, filled };
         continue;
@@ -342,7 +358,8 @@ async function runPass(page: Page, deps: EngineDeps, state: EngineState, budgetM
       const net = (s.errors ?? []).length ? [] : ((await deps.netErrors?.().catch(() => [])) ?? []);
       const err = [...(s.errors ?? []), ...net.map((x) => `(server) ${x}`)].join("; ").slice(0, 200);
       const stop: Outcome = { kind: "needs_you", reason: fix ? "question" : "stuck", note: fix || (err ? `the portal says: ${err}` : req.length ? `the portal wants: ${req.slice(0, 3).join("; ")}` : "the portal didn't accept this page") };
-      if (fix || state.samePageCount >= 6) return { outcome: stop, state, filled };
+      // three tries the usual way and one closer look: past that, the same page looking the same isn't tried again
+      if (fix || state.samePageCount >= 6 || (state.still ?? 0) > TRIES) return { outcome: stop, state, filled };
       // the usual moves aren't working on this page: let the navigator look at it
       const o = await stuckStep(page, deps, s, state, `the same page came back ${state.samePageCount} times after the usual steps${err ? `; the portal shows: ${err}` : ""}`, stop);
       if (o) return { outcome: o, state, filled };

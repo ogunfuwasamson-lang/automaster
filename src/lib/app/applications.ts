@@ -19,6 +19,7 @@ import { BASICS, basicField, basicsToAsk } from "@/lib/form-basics";
 import { canReadMail } from "@/lib/gmail";
 import { instructions } from "@/lib/instructions";
 import { stepsOf } from "@/lib/home-screen";
+import { CONFIRM, doorOf, madeIt } from "@/lib/open-door";
 import { noEssays } from "@/lib/no-essays";
 import type { PortalDetails } from "@/lib/portal-fields";
 import { onTheirDevice, ourSide, portalLines, portalSentence, yourTurn, type RunView } from "@/lib/portal-progress";
@@ -250,6 +251,7 @@ export async function applicationView(auth: Auth, id: string) {
   const brief = a.artifacts.find((x) => x.kind === "strategy");
   const planText = brief?.artifact_versions.find((v) => v.version === brief.current_version)?.content ?? null;
   const planning = busy.some((j) => j.agent === "strategist");
+  const door = doorOf({ status: a.status, closed: before && (!!closed || (days !== null && days < 0)), award, school: school.short, st });
   const other = yourTurn(view) && !["credits", "unpaid"].includes(st.reason ?? "");
 
   return {
@@ -300,6 +302,9 @@ export async function applicationView(auth: Auth, id: string) {
           mail: mailOk,
         }
       : null,
+    // their account on the school's site, theirs to make while the essays are written (lib/open-door). what to make it with
+    // comes from POST /api/applications/{id}/account, never from here
+    door: before ? { ...(door ? { site: door.site, url: door.url, confirm: door.confirm && CONFIRM[door.confirm] } : { site: null, url: null, confirm: null }), made: madeIt(st) } : null,
     // needed before it can go: only shown once nothing else on the form is waiting for them
     credits: pay && pay.kind !== "request" && !other ? { kind: pay.kind, label: pay.label, note: pay.note } : null,
     sign: ["preparing", "ready_for_review"].includes(a.status) && left === 0 && (essays.length > 0 || a.status === "ready_for_review"),
@@ -526,6 +531,7 @@ const HAPPENED: Record<string, string> = {
   "runner.moved_to_chrome": "Moved to your Chrome",
   "runner.moved_to_phone": "Moved to your phone",
   "runner.account_created": "Your account was made on their site",
+  "runner.account_made": "You made your account on their site",
   "runner.submitted": "Sent, with your signature",
   "runner.answers_changed": "Their form changed some answers",
   "fee_waiver.granted": "The application fee was waived",

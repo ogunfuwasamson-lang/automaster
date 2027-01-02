@@ -16,7 +16,7 @@ const DOES = [
   "Builds a shortlist of bachelor's, master's, MBA and PhD programmes in the regions you choose, keeping the ones you can realistically get into",
   "Finds scholarships, assistantships and application fee waivers by every eligibility hook in your profile, not just nationality",
   "Drafts essays and statements of purpose from facts in your own profile and documents, and flags any claim you couldn't back up",
-  "Creates your account on each university's online application form, fills in every page and uploads your documents",
+  "Gives you what you need to make your account on each university's application form, then fills in every page and uploads your documents",
   "Asks you when an application form needs something your profile doesn't cover, saves the answer and reuses it for every other school",
   "Emails schools for fee waivers and, after admission, for merit reconsideration and assistantships, once you approve each email",
   "Reads school replies in your connected Gmail and acts on them: verification codes, interview invitations, missing documents",

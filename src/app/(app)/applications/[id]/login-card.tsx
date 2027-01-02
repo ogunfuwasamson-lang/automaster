@@ -4,7 +4,7 @@ import { Copy, Eye, KeyRound } from "lucide-react";
 
 export type Login = { host: string; email: string; password: string; answers?: string[] };
 
-// the login the agents made for this school: one quiet row until they ask to see it
+// their login for this school's site, whoever made it: one quiet row until they ask to see it
 export function LoginCard({ school, login, reveal, copy }: { school: string; login: Login | null; reveal: () => Promise<Login | null>; copy: (t: string, what: string) => void }) {
   return (
     <div className="rounded-[22px] bg-soft text-[15.5px] [--quiet:var(--surface)]">
@@ -53,7 +53,7 @@ export function LoginCard({ school, login, reveal, copy }: { school: string; log
             <Link href="/logins" className="mr-1 font-semibold text-brand hover:underline">
               All your logins.
             </Link>
-            The agents made this account for you. Change the password on the site once you&apos;ve submitted, if you like.
+            Keep it: you sign in with it for their answer. Change the password on the site once you&apos;ve sent your application, if you like.
           </dd>
         </dl>
       ) : null}

@@ -61,7 +61,7 @@ UK universities often run rolling admissions, so applying early improves your ch
 
 ## How Ivyward helps
 
-Ivyward runs this whole sequence for you. Its agents build the shortlist, track every deadline, draft your statements from your own record and check every claim, ask for fee waivers, create your account on each school's application form and fill in every page. You review and sign each application before it's submitted.
+Ivyward runs this whole sequence for you. Its agents build the shortlist, track every deadline, draft your statements from your own record and check every claim, ask for fee waivers, and fill in every page of each school's form once you've made your account there. You review and sign each application before it's submitted.
 `,
   faq: [
     ["How early should I start applying for a master's abroad?", "About 12 months before the course starts. For September 2027, start in summer 2026; several big scholarships close in October 2026."],

@@ -28,7 +28,8 @@ runbook is [scripts/funding/README.md](scripts/funding/README.md).
 | recon | instant matches from the checked library, then shortlist research; one rule for which deadline is yours, rechecked every night | live |
 | writing | a plan that looks for the school's own question first, a few questions to the applicant, then the writer and the red team; tailored CVs that can only use the applicant's own facts | live |
 | closer | fee waivers, post-admission funding, outreach; sends through the applicant's Gmail | live |
-| cloud runner | finds the application form, creates the account, fills, uploads and submits signed packets from our servers | live |
+| the applicant's account | each school's form is found while the essays are being written, and the applicant makes their account there: the link, their email and a password that fits the site's rules, in two minutes. no model is asked, so it goes on while the AI is paused | live |
+| cloud runner | signs in with that account, fills, uploads and submits signed packets from our servers. three failed tries on one page end a run | live |
 | send it yourself | a page for every signed application: each answer in the order forms ask for it, one tap to copy, the essays, and the files made small enough. nobody has to wait while a school's site turns our computers away | live |
 | chrome extension | the same engine in the applicant's own browser, for people without the app or who prefer a computer; on the Chrome Web Store since 2 nov 2026 | live |
 | home | opens with the one thing that's yours today, in that school's colours, for every stage from the first match to the days before the first class; then what else waits for you, what the agents and the schools have, what's new, and the road to the first day. the agents have a page of their own (`/agents`, with the stop button), and so does the whole road (`/journey`). it says so when the agents are resting on our side. morning email | live |
@@ -237,11 +238,18 @@ cars and events; without it they fall back to search links.
 nothing to install. when the applicant signs a packet, `runner.run` jobs (only claimed by `/api/runner/work`, the
 function with a full chromium) drive the application form from our servers:
 
-- `runner.find_portal` researches the official application url if we don't have it, and checks it's really where
-  this applicant's application starts (`lib/portal-check.ts`).
+- the applicant opens the door: `runner.find_form` finds each school's form while the essays are being written (links
+  already checked, then a walk through the school's own pages; no model, twenty applications every half hour, the nearest
+  closing date first), and the application page gives them the sign-up link, their email and a password to make the account
+  with (`lib/school-account.ts`, `lib/open-door.ts`). signed with no account there yet, it waits for them: no browser is
+  sent to a sign-up page first.
+- `runner.find_portal` is the same search with a model behind it, for a form that wasn't found that way. both check it's
+  really where this applicant's application starts (`lib/portal-check.ts`).
 - `cloud-engine.ts` (with `engine-words.ts`, `engine-fill.ts`, `engine-nav.ts` and `engine-look.ts`) classifies each page (login, sign-up, verification, form, captcha, payment, confirmation) and acts,
   with a short playbook for the common application systems (`lib/portal-platforms.ts`).
-- sign-up uses the applicant's email and a generated password that fits the site's rules, kept aes-gcm encrypted in
+- three failed tries on one page end the run (`failedTries()` in `lib/engine-words.ts`): a page that comes back with nothing
+  moved since it was last in view. 500 steps end an application's runs for good.
+- the login is the applicant's email and a generated password that fits the site's rules, kept aes-gcm encrypted in
   `portal_accounts`; the applicant can reveal it on the application page (Logins) and change it later.
 - verification codes and links are read from the applicant's Gmail (or an email they paste in), matched to the portal's
   domain. sign-up pages that check the address with a code first (`emailCodeStep()`) are worked through too.

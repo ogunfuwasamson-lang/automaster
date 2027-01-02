@@ -7,7 +7,7 @@ import { platformOf, type Platform } from "@/lib/portal-platforms";
 export type Verdict = "signin" | "signup" | "application" | "platform" | "info" | "missing" | "unknown";
 export const ACCEPT = new Set<Verdict>(["signin", "signup", "application", "platform"]);
 
-const strip = (html: string) =>
+export const pageText = (html: string) =>
   html
     .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<noscript[\s\S]*?<\/noscript>/gi, " ")
     .replace(/<[^>]+>/g, " ")
@@ -33,7 +33,7 @@ export function portalVerdict(url: string, html: string | null): { verdict: Verd
   } catch {
     return { verdict: "unknown", platform: null };
   }
-  const text = html ? strip(html).slice(0, 20000) : "";
+  const text = html ? pageText(html).slice(0, 20000) : "";
   const platform = platformOf(url, text);
   if (!html) return { verdict: APP_HOSTS.test(host) ? "platform" : "unknown", platform };
   const pw = (html.match(/<input[^>]+type\s*=\s*["']?password/gi) ?? []).length;
@@ -72,6 +72,10 @@ const FOR: Record<Exclude<Level, "other">, RegExp> = {
   doctoral: /\b(doctoral|ph\.?d|doctorate|pgr|postgraduate research|research degrees?)\b/i,
 };
 const ELSEWHERE = /\b(exchange|visiting|study abroad (students|programme)|erasmus incoming|short courses?|summer school|continuing education|executive education|alumni|staff|employees?)\b|dutch[- ]diploma|domestic (students|applicants)|home (students|applicants)|(eu|eea)[- ]students only/i;
+
+// a link kept for one kind of programme, on the way to another: "hecparis.my.site.com/mba" came up for a doctorate
+const MBA = /(^|[/.\-_=])mba([/.\-_&?#]|$)/i;
+export const otherProgramme = (url: string, programme: string): boolean => MBA.test(url.replace(/^https?:\/\//i, "")) && !/\bm\.?b\.?a\b|business administration/i.test(programme);
 
 export function wrongAudience(text: string, level: Level): boolean {
   let raw = text;

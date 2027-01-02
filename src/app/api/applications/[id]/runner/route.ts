@@ -8,6 +8,7 @@ import { enqueue } from "@/lib/queue";
 import { after } from "next/server";
 import { kick } from "@/lib/kick";
 import { waitForPhone } from "@/lib/phone";
+import { accountMade } from "@/lib/school-account";
 import type { RunnerState } from "@/lib/runner-state";
 
 export const runtime = "nodejs";
@@ -95,7 +96,9 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   if (parsed.data.action === "queue") {
     if (app.status !== "packet_approved") return NextResponse.json({ error: "approve the packet first" }, { status: 400 });
     if (parsed.data.portal_url && !/^https:\/\//.test(parsed.data.portal_url)) return NextResponse.json({ error: "portal link must start with https://" }, { status: 400 });
-    const { data: cur } = await db.from("applications").select("portal_url").eq("id", id).single();
+    const { data: cur } = await db.from("applications").select("portal_url, runner_status, runner_state").eq("id", id).single();
+    // "I've made the account": the agents sign in with it and never press "Create account" there
+    if (cur?.runner_status === "needs_you" && (cur.runner_state as { reason?: string } | null)?.reason === "account" && !parsed.data.portal_url) await accountMade(auth.user.id, id);
     const changed = (!!parsed.data.portal_url && parsed.data.portal_url !== cur?.portal_url) || !!parsed.data.find_portal_again;
     if (parsed.data.portal_url) await db.from("applications").update({ portal_url: parsed.data.portal_url }).eq("id", id);
     else if (parsed.data.find_portal_again) await db.from("applications").update({ portal_url: null }).eq("id", id);

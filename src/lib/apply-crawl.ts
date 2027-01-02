@@ -3,7 +3,8 @@
 // browser and no model, so it's cheap enough to try before (and after) a web search.
 import { looksLikePortal, normalizeUrl } from "@/lib/portal-url";
 import { noSuchHost, safeFetch } from "@/lib/net-guard";
-import { ACCEPT, portalVerdict, wrongAudience, type Level, type Verdict } from "@/lib/portal-check";
+import { ACCEPT, pageText, portalVerdict, wrongAudience, type Level, type Verdict } from "@/lib/portal-check";
+import { joins } from "@/lib/open-door";
 
 const STRONG = /\b(apply (now|online|here|today|directly)|start (your |an |my |a new )?application|begin (your |an )?application|online application|application (portal|form|system)|apply (via|through|using)|submit (an |your )?application|create (an )?account|apply for (this|the) (course|program(me)?))\b/i;
 const MEDIUM = /\b(how to apply|apply|applying|application process|admissions?|entry requirements)\b/i;
@@ -79,22 +80,23 @@ export async function fetchPage(url: string): Promise<string | null> {
 export const gone = (status: number | null) => status === 404 || status === 410;
 
 // is this the start of an application? the page itself is read (lib/portal-check); a page that can't be fetched
-// counts only on an application system's own address, and never when the server says it doesn't exist
-export async function checkPortal(url: string): Promise<{ ok: boolean; verdict: Verdict; platform: string | null }> {
+// counts only on an application system's own address, and never when the server says it doesn't exist. join: a new
+// applicant can make an account there (lib/open-door)
+export async function checkPortal(url: string): Promise<{ ok: boolean; verdict: Verdict; platform: string | null; join?: boolean }> {
   const { html, status } = await fetchPageWithStatus(url);
   if (gone(status)) return { ok: false, verdict: "missing", platform: null };
   // no such site: a search answered with an address that was made up ("imperialuk.elluciancrmrecruit.com", 6 dec 2026).
   // it looked like an application system by its name, so it was accepted, and the run failed on it
   if (!html && status === null && (await noSuchHost(url))) return { ok: false, verdict: "missing", platform: null };
   const v = portalVerdict(url, html);
-  return { ok: ACCEPT.has(v.verdict) || (v.verdict === "unknown" && looksLikePortal(url) && !/^www\./i.test(new URL(url).hostname)), verdict: v.verdict, platform: v.platform };
+  return { ok: ACCEPT.has(v.verdict) || (v.verdict === "unknown" && looksLikePortal(url) && !/^www\./i.test(new URL(url).hostname)), verdict: v.verdict, platform: v.platform, join: joins(url, html ? pageText(html).slice(0, 20_000) : null, v.verdict) };
 }
 
 // breadth-first from the start pages, at most `budget` fetches. returns the application site if one turned up, else
 // the most promising "how to apply" page (still a better place for the browser to start than the brochure page).
 // with a level, links meant for another kind of applicant (another degree, exchange students, a home diploma) are
 // passed over; a link that looks like a portal is opened and read before it's believed
-export async function crawlForApply(starts: string[], budget = 10, level?: Level): Promise<{ portal: string | null; best: ApplyLink | null; visited: number; verdict?: Verdict; platform?: string | null }> {
+export async function crawlForApply(starts: string[], budget = 10, level?: Level): Promise<{ portal: string | null; best: ApplyLink | null; visited: number; verdict?: Verdict; platform?: string | null; join?: boolean }> {
   const queue = starts.map((u) => normalizeUrl(u)).filter((u): u is string => !!u).map((url) => ({ url, depth: 0 }));
   const seen = new Set<string>();
   let best: ApplyLink | null = null;
@@ -110,7 +112,7 @@ export async function crawlForApply(starts: string[], budget = 10, level?: Level
     // the page itself may be the portal (a start link that was one already)
     if (level && depth === 0 && looksLikePortal(url)) {
       const v = portalVerdict(url, html);
-      if (ACCEPT.has(v.verdict)) return { portal: url, best: null, visited: fetched, verdict: v.verdict, platform: v.platform };
+      if (ACCEPT.has(v.verdict)) return { portal: url, best: null, visited: fetched, verdict: v.verdict, platform: v.platform, join: joins(url, pageText(html).slice(0, 20_000), v.verdict) };
     }
     const links = scoreLinks(html, url).filter((l) => !forSomeoneElse(l));
     for (const portal of links.filter((l) => l.portal && l.score >= 10).slice(0, 3)) {
@@ -119,7 +121,7 @@ export async function crawlForApply(starts: string[], budget = 10, level?: Level
       seen.add(portal.url);
       fetched++;
       const c = await checkPortal(portal.url);
-      if (c.ok) return { portal: portal.url, best: portal, visited: fetched, verdict: c.verdict, platform: c.platform };
+      if (c.ok) return { portal: portal.url, best: portal, visited: fetched, verdict: c.verdict, platform: c.platform, join: c.join };
       // a "portal" that is really another information page: read on from it
       if (c.verdict === "info" && depth < 2) queue.push({ url: portal.url, depth: depth + 1 });
     }

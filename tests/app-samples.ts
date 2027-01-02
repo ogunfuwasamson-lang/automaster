@@ -191,6 +191,7 @@ const application: T.Application = {
   fee: { usd: 90, waiver: null, waived: null },
   questions: [],
   form: null,
+  door: null,
   credits: null,
   sign: false,
   basics: [],

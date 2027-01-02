@@ -59,7 +59,7 @@ export default async function UniversityPage({ params }: { params: Promise<{ slu
       : []),
     ...landingFaq(path),
     [`What visa do I need to study at ${u.short}?`, cn.visa],
-    [`Can Ivyward apply to ${u.short} for me?`, `Yes. Ivyward's agents create your account on ${u.short}'s application form, fill in every page from your profile, upload your documents and submit once you've signed the packet. They also ask for an application fee waiver first where ${u.short} allows one.`],
+    [`Can Ivyward apply to ${u.short} for me?`, `Yes. You make your account on ${u.short}'s application form with the link, email and password your agents give you, which takes about two minutes. They sign in, fill in every page from your profile, upload your documents and submit once you've signed. They also ask for an application fee waiver first where ${u.short} allows one.`],
   ];
   const place = COUNTRY_PAGES.find((c) => c.name === u.country);
   const peers = UNIVERSITIES.filter((x) => x.slug !== u.slug && x.country === u.country)
@@ -155,7 +155,7 @@ export default async function UniversityPage({ params }: { params: Promise<{ slu
       <Cta
         photo="shelf"
         title={`Let Ivyward apply to ${u.short} for you`}
-        body={`The agents find the right ${u.short} programme's application form, create your account, fill in every page, upload your documents and ask for a fee waiver first. You review and sign before anything is submitted.`}
+        body={`The agents find the right ${u.short} programme's application form and give you what you need to make your account there. They fill in every page, upload your documents and ask for a fee waiver first. You review and sign before anything is submitted.`}
       />
     </LibraryShell>
   );
