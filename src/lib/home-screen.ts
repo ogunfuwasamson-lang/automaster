@@ -1,3 +1,4 @@
+import type { AheadHome } from "@/lib/ahead";
 import type { Decision } from "@/lib/app/decide";
 import type { Ask } from "@/lib/app/home";
 import type { Look } from "@/lib/app/looks";
@@ -77,6 +78,7 @@ export type HomeInput = {
   didToday: number;
   report: { id: string; headline: string } | null;
   coming: Coming[];
+  ahead?: AheadHome | null; // the visa and the money, before there's an offer (lib/ahead)
   notes: Note[];
 };
 
@@ -363,7 +365,9 @@ function datesPart(i: HomeInput): Part[] {
   const closing = i.apps
     .filter((a) => a.day && a.days !== null && a.days >= 0 && a.turn !== "school" && a.status !== "accepted")
     .map((a) => ({ day: a.day!, row: { key: `closes:${a.id}`, title: `${a.school.short} closes`, detail: a.programme, picture: { day: a.day! }, side: null, href: `/applications/${a.id}` } as Row }));
-  const rows = [...open, ...[...events, ...closing].sort((a, b) => a.day.localeCompare(b.day)).map((x) => x.row)].slice(0, 3);
+  // worked back from a guess at the first day, so it says "by late April" and never a day of its own
+  const visa = (i.ahead?.soon ?? []).map((s) => ({ day: s.day, row: { key: `ahead:${s.key}`, title: s.title, detail: s.when, picture: { thing: s.key === "visa.funds" ? "coins" : s.key === "travel.flight" ? "plane" : "passport" }, side: null, href: "/journey#ahead" } as Row }));
+  const rows = [...open, ...[...events, ...closing, ...visa].sort((a, b) => a.day.localeCompare(b.day)).map((x) => x.row)].slice(0, 3);
   return rows.length ? [{ id: "dates", title: "Next dates", slot: "third", brief: true, rows }] : [];
 }
 function awardsPart(i: HomeInput): Part[] {
@@ -388,6 +392,7 @@ const howPart = (i: HomeInput): Part[] =>
 function idlePart(i: HomeInput, asks: Ask[]): Part[] {
   const rows: Row[] = [
     ...littleRows(i, asks).slice(0, 2),
+    ...(i.ahead ? [{ key: "ahead", title: i.ahead.title, detail: i.ahead.line, picture: { thing: "passport" } as Picture, side: null, href: "/journey#ahead" }] : []),
     ...(i.calendar ? [{ key: "calendar", title: "Put your dates on your calendar", detail: `${i.calendar === 1 ? "One closing date" : `${i.calendar} closing dates`}, with reminders`, picture: { thing: "calendar" } as Picture, side: null, href: "/api/calendar/connect?then=/dashboard" }] : []),
     { key: "practice", title: "Practise an interview", detail: "Seven questions, one at a time", picture: { thing: "mic" }, side: null, href: "/practice" },
     ...(i.report ? [reportRow(i.report)] : []),

@@ -118,12 +118,32 @@ const journey: T.Journey = {
       ["submitted", "Sent", "Sent", "2 applications waiting for a decision. Your agents read school emails for decisions.", "2 of 7", "current", 0],
       ["admitted", "Offers", "A yes", "When a school admits you, confirm it here with the school's email or the letter. Already admitted somewhere? Add the letter.", "First answers in March", "todo", 0],
       ["funding", "Money", "Money", "Scholarships, assistantships and a better aid offer, once an admission is confirmed.", "Opens after a yes", "todo", 0],
-      ["visa", "Visa", "Visa", "The student visa for your destination, once an admission is confirmed.", "Opens after a yes", "todo", 0],
+      ["visa", "Visa", "Visa", "Passport, money and the visa itself. Start before the offer: each one takes weeks.", "Start before the offer", "todo", 0],
       ["fees", "Deposit", "Deposit", "Paid on the school's own payment page. Keep every receipt: visa officers can ask for them.", "Opens after a yes", "todo", 0],
       ["travel", "Travel", "Flight and housing", "Somewhere to live, then the flight once the visa is granted.", "Opens after a yes", "todo", 0],
       ["arrival", "Arrival", "First day", "Arriving and registering at your school.", "September 2027", "todo", 0],
     ] as const
   ).map(([id, label, title, summary, brief, state, attention]) => ({ id, label, title, summary, brief, state, attention, href: null, cta: null, items: [], steps: [] })),
+  ahead: [
+    {
+      id: "canada",
+      country: "Canada",
+      visa: "Canadian study permit",
+      start: "early September 2027",
+      money: { amount: "CA$23,448", usd: 16200, note: "For one person for a year, on top of tuition and travel.", url: "https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/study-permit/get-documents/financial-support.html" },
+      steps: [
+        { key: "visa.passport", title: "Check your passport lasts your whole programme", detail: "Add its expiry date and your agents check it. Renewals take weeks.", day: "2027-04-20", when: "Now", href: "/profile/chapters/basics", away: false, cta: "Add the expiry date" },
+        { key: "visa.funds", title: "Have CA$23,448 ready to show", detail: "For living costs. Your first year's unpaid tuition comes on top.", day: "2027-04-27", when: "By late April", href: null, away: false, cta: null },
+        { key: "visa.doc", title: "Get your letter of acceptance (and a provincial attestation letter if your programme needs one)", detail: null, day: "2027-05-18", when: "By mid May", href: null, away: false, cta: null },
+        { key: "visa.apply", title: "Apply for the study permit online", detail: "Plan on about 3 weeks for an appointment and 8 weeks to decide. The official page has today's times.", day: "2027-05-18", when: "By mid May", href: "https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/study-permit.html", away: true, cta: "Official page" },
+        { key: "visa.granted", title: "Have your decision", detail: null, day: "2027-08-03", when: "By early August", href: null, away: false, cta: null },
+        { key: "start", title: "Your course starts", detail: null, day: "2027-09-07", when: "Around early September", href: null, away: false, cta: null },
+      ],
+      blocked: null,
+      free: false,
+    },
+    { id: "us", country: "the United States", visa: "F-1 student visa", start: "late August 2027", money: null, steps: [], blocked: "New US student visas for nationals of Nigeria have been suspended since 1 January 2026 under a presidential proclamation.", free: false },
+  ],
 };
 
 const updates: T.Updates = {

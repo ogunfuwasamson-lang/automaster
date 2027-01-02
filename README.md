@@ -205,10 +205,12 @@ the school gave one), rolling, not out yet, or unknown, and never guesses.
 
 the agents don't wait to be told a school said yes. once a decision is likely (by level, from the later of submission
 and deadline) they look for it in the applicant's email and ask on the dashboard or WhatsApp, with taps, at most every
-three weeks. an admission counts once the school's email or letter backs it. once an offer is confirmed:
+three weeks. an admission counts once the school's email or letter backs it. what they do:
 
 - **offers**: each one's cost a year after aid, the reply date, what the country allows for work. accepting or
   declining is always the applicant's tap (`decide.offer`); the decline email to the other schools is drafted for them.
+- **before the offer**: as soon as a student has picked a country, `/journey` shows its visa and the money to show, and
+  when to start each, counted back from when courses there usually begin. passports and bank rules take weeks.
 - **the move plan** (`/move`, and the home page once an offer is accepted): four tracks (funding and fees, visa, travel and housing,
   settling in) worked back from the first day, with who does each task and by when. the planner refreshes it daily;
   documents and school emails tick tasks on their own; WhatsApp and the calendar carry the dates.
