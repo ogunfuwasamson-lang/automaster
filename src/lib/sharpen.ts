@@ -4,7 +4,8 @@
 // the matches in front of them (lib/match-rules), so answering pays off at once. pure, shared by the setup
 // screen, the dashboard, the public matcher and the server.
 import { applicantOf, type Applicant } from "@/lib/deadline";
-import type { Profile, StudyLevel } from "@/lib/profile";
+import { gradeOf } from "@/lib/grades";
+import { levelOf, type Profile, type StudyLevel } from "@/lib/profile";
 
 export type SharpenKey = "citizenship" | "funding" | "budget" | "english" | "tests" | "grades" | "applying";
 
@@ -31,6 +32,13 @@ const GRADE_LABEL: Record<string, string> = {
   upper_second: "Second class upper (2:1), or GPA 3.0 to 3.49",
   lower_second: "Second class lower (2:2), or GPA 2.5 to 2.99",
   third: "Third class or pass, or GPA below 2.5",
+};
+// school results, for a bachelor's. lib/grades reads both lists by their first words
+const SCHOOL_LABEL: Record<string, string> = {
+  first: "Mostly As, or 85% and above",
+  upper_second: "Mostly Bs, or 75 to 84%",
+  lower_second: "Mostly Cs, or 65 to 74%",
+  third: "Mostly Ds, or below 65%",
 };
 export const BUDGET: Record<string, number> = { under5k: 5000, "5to15k": 15000, "15to30k": 30000, over30k: 50000 };
 
@@ -81,13 +89,12 @@ export function sharpenQuestions(level: StudyLevel | null): SharpenQuestion[] {
       ],
     },
   ];
-  if (grad)
-    qs.push({
-      key: "grades",
-      ask: "What was your degree result?",
-      why: "Your agents sort schools into reach, match and safer bets from it.",
-      options: Object.entries(GRADE_LABEL).map(([value, label]) => ({ value, label })),
-    });
+  qs.push({
+    key: "grades",
+    ask: grad ? "What was your degree result?" : "How are your school results?",
+    why: "Then we can say how likely each programme is.",
+    options: Object.entries(grad ? GRADE_LABEL : SCHOOL_LABEL).map(([value, label]) => ({ value, label })),
+  });
   qs.push({
     key: "applying",
     ask: "When are you applying?",
@@ -115,7 +122,8 @@ export function answered(p: Profile, key: SharpenKey, passportCountry?: string |
     case "tests":
       return !!p.goals.gmat_gre_plan;
     case "grades":
-      return p.education.some((e) => !!e.grade || e.gpa != null) || p.confirmed_facts.some((f) => f.topic === "degree result");
+      // a grade we can read: "in progress", or an exam's total, doesn't say how someone compares (lib/grades)
+      return !!gradeOf(p, levelOf(p)) || p.confirmed_facts.some((f) => f.topic === "degree result") || p.skipped_gaps.includes("education.grade");
     case "applying":
       return !!p.goals.applying;
   }
@@ -142,9 +150,11 @@ export function applySharpen(p: Profile, key: SharpenKey, value: string): Profil
     case "tests":
       return ["will_take", "avoid", "undecided"].includes(value) ? { ...p, goals: { ...p.goals, gmat_gre_plan: value as "will_take" | "avoid" | "undecided" } } : p;
     case "grades": {
-      const label = GRADE_LABEL[value];
+      const school = p.goals.study_level === "undergraduate", label = (school ? SCHOOL_LABEL : GRADE_LABEL)[value];
       if (!label) return skip("education.grade");
       const facts = [...p.confirmed_facts.filter((f) => f.topic !== "degree result"), { topic: "degree result", value: label }];
+      // "mostly Bs" is for us to compare with. a form asks for the results themselves
+      if (school) return { ...p, confirmed_facts: facts };
       // the most recent degree without a grade takes it too, so forms and the fit check read it in the usual place
       const i = p.education.findIndex((e) => !e.grade && e.gpa == null);
       const education = i >= 0 ? p.education.map((e, j) => (j === i ? { ...e, grade: label } : e)) : p.education;

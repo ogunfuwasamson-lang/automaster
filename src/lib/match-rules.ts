@@ -18,6 +18,8 @@ export interface LibraryProgram {
   test_policy?: string | null; // required | not_required | optional | waivable | unknown
   tuition_usd?: number | null;
   duration_months?: number | null;
+  ielts_min?: number | string | null;
+  toefl_min?: number | null;
   school: { name: string; country: string | null; region: string | null; ranking_note: string | null };
 }
 

@@ -2,20 +2,20 @@ import Link from "next/link";
 import type { Match } from "@/lib/app/explore";
 import { ART, pictureOf } from "@/lib/look-art";
 import { shortDay } from "@/lib/home-screen";
+import { ChancePill, keep } from "./chance";
 
-// a programme they haven't started, as the phone apps draw it: the school's landmark with how well it fits, and under it
-// the name, the date and what it costs
+// a programme they haven't started, as the phone apps draw it: the school's landmark with how likely it is, and under it
+// the name, the date, what it costs, and the reason
 const money = (n: number) => `$${(Math.round(n / 100) * 100).toLocaleString("en-US")}`;
 
 export function ProgrammeCard({ m }: { m: Match }) {
   const art = ART[m.school.look], p = pictureOf({ look: m.school.look });
   const d = m.deadline, past = d.days !== null && d.days < 0, soon = d.days !== null && d.days >= 0 && d.days <= 14;
-  const dot = m.funding === "likely" ? "Full funding likely" : m.funding === "possible" ? "Full funding possible" : null;
   return (
     <Link href={`/shortlist/${m.id}`} className="group block">
       <span style={{ background: art.sky }} className="relative block h-[196px] overflow-hidden rounded-[26px] md:h-[210px]">
         <img src={p.tall} alt="" loading="lazy" decoding="async" className="absolute inset-x-0 bottom-0 h-auto w-full select-none transition-transform duration-500 group-hover:scale-[1.03]" />
-        <span className="absolute left-3 top-3 inline-flex min-h-8 items-center rounded-full bg-white px-3 text-[14.5px] font-[650] text-[#14111c]">{m.fit !== null && m.fit >= 1 ? `Fits you ${Math.round(m.fit)} out of 10` : "Not scored yet"}</span>
+        {m.chance.band && <ChancePill chance={m.chance} className="absolute left-3 top-3" />}
       </span>
       <span className="mt-3 flex items-start justify-between gap-4 px-1">
         <span className="min-w-0">
@@ -27,12 +27,8 @@ export function ProgrammeCard({ m }: { m: Match }) {
           {m.tuition ? <span className="block text-[15px] text-muted tabular">{`${money(m.tuition.usd)}${m.tuition.per === "year" ? " a year" : ""}`}</span> : null}
         </span>
       </span>
-      {(m.check || dot) && (
-        <span className="mt-1.5 flex items-start gap-2 px-1 text-[15px] leading-[1.35]">
-          <span aria-hidden className={`mt-[7px] size-2 shrink-0 rounded-full ${m.check ? "bg-signal" : "bg-go"}`} />
-          <span className="line-clamp-2">{m.check ? m.check.charAt(0).toUpperCase() + m.check.slice(1) : dot}</span>
-        </span>
-      )}
+      {/* without their grades every card would say the same thing: the page asks for them once, above the list */}
+      {m.chance.band && <span className="mt-1.5 block px-1 text-[15px] leading-[1.4]">{keep(m.chance.line)}</span>}
     </Link>
   );
 }

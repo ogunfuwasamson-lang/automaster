@@ -1,3 +1,4 @@
+import { BAND, type Chance } from "@/lib/chance-words";
 import { ORIGINS } from "@/content/countries";
 import { REGIONS } from "@/lib/profile";
 import type { Ask } from "@/lib/ask";
@@ -327,7 +328,7 @@ Reply STOP to turn off messages here.`;
 
 // ---- the shortlist in the chat ----
 
-export type ShortApp = { id: string; school: string; program: string; deadline: string | null; status: string };
+export type ShortApp = { id: string; school: string; program: string; deadline: string | null; status: string; chance?: Pick<Chance, "band" | "line"> | null }; // how likely it is (lib/chance)
 const shortSchool = (s: string) => s.split(",")[0].replace(/\s*\([^)]*\)/g, "").trim();
 const dayOf = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
@@ -335,13 +336,13 @@ export function shortlistOut(apps: ShortApp[], total: number): Out {
   const rows = apps.slice(0, 10).map((a) => ({
     id: `app:${a.id}`,
     title: clip(shortSchool(a.school), 24),
-    description: clip(`${a.program}${a.deadline ? `, deadline ${dayOf(a.deadline)}` : ""}${a.status === "preparing" ? ", being prepared" : ""}`, 72),
+    description: clip(`${a.chance?.band && a.status !== "preparing" ? `${BAND[a.chance.band].word}. ` : ""}${a.program}${a.deadline ? `, deadline ${dayOf(a.deadline)}` : ""}${a.status === "preparing" ? ", being prepared" : ""}`, 72),
   }));
   const more = total > rows.length ? ` There are ${total - rows.length} more on your dashboard.` : "";
   return { kind: "list", body: `Your shortlist: ${total} programme${total === 1 ? "" : "s"} your agents checked against your profile. Tap one to see it and start the application.${more}`, button: "See programmes", rows };
 }
 
-export type AppDetail = ShortApp & { degree: string | null; fee: number | null; waiver: boolean; tuition: string | null; why: string | null; url: string | null };
+export type AppDetail = ShortApp & { degree: string | null; fee: number | null; waiver: boolean; tuition: string | null; url: string | null };
 const money = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
 export function appOut(a: AppDetail): Out {
   const lines = [
@@ -350,7 +351,7 @@ export function appOut(a: AppDetail): Out {
     a.deadline ? `Deadline: ${dayOf(a.deadline)}` : "Deadline: not published yet",
     a.fee != null ? `Application fee: ${a.fee ? money(a.fee) : "none"}${a.fee && a.waiver ? " (a waiver is possible)" : ""}` : null,
     a.tuition ? `Tuition: ${a.tuition}` : null,
-    a.why ? `Why it fits: ${clip(a.why, 400)}` : null,
+    a.chance ? `${a.chance.band ? `*${BAND[a.chance.band].word}.* ` : ""}${a.chance.line}` : null,
   ].filter(Boolean);
   const buttons: Button[] =
     a.status === "shortlisted"

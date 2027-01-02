@@ -13,6 +13,10 @@ import { pickTargets, type Want, type LibraryRow } from "@/lib/library-targets";
 import { Candidates, ProgramFacts, slugify, upsertProgram } from "./recon";
 import { searchableRegions, usStudyBlocked } from "@/lib/us-visa-suspension";
 import { namesFor } from "@/lib/programme-name";
+import { changed, newRounds } from "@/lib/dates-read";
+import { askAboutDates, READ, readProgramme, type Reading } from "@/lib/page-read";
+import type { Round } from "@/lib/deadline";
+import * as z from "zod/v4";
 
 // growing the checked programme list on its own (founder's call, 25 nov 2026: 500 more programmes, about 100 a day,
 // ~$35). each day it picks what applicants ask for (field, level, destination) with the fewest programmes on file,
@@ -199,4 +203,61 @@ read the starting url first, then the fees, funding and how-to-apply pages it li
     if (inst) await linkSchool(schoolId, inst).catch(() => {});
     return { programId };
   },
+
+  // the school's own pages for one programme, looked at again without a model (lib/page-read). dates that have changed are
+  // read by the next task
+  "library.read_page": async (job) => {
+    const { programId } = job.payload as { programId: string };
+    const r = await readProgramme(programId);
+    if (!r) return { skipped: "gone" };
+    const asked = await askAboutDates(job.user_id, programId, r);
+    return { status: r.status, pages: r.pages.length, seen: r.seen?.on ?? null, found: (["ielts", "toefl", "test", "letter", "grade"] as const).filter((k) => r[k]), asked };
+  },
+
+  // the page prints closing dates and ours isn't among them: a model reads those lines and nothing else, and says what has
+  // moved. about a third of a cent (the founder agreed to under $5 a month, 31 dec 2026)
+  "library.read_dates": async (job) => {
+    const { programId } = job.payload as { programId: string };
+    const db = admin();
+    const { data } = await db.from("programs").select("id, school_id, name, degree, deadlines, schools(name, country)").eq("id", programId).maybeSingle();
+    if (!data) return { skipped: "gone" };
+    const { data: kept } = await db.from("school_knowledge").select("value").eq("school_id", data.school_id).eq("kind", READ).eq("key", programId).maybeSingle();
+    const r = kept?.value as Reading | undefined;
+    if (!r?.dates.length || r.asked === r.key) return { skipped: "nothing new to read" };
+    const held = (data.deadlines as Round[] | null) ?? [], school = data.schools as unknown as { name: string; country: string | null } | null;
+    const { output } = await runStructured({
+      userId: job.user_id,
+      agent: "library",
+      jobId: job.id,
+      tier: "cheap",
+      promptVersion: "dates-read-v1",
+      system: `you compare the application dates we hold for one university programme with the lines its own pages print today.
+rounds: every closing date for APPLICATIONS in the lines that applies to this programme, for international applicants where the lines tell them apart. not open days, term dates, interviews, results, deposits or document dates. dates as YYYY-MM-DD; when a line gives no year, use the next time that day comes round after today. round: the name the line gives it, and who it's for if it says. intake: the term it admits for, or "". notes: anything a student must know about it, or "".
+stored: one entry for each round we hold, by its name. "same": the lines still give that day for it. "replaced": the lines give another day for the same round and the same applicants. "not_mentioned": the lines don't say.
+use only the lines. never guess a date.`,
+      prompt: `programme: ${data.name} (${data.degree ?? ""}) at ${school?.name ?? ""}${school?.country ? `, ${school.country}` : ""}. today: ${today()}.
+
+the lines:
+${r.dates.map((d) => `- ${d.said}`).join("\n")}
+
+the rounds we hold:
+${held.map((h) => `- ${h.round}: ${h.date || "no date"}${h.intake ? `, for ${h.intake}` : ""}${h.notes ? ` (${h.notes.slice(0, 160)})` : ""}`).join("\n") || "- none"}`,
+      schema: DatesRead,
+      maxTokens: 2500,
+    });
+    const day = today(), next = newRounds(held, output, r.dates, day);
+    await db.from("school_knowledge").update({ value: { ...r, asked: r.key } }).eq("school_id", data.school_id).eq("kind", READ).eq("key", programId);
+    if (!next || !changed(held, next)) return { changed: false };
+    const { error } = await db.from("programs").update({ deadlines: next, updated_at: new Date().toISOString() }).eq("id", programId);
+    if (error) throw new Error(`dates: ${error.message}`);
+    const days = (rs: Round[]) => rs.map((x) => `${x.round}: ${x.date || "no date"}`).slice(0, 12);
+    await logEvent({ userId: job.user_id, actor: "agent:library", action: "library.dates_updated", programId, context: { before: days(held), after: days(next), pages: r.pages } }).catch(() => "");
+    // the applications on it get their date from tonight's check (lib/deadline-check), which also tells the students
+    return { changed: true };
+  },
 };
+
+const DatesRead = z.object({
+  rounds: z.array(z.object({ round: z.string(), date: z.string(), intake: z.string(), funding_priority: z.enum(["yes", "no", "unknown"]), notes: z.string() })),
+  stored: z.array(z.object({ round: z.string(), now: z.enum(["same", "replaced", "not_mentioned"]) })),
+});

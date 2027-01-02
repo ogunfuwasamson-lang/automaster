@@ -60,6 +60,8 @@ export const SCHEDULE = {
   telegram: { period: "hour", at: 5 },
   // each school's form, found while the essays are being written, so the applicant can make their account (lib/school-account)
   forms: { period: "half-hour", at: 20 },
+  // schools' own pages, looked at again: what a programme asks for, and whether its closing date is still there (lib/page-read)
+  pages: { period: "half-hour", at: 5 },
   // warn the operator before the AI credit runs out
   creditWarning: { period: "half-hour", at: 10 },
 } as const satisfies Record<string, Slot>;

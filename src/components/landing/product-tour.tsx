@@ -73,14 +73,14 @@ const tick: Variants = { hide: { opacity: 0, scale: 0.5, transition: { delay: 0.
 const typed: Variants = { hide: { clipPath: "inset(0 100% 0 0)", transition: { delay: 0.32, duration: 0 } }, show: { clipPath: "inset(0 0% 0 0)", transition: { duration: 1, ease: "linear" } } };
 
 const PROGRAMS = [
-  ["Northfield University", "MSc Management Analytics", "Canada", "Strong", "Merit aid likely"],
-  ["Kingsbridge University", "MSc Finance", "United Kingdom", "Strong", "Fee waiver offered"],
-  ["Halden Technical University", "MSc Management and Technology", "Germany", "Good", "No tuition"],
-  ["Lakemoor Business School", "MSc Business Analytics", "Singapore", "Reach", "Scholarships open"],
-  ["Ashby School of Management", "MSc International Business", "Canada", "Good", "Entrance award"],
+  ["Northfield University", "MSc Management Analytics", "Canada", "Likely", "Merit aid possible"],
+  ["Kingsbridge University", "MSc Finance", "United Kingdom", "Likely", "Within your budget"],
+  ["Halden Technical University", "MSc Management and Technology", "Germany", "Possible", "No tuition"],
+  ["Lakemoor Business School", "MSc Business Analytics", "Singapore", "Ambitious", "Scholarships open"],
+  ["Ashby School of Management", "MSc International Business", "Canada", "Possible", "Entrance award"],
 ] as const;
 
-const FIT: Record<string, string> = { Strong: "bg-go/10 text-go", Good: "bg-foreground/[0.06] text-foreground", Reach: "bg-signal/10 text-signal" };
+const FIT: Record<string, string> = { Likely: "bg-go/10 text-go", Possible: "bg-signal/10 text-signal", Ambitious: "bg-foreground/[0.06] text-foreground" };
 
 function Programs() {
   return (
@@ -92,11 +92,11 @@ function Programs() {
         </motion.span>
       </motion.div>
       <motion.p variants={item} className="mt-4 text-[12px] text-muted">
-        5 programmes fit · each checked against its official pages
+        5 programmes, each checked against its official pages
       </motion.p>
       <div className="mt-1.5">
         {PROGRAMS.map(([school, program, country, fit, money]) => (
-          <motion.div key={school} variants={item} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-0.5 border-b border-line py-2.5 last:border-0 sm:grid-cols-[1.7fr_0.9fr_76px_1fr]">
+          <motion.div key={school} variants={item} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-0.5 border-b border-line py-2.5 last:border-0 sm:grid-cols-[1.7fr_0.9fr_84px_1fr]">
             <span className="min-w-0">
               <span className="block truncate text-[13.5px] font-medium">{school}</span>
               <span className="block truncate text-[12.5px] text-muted">

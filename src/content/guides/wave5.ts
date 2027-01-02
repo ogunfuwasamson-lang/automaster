@@ -43,7 +43,7 @@ Merit scholarships and fully funded places mostly go to top grades. Realistic fu
 
 ## How Ivyward helps
 
-Ivyward's agents build a shortlist that fits your actual record: they read each programme's entry rules and sort schools into reach, match and safer bets, so you don't spend application fees on schools that will reject you on grades alone. See the [shortlist guide](/guides/how-to-build-a-university-shortlist).
+Ivyward's agents build a shortlist that fits your actual record: they read each programme's entry rules and say which ones are likely, possible or ambitious for you, and why, so you don't spend application fees on schools that will reject you on grades alone. See the [shortlist guide](/guides/how-to-build-a-university-shortlist).
 `,
   faq: [
     ["Can I get a master's in the UK with a 2:2?", "Yes, at many universities. Some list a 2:2 as the minimum; others accept it with relevant work experience. Check each course's entry requirements and the international equivalents for your country."],

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { emptyProfile, type Profile } from "@/lib/profile";
+import { gradeOf } from "@/lib/grades";
 import { applySharpen, matchCriteria, passportHint, sharpenQuestions, sharpenState } from "@/lib/sharpen";
 import { prefScore, rankMatches, type LibraryProgram } from "@/lib/match-rules";
 import { openScholarships } from "@/lib/open-scholarships";
@@ -11,9 +12,10 @@ const masters = (): Profile => {
 };
 
 describe("sharpen your matches", () => {
-  it("asks seven things of a master's applicant, five of an undergraduate", () => {
+  it("asks the same seven things at every level, in that level's words", () => {
     expect(sharpenQuestions("masters").map((q) => q.key)).toEqual(["citizenship", "funding", "budget", "english", "tests", "grades", "applying"]);
-    expect(sharpenQuestions("undergraduate").map((q) => q.key)).not.toContain("grades");
+    expect(sharpenQuestions("undergraduate").map((q) => q.key)).toEqual(sharpenQuestions("masters").map((q) => q.key));
+    expect(sharpenQuestions("undergraduate").find((q) => q.key === "grades")?.options.map((o) => o.label)[0]).toBe("Mostly As, or 85% and above");
     expect(sharpenQuestions("undergraduate").find((q) => q.key === "tests")?.ask).toContain("SAT");
   });
 
@@ -33,6 +35,17 @@ describe("sharpen your matches", () => {
     expect(p.confirmed_facts).toContainEqual({ topic: "degree result", value: expect.stringContaining("2:1") });
     expect(sharpenState(p)).toMatchObject({ done: 7, total: 7, open: [] });
     expect(matchCriteria(p)).toMatchObject({ need: "partial", budget: 15000, avoidTests: true, waiver: true });
+  });
+
+  it("reads the grade they gave, and asks again when a paper's own words say nothing", () => {
+    const school = { ...emptyProfile(), goals: { ...emptyProfile().goals, study_level: "undergraduate" as const } };
+    const said = applySharpen(school, "grades", "upper_second");
+    expect(gradeOf(said, "undergraduate")).toMatchObject({ cls: "upper", said: "mostly Bs" });
+    expect(said.education).toEqual([]); // a form asks for the results themselves
+    expect(gradeOf(applySharpen(masters(), "grades", "lower_second"), "masters")).toMatchObject({ cls: "lower", said: "a second class lower (2:2)" });
+    const unread = { ...masters(), education: [{ institution: "Made-up University", degree: "B.Sc", field: null, country: null, start: null, end: null, grade: "In progress", gpa: null, gpa_scale: null }] };
+    expect(sharpenState(unread).open.map((q) => q.key)).toContain("grades");
+    expect(sharpenState(applySharpen(unread, "grades", "skip")).open.map((q) => q.key)).not.toContain("grades");
   });
 
   it("doesn't ask the budget of someone who needs full funding, or what's already known", () => {

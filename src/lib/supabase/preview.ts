@@ -147,15 +147,22 @@ const UNDER_WAY = [
   app("a8", { name: "Duke Fuqua", country: "United States" }, "MMS: Foundations of Business", "researching", 70),
 ];
 
-const listed = (id: string, s: { name: string; country: string }, prog: string, due: number, fit: number | null) => ({ ...app(id, s, prog, "shortlisted", due), fit_score: fit });
+// facts: what the school's pages say, so the list has something likely, possible and ambitious in it (lib/chance)
+type Facts = { funding_signals?: Record<string, unknown> } & Record<string, unknown>;
+const listed = (id: string, s: { name: string; country: string }, prog: string, due: number, fit: number | null, facts: Facts = {}) => {
+  const a = app(id, s, prog, "shortlisted", due);
+  return { ...a, fit_score: fit, programs: { ...a.programs, ...facts, funding_signals: { ...a.programs.funding_signals, ...facts.funding_signals } } };
+};
 const LISTED = [
-  listed("s1", { name: "University of Toronto", country: "Canada" }, "MBA", 26, 9),
-  listed("s2", { name: "University of Edinburgh", country: "United Kingdom" }, "MSc Management", 40, 8),
+  listed("s1", { name: "University of Toronto", country: "Canada" }, "MBA", 26, 9, { test_policy: "required", ielts_min: 7, tuition_usd: 62000, funding_signals: { tuition_basis: "a_year", grade: { four: 3 } } }),
+  listed("s2", { name: "University of Edinburgh", country: "United Kingdom" }, "MSc Management", 40, 8, { test_policy: "not_required", ielts_min: 7, tuition_usd: 38000, duration_months: 12, funding_signals: { grade: { cls: "upper" }, english_moi_waiver: "not_accepted" } }),
   listed("s3", { name: "Rice University", country: "United States" }, "MBA, Full-time", 52, 8),
-  listed("s4", { name: "McGill University", country: "Canada" }, "Master of Management in Analytics", 66, 7),
-  listed("s5", { name: "Lund University", country: "Sweden" }, "MSc Finance", 74, null),
-  listed("s6", { name: "University of Glasgow", country: "United Kingdom" }, "MSc International Business and Entrepreneurship", 88, null),
-  listed("s7", { name: "KU Leuven", country: "Belgium" }, "Master of Business Administration", 12, null),
+  listed("s4", { name: "McGill University", country: "Canada" }, "Master of Management in Analytics", 66, 7, { tuition_usd: 24000, funding_signals: { tuition_basis: "a_year", grade: { four: 3.2 } } }),
+  listed("s5", { name: "Lund University", country: "Sweden" }, "MSc Finance", 74, null, { test_policy: "optional", tuition_usd: 16000, funding_signals: { tuition_basis: "a_year", grade: { cls: "upper" } } }),
+  listed("s6", { name: "University of Glasgow", country: "United Kingdom" }, "MSc International Business and Entrepreneurship", 88, null, { test_policy: "not_required", ielts_min: 6.5, tuition_usd: 19000, duration_months: 12, funding_signals: { grade: { cls: "lower" } } }),
+  listed("s7", { name: "KU Leuven", country: "Belgium" }, "Master of Business Administration", 12, null, { test_policy: "unknown", tuition_usd: null, funding_signals: { english_moi_waiver: "unknown", full_funding_realistic: "unknown" } }),
+  listed("s8", { name: "University of Mannheim", country: "Germany" }, "Master in Management", 130, null, { test_policy: "not_required", tuition_usd: null, funding_signals: { summary: "No tuition fees (a semester contribution for services still applies)", grade: { cls: "upper" } } }),
+  listed("s9", { name: "Aston University", country: "United Kingdom" }, "MSc Business Analytics", 95, null, { test_policy: "not_required", ielts_min: 6.5, tuition_usd: 18000, duration_months: 12, funding_signals: { grade: { cls: "lower" } } }),
 ];
 const APPS = STAGE === "finding" || STAGE === "none" ? [] : NEW ? LISTED : STAGE === "quiet" ? UNDER_WAY.filter((a) => ["a5", "a6", "a7"].includes(a.id)) : UNDER_WAY;
 

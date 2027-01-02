@@ -36,6 +36,7 @@ import { rekey } from "@/lib/rekey";
 import { sweepFileCopies } from "@/lib/file-copies";
 import { keepTelegram } from "@/lib/telegram";
 import { findForms } from "@/lib/school-account";
+import { readPages } from "@/lib/page-read";
 import { MAIL_AGENT, REPORT_AGENT, mailDrainNeeded } from "@/lib/mail-batch";
 
 export const runtime = "nodejs";
@@ -68,6 +69,7 @@ async function handle(req: NextRequest) {
   if (await due("noEssays")) await readyWithoutEssays().catch(caught("noEssays", 0));
   if (await due("starters")) await askStarters(now).catch(caught("starters", 0));
   if (await due("forms")) await findForms(now).catch(caught("forms", 0));
+  if (await due("pages")) await readPages(now).catch(caught("pages", 0));
   // one message when something needs an applicant who has gone quiet (lib/whatsapp-server)
   if (await due("whatsapp")) await sweepWhatsApp().catch(caught("whatsapp", null));
   if (await due("telegram")) await keepTelegram().catch(caught("telegram", false));

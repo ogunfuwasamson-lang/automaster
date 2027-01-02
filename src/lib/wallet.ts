@@ -124,7 +124,19 @@ export async function releaseApplication(userId: string, applicationId: string):
   return back;
 }
 
-export const chargeCheck = (userId: string, jobId: string) => spend(userId, "check", jobId, CREDITS.check, false);
+// checking a programme: its credit is set aside while the agents look, spent when there's a clear answer, and given back when
+// there isn't one (founder, 31 dec 2026), or when the check never finished
+export const holdCheck = (userId: string, jobId: string) => spend(userId, "check", jobId, CREDITS.check, true);
+export async function settleCheck(userId: string, jobId: string): Promise<void> {
+  const { error } = await admin().rpc("settle_credits", { uid: userId, k: "check", r: jobId });
+  if (error) await logEvent({ userId, actor: "system", action: "credits.error", context: { kind: "check", ref: jobId, step: "settle", error: error.message } }).catch(() => {});
+}
+export async function releaseCheck(userId: string, jobId: string, applicationId?: string): Promise<number> {
+  const { data, error } = await admin().rpc("release_credits", { uid: userId, k: "check", r: jobId });
+  const back = error ? 0 : Number(data ?? 0);
+  if (back > 0) await logEvent({ userId, actor: "system", action: "credits.check_returned", applicationId: applicationId ?? null, context: { back } }).catch(() => {});
+  return back;
+}
 
 // a funding request: its credit is set aside when it's scheduled, spent when the email has gone, and comes back when
 // it's cancelled, thrown away or can't be sent

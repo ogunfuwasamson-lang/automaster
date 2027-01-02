@@ -5,22 +5,25 @@ import { daysLeft, schoolBook, sentence, todayIso, type Book, type School, isId 
 import { regionName, shortlistRun } from "@/lib/app/home";
 import { refuse } from "@/lib/app/write";
 import { billingState } from "@/lib/billing";
+import { bandOrder, chanceOf, factsOf, type Chance } from "@/lib/chance";
 import { CREDITS, applicationsFor } from "@/lib/credit-prices";
 import { applicantOf, pickDeadline, type Applicant, type Round } from "@/lib/deadline";
 import { checklistFor } from "@/lib/doc-data";
 import { slugify } from "@/lib/directory";
+import { SCREEN_REASON } from "@/lib/fit";
 import { logEvent } from "@/lib/events";
 import { isLocked } from "@/lib/free-tier";
 import { matchRank, statusLabel, studentStatusOf, tally } from "@/lib/funding-status";
 import { drain } from "@/lib/jobs";
 import { checkLimit } from "@/lib/limits";
-import { loadProfile } from "@/lib/profile";
+import { loadProfile, type Profile } from "@/lib/profile";
 import { enqueue } from "@/lib/queue";
 import { chromeOnly, host as hostOf } from "@/lib/school-memory";
 import { inviteCode, shareProps } from "@/lib/share-data";
 import { admin } from "@/lib/supabase/admin";
 import { balance } from "@/lib/wallet";
 import type { ShareProgram } from "@/lib/share-school";
+import type { GradeRule } from "@/lib/grades";
 import { AWARD_OFFLINE, COURSE_OFFLINE, offline } from "@/lib/offline";
 import { tuitionOf, tuitionText } from "@/lib/tuition";
 
@@ -51,7 +54,7 @@ type Raw = {
     toefl_min: number | null;
     verified_at: string | null;
     deadlines: Round[] | null;
-    funding_signals: { full_funding_realistic?: string; summary?: string; english_moi_waiver?: string; test_notes?: string; english_notes?: string; post_study_work?: string } | null;
+    funding_signals: { full_funding_realistic?: string; summary?: string; english_moi_waiver?: string; test_notes?: string; english_notes?: string; post_study_work?: string; grade?: GradeRule | null } | null;
     source_urls: string[] | null;
     schools: { id: string; name: string; city: string | null; state: string | null; country: string | null; region: string | null; ranking_note: string | null };
     funding_opportunities?: { name: string; kind: string; amount_note: string | null; intl_eligible: boolean | null; url: string | null }[];
@@ -63,9 +66,11 @@ const FUND: Record<string, string> = { likely: "Full funding likely", possible: 
 const TEST: Record<string, string> = { required: "GRE or GMAT needed", optional: "GRE and GMAT optional", waivable: "GRE or GMAT can be waived", not_required: "No GRE or GMAT" };
 const ENGLISH: Record<string, string> = { accepted: "A letter works in place of an English test", not_accepted: "English test needed", case_by_case: "They decide on English tests case by case" };
 
+// what the agents wrote when they checked it: what's in its favour, and what to look at. the rules we judge by ourselves
+// (lib/chance) are left out of the second: they were true on that day, and the page says today's
 const split = (text: string | null) => {
   const lines = (text ?? "").split("\n").map((l) => l.trim()).filter(Boolean);
-  return { check: lines.filter((l) => l.startsWith("⚑")).map((l) => l.replace(/^⚑\s*/, "")), why: lines.filter((l) => !l.startsWith("⚑")) };
+  return { check: lines.filter((l) => l.startsWith("⚑")).map((l) => l.replace(/^⚑\s*/, "")).filter((l) => !SCREEN_REASON.test(l)), why: lines.filter((l) => !l.startsWith("⚑")) };
 };
 
 export type Match = {
@@ -78,6 +83,7 @@ export type Match = {
   status: string;
   tier: string | null;
   fit: number | null;
+  chance: Chance; // how realistic it is for them, and why (lib/chance)
   deadline: { date: string | null; days: number | null; note: string | null };
   tuition: { usd: number; per: "year" | "programme" | "unknown" } | null;
   funding: string | null; // likely | possible | rare
@@ -89,8 +95,8 @@ export type Match = {
   line: string | null;
 };
 
-function matchOf(r: Raw, book: Book, today: string, who: Applicant, own: Set<string>): Match {
-  const p = r.programs;
+function matchOf(r: Raw, book: Book, today: string, profile: Profile, own: Set<string>): Match {
+  const p = r.programs, who: Applicant = applicantOf(profile);
   const due = r.target_deadline ? null : pickDeadline(p.deadlines, today, who, p.schools);
   const t = tuitionOf(p);
   const { check, why } = split(r.fit_reasoning);
@@ -105,6 +111,7 @@ function matchOf(r: Raw, book: Book, today: string, who: Applicant, own: Set<str
     status: r.status,
     tier: r.tier,
     fit: r.fit_score == null ? null : Number(r.fit_score),
+    chance: chanceOf(profile, factsOf(p), today),
     deadline: { date: r.target_deadline, days: daysLeft(r.target_deadline, today), note: r.target_deadline ? null : due?.state === "not_out" ? "Not out yet" : due?.state === "rolling" ? "No fixed date" : "No date yet" },
     tuition: t ? { usd: t.yearUsd ?? t.usd, per: t.yearUsd ? "year" : t.per } : null,
     funding: fs.full_funding_realistic && fs.full_funding_realistic in FUND ? fs.full_funding_realistic : null,
@@ -159,16 +166,16 @@ export async function shortlistView({ sb }: Auth) {
     sb.from("jobs").select("id", { count: "exact", head: true }).eq("agent", "recon").eq("status", "failed"),
   ]);
   const profile = loadProfile(prof.data?.profile);
-  const who = applicantOf(profile);
   const rows = ((appsQ.data ?? []) as unknown as Raw[]).filter((r) => r.programs && r.programs.degree !== "Scholarship");
   const own = await chromeOnly(rows.filter((r) => r.status !== "dropped").map((r) => ({ id: r.programs.schools.id, host: hostOf(r.portal_url ?? r.programs.url ?? "") }))).catch(() => new Set<string>());
-  const all = rows.map((r) => matchOf(r, book, today, who, own));
+  // what's likely first, and in each kind what closes soonest
+  const all = rows.map((r) => matchOf(r, book, today, profile, own)).sort((a, b) => bandOrder({ band: a.chance.band, days: a.deadline.days }, { band: b.chance.band, days: b.deadline.days }));
   const awards = ((awardsQ.data ?? []) as unknown as RawAward[]).filter((x) => x.funding_opportunities).sort((a, b) => matchRank({ status: a.status, deadline: a.funding_opportunities!.deadline, fit: a.fit }, today).localeCompare(matchRank({ status: b.status, deadline: b.funding_opportunities!.deadline, fit: b.fit }, today)));
   return {
     today,
     finding: run,
     failed: failed.count ?? 0,
-    // best fit first; what needs a check after what doesn't
+    // what needs a check after what doesn't
     programmes: [...all.filter((m) => m.status === "shortlisted"), ...all.filter((m) => m.status === "researching")],
     dropped: all.filter((m) => m.status === "dropped"),
     awards: awards.map((x) => awardOf(x, today)),
@@ -202,14 +209,14 @@ export async function programmeView(auth: Auth, applicationId: string) {
     isLocked(user.id).catch(() => false),
     inviteCode(user.id).catch(() => null),
   ]);
-  const who = applicantOf(loadProfile(prof.data?.profile));
+  const profile = loadProfile(prof.data?.profile);
   const own = await chromeOnly([{ id: p.schools.id, host: hostOf(r.portal_url ?? p.url ?? "") }]).catch(() => new Set<string>());
   const { check, why } = split(r.fit_reasoning);
   const fs = p.funding_signals ?? {};
   const share = shareProps({ ...(p as unknown as ShareProgram), school: p.schools }, code);
   const english = p.ielts_min ? `IELTS ${p.ielts_min}${p.toefl_min ? `, or TOEFL ${p.toefl_min}` : ""}` : p.toefl_min ? `TOEFL ${p.toefl_min}` : null;
   return {
-    ...matchOf(r, book, today, who, own),
+    ...matchOf(r, book, today, profile, own),
     place: [p.schools.city, p.schools.country].filter(Boolean).join(", ") || null,
     ranking: p.schools.ranking_note,
     months: p.duration_months,

@@ -18,7 +18,7 @@ const ask = (key: string, more: Partial<Ask> = {}): Ask => {
   return { key, kind, title: `Do ${key}`, body: null, action: "Open", href: `/applications/${id}`, minutes: 2, urgent: false, school: null, applicationId: null, deadline: null, days: null, alt: null, ...more };
 };
 const app = (id: string, more: Partial<HomeApp> = {}): HomeApp => ({ id, school: school(id), programme: "MSc Finance", status: "preparing", turn: "agents", day: "2027-01-22", days: 20, sent: null, essays: { total: 2, done: 0 }, form: null, ours: false, running: false, ...more });
-const match = (id: string, more: Partial<HomeMatch> = {}): HomeMatch => ({ id, school: school(id), programme: "MSc Finance", fit: 8, date: "2027-01-28", days: 26, sure: true, note: null, ...more });
+const match = (id: string, more: Partial<HomeMatch> = {}): HomeMatch => ({ id, school: school(id), programme: "MSc Finance", chance: { band: "likely", line: "You meet the grade and English rules. One thing is missing: the GRE." }, date: "2027-01-28", days: 26, sure: true, note: null, ...more });
 const decision = (id: string, more: Partial<Decision> = {}): Decision => ({ id, kind: "other", title: "", body: null, todo: null, options: [], from: [], free: false, yes: "Yes", no: "No", said: "Saved", link: null, linkLabel: null, site: null, name: null, paper: null, due: null, outcome: null, doubt: false, urgency: 5, school: null, applicationId: null, ...more });
 
 const base: HomeInput = {
@@ -60,21 +60,21 @@ describe("before the first application", () => {
   it("opens with the best match, what it takes, and a button that starts it", () => {
     const s = screen({ matches: [match("Halden"), match("Corran"), match("Ashby")] });
     expect(s.kind).toBe("start");
-    expect(s.hero.title).toBe("Halden fits you best");
-    expect(s.hero.lines).toEqual(["MSc Finance in Canada.", "It closes in 26 days, and your free credits cover it."]);
+    expect(s.hero.title).toBe("Start with Halden");
+    expect(s.hero.lines).toEqual(["MSc Finance in Canada. You meet the grade and English rules.", "It closes in 26 days, and your free credits cover it."]);
     expect(s.hero.act).toEqual({ do: "start", label: "Start this application", applicationId: "Halden" });
     expect(s.hero.also).toEqual({ label: "See it first", href: "/shortlist/Halden" });
-    expect(part(s, "matches")).toMatchObject({ title: "More that fit you", slot: "wide", more: { href: "/shortlist" } });
-    expect(cards(s, "matches").map((c) => [c.school.short, c.programme, c.badge?.text, c.corner?.text, c.now])).toEqual([["Corran", "MSc Finance, Canada", "Fits you 8 out of 10", "26 days", "Closes on 28 January"], ["Ashby", "MSc Finance, Canada", "Fits you 8 out of 10", "26 days", "Closes on 28 January"]]);
+    expect(part(s, "matches")).toMatchObject({ title: "More on your shortlist", slot: "wide", more: { href: "/shortlist" } });
+    expect(cards(s, "matches").map((c) => [c.school.short, c.programme, c.badge?.text, c.corner?.text, c.now])).toEqual([["Corran", "MSc Finance, Canada", "Likely", "26 days", "Closes on 28 January"], ["Ashby", "MSc Finance, Canada", "Likely", "26 days", "Closes on 28 January"]]);
     // and what starting one sets off, with the promise that matters
     expect(part(s, "how")).toMatchObject({ night: true, rows: [{}, {}, { title: "They fill in the form", detail: "Nothing is sent until you sign" }] });
   });
 
-  it("claims a fit only when it was scored, and never shows a nought as a score", () => {
-    for (const fit of [null, 0, 4]) expect(screen({ matches: [match("Halden", { fit })] }).hero.title).toBe("Start with Halden");
-    const s = screen({ matches: [match("Halden", { fit: 0 }), match("Corran", { fit: null })], apps: [app("Ashby")], fresh: { programmes: [match("Garran", { fit: 0 })], awards: [], more: 0 } });
+  it("says what speaks for it only when it does, and never a score", () => {
+    for (const chance of [null, { band: null, line: "Add your grades, and we'll say how likely it is." }, { band: "ambitious" as const, line: "They take few of the people who apply." }]) expect(screen({ matches: [match("Halden", { chance })] }).hero.lines[0]).toMatch(/^MSc Finance[^.]*\.$/);
+    const s = screen({ matches: [match("Halden"), match("Corran", { chance: null })], apps: [app("Ashby")], fresh: { programmes: [match("Garran")], awards: [], more: 0 } });
     expect(JSON.stringify(s)).not.toMatch(/Fits you|out of 10/);
-    expect(part(screen({ matches: [match("A", { fit: null }), match("B", { fit: null })] }), "matches")?.title).toBe("More to look at");
+    expect(cards(screen({ matches: [match("A"), match("B", { chance: null })] }), "matches").map((c) => c.badge)).toEqual([null]);
   });
 
   it("says a date is the school's only when it is", () => {

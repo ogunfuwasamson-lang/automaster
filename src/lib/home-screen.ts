@@ -2,6 +2,7 @@ import type { Decision } from "@/lib/app/decide";
 import type { Ask } from "@/lib/app/home";
 import type { Look } from "@/lib/app/looks";
 import type { School } from "@/lib/app/shared";
+import { BAND, type Chance } from "@/lib/chance-words";
 import { CREDITS } from "@/lib/credit-prices";
 import type { StageId } from "@/lib/journey-map";
 import { thingFor, type Backdrop, type Thing } from "@/lib/look-art";
@@ -27,7 +28,7 @@ export type HomeApp = {
   ours: boolean; // stopped on our side
   running: boolean;
 };
-export type HomeMatch = { id: string; school: School; programme: string; fit: number | null; date: string | null; days: number | null; sure: boolean; note: string | null; cost?: string | null };
+export type HomeMatch = { id: string; school: School; programme: string; chance: Pick<Chance, "band" | "line"> | null; date: string | null; days: number | null; sure: boolean; note: string | null; cost?: string | null };
 export type HomeAward = { id: string; name: string; amount: string | null; date: string | null; days: number | null; own?: string | null };
 export type HomeOffer = { id: string; school: School; yearUsd: number | null; aidUsd: number; replyBy: string | null; replyDays: number | null };
 export type HomeMove = {
@@ -172,7 +173,7 @@ const corner = (days: number | null): Card["corner"] => (days === null || days <
 const fitRow = (m: HomeMatch): Row => ({
   key: `match:${m.id}`,
   title: nameOf(m.school),
-  detail: scored(m.fit) ? `Fits you ${Math.round(m.fit)} out of 10` : clip(m.programme, 54),
+  detail: m.chance?.band ? `${BAND[m.chance.band].word}: ${clip(m.programme, 44)}` : clip(m.programme, 54),
   picture: { crest: m.school.look },
   side: m.date && m.days !== null && m.days >= 0 ? { top: shortDay(m.date), hot: hot(m.days) } : null,
   href: `/shortlist/${m.id}`,
@@ -185,9 +186,6 @@ const awardRow = (a: HomeAward): Row => ({
   side: dateSide(a.date, a.days),
   href: `/shortlist/awards/${a.id}`,
 });
-// a fit nobody scored isn't shown as one: "0 out of 10" was "we never got a number" (audit, 31 dec 2026)
-const scored = (fit: number | null): fit is number => fit !== null && fit >= 6;
-
 // "Read 2 pieces for Halden" is how the list counts them; on the page they're essays
 const titleOf = (a: Ask) => a.title.replace(/^Read (\d+) pieces? for /, (_, n: string) => `Read ${n === "1" ? "an essay" : `${word(Number(n))} essays`} for `);
 
@@ -282,7 +280,7 @@ function matchCard(m: HomeMatch, spare = false): Card {
     href: `/shortlist/${m.id}`,
     school: m.school,
     programme: [clip(m.programme, 54), m.school.country].filter(Boolean).join(", "),
-    badge: spare ? { text: "Not started", you: false } : scored(m.fit) ? { text: `Fits you ${Math.round(m.fit)} out of 10`, you: false } : null,
+    badge: spare ? { text: "Not started", you: false } : m.chance?.band ? { text: BAND[m.chance.band].word, you: false } : null,
     corner: open && m.sure ? corner(m.days) : null,
     now: spare ? "You could start this next" : when,
     note: spare ? when : (m.cost ?? null),
@@ -498,7 +496,7 @@ function startScreen(i: HomeInput, look: Look): Built {
 
   const shown = (news ? i.matches : others).slice(0, 8);
   const cards = shown.map((m) => matchCard(m));
-  const more: Part[] = cards.length ? [{ id: "matches", title: shown.some((m) => scored(m.fit)) ? "More that fit you" : "More to look at", slot: "wide", cards, more: { label: "See all", href: "/shortlist" } }] : [];
+  const more: Part[] = cards.length ? [{ id: "matches", title: "More on your shortlist", slot: "wide", cards, more: { label: "See all", href: "/shortlist" } }] : [];
   const waits = turnPart(news ? "Also your turn" : "Your turn", asks, i), small = little(i, asks, waits.length ? "third" : "side", undefined, false);
   const week: Part[] = i.report ? [{ id: "new", title: "New for you today", slot: "third", rows: [reportRow(i.report)] }] : [];
   return {
@@ -508,15 +506,16 @@ function startScreen(i: HomeInput, look: Look): Built {
   };
 }
 
-// the one to start with. a fit is claimed only from a real score, a date only when the school's own page says it, and
-// the button asks for a CV first when there's nothing to write from
+// the one to start with. what speaks for it is said only when it's so (lib/chance), a date only when the school's own page
+// has it, and the button asks for a CV first when there's nothing to write from
 function bestHero(m: HomeMatch, i: HomeInput): Hero {
   const place = [m.school.city, m.school.country].filter(Boolean).join(", ");
-  const what = `${clip(m.programme, 60)}${place ? ` in ${place}` : ""}.`;
+  const meets = /^You meet [^.]+\./.exec(m.chance?.line ?? "")?.[0];
+  const what = `${clip(m.programme, 60)}${place ? ` in ${place}` : ""}.${meets ? ` ${meets}` : ""}`;
   const open = m.date && m.days !== null && m.days >= 0;
   const when = open ? (m.sure ? closes(m.days)! : `It may close on ${longDay(m.date!)}, so check the date`) : m.note === "No fixed date" ? "It takes applications until places run out" : "Its closing date isn't out yet";
   const have = i.credits.balance, short = have !== null && have < CREDITS.application;
-  const base = { backdrop: { look: m.school.look } as Backdrop, hello: helloOf(i), title: scored(m.fit) ? `${m.school.short} fits you best` : `Start with ${m.school.short}`, also: { label: "See it first", href: `/shortlist/${m.id}` } };
+  const base = { backdrop: { look: m.school.look } as Backdrop, hello: helloOf(i), title: `Start with ${m.school.short}`, also: { label: "See it first", href: `/shortlist/${m.id}` } };
   const rest = i.agents.down ? ["Your agents are resting. They start on it as soon as they're back."] : [];
   if (i.small.cv) return { ...base, lines: [what, `${when}. Add your CV first: your agents write from it.`], act: { do: "go", label: "Add your CV", href: "/documents" }, also: { label: "No CV? Answer a few questions instead", href: `/dashboard?chat=open&say=${encodeURIComponent(NO_CV_PROMPT)}` } };
   if (short) return { ...base, lines: [what, `${when}. Starting takes ${CREDITS.application} credits, and you have ${have}.`], act: { do: "go", label: "Get credits", href: "/credits" } };
