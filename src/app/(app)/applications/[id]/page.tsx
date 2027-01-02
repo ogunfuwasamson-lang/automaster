@@ -41,7 +41,7 @@ import { Steps } from "@/components/home/card";
 import { Band, skyPill, Under } from "@/components/ui/band";
 import { ButtonLink } from "@/components/ui/button";
 import { daysUntil } from "@/components/ui/status";
-import { Empty, h2Class, Section } from "@/components/ui/page";
+import { Empty, h2Class, Panel, Section } from "@/components/ui/page";
 import { ActionIcon, actionRow, actionWords, softClass, SoftList, SoftRow, ThingPic } from "@/components/ui/soft";
 import { Tag } from "@/components/ui/chip";
 import { PayToSubmit } from "@/components/billing/pay";
@@ -473,6 +473,19 @@ export default async function ApplicationPage({
                   pageSaid={[...new Set([...(rs.debug?.errors ?? []), ...(rs.debug?.complaints ?? [])].map((x) => x.trim()).filter((x) => x.length > 8))]}
                 />
               </div>
+            )}
+            {/* most schools' sites turn our computers away: nobody has to wait for that */}
+            {signed && !gone && (
+              <Panel className="flex flex-wrap items-center gap-x-5 gap-y-4 p-5 md:p-6">
+                <ThingPic thing="docs" size={68} />
+                <div className="min-w-0 flex-1 basis-[230px]">
+                  <p className="font-serif text-[24px] leading-[1.1]">Rather send it yourself?</p>
+                  <p className="mt-1 max-w-[46ch] text-[15.5px] leading-[1.4] text-muted">{ours ? "You don't have to wait for us. " : ""}Every answer, essay and file is ready to copy, in the order their form asks.</p>
+                </div>
+                <ButtonLink href={`/applications/${id}/send`} variant="secondary" size="lg" className="max-md:w-full">
+                  Send it yourself
+                </ButtonLink>
+              </Panel>
             )}
             {pay && otherStep && (
               <p className="text-[15.5px] text-muted">
