@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { chipClass } from "@/components/ui/chip";
 
 // the Move page's tabs (redesign, 4 dec 2026): one part of the move at a time instead of one long page. the open tab
 // follows the address's hash, so links from the dashboard, emails, WhatsApp and notifications ("/move#travel") open
@@ -40,6 +41,12 @@ export function MoveTabs({ tabs }: { tabs: MoveTab[] }) {
     return () => window.removeEventListener("hashchange", read);
   }, [idKey]);
 
+  // on a phone the row runs past the edge: keep the open one in view (the row scrolls, not the page)
+  useEffect(() => {
+    const b = buttons.current[tab], row = b?.parentElement;
+    if (b && row) row.scrollTo({ left: b.offsetLeft - (row.clientWidth - b.clientWidth) / 2 });
+  }, [tab]);
+
   const open = (id: string, focus = false) => {
     setTab(id);
     window.history.replaceState(null, "", `#${id}`);
@@ -56,7 +63,7 @@ export function MoveTabs({ tabs }: { tabs: MoveTab[] }) {
 
   return (
     <div>
-      <div role="tablist" aria-label="Parts of your move" className="sticky top-16 z-20 -mx-4 flex gap-0.5 overflow-x-auto border-b border-line bg-background/95 px-4 backdrop-blur [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
+      <div role="tablist" aria-label="Parts of your move" className="sticky top-16 z-20 -mx-5 flex gap-2 overflow-x-auto bg-background/95 px-5 py-3 backdrop-blur [scrollbar-width:none] md:mx-0 md:px-0 lg:top-[72px] [&::-webkit-scrollbar]:hidden">
         {tabs.map((t) => {
           const on = t.id === tab;
           return (
@@ -73,11 +80,11 @@ export function MoveTabs({ tabs }: { tabs: MoveTab[] }) {
               tabIndex={on ? 0 : -1}
               onClick={() => open(t.id)}
               onKeyDown={onKey}
-              className={`-mb-px inline-flex h-12 shrink-0 items-center gap-2 border-b-2 px-3.5 text-[15px] whitespace-nowrap transition-colors ${on ? "border-foreground font-semibold text-foreground" : "border-transparent text-muted hover:text-foreground"}`}
+              className={chipClass(on, "md")}
             >
               {t.label}
               {t.badge ? (
-                <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-signal px-1.5 text-[11px] font-bold text-white tabular" aria-label={`${t.badge} need${t.badge === 1 ? "s" : ""} you`}>
+                <span className="grid h-5 min-w-5 place-items-center rounded-full bg-signal px-[5px] text-[12.5px] font-[650] text-white tabular dark:text-neutral-950" aria-label={`${t.badge} for you`}>
                   {t.badge}
                 </span>
               ) : null}
@@ -86,7 +93,7 @@ export function MoveTabs({ tabs }: { tabs: MoveTab[] }) {
         })}
       </div>
       {tabs.map((t) => (
-        <div key={t.id} role="tabpanel" id={`panel-${t.id}`} aria-labelledby={`tab-${t.id}`} data-move-tab={t.id} hidden={t.id !== tab} className="pt-6">
+        <div key={t.id} role="tabpanel" id={`panel-${t.id}`} aria-labelledby={`tab-${t.id}`} data-move-tab={t.id} hidden={t.id !== tab} className="pt-4 lg:pt-6">
           {t.content}
         </div>
       ))}

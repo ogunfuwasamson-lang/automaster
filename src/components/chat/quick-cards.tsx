@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, LoaderCircle } from "lucide-react";
 import { AskControls } from "@/components/questions/ask-controls";
+import { softClass } from "@/components/ui/soft";
 import type { Ask } from "@/lib/ask";
 
 // the questions with a fixed form, one card at a time inside the chat panel (lib/cards). each tap is saved straight
@@ -48,50 +49,46 @@ export function QuickCards({ onAnswered, onState }: { onAnswered?: () => void; o
 
   if (!s)
     return (
-      <div className="flex items-center gap-2 rounded-2xl border border-line px-4 py-5 text-[13.5px] text-muted">
-        <LoaderCircle className="size-4 animate-spin" aria-hidden /> Loading your questions…
+      <div className={`flex items-center gap-3 p-5 text-[16px] text-muted ${softClass}`} role="status">
+        <LoaderCircle className="size-5 animate-spin" aria-hidden /> Loading your questions
       </div>
     );
 
   if (!s.card)
     return (
-      <div className="rounded-2xl border border-go/25 bg-go/[0.05] px-4 py-4">
-        <p className="flex items-center gap-2 text-[14.5px] font-semibold">
-          <Check className="size-4 text-go" aria-hidden />
-          {done ? "That's all of them." : "Your form questions are all answered."}
-        </p>
-        <p className="mt-1 text-[13px] leading-relaxed text-muted">Every application form fills from your answers. You can change any of them on your profile.</p>
+      <div className={`flex items-center gap-3.5 p-5 ${softClass}`}>
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-go text-white dark:text-neutral-950">
+          <Check className="size-5" strokeWidth={3} aria-hidden />
+        </span>
+        <p className="text-[16.5px] font-semibold leading-[1.3]">{done ? "That's all of them. Every form fills in from your answers." : "You've answered everything the forms ask."}</p>
       </div>
     );
 
   const c = s.card;
-  const minutes = Math.max(1, Math.round((s.left * 8) / 60));
   return (
-    <section className="rounded-2xl border border-line bg-background p-4" aria-label="Quick question">
-      <div className="flex items-center justify-between gap-3 text-[12.5px]">
-        <span className={`truncate font-semibold ${c.source === "portal" ? "text-signal" : "text-muted"}`}>{c.source === "portal" ? `${c.topic ?? "A school"} is waiting` : c.topic}</span>
-        <span className="shrink-0 tabular-nums text-muted">
-          {s.left} left{s.left > 3 ? ` · about ${minutes} min` : ""}
-        </span>
+    <section className={`p-5 ${softClass}`} aria-label="Quick question">
+      <div className="flex items-baseline justify-between gap-3 text-[15px]">
+        <span className={`min-w-0 truncate font-semibold ${c.source === "portal" ? "text-signal" : "text-muted"}`}>{c.source === "portal" ? `${c.topic ?? "A school"} is waiting` : c.topic}</span>
+        <span className="shrink-0 tabular text-muted">{s.left} left</span>
       </div>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={c.id ?? c.question} initial={reduce ? false : { opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={reduce ? undefined : { opacity: 0, x: -16 }} transition={{ duration: 0.16 }}>
-          <p className="mt-2 text-[16px] font-semibold leading-snug tracking-[-0.01em]">{c.question}</p>
-          {c.why ? <p className="mt-1 text-[13px] leading-relaxed text-muted">{c.why}</p> : null}
-          <div className="mt-3">
+          <p className="mt-2 font-serif text-[24px] leading-[1.12]">{c.question}</p>
+          {c.why ? <p className="mt-1.5 text-[15.5px] leading-[1.4] text-muted">{c.why}</p> : null}
+          <div className="mt-4">
             <AskControls key={c.id ?? c.question} ask={c} busy={busy} onAnswer={(v) => void answer(c, v)} compact />
           </div>
         </motion.div>
       </AnimatePresence>
       {err ? (
-        <p className="mt-2 text-[13px] text-stop" role="alert">
+        <p className="mt-3 text-[15.5px] text-stop" role="alert">
           {err.charAt(0).toUpperCase() + err.slice(1)}
         </p>
       ) : null}
       {done ? (
-        <p className="mt-3 flex items-center gap-1.5 text-[12px] text-muted">
-          <Check className="size-3.5 text-go" aria-hidden />
-          {done} saved to your profile
+        <p className="mt-3 flex items-center gap-2 text-[15px] font-semibold text-go" role="status">
+          <Check className="size-4" strokeWidth={3} aria-hidden />
+          {done} saved
         </p>
       ) : null}
     </section>

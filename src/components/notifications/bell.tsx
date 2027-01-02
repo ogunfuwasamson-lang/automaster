@@ -2,7 +2,9 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import * as Popover from "@radix-ui/react-popover";
-import { Bell, X } from "lucide-react";
+import { Bell, LoaderCircle, X } from "lucide-react";
+import { ThingPic } from "@/components/ui/soft";
+import { bigOf, thingAt } from "@/lib/look-art";
 
 export interface NoticeItem {
   id: string;
@@ -16,12 +18,14 @@ export interface NoticeItem {
   read_at: string | null;
 }
 
+const open = "inline-flex min-h-10 items-center text-[16px] font-semibold underline decoration-current/30 underline-offset-4 hover:decoration-current";
+
 function ago(iso: string) {
   const m = Math.round((Date.now() - Date.parse(iso)) / 60_000);
   if (m < 1) return "just now";
   if (m < 60) return `${m} min ago`;
   if (m < 1440) return `${Math.round(m / 60)} h ago`;
-  return new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  return new Date(iso).toLocaleDateString("en-GB", { month: "short", day: "numeric" });
 }
 
 // the bell in the top bar: everything agents need you to know or do, in one list
@@ -56,61 +60,62 @@ export function NotificationBell({ initialUnread }: { initialUnread: number }) {
         {unread > 0 && <span aria-hidden className="app-dot absolute right-[11px] top-[9px] size-[9px] rounded-full bg-signal" />}
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content align="end" sideOffset={10} className="menu-pop z-50 w-[min(24rem,calc(100vw-24px))] overflow-hidden rounded-xl border border-line bg-surface shadow-lift">
-          <div className="flex items-center justify-between border-b border-line px-4 py-3">
-            <p className="font-medium">Notifications</p>
-            <Popover.Close className="rounded-md p-1 text-muted hover:text-foreground" aria-label="Close">
-              <X className="size-4" aria-hidden />
+        <Popover.Content align="end" sideOffset={10} collisionPadding={12} className="menu-pop pop z-50 flex max-h-[min(660px,var(--radix-popover-content-available-height))] w-[min(432px,calc(100vw-24px))] flex-col overflow-hidden outline-none">
+          <div className="flex items-center justify-between pb-1.5 pl-6 pr-3 pt-3.5">
+            <p className="font-serif text-[26px] leading-[1.1]">Updates</p>
+            <Popover.Close className="grid size-11 place-items-center rounded-full transition-colors hover:bg-soft" aria-label="Close">
+              <X className="size-5" aria-hidden />
             </Popover.Close>
           </div>
-          <div className="max-h-[min(70vh,520px)] overflow-y-auto">
-            {items === null ? (
-              <p className="px-4 py-8 text-center text-sm text-muted">Loading…</p>
-            ) : items.length === 0 ? (
-              <p className="px-4 py-8 text-center text-sm text-muted">Nothing needs you. New notices from your agents show up here.</p>
-            ) : (
-              <ul className="divide-y divide-line">
-                {items.map((n) => (
-                  <li key={n.id} className="group relative px-4 py-3.5">
-                    <div className="flex gap-3">
-                      <span className={`mt-1.5 size-2 shrink-0 rounded-full ${n.urgent ? "bg-signal" : !n.read_at ? "bg-brand" : "bg-transparent"}`} aria-hidden />
-                      <div className="min-w-0 flex-1">
-                        <p className="text-[14px] font-medium leading-snug">{n.title}</p>
-                        {n.body && <p className="mt-1 text-[13px] leading-relaxed text-muted">{n.body}</p>}
-                        <div className="mt-2 flex items-center gap-3 text-[12px]">
-                          {n.href && (
-                            <Popover.Close asChild>
-                              {/* an api route starts something (a google connection): a plain link, never prefetched */}
-                              {n.href.startsWith("/api/") ? (
-                                <a href={n.href} className="font-medium text-brand hover:underline">
-                                  {n.action_label ?? "Open"}
-                                </a>
-                              ) : (
-                                <Link href={n.href} className="font-medium text-brand hover:underline">
-                                  {n.action_label ?? "Open"}
-                                </Link>
-                              )}
-                            </Popover.Close>
+          {items === null ? (
+            <p className="flex items-center gap-2.5 px-6 pb-7 pt-3 text-[16px] text-muted" role="status">
+              <LoaderCircle className="size-5 animate-spin" aria-hidden /> Loading
+            </p>
+          ) : items.length === 0 ? (
+            <div className="flex items-center gap-5 px-6 pb-7 pt-3">
+              <p className="min-w-0 flex-1 text-[16.5px] leading-[1.4] text-muted">Nothing new. Your agents write here when something changes.</p>
+              <img src={bigOf("bell")} alt="" className="h-[92px] w-auto shrink-0" />
+            </div>
+          ) : (
+            <ul className="space-y-1 overflow-y-auto overscroll-contain px-2.5 pb-2.5">
+              {items.map((n) => (
+                <li key={n.id} className={`relative flex gap-3.5 rounded-[20px] p-3.5 [--quiet:var(--surface)] ${n.read_at ? "" : "bg-soft"}`}>
+                  <ThingPic thing={thingAt(n.href)} size={44} />
+                  <div className="min-w-0 flex-1 pt-0.5">
+                    <p className="pr-8 text-[16.5px] font-semibold leading-[1.25] [overflow-wrap:anywhere]">{n.title}</p>
+                    {n.body && <p className="mt-1 text-[15.5px] leading-[1.4] text-muted [overflow-wrap:anywhere]">{n.body}</p>}
+                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+                      {n.href && (
+                        <Popover.Close asChild>
+                          {/* an api route starts something (a google connection): a plain link, never prefetched */}
+                          {n.href.startsWith("/api/") ? (
+                            <a href={n.href} className={open}>
+                              {n.action_label ?? "Open"}
+                            </a>
+                          ) : (
+                            <Link href={n.href} className={open}>
+                              {n.action_label ?? "Open"}
+                            </Link>
                           )}
-                          <span className="text-muted">{ago(n.created_at)}</span>
-                        </div>
-                      </div>
-                      <button
-                        onClick={() => {
-                          setItems((xs) => (xs ?? []).filter((x) => x.id !== n.id));
-                          fetch("/api/notifications", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "dismiss", id: n.id }) }).catch(() => {});
-                        }}
-                        className="h-fit rounded-md p-1 text-muted opacity-0 transition-opacity hover:text-foreground focus:opacity-100 group-hover:opacity-100"
-                        aria-label={`Dismiss: ${n.title}`}
-                      >
-                        <X className="size-3.5" aria-hidden />
-                      </button>
+                        </Popover.Close>
+                      )}
+                      <span className={`text-[15px] ${n.urgent ? "font-semibold text-signal" : "text-muted"}`}>{ago(n.created_at)}</span>
                     </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+                  </div>
+                  <button
+                    onClick={() => {
+                      setItems((xs) => (xs ?? []).filter((x) => x.id !== n.id));
+                      fetch("/api/notifications", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "dismiss", id: n.id }) }).catch(() => {});
+                    }}
+                    className="absolute right-1 top-1 grid size-11 place-items-center rounded-full text-muted transition-colors hover:text-foreground"
+                    aria-label={`Clear: ${n.title}`}
+                  >
+                    <X className="size-[18px]" aria-hidden />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>

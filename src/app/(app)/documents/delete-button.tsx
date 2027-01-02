@@ -11,13 +11,13 @@ export function DeleteDoc({ id, name }: { id: string; name: string }) {
   const router = useRouter();
   if (!ask)
     return (
-      <button onClick={() => setAsk(true)} className="grid size-8 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-stop/10 hover:text-stop" aria-label={`Delete ${name}`}>
-        <Trash2 className="size-4" />
+      <button onClick={() => setAsk(true)} className="grid size-10 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-stop/10 hover:text-stop" aria-label={`Delete ${name}`}>
+        <Trash2 className="size-[18px]" />
       </button>
     );
   return (
     <span className="flex shrink-0 items-center gap-1.5">
-      <button onClick={() => setAsk(false)} disabled={busy} className="rounded-lg px-2.5 py-1 text-xs font-semibold text-muted hover:text-foreground">
+      <button onClick={() => setAsk(false)} disabled={busy} className="min-h-10 rounded-full px-3 text-[15px] font-semibold text-muted hover:text-foreground">
         Keep
       </button>
       <button
@@ -30,7 +30,7 @@ export function DeleteDoc({ id, name }: { id: string; name: string }) {
           toast.success(`Deleted ${name}`);
           router.refresh();
         }}
-        className="rounded-lg bg-stop px-2.5 py-1 text-xs font-bold text-white disabled:opacity-50"
+        className="min-h-10 rounded-full bg-stop px-4 text-[15px] font-semibold text-white disabled:opacity-50 dark:text-neutral-950"
       >
         {busy ? "Deleting…" : "Delete"}
       </button>

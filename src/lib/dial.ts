@@ -13,20 +13,20 @@ export const USER_SETTABLE: Record<string, GrantMode[]> = {
 };
 
 export const CAPABILITY_LABEL: Record<string, { name: string; help: string }> = {
-  research: { name: "Research schools and funding", help: "Searching the web for programmes, deadlines, scholarships" },
-  draft: { name: "Draft essays and emails", help: "You always review essays before anything is submitted" },
-  prefill: { name: "Fill application forms", help: "Agents fill application forms from your profile" },
-  "school.add_drop": { name: "Add or drop schools", help: "Keep the shortlist current as research comes in" },
-  "email.follow_up": { name: "Follow-up emails", help: "Polite nudges on threads already started" },
-  "email.new_contact": { name: "First emails to schools", help: "Fee waivers, funding requests, supervisor intros" },
-  submit: { name: "Submit applications", help: "Only ever after you sign the packet" },
-  "spend.app_fee": { name: "Pay application fees", help: "Only within the limit you set below" },
+  research: { name: "Research schools and funding", help: "Programmes, closing dates and scholarships" },
+  draft: { name: "Draft essays and emails", help: "You read every essay before anything is sent" },
+  prefill: { name: "Fill in application forms", help: "From your profile" },
+  "school.add_drop": { name: "Add or drop schools", help: "As new facts come in" },
+  "email.follow_up": { name: "Follow-up emails", help: "To schools you've already written to" },
+  "email.new_contact": { name: "First emails to schools", help: "Fee waivers, funding, supervisors" },
+  submit: { name: "Send applications", help: "Only after you sign" },
+  "spend.app_fee": { name: "Pay application fees", help: "Within the limit you set" },
   state_fact: { name: "New claims about you", help: "Always you" },
-  sign: { name: "Sign or certify anything", help: "Always you. Signing the packet is your signature" },
-  "spend.deposit": { name: "Enrollment deposits", help: "Always you" },
-  "decide.offer": { name: "Accept or decline an offer", help: "Always you. Agents compare the offers and draft the emails" },
-  "email.personal": { name: "Emails to people you know", help: "Always you: your manager, employer or a former boss. You read every draft first" },
-  "travel.book": { name: "Book flights and stays", help: "Always you. Agents find and compare; you choose and pay the provider" },
+  sign: { name: "Sign or certify anything", help: "Always you" },
+  "spend.deposit": { name: "Pay a deposit", help: "Always you" },
+  "decide.offer": { name: "Accept or decline an offer", help: "Your agents compare them and draft the emails" },
+  "email.personal": { name: "Emails to people you know", help: "A manager or a former boss. You read every draft first" },
+  "travel.book": { name: "Book flights and stays", help: "Your agents find and compare. You choose and pay" },
 };
 
 export const MODE_LABEL: Record<GrantMode, string> = {

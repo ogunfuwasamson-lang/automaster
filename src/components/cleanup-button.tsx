@@ -29,8 +29,8 @@ export function CleanupButton() {
         }, 150_000);
       }}
     >
-      <Sparkles className="size-4" aria-hidden />
-      {running ? "Tidying…" : "Tidy up profile"}
+      <Sparkles className="size-[18px]" aria-hidden />
+      {running ? "Tidying…" : "Tidy it up"}
     </Button>
   );
 }

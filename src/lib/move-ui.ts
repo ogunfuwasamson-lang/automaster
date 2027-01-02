@@ -1,8 +1,10 @@
 // small shared pieces of the move's screens (redesign, 4 dec 2026): the tab each track lives in, how a due date reads,
 // and the dashboard's four track tiles (a status and one line each). pure, so it's tested and usable on both sides
+import type { Thing } from "@/lib/look-art";
 import { dayLabel, shift, type MovePlan, type Track } from "@/lib/move-plan";
 
 export const TRACK_TAB: Record<Track, string> = { funding: "Money", visa: "Visa", travel: "Travel", settle: "Settling in" };
+export const TRACK_THING: Record<Track, Thing> = { funding: "coins", visa: "passport", travel: "plane", settle: "home" };
 export const TRACK_HASH: Record<Track, string> = { funding: "money", visa: "visa", travel: "travel", settle: "settle" };
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

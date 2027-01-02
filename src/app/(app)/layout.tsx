@@ -8,7 +8,6 @@ import { Suspense } from "react";
 import { AskButton, TopNav, TabBar, UserMenu } from "./nav";
 import { Shell } from "./shell";
 import { ChatDock } from "@/components/chat/chat-dock";
-import { PageInk } from "@/components/landing/page-ink";
 import { NotificationBell } from "@/components/notifications/bell";
 import { UserJot } from "@/components/support/userjot";
 import { createHmac } from "node:crypto";
@@ -48,7 +47,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const unread = unreadQ.error ? 0 : (unreadQ.count ?? 0);
   const notices = noticeQ.error ? 0 : (noticeQ.count ?? 0);
   const paused = !!cords?.length;
-  const low = credits !== null && credits < CREDITS.application;
   if (country && bc && !bc.error && bc.data && !bc.data.billing_country) await admin().from("profiles").update({ billing_country: country.toUpperCase() }).eq("id", user.id);
   const name = loadProfile(prof?.profile).identity.full_name ?? "";
   const [firstName, ...rest] = name.split(/\s+/).filter(Boolean);
@@ -58,21 +56,20 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <Shell
-      ink={<PageInk />}
       header={
         <>
           <Wordmark href="/dashboard" />
           <TopNav needsYou={needsYou} unread={unread} hasMove={hasMove} />
           <div className="app-tools ml-auto flex items-center gap-1">
             {paused ? (
-              <Link href="/dashboard" className="app-paused mr-1 inline-flex min-h-9 items-center gap-1.5 rounded-full bg-stop/10 px-3 text-[13px] font-semibold text-stop">
+              <Link href="/dashboard" className="app-paused mr-1 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-stop/10 px-3.5 text-[15px] font-semibold text-stop">
                 <CirclePause className="size-4" aria-hidden />
                 Paused
               </Link>
             ) : null}
             <AskButton />
             <NotificationBell initialUnread={notices} />
-            <UserMenu name={name} email={user.email ?? ""} paused={paused} needsYou={needsYou} credits={credits} low={low} />
+            <UserMenu name={name} email={user.email ?? ""} paused={paused} credits={credits} enough={Math.floor((credits ?? 0) / CREDITS.application)} />
           </div>
         </>
       }

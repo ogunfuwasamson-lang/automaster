@@ -230,6 +230,8 @@ export async function programmeView(auth: Auth, applicationId: string) {
       waiver: p.fee_waiver,
     },
     after: fs.post_study_work ?? null,
+    // every date its page prints, for those who may be in another round than the one above
+    rounds: (p.deadlines ?? []).filter((d) => d.round).map((d) => ({ name: d.round as string, date: d.date ?? null, days: daysLeft(d.date, today), funding: (d as { funding_priority?: string }).funding_priority === "yes" })),
     awards: (p.funding_opportunities ?? []).filter((x) => x.intl_eligible !== false).slice(0, 6).map((x) => ({ name: x.name, amount: x.amount_note, url: x.url })),
     url: offline(p.url, today) ? null : p.url,
     checkedAt: p.verified_at,

@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { uploadDocument } from "@/lib/upload-client";
+import { buttonClass } from "@/components/ui/button";
 import { GOOGLE_CLIENT_ID } from "@/components/google-button";
 
 // pick files straight from Google Drive (a transcript or certificate that lives there, often on a phone where the
@@ -141,8 +142,8 @@ export function DriveImport({ userId, kind, onDone, pickerKey }: { userId: strin
   };
 
   return (
-    <button type="button" onClick={open} disabled={busy || (!ready && !failed)} title={ready || failed ? undefined : "Loading Google Drive…"} className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-semibold disabled:opacity-45">
-      <svg viewBox="0 0 24 24" className="size-4" aria-hidden>
+    <button type="button" onClick={open} disabled={busy || (!ready && !failed)} title={ready || failed ? undefined : "Loading Google Drive…"} className={buttonClass("secondary", "lg")}>
+      <svg viewBox="0 0 24 24" className="size-[18px]" aria-hidden>
         <path fill="#0066da" d="M2.5 18.6 3.6 20.5c.2.4.5.7.9.9l3.9-6.7H.8c0 .4.1.9.3 1.3z" />
         <path fill="#00ac47" d="M12 8.3 8.1 1.6c-.4.2-.7.5-.9.9L.3 14.4c-.2.4-.3.9-.3 1.3h7.8z" />
         <path fill="#ea4335" d="M19.5 21.4c.4-.2.7-.5.9-.9l.5-.8 2.2-3.9c.2-.4.3-.9.3-1.3h-7.8l1.7 3.3z" />

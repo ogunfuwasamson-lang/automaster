@@ -2,17 +2,17 @@
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
 import { ConfirmDelete } from "@/components/ui/confirm-delete";
+import { ActionIcon, actionRow, actionWords } from "@/components/ui/soft";
 
 const SENT = new Set(["submitted", "under_review", "interview", "waitlisted", "admitted", "accepted"]);
 
 export function DeleteApplication({ id, school, status }: { id: string; school: string; status: string }) {
   const router = useRouter();
   const lines = [
-    "Essays, drafts, the strategy brief and fee and funding plans for this application",
-    "The agents' progress on the application form, and any questions they were waiting on",
-    "Anything the agents had queued for it stops now",
+    "Its essays and drafts, the plan behind them, and its fee and funding plans",
+    "Your agents' progress on the application form, and any questions they were waiting on",
+    "Anything your agents were about to do for it stops now",
     "School logins and emails with the school stay in School logins and Messages",
   ];
   if (SENT.has(status)) lines.unshift(`This only removes it from Ivyward. It doesn't withdraw the application you already sent to ${school}.`);
@@ -23,10 +23,10 @@ export function DeleteApplication({ id, school, status }: { id: string; school: 
       word="delete"
       action="Delete application"
       trigger={
-        <Button size="sm" variant="ghost" className="text-muted hover:text-stop" aria-label="Delete application">
-          <Trash2 className="size-3.5" aria-hidden />
-          <span className="hidden sm:inline">Delete</span>
-        </Button>
+        <button type="button" className={`${actionRow} text-stop`}>
+          <ActionIcon icon={Trash2} />
+          <span className={actionWords}>Delete this application</span>
+        </button>
       }
       onConfirm={async () => {
         const r = await fetch(`/api/applications/${id}`, { method: "DELETE" });

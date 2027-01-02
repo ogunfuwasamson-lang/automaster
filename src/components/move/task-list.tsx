@@ -23,7 +23,7 @@ export const shortDate = (d: string) => {
 };
 
 // numbered: steps in order (the visa), each number turning into a tick when it's done
-export function TaskList({ applicationId, tasks, today, compact = false, numbered = false }: { applicationId: string; tasks: MoveTask[]; today: string; compact?: boolean; numbered?: boolean }) {
+export function TaskList({ applicationId, tasks, today, numbered = false }: { applicationId: string; tasks: MoveTask[]; today: string; numbered?: boolean }) {
   const router = useRouter();
   const [ticks, setTicks] = useState<Record<string, boolean>>({});
   async function tick(t: MoveTask, done: boolean) {
@@ -37,48 +37,53 @@ export function TaskList({ applicationId, tasks, today, compact = false, numbere
     toast.success(done ? "Ticked off" : "Back on your list");
     router.refresh();
   }
+  const round = "grid size-9 shrink-0 place-items-center rounded-full text-[16px] font-bold transition-colors";
   return (
-    <ul className="divide-y divide-dashed divide-line">
+    <ul>
       {tasks.map((t, n) => {
         const done = ticks[t.key] ?? t.state === "done";
-        const own = t.owner === "you";
+        const own = t.owner === "you", later = t.state === "waiting" && !done, last = n === tasks.length - 1;
         const O = OWNER[t.owner];
-        const soon = !done && t.owner === "you" && t.due && t.due >= today && t.due <= new Date(Date.parse(`${today}T00:00:00Z`) + 7 * 86_400_000).toISOString().slice(0, 10);
+        const soon = !done && own && t.due && t.due >= today && t.due <= new Date(Date.parse(`${today}T00:00:00Z`) + 7 * 86_400_000).toISOString().slice(0, 10);
+        const mark = done ? <Check className="size-[18px]" strokeWidth={3} aria-hidden /> : numbered ? n + 1 : own ? null : <O.icon className={`size-[17px] ${t.state === "doing" ? "animate-pulse" : ""}`} aria-hidden />;
+        const who = own ? null : `${O.label}${t.state === "doing" && t.owner === "agents" ? ", on it now" : ""}`;
+        const when = t.due && !done ? (t.state === "late" ? `Late since ${shortDate(t.due)}` : t.owner === "embassy" ? `About ${shortDate(t.due)}` : `By ${shortDate(t.due)}`) : null;
         return (
-          <li key={t.key} className={`flex items-start gap-3 py-3 ${t.state === "waiting" && !done ? "opacity-60" : ""}`}>
-            {own ? (
-              <button type="button" role="checkbox" aria-checked={done} aria-label={`${done ? "Done" : "Mark done"}: ${t.title}`} onClick={() => tick(t, !done)} className={`grid shrink-0 place-items-center border transition-colors ${numbered ? "size-7 rounded-full text-[13px] font-bold" : "mt-0.5 size-5 rounded-md"} ${done ? "border-go bg-go text-white" : numbered && (t.state === "todo" || t.state === "late") ? "border-foreground bg-foreground text-background hover:opacity-85" : "border-neutral-300 bg-surface hover:border-neutral-500 dark:border-neutral-600"}`}>
-                {done ? <Check className={numbered ? "size-4" : "size-3.5"} aria-hidden /> : numbered ? n + 1 : null}
-              </button>
-            ) : (
-              <span className={`grid shrink-0 place-items-center ${numbered ? "size-7 rounded-full border border-line text-[13px] font-bold" : "mt-0.5 size-5 rounded-md"} ${done ? "border-go bg-go text-white" : t.state === "doing" ? "bg-neutral-100 text-foreground dark:bg-neutral-800" : "bg-neutral-100 text-muted dark:bg-neutral-800"}`} aria-hidden>
-                {done ? <Check className={numbered ? "size-4" : "size-3.5"} /> : numbered ? n + 1 : <O.icon className={`size-3 ${t.state === "doing" ? "animate-pulse" : ""}`} />}
-              </span>
-            )}
-            <span className="min-w-0 flex-1">
-              <span className={`block text-[14px] font-medium leading-snug ${done ? "text-muted line-through decoration-neutral-300" : ""}`}>
+          <li key={t.key} className="flex items-stretch gap-4">
+            <span className="flex flex-col items-center">
+              {own ? (
+                <button type="button" role="checkbox" aria-checked={done} aria-label={`${done ? "Done" : "Mark as done"}: ${t.title}`} onClick={() => tick(t, !done)} className={`${round} ${done ? "bg-go text-white dark:text-neutral-950" : later || !numbered ? "border-2 border-muted/40 bg-[var(--quiet)] hover:border-go" : "bg-ink text-on-ink hover:opacity-85"}`}>
+                  {mark}
+                </button>
+              ) : (
+                <span aria-hidden className={`${round} ${done ? "bg-go text-white dark:text-neutral-950" : "bg-soft-line/60 text-muted"}`}>
+                  {mark}
+                </span>
+              )}
+              {!last && <span aria-hidden className={`my-1 w-[3px] flex-1 rounded-full ${done ? "bg-go" : "bg-soft-line"}`} />}
+            </span>
+            <span className={`min-w-0 flex-1 pt-1 ${last ? "pb-1" : "pb-6"} ${later ? "opacity-65" : ""}`}>
+              <span className={`block text-[17px] font-semibold leading-[1.3] ${done ? "text-muted" : ""}`}>
                 {t.href && !t.href.startsWith("/move") ? (
-                  <Link href={t.href} className="hover:underline">
+                  <Link href={t.href} className="underline-offset-4 hover:underline">
                     {t.title}
                   </Link>
                 ) : (
                   t.title
                 )}
               </span>
-              {!compact && t.detail && !done && <span className="mt-0.5 block text-[13px] leading-snug text-muted">{t.detail}</span>}
-              <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-muted">
-                <span className="inline-flex items-center gap-1">
-                  <O.icon className="size-3" aria-hidden />
-                  {O.label}
-                  {t.state === "doing" && t.owner === "agents" ? ": on it now" : t.state === "waiting" ? ": later" : ""}
+              {t.detail && !done && <span className="mt-0.5 block max-w-[62ch] text-[15.5px] leading-[1.4] text-muted">{t.detail}</span>}
+              {(who || when || t.official) && (
+                <span className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-0.5 text-[15px] text-muted">
+                  {when && <span className={t.state === "late" ? "font-semibold text-stop" : soon ? "font-semibold text-signal" : ""}>{when}</span>}
+                  {who && <span>{who}</span>}
+                  {t.official && !done && (
+                    <a href={t.official} target="_blank" rel="noreferrer" className="inline-flex min-h-8 items-center gap-1 font-semibold text-foreground underline-offset-4 hover:underline">
+                      Official page <ExternalLink className="size-3.5" aria-hidden />
+                    </a>
+                  )}
                 </span>
-                {t.due && !done && <span className={t.state === "late" ? "font-semibold text-stop" : soon ? "font-medium text-signal" : ""}>{t.state === "late" ? `Overdue since ${shortDate(t.due)}` : t.owner === "embassy" ? `About ${shortDate(t.due)}` : `By ${shortDate(t.due)}`}</span>}
-                {t.official && (
-                  <a href={t.official} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 underline underline-offset-2 hover:text-foreground">
-                    Official page <ExternalLink className="size-3" aria-hidden />
-                  </a>
-                )}
-              </span>
+              )}
             </span>
           </li>
         );

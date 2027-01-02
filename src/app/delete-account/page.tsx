@@ -30,7 +30,7 @@ export default function DeleteAccountPage() {
           <li>
             <Link href="/settings">Sign in and open Settings</Link>.
           </li>
-          <li>Under <strong>Account</strong>, press <strong>Delete account</strong>, and type the words it asks for.</li>
+          <li>Under <strong>Your account</strong>, press <strong>Delete your account</strong>, and type the words it asks for.</li>
         </ol>
       </section>
       <section>

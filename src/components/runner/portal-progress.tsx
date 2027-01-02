@@ -12,7 +12,7 @@ export function PortalProgress({ stages, compact = false, tone = "ink", caption 
   const n = stages.length;
   const label = `Progress on the application: ${done} of ${n} done${now ? `, now: ${now.label}` : ""}`;
   const bar = (s: Stage) =>
-    s.state === "done" ? "bg-go" : s.state === "now" ? (tone === "signal" ? "bg-signal" : tone === "paused" ? "bg-neutral-400 dark:bg-neutral-600" : "bg-ink") : "bg-neutral-200 dark:bg-neutral-800";
+    s.state === "done" ? "bg-go" : s.state === "now" ? (tone === "signal" ? "bg-signal" : tone === "paused" ? "bg-neutral-400 dark:bg-neutral-600" : "bg-ink") : "bg-soft-line";
   const cols = { gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` };
 
   if (compact)
@@ -37,7 +37,7 @@ export function PortalProgress({ stages, compact = false, tone = "ink", caption 
           ))}
         </ol>
         {now ? (
-          <p className="mt-2 text-[13px] leading-snug text-muted">
+          <p className="mt-2.5 text-[15px] leading-snug text-muted">
             Step {stages.indexOf(now) + 1} of {n}: <span className="font-medium text-foreground">{now.label}</span>
             {caption ? (
               <>
@@ -55,9 +55,9 @@ export function PortalProgress({ stages, compact = false, tone = "ink", caption 
             <li key={s.key} aria-current={s.state === "now" ? "step" : undefined} className="flex min-w-0 flex-col items-center gap-2 px-1 text-center">
               <Stop state={s.state} tone={tone} />
               <span className="flex min-w-0 flex-col gap-0.5">
-                <span className={`text-[12.5px] leading-4 ${s.state === "now" ? "font-semibold text-foreground" : s.state === "done" ? "text-foreground" : "text-muted"}`}>{s.label}</span>
+                <span className={`text-[14px] leading-[1.2] ${s.state === "now" ? "font-semibold text-foreground" : s.state === "done" ? "text-foreground" : "text-muted"}`}>{s.label}</span>
                 {s.state === "now" && (caption || s.detail) ? (
-                  <span className={`text-xs leading-4 ${tone === "signal" ? "font-medium text-signal" : "text-muted"}`}>{caption ?? s.detail}</span>
+                  <span className={`text-[13.5px] leading-[1.25] ${tone === "signal" ? "font-medium text-signal" : "text-muted"}`}>{caption ?? s.detail}</span>
                 ) : null}
               </span>
             </li>

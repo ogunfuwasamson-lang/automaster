@@ -1,14 +1,14 @@
 "use client";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { CampusInk } from "@/components/landing/campus-ink";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Mail, ArrowLeft, Check } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { motion } from "motion/react";
 import { browserClient } from "@/lib/supabase/browser";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
-import { Wordmark } from "@/components/wordmark";
-import { ThemeButton } from "@/components/theme";
+import { Mark } from "@/components/wordmark";
+import { bigOf, PLACES } from "@/lib/look-art";
 import { emailTypo } from "@/lib/email-typo";
 import { GoogleButton } from "@/components/google-button";
 import { takeStartEmail } from "@/lib/start-email";
@@ -116,29 +116,25 @@ function LoginForm() {
 
   if (state === "sent") {
     return (
-      <div className="space-y-5" role="status">
-        <motion.span initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 300, damping: 18 }} className="bg-hero-gradient grid size-14 place-items-center rounded-2xl text-white">
-          <Mail className="size-6" aria-hidden />
-        </motion.span>
-        <h1 className="text-3xl font-bold tracking-[-0.04em]">Check your inbox</h1>
-        <p className="text-[15px] leading-relaxed text-muted">
-          We sent a sign-in link to <span className="font-semibold text-foreground">{email}</span>. It works once and expires in an hour. Nothing after a
-          minute? Check spam, and that the address is spelled right.
+      <div role="status">
+        <motion.img src={bigOf("envelope")} alt="" initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 260, damping: 22 }} className="h-[120px] w-auto" />
+        <h1 className="mt-5 font-serif text-[38px] leading-[1.04] lg:text-[46px]">Check your inbox</h1>
+        <p className="mt-3 text-[17px] leading-[1.45]">
+          We sent a link to <span className="font-semibold [overflow-wrap:anywhere]">{email}</span>. Open it to come in. It works once, for an hour.
         </p>
-        <button onClick={() => setState("idle")} className="inline-flex items-center gap-1.5 text-sm text-muted underline-offset-4 hover:text-foreground hover:underline">
-          <ArrowLeft className="size-4" aria-hidden /> Use a different email
-        </button>
+        <p className="mt-2 text-[16px] leading-[1.45] text-muted">Nothing after a minute? Look in spam, and check the address.</p>
+        <Button variant="secondary" size="lg" className="mt-6" onClick={() => setState("idle")}>
+          <ArrowLeft className="size-[18px]" aria-hidden /> Use another email
+        </Button>
       </div>
     );
   }
 
   return (
-    <form onSubmit={send} className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-[-0.04em]">{signup ? "Start your season" : "Welcome back"}</h1>
-        <p className="mt-2 text-[15px] leading-relaxed text-muted">
-          {signup ? "Enter your email and we'll send you a link to create your account. No password needed." : "Enter your email and we'll send you a sign-in link."}
-        </p>
+    <form onSubmit={send} className="space-y-5">
+      <div className="pb-1">
+        <h1 className="font-serif text-[40px] leading-[1.04] lg:text-[50px]">{signup ? "Create your account" : "Welcome back"}</h1>
+        <p className="mt-2.5 text-[17px] leading-[1.4] text-muted">{signup ? "Free to start, no card needed. And there's no password to remember." : "There's no password to remember. We email you a link."}</p>
       </div>
       {google && (
         <>
@@ -153,9 +149,9 @@ function LoginForm() {
             {leaving ? "Opening Google…" : "Continue with Google"}
           </Button>
           } />
-          <div className="flex items-center gap-3 text-xs text-muted" role="separator">
+          <div className="flex items-center gap-4 text-[15px] text-muted" role="separator">
             <span className="h-px flex-1 bg-line" />
-            or use an email link
+            or
             <span className="h-px flex-1 bg-line" />
           </div>
         </>
@@ -164,9 +160,9 @@ function LoginForm() {
         <Input type="email" required autoComplete="email" autoFocus={!google} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
       </Field>
       {meant && (
-        <p className="-mt-3 text-sm text-muted" role="status">
+        <p className="-mt-2 text-[16px]" role="status">
           Did you mean{" "}
-          <button type="button" className="font-semibold text-brand underline-offset-2 hover:underline" onClick={() => setEmail(meant)}>
+          <button type="button" className="font-semibold underline underline-offset-4" onClick={() => setEmail(meant)}>
             {meant}
           </button>
           ?
@@ -183,11 +179,11 @@ function LoginForm() {
         resetKey={attempt}
       />
       {blocked && (
-        <p className="text-sm text-muted">
-          Using an app&apos;s built-in browser?{" "}
+        <p className="text-[16px] leading-[1.45] text-muted">
+          Using an app&apos;s own browser?{" "}
           <button
             type="button"
-            className="font-semibold text-brand hover:underline"
+            className="font-semibold text-foreground underline underline-offset-4"
             onClick={() => {
               navigator.clipboard?.writeText(window.location.href).catch(() => {});
             }}
@@ -198,49 +194,39 @@ function LoginForm() {
         </p>
       )}
       <Button type="submit" size="lg" variant="accent" className="w-full" disabled={state === "sending"}>
-        {state === "sending" ? "Sending link…" : signup ? "Create account" : "Send sign-in link"}
+        {state === "sending" ? "Sending…" : "Email me a link"}
       </Button>
-      <p className="text-sm text-muted">
+      <p className="text-[16px]">
         {signup ? (
-          <>Already have an account? <a href="/login" className="font-semibold text-brand hover:underline">Sign in</a></>
+          <>Already have an account? <a href="/login" className="font-semibold underline underline-offset-4">Sign in</a></>
         ) : (
-          <>New here? <a href="/login?mode=signup" className="font-semibold text-brand hover:underline">Create an account</a></>
+          <>New here? <a href="/login?mode=signup" className="font-semibold underline underline-offset-4">Create an account</a></>
         )}
       </p>
-      <p className="text-xs text-muted">
+      <p className="text-[15px] leading-[1.45] text-muted">
         By continuing you agree to the <a href="/terms" className="underline underline-offset-2 hover:text-foreground">Terms</a> and <a href="/privacy" className="underline underline-offset-2 hover:text-foreground">Privacy policy</a>.
       </p>
     </form>
   );
 }
 
+// the gate at dawn, and the way in. on a phone the picture is the top of the page and the form stands over it
 export default function Login() {
   return (
-    <div className="relative flex min-h-dvh flex-col overflow-hidden">
-      <CampusInk className="absolute inset-x-0 top-0 h-[720px] w-full" />
-      <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5">
-        <Wordmark />
-        <ThemeButton />
-      </header>
-      <main id="main" tabIndex={-1} className="relative z-10 flex flex-1 items-center justify-center px-4 pb-16">
-        <div className="w-full max-w-[420px]">
-          <div
-            className="rise glass rounded-2xl border border-white/80 p-7 shadow-lift sm:p-9 dark:border-white/[0.07]"
-          >
-            <Suspense>
-              <LoginForm />
-            </Suspense>
-          </div>
-          <ul className="mt-6 space-y-2 px-2 text-sm text-muted">
-            {["No password. Every sign-in is a one-time email link.", "Free to use. No card needed.", "Bachelor's, master's and PhD, anywhere in the world."].map((t) => (
-              <li key={t} className="flex items-center gap-2.5">
-                <span className="grid size-5 place-items-center text-brand">
-                  <Check className="size-3" aria-hidden />
-                </span>
-                {t}
-              </li>
-            ))}
-          </ul>
+    <div className="app-page min-h-dvh bg-background lg:grid lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)]">
+      <div className="relative isolate flex min-h-[372px] flex-col overflow-hidden bg-[#3a2a63] px-5 pb-14 pt-5 text-white md:min-h-[420px] md:px-10 lg:sticky lg:top-0 lg:h-dvh lg:min-h-[640px] lg:p-12">
+        <img src={PLACES.dawn} alt="" fetchPriority="high" className="absolute inset-0 -z-10 size-full object-cover object-[50%_11%] lg:object-[50%_15%]" />
+        <Link href="/" className="inline-flex items-center gap-2.5 self-start" aria-label="Ivyward home">
+          <Mark className="size-7 !text-white" />
+          <span className="font-serif text-[24px] tracking-[-0.02em]">Ivyward</span>
+        </Link>
+        <p className="mt-6 max-w-[15ch] text-balance font-serif text-[34px] leading-[1.06] lg:mt-10 lg:text-[clamp(44px,4.6vw,68px)]">From your first application to your first day in school</p>
+      </div>
+      <main id="main" tabIndex={-1} className="relative -mt-8 rounded-t-[28px] bg-background px-5 pb-12 pt-8 md:px-10 lg:mt-0 lg:flex lg:items-center lg:rounded-none lg:px-12 lg:py-12">
+        <div className="mx-auto w-full max-w-[460px]">
+          <Suspense>
+            <LoginForm />
+          </Suspense>
         </div>
       </main>
     </div>

@@ -52,11 +52,11 @@ empty `304`.
 | path | what it draws |
 | --- | --- |
 | `home`, `journey`, `updates`, `agents` | the first screen, the map of the whole way, what happened, who's working on what |
-| `applications`, `applications/{id}` | the passes; one application, with its essays, documents, fee, questions and form |
+| `applications`, `applications/{id}` | the passes, each with how far it has got (`steps`: which of the five, and how much of it), and how many wait because a school's site turns automated browsers away (`blocked`); one application, with its essays, documents, fee, questions and form |
 | `applications/{id}/packet`, `/plan`, `/record` | what they read before signing, with what would stop a signature (`left` essays unread, `basics` every form asks for, `closed` when its round has closed, `noEssays` when there are none to read: "none", or "unsure" where the school's pages didn't settle it, and then `approve_packet` needs `noEssay: true` once they've looked), so the phone says so before it asks for a fingerprint; the angle behind the essays; what the school received |
 | `essays/{id}`, `drafts/{id}` | one essay; one letter, with what sending it costs |
 | `messages`, `messages/{id}` | the talks with schools; one of them |
-| `shortlist`, `programmes/{id}`, `scholarships/{id}` | what fits, and why |
+| `shortlist`, `programmes/{id}`, `scholarships/{id}` | what fits, and why; a programme also has every round its page prints (`rounds`) |
 | `move` | offers first; then money, visa, travel, the city |
 | `practice` | practice interviews: all, or `?application=` one |
 | `profile`, `profile/chapters/{id}`, `cvs`, `documents`, `documents/{id}` | what every form gets filled in from; `cvs` is the CV made for each school. a paper's `state` is `reading` for its first minute, and `waiting` when its turn was missed or the agents can't read right now. `profile.questions` are the lines answered by hand: what's missing first (`open`), each with the control it wants (`kind`), saved with `POST /api/profile/answers {key, value}` or passed over with `{key, skip: true}`. No AI, so a profile can be finished while the agents rest |

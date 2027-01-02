@@ -6,6 +6,13 @@ import { admin } from "@/lib/supabase/admin";
 import { loadMove } from "@/lib/move-data";
 import { loadProfile } from "@/lib/profile";
 import { SITE } from "@/lib/site";
+import { bigOf } from "@/lib/look-art";
+import { TRACK_THING } from "@/lib/move-ui";
+import { Band, Under } from "@/components/ui/band";
+import { Empty, Section } from "@/components/ui/page";
+import { daysUntil } from "@/components/ui/status";
+import { SoftList, SoftRow } from "@/components/ui/soft";
+import { Wordmark } from "@/components/wordmark";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Progress", robots: { index: false, follow: false } };
@@ -25,50 +32,74 @@ export default async function Progress({ params }: { params: Promise<{ token: st
   const d = m.destination;
   const p = m.plan;
   const milestones = p ? p.tasks.filter((t) => ["funding.accept", "visa.doc", "visa.granted", "travel.flight", "travel.housing", "arrival.register", "arrival.first"].includes(t.key)) : [];
+  const city = m.settings?.city || d?.city;
+  const starts = p?.startDate ? new Date(`${p.startDate}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : null;
+  // the same count as on their own Home: to the first class, not to the day they land
+  const days = p?.startDate ? daysUntil(p.startDate) : null;
+  const school = d?.school.split(",")[0].replace(/^University of/, "the University of");
+  const shared = (
+    <p className="mt-12 text-[15px] leading-[1.4] text-muted">
+      Shared by {first} from{" "}
+      <a href={SITE.url} className="font-semibold text-foreground underline-offset-4 hover:underline">
+        Ivyward
+      </a>
+      . {first} can switch this page off at any time.
+    </p>
+  );
   return (
-    <main className="mx-auto min-h-screen max-w-xl px-4 py-12 sm:py-16">
-      <p className="label-mono">Ivyward</p>
-      <h1 className="mt-2 font-serif text-[34px] leading-tight sm:text-[40px]">{d ? `${first} is going to ${d.school.split(",")[0]}` : `${first}'s applications`}</h1>
-      {d ? (
-        <>
-          <p className="mt-2 text-[15px] text-muted">
-            {d.programme}
-            {m.settings?.city || d.city ? ` in ${m.settings?.city || d.city}` : ""}
-            {p?.startDate ? `, starting ${new Date(`${p.startDate}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}` : ""}.
-          </p>
-          {p?.countdown && p.countdown.days > 0 && <p className="mt-6 font-serif text-[22px]">{p.countdown.days} day{p.countdown.days === 1 ? "" : "s"} to go</p>}
-          {p && (
-            <div className="mt-6 grid grid-cols-2 gap-3">
-              {p.tracks.map((t) => (
-                <div key={t.id} className="rounded-2xl border border-line bg-surface p-4">
-                  <p className="text-[13px] font-medium">{t.label}</p>
-                  <p className="mt-1 font-serif text-[24px] tabular">
-                    {t.done}
-                    <span className="text-[15px] text-muted">/{t.total} steps</span>
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
-          {milestones.length > 0 && (
-            <ul className="mt-8 space-y-3">
-              {milestones.map((t) => (
-                <li key={t.key} className="flex items-start gap-3 text-[15px]">
-                  <span className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full ${t.state === "done" ? "bg-go text-white" : "border border-line"}`} aria-hidden>
-                    {t.state === "done" && <Check className="size-3.5" />}
-                  </span>
-                  <span className={t.state === "done" ? "" : "text-muted"}>{t.title.replace(/^Offer accepted: .*/, "Offer accepted")}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </>
-      ) : (
-        <p className="mt-3 text-[15px] text-muted">Their applications are in progress. This page shows their move once a school admits them.</p>
-      )}
-      <p className="mt-12 text-[13px] text-muted">
-        Shared by {first} from <a href={SITE.url} className="underline underline-offset-2">Ivyward</a>. {first} can switch this page off at any time.
-      </p>
-    </main>
+    <div className="app-page min-h-dvh">
+      <header className="app-head relative z-30">
+        <div className="mx-auto flex h-16 max-w-[1120px] items-center px-5 lg:h-[72px]">
+          <Wordmark href="/" />
+        </div>
+      </header>
+      <main id="main" tabIndex={-1} className="mx-auto max-w-[1120px] pb-16 md:px-5 md:pt-8">
+        {d ? (
+          <>
+            <Band
+              sky={{ scene: "city" }}
+              over={days && days > 0 ? `${days} day${days === 1 ? "" : "s"} to the first class` : undefined}
+              title={`${first} is going to ${school}`}
+              under={[d.programme, city ? `in ${city}` : "", starts ? `from ${starts}` : ""].filter(Boolean).join(" ")}
+            />
+            <Under>
+              {p && (
+                <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4" aria-label="How far along">
+                  {p.tracks.map((t) => (
+                    <li key={t.id} className="flex flex-col rounded-[26px] bg-soft p-4 md:p-5">
+                      <img src={bigOf(TRACK_THING[t.id])} alt="" className="h-[72px] w-auto self-start object-contain md:h-[92px]" />
+                      <span className="mt-4 text-[17px] font-[650] leading-[1.2]">{t.label}</span>
+                      <span className="mt-0.5 text-[15.5px] text-muted">{t.done === t.total ? "All done" : `${t.done} of ${t.total} done`}</span>
+                      <span aria-hidden className="mt-3 h-[6px] overflow-hidden rounded-full bg-soft-line">
+                        <span className="block h-full rounded-full bg-go" style={{ width: `${t.total ? Math.round((t.done / t.total) * 100) : 0}%` }} />
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {milestones.length > 0 && (
+                <Section title="On the way" className="mt-10 max-w-[720px]">
+                  <SoftList>
+                    {milestones.map((t) => (
+                      <SoftRow
+                        key={t.key}
+                        picture={<span className={`grid size-9 place-items-center rounded-full ${t.state === "done" ? "bg-go text-white dark:text-neutral-950" : "border-2 border-soft-line"}`}>{t.state === "done" ? <Check className="size-[18px]" strokeWidth={3} aria-label="Done" /> : null}</span>}
+                        title={t.title.replace(/^Offer accepted: .*/, "Offer accepted")}
+                      />
+                    ))}
+                  </SoftList>
+                </Section>
+              )}
+              {shared}
+            </Under>
+          </>
+        ) : (
+          <div className="px-5 pt-4 md:px-0">
+            <Empty thing="cap" title={`${first} is applying`} body="This page shows the move once a school has said yes." />
+            {shared}
+          </div>
+        )}
+      </main>
+    </div>
   );
 }

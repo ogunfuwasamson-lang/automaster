@@ -18,7 +18,7 @@ export type PlanInput = {
   deadline: string | null;
 };
 
-const ORDER = ["researching", "shortlisted", "preparing", "ready_for_review", "packet_approved", "submitted", "under_review", "interview", "waitlisted", "admitted", "rejected", "withdrawn"];
+const ORDER = ["researching", "shortlisted", "preparing", "ready_for_review", "packet_approved", "submitted", "under_review", "interview", "waitlisted", "admitted", "accepted", "rejected", "declined", "withdrawn"];
 const past = (status: string, than: string) => ORDER.indexOf(status) > ORDER.indexOf(than);
 
 export function planFor(a: PlanInput): PlanStep[] {
@@ -26,33 +26,35 @@ export function planFor(a: PlanInput): PlanStep[] {
   const done = new Set<string>();
   const submitted = a.status === "submitted" || past(a.status, "submitted");
 
-  steps.push({ key: "research", label: "Check the program's requirements and deadline", who: "agents" });
+  steps.push({ key: "research", label: "Check what the programme asks for, and when", who: "agents" });
   if (past(a.status, "shortlisted") || a.essaysTotal) done.add("research");
 
   // a school that asks for no essays has nothing to write or read (lib/no-essays): it's ready with none
   const none = !a.essaysTotal && past(a.status, "preparing");
-  if (!none) steps.push({ key: "write", label: a.essaysTotal ? `Write and fact-check ${a.essaysTotal} piece${a.essaysTotal === 1 ? "" : "s"}` : "Write and fact-check the essays", who: "agents" });
+  if (!none) steps.push({ key: "write", label: a.essaysTotal ? `Write and check ${a.essaysTotal} ${a.essaysTotal === 1 ? "essay" : "essays"}` : "Write and check the essays", who: "agents" });
   if (a.essaysTotal && !a.essaysWorking) done.add("write");
 
   if (!none) steps.push({ key: "approve", label: "Read and approve the essays", who: "you", detail: a.essaysTotal ? `${a.essaysApproved} of ${a.essaysTotal} approved` : undefined, href: "#essays" });
   if (a.attested || (a.essaysTotal > 0 && a.essaysApproved >= a.essaysTotal)) done.add("approve");
 
-  steps.push({ key: "sign", label: "Sign the application packet", who: "you", href: "#sign" });
+  steps.push({ key: "sign", label: "Sign the application", who: "you", href: "#sign" });
   if (a.attested) done.add("sign");
 
-  if (a.fee && a.fee > 0) {
+  // a waiver nobody asked for has nothing to save once the form is in
+  if (a.fee && a.fee > 0 && (!submitted || a.waiver)) {
     steps.push({ key: "waiver", label: `Ask the school to waive the $${a.fee} fee`, who: "agents", detail: a.waiver === "granted" ? "waived" : a.waiver === "denied" ? "declined" : a.waiver === "requested" ? "asked, waiting for the school" : undefined });
     if (a.waiver) done.add("waiver");
   }
 
-  if (a.openQuestions > 0 && !submitted) steps.push({ key: "questions", label: `Answer ${a.openQuestions} question${a.openQuestions === 1 ? "" : "s"} the portal asked`, who: "you", href: "#portal" });
+  if (a.openQuestions > 0 && !submitted) steps.push({ key: "questions", label: `Answer ${a.openQuestions} question${a.openQuestions === 1 ? "" : "s"} the form asks`, who: "you", href: "#questions" });
 
   const stuck = a.runnerStatus === "needs_you" && !submitted;
-  steps.push({ key: "submit", label: "Fill in the portal and submit", who: stuck ? "you" : "agents", detail: stuck ? (a.runnerNote ?? "the agents need you on the portal") : a.runnerStatus === "running" ? "working on the portal now" : undefined, href: "#portal" });
-  if (submitted) done.add("submit");
+  steps.push({ key: "submit", label: "Fill in the form and send it", who: stuck ? "you" : "agents", detail: stuck ? (a.runnerNote ?? "your agents need you on the form") : a.runnerStatus === "running" ? "on the form now" : undefined, href: "#portal" });
+  // sent, by the agents or by the applicant's own hand: nothing before the school's answer is left to do
+  if (submitted) for (const k of ["research", "write", "approve", "sign", "submit"]) done.add(k);
 
-  steps.push({ key: "decision", label: "The school decides", who: "school", detail: a.status === "admitted" ? "admitted" : a.status === "rejected" ? "not admitted" : a.status === "waitlisted" ? "waitlisted" : undefined });
-  if (["admitted", "rejected", "waitlisted", "withdrawn"].includes(a.status)) done.add("decision");
+  steps.push({ key: "decision", label: "The school decides", who: "school", detail: ["admitted", "accepted", "declined"].includes(a.status) ? "admitted" : a.status === "rejected" ? "not admitted" : a.status === "waitlisted" ? "waitlisted" : undefined });
+  if (["admitted", "accepted", "declined", "rejected", "waitlisted", "withdrawn"].includes(a.status)) done.add("decision");
 
   // the first step not done is the one happening now. a fee waiver runs alongside, so it never holds the line
   let nowGiven = false;

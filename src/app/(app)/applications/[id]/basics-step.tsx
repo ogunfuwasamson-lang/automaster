@@ -26,12 +26,12 @@ export function BasicsStep({ ask, start }: { ask: string[]; start: Record<string
     router.refresh();
   }
   return (
-    <form onSubmit={save} className="space-y-4 rounded-2xl border border-line bg-background p-4">
+    <form onSubmit={save} className="space-y-5">
       <div>
-        <h3 className="text-[15px] font-semibold">First, what every school&apos;s form asks</h3>
-        <p className="mt-0.5 text-[13px] text-muted">You enter these once. Without them the agents have to stop on the form and ask you.</p>
+        <h3 className="text-[19px] font-[650] tracking-[-0.01em]">First, what every school&apos;s form asks</h3>
+        <p className="mt-1 text-[15.5px] leading-[1.4] text-muted">You enter these once. Without them your agents have to stop on the form and ask you.</p>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
         {ask.map((k) => {
           const f = basicField(k);
           if (!f) return null;
@@ -57,7 +57,7 @@ export function BasicsStep({ ask, start }: { ask: string[]; start: Record<string
           );
         })}
       </div>
-      <Button type="submit" disabled={busy || !ready}>
+      <Button type="submit" size="lg" disabled={busy || !ready}>
         {busy ? "Saving…" : "Save these details"}
       </Button>
     </form>

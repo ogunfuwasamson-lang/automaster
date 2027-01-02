@@ -17,6 +17,7 @@ import { checklistFor } from "@/lib/doc-data";
 import { BASICS, basicField, basicsToAsk } from "@/lib/form-basics";
 import { canReadMail } from "@/lib/gmail";
 import { instructions } from "@/lib/instructions";
+import { stepsOf } from "@/lib/home-screen";
 import { noEssays } from "@/lib/no-essays";
 import type { PortalDetails } from "@/lib/portal-fields";
 import { onTheirDevice, ourSide, portalLines, portalSentence, yourTurn, type RunView } from "@/lib/portal-progress";
@@ -46,6 +47,7 @@ export type Pass = {
   days: number | null;
   sentAt: string | null;
   page: { at: number; of: number } | null;
+  steps: { at: number; part: number }; // how far it has got: lib/home-screen, CARD_STEPS
   action: Action | null;
   tilt: "won" | "lost" | null;
 };
@@ -125,13 +127,17 @@ export async function applicationsView({ sb, user }: Auth) {
       days: before ? days : null,
       sentAt: a.submitted_at,
       page: a.status === "packet_approved" && a.runner_status === "running" && st.stepOf ? st.stepOf : null,
+      steps: stepsOf({ status: a.status, essays: e, form: st.stepOf ?? null }),
       action: actionFor({ id: a.id, status: a.status, reason: st.reason ?? null, who: n > 0 && turn.who === "agents" ? "you" : turn.who, ready: e.ready, left: e.total - e.done, asked: n, closed }),
       tilt: ["admitted", "accepted"].includes(a.status) ? "won" : a.status === "rejected" ? "lost" : null,
     };
   });
+  // how many wait because the school's site turns automated browsers away: one way round them for all (blocked-banner)
+  const blocked = ((appsQ.data ?? []) as unknown as Row[]).filter((r) => r.status === "packet_approved" && (r.runner_status === "needs_you" || r.runner_status === "failed") && (["captcha", "blocked", "account"].includes(r.runner_state?.reason ?? "") || /blocks? (automated|cloud)|bot check/i.test(r.runner_note ?? ""))).length;
   return {
     today,
     paused: !!cords.data?.length,
+    blocked,
     items,
     counts: {
       all: items.length,
@@ -254,7 +260,7 @@ export async function applicationView(auth: Auth, id: string) {
     who,
     // the big line, and what comes after it
     headline: headlineFor({ status: a.status, essays: essays.length, left, ready: essays.filter((e) => e.state === "ready").length, questions: questions.length, line: turn.text, school: school.short, planning, closed: !!closed }),
-    line: portalOr(a.status, view, turn.text, essays.length, left, school.short),
+    line: lineFor(a.status, view, turn.text, essays.length, left, school.short),
     action: actionFor({ id, url: a.portal_url ?? p.url, status: a.status, reason: st.reason ?? null, who, ready: essays.filter((e) => e.state === "ready").length, left, asked: questions.length, closed: !!closed }),
     deadline: { date: a.target_deadline, days: before ? days : null, state: a.target_deadline ? "set" : due?.state === "not_out" ? "not_out" : due?.state === "rolling" ? "rolling" : "unknown", like: due?.state === "not_out" ? due.like.date : null },
     closed: closed ? { line: closed.line, next: closed.later ? { date: closed.later.date, start: closed.later.start } : null } : null,
@@ -347,7 +353,7 @@ export function headlineFor(x: { status: string; essays: number; left: number; r
   }
 }
 
-function portalOr(status: string, view: Parameters<typeof portalSentence>[0], turn: string, essays: number, left: number, school: string): string {
+export function lineFor(status: string, view: Parameters<typeof portalSentence>[0], turn: string, essays: number, left: number, school: string): string {
   if (["packet_approved", "submitted", "under_review"].includes(status)) return portalSentence(view);
   if (["preparing", "ready_for_review"].includes(status)) return !left && (essays || status === "ready_for_review") ? `Once you sign, your agents take it to ${school}.` : essays ? "Sign, and your agents send it." : "Essays, short answers and documents. We'll tell you when there's something to read.";
   return sentence(`${turn}.`);

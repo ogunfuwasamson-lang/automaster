@@ -1,9 +1,10 @@
-import Link from "next/link";
 import { requireUser } from "@/lib/supabase/server";
-import { PageHeader } from "@/components/ui/page";
-import { BuyPack, UpgradeLink } from "@/components/billing/pay";
+import { PageHeader, Section } from "@/components/ui/page";
+import { ButtonLink } from "@/components/ui/button";
+import { GetMore } from "@/components/billing/pay";
 import { InviteCard } from "@/components/growth/invite-card";
 import { billingState } from "@/lib/billing";
+import { CREDITS } from "@/lib/credit-prices";
 import { bachsReady } from "@/lib/bachs";
 import { isLocked } from "@/lib/free-tier";
 import { aiStatus } from "@/lib/ai-health";
@@ -28,30 +29,25 @@ export default async function Unlock() {
   ]);
   if (!locked)
     return (
-      <div className="mx-auto max-w-3xl space-y-6">
-        <PageHeader title="Your agents are working" description="They're checking your fit and preparing your applications." />
-        <Link href="/shortlist" className="font-semibold underline underline-offset-4">
-          Open your shortlist
-        </Link>
+      <div className="mx-auto max-w-4xl">
+        <PageHeader thing="key" title="Your agents are working" description="They're checking your fit and preparing your applications." actions={<ButtonLink href="/shortlist">Open your shortlist</ButtonLink>} />
       </div>
     );
-  const pack = bill.pricing.model === "pack";
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <PageHeader title="Get your first application done" description="The agents' work is paid in credits: an application uses 10, checking a programme uses 1. Buy a pack, or invite a friend and you both get 10." />
-      {ai.down ? <AiPaused since={ai.since} /> : null}
-      <div className="grid gap-5 md:grid-cols-2">
-        <section className="rounded-3xl border border-line bg-surface px-5 py-5 shadow-card">
-          <h2 className="font-semibold">{pack ? "Buy a pack" : "Go Pro"}</h2>
-          <p className="mt-1 text-sm text-muted">{pack ? `${bill.pricing.label}, lasting 30 days.${ai.down ? "" : " The agents start straight away."}` : `$20 a month for 160 credits a month.${ai.down ? "" : " The agents start straight away."}`}</p>
-          <div className="mt-4">
-            {!bachsReady() ? <p className="text-sm text-muted">Payments open shortly.</p> : pack ? <BuyPack label={bill.pricing.label} back="settings">{`Buy ${bill.pricing.label}`}</BuyPack> : <UpgradeLink kind="pro">Go Pro</UpgradeLink>}
-          </div>
-        </section>
-        <section className="rounded-3xl border border-line bg-surface px-5 py-4 shadow-card">
-          <h2 className="font-semibold">Invite a friend</h2>
-          <InviteCard url={code ? inviteUrl(code) : null} joined={stats.joined} finished={stats.finished} bonus={stats.bonus} requests={stats.requests} locked groupAt={GROUP_SIZE - 1} />
-        </section>
+    <div className="mx-auto max-w-5xl">
+      <PageHeader thing="key" title="Get your first application done" description={`An application uses ${CREDITS.application} credits. There are two ways to get them.`} />
+      {ai.down ? (
+        <div className="mb-8">
+          <AiPaused since={ai.since} />
+        </div>
+      ) : null}
+      <div className="grid items-start gap-x-8 gap-y-9 lg:grid-cols-2">
+        <Section title="Buy them">
+          <GetMore model={bill.pricing.model} label={bill.pricing.label} bonus={bill.bonus} pro={bill.pro} until={bill.planUntil} cancelled={bill.cancelled} ready={bachsReady()} back="credits" />
+        </Section>
+        <Section title="Invite a friend">
+          <InviteCard url={code ? inviteUrl(code) : null} joined={stats.joined} finished={stats.finished} bonus={stats.bonus} requests={stats.requests} groupAt={GROUP_SIZE - 1} />
+        </Section>
       </div>
     </div>
   );

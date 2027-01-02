@@ -12,9 +12,9 @@ export default async function JourneyPage() {
   if (!auth) return null;
   const { map } = await loadToday(auth.user.id);
   return (
-    <div className="mx-auto max-w-6xl">
-      <PageHeader title="Your road to the first day" description="Every stop from your profile to your first class. Open one to see what's yours there." />
+    <>
+      <PageHeader title="Your road to the first day" description={`${map.done} of ${map.stages.length} stops done. Open one to see what's yours there.`} />
       <JourneyMap map={map} userId={auth.user.id} />
-    </div>
+    </>
   );
 }

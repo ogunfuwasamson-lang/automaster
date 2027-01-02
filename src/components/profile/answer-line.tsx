@@ -2,7 +2,7 @@
 import { useEffect, useId, useRef, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronRight, CircleDashed, Pencil } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
@@ -57,7 +57,7 @@ function Editor({ q, value, missing = false, focus = false, onDone, onCancel }: 
       ref={form}
       tabIndex={-1}
       aria-labelledby={`${id}-ask`}
-      className="space-y-3 rounded-2xl border border-line bg-background p-4 outline-none"
+      className="space-y-4 rounded-[20px] bg-background p-4 outline-none [--quiet:var(--soft)] md:p-5"
       onSubmit={(e) => {
         e.preventDefault();
         void send({ value: now() });
@@ -65,15 +65,15 @@ function Editor({ q, value, missing = false, focus = false, onDone, onCancel }: 
     >
       <div>
         {q.kind === "choice" || q.kind === "choices" || q.kind === "school" ? (
-          <p id={`${id}-ask`} className="text-[14px] font-semibold leading-snug">
+          <p id={`${id}-ask`} className="text-[17px] font-semibold leading-[1.3]">
             {q.ask}
           </p>
         ) : (
-          <label htmlFor={id} id={`${id}-ask`} className="block text-[14px] font-semibold leading-snug">
+          <label htmlFor={id} id={`${id}-ask`} className="block text-[17px] font-semibold leading-[1.3]">
             {q.ask}
           </label>
         )}
-        {q.hint && <p className="mt-0.5 text-[12.5px] leading-snug text-muted">{q.hint}</p>}
+        {q.hint && <p className="mt-1 text-[15px] leading-[1.4] text-muted">{q.hint}</p>}
       </div>
       {q.kind === "choice" && (
         <div className="flex flex-wrap gap-2" role="group" aria-labelledby={`${id}-ask`}>
@@ -111,14 +111,14 @@ function Editor({ q, value, missing = false, focus = false, onDone, onCancel }: 
       )}
       {(q.kind === "money" || q.kind === "number") && (
         <div className="relative">
-          {q.kind === "money" && <span className="absolute inset-y-0 left-3.5 grid place-items-center text-sm text-muted">$</span>}
+          {q.kind === "money" && <span className="absolute inset-y-0 left-4 grid place-items-center text-[16px] text-muted">$</span>}
           <Input id={id} value={said} onChange={(e) => setSaid(e.target.value)} inputMode="numeric" className={q.kind === "money" ? "pl-7" : ""} />
         </div>
       )}
       {q.kind === "school" && (
         <div className="grid gap-3 sm:grid-cols-2">
           {SCHOOL.map(([k, label, example], i) => (
-            <label key={k} className={`block space-y-1 text-[12.5px] font-medium ${i === 0 ? "sm:col-span-2" : ""}`}>
+            <label key={k} className={`block space-y-1.5 text-[15px] font-medium ${i === 0 ? "sm:col-span-2" : ""}`}>
               {label}
               <Input value={school[k] ?? ""} placeholder={example} onChange={(e) => setSchool({ ...school, [k]: e.target.value })} />
             </label>
@@ -126,7 +126,7 @@ function Editor({ q, value, missing = false, focus = false, onDone, onCancel }: 
         </div>
       )}
       {error && (
-        <p role="alert" className="text-[13px] text-stop">
+        <p role="alert" className="text-[15px] text-stop">
           {error}
         </p>
       )}
@@ -157,26 +157,16 @@ export function AnswerLine({ q, value, shown }: { q: ProfileQuestion; value: Val
   const [open, setOpen] = useState(false);
   const empty = shown === null || shown === undefined || shown === "";
   return (
-    <div className="py-1">
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-        className="group -mx-2 flex w-[calc(100%+1rem)] items-start gap-4 rounded-xl px-2 py-2 text-left text-[13.5px] transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-900/60"
-      >
-        <span className="w-32 shrink-0 text-muted">{q.label}</span>
-        <span className={`min-w-0 flex-1 ${empty ? "text-muted" : "line-clamp-3 break-words font-medium leading-relaxed"}`}>{empty ? "Not yet" : shown}</span>
-        {empty ? (
-          <span className="shrink-0 font-bold text-brand">Add</span>
-        ) : (
-          <>
-            <Pencil className="mt-0.5 size-3.5 shrink-0 text-muted group-hover:text-foreground" aria-hidden />
-            <span className="sr-only">Change</span>
-          </>
-        )}
+    <div className="border-t border-soft-line first:border-t-0">
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="group flex min-h-[64px] w-full items-center gap-4 py-3 text-left">
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] leading-[1.3] text-muted">{q.label}</span>
+          <span className={`mt-0.5 line-clamp-3 text-[16.5px] leading-[1.4] [overflow-wrap:anywhere] ${empty ? "text-muted" : "font-medium"}`}>{empty ? "Not yet" : shown}</span>
+        </span>
+        <span className={`inline-flex min-h-10 shrink-0 items-center rounded-full px-4 text-[15px] font-semibold transition-colors ${empty ? "bg-ink text-on-ink" : "bg-[var(--quiet)] group-hover:bg-[color-mix(in_srgb,var(--foreground)_7%,var(--quiet))]"}`}>{empty ? "Add" : "Change"}</span>
       </button>
       {open && (
-        <div className="pb-3 pt-1">
+        <div className="pb-4">
           <Editor q={q} value={value} onDone={() => setOpen(false)} onCancel={() => setOpen(false)} />
         </div>
       )}
@@ -192,24 +182,24 @@ export function MissingAnswers({ questions, start }: { questions: ProfileQuestio
     setMoved(true);
     setOpen(key);
   };
-  const row = "flex w-full items-center gap-2.5 px-3.5 py-3 text-left text-[13.5px] leading-snug";
+  const row = "flex min-h-[62px] w-full items-center gap-3.5 py-3 text-left text-[16.5px] font-semibold leading-[1.3]";
   return (
-    <ul className="space-y-2">
+    <ul>
       {questions.map((q, i) => (
-        <li key={q.key} className="rounded-2xl bg-neutral-50 dark:bg-neutral-900/60">
+        <li key={q.key} className="border-t border-signal/15 first:border-t-0">
           {q.kind === "link" ? (
             <Link href={q.href!} className={row}>
-              <CircleDashed className="size-4 shrink-0 text-signal" aria-hidden />
               <span className="min-w-0 flex-1">{q.ask}</span>
-              <ChevronRight className="size-4 shrink-0 text-brand" aria-hidden />
+              <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
             </Link>
           ) : open === q.key ? (
-            <Editor q={q} value={null} missing focus={moved} onDone={() => go(questions.slice(i + 1).find((x) => x.kind !== "link")?.key ?? null)} onCancel={() => go(null)} />
+            <div className="py-3">
+              <Editor q={q} value={null} missing focus={moved} onDone={() => go(questions.slice(i + 1).find((x) => x.kind !== "link")?.key ?? null)} onCancel={() => go(null)} />
+            </div>
           ) : (
             <button type="button" aria-expanded={false} onClick={() => go(q.key)} className={row}>
-              <CircleDashed className="size-4 shrink-0 text-signal" aria-hidden />
               <span className="min-w-0 flex-1">{q.ask}</span>
-              <span className="shrink-0 font-bold text-brand">Answer</span>
+              <span className="inline-flex min-h-10 shrink-0 items-center rounded-full bg-[var(--quiet)] px-4 text-[15px]">Answer</span>
             </button>
           )}
         </li>

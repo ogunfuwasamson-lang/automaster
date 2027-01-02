@@ -201,7 +201,7 @@ describe("pdf", () => {
 describe("digest and activity", () => {
   it("hides plumbing and words events plainly", () => {
     expect(describeEvent({ actor: "agent:x", action: "guard.allow", created_at: "" })).toBe(null);
-    expect(describeEvent({ actor: "user", action: "packet.approved", created_at: "" })).toBe("you approved an application packet");
+    expect(describeEvent({ actor: "user", action: "packet.approved", created_at: "" })).toBe("you signed an application");
   });
   it("leads with urgent deadlines", () => {
     const g = buildDigest({

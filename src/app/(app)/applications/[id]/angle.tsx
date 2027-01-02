@@ -1,8 +1,8 @@
-import { Compass } from "lucide-react";
 import { Clamp } from "@/components/ui/clamp";
+import { bigOf } from "@/lib/look-art";
 
-// the strategist's brief, readable: headings, bullets and paragraphs instead of one wall of text
-function Brief({ text }: { text: string }) {
+// the plan behind the essays, readable: headings, bullets and paragraphs instead of one wall of text
+export function Brief({ text }: { text: string }) {
   const blocks: ({ kind: "h"; t: string } | { kind: "p"; t: string } | { kind: "ul"; items: string[] })[] = [];
   for (const raw of text.split("\n")) {
     const line = raw.trim();
@@ -17,17 +17,17 @@ function Brief({ text }: { text: string }) {
     } else blocks.push({ kind: "p", t: line.replace(/\*\*/g, "") });
   }
   return (
-    <div className="space-y-3 text-[13.5px] leading-relaxed">
+    <div className="space-y-3 text-[16px] leading-[1.5]">
       {blocks.map((b, i) =>
         b.kind === "h" ? (
-          <p key={i} className="pt-1 text-xs font-bold text-muted">
+          <p key={i} className="pt-1 font-semibold">
             {b.t.replace(/\*\*/g, "")}
           </p>
         ) : b.kind === "ul" ? (
           <ul key={i} className="space-y-1.5">
             {b.items.map((x, j) => (
-              <li key={j} className="flex gap-2.5">
-                <span className="mt-[8px] size-1.5 shrink-0 rounded-full bg-accent" aria-hidden />
+              <li key={j} className="flex gap-3">
+                <span className="mt-[9px] size-1.5 shrink-0 rounded-full bg-muted" aria-hidden />
                 <span>{x.replace(/\*\*/g, "")}</span>
               </li>
             ))}
@@ -42,22 +42,14 @@ function Brief({ text }: { text: string }) {
 
 export function AngleCard({ angle, brief, school }: { angle: string | null; brief: string; school: string }) {
   return (
-    <section className="overflow-hidden rounded-3xl border border-line bg-surface shadow-card">
-      <div className="relative px-5 pb-5 pt-5 sm:px-6">
-        <span className="bg-hero-gradient pointer-events-none absolute inset-x-0 top-0 h-1" aria-hidden />
-        <div className="flex items-center gap-3">
-          <span className="bg-hero-gradient grid size-10 shrink-0 place-items-center rounded-2xl text-white">
-            <Compass className="size-5" aria-hidden />
-          </span>
-          <div className="min-w-0">
-            <h2 className="text-[15px] font-bold tracking-[-0.01em]">Your angle for {school.split(",")[0]}</h2>
-            <p className="text-xs text-muted">The strategist&apos;s plan. Every essay is written from it.</p>
-          </div>
-        </div>
-        {angle && <p className="text-gradient mt-4 text-lg font-bold leading-snug tracking-[-0.02em] sm:text-xl">&ldquo;{angle}&rdquo;</p>}
-      </div>
-      <div className="border-t border-line bg-neutral-50/60 px-5 py-4 sm:px-6 dark:bg-neutral-900/40">
-        <Clamp lines={5} more="Read the full brief" less="Fold the brief">
+    <section aria-labelledby="angle-h" className="relative overflow-hidden rounded-[26px] bg-soft p-5 md:p-6">
+      <img src={bigOf("telescope")} alt="" loading="lazy" className="absolute right-4 top-4 h-[84px] w-auto md:right-6 md:h-[112px]" />
+      <h2 id="angle-h" className="pr-24 text-[16px] font-semibold text-muted md:pr-36">
+        How you stand out at {school}
+      </h2>
+      {angle && <p className="mt-1.5 max-w-[24ch] pr-20 font-serif text-[24px] leading-[1.14] md:max-w-[30ch] md:text-[28px]">{angle}</p>}
+      <div className="mt-5 border-t border-soft-line pt-4">
+        <Clamp lines={4} more="Read the whole plan" less="Show less">
           <Brief text={brief} />
         </Clamp>
       </div>

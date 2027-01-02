@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarX2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
@@ -23,17 +22,11 @@ export function ClosedCard({ id, line, later, today }: { id: string; line: strin
     router.refresh();
   }
   return (
-    <Panel tone="stop" className="space-y-4 p-5" id="closed">
-      <div className="flex items-start gap-3">
-        <CalendarX2 className="mt-0.5 size-5 shrink-0 text-stop" aria-hidden />
-        <div>
-          <h2 className="font-semibold">This round has closed</h2>
-          <p className="mt-1 text-sm text-muted">
-            {line} {later ? "You can move this application there, with everything already written." : "The school hasn't given a date for its next round yet. When it does, it shows here."}
-          </p>
-        </div>
-      </div>
-      <div className="flex flex-wrap items-center gap-2 pl-8">
+    <Panel tone="stop" className="scroll-mt-24 space-y-4 p-5 md:p-6" id="closed">
+      <p className="max-w-[60ch] text-[16.5px] leading-[1.45]">
+        {line} {later ? "You can move this application there, with everything already written." : "The school hasn't given a date for its next round yet. When it does, it shows here."}
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
         {later && (
           <Button disabled={busy} onClick={() => act({ action: "next_start" }, "Moved to the next start")}>
             Apply for {later.start ?? "the next start"}
@@ -45,7 +38,7 @@ export function ClosedCard({ id, line, later, today }: { id: string; line: strin
       </div>
       {own && (
         <form
-          className="flex flex-wrap items-end gap-2 pl-8"
+          className="flex flex-wrap items-end gap-2"
           onSubmit={(e) => {
             e.preventDefault();
             if (date) void act({ action: "still_open", date }, "Saved. Your agents work to this date now");
@@ -54,7 +47,7 @@ export function ClosedCard({ id, line, later, today }: { id: string; line: strin
           <Field label="The date the school gave you" className="min-w-52">
             <Input type="date" min={today} value={date} onChange={(e) => setDate(e.target.value)} required />
           </Field>
-          <Button type="submit" disabled={busy || !date} className="h-11">
+          <Button type="submit" size="lg" disabled={busy || !date}>
             Use this date
           </Button>
         </form>

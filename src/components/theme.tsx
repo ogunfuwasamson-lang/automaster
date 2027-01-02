@@ -56,18 +56,16 @@ const OPTIONS: [Theme, string, typeof Sun][] = [
 export function ThemeSwitch({ compact = false }: { compact?: boolean }) {
   const [theme, set] = useTheme();
   return (
-    <div role="radiogroup" aria-label="Theme" className="grid grid-cols-3 gap-1 rounded-xl bg-neutral-100 p-1 dark:bg-neutral-800/70">
+    <div role="radiogroup" aria-label="Theme" className="grid grid-cols-3 gap-1 rounded-full bg-[var(--quiet)] p-1">
       {OPTIONS.map(([k, label, Icon]) => (
         <button
           key={k}
           role="radio"
           aria-checked={theme === k}
           onClick={() => set(k)}
-          className={`flex items-center justify-center gap-1.5 rounded-[9px] px-2 py-1.5 text-xs font-semibold transition-all ${
-            theme === k ? "bg-surface text-foreground shadow-[0_1px_3px_rgb(15_18_34/0.12)]" : "text-muted hover:text-foreground"
-          }`}
+          className={`flex min-h-9 items-center justify-center gap-1.5 rounded-full px-3 text-[15px] font-semibold transition-colors ${theme === k ? "bg-ink text-on-ink" : "text-muted hover:text-foreground"}`}
         >
-          <Icon className="size-3.5" aria-hidden />
+          <Icon className="size-4" aria-hidden />
           {compact ? <span className="sr-only">{label}</span> : label}
         </button>
       ))}

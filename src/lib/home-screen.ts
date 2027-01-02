@@ -175,7 +175,7 @@ const fitRow = (m: HomeMatch): Row => ({
   detail: scored(m.fit) ? `Fits you ${Math.round(m.fit)} out of 10` : clip(m.programme, 54),
   picture: { crest: m.school.look },
   side: m.date && m.days !== null && m.days >= 0 ? { top: shortDay(m.date), hot: hot(m.days) } : null,
-  href: `/applications/${m.id}`,
+  href: `/shortlist/${m.id}`,
 });
 const awardRow = (a: HomeAward): Row => ({
   key: `award:${a.id}`,
@@ -183,7 +183,7 @@ const awardRow = (a: HomeAward): Row => ({
   detail: a.amount,
   picture: { thing: "medal" },
   side: dateSide(a.date, a.days),
-  href: "/shortlist?view=scholarships",
+  href: `/shortlist/awards/${a.id}`,
 });
 // a fit nobody scored isn't shown as one: "0 out of 10" was "we never got a number" (audit, 31 dec 2026)
 const scored = (fit: number | null): fit is number => fit !== null && fit >= 6;
@@ -253,7 +253,7 @@ function nowOf(a: HomeApp, resting: boolean): string {
   return resting ? `${Word(a.essays.total)} ${a.essays.total === 1 ? "essay" : "essays"}, part written` : "Writing your essays";
 }
 // how far along the five steps it is: its essays, their signature, the form, sent, the answer
-function stepsOf(a: HomeApp): NonNullable<Card["steps"]> {
+export function stepsOf(a: Pick<HomeApp, "status" | "essays" | "form">): NonNullable<Card["steps"]> {
   const share = (n: number, of: number) => (of > 0 ? Math.min(1, Math.max(0, n / of)) : 0);
   if (a.status === "preparing") return { at: 0, part: share(a.essays.done, a.essays.total) };
   if (a.status === "ready_for_review") return a.essays.total && a.essays.done < a.essays.total ? { at: 0, part: share(a.essays.done, a.essays.total) } : { at: 1, part: 0 };
@@ -279,7 +279,7 @@ function matchCard(m: HomeMatch, spare = false): Card {
   const when = open ? (m.sure ? `Closes on ${longDay(m.date!)}` : `${longDay(m.date!)}, check the date`) : m.note === "No fixed date" ? "Open until places run out" : "Its date isn't out yet";
   return {
     key: `match:${m.id}`,
-    href: `/applications/${m.id}`,
+    href: `/shortlist/${m.id}`,
     school: m.school,
     programme: [clip(m.programme, 54), m.school.country].filter(Boolean).join(", "),
     badge: spare ? { text: "Not started", you: false } : scored(m.fit) ? { text: `Fits you ${Math.round(m.fit)} out of 10`, you: false } : null,
@@ -516,7 +516,7 @@ function bestHero(m: HomeMatch, i: HomeInput): Hero {
   const open = m.date && m.days !== null && m.days >= 0;
   const when = open ? (m.sure ? closes(m.days)! : `It may close on ${longDay(m.date!)}, so check the date`) : m.note === "No fixed date" ? "It takes applications until places run out" : "Its closing date isn't out yet";
   const have = i.credits.balance, short = have !== null && have < CREDITS.application;
-  const base = { backdrop: { look: m.school.look } as Backdrop, hello: helloOf(i), title: scored(m.fit) ? `${m.school.short} fits you best` : `Start with ${m.school.short}`, also: { label: "See it first", href: `/applications/${m.id}` } };
+  const base = { backdrop: { look: m.school.look } as Backdrop, hello: helloOf(i), title: scored(m.fit) ? `${m.school.short} fits you best` : `Start with ${m.school.short}`, also: { label: "See it first", href: `/shortlist/${m.id}` } };
   const rest = i.agents.down ? ["Your agents are resting. They start on it as soon as they're back."] : [];
   if (i.small.cv) return { ...base, lines: [what, `${when}. Add your CV first: your agents write from it.`], act: { do: "go", label: "Add your CV", href: "/documents" }, also: { label: "No CV? Answer a few questions instead", href: `/dashboard?chat=open&say=${encodeURIComponent(NO_CV_PROMPT)}` } };
   if (short) return { ...base, lines: [what, `${when}. Starting takes ${CREDITS.application} credits, and you have ${have}.`], act: { do: "go", label: "Get credits", href: "/credits" } };

@@ -48,9 +48,9 @@ export function SchoolCard({ card: c, wide = false }: { card: Card; wide?: boole
   );
 }
 
-function Steps({ at, part }: { at: number; part: number }) {
+export function Steps({ at, part, className = "mt-2.5" }: { at: number; part: number; className?: string }) {
   return (
-    <span className="mt-2.5 block" role="img" aria-label={`Step ${at + 1} of ${CARD_STEPS.length}: ${CARD_STEPS[at].toLowerCase()}`}>
+    <span className={`block ${className}`} role="img" aria-label={`Step ${at + 1} of ${CARD_STEPS.length}: ${CARD_STEPS[at].toLowerCase()}`}>
       <span aria-hidden className="grid grid-cols-5 gap-1">
         {CARD_STEPS.map((n, k) => (
           <span key={n}>

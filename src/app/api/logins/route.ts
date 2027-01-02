@@ -23,12 +23,12 @@ export async function POST(req: NextRequest) {
   const auth = await requireUser();
   if (!auth) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const b = Body.safeParse(await req.json().catch(() => null));
-  if (!b.success) return NextResponse.json({ error: "Add the portal, your email or user ID, and the password" }, { status: 400 });
+  if (!b.success) return NextResponse.json({ error: "Add the site's address, your email or user ID, and the password" }, { status: 400 });
   let host: string;
   try {
     host = new URL(normalizeUrl(b.data.portal) ?? b.data.portal).hostname;
   } catch {
-    return NextResponse.json({ error: "That portal link doesn't look right" }, { status: 400 });
+    return NextResponse.json({ error: "That address doesn't look right" }, { status: 400 });
   }
   const db = admin();
   const appId = b.data.application_id ?? null;

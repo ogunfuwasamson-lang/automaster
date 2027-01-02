@@ -26,7 +26,7 @@ const LEVELS: [string, string, typeof BookOpen][] = [
   ["phd", "PhD", FlaskConical],
 ];
 const SUGGEST = ["Data Science", "Computer Science", "Public Health", "Business", "Finance", "Engineering", "Economics", "Law"];
-const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
 export function Matcher({ regions: allRegions, initial }: { regions: Record<string, string>; initial: { level: string; fields: string[]; regions: string[] } }) {
   const [level, setLevel] = useState(initial.level);

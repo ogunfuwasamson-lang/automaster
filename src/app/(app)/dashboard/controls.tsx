@@ -14,36 +14,25 @@ async function post(url: string, body: Record<string, unknown>) {
 }
 
 // the ripcord. one tap stops every agent; queued work is cancelled, agent emails go back to drafts.
-export function StopButton({ paused, compact = false }: { paused: boolean; compact?: boolean }) {
+export function StopButton({ paused }: { paused: boolean }) {
   const [busy, setBusy] = useState(false);
   const router = useRouter();
   const go = async () => {
     setBusy(true);
     try {
       await post("/api/controls", paused ? { action: "resume" } : { action: "pause", scope: "all" });
-      toast.success(paused ? "Agents resumed" : "Agents paused");
+      toast.success(paused ? "They're back at work" : "Paused. Nothing goes out until you wake them");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Couldn't change it");
     }
     setBusy(false);
     router.refresh();
   };
-  if (compact)
-    return (
-      <button onClick={go} disabled={busy} className={`tap gap-1 font-medium underline decoration-current/30 underline-offset-4 hover:decoration-current disabled:opacity-50 ${paused ? "text-stop" : "text-muted hover:text-foreground"}`}>
-        {paused ? <CirclePlay className="size-3.5" aria-hidden /> : <CirclePause className="size-3.5" aria-hidden />}
-        {busy ? (paused ? "Resuming…" : "Pausing…") : paused ? "Resume" : "Pause all"}
-      </button>
-    );
-  return paused ? (
-    <Button onClick={go} disabled={busy} variant="signal">
-      <CirclePlay className="size-4" aria-hidden />
-      {busy ? "Resuming…" : "Resume agents"}
-    </Button>
-  ) : (
-    <Button onClick={go} disabled={busy} variant="danger">
-      <CirclePause className="size-4" aria-hidden />
-      {busy ? "Pausing…" : "Pause agents"}
+  const Icon = paused ? CirclePlay : CirclePause;
+  return (
+    <Button onClick={go} disabled={busy} variant={paused ? "primary" : "secondary"}>
+      <Icon className="size-[18px]" aria-hidden />
+      {busy ? (paused ? "Waking them…" : "Pausing…") : paused ? "Wake them" : "Pause them"}
     </Button>
   );
 }
@@ -54,8 +43,8 @@ export function CancelEmail({ id, sendAfter }: { id: string; sendAfter: string |
   const mounted = useMounted();
   const mins = sendAfter && mounted ? Math.max(0, Math.ceil((Date.parse(sendAfter) - Date.now()) / 60_000)) : 0;
   return (
-    <span className="flex items-center gap-3">
-      <span className="text-xs text-muted">{!mounted ? "Sending soon" : mins ? `Sends in ${mins} min` : "Sending now"}</span>
+    <span className="flex flex-wrap items-center gap-3">
+      <span className="text-[15px] text-muted">{!mounted ? "Sending soon" : mins ? `Sends in ${mins} min` : "Sending now"}</span>
       <Button
         size="sm"
         variant="secondary"
@@ -72,8 +61,8 @@ export function CancelEmail({ id, sendAfter }: { id: string; sendAfter: string |
           router.refresh();
         }}
       >
-        <Undo2 className="size-3.5" aria-hidden />
-        Undo
+        <Undo2 className="size-4" aria-hidden />
+        Hold it back
       </Button>
     </span>
   );
@@ -85,7 +74,6 @@ export function RetryRunner({ count }: { count: number }) {
   if (!count) return null;
   return (
     <Button
-      size="sm"
       variant="secondary"
       disabled={busy}
       onClick={async () => {
@@ -100,7 +88,7 @@ export function RetryRunner({ count }: { count: number }) {
         router.refresh();
       }}
     >
-      <RotateCcw className="size-3.5" aria-hidden />
+      <RotateCcw className="size-4" aria-hidden />
       {count === 1 ? "Try the stuck one again" : `Try all ${count} stuck again`}
     </Button>
   );

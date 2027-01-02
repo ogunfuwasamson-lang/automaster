@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { LoaderCircle, X } from "lucide-react";
 import { Interview } from "@/app/(app)/interview/interview";
 
-type History = { sessionId: string | null; turns: { role: "agent" | "user"; content: string }[]; completeness: number };
+type History = { sessionId: string | null; turns: { role: "agent" | "user"; content: string }[] };
 type Question = { id: string; question: string; school: string | null; applicationId: string | null };
 
 const SEEN = "am.q.seen";
@@ -26,8 +26,8 @@ const markSeen = (ids: string[]) => {
 };
 
 // "Ask Ivyward" (the interviewer) lives in a panel that opens from any page: the button in the header, the middle tab on
-// a phone (both in app/(app)/nav), or any link with ?chat=open. it also pops up by itself when an agent stops on a portal question the profile doesn't answer, and
-// shows it as a card (lib/cards).
+// a phone (both in app/(app)/nav), or any link with ?chat=open. it also pops up by itself when an agent stops on a question in a
+// form that the profile doesn't answer, and shows it as a card (lib/cards).
 export function ChatDock() {
   const params = useSearchParams();
   const path = usePathname();
@@ -123,22 +123,31 @@ export function ChatDock() {
         {open && (
           <Dialog.Portal forceMount>
             <Dialog.Overlay asChild forceMount>
-              <motion.div className="fixed inset-0 z-50 bg-[#0f1222]/30 backdrop-blur-[2px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
+              <motion.div className="fixed inset-0 z-50 bg-black/45" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
             </Dialog.Overlay>
-            <Dialog.Content asChild forceMount aria-describedby={undefined}>
+            <Dialog.Content
+              asChild
+              forceMount
+              aria-describedby={undefined}
+              onOpenAutoFocus={(e) => {
+                // the panel itself, not its close button: a phone would open the keyboard for the box
+                e.preventDefault();
+                (e.currentTarget as HTMLElement | null)?.focus();
+              }}
+            >
               <motion.div
-                className="fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-surface shadow-lift sm:inset-y-3 sm:right-3 sm:w-[30rem] sm:rounded-2xl sm:border sm:border-line"
+                className="fixed inset-y-0 right-0 z-50 flex w-full flex-col overflow-hidden bg-surface outline-none sm:inset-y-3 sm:right-3 sm:w-[500px] sm:rounded-[28px]"
                 initial={{ x: "105%" }}
                 animate={{ x: 0 }}
                 exit={{ x: "105%" }}
                 transition={{ type: "spring", stiffness: 380, damping: 38 }}
               >
                 <Dialog.Title className="sr-only">Ask Ivyward</Dialog.Title>
-                <Dialog.Close className="absolute right-4 top-4 z-10 grid size-9 place-items-center rounded-xl text-muted hover:bg-neutral-100 hover:text-foreground dark:hover:bg-neutral-800" aria-label="Close">
+                <Dialog.Close className="absolute right-3 top-3 z-10 grid size-11 place-items-center rounded-full bg-soft transition-colors hover:bg-soft-line/70" aria-label="Close">
                   <X className="size-5" />
                 </Dialog.Close>
                 {hist ? (
-                  <Interview embedded kickoff={kickoff} say={say} waiting={questions} onTurn={() => void check(false)} onLeave={() => setOpen(false)} initialSessionId={hist.sessionId} initialTurns={hist.turns} initialCompleteness={hist.completeness} />
+                  <Interview kickoff={kickoff} say={say} onTurn={() => void check(false)} onLeave={() => setOpen(false)} initialSessionId={hist.sessionId} initialTurns={hist.turns} />
                 ) : (
                   <div className="grid flex-1 place-items-center text-muted">
                     <LoaderCircle className="size-6 animate-spin" aria-label="Loading" />

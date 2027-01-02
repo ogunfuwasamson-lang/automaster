@@ -2,6 +2,8 @@
 import { useMemo, useState } from "react";
 import { Check, LoaderCircle, Search } from "lucide-react";
 import type { Ask } from "@/lib/ask";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/field";
 
 // the answer controls for one question: buttons for a short list, a search for a long one, yes/no, a date, or a
 // text box. every question can also take a typed answer ("Other") or be skipped as not applying.
@@ -31,11 +33,11 @@ export function AskControls({ ask, onAnswer, busy, compact }: { ask: Ask; onAnsw
       type="button"
       disabled={busy}
       onClick={() => choose(o)}
-      className={`inline-flex min-h-10 items-center gap-2 rounded-xl border px-3.5 text-left text-[14px] font-medium transition disabled:opacity-50 ${
-        picked === o ? "border-brand bg-brand text-white" : "border-line bg-background hover:-translate-y-px hover:border-brand/60 hover:bg-brand/5"
-      } ${wide ? "w-full" : ""}`}
+      className={`inline-flex min-h-11 items-center gap-2 text-left text-[15.5px] font-semibold transition-colors disabled:opacity-50 ${
+        picked === o ? "bg-ink text-on-ink" : "bg-[var(--quiet)] hover:bg-[color-mix(in_srgb,var(--foreground)_7%,var(--quiet))]"
+      } ${wide ? "w-full rounded-2xl px-4 py-2" : "rounded-[22px] px-[18px] py-1.5"}`}
     >
-      {picked === o && busy ? <LoaderCircle className="size-3.5 animate-spin" aria-hidden /> : picked === o ? <Check className="size-3.5" aria-hidden /> : null}
+      {picked === o && busy ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : picked === o ? <Check className="size-4" aria-hidden /> : null}
       {o}
     </button>
   );
@@ -48,12 +50,12 @@ export function AskControls({ ask, onAnswer, busy, compact }: { ask: Ask; onAnsw
 
       {ask.kind === "search" && (
         <div className="space-y-2">
-          <label className="flex h-10 items-center gap-2 rounded-xl border border-line bg-background px-3 focus-within:border-accent">
-            <Search className="size-4 text-muted" aria-hidden />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={`Search ${ask.options.length} options`} aria-label="Search the options" className="h-full flex-1 bg-transparent text-[14px] outline-none" />
+          <label className="flex h-[50px] items-center gap-2.5 rounded-2xl bg-[var(--quiet)] px-4 focus-within:shadow-[inset_0_0_0_1.5px_var(--foreground)]">
+            <Search className="size-[18px] text-muted" aria-hidden />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={`Search ${ask.options.length} options`} aria-label="Search the options" className="h-full min-w-0 flex-1 bg-transparent text-[16px] outline-none" />
           </label>
           <div className="grid gap-1.5 sm:grid-cols-2">{shown.map((o) => chip(o, true))}</div>
-          {!shown.length && <p className="text-xs text-muted">No match. Use Other to type it.</p>}
+          {!shown.length && <p className="text-[15px] text-muted">No match. Choose Other to type it.</p>}
         </div>
       )}
 
@@ -65,10 +67,10 @@ export function AskControls({ ask, onAnswer, busy, compact }: { ask: Ask; onAnsw
             if (date) choose(date);
           }}
         >
-          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-label="Date" className="h-10 rounded-xl border border-line bg-background px-3 text-[14px] outline-none focus:border-accent" />
-          <button disabled={!date || busy} className="h-10 rounded-xl bg-ink px-4 text-[14px] font-medium text-on-ink disabled:opacity-40">
+          <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-label="Date" className="!w-auto" />
+          <Button size="lg" type="submit" disabled={!date || busy}>
             Save
-          </button>
+          </Button>
         </form>
       )}
 
@@ -80,21 +82,21 @@ export function AskControls({ ask, onAnswer, busy, compact }: { ask: Ask; onAnsw
             if (text.trim()) choose(text.trim());
           }}
         >
-          <input autoFocus={ask.kind !== "text"} value={text} onChange={(e) => setText(e.target.value)} placeholder="Type your answer" aria-label="Your answer" className="h-10 min-w-0 flex-1 rounded-xl border border-line bg-background px-3 text-[14px] outline-none focus:border-accent" />
-          <button disabled={!text.trim() || busy} className="h-10 rounded-xl bg-ink px-4 text-[14px] font-medium text-on-ink disabled:opacity-40">
+          <Input autoFocus={ask.kind !== "text"} value={text} onChange={(e) => setText(e.target.value)} placeholder="Type your answer" aria-label="Your answer" className="min-w-0 flex-1" />
+          <Button size="lg" type="submit" disabled={!text.trim() || busy}>
             Save
-          </button>
+          </Button>
         </form>
       )}
 
-      <div className="flex flex-wrap gap-3 text-[13px]">
+      <div className="flex flex-wrap gap-x-5 gap-y-1 text-[15px]">
         {ask.kind !== "text" && !other && (
-          <button type="button" onClick={() => setOther(true)} className="font-medium text-muted underline decoration-current/30 underline-offset-4 hover:text-foreground">
+          <button type="button" onClick={() => setOther(true)} className="min-h-9 font-medium text-muted underline decoration-current/30 underline-offset-4 hover:text-foreground">
             Other…
           </button>
         )}
         {portal && (
-          <button type="button" disabled={busy} onClick={() => choose(null)} className="font-medium text-muted underline decoration-current/30 underline-offset-4 hover:text-foreground disabled:opacity-50">
+          <button type="button" disabled={busy} onClick={() => choose(null)} className="min-h-9 font-medium text-muted underline decoration-current/30 underline-offset-4 hover:text-foreground disabled:opacity-50">
             Doesn&apos;t apply to me
           </button>
         )}

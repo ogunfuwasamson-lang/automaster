@@ -7,7 +7,7 @@ import { brief, type School } from "@/lib/app/shared";
 import { agoOf, amountOf, costOf, helloAt, limitNotes } from "@/lib/home-data";
 import { CARD_STEPS, closes, homeScreen, onCard, type Card, type HomeApp, type HomeInput, type HomeMatch, type HomeMove, type Part, type Row, type Screen } from "@/lib/home-screen";
 import type { StageId } from "@/lib/journey-map";
-import { crestOf, NIGHT, pictureOf, roadAt, STEPS, STOPS, THINGS, thingFor, thingOf, SCENES, type Scene } from "@/lib/look-art";
+import { bigOf, crestOf, cutOf, NIGHT, pictureOf, placeOf, PLACES, roadAt, STEPS, STOPS, THINGS, thingAt, thingFor, thingOf, SCENES, type Scene } from "@/lib/look-art";
 import { homeTurns, type HomeWait } from "@/lib/waiting";
 
 // the signed-in home page, at every stage a student can be at. the schools and people here are made up
@@ -63,7 +63,7 @@ describe("before the first application", () => {
     expect(s.hero.title).toBe("Halden fits you best");
     expect(s.hero.lines).toEqual(["MSc Finance in Canada.", "It closes in 26 days, and your free credits cover it."]);
     expect(s.hero.act).toEqual({ do: "start", label: "Start this application", applicationId: "Halden" });
-    expect(s.hero.also).toEqual({ label: "See it first", href: "/applications/Halden" });
+    expect(s.hero.also).toEqual({ label: "See it first", href: "/shortlist/Halden" });
     expect(part(s, "matches")).toMatchObject({ title: "More that fit you", slot: "wide", more: { href: "/shortlist" } });
     expect(cards(s, "matches").map((c) => [c.school.short, c.programme, c.badge?.text, c.corner?.text, c.now])).toEqual([["Corran", "MSc Finance, Canada", "Fits you 8 out of 10", "26 days", "Closes on 28 January"], ["Ashby", "MSc Finance, Canada", "Fits you 8 out of 10", "26 days", "Closes on 28 January"]]);
     // and what starting one sets off, with the promise that matters
@@ -406,14 +406,21 @@ describe("the road and the pictures", () => {
   it("has a file for every school look, scene and object", () => {
     for (const look of LOOKS as readonly Look[]) {
       const p = pictureOf({ look });
-      expect([p.tall, p.wide, crestOf(look)].every(file), look).toBe(true);
+      expect([p.tall, p.wide, crestOf(look), cutOf(look)].every(file), look).toBe(true);
     }
     for (const scene of Object.keys(SCENES) as Scene[]) {
       const p = pictureOf({ scene });
       expect([p.tall, p.wide].every(file), scene).toBe(true);
     }
-    expect(THINGS.map(thingOf).every(file)).toBe(true);
+    expect(THINGS.filter((t) => !file(thingOf(t)) || !file(bigOf(t)))).toEqual([]);
     expect(file(NIGHT)).toBe(true);
+    expect(Object.values(PLACES).filter((p) => !file(p))).toEqual([]);
+    for (const region of ["us", "uk", "canada", "europe", "australia_nz"]) expect(file(placeOf(region)!.picture), region).toBe(true);
+    expect([placeOf("asia"), placeOf(null)]).toEqual([null, null]);
     for (const kind of ["decide", "sign", "approve", "draft", "ask", "run", "setup", "cv", "basics", "transcript", "doc", "sharpen", "story", "gmail", "chapter", "practice", "mail", "late", "paused", "offer"]) expect(THINGS).toContain(thingFor(kind));
+  });
+  it("puts the right object beside an update, by where it leads", () => {
+    const leads: [string | null, string][] = [["/documents", "docs"], ["/messages?t=1", "envelope"], ["/api/mail/connect", "envelope"], ["/applications/a1", "pen"], ["/shortlist/p1", "telescope"], ["/move#visa", "suitcase"], ["/credits", "coins"], ["/dashboard?chat=open", "chat"], ["/somewhere-new", "bell"], [null, "bell"]];
+    expect(leads.map(([href]) => thingAt(href))).toEqual(leads.map(([, thing]) => thing));
   });
 });

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Smartphone } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page";
+import { NumberedSteps } from "@/components/ui/steps";
 import { appStores } from "@/lib/app-store";
 import { admin } from "@/lib/supabase/admin";
 import { requireUser } from "@/lib/supabase/server";
@@ -33,44 +34,51 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
     const { data } = await admin().from("applications").select("programs(schools(name))").eq("id", id).eq("user_id", auth.user.id).maybeSingle();
     school = (data?.programs as unknown as { schools: { name: string } } | null)?.schools?.name ?? null;
   }
-  const steps: [string, React.ReactNode][] = [
-    [
-      "Get the app",
-      <>
-        <div key="stores" className="flex flex-wrap gap-2">
-          {offered.map((s) => (
-            <ButtonLink key={s.name} href={s.href} external variant="signal" className="h-12">
-              <Smartphone className="size-4" aria-hidden />
-              Open {s.name}
-            </ButtonLink>
-          ))}
-        </div>
-        <p key="where" className="text-muted max-sm:hidden">On a computer? Search for Ivyward in {stores.map((s) => `${s.name} on your ${s.phone}`).join(", or ")}.</p>
-      </>,
-    ],
-    ["Sign in the way you do here", <p key="in">{auth.user.email ? <>Your account is <span className="font-semibold">{auth.user.email}</span>.</> : "Use the same email."} Everything you&apos;ve done is there.</p>],
-    [school ? `Open ${school}'s form` : "Open the form that's waiting", <p key="form">It&apos;s the first thing on Home. The agents fill it in while you watch, you check every answer, and you press Submit.</p>],
-  ];
   return (
-    <div className="mx-auto max-w-3xl">
-      <PageHeader title={school ? `Finish ${school} on your phone` : "Get the Ivyward app"} description="Some schools' sites only trust your own device. In the app, your agents fill in those forms on your phone." />
-      <ol className="space-y-3">
-        {steps.map(([title, body], i) => (
-          <li key={title} className="flex gap-4 rounded-3xl border border-line bg-surface p-5 shadow-card">
-            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent/10 text-sm font-bold text-accent">{i + 1}</span>
-            <div className="min-w-0 flex-1 space-y-3 text-sm leading-relaxed">
-              <p className="text-[15px] font-semibold">{title}</p>
-              {body}
-            </div>
-          </li>
-        ))}
-      </ol>
-      <p className="mt-6 text-sm text-muted">
+    <div className="mx-auto max-w-4xl">
+      <PageHeader thing="phone" title={school ? `Finish ${school} on your phone` : "Get the Ivyward app"} description="Some schools' sites only trust your own phone. In the app, your agents fill in those forms there." />
+      <NumberedSteps
+        steps={[
+          {
+            title: "Get the app",
+            body: (
+              <>
+                <div className="flex flex-wrap gap-2">
+                  {offered.map((s) => (
+                    <ButtonLink key={s.name} href={s.href} external size="lg">
+                      <Smartphone className="size-[18px]" aria-hidden />
+                      Open {s.name}
+                    </ButtonLink>
+                  ))}
+                </div>
+                <p className="text-muted max-md:hidden">On a computer? Search for Ivyward in {stores.map((s) => `${s.name} on your ${s.phone}`).join(", or ")}.</p>
+              </>
+            ),
+          },
+          {
+            title: "Sign in the way you do here",
+            body: (
+              <p className="text-muted">
+                {auth.user.email ? (
+                  <>
+                    Your account is <span className="font-semibold text-foreground">{auth.user.email}</span>.
+                  </>
+                ) : (
+                  "Use the same email."
+                )}{" "}
+                Everything you&apos;ve done is there.
+              </p>
+            ),
+          },
+          { title: school ? `Open ${school}'s form` : "Open the form that's waiting", body: <p className="text-muted">It&apos;s the first thing on Home. Your agents fill it in while you watch. You check every answer, and you press Submit.</p> },
+        ]}
+      />
+      <p className="mt-6 text-[16px] leading-[1.45] text-muted">
         {stores.length === 1 ? `No ${stores[0].phone}, or you'd rather use a computer?` : "You'd rather use a computer?"}{" "}
         <Link href={`/connect-chrome${id ? `?then=${id}` : ""}`} className="font-semibold text-foreground underline underline-offset-4">
           Add Ivyward to Chrome
-        </Link>{" "}
-        and the agents finish it there.
+        </Link>
+        .
       </p>
     </div>
   );

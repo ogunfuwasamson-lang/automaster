@@ -338,7 +338,8 @@ TEST_DATABASE_URL=postgres://am:am@localhost/am_test npm test   # adds the datab
 
 preview the operator console without a database: `AM_PREVIEW=1 npm run dev`, then `/admin?all=1`. the signed-in pages open
 the same way, with made-up data: `AM_PREVIEW_STAGE` picks where the student is (`start`, `cv`, `finding`, `none`, `quiet`,
-`paused`, `down`, `offers`, `move`; without it, applications are under way).
+`paused`, `down`, `offers`, `move`; without it, applications are under way). look at a page you change on a phone (390 px)
+and a computer, in light and in dark.
 
 ## runbook
 

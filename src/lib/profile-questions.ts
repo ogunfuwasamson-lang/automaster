@@ -73,7 +73,7 @@ export function questionFor(key: string, level: StudyLevel | null): ProfileQuest
       case "preferences.max_applications":
         return { label: "Applications", ask: "How many applications do you want to send?", kind: "number", max: 50 };
       case "recommenders.count_lined_up":
-        return { label: "Recommenders", ask: "How many people can write you a recommendation?", hint: "Teachers, supervisors or managers. Add their names under All form details.", kind: "number", max: 10 };
+        return { label: "Referees", ask: "How many people can write you a reference?", hint: "Teachers, supervisors or managers. Add their names under Every detail.", kind: "number", max: 10 };
       case "education":
         return { label: "Education", ask: ug ? "Which school did you last go to?" : "Where did you last study?", kind: "school" };
       case "education.grade":

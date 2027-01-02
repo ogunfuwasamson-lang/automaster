@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Hand, LoaderCircle, MonitorPlay, Sparkles, X } from "lucide-react";
+import { Hand, LoaderCircle, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 
@@ -136,7 +136,7 @@ export function LiveBrowser({
     send({ kind: "control", data: { action } });
     await flush();
     if (action === "end")
-      toast.success("Closing the live browser. The agents carry on from here.");
+      toast.success("Closed. Your agents carry on from here.");
   };
 
   const yours = live?.status === "you";
@@ -156,60 +156,38 @@ export function LiveBrowser({
   // rendered on <body>: page sections create their own stacking contexts and would trap it under the top bar
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-[color-mix(in_oklab,var(--ink)_55%,transparent)] p-2 backdrop-blur-sm sm:p-6"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/55 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={`Live browser for ${school}`}
     >
-      <div className="flex max-h-full w-full max-w-6xl flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-lift">
-        <div className="flex items-center gap-3 border-b border-line px-4 py-3 sm:px-5">
-          <span
-            className={`grid size-9 shrink-0 place-items-center rounded-2xl ${yours ? "bg-signal text-white" : "bg-accent/10 text-accent"}`}
-          >
-            {yours ? (
-              <Hand className="size-4" aria-hidden />
-            ) : live && !ended ? (
-              <Sparkles className="size-4" aria-hidden />
-            ) : (
-              <MonitorPlay className="size-4" aria-hidden />
-            )}
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-bold">
-              {ended
-                ? "Live browser closed"
-                : yours
-                  ? "Your turn"
-                  : live?.status === "agent"
-                    ? "The agents are working"
-                    : "Opening the live browser"}{" "}
-              · {school}
+      <div className="flex max-h-full w-full max-w-6xl flex-col overflow-hidden bg-surface max-sm:h-full sm:rounded-[28px]">
+        <div className="flex items-start gap-3 px-5 pb-4 pt-4 sm:px-7 sm:pt-5">
+          <div className="min-w-0 flex-1 pt-1">
+            <p className="truncate font-serif text-[24px] leading-[1.15] sm:text-[28px]">
+              {ended ? "The browser is closed" : yours ? "Your turn" : live?.status === "agent" ? "Your agents are working" : "Opening the browser"}
             </p>
-            <p className="truncate text-xs text-muted">
-              {error ?? live?.prompt ?? "Starting a browser in the cloud…"}
+            <p className="mt-1 text-[15.5px] leading-[1.35] text-muted">
+              {error ?? live?.prompt ?? school}
+              {left !== null && !ended ? <span className="tabular">{`. ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")} left`}</span> : null}
             </p>
           </div>
-          {left !== null && !ended ? (
-            <span className="hidden shrink-0 text-xs tabular-nums text-muted sm:block">
-              {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")} left
-            </span>
-          ) : null}
           <button
             onClick={() =>
               ended || error ? onClose() : control("end").then(onClose)
             }
-            className="rounded-full p-2 text-muted hover:bg-background hover:text-foreground"
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-soft transition-colors hover:bg-soft-line/70"
             aria-label="Close live browser"
           >
-            <X className="size-4" />
+            <X className="size-5" />
           </button>
         </div>
 
-        <div className="relative min-h-0 flex-1 overflow-auto bg-background">
+        <div className="relative min-h-0 flex-1 overflow-auto bg-soft">
           <div
             ref={screen}
             tabIndex={0}
-            className={`relative mx-auto aspect-[1280/860] w-full max-w-[1280px] outline-none ${yours ? "cursor-pointer ring-2 ring-inset ring-signal/60" : "cursor-default"}`}
+            className={`relative mx-auto aspect-[1280/860] w-full max-w-[1280px] outline-none ${yours ? "cursor-pointer shadow-[inset_0_0_0_3px_var(--signal)]" : "cursor-default"}`}
             onClick={(e) => {
               screen.current?.focus();
               if (yours) send({ kind: "click", data: at(e) });
@@ -250,15 +228,14 @@ export function LiveBrowser({
                 draggable={false}
               />
             ) : (
-              <div className="absolute inset-0 grid place-items-center text-sm text-muted">
+              <div className="absolute inset-0 grid place-items-center text-[16px] text-muted">
                 {error ? (
                   error
                 ) : ended ? (
                   <span className="max-w-md px-6 text-center">{live?.prompt}</span>
                 ) : (
-                  <span className="flex items-center gap-2">
-                    <LoaderCircle className="size-4 animate-spin" aria-hidden />{" "}
-                    Starting a browser in the cloud…
+                  <span className="flex items-center gap-2.5">
+                    <LoaderCircle className="size-5 animate-spin" aria-hidden /> Opening {school}&apos;s site
                   </span>
                 )}
               </div>
@@ -266,23 +243,23 @@ export function LiveBrowser({
           </div>
         </div>
 
-        <div className="flex flex-col gap-2 border-t border-line px-4 py-3 sm:flex-row sm:items-center sm:px-5">
-          <p className="min-w-0 flex-1 text-xs text-muted">
+        <div className="flex flex-col gap-3 px-5 py-4 max-sm:pb-[calc(16px+env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:gap-6 sm:px-7 sm:py-5">
+          <p className="min-w-0 flex-1 text-[15.5px] leading-[1.4] text-muted">
             {yours
-              ? "Click and type in the picture as you would on the application form. What you type goes to the form and isn't kept. Never type card details here: pay in your own browser."
-              : "You can watch, or take control for a step only you can do. The agents never solve bot checks or enter card details."}
+              ? "Click and type in the picture, as you would on the school's site. What you type goes to the form and isn't kept. Never type card details here: pay in your own browser."
+              : "Watch, or take over for a step only you can do. Your agents never solve bot checks or enter card details."}
             {live?.url ? (
-              <span className="mt-0.5 block truncate">{live.url}</span>
+              <span className="mt-0.5 block truncate text-[14px]">{live.url}</span>
             ) : null}
           </p>
           {!ended && !error && live && live.status !== "starting" ? (
             yours ? (
-              <Button onClick={() => control("continue")}>
-                <Sparkles className="size-4" aria-hidden /> Hand back to agents
+              <Button size="lg" onClick={() => control("continue")}>
+                Hand it back
               </Button>
             ) : (
-              <Button variant="secondary" onClick={() => control("take")}>
-                <Hand className="size-4" aria-hidden /> Take control
+              <Button size="lg" onClick={() => control("take")}>
+                <Hand className="size-5" aria-hidden /> Take over
               </Button>
             )
           ) : null}

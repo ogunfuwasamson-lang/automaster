@@ -139,10 +139,11 @@ const updates: T.Updates = {
 };
 
 // ---- applications ----
-const pass = (school: School, programme: string, status: string, who: Pass["who"], line: string, deadline: string | null, o: Partial<Pass> = {}): Pass => ({ id: school.id, school, programme, award: false, status, who, line, deadline, days: deadline ? days(deadline) : null, sentAt: null, page: null, action: null, tilt: null, ...o });
+const pass = (school: School, programme: string, status: string, who: Pass["who"], line: string, deadline: string | null, o: Partial<Pass> = {}): Pass => ({ id: school.id, school, programme, award: false, status, who, line, deadline, days: deadline ? days(deadline) : null, sentAt: null, page: null, steps: { at: 0, part: 0 }, action: null, tilt: null, ...o });
 const applications: T.Applications = {
   today,
   paused: false,
+  blocked: 0,
   items: [
     pass(ht, "MSc Technology Management", "packet_approved", "you", "One question left", "2026-12-29", { action: { label: "Answer it", href: "/applications/halden#questions" } }),
     pass(kb, "MBA", "ready_for_review", "you", "Ready to sign", "2026-12-31", { action: { label: "Read it", href: "/applications/kingsbridge#essays" } }),
@@ -429,6 +430,7 @@ const programme: T.Programme = {
   angle: null,
   asks: { documents: [docRow("cv", "CV and transcript", "done", "In"), docRow("essays", "Two essays", "agents", "Your agents draft them"), docRow("degree_certificate", "Degree certificate", "missing", "Scan it")], test: "GMAT helps, but isn't required", testNote: null, english: "No test needed", englishNote: "Your degree was in English", fee: 80, waiver: "They waive it on request" },
   after: "You can stay and work for up to three years after a master's.",
+  rounds: [{ name: "Round 2", date: "2027-02-15", days: days("2027-02-15"), funding: true }],
   awards: [{ name: "Harbourview Entrance Award", amount: "Up to full tuition", url: null }],
   url: "https://harbourview.example/analytics",
   checkedAt: at("06:02"),
@@ -662,7 +664,7 @@ const profileFirst: T.Profile = {
     askedBy("funding.need", "Need", "How will you pay for it?", "choice", { hint: "Programmes where full funding is realistic move to the top if you need it.", options: picks([["full", "I need full funding"], ["partial", "Partial funding would work"], ["self", "I can pay"]]), open: true }),
     askedBy("education", "Education", "Where did you last study?", "school", { open: true }),
     askedBy("goals.why_masters", "Why this degree", "Why this degree, and why now?", "long", { hint: "A few sentences in your own words. Your essays build on this.", open: true }),
-    askedBy("recommenders.count_lined_up", "Recommenders", "How many people can write you a recommendation?", "number", { hint: "Teachers, supervisors or managers. Their names go under Details and references.", most: 10, open: true }),
+    askedBy("recommenders.count_lined_up", "Referees", "How many people can write you a reference?", "number", { hint: "Teachers, supervisors or managers. Their names go under Details and references.", most: 10, open: true }),
     ...askedLines(null, null, null),
   ],
 };
@@ -958,6 +960,7 @@ const talkAsked = talkOf(ea, {
 const applicationsSpring: T.Applications = {
   today: spring,
   paused: false,
+  blocked: 0,
   items: [
     pass(kb, "MBA", "admitted", "you", "Said yes, with $12,000", "2027-04-15", { tilt: "won", days: 13, action: { label: "See your offer", href: "/move" } }),
     pass(no, "MBA", "admitted", "you", "Said yes, with $18,000", "2027-05-01", { tilt: "won", days: 29 }),

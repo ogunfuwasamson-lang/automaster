@@ -1,40 +1,52 @@
+import Link from "next/link";
 import { Check } from "lucide-react";
 import type { PlanStep } from "@/lib/app-plan";
+import { h2Class } from "@/components/ui/page";
 
-const WHO: Record<PlanStep["who"], string> = { you: "You", agents: "Agents", school: "School" };
+const WHO: Record<PlanStep["who"], string> = { you: "You", agents: "Your agents", school: "The school" };
 
 // every step of this application in one list, with who does it. the current one stands out
 export function WhatsLeft({ steps }: { steps: PlanStep[] }) {
   const left = steps.filter((s) => s.state !== "done").length;
   return (
-    <section aria-labelledby="whats-left" className="rounded-3xl border border-line bg-surface p-5 shadow-card">
-      <h2 id="whats-left" className="flex items-baseline justify-between gap-2 font-semibold">
-        What&apos;s left
-        <span className="text-sm font-normal text-muted">{left ? `${left} step${left === 1 ? "" : "s"}` : "all done"}</span>
-      </h2>
-      <ol className="mt-3 space-y-1.5">
-        {steps.map((s) => {
+    <section aria-labelledby="whats-left" className="rounded-[26px] bg-soft px-5 pb-3 pt-3">
+      <div className="flex min-h-11 items-center justify-between gap-2">
+        <h2 id="whats-left" className={h2Class}>
+          What&apos;s left
+        </h2>
+        <span className="text-[15px] text-muted">{left ? `${left} step${left === 1 ? "" : "s"}` : "All done"}</span>
+      </div>
+      <ol>
+        {steps.map((s, n) => {
+          const mine = s.who === "you" && s.state !== "done";
           const body = (
-            <>
-              <span className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border text-[11px] ${s.state === "done" ? "border-go bg-go text-white" : s.state === "now" ? "border-accent" : "border-line"}`} aria-hidden>
-                {s.state === "done" ? <Check className="size-3" /> : null}
+            <span className="flex items-stretch gap-3.5">
+              <span aria-hidden className="relative flex w-7 shrink-0 flex-col items-center">
+                <span className={`mt-3 grid size-7 shrink-0 place-items-center rounded-full ${s.state === "done" ? "bg-go text-white dark:text-neutral-950" : s.state === "now" ? (mine ? "bg-signal text-white dark:text-neutral-950" : "bg-[#ffc968] text-[#3b2600]") : "bg-soft-line text-muted"}`}>
+                  {s.state === "done" ? <Check className="size-4" strokeWidth={2.8} /> : <span className={`size-2 rounded-full bg-current ${s.state === "now" && !mine ? "motion-safe:animate-pulse" : ""}`} />}
+                </span>
+                {n < steps.length - 1 && <span className={`-mb-3 mt-1 w-0.5 flex-1 rounded-full ${s.state === "done" ? "bg-go/45" : "bg-soft-line"}`} />}
               </span>
-              <span className="min-w-0 flex-1">
-                <span className={`block text-[14px] leading-snug ${s.state === "done" ? "text-muted line-through decoration-1" : s.state === "now" ? "font-semibold" : ""}`}>{s.label}</span>
-                {s.detail && s.state !== "done" && <span className="block text-[12.5px] text-muted">{s.detail}</span>}
+              <span className="min-w-0 flex-1 py-3">
+                <span className={`block text-[16px] leading-[1.3] underline-offset-4 group-hover:underline ${s.state === "now" ? "font-semibold" : s.state === "next" ? "text-muted" : ""}`}>{s.label}</span>
+                {s.state !== "done" && (
+                  <span className="mt-0.5 block text-[14.5px] leading-[1.35] text-muted">
+                    <span className={mine ? "font-semibold text-signal" : ""}>{WHO[s.who]}</span>
+                    {/* a long note is already said at the top of the page */}
+                    {s.detail && s.detail.length <= 44 ? `, ${s.detail}` : null}
+                  </span>
+                )}
               </span>
-              <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${s.who === "you" && s.state !== "done" ? "bg-accent/10 text-accent" : "bg-neutral-100 text-muted dark:bg-neutral-800"}`}>{WHO[s.who]}</span>
-            </>
+            </span>
           );
           return (
             <li key={s.key} aria-current={s.state === "now" ? "step" : undefined}>
-              {s.href && s.state === "now" && s.who === "you" ? (
-                <a href={s.href} className="flex items-start gap-3 rounded-xl bg-accent/5 px-2 py-1.5 hover:bg-accent/10">
+              {s.href && s.state === "now" && mine ? (
+                <Link href={s.href} className="group block">
                   {body}
-                  <span className="sr-only">(go to it)</span>
-                </a>
+                </Link>
               ) : (
-                <div className={`flex items-start gap-3 rounded-xl px-2 py-1.5 ${s.state === "now" ? "bg-accent/5" : ""}`}>{body}</div>
+                body
               )}
             </li>
           );

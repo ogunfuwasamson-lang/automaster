@@ -167,7 +167,7 @@ export function portalSentence(v: PortalInput): string {
       case "missing":
         return "The application form asks for details your profile doesn't have yet. Add them and the agents carry on.";
       case "documents":
-        return "The application needs a document your packet doesn't have yet. Add it and the agents carry on.";
+        return "The application needs a document you haven't added yet. Add it and the agents carry on.";
       case "personal":
         return `${school}'s form asks for an identity number or document, which the agents never type for you. Fill in that part on the site, and the agents carry on.`;
       case "closed":

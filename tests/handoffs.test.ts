@@ -166,4 +166,10 @@ describe("an application's remaining steps", () => {
     const p = planFor({ ...base, status: "submitted", essaysApproved: 3, attested: true, runnerStatus: "submitted" });
     expect(p.find((s) => s.state === "now")?.key).toBe("decision");
   });
+  // one they sent themselves was never signed here: it used to ask them to sign it, even after the school had said yes
+  it("asks for nothing more on an application the applicant sent without us", () => {
+    const own = { ...base, essaysTotal: 0, essaysApproved: 0, attested: false, waiver: null };
+    expect(planFor({ ...own, status: "submitted" }).filter((s) => s.state !== "done").map((s) => s.key)).toEqual(["decision"]);
+    for (const status of ["admitted", "accepted", "declined", "rejected"]) expect(planFor({ ...own, status }).every((s) => s.state === "done")).toBe(true);
+  });
 });

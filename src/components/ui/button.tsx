@@ -5,22 +5,22 @@ type Variant = "primary" | "accent" | "signal" | "secondary" | "ghost" | "danger
 type Size = "sm" | "md" | "lg";
 
 const base =
-  "inline-flex items-center justify-center gap-2 font-medium transition-[background-color,box-shadow,border-color,color,opacity] duration-150 active:translate-y-px disabled:pointer-events-none disabled:opacity-45 whitespace-nowrap";
+  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold transition-[background-color,color,opacity,transform] duration-150 active:scale-[0.985] disabled:pointer-events-none disabled:opacity-45";
 const variants: Record<Variant, string> = {
   // ink: the default action
-  primary: "bg-ink text-on-ink shadow-[0_1px_2px_rgb(9_9_11/0.12)] hover:opacity-90",
+  primary: "bg-ink text-on-ink hover:opacity-90",
   // the one action a page is about: ink, like primary
-  accent: "bg-ink text-on-ink shadow-[0_1px_2px_rgb(9_9_11/0.12)] hover:opacity-90",
+  accent: "bg-ink text-on-ink hover:opacity-90",
   // warm: an action that unblocks the applicant's agents
-  signal: "bg-signal text-white dark:text-neutral-950 shadow-[0_1px_2px_rgb(9_9_11/0.12)] hover:opacity-90",
-  secondary: "border border-line bg-surface text-foreground shadow-[0_1px_2px_rgb(9_9_11/0.04)] hover:bg-neutral-50 dark:hover:bg-neutral-900",
-  ghost: "text-muted hover:bg-neutral-100 hover:text-foreground dark:hover:bg-neutral-800",
-  danger: "border border-stop/30 bg-surface text-stop hover:bg-stop/8",
+  signal: "bg-signal text-white hover:opacity-90 dark:text-neutral-950",
+  secondary: "bg-[var(--quiet)] text-foreground hover:bg-[color-mix(in_srgb,var(--foreground)_7%,var(--quiet))]",
+  ghost: "text-muted hover:bg-[var(--quiet)] hover:text-foreground",
+  danger: "bg-stop/10 text-stop hover:bg-stop/16",
 };
 const sizes: Record<Size, string> = {
-  sm: "h-8 rounded-md px-3 text-[13px]",
-  md: "h-10 rounded-lg px-4 text-sm",
-  lg: "h-12 rounded-lg px-6 text-[15px]",
+  sm: "min-h-9 px-4 text-[14.5px]",
+  md: "min-h-11 px-5 text-[15.5px]",
+  lg: "min-h-[52px] px-7 text-[17px]",
 };
 
 export function buttonClass(variant: Variant = "primary", size: Size = "md", extra = "") {

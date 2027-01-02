@@ -3,6 +3,7 @@ import { useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import { Check, Flag, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/field";
 import { REPORT_WHY, type ReportWhere, type ReportWhy } from "@/lib/answer-reports";
 
 // under every answer Ivyward AI gives: a way to say it was offensive, unsafe or wrong
@@ -30,37 +31,38 @@ export function ReportAnswer({ text, where }: { text: string; where: ReportWhere
 
   if (state === "sent")
     return (
-      <p role="status" className="mt-1.5 flex items-center gap-1.5 text-[12.5px] text-muted">
-        <Check className="size-3.5" aria-hidden /> Reported. Thank you: we read every one.
+      <p role="status" className="mt-1.5 flex items-center gap-2 text-[14.5px] text-muted">
+        <Check className="size-4" aria-hidden /> Reported. We read every one.
       </p>
     );
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
-      <Popover.Trigger className="-ml-1.5 mt-1 inline-flex min-h-8 items-center gap-1.5 rounded-lg px-1.5 text-[12.5px] text-muted transition-colors hover:text-foreground">
-        <Flag className="size-3.5" aria-hidden /> Report
+      <Popover.Trigger className="inline-flex min-h-10 items-center gap-1.5 text-[14.5px] text-muted transition-colors hover:text-foreground">
+        <Flag className="size-[15px]" aria-hidden /> Report
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content align="start" sideOffset={6} collisionPadding={16} className="z-50 w-[min(20rem,calc(100vw-32px))] rounded-2xl border border-line bg-surface p-4 shadow-lift">
+        <Popover.Content align="start" sideOffset={6} collisionPadding={16} className="menu-pop pop z-[70] w-[min(344px,calc(100vw-32px))] p-5 outline-none">
           <fieldset>
-            <legend className="font-serif text-[18px] leading-snug">What&apos;s wrong with it?</legend>
-            <div className="mt-2 space-y-0.5">
+            <legend className="font-serif text-[22px] leading-[1.15]">What&apos;s wrong with it?</legend>
+            <div className="mt-2">
               {REPORT_WHY.map((w) => (
-                <label key={w.id} className="flex min-h-10 cursor-pointer items-center gap-2.5 rounded-lg px-1.5 text-[14px] hover:bg-neutral-100 dark:hover:bg-neutral-900">
-                  <input type="radio" name="why" checked={why === w.id} onChange={() => setWhy(w.id)} className="size-4 accent-[var(--brand)]" />
+                <label key={w.id} className="flex min-h-11 cursor-pointer items-center gap-3 text-[16px]">
+                  <input type="radio" name="why" checked={why === w.id} onChange={() => setWhy(w.id)} className="size-5 accent-[var(--foreground)]" />
                   {w.label}
                 </label>
               ))}
             </div>
           </fieldset>
-          <label className="mt-3 block text-[13px] text-muted">
-            Anything to add? (optional)
-            <textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} rows={2} className="mt-1 w-full resize-none rounded-lg border border-line bg-background px-3 py-2 text-[14px] text-foreground outline-none focus:border-neutral-400" />
-          </label>
-          {error && <p role="alert" className="mt-2 text-[13px] text-stop">{error}</p>}
-          <Button size="sm" className="mt-3 w-full" disabled={!why || state === "busy"} onClick={() => void send()}>
-            {state === "busy" && <LoaderCircle className="size-4 animate-spin" aria-hidden />} Send report
+          <Textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} rows={2} aria-label="Anything to add" placeholder="Anything to add?" className="mt-2 resize-none [--quiet:var(--soft)]" />
+          {error && (
+            <p role="alert" className="mt-2 text-[15px] text-stop">
+              {error}
+            </p>
+          )}
+          <Button className="mt-3 w-full" disabled={!why || state === "busy"} onClick={() => void send()}>
+            {state === "busy" && <LoaderCircle className="size-[18px] animate-spin" aria-hidden />} Send report
           </Button>
-          <p className="mt-2 text-[12px] leading-snug text-muted">A person at Ivyward reads it, with the answer.</p>
+          <p className="mt-2.5 text-[14.5px] leading-[1.35] text-muted">A person at Ivyward reads it, with the answer.</p>
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>

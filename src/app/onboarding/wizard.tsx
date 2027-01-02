@@ -1,56 +1,54 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { CampusInk } from "@/components/landing/campus-ink";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Check, FileUp, X, LoaderCircle, GraduationCap, Globe2, BookOpen, FlaskConical, Sparkles, Mail, CalendarDays, CircleCheck, MessageCircle } from "lucide-react";
-import { ThemeButton } from "@/components/theme";
+import { CalendarDays, Check, FileUp, LoaderCircle, Mail, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button, buttonClass } from "@/components/ui/button";
-import { Input } from "@/components/ui/field";
 import { Wordmark } from "@/components/wordmark";
 import { chipClass, Tag } from "@/components/ui/chip";
 import { uploadDocument } from "@/lib/upload-client";
 import { READABLE_ACCEPT } from "@/lib/readable-file";
 import { guessKind } from "@/lib/doc-kinds";
+import { bigOf, placeOf, type Thing } from "@/lib/look-art";
 import { SharpenCard } from "@/components/profile/sharpen-card";
 import { WhatsAppChannel } from "@/components/growth/whatsapp-channel";
 import { LinkWhatsApp, WhatsAppPreview, isLinked, type WaState } from "@/components/whatsapp/link-whatsapp";
 import { SETUP } from "@/lib/setup-steps";
 import { TERMS } from "@/lib/study-choices";
 
-const LEVELS: [string, string, string][] = [
-  ["undergraduate", "Bachelor's", "A first degree"],
-  ["masters", "Master's", "MSc, MA, MBA, MiM and similar"],
-  ["phd", "PhD", "Doctoral and research degrees"],
+const LEVELS: [string, string, string, Thing][] = [
+  ["undergraduate", "Bachelor's", "A first degree", "backpack"],
+  ["masters", "Master's", "MSc, MA, MBA and similar", "cap"],
+  ["phd", "PhD", "A doctorate", "book"],
 ];
-const LEVEL_ICON: Record<string, typeof BookOpen> = { undergraduate: BookOpen, masters: GraduationCap, phd: FlaskConical };
-// four screens, then the agents start: what, where, the first matches (with the documents ask: CV, transcript and
-// certificate, now that there's a reason to give them), and gmail and the calendar, so the agents can act for you.
-// the transcript and certificate are asked for here because asked for later most people never added them (25 nov
-// 2026: 12 of 20 applicants with a CV had no transcript, 11 neither). the rest (passport name, the profile
-// chapters) is asked for when a form needs it (lib/kickoff): six screens of asks before anything to look at lost
-// most people (nov 2026). gmail and the calendar come last, after the matches, and either can be skipped: without
-// gmail an application waits whenever a portal emails a code (founder's call, 24 nov 2026: ask for both in setup).
-// WhatsApp comes after the matches, and can be skipped like the rest (founder, 23 dec 2026; required from 26 nov until
-// then). whoever skips it is emailed
+// five screens, then the agents start: what, where, the first matches (with the documents ask: CV, transcript and
+// certificate, now that there's a reason to give them), WhatsApp, and gmail and the calendar, so the agents can act for
+// you. the transcript and certificate are asked for here because asked for later most people never added them (25 nov
+// 2026: 12 of 20 applicants with a CV had no transcript, 11 neither). the rest (passport name, the profile chapters) is
+// asked for when a form needs it (lib/kickoff): six screens of asks before anything to look at lost most people (nov
+// 2026). gmail and the calendar come last, after the matches, and either can be skipped: without gmail an application
+// waits whenever a school's site emails a code (founder's call, 24 nov 2026: ask for both in setup). WhatsApp comes after
+// the matches, and can be skipped like the rest (founder, 23 dec 2026). whoever skips it is emailed
 const STEPS = ["What you're applying for", "Where to study", "Your first matches", "WhatsApp", "Gmail and calendar"];
-const STEP_ICON = [GraduationCap, Globe2, Sparkles, MessageCircle, Mail];
-const STEP_HINT = ["Level, fields and start date", "Regions the agents search", "Programmes that fit, and your documents", "Messages from your agents. Optional", "So the agents can act for you"];
 const { matches: MATCHES, whatsapp: WHATSAPP, connect: CONNECT } = SETUP;
 const LAST = STEPS.length;
+// fields people often choose, offered until they've named two
+const OFTEN = ["Computer science", "Data science", "Business administration", "Finance", "Public health", "Engineering", "Economics", "Nursing", "Law", "International relations", "Psychology", "Marketing"];
+// the places with a picture come first; the rest are words
+const PLACES_SHOWN: [string, string][] = [["us", "United States"], ["uk", "United Kingdom"], ["canada", "Canada"], ["europe", "Europe"], ["australia_nz", "Australia and New Zealand"]];
 
 const MAIL_NOTICE: Record<string, [string, boolean]> = {
-  connected: ["Gmail connected.", true],
+  connected: ["Gmail is connected.", true],
   declined: ["You cancelled on Google's screen, so nothing was connected.", false],
   scope: ["Google didn't grant the Gmail permissions. Try again and leave each one ticked.", false],
   expired: ["That link expired. Try again.", false],
   error: ["Couldn't connect Gmail. Try again.", false],
   unavailable: ["Connecting Gmail isn't switched on yet. You can do it later in Settings.", false],
-  down: ["Connecting Gmail isn't working on our side right now. We've been alerted; try again later in Settings.", false],
+  down: ["Connecting Gmail isn't working on our side right now. We know, and we're on it. Try later in Settings.", false],
 };
 const CAL_NOTICE: Record<string, [string, boolean]> = {
-  connected: ["Google Calendar connected. Your deadlines are going on it now.", true],
+  connected: ["Google Calendar is connected. Your closing dates are going on it now.", true],
   declined: ["You cancelled on Google's screen, so nothing was connected.", false],
   expired: ["That link expired. Try again.", false],
   error: ["Couldn't connect Google Calendar. Try again.", false],
@@ -63,6 +61,7 @@ type Match = {
   program: string;
   degree: string;
   country: string | null;
+  region?: string | null;
   deadline: { date: string; round: string } | null;
   funding: "fully funded option" | "funding possible" | null;
   awards: number;
@@ -83,7 +82,7 @@ const browserZone = () => {
     return undefined;
   }
 };
-const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
 
 export function Onboarding(props: {
@@ -127,14 +126,14 @@ export function Onboarding(props: {
     file.current?.click();
   };
   const has = (k: string) => (k === "cv" ? props.hasCv : k === "transcript" ? props.hasTranscript : k === "degree_certificate" ? props.hasCertificate : false) || uploaded.some((u) => u.kind === k);
-  const hasCv = has("cv");
   // the three every application asks for, worded for the degree they're applying for (as lib/doc-checklist words them)
-  const docSlots: { kind: string; label: string; why: string; alt: string }[] = [
-    { kind: "cv", label: "CV", why: "Most of every form fills from it, and your fit is scored on it.", alt: "No CV yet? Upload what you have: a LinkedIn PDF works." },
-    { kind: "transcript", label: level === "undergraduate" ? "School results or transcript" : "Transcript", why: level === "undergraduate" ? "Your grades and subjects. Your agents check them against each school's entry requirements." : "Your grades and courses. Your agents convert your GPA for each country and check entry requirements.", alt: "Not issued yet? Your statement of results works for now." },
-    level === "undergraduate"
-      ? { kind: "degree_certificate", label: "School-leaving certificate", why: "WAEC, NECO, A-levels or your national exam results.", alt: "Results not out yet? Your predicted grades from your school work for now." }
-      : { kind: "degree_certificate", label: "Degree certificate", why: "Proof you finished. Some forms won't accept the application without it.", alt: "Still studying, or waiting for it? A letter from your university with your expected finish date works for now." },
+  const first = level === "undergraduate";
+  const docSlots: { kind: string; label: string; why: string; alt: string; thing: Thing }[] = [
+    { kind: "cv", label: "CV", why: "Most of every form fills in from it", alt: "No CV yet? A LinkedIn PDF works.", thing: "idcard" },
+    { kind: "transcript", label: first ? "School results" : "Transcript", why: "Your grades, checked against what each school wants", alt: "Not out yet? Your statement of results works for now.", thing: "book" },
+    first
+      ? { kind: "degree_certificate", label: "School-leaving certificate", why: "WAEC, NECO, A-levels or your national exams", alt: "Results not out yet? Predicted grades from your school work for now.", thing: "cap" }
+      : { kind: "degree_certificate", label: "Degree certificate", why: "Some forms won't go in without it", alt: "Still studying? A letter from your university with your finish date works for now.", thing: "cap" },
   ];
   const missingDocs = docSlots.filter((d) => !has(d.kind));
 
@@ -213,13 +212,27 @@ export function Onboarding(props: {
     setFieldDraft("");
   };
 
+  const addOften = (f: string) => fields.length < 8 && !fields.includes(f) && setFields([...fields, f]);
+  const flip = (k: string) => setRegions(regions.includes(k) ? regions.filter((r) => r !== k) : regions.length >= props.maxRegions ? [...regions.slice(1), k] : [...regions, k]);
+  const everywhere = Object.keys(props.allRegions);
+  const others = everywhere.filter((k) => !PLACES_SHOWN.some(([x]) => x === k));
+  const missingWords = missingDocs.map((d) => d.label.toLowerCase().replace(/^cv$/, "CV"));
+
   return (
-    <div className="relative min-h-dvh overflow-x-clip">
-      <CampusInk className="absolute inset-x-0 top-0 h-[560px] w-full opacity-60" />
-      <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
-        <Wordmark href="/dashboard" />
-        <div className="flex items-center gap-1">
-          <ThemeButton />
+    <div className="app-page min-h-dvh bg-background">
+      <header className="glass sticky top-0 z-30">
+        <div className="mx-auto flex h-16 max-w-[1120px] items-center gap-4 px-5 lg:h-[76px]">
+          <Wordmark href="/dashboard" />
+          {/* how far along: a line for each screen, the done ones open again */}
+          <ol aria-label="Setting up" className="mx-auto hidden items-center gap-2 md:flex">
+            {STEPS.map((s, i) => (
+              <li key={s} aria-current={i + 1 === step ? "step" : undefined}>
+                <button type="button" disabled={i + 1 >= step} onClick={() => setStep(i + 1)} aria-label={`${s}${i + 1 < step ? ", done" : ""}`} title={s} className="group grid h-10 place-items-center">
+                  <span className={`block h-[5px] w-14 rounded-full transition-colors ${i + 1 <= step ? "bg-foreground" : "bg-soft-line"} ${i + 1 < step ? "group-hover:opacity-60" : ""}`} />
+                </button>
+              </li>
+            ))}
+          </ol>
           <a
             href="/dashboard"
             onClick={() => {
@@ -227,256 +240,190 @@ export function Onboarding(props: {
               void fetch("/api/onboarding/kickoff", { method: "POST", keepalive: true }).catch(() => null);
               mark("skipped");
             }}
-            className="rounded-xl px-3 py-2 text-sm font-semibold text-muted hover:text-foreground"
+            className="ml-auto inline-flex min-h-11 items-center rounded-full px-3 text-[15.5px] font-semibold text-muted hover:text-foreground md:ml-0"
           >
-            Skip setup
+            Finish later
           </a>
+        </div>
+        <div className="flex gap-1.5 px-5 pb-3 md:hidden" role="img" aria-label={`Step ${step} of ${LAST}: ${STEPS[step - 1]}`}>
+          {STEPS.map((s, i) => (
+            <span key={s} className={`h-[5px] flex-1 rounded-full ${i + 1 <= step ? "bg-foreground" : "bg-soft-line"}`} />
+          ))}
         </div>
       </header>
 
-      <main id="main" tabIndex={-1} className="relative z-10 mx-auto grid max-w-6xl gap-6 px-4 pb-20 sm:px-5 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-8">
-        {/* the route: every step with what it's for, done ones ticked */}
-        <aside className="hidden lg:block">
-          <div className="glass sticky top-6 rounded-2xl border border-white/80 p-5 shadow-card dark:border-white/[0.07]">
-            <p className="text-[15px] font-bold tracking-[-0.02em]">Set up your season</p>
-            <p className="mt-0.5 text-xs text-muted">About two minutes. You can change all of it later.</p>
-            <ol className="relative mt-5 space-y-1">
-              {STEPS.map((s, i) => {
-                const n = i + 1;
-                const Icon = STEP_ICON[i];
-                const done = n < step;
-                const now = n === step;
-                return (
-                  <li key={s}>
-                    <button
-                      onClick={() => done && setStep(n)}
-                      disabled={!done}
-                      aria-current={now ? "step" : undefined}
-                      className={`flex w-full items-start gap-3 rounded-2xl p-2.5 text-left transition-colors ${now ? "bg-accent/[0.08]" : done ? "hover:bg-neutral-100 dark:hover:bg-neutral-800" : ""}`}
-                    >
-                      <span className={`grid size-9 shrink-0 place-items-center rounded-xl transition-all ${now ? "bg-hero-gradient text-white" : done ? "bg-go/10 text-go" : "bg-neutral-100 text-neutral-400 dark:bg-neutral-800"}`}>
-                        {done ? <Check className="size-4" aria-hidden /> : <Icon className="size-4" aria-hidden />}
-                      </span>
-                      <span className="min-w-0 pt-0.5">
-                        <span className={`block text-[13.5px] font-bold ${now ? "text-accent" : done ? "" : "text-muted"}`}>{s}</span>
-                        <span className="block text-[11.5px] leading-snug text-muted">{STEP_HINT[i]}</span>
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
-        </aside>
-
-        <div className="min-w-0">
-          <div className="mb-4 lg:hidden">
-            <div className="mb-2 flex items-center justify-between text-xs font-bold">
-              <span className="text-accent">Step {step} of {STEPS.length}</span>
-              <span className="text-muted">{STEPS[step - 1]}</span>
-            </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-white/70 dark:bg-white/10">
-              <div className="bg-bar-gradient h-full rounded-full transition-[width] duration-500" style={{ width: `${(step / STEPS.length) * 100}%` }} />
-            </div>
-          </div>
+      <main id="main" tabIndex={-1} className="mx-auto max-w-[1120px] px-5 pb-10 pt-4 md:pt-8">
         <AnimatePresence mode="wait" initial={false}>
-          <motion.section
-            key={step}
-            initial={reduce ? false : { opacity: 0, x: 24 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={reduce ? undefined : { opacity: 0, x: -24 }}
-            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="glass rounded-2xl border border-white/80 p-6 shadow-lift sm:p-10 dark:border-white/[0.07]"
-          >
+          <motion.section key={step} initial={reduce ? false : { opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={reduce ? undefined : { opacity: 0, x: -24 }} transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}>
             {step === 1 && (
-              <div className="space-y-6 sm:space-y-8">
-                <h1 className="text-[30px] font-bold leading-[1.05] tracking-[-0.045em] sm:text-[42px]">What are you applying for?</h1>
-                <div className="grid gap-3 sm:grid-cols-3">
-                  {LEVELS.map(([k, label, hint]) => {
-                    const LI = LEVEL_ICON[k];
+              <>
+                <Head title="What are you applying for?" />
+                <div className="grid grid-cols-3 gap-2.5 md:gap-4" role="group" aria-label="Level">
+                  {LEVELS.map(([k, label, hint, thing]) => {
+                    const on = level === k;
                     return (
-                    <button
-                      key={k}
-                      onClick={() => setLevel(k)}
-                      className={`flex items-center gap-4 rounded-2xl border p-4 text-left transition-all duration-200 sm:block sm:p-5 ${level === k ? "border-transparent bg-accent/8 ring-2 ring-accent" : "border-line bg-surface shadow-card hover:-translate-y-0.5 hover:shadow-lift"}`}
-                      aria-pressed={level === k}
-                    >
-                      <span className={`grid size-11 shrink-0 place-items-center rounded-2xl transition-all sm:mb-5 ${level === k ? "bg-hero-gradient text-white" : "bg-neutral-100 text-muted dark:bg-neutral-800"}`}>
-                        <LI className="size-5" aria-hidden />
-                      </span>
-                      <span className="min-w-0">
-                        <span className={`block text-lg font-bold tracking-[-0.03em] sm:text-xl ${level === k ? "text-accent" : ""}`}>{label}</span>
-                        <span className="block text-sm text-muted sm:mt-1">{hint}</span>
-                      </span>
-                    </button>
-                    );
-                  })}
-                </div>
-                <div className="space-y-3">
-                  <p className="font-bold">Which fields? <span className="font-normal text-muted">Add one or more, like finance or computer science.</span></p>
-                  <div className="flex flex-wrap gap-2">
-                    {fields.map((f) => (
-                      <span key={f} className="inline-flex items-center gap-1.5 rounded-full bg-accent/10 py-1.5 pl-3.5 pr-2 text-sm font-semibold text-accent ring-1 ring-accent/25">
-                        {f}
-                        <button onClick={() => setFields(fields.filter((x) => x !== f))} aria-label={`Remove ${f}`} className="grid size-6 place-items-center rounded-full hover:bg-accent/15">
-                          <X className="size-3.5" />
-                        </button>
-                      </span>
-                    ))}
-                  </div>
-                  <form
-                    className="flex max-w-md gap-2"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      addField();
-                    }}
-                  >
-                    <Input value={fieldDraft} onChange={(e) => setFieldDraft(e.target.value)} placeholder="Type a field and press add" />
-                    <Button type="submit" variant="secondary">Add</Button>
-                  </form>
-                </div>
-                <div className="space-y-3">
-                  <p className="font-bold">When do you want to start?</p>
-                  <div className="flex flex-wrap gap-2">
-                    {TERMS.map((t) => (
-                      <button key={t} onClick={() => setTerm(t)} className={chip(term === t)} aria-pressed={term === t}>{t}</button>
-                    ))}
-                  </div>
-                </div>
-                <Button
-                  size="lg"
-                  disabled={!level || busy}
-                  onClick={() => next({ study_level: level, target_term: term.toLowerCase().replace(" ", "-"), timezone: browserZone(), ...(fields.length ? { fields } : {}) })}
-                >
-                  {busy ? "Saving…" : "Continue"}
-                </Button>
-              </div>
-            )}
-
-            {step === 2 && (
-              <div className="space-y-8">
-                <div>
-                  <h1 className="text-[34px] font-bold leading-[1.05] tracking-[-0.045em] sm:text-[42px]">Where do you want to study?</h1>
-                  <p className="mt-3 text-[15px] text-muted">
-                    Agents search each region starting from its top-ranked schools.
-                    {props.maxRegions < 9 ? ` Your plan covers ${props.maxRegions} region${props.maxRegions > 1 ? "s" : ""}.` : ""}
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {Object.entries(props.allRegions).map(([k, label]) => {
-                    const on = regions.includes(k);
-                    return (
-                      <button
-                        key={k}
-                        aria-pressed={on}
-                        onClick={() => setRegions(on ? regions.filter((r) => r !== k) : regions.length >= props.maxRegions ? [...regions.slice(1), k] : [...regions, k])}
-                        className={chip(on)}
-                      >
-                        {label}
+                      <button key={k} type="button" aria-pressed={on} onClick={() => setLevel(k)} className={`group flex min-h-[172px] flex-col items-center rounded-[24px] px-2 pb-4 pt-5 text-center transition-colors md:min-h-[236px] md:rounded-[28px] md:pb-6 md:pt-7 ${on ? "bg-[#8b2443] text-white" : "bg-soft hover:bg-soft-line/60"}`}>
+                        <span className="flex flex-1 items-center">
+                          <img src={bigOf(thing)} alt="" className={`h-[84px] w-auto max-w-[96px] object-contain transition-transform duration-200 md:h-[126px] md:max-w-[170px] ${on ? "-rotate-6 scale-105" : "group-hover:-translate-y-1"}`} />
+                        </span>
+                        <span className="mt-3 text-[17px] font-[650] leading-tight md:text-[20px]">{label}</span>
+                        <span className={`mt-1 hidden text-[15.5px] md:block ${on ? "text-white/85" : "text-muted"}`}>{hint}</span>
                       </button>
                     );
                   })}
                 </div>
-                <div className="flex gap-3">
-                  <Button size="lg" disabled={!regions.length || busy} onClick={() => next({ regions })}>{busy ? "Saving…" : "Continue"}</Button>
-                  <Button size="lg" variant="ghost" onClick={() => setStep(1)}>Back</Button>
+                <h2 className="mt-9 text-[20px] font-[650]">In which fields?</h2>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {fields.map((f) => (
+                    <button key={f} type="button" onClick={() => setFields(fields.filter((x) => x !== f))} aria-label={`Remove ${f}`} className={chip(true)}>
+                      {f}
+                      <X className="size-4" aria-hidden />
+                    </button>
+                  ))}
+                  {fields.length < 2 &&
+                    OFTEN.filter((f) => !fields.includes(f)).map((f) => (
+                      <button key={f} type="button" onClick={() => addOften(f)} className={chip(false)}>
+                        {f}
+                      </button>
+                    ))}
                 </div>
-              </div>
+                <form
+                  className="mt-3 flex max-w-[520px] items-center gap-1.5 rounded-full bg-soft p-1.5 pl-5 [--quiet:var(--surface)] focus-within:shadow-[inset_0_0_0_2px_var(--foreground)]"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    addField();
+                  }}
+                >
+                  <input value={fieldDraft} onChange={(e) => setFieldDraft(e.target.value)} aria-label="Another field" placeholder={fields.length ? "Add another" : "Or type your own"} className="min-w-0 flex-1 bg-transparent text-[16.5px] outline-none placeholder:text-muted" />
+                  <Button type="submit" variant={fieldDraft.trim() ? "primary" : "secondary"}>
+                    Add
+                  </Button>
+                </form>
+                <h2 className="mt-9 text-[20px] font-[650]">Starting when?</h2>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {TERMS.map((t) => (
+                    <button key={t} type="button" onClick={() => setTerm(t)} className={chip(term === t)} aria-pressed={term === t}>
+                      {t}
+                    </button>
+                  ))}
+                </div>
+                <Foot>
+                  <Button size="lg" disabled={!level || busy} onClick={() => next({ study_level: level, target_term: term.toLowerCase().replace(" ", "-"), timezone: browserZone(), ...(fields.length ? { fields } : {}) })}>
+                    {busy ? "Saving…" : "Continue"}
+                  </Button>
+                </Foot>
+              </>
+            )}
+
+            {step === 2 && (
+              <>
+                <Head title="Where would you like to study?" text={props.maxRegions < everywhere.length ? `Your plan covers ${props.maxRegions} place${props.maxRegions > 1 ? "s" : ""}.` : "Pick as many as you like."} />
+                <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-4" role="group" aria-label="Places">
+                  {PLACES_SHOWN.filter(([k]) => everywhere.includes(k)).map(([k, label]) => (
+                    <PlaceTile key={k} label={label} on={regions.includes(k)} ground={placeOf(k)!.ground} onClick={() => flip(k)}>
+                      <img src={placeOf(k)!.picture} alt="" className="absolute inset-0 -z-10 size-full object-cover object-bottom" />
+                    </PlaceTile>
+                  ))}
+                  {props.maxRegions >= everywhere.length && (
+                    <PlaceTile label="Anywhere" on={regions.length >= everywhere.length} ground="#5c3f8c" onClick={() => setRegions(regions.length >= everywhere.length ? [] : everywhere)}>
+                      <img src={bigOf("globe")} alt="" className="absolute -bottom-3 right-2 -z-10 h-[116px] w-auto md:right-5 md:h-[168px]" />
+                    </PlaceTile>
+                  )}
+                </div>
+                {others.length > 0 && (
+                  <>
+                    <h2 className="mt-9 text-[20px] font-[650]">Or further afield</h2>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {others.map((k) => (
+                        <button key={k} type="button" aria-pressed={regions.includes(k)} onClick={() => flip(k)} className={chip(regions.includes(k))}>
+                          {props.allRegions[k]}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
+                <Foot onBack={() => setStep(1)}>
+                  <Button size="lg" disabled={!regions.length || busy} onClick={() => next({ regions })}>
+                    {busy ? "Saving…" : !regions.length ? "Pick a place" : regions.length === 1 ? "Continue with 1 place" : `Continue with ${regions.length} places`}
+                  </Button>
+                </Foot>
+              </>
             )}
 
             {step === MATCHES && (
-              <div className="space-y-7">
-                <div>
-                  <h1 className="text-[34px] font-bold leading-[1.05] tracking-[-0.045em] sm:text-[42px]">{matches && !matches.length ? "Your agents are ready to search" : "Your first matches"}</h1>
-                  <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted">
-                    {matches && !matches.length
-                      ? "Nothing we've checked so far fits your field exactly, so your agents search your regions from scratch. The first programmes arrive within the hour, and new matches every morning."
-                      : "Programmes our agents have already checked that fit your level, field and regions. Your agents are searching for more now, and new matches arrive every morning."}
-                  </p>
-                </div>
-
+              <>
+                <Head
+                  thing="telescope"
+                  title={matches && !matches.length ? "Your agents are ready to search" : "Your first matches"}
+                  text={matches && !matches.length ? "Nothing we've already checked fits your field exactly, so they start from scratch. The first programmes arrive within the hour." : "Already checked on the schools' own pages. More arrive every morning."}
+                />
                 {matches === null ? (
-                  <p className="flex items-center gap-2 text-[14.5px] text-muted"><LoaderCircle className="size-4 animate-spin" aria-hidden />Finding programmes that fit…</p>
+                  <p className="flex items-center gap-3 rounded-[26px] bg-soft p-6 text-[16.5px]" role="status">
+                    <LoaderCircle className="size-5 animate-spin" aria-hidden /> Finding programmes that fit you
+                  </p>
                 ) : matches.length ? (
-                  <ul className="grid gap-2.5 sm:grid-cols-2">
+                  <ul className="grid gap-3 md:grid-cols-2">
                     {matches.map((m) => (
-                      <li key={m.programId} className="rounded-2xl border border-line bg-surface p-4 shadow-card">
-                        <p className="text-[12.5px] text-muted">{m.school}{m.country ? `, ${m.country}` : ""}</p>
-                        <p className="mt-0.5 text-[15px] font-bold leading-snug tracking-[-0.01em]">{m.program}</p>
-                        <div className="mt-2.5 flex flex-wrap gap-1.5">
-                          <Tag>{m.deadline ? `Closes ${day(m.deadline.date)}` : "Deadline being checked"}</Tag>
-                          {m.funding && <Tag tone="go">{m.funding === "fully funded option" ? "Fully funded option" : "Funding possible"}</Tag>}
-                          {m.awards ? <Tag tone="accent">{m.awards} scholarship{m.awards > 1 ? "s" : ""} on file</Tag> : null}
-                          {m.tuition ? <Tag>Tuition about ${Math.round(m.tuition / 1000)}k a year</Tag> : m.tuition === 0 ? <Tag>No tuition to pay</Tag> : null}
-                          {m.englishWaiver ? <Tag tone="go">Accepts an English-medium letter</Tag> : null}
-                        </div>
-                      </li>
+                      <MatchCard key={m.programId} m={m} />
                     ))}
                   </ul>
                 ) : null}
 
-                <SharpenCard onAnswered={refresh} />
+                <div className="mt-4 empty:hidden">
+                  <SharpenCard onAnswered={refresh} />
+                </div>
 
-                <section className="rounded-2xl border border-accent/30 bg-accent/[0.04] p-5" aria-label="Your documents">
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                    <p className="text-[17px] font-bold tracking-[-0.02em]">{missingDocs.length ? "Add your documents" : "Your documents are in"}</p>
-                    <p className="text-[13px] font-semibold tabular-nums text-muted">{docSlots.length - missingDocs.length} of {docSlots.length}</p>
+                <section aria-label="Your documents" className="mt-10">
+                  <div className="flex items-end justify-between gap-4">
+                    <div>
+                      <h2 className="font-serif text-[30px] leading-[1.06] md:text-[38px]">{missingDocs.length ? "Now, your papers" : "Your papers are in"}</h2>
+                      <p className="mt-2 max-w-[56ch] text-[16.5px] leading-[1.4] text-muted">Your agents read them, work out how well you fit, and fill in your forms. PDF, Word or a clear photo. Only you and they can see them.</p>
+                    </div>
+                    <p className="shrink-0 text-[16px] font-semibold tabular text-muted max-sm:hidden">
+                      {docSlots.length - missingDocs.length} of {docSlots.length}
+                    </p>
                   </div>
-                  <p className="mt-1 max-w-xl text-[14px] leading-relaxed text-muted">
-                    Your agents read them, score how well you fit each programme, check entry requirements and fill the education section of every form. PDF, Word or a clear photo of each page. Only you and your agents can see them.
-                  </p>
-                  <ul className="mt-4 divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
+                  <ul className="mt-5 grid gap-3 md:grid-cols-3">
                     {docSlots.map((d) => {
                       const done = has(d.kind);
-                      const files = uploaded.filter((u) => u.kind === d.kind);
                       const busyHere = uploading?.kind === d.kind;
+                      const files = uploaded.filter((u) => u.kind === d.kind);
                       return (
-                        <li
-                          key={d.kind}
-                          className="flex flex-wrap items-center gap-x-4 gap-y-2.5 p-4"
-                          onDragOver={(e) => e.preventDefault()}
-                          onDrop={(e) => {
-                            e.preventDefault();
-                            onFiles(e.dataTransfer.files, d.kind);
-                          }}
-                        >
-                          <span className={`grid size-8 shrink-0 place-items-center rounded-full ${done ? "bg-go/12 text-go" : "border border-line text-muted"}`} aria-hidden>
-                            {done ? <Check className="size-4" /> : <FileUp className="size-4" />}
-                          </span>
-                          <div className="min-w-0 flex-1 basis-56">
-                            <p className="text-[15px] font-semibold">
-                              {d.label}
-                              {done ? <span className="sr-only"> (added)</span> : null}
-                            </p>
-                            <p className="text-[13px] leading-snug text-muted">{d.why}</p>
+                        <li key={d.kind} className="flex min-w-0 flex-col items-start rounded-[26px] bg-soft p-5 [--quiet:var(--surface)] max-md:grid max-md:grid-cols-[64px_minmax(0,1fr)] max-md:gap-x-4 max-md:gap-y-4 md:p-6">
+                          <img src={bigOf(d.thing)} alt="" className="h-[58px] w-[64px] shrink-0 object-contain md:mb-4 md:h-[88px] md:w-auto" />
+                          <div className="min-w-0 md:flex-1 md:pb-5">
+                            <p className="text-[18px] font-[650] leading-[1.25]">{d.label}</p>
+                            <p className="mt-0.5 text-[15.5px] leading-[1.35] text-muted">{d.why}</p>
                             {files.length ? (
-                              <ul className="mt-1.5 space-y-0.5">
+                              <ul className="mt-1">
                                 {files.map((u, i) => (
-                                  <li key={`${u.name}-${i}`} className="truncate text-[13px] text-go">{u.name}</li>
+                                  <li key={`${u.name}-${i}`} className="truncate text-[15px] text-go">
+                                    {u.name}
+                                  </li>
                                 ))}
                               </ul>
                             ) : !done ? (
-                              <p className="mt-1 text-[12.5px] text-muted">{d.alt}</p>
+                              <p className="mt-1.5 text-[15px] leading-[1.35] max-md:hidden">{d.alt}</p>
                             ) : null}
                           </div>
-                          <Button size="sm" variant={done ? "ghost" : "secondary"} disabled={!!uploading} onClick={() => pick(d.kind)}>
-                            {busyHere ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : null}
-                            {busyHere ? "Uploading…" : done ? "Add a page" : "Upload"}
+                          <Button variant={done ? "secondary" : "primary"} disabled={!!uploading} onClick={() => pick(d.kind)} className="max-md:col-span-2 max-md:w-full">
+                            {busyHere ? <LoaderCircle className="size-[18px] animate-spin" aria-hidden /> : done ? <Check className="size-[18px] text-go" strokeWidth={3} aria-hidden /> : null}
+                            {busyHere ? "Adding…" : done ? "Add a page" : "Add it"}
                           </Button>
                         </li>
                       );
                     })}
                   </ul>
-                  <button type="button" disabled={!!uploading} onClick={() => pick(null)} className="mt-3 text-[13px] font-medium text-muted underline underline-offset-4 hover:text-foreground disabled:opacity-50">
-                    Add something else: test scores, awards, a reference letter
+                  <button type="button" disabled={!!uploading} onClick={() => pick(null)} className="mt-3 inline-flex min-h-11 items-center gap-2.5 text-left text-[16px] font-semibold hover:underline disabled:opacity-50">
+                    <FileUp className="size-5 shrink-0" aria-hidden /> Add something else: test scores, awards, a reference
                   </button>
                   {uploaded.some((u) => !docSlots.some((d) => d.kind === u.kind)) ? (
-                    <ul className="mt-2 space-y-0.5">
+                    <ul className="mt-1 space-y-1">
                       {uploaded
                         .filter((u) => !docSlots.some((d) => d.kind === u.kind))
                         .map((u, i) => (
-                          <li key={`${u.name}-${i}`} className="flex items-center gap-2 text-[13px]">
-                            <Check className="size-3.5 text-go" aria-hidden />
+                          <li key={`${u.name}-${i}`} className="flex items-center gap-2 text-[16px]">
+                            <Check className="size-4 text-go" strokeWidth={3} aria-hidden />
                             <span className="truncate">{u.name}</span>
                           </li>
                         ))}
@@ -485,164 +432,203 @@ export function Onboarding(props: {
                   <input ref={file} type="file" multiple accept={READABLE_ACCEPT} className="hidden" onChange={(e) => onFiles(e.target.files, kindFor.current)} />
                 </section>
 
-                <WhatsAppChannel variant="compact" />
+                <WhatsAppChannel variant="compact" className="mt-7" />
 
-                <div className="flex flex-wrap gap-3">
+                <Foot
+                  onBack={() => setStep(2)}
+                  note={missingDocs.length ? `Without your ${missingWords.join(", ").replace(/, ([^,]*)$/, " and $1")}, your applications stop until you add ${missingDocs.length === 1 ? "it" : "them"}.` : undefined}
+                >
                   <Button
                     size="lg"
                     variant={missingDocs.length ? "secondary" : "primary"}
                     disabled={busy || !!uploading}
                     onClick={() => {
-                      // the agents start on the shortlist now, while WhatsApp, gmail and the calendar are connected (safe
+                      // the agents start on the shortlist now, while WhatsApp, gmail and the calendar are linked (safe
                       // to call again)
                       void fetch("/api/onboarding/kickoff", { method: "POST", keepalive: true }).catch(() => null);
                       setStep(WHATSAPP);
                     }}
                   >
-                    {missingDocs.length ? "Skip for now" : "Continue"}
+                    {missingDocs.length ? (missingDocs.length === 1 ? "Add it later" : "Add them later") : "Continue"}
                   </Button>
-                  <Button size="lg" variant="ghost" onClick={() => setStep(2)}>Back</Button>
-                </div>
-                {missingDocs.length ? (
-                  <p className="-mt-3 max-w-xl text-[13px] text-muted">
-                    Without your {missingDocs.map((d) => d.label.toLowerCase().replace(/^cv$/, "CV")).join(missingDocs.length === 2 ? " and " : ", ")}, your agents can&apos;t check entry requirements or fill the education section of a form, so applications stop there until you add {missingDocs.length === 1 ? "it" : "them"}.
-                  </p>
-                ) : null}
-              </div>
+                </Foot>
+              </>
             )}
 
             {step === WHATSAPP && (
-              <div className="space-y-7">
-                <div>
-                  <h1 className="text-[34px] font-bold leading-[1.05] tracking-[-0.045em] sm:text-[42px]">Link your WhatsApp</h1>
-                  <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted">
-                    Your agents message you there when an application needs you: a form to sign, a document a school asks for, a deadline close by. Reply to ask Ivyward AI anything, or send a document straight from your phone.
-                  </p>
-                </div>
-                <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_17rem]">
+              <>
+                <Head thing="handset" title="Link your WhatsApp" text="Your agents message you when something needs you. Reply to ask anything, or send a paper straight from your phone." />
+                <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
                   <LinkWhatsApp state={wa} onChange={setWa} />
-                  <WhatsAppPreview className="hidden xl:block" />
+                  <WhatsAppPreview className="hidden lg:block" />
                 </div>
-                <div className="space-y-3">
-                  <div className="flex flex-wrap gap-3">
-                    {linked ? (
-                      <Button size="lg" onClick={() => setStep(CONNECT)}>
-                        Continue
-                      </Button>
-                    ) : (
-                      <Button
-                        size="lg"
-                        variant={wa.sent?.failed || props.whatsappBlocked ? "primary" : "secondary"}
-                        onClick={() => {
-                          // written down, so nobody asks them again by email (lib/broadcast)
-                          void fetch("/api/whatsapp", { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "email_instead" }) }).catch(() => null);
-                          setStep(CONNECT);
-                        }}
-                      >
-                        Skip for now
-                      </Button>
-                    )}
-                    <Button size="lg" variant="ghost" onClick={() => setStep(MATCHES)}>Back</Button>
-                  </div>
-                  {linked ? null : (
-                    <p className="max-w-xl text-[13px] text-muted">
-                      {props.whatsappBlocked ? `WhatsApp is blocked in ${props.whatsappBlocked}. ` : ""}If you skip this, your agents email you when an application needs you. You can link WhatsApp later in Settings.
-                    </p>
+                <Foot onBack={() => setStep(MATCHES)} note={linked ? undefined : `${props.whatsappBlocked ? `WhatsApp is blocked in ${props.whatsappBlocked}. ` : ""}Without it, your agents email you. You can link it later in Settings.`}>
+                  {linked ? (
+                    <Button size="lg" onClick={() => setStep(CONNECT)}>
+                      Continue
+                    </Button>
+                  ) : (
+                    <Button
+                      size="lg"
+                      variant={wa.sent?.failed || props.whatsappBlocked ? "primary" : "secondary"}
+                      onClick={() => {
+                        // written down, so nobody asks them again by email (lib/broadcast)
+                        void fetch("/api/whatsapp", { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "email_instead" }) }).catch(() => null);
+                        setStep(CONNECT);
+                      }}
+                    >
+                      Skip for now
+                    </Button>
                   )}
-                </div>
-              </div>
+                </Foot>
+              </>
             )}
 
-            {step === CONNECT && (
-              <Connect gmail={props.gmail} calendar={props.calendar} busy={busy} onStart={start} onBack={() => setStep(WHATSAPP)} />
-            )}
+            {step === CONNECT && <Connect gmail={props.gmail} calendar={props.calendar} busy={busy} onStart={start} onBack={() => setStep(WHATSAPP)} />}
           </motion.section>
         </AnimatePresence>
-        </div>
       </main>
     </div>
   );
 }
 
-// the last screen: gmail (portal codes, sending as you, replies) and google calendar (deadlines and school events).
-// both go through google's own screen and come back here (api/mail/callback, api/calendar/callback)
+// ---- the pieces of a screen ----
+
+function Head({ title, text, thing }: { title: string; text?: string; thing?: Thing }) {
+  return (
+    <div className="mb-6 flex items-center justify-between gap-5 md:mb-8">
+      <div className="min-w-0">
+        <h1 className="max-w-[16ch] text-balance font-serif text-[38px] leading-[1.03] lg:text-[58px]">{title}</h1>
+        {text ? <p className="mt-3 max-w-[48ch] text-pretty text-[17px] leading-[1.4] text-muted lg:text-[19px]">{text}</p> : null}
+      </div>
+      {thing ? <img src={bigOf(thing)} alt="" className="h-[96px] w-auto max-w-[110px] shrink-0 object-contain md:h-[170px] md:max-w-[240px]" /> : null}
+    </div>
+  );
+}
+
+// the way on, always in reach: it stays at the bottom of the screen
+function Foot({ children, onBack, note }: { children: ReactNode; onBack?: () => void; note?: string }) {
+  return (
+    <div className="sticky bottom-0 z-20 -mx-5 mt-10 bg-background/95 px-5 pb-[calc(16px+env(safe-area-inset-bottom))] pt-3.5 backdrop-blur">
+      {note ? <p className="mb-3 max-w-[64ch] text-[15.5px] leading-[1.4] text-muted">{note}</p> : null}
+      <div className="flex items-center gap-2 max-sm:[&>button:last-child]:flex-1">
+        {onBack ? (
+          <Button size="lg" variant="ghost" onClick={onBack} className="!px-5">
+            Back
+          </Button>
+        ) : null}
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function PlaceTile({ label, on, ground, onClick, children }: { label: string; on: boolean; ground: string; onClick: () => void; children: ReactNode }) {
+  return (
+    <button type="button" aria-pressed={on} onClick={onClick} style={{ background: ground }} className={`relative isolate flex min-h-[142px] items-start justify-between gap-2 overflow-hidden rounded-[24px] p-4 text-left text-white transition-opacity md:min-h-[200px] md:rounded-[28px] md:p-5 ${on ? "" : "opacity-[0.72] hover:opacity-100"}`}>
+      {children}
+      <span className="text-[17px] font-[650] leading-[1.15] md:text-[20px]">{label}</span>
+      <span aria-hidden className={`grid size-7 shrink-0 place-items-center rounded-full ${on ? "bg-white text-[#14111c]" : "border-2 border-white/80"}`}>
+        {on ? <Check className="size-[18px]" strokeWidth={3} /> : null}
+      </span>
+      {on ? <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] border-4 border-foreground" /> : null}
+    </button>
+  );
+}
+
+// a programme already checked that fits what they've just said, with the place it's in
+function MatchCard({ m }: { m: Match }) {
+  const at = placeOf(m.region);
+  return (
+    <li className="flex gap-4 rounded-[26px] bg-soft p-3.5 md:p-4">
+      <span style={{ background: at?.ground ?? "#5c3f8c" }} className="relative grid h-[92px] w-[92px] shrink-0 place-items-center overflow-hidden rounded-[18px] md:h-auto md:w-[116px]">
+        {at ? <img src={at.picture} alt="" className="absolute inset-0 size-full object-cover object-[72%_100%]" /> : <img src={bigOf("globe")} alt="" className="h-[74px] w-auto" />}
+      </span>
+      <div className="min-w-0 flex-1 py-1.5">
+        <p className="font-serif text-[21px] leading-[1.1]">{m.school}</p>
+        <p className="mt-1 text-[15.5px] leading-[1.35] text-muted">
+          {m.program}
+          {m.country ? `, ${m.country}` : ""}
+        </p>
+        <div className="mt-2.5 flex flex-wrap gap-1.5">
+          <Tag>{m.deadline ? `Closes ${day(m.deadline.date)}` : "Date being checked"}</Tag>
+          {m.funding && <Tag tone="go">{m.funding === "fully funded option" ? "Can be fully funded" : "Funding possible"}</Tag>}
+          {m.awards ? <Tag>{`${m.awards} scholarship${m.awards > 1 ? "s" : ""}`}</Tag> : null}
+          {m.tuition ? <Tag>About ${Math.round(m.tuition / 1000)}k tuition</Tag> : m.tuition === 0 ? <Tag tone="go">No tuition</Tag> : null}
+          {m.englishWaiver ? <Tag tone="go">English letter accepted</Tag> : null}
+        </div>
+      </div>
+    </li>
+  );
+}
+
+// the last screen: gmail (codes from schools' sites, sending as you, replies) and google calendar (closing dates and
+// school events). both go through google's own screen and come back here (api/mail/callback, api/calendar/callback)
 function Connect({ gmail, calendar, busy, onStart, onBack }: { gmail: { available: boolean; email: string | null; active: boolean; composio: boolean; notice: string | null }; calendar: { available: boolean; connected: boolean; notice: string | null }; busy: boolean; onStart: () => void; onBack: () => void }) {
   const mailDone = gmail.active || !gmail.available;
   const calDone = calendar.connected || !calendar.available;
   const done = mailDone && calDone;
   const mn = gmail.notice ? MAIL_NOTICE[gmail.notice] : null;
   const cn = calendar.notice ? CAL_NOTICE[calendar.notice] : null;
-  const note = (n: [string, boolean] | null) => (n ? <p role="status" className={`rounded-xl border px-3.5 py-2.5 text-sm ${n[1] ? "border-go/40 bg-go/8" : "border-stop/40 bg-stop/8"}`}>{n[0]}</p> : null);
+  const note = (n: [string, boolean] | null) => (n ? <p role="status" className={`mt-3 text-[16px] font-semibold ${n[1] ? "text-go" : "text-stop"}`}>{n[0]}</p> : null);
+  const box = "flex flex-col rounded-[28px] bg-soft p-6 [--quiet:var(--surface)] md:p-8";
+  const connected = (
+    <p className="mt-auto inline-flex items-center gap-2 pt-6 text-[17px] font-[650] text-go">
+      <Check className="size-5" strokeWidth={3} aria-hidden /> Connected
+    </p>
+  );
   return (
-    <div className="space-y-7">
-      <div>
-        <h1 className="text-[34px] font-bold leading-[1.05] tracking-[-0.045em] sm:text-[42px]">Connect Gmail and your calendar</h1>
-        <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted">So your agents can act for you. About a minute on Google&apos;s screens, and you can disconnect either one in Settings.</p>
-      </div>
-
-      <section className={`rounded-2xl border p-5 ${gmail.active ? "border-go/30 bg-go/[0.04]" : "border-accent/30 bg-accent/[0.04]"}`} aria-label="Gmail">
-        <div className="flex items-start gap-3">
-          <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${gmail.active ? "bg-go/10 text-go" : "bg-hero-gradient text-white"}`}>{gmail.active ? <CircleCheck className="size-5" aria-hidden /> : <Mail className="size-5" aria-hidden />}</span>
-          <div className="min-w-0 flex-1 space-y-3">
-            <div>
-              <p className="text-[17px] font-bold tracking-[-0.02em]">{gmail.active ? `Gmail connected${gmail.email ? `: ${gmail.email}` : ""}` : "Gmail"}</p>
-              <p className="mt-1 max-w-xl text-[14px] leading-relaxed text-muted">
-                Schools email a code or a link when the agents create your accounts. With Gmail connected the agents read those and carry on, send the emails you approve from your own address, and show you replies from your schools. They never delete or change anything in your inbox.
-              </p>
-            </div>
-            {note(mn)}
-            {!gmail.available ? (
-              <p className="text-[13px] text-muted">Connecting Gmail isn&apos;t switched on yet. Until it is, drafts open in your own email app.</p>
-            ) : !gmail.active ? (
-              <>
-                {gmail.email ? <p className="text-[13px] text-stop">{gmail.email} needs reconnecting.</p> : null}
-                {gmail.composio ? (
-                  <p className="text-[13px] leading-relaxed text-muted">
-                    Google will ask you to allow <span className="font-medium text-foreground">Composio</span>, the service Ivyward uses to connect to Gmail securely. Leave every permission ticked.
-                  </p>
-                ) : null}
-                {/* a plain link, not next's <Link>: a prefetch would start a connection (api/mail/connect) */}
-                <a href="/api/mail/connect?next=/onboarding" className={buttonClass("primary", "lg")}>
-                  <Mail className="size-4" aria-hidden /> Connect Gmail
-                </a>
-              </>
-            ) : null}
-          </div>
-        </div>
-      </section>
-
-      <section className={`rounded-2xl border p-5 ${calendar.connected ? "border-go/30 bg-go/[0.04]" : "border-line bg-surface"}`} aria-label="Google Calendar">
-        <div className="flex items-start gap-3">
-          <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${calendar.connected ? "bg-go/10 text-go" : "bg-neutral-100 text-muted dark:bg-neutral-800"}`}>{calendar.connected ? <CircleCheck className="size-5" aria-hidden /> : <CalendarDays className="size-5" aria-hidden />}</span>
-          <div className="min-w-0 flex-1 space-y-3">
-            <div>
-              <p className="text-[17px] font-bold tracking-[-0.02em]">{calendar.connected ? "Google Calendar connected" : "Google Calendar"}</p>
-              <p className="mt-1 max-w-xl text-[14px] leading-relaxed text-muted">
-                Every application deadline on your list, and the webinars, open days and interviews your schools email you about, go on your calendar with reminders a week, two days and a day before. Ivyward only changes events it added.
-              </p>
-            </div>
-            {note(cn)}
-            {!calendar.available ? (
-              <p className="text-[13px] text-muted">Connecting a calendar isn&apos;t switched on yet, so school events come as email invites.</p>
-            ) : !calendar.connected ? (
-              <a href={`/api/calendar/connect?then=${encodeURIComponent(`/onboarding?step=${CONNECT}`)}`} className={buttonClass("secondary", "lg")}>
-                <CalendarDays className="size-4" aria-hidden /> Connect Google Calendar
+    <>
+      <Head title="Let your agents help you there too" text="A minute on Google's screens. You can disconnect either one in Settings." />
+      <div className="grid gap-4 md:grid-cols-2">
+        <section className={box} aria-label="Gmail">
+          <img src={bigOf("envelope")} alt="" className="h-[84px] w-auto self-start md:h-[112px]" />
+          <h2 className="mt-5 font-serif text-[28px] leading-[1.06]">Gmail</h2>
+          {gmail.active && gmail.email ? <p className="mt-1 text-[16px] font-medium [overflow-wrap:anywhere]">{gmail.email}</p> : null}
+          <p className="mt-2 text-[16.5px] leading-[1.45] text-muted">Your agents read the codes schools send, send the emails you approve, and show you the replies. They never delete or change anything.</p>
+          {note(mn)}
+          {gmail.active ? (
+            connected
+          ) : gmail.available ? (
+            <div className="mt-auto pt-6">
+              {gmail.email ? <p className="mb-3 text-[16px] font-semibold text-stop">{gmail.email} needs connecting again.</p> : null}
+              {/* a plain link, not next's <Link>: a prefetch would start a connection (api/mail/connect) */}
+              <a href="/api/mail/connect?next=/onboarding" className={buttonClass("primary", "lg", "w-full")}>
+                <Mail className="size-5" aria-hidden /> Connect Gmail
               </a>
-            ) : null}
-          </div>
-        </div>
-      </section>
+              {gmail.composio ? (
+                <p className="mt-3 text-[15px] leading-[1.4] text-muted">
+                  Google shows the name <span className="font-semibold text-foreground">Composio</span>, the service Ivyward connects with. Leave every permission ticked.
+                </p>
+              ) : null}
+            </div>
+          ) : (
+            <p className="mt-auto pt-6 text-[16px] text-muted">It isn&apos;t switched on yet. Until it is, drafts open in your own email.</p>
+          )}
+        </section>
 
-      <div className="space-y-3">
-        <div className="flex flex-wrap gap-3">
-          <Button size="lg" variant={done ? "primary" : "ghost"} disabled={busy} onClick={onStart}>
-            {busy ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : null}
-            {busy ? "Starting your agents…" : done ? "Start my agents" : "Skip for now"}
-          </Button>
-          <Button size="lg" variant="ghost" onClick={onBack}>Back</Button>
-        </div>
-        {!mailDone ? <p className="max-w-xl text-[13px] text-muted">Without Gmail, an application stops each time an application form emails a code, until you paste that email into Messages.</p> : null}
+        <section className={box} aria-label="Google Calendar">
+          <img src={bigOf("calendar")} alt="" className="h-[84px] w-auto self-start md:h-[112px]" />
+          <h2 className="mt-5 font-serif text-[28px] leading-[1.06]">Google Calendar</h2>
+          <p className="mt-2 text-[16.5px] leading-[1.45] text-muted">Every closing date, webinar and interview goes on it, with reminders. Ivyward only changes the events it added.</p>
+          {note(cn)}
+          {calendar.connected ? (
+            connected
+          ) : calendar.available ? (
+            <a href={`/api/calendar/connect?then=${encodeURIComponent(`/onboarding?step=${CONNECT}`)}`} className={buttonClass("secondary", "lg", "mt-auto w-full")}>
+              <CalendarDays className="size-5" aria-hidden /> Connect Google Calendar
+            </a>
+          ) : (
+            <p className="mt-auto pt-6 text-[16px] text-muted">It isn&apos;t switched on yet, so school events come as email invites.</p>
+          )}
+        </section>
       </div>
-    </div>
+      <Foot onBack={onBack} note={mailDone ? undefined : "Without Gmail, an application stops each time a school emails a code, until you add that email in Messages."}>
+        <Button size="lg" variant={done ? "primary" : "secondary"} disabled={busy} onClick={onStart}>
+          {busy ? <LoaderCircle className="size-[18px] animate-spin" aria-hidden /> : null}
+          {busy ? "Waking your agents…" : done ? "Start my agents" : "Skip, and start my agents"}
+        </Button>
+      </Foot>
+    </>
   );
 }

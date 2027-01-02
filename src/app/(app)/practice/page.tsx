@@ -1,6 +1,7 @@
 import { requireUser } from "@/lib/supabase/server";
 import { visaSteps } from "@/lib/journey-steps";
 import { PageHeader } from "@/components/ui/page";
+import { Filters } from "@/components/ui/chip";
 import { PracticeChat } from "@/components/move/practice-chat";
 
 export const dynamic = "force-dynamic";
@@ -21,11 +22,20 @@ export default async function PracticePage({ searchParams }: { searchParams: Pro
   const { data: app } = appId ? await auth.sb.from("applications").select("id, programs(name, schools(name, country))").eq("id", appId).maybeSingle() : { data: null };
   const p = app?.programs as unknown as { name: string; schools: { name: string; country: string | null } } | null;
   const school = p?.schools.name.split(",")[0] ?? null;
-  const title = kind === "visa" ? `Mock interview: ${p ? visaSteps(p.schools.country).name : "your student visa"}` : `Mock interview${school ? `: ${school}` : ""}`;
+  const title = kind === "visa" ? (p ? visaSteps(p.schools.country).name : "Your student visa") : (school ?? "A school's interview");
+  const at = app ? `&app=${app.id}` : "";
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <PageHeader title="Practise an interview" description={kind === "visa" ? "Ivyward AI plays the officer. Answers are short and true: that's what gets visas." : "Ivyward AI plays the interviewer for this programme."} />
-      <PracticeChat kind={kind} applicationId={app ? (app.id as string) : null} title={title} />
+    <div className="mx-auto max-w-3xl">
+      <PageHeader thing="mic" title="Practise an interview" description={kind === "visa" ? "Ivyward plays the visa officer. Short, true answers work best." : "Ivyward plays the school's interviewer."} />
+      <Filters
+        label="Which interview"
+        className="mb-5"
+        items={[
+          { href: `/practice?kind=visa${at}`, label: "Visa", on: kind === "visa" },
+          { href: `/practice?kind=school${at}`, label: "School", on: kind === "school" },
+        ]}
+      />
+      <PracticeChat key={kind} kind={kind} applicationId={app ? (app.id as string) : null} title={title} />
     </div>
   );
 }

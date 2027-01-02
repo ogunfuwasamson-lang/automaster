@@ -6,15 +6,15 @@ import { CHANNELS } from "@/lib/site";
 export function WhatsAppChannel({ variant = "card", className = "" }: { variant?: "card" | "compact"; className?: string }) {
   if (variant === "compact")
     return (
-      <a href={CHANNELS.whatsapp} target="_blank" rel="noopener" className={`group flex items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 text-[13.5px] leading-snug transition-colors hover:border-[#25D366]/50 ${className}`}>
-        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#25D366]/12 text-[#0B6B5F] dark:text-[#25D366]">
-          <MessageCircle className="size-4" aria-hidden />
+      <a href={CHANNELS.whatsapp} target="_blank" rel="noopener" className={`group flex min-h-[76px] items-center gap-4 rounded-[26px] bg-soft px-5 py-3.5 leading-[1.3] transition-colors hover:bg-soft-line/60 ${className}`}>
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#128C7E] text-white">
+          <MessageCircle className="size-[22px]" aria-hidden />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block font-semibold">5 scholarships a day on WhatsApp</span>
-          <span className="block text-muted">Follow Global Scholarship by Ivyward AI</span>
+          <span className="block text-[17px] font-[650]">Five scholarships a day, on WhatsApp</span>
+          <span className="mt-0.5 block text-[15.5px] text-muted">Our channel, Global Scholarship</span>
         </span>
-        <span className="shrink-0 font-medium text-[#0B6B5F] dark:text-[#25D366] group-hover:underline">Follow</span>
+        <span className="shrink-0 text-[16px] font-semibold underline-offset-4 group-hover:underline">Follow</span>
       </a>
     );
   return (

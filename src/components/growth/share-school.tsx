@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Check, Copy, Download, Share2, X } from "lucide-react";
 import { buttonClass } from "@/components/ui/button";
+import { bigOf } from "@/lib/look-art";
 import type { ShareProps } from "@/lib/share-school";
 
 // share one programme with a friend: the card, the text (to copy or send on whatsapp) and the image for a status.
@@ -54,24 +55,24 @@ export function ShareDialog({ s, trigger, open, onOpenChange, onShared }: { s: S
       {trigger ? <Dialog.Trigger asChild>{trigger}</Dialog.Trigger> : null}
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px]" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 max-h-[calc(100dvh-32px)] w-[calc(100vw-32px)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-line bg-surface p-5 shadow-lift sm:p-6">
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 max-h-[calc(100dvh-32px)] w-[calc(100vw-32px)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[28px] bg-surface p-5 shadow-lift sm:p-7">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
-              <Dialog.Title className="font-serif text-[22px] leading-snug">Share {s.school}</Dialog.Title>
-              <Dialog.Description className="mt-1 text-[13.5px] leading-snug text-muted">The programme&apos;s details and a link to apply. If your friend joins through it and finishes setup, you both get one application free.</Dialog.Description>
+              <Dialog.Title className="font-serif text-[27px] leading-[1.1]">Send {s.school} to a friend</Dialog.Title>
+              <Dialog.Description className="mt-2 text-[15.5px] leading-[1.4] text-muted">If they join through your link and finish setup, you both get one application free.</Dialog.Description>
             </div>
-            <Dialog.Close className="grid size-8 shrink-0 place-items-center rounded-full text-muted hover:bg-neutral-100 hover:text-foreground dark:hover:bg-neutral-800" aria-label="Close">
-              <X className="size-4" aria-hidden />
+            <Dialog.Close className="grid size-11 shrink-0 place-items-center rounded-full bg-soft hover:bg-soft-line/70" aria-label="Close">
+              <X className="size-5" aria-hidden />
             </Dialog.Close>
           </div>
 
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={s.cardUrl} alt={`Card for ${s.school}${s.program ? `, ${s.program}` : ""}`} width={1080} height={1350} className="mx-auto mt-5 aspect-[4/5] w-44 rounded-xl border border-line object-cover shadow-card sm:w-52" />
+          <img src={s.cardUrl} alt={`Card for ${s.school}${s.program ? `, ${s.program}` : ""}`} width={1080} height={1350} className="mx-auto mt-5 aspect-[4/5] w-44 rounded-[20px] object-cover sm:w-52" />
 
-          <label className="mt-5 block text-[13px] font-medium" htmlFor={`share-${s.programId}`}>
+          <label className="mt-5 block text-[15px] font-medium" htmlFor={`share-${s.programId}`}>
             Message
           </label>
-          <textarea id={`share-${s.programId}`} readOnly value={s.text} rows={9} className="mt-1.5 w-full resize-none rounded-xl border border-line bg-background p-3 text-[13.5px] leading-relaxed" onFocus={(e) => e.currentTarget.select()} />
+          <textarea id={`share-${s.programId}`} readOnly value={s.text} rows={9} className="mt-1.5 w-full resize-none rounded-2xl bg-soft p-4 text-[15px] leading-[1.45] outline-none" onFocus={(e) => e.currentTarget.select()} />
 
           <div className="mt-4 grid gap-2 sm:grid-cols-2">
             <a href={`https://wa.me/?text=${encodeURIComponent(s.text)}`} target="_blank" rel="noopener" onClick={() => done("whatsapp")} className={buttonClass("primary", "md", "w-full")}>
@@ -103,14 +104,14 @@ export function ShareDialog({ s, trigger, open, onOpenChange, onShared }: { s: S
   );
 }
 
-// the share button on a programme or an application ("pill" sits with the application page's small actions)
-export function ShareButton({ s, label = "Share", size = "sm", pill = false }: { s: ShareProps; label?: string; size?: "sm" | "md"; pill?: boolean }) {
+// the share button on a programme or an application. className: how it looks where it stands (on a picture, say)
+export function ShareButton({ s, label = "Share", size = "sm", className }: { s: ShareProps; label?: string; size?: "sm" | "md" | "lg"; className?: string }) {
   return (
     <ShareDialog
       s={s}
       trigger={
-        <button type="button" className={pill ? "tap inline-flex items-center gap-1.5 rounded-full border border-line px-3 text-[13px] font-medium hover:bg-neutral-50 dark:hover:bg-neutral-900" : buttonClass("secondary", size)}>
-          <Share2 className="size-3.5" aria-hidden /> {label}
+        <button type="button" className={className ?? buttonClass("secondary", size)}>
+          <Share2 className="size-[18px]" strokeWidth={1.9} aria-hidden /> {label}
         </button>
       }
     />
@@ -137,16 +138,14 @@ export function ShareAsk({ s, storageKey, title, body }: { s: ShareProps; storag
   };
   if (!show) return null;
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 shadow-card sm:flex-row sm:items-center">
-      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[color-mix(in_oklab,var(--brand)_10%,var(--surface))] text-brand">
-        <Share2 className="size-[18px]" aria-hidden />
-      </span>
+    <div className="flex flex-col gap-4 rounded-[26px] bg-soft p-5 [--quiet:var(--surface)] sm:flex-row sm:items-center md:p-6">
+      <img src={bigOf("gift")} alt="" loading="lazy" className="h-[84px] w-auto self-start sm:self-center" />
       <div className="min-w-0 flex-1">
-        <p className="font-serif text-[19px] leading-snug">{title}</p>
-        <p className="mt-1 text-[13.5px] leading-snug text-muted">{body}</p>
+        <p className="max-w-[30ch] text-balance font-serif text-[24px] leading-[1.12]">{title}</p>
+        <p className="mt-1.5 max-w-[60ch] text-[15.5px] leading-[1.4] text-muted">{body}</p>
       </div>
       <div className="flex shrink-0 gap-2">
-        <button type="button" onClick={away} className={buttonClass("ghost", "sm")}>
+        <button type="button" onClick={away} className={buttonClass("ghost")}>
           Not now
         </button>
         <ShareDialog
@@ -155,8 +154,8 @@ export function ShareAsk({ s, storageKey, title, body }: { s: ShareProps; storag
           onOpenChange={setOpen}
           onShared={away}
           trigger={
-            <button type="button" className={buttonClass("primary", "sm")}>
-              Share {s.school.length > 28 ? "it" : s.school}
+            <button type="button" className={buttonClass("primary")}>
+              Send it to a friend
             </button>
           }
         />
