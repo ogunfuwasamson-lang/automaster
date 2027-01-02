@@ -26,6 +26,7 @@ export function agentLines(work: Work[], apps: WorkApp[], places: string[] = [])
         put({ key: `form:${id}`, kind: "form", title: a ? `Filling in ${a.school.short}'s form` : "Filling in an application form", detail: a?.at && a.of ? `Page ${a.at} of ${a.of}` : a?.uploads ? `${n(a.uploads, "document")} uploaded` : w.status === "running" ? "Just started" : null, ...at, watch: a?.id ?? null });
         break;
       case "runner.find_portal":
+      case "runner.find_form":
         put({ key: `form:${id}`, kind: "search", title: a ? `Finding ${a.school.short}'s application form` : "Finding an application form", detail: null, ...at });
         break;
       case "recon.discover":

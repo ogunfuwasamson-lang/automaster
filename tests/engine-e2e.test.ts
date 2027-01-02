@@ -807,6 +807,55 @@ d("portal engine: failures seen in production", () => {
     await page.close();
   }, 60_000);
 
+  // an application went round the common app's news pages for three days (dec 2026)
+  it("stops after three failed tries on pages that only lead to each other", async () => {
+    const page = await browser.newPage();
+    const loads: string[] = [];
+    await portal(page, {
+      "/": () => (loads.push("/"), `<h1>Our next chapter</h1><p>The challenge and the impact since 2020.</p><a href="/report">Read the impact report</a>`),
+      "/report": () => (loads.push("/report"), `<h1>Impact report</h1><p>Our moonshot, in numbers.</p><a href="/">Our next chapter</a>`),
+    });
+    await page.goto("https://portal.test/");
+    const asked: string[] = [];
+    const d1 = deps({ navigate: async (x) => (asked.push(x.snapshot.title), { action: "click", target_id: x.snapshot.buttons[0].id, url: "", sheet_key: "", note: "" }) as never });
+    const r = await runEngine(fromPlaywright(page), d1, { steps: 0 }, 60_000);
+    expect(r.outcome).toMatchObject({ kind: "needs_you", reason: "stuck" });
+    expect((r.outcome as { note: string }).note).toMatch(/three tries/);
+    expect(loads.length).toBeLessThanOrEqual(9);
+    await page.close();
+  }, 60_000);
+
+  it("walks a list of finished sections without calling it going round", async () => {
+    const page = await browser.newPage();
+    const opened: string[] = [];
+    const section = (n: number) => () => (opened.push(`s${n}`), `<h1>Section ${n}</h1><form action="/hub"><label>Note ${n} <input name="note" value="done"></label><button>Save and continue</button></form>`);
+    await portal(page, {
+      "/hub": () => `<h1>Your application</h1><ul>${[1, 2, 3, 4, 5, 6].map((n) => `<li><a href="/s${n}">Section ${n}</a> <span>${opened.includes(`s${n}`) ? "Complete" : "Incomplete"}</span></li>`).join("")}</ul>${opened.length >= 6 ? '<a href="/done">Continue</a>' : ""}`,
+      ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [`/s${n}`, section(n)])),
+      "/done": () => `<h1>Thank you</h1><p>Your application has been submitted. Your application number is 4471.</p>`,
+    });
+    await page.goto("https://portal.test/hub");
+    const r = await runEngine(fromPlaywright(page), deps(), { steps: 0, signedIn: true, formPages: ["a"], submitClicked: true }, 90_000);
+    expect(new Set(opened).size).toBe(6);
+    expect((r.outcome as { note?: string }).note ?? "").not.toMatch(/three tries/);
+    await page.close();
+  }, 120_000);
+
+  // the applicant made the account themselves, and the password doesn't match: never a second account
+  it("signs in with the account the applicant made, and asks them when it's refused", async () => {
+    const page = await browser.newPage();
+    const seen: string[] = [];
+    const form = (say = "") => `<h1>Sign in</h1><p>${say}</p><form action="/login"><label>Email <input type="email" name="email"></label><label>Password <input type="password" name="pw"></label><button>Sign in</button></form><a href="/new">Create an account</a>`;
+    await portal(page, { "/": () => form(), "/login": () => (seen.push("login"), form("Invalid email or password.")), "/new": () => (seen.push("new"), "<h1>New account</h1>") });
+    await page.goto("https://portal.test/");
+    const d1 = deps({ canReadMail: false });
+    d1.logins.push({ login_email: "ada@example.com", password: "Pw-given-1A", status: "created" });
+    const r = await runEngine(fromPlaywright(page), d1, { steps: 0, accountAt: Date.now(), accountBy: "them", triedCreate: true }, 60_000);
+    expect(r.outcome).toMatchObject({ kind: "needs_you", reason: "account" });
+    expect(seen).toEqual(["login"]);
+    await page.close();
+  }, 60_000);
+
   it("never presses 'Start a new application' twice (ut dallas)", async () => {
     const page = await browser.newPage();
     let started = 0;

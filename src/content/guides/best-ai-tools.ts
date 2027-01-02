@@ -43,7 +43,7 @@ Ivyward is built for the parts other tools leave to you. After you tell it about
 - build a shortlist across the regions you choose, keeping programmes you can realistically get into;
 - find scholarships, assistantships and fee waivers by every eligibility hook in your profile;
 - draft each essay from facts in your own profile and documents, and flag any claim you couldn't back up;
-- create your account on each school's application form, fill every page and upload your documents;
+- sign in with the account you make on each school's application form, fill every page and upload your documents;
 - ask for fee waivers before you pay and follow up on funding after admission;
 - ask you when an application form needs something your profile doesn't cover, and remember the answer for the next school.
 

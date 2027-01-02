@@ -199,7 +199,7 @@ export default async function SchoolPage({ params }: P) {
     copy.visaQ,
     ...(s.country === "CN" ? [CHINA_CSC] : []),
     ...(s.country === "FR" ? [FRANCE_EEF] : []),
-    [`Can Ivyward apply to ${s.name} for me?`, `Yes. Ivyward's agents find the right ${s.name} application, create your account, fill in every page from your profile, upload your documents and ask for an application fee waiver where one is available. You review and sign before anything is submitted.`],
+    [`Can Ivyward apply to ${s.name} for me?`, `Yes. Ivyward's agents find the right ${s.name} application and give you what you need to make your account there, which takes about two minutes. They sign in, fill in every page from your profile, upload your documents and ask for an application fee waiver where one is available. You review and sign before anything is submitted.`],
   ];
 
   const nearby = (await inRegion(s.country, s.regionSlug))
@@ -327,7 +327,7 @@ export default async function SchoolPage({ params }: P) {
       <Cta
         photo="shelf"
         title={`Let Ivyward apply to ${s.name} for you`}
-        body={`The agents find the right ${s.name} application, create your account, fill in every page, upload your documents and ask for a fee waiver first. You review and sign before anything is submitted.`}
+        body={`The agents find the right ${s.name} application and give you what you need to make your account there. They fill in every page, upload your documents and ask for a fee waiver first. You review and sign before anything is submitted.`}
       />
     </LibraryShell>
   );

@@ -76,6 +76,8 @@ export function thingFor(kind: string): Thing {
       return "chat";
     case "run":
       return "handset";
+    case "door":
+      return "key";
     case "draft":
     case "gmail":
     case "mail":

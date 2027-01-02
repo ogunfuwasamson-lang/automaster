@@ -58,6 +58,8 @@ export const SCHEDULE = {
   reconcileCheckouts: { period: "hour", at: 25 },
   // the Telegram bot: Telegram knows where to send its messages, and its page says what it does (lib/telegram)
   telegram: { period: "hour", at: 5 },
+  // each school's form, found while the essays are being written, so the applicant can make their account (lib/school-account)
+  forms: { period: "half-hour", at: 20 },
   // warn the operator before the AI credit runs out
   creditWarning: { period: "half-hour", at: 10 },
 } as const satisfies Record<string, Slot>;

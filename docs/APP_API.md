@@ -52,7 +52,7 @@ empty `304`.
 | path | what it draws |
 | --- | --- |
 | `home`, `journey`, `updates`, `agents` | the first screen, the map of the whole way, what happened, who's working on what |
-| `applications`, `applications/{id}` | the passes, each with how far it has got (`steps`: which of the five, and how much of it), and how many wait because a school's site turns automated browsers away (`blocked`); one application, with its essays (`asks`: questions to answer before it's written; `lines`: lines that aren't in their profile), documents, fee, questions (`essay` when the agents ask it, not the school) and form |
+| `applications`, `applications/{id}` | the passes, each with how far it has got (`steps`: which of the five, and how much of it), and how many wait because a school's site turns automated browsers away (`blocked`); one application, with its essays (`asks`: questions to answer before it's written; `lines`: lines that aren't in their profile), documents, fee, questions (`essay` when the agents ask it, not the school), form, and `door`: their account on the school's site, theirs to make while the essays are written (`site` and `url` when it is, `made` once it exists) |
 | `applications/{id}/packet`, `/plan`, `/record` | what they read before signing, with what would stop a signature (`left` essays unread, `basics` every form asks for, `closed` when its round has closed, `noEssays` when there are none to read: "none", or "unsure" where the school's pages didn't settle it, and then `approve_packet` needs `noEssay: true` once they've looked), so the phone says so before it asks for a fingerprint; the angle behind the essays; what the school received |
 | `essays/{id}`, `drafts/{id}` | one essay, with its check: `claims` (lines that aren't in their profile: it can't be approved until they're changed or out), `strong` (false when it's true but could be stronger) and `cut` (lines the agents took out); one letter, with what sending it costs |
 | `messages`, `messages/{id}` | the talks with schools; one of them |
@@ -94,6 +94,7 @@ Only the apps send these:
 | `GET alerts?since=&install=` | what's new since then, for an Android phone nobody can send alerts to |
 | `POST purchases/apple {transactions}` | what they bought |
 | `POST purchases/google {purchases: [{product, token}]}` | the same, from Google Play |
+| `POST /api/applications/{id}/account {action}` | that account. `show`: the link, the email and the password to make it with; `another`: a password with letters and numbers only, when the site refused the first; `made`; `own {login, password}`: made with a password of their own |
 | `POST /api/answers/report {why, where, text?, note?}` | an answer from the AI was `offensive`, `unsafe`, `wrong` or `other`. `where`: `ask`, `practice`, `essay`, `letter`, `other`. Both stores want this in an app that answers with AI. The operator reads them under admin > Agents and system |
 | `POST faults {app, version, os, phone, kind, trace}` | where in the code an Android copy handed round as a file broke. The stores report on the copies they give out |
 

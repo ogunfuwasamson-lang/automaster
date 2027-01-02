@@ -306,6 +306,7 @@ Questions and documents:
 | `lib/essay-ask.ts` | Those questions kept, asked and answered: rows in `portal_questions` with the type `essay`, the draft that waits for them, three starter questions while the agents rest, and closing them once the application is signed |
 | `lib/approve-packet.ts`, `lib/attest.ts` | Signing: the attestation over every piece as it stands (website or WhatsApp); refuses a closed round or missing basics |
 | `lib/no-essays.ts` | A school that asks for nothing to be written: its application is handed over to sign once its plan is finished. Where the school's pages didn't settle it, the applicant looks first and says so. An hourly pass finds any still waiting |
+| `lib/open-door.ts`, `lib/school-account.ts` | The account on a school's site, made by the applicant while their essays are written: when it's asked and under which name (UCAS, GradCAS or the school), the email and password they get, "I've made it", and the half-hourly pass that finds each school's form with no model (`runner.find_form`) |
 | `lib/send-pack.ts`, `lib/sheet-file.ts` | An application sent by the applicant's own hand (`applications/[id]/send`): every answer in the order forms ask for it, from the same sheet the agents fill forms from; and its files, an essay as a PDF or a paper made small enough |
 | `lib/signed.ts` | A signed application's essays don't change under the signature: editing one reopens it, and it's signed again |
 | `lib/deadline.ts` | The only place that decides which of a programme's dates is the applicant's (open, closed, rolling, not out, unknown). `standing` says how far a date can be trusted before a message states it: the school's own page has it, or only another site does, and whether it's just a scholarship form's. Pure, tested |
@@ -508,6 +509,7 @@ accounts are listed in `lib/team.ts`. Staff verdicts on catalog records are save
 | `creator-terms.test.ts`, `credit-rules.test.ts`, `bachs.test.ts`, `nudge-rules.test.ts` | Creator pay, credits and backstops, payments, pay nudges |
 | `mcp.test.ts`, `public-paths.test.ts`, `middleware-public.test.ts`, `csp.test.ts`, `rate-limit.test.ts`, `redact.test.ts` | The MCP server, public addresses, the script policy, limits, redaction |
 | `school-ask.test.ts` | What a school still waits for, whatever came after it, and saying it's done |
+| `school-account.test.ts` | The account on a school's site: when it's the applicant's to make, what they're given, and what the agents do with it |
 | `send-pack.test.ts` | What's ready to copy for an application they send themselves, and who can fetch its files |
 | `no-essays.test.ts` | Applications to schools that ask for no essays: handed over, signed, and never before their plan is finished |
 | `essay-questions.test.ts`, `essay-flow.test.ts` | Asking before writing: which questions, how long it waits, what a check means, taking lines out; and the whole way from the plan to the signature, with the agents' answers made up |

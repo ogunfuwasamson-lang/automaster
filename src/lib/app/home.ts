@@ -11,6 +11,7 @@ import { loadToday } from "@/lib/today-data";
 import { firstThing, homeTurns, waitingList, type WaitApp, type WaitItem } from "@/lib/waiting";
 import { openQuestions } from "@/lib/portal-questions";
 import { ourSide } from "@/lib/portal-progress";
+import { doorOf, type DoorState } from "@/lib/open-door";
 import { dashboardNudge } from "@/lib/nudge";
 import { loadProfile } from "@/lib/profile";
 import { describe, actorLabel } from "@/lib/activity";
@@ -45,7 +46,7 @@ export type HomeApp = {
   attested_at: string | null;
   runner_status: string | null;
   runner_note: string | null;
-  runner_state: { reason?: string | null; phoneRefused?: boolean; stepOf?: { at: number; of: number } | null; uploads?: string[]; paused?: boolean } | null;
+  runner_state: { reason?: string | null; phoneRefused?: boolean; stepOf?: { at: number; of: number } | null; uploads?: string[]; paused?: boolean } & DoorState | null;
   programs: { name: string; degree: string | null; app_fee_usd: number | null; schools: { id: string; name: string; city: string | null; country: string | null } };
   artifacts: ArtRow[];
 };
@@ -139,7 +140,7 @@ export async function turnsNow(auth: Auth) {
     now.rows.map((r) => {
       const a = byId.get(r.id)!;
       const days = daysLeft(a.target_deadline, today);
-      return { ...r, closed: days !== null && days < 0, paused: !!a.runner_state?.paused, essaysReady: a.status === "preparing" ? essayCount(a.artifacts).ready : 0 };
+      return { ...r, closed: days !== null && days < 0, paused: !!a.runner_state?.paused, door: a.status === "packet_approved" ? null : (doorOf({ status: a.status, award: a.programs.degree === "Scholarship", school: r.school, st: a.runner_state })?.site ?? null), essaysReady: a.status === "preparing" ? essayCount(a.artifacts).ready : 0 };
     }),
     now.setup,
     now.mails,

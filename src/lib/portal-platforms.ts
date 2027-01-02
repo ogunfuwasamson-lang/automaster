@@ -103,18 +103,20 @@ export const ACCOUNT: Partial<Record<Platform, AccountWay>> = {
   etudes_en_france: { create: "Create an account", signIn: "Log in", confirm: "link" },
   ecandidat: { create: "Créer un compte", signIn: "Connexion candidat", confirm: "link" },
   ouac: { create: "Create My Account", signIn: "Log In", confirm: "link" },
+  // antagning.se "Create an account": a code to the address given finishes it
+  universityadmissions: { create: "Create account", signIn: "Log in", confirm: "code" },
 };
 
 // the create-account and sign-in pages, worked out from any page of the portal. null when the system has no
-// fixed address for them
-export function accountUrls(url: string, text = ""): { create?: string; signIn?: string } | null {
+// fixed address for them. known: the system, when its page has been read before (slate's front door is a bare "/apply/")
+export function accountUrls(url: string, text = "", known: string | null = null): { create?: string; signIn?: string } | null {
   let u: URL;
   try {
     u = new URL(url);
   } catch {
     return null;
   }
-  const p = platformOf(url, text);
+  const p = known ?? platformOf(url, text);
   if (p === "slate") {
     // the page to come back to after signing in: the one slate itself names (?r=), else the application's start
     const back = u.searchParams.get("r") ?? `${u.origin}${/\/portal\//.test(u.pathname) ? u.pathname.replace(/(\/portal\/[^/]+).*/, "$1") : "/apply/"}`;
@@ -125,6 +127,13 @@ export function accountUrls(url: string, text = ""): { create?: string; signIn?:
     const at = u.pathname.indexOf("/s/");
     const base = `${u.origin}${at > 0 ? u.pathname.slice(0, at) : ""}`;
     return { create: `${base}/s/login/SelfRegister`, signIn: `${base}/s/login/` };
+  }
+  // one front door for every college and course, as their own guides link to it (commonapp.org; ucas.com "Your guide to the
+  // UCAS Hub")
+  if (p === "common_app") return { create: "https://apply.commonapp.org/createaccount", signIn: "https://apply.commonapp.org/login" };
+  if (p === "ucas") {
+    const hub = "https://accounts.ucas.com/account/login?returnUrl=https%3A//www.ucas.com/dashboard%23/";
+    return { create: hub, signIn: hub };
   }
   return null;
 }

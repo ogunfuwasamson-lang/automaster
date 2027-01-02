@@ -37,6 +37,8 @@ import type { PortalDetails } from "@/lib/portal-fields";
 import { CREDITS } from "@/lib/credit-prices";
 import { cleanSchool } from "@/lib/match-rules";
 import { turnOf } from "@/lib/who-next";
+import { CONFIRM, doorOf, madeIt } from "@/lib/open-door";
+import { accountEmail } from "@/lib/school-account";
 import { Steps } from "@/components/home/card";
 import { Band, skyPill, Under } from "@/components/ui/band";
 import { ButtonLink } from "@/components/ui/button";
@@ -58,6 +60,7 @@ import { Milestones } from "./milestones";
 import { PrepareButton } from "./prepare-button";
 import { RunHistory } from "./run-history";
 import { RunnerPanel } from "./runner-panel";
+import { AccountCard } from "./account-card";
 import { WhatsLeft } from "./whats-left";
 
 export const dynamic = "force-dynamic";
@@ -354,6 +357,10 @@ export default async function ApplicationPage({
   // once it's signed, the box right under this one has the button
   const act = signed || gone ? null : actionFor({ id, url: app.portal_url ?? p.url, status: app.status, reason: rs.reason ?? null, who: turn.who, ready, left, asked: waiting, closed: gone });
   const toRead = app.status === "ready_for_review" && left > 0;
+  // the account on the school's site: theirs to make while the essays are written. once it's signed, the box for the form asks
+  const door = doorOf({ status: app.status, closed: gone, award: p.degree === "Scholarship", school: short, st: rs });
+  const accountCard =
+    door && !signed ? <AccountCard id={id} site={door.site} url={door.url} email={await accountEmail(auth.user.id).catch(() => null)} confirm={door.confirm && CONFIRM[door.confirm]} page={p.url && !p.url.includes(door.host) ? p.url : null} /> : null;
   const programme = p.name.split(" (")[0];
 
   const essaysBlock = essayData.length ? (
@@ -440,6 +447,8 @@ export default async function ApplicationPage({
               />
             )}
 
+            {app.status === "preparing" && accountCard}
+
             {["packet_approved", "submitted"].includes(app.status) && (
               <div id="portal" className="scroll-mt-24">
                 <RunnerPanel
@@ -453,7 +462,7 @@ export default async function ApplicationPage({
                   fee={p.app_fee_usd}
                   attested={!!app.attested_at}
                   liveUrl={app.runner_live_url}
-                  hasLogin={!!logins}
+                  hasLogin={!!logins || !!door}
                   loginEmail={((loginRows ?? [])[0] as { login_email?: string } | undefined)?.login_email ?? null}
                   missing={sheet?.missing ?? []}
                   reason={rs.reason ?? null}
@@ -467,7 +476,7 @@ export default async function ApplicationPage({
                   ours={ours}
                   resting={!!rs.resting && app.runner_status === "ready"}
                   isAdmin={isAdmin}
-                  signupUrl={signupUrl}
+                  signupUrl={door?.url ?? signupUrl}
                   questions={formAsks.map((q) => q.question as string)}
                   mailConnected={mailOk}
                   pageSaid={[...new Set([...(rs.debug?.errors ?? []), ...(rs.debug?.complaints ?? [])].map((x) => x.trim()).filter((x) => x.length > 8))]}
@@ -510,6 +519,7 @@ export default async function ApplicationPage({
               essaysTotal={pieces.length}
               essaysApproved={approved}
             />
+            {app.status === "ready_for_review" && accountCard}
 
             {docs && !decided && <DocChecklist userId={auth.user.id} rows={docs.rows} done={docs.done} total={docs.total} letter={letter} />}
 
@@ -579,6 +589,7 @@ export default async function ApplicationPage({
                   runnerNote: portalLine,
                   openQuestions: questions.length,
                   essayQuestions: essayAsks.length,
+                  account: before ? (madeIt(rs) ? "made" : door ? "open" : null) : null,
                   fee: p.app_fee_usd,
                   waiver: app.fee_waiver_status,
                   deadline: app.target_deadline,

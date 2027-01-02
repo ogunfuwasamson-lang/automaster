@@ -23,7 +23,7 @@ export default async function SendPage({ params }: { params: Promise<{ id: strin
   if (!auth) redirect("/login");
   const { data: app } = await auth.sb
     .from("applications")
-    .select("id, status, target_deadline, portal_url, fee_waiver_status, programs(name, degree, url, app_fee_usd, schools(id, name, city, country)), artifacts(id, word_limit)")
+    .select("id, status, target_deadline, portal_url, fee_waiver_status, runner_state, programs(name, degree, url, app_fee_usd, schools(id, name, city, country)), artifacts(id, word_limit)")
     .eq("id", id)
     .maybeSingle();
   if (!app) notFound();
@@ -34,6 +34,7 @@ export default async function SendPage({ params }: { params: Promise<{ id: strin
 
   const at = book.of(p.schools), art = ART[at.look];
   const award = p.degree === "Scholarship";
+  const theirs = (app.runner_state as { accountBy?: string } | null)?.accountBy === "them"; // the account they made themselves
   const days = app.target_deadline ? daysUntil(app.target_deadline) : null;
   const form = app.portal_url ?? p.url;
   const limits = new Map(((app.artifacts ?? []) as { id: string; word_limit: number | null }[]).map((a) => [a.id, a.word_limit]));
@@ -73,7 +74,8 @@ export default async function SendPage({ params }: { params: Promise<{ id: strin
         <Pack
           id={id}
           school={at.short}
-          hasLogin={!!logins?.length}
+          hasLogin={!!logins?.length || theirs}
+          theirs={theirs}
           parts={packOf(sheet)}
           essays={sheet.essays.map((e) => ({ id: e.artifact_id, title: e.title, prompt: e.prompt, text: e.text, limit: limits.get(e.artifact_id) ?? null, ...sizeOf(e.text) }))}
           files={sheet.files.map((f) => {

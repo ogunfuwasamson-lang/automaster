@@ -46,6 +46,7 @@ const NAMES: Record<string, string> = {
   noEssays: "Handing over applications with no essays",
   essayWaiting: "Questions waiting before an essay",
   starters: "Questions for essays while the agents rest",
+  forms: "Finding each school's form",
   redate: "Nightly deadline check",
   signedDue: "Reminders for signed applications",
   visaFacts: "Visa facts check reminder",

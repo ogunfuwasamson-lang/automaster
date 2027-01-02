@@ -56,9 +56,10 @@ async function runOne(job: Job, general: boolean): Promise<{ id: string; ok: boo
         return { id: job.id, ok: false, error: "paused" };
       }
     }
-    // one application's AI has a ceiling (lib/credit-rules): past it, its work waits for the operator to look
+    // one application's AI has a ceiling (lib/credit-rules): past it, its work waits for the operator to look. what asks no
+    // model goes on
     const appId = (job.payload as { applicationId?: string } | null)?.applicationId;
-    if (appId && APPLICATION_AGENTS.has(job.agent) && (await applicationOverCeiling(job.user_id, appId).catch(() => false))) {
+    if (appId && APPLICATION_AGENTS.has(job.agent) && !(FREE_WORK as readonly string[]).includes(`${job.agent}.${job.task}`) && (await applicationOverCeiling(job.user_id, appId).catch(() => false))) {
       await db
         .from("jobs")
         .update({ status: "queued", attempts: Math.max(0, job.attempts - 1), last_error: `budget: ${CEILING_REASON}`, run_at: new Date(Date.now() + 30 * 86_400_000).toISOString(), locked_at: null, locked_by: null })

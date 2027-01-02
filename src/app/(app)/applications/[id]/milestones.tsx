@@ -73,15 +73,15 @@ export function Milestones({
           <span className="font-semibold">
             {left === 1 ? "One essay left to approve." : `${left} essays left to approve.`}
           </span>{" "}
-          <span className="text-muted">Then you sign here, once. Your agents find the school&apos;s form, make your account, fill it in and send it.</span>
+          <span className="text-muted">Then you sign here, once. Your agents fill in the school&apos;s form and send it.</span>
         </p>
       ) : null;
     const told =
       noEssays === "none"
-        ? "This school asks for no essays. Once you sign, your agents find its form, make your account and fill it in."
+        ? "This school asks for no essays. Once you sign, your agents fill in its form and send it."
         : noEssays
           ? "Your agents found nothing to write for this school, but its pages didn't say so clearly. Look at its application page before you sign."
-          : "Once you sign, your agents find the school's form, make your account, fill it in and send it.";
+          : "Once you sign, your agents fill in the school's form and send it.";
     const tick = "mt-1 size-5 shrink-0 accent-[var(--color-foreground)]";
     return (
       <section id="sign" aria-labelledby="sign-h" className="relative -mx-5 scroll-mt-24 overflow-hidden bg-[var(--sky)] px-5 py-7 text-[color:var(--on-sky)] md:mx-0 md:rounded-[30px] md:p-8">

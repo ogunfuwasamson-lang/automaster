@@ -39,7 +39,7 @@ function useTicks(key: string) {
   return { done, tick };
 }
 
-export function Pack({ id, school, hasLogin, parts, essays, files, absent, fee }: { id: string; school: string; hasLogin: boolean; parts: PackPart[]; essays: Essay[]; files: File[]; absent: string[]; fee: string | null }) {
+export function Pack({ id, school, hasLogin, theirs, parts, essays, files, absent, fee }: { id: string; school: string; hasLogin: boolean; theirs: boolean; parts: PackPart[]; essays: Essay[]; files: File[]; absent: string[]; fee: string | null }) {
   const router = useRouter();
   const { done, tick } = useTicks(`iv_pack_${id}`);
   const [login, setLogin] = useState<Login | null>(null);
@@ -99,7 +99,7 @@ export function Pack({ id, school, hasLogin, parts, essays, files, absent, fee }
             Sign in
           </h2>
           <p className="mb-3 mt-1 max-w-[62ch] text-[16px] leading-[1.45] text-muted">
-            {hasLogin ? "Your agents made an account there. Sign in with it, or make one of your own if it doesn't work." : "Make an account on their site with your own email. Write the password down: you need it again for their answer."}
+            {theirs ? "With the account you made." : hasLogin ? "Your agents made an account there. Sign in with it, or make one of your own if it doesn't work." : "Make an account on their site with your own email. Write the password down: you need it again for their answer."}
           </p>
           {hasLogin && <LoginCard school={school} login={login} reveal={reveal} copy={(t, what) => void copy(t, `login:${what}`)} />}
         </section>

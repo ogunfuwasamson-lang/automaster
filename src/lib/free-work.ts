@@ -2,4 +2,4 @@
 // waits (lib/jobs drain). 256 pieces of advice on where to apply stood still for two weeks behind work that needed the AI
 // (31 dec 2026). a task is added here only when nothing it calls asks a model; tests/free-work.test.ts checks that each has
 // a handler. the mail queue has its own rule (lib/mail-batch)
-export const FREE_WORK = ["advisor.destinations", "advisor.us_visa", "funding.sweep", "system.remind"] as const;
+export const FREE_WORK = ["advisor.destinations", "advisor.us_visa", "funding.sweep", "runner.find_form", "system.remind"] as const;

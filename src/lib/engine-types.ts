@@ -56,7 +56,8 @@ export interface EngineState {
   codeAskedAt?: number; // when "Send verification code" was pressed beside an email box
   codeTries?: number; // codes asked for that way on this run
   submitEarlier?: boolean; // Submit was pressed on an earlier run, and no confirmation has been seen since (review A3)
-  accountAt?: number; // when we created the portal account (verification emails come after this)
+  accountAt?: number; // when the account was created, by the agents or by the applicant (verification emails come after this)
+  accountBy?: "them"; // the applicant made it (lib/school-account): sign in, and never make another
   verifyWaitSince?: number;
   lastFingerprint?: string;
   samePageCount?: number;
@@ -102,9 +103,17 @@ export interface EngineState {
   ring?: string[];
   ringFields?: Record<string, { label: string; type: string; options?: string[]; required?: boolean }[]>;
   roundsAsked?: string[];
+  // three failed tries on one page end a run (lib/engine-words failedTries). this run's: pages met, how often each came back
+  // with nothing moved, and how often in a row the page in view looked exactly the same
+  seen?: string[];
+  tries?: Record<string, { n: number; at: string }>;
+  still?: number;
+  lastLook?: string;
+  waits?: number; // times a run stopped to wait for something (a code, a site that's down): coming back to the page after that is no failed try
   // milestones the applicant sees (lib/portal-progress): the portal reached, the application's own pages filled,
   // "step 3 of 7" when the portal says it, what was uploaded, the payment page reached
-  portal?: { url?: string; ok?: boolean; at?: number; verdict?: string; platform?: string | null; how?: string };
+  // join: a new applicant can make an account there; rules: what its sign-up page says about passwords (lib/open-door)
+  portal?: { url?: string; ok?: boolean; at?: number; verdict?: string; platform?: string | null; how?: string; join?: boolean; rules?: PasswordPolicy | null };
   formPages?: string[];
   stepOf?: { at: number; of: number };
   uploads?: string[];

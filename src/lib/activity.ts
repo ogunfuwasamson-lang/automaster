@@ -92,6 +92,7 @@ const LABELS: Record<string, string> = {
   "runner.answers_changed": "the school's form shortened or changed some answers: check them on its review page",
   "runner.portal_found": "found the application form",
   "runner.account_created": "created your account on a school's site",
+  "runner.account_made": "you made your account on a school's site",
   "runner.password_reset": "reset your password on a school's site",
   // after an admission (0041)
   "offer.accepted": "you accepted an offer",
