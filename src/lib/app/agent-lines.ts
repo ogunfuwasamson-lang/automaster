@@ -37,6 +37,7 @@ export function agentLines(work: Work[], apps: WorkApp[], places: string[] = [])
         put({ key: "reading", kind: "search", title: `Reading ${n(reading, "programme")}`, detail: "Deadlines, tests, fees and funding, on the schools' own pages", href: "/shortlist" });
         break;
       case "recon.scholarships":
+      case "funding.awards":
       case "funding.sweep":
         put({ key: "awards", kind: "money", title: "Looking for scholarships you can win", detail: null, href: "/shortlist?view=scholarships" });
         break;

@@ -3,6 +3,7 @@
 import { ownDeviceAsk } from "@/lib/app-store";
 import { answering } from "@/lib/essay-questions";
 import { yourTurn } from "@/lib/portal-progress";
+import { refereeTurn, type RefereeAsk } from "@/lib/referees";
 import type { Task } from "@/lib/today";
 
 export type WaitItem = { key: string; title: string; body?: string; href: string; action: string; school?: string; urgent?: boolean; minutes?: number };
@@ -103,7 +104,7 @@ function withSetup(items: WaitItem[], setup: WaitSetup[]): WaitItem[] {
 // the website's home page (lib/home-screen): the same list, and the steps that used to show only as a word beside an
 // application: essays to read, an interview to prepare for, an offer to answer, one they paused. an application whose
 // date has passed asks only what to do about that, because signing it now does nothing. apps come soonest date first
-export type HomeWait = WaitApp & { closed?: boolean; paused?: boolean; essaysReady?: number; door?: string | null };
+export type HomeWait = WaitApp & { closed?: boolean; paused?: boolean; essaysReady?: number; door?: string | null; referees?: RefereeAsk | null };
 const DOORS = 3; // accounts to make, listed at once
 export function homeTurns(apps: HomeWait[], setup: WaitSetup[] = [], mails = 0): WaitItem[] {
   const before = (a: HomeWait) => ["preparing", "ready_for_review", "packet_approved"].includes(a.status);
@@ -126,6 +127,9 @@ export function homeTurns(apps: HomeWait[], setup: WaitSetup[] = [], mails = 0):
     else if (a.door && ++doors <= DOORS) items.push({ key: `door:${a.id}`, ...own, title: `Make your ${a.door} account`, body: "The link, the email and a password are ready", href: `${at}#account`, action: "Show me", minutes: 2 });
     else if (a.status === "interview") items.push({ key: `practice:${a.id}`, ...own, title: `Get ready for your ${a.school} interview`, body: "Seven questions, one at a time", href: `/practice?app=${a.id}`, action: "Practise" });
   }
+  // the people who write their references: asked once, for the soonest one that's short of them (lib/referees)
+  const short = apps.find((a) => before(a) && !a.closed && !a.paused && a.referees);
+  if (short) items.push({ key: `referees:${short.id}`, school: short.school, ...refereeTurn(short.referees!, short.school), href: `/applications/${short.id}#references`, action: "Add them", minutes: 2 });
   const offers = apps.filter((a) => a.status === "admitted");
   if (offers.length && !apps.some((a) => a.status === "accepted"))
     items.unshift({ key: `offer:${offers[0].id}`, school: offers[0].school, title: offers.length > 1 ? "Choose between your offers" : `Answer ${offers[0].school}'s offer`, href: offers.length > 1 ? "/move#offers" : `/applications/${offers[0].id}#admission`, action: offers.length > 1 ? "Compare them" : "See the offer", urgent: true });

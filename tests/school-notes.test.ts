@@ -13,6 +13,10 @@ describe("what's kept on a programme is what the school says", () => {
   it("keeps the school's own rules, however they name an applicant", () => {
     for (const s of ["Required if the applicant's university is outside Canada.", "Each applicant must send two letters.", "An applicant who holds a degree taught in English needs no test.", "Applicants from listed countries pay nothing.", "Results are shown on the applicant portal."]) expect(schoolOnly(s)).toBe(s);
   });
+  it("drops a bracket about one person, and keeps the rule around it", () => {
+    expect(schoolOnly("Others (including this applicant) can request a departmental waiver.")).toBe("Others can request a departmental waiver.");
+    expect(schoolOnly("IELTS 6.5 (6.0 in each part).")).toBe("IELTS 6.5 (6.0 in each part).");
+  });
   it("doesn't stop a sentence at a short form", () => {
     expect(schoolOnly("The fee is approx. USD 40 for everyone. This applicant can pay it.")).toBe("The fee is approx. USD 40 for everyone.");
     expect(schoolOnly("Open to U.S. Citizens and others.")).toBe("Open to U.S. Citizens and others.");

@@ -8,9 +8,10 @@ import { applySharpen, sharpenQuestions, sharpenState, type SharpenKey } from "@
 import { CITIZENSHIPS } from "@/lib/open-scholarships";
 import { chapterStates, detailAsk, formReadiness, skippedKeys, type Level } from "@/lib/profile-chapters";
 import type { PortalDetails } from "@/lib/portal-fields";
-import { essayFor } from "@/lib/school-name";
+import { essayFor, shortName } from "@/lib/school-name";
 import { ESSAY } from "@/lib/essay-questions";
 import { cleanSchool } from "@/lib/match-rules";
+import { closes, nextLine, waitingLine } from "@/lib/need-by";
 
 // the questions with a fixed form, asked as cards (in the chat panel and on the profile) and saved straight to the
 // profile with no AI call. nov 2026: 60% of Ivyward AI's turns were walking people through these one at a time, at
@@ -27,8 +28,15 @@ export type CardState = { card: Card | null; left: number; essays: number; readi
 const SHARPEN_KEYS: SharpenKey[] = ["citizenship", "funding", "budget", "english", "tests", "grades", "applying"];
 export const isSharpenId = (id: string) => /^s:[a-z]+$/.test(id) && SHARPEN_KEYS.includes(id.slice(2) as SharpenKey);
 
+// the application of theirs that closes first
+export async function closingNext(userId: string, today: string): Promise<{ school: string; closes: string } | null> {
+  const { data } = await admin().from("applications").select("target_deadline, programs(name, degree, schools(name))").eq("user_id", userId).in("status", ["preparing", "ready_for_review", "packet_approved"]).gte("target_deadline", today).order("target_deadline").limit(1).maybeSingle();
+  const p = data?.programs as unknown as { name: string; degree: string | null; schools: { name: string } } | null;
+  return p && data?.target_deadline ? { school: p.degree === "Scholarship" ? p.name : shortName(p.schools.name), closes: data.target_deadline as string } : null;
+}
+
 export async function cardState(userId: string): Promise<CardState> {
-  const db = admin();
+  const db = admin(), today = new Date().toISOString().slice(0, 10);
   const [profile, { data: row }, portal] = await Promise.all([getProfile(userId), db.from("profiles").select("portal_details").eq("id", userId).single(), openQuestions(userId)]);
   const details = (row?.portal_details as PortalDetails | null) ?? {};
   const skipped = skippedKeys(details);
@@ -42,16 +50,17 @@ export async function cardState(userId: string): Promise<CardState> {
 
   let card: Card | null = null;
   if (portal[0]) {
-    const ask = toAsk(portal[0]);
+    const ask = toAsk(portal[0]), by = closes(portal[0].closes, today), at = portal[0].school ? shortName(portal[0].school) : null;
     card = ask.essay
-      ? { ...ask, source: "essay", why: "Your agents write from your answer. A few lines is enough.", topic: essayFor(cleanSchool(ask.school ?? "")) }
-      : { ...ask, source: "portal", why: "A school's form is waiting on this. Your answer is saved for every form after it.", topic: portal[0].school };
+      ? { ...ask, source: "essay", why: `${by ? `${at ?? "It"} ${by}. ` : ""}Your agents write from your answer. A few lines is enough.`, topic: essayFor(cleanSchool(ask.school ?? "")) }
+      : { ...ask, source: "portal", why: `${waitingLine(at, portal[0].closes, today)} It's saved for every form after it.`, topic: portal[0].school };
   } else if (sharpen[0]) {
     const q = sharpen[0];
     card = { id: `s:${q.key}`, school: null, question: q.ask, kind: q.options.length ? "choice" : "search", options: q.options.length ? q.options.map((o) => o.label) : [...CITIZENSHIPS], source: "sharpen", why: q.why, topic: "Your matches" };
   } else if (quick[0]) {
     const { f, chapter } = quick[0];
-    card = { ...detailAsk(f), source: "detail", why: f.hint ?? chapter.blurb, topic: chapter.title };
+    // every form asks for these: the one that closes first is who it's for
+    card = { ...detailAsk(f), source: "detail", why: [f.hint ?? chapter.blurb, nextLine(await closingNext(userId, today), today)].filter(Boolean).join(" "), topic: chapter.title };
   }
   return { card, left: portal.length + sharpen.length + quick.length, essays: portal.filter((q) => q.field_type === ESSAY).length, readiness: formReadiness(details, level), storiesOpen };
 }

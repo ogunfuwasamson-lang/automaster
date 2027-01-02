@@ -2,6 +2,7 @@ import "server-only";
 import { detailsBrief, type PortalDetails } from "@/lib/portal-fields";
 import * as z from "zod/v4";
 import type { Handler } from "./index";
+import type { Job } from "@/lib/queue";
 import { admin } from "@/lib/supabase/admin";
 import { runStructured } from "@/lib/llm";
 import { research } from "@/lib/research";
@@ -14,6 +15,9 @@ import { schoolBrief } from "@/lib/school-memory";
 import { officialEmail } from "@/lib/writing";
 import { notify, resolve } from "@/lib/notify";
 import { refreshDocAsks } from "@/lib/doc-data";
+import { wayIn } from "@/lib/fee-waiver";
+import { refereeLetter, whoWrites } from "@/lib/referees";
+import { lettersAsked, markOf, refereesOn, wantLetters } from "@/lib/referees-data";
 
 // the closer: money. fee waivers before applying; aid after admission.
 // it drafts, then hands each email to the outbox, where it waits for the applicant to read it and press send (unless
@@ -162,72 +166,77 @@ async function alreadyDrafted(userId: string, applicationId: string, purposes: s
   return !!count;
 }
 
-const RefOut = z.object({ subject: z.string(), body: z.string() });
+// one student's letters are written one job at a time: three applications planned in the same minute are one email, not three
+const turns = new Map<string, Promise<unknown>>();
+function inTurn<T>(userId: string, work: () => Promise<T>): Promise<T> {
+  const mine = (turns.get(userId) ?? Promise.resolve()).catch(() => {}).then(work);
+  const done = mine.catch(() => {}).then(() => void (turns.get(userId) === done && turns.delete(userId)));
+  turns.set(userId, done);
+  return mine;
+}
+
+async function writeLetters(job: Job) {
+  const { applicationId, count } = (job.payload ?? {}) as { applicationId?: string; count?: number };
+  const db = admin(), uid = job.user_id;
+  const wanting = await wantLetters(uid, applicationId && count ? { id: applicationId, count } : null, today());
+  if (!wanting.length) return { skipped: "nothing of theirs asks for letters yet" };
+  const people = (await refereesOn(uid)).filter((r) => r.email);
+  if (!people.length) {
+    const first = wanting.find((a) => a.id === applicationId) ?? wanting[0];
+    await logEvent({ userId: uid, actor: "agent:closer", action: "references.missing", applicationId: first.id, context: { needed: first.need } });
+    // applications can't be submitted without references: ask for the referees instead of skipping in silence
+    await notify({
+      userId: uid,
+      key: "referees",
+      kind: "setup",
+      urgent: true,
+      title: "Add your referees so applications aren't held up",
+      body: `${first.programme} at ${first.school} asks for ${first.need} reference${first.need === 1 ? "" : "s"}. Add each referee's name and email; the agents ask them for you, with the deadline, and you can see every request before it goes.`,
+      href: `/applications/${first.id}#references`,
+      actionLabel: "Add referees",
+      email: true,
+    }).catch(() => {});
+    return { skipped: "no recommenders with an email on file" };
+  }
+  await resolve(uid, "referees").catch(() => {});
+  const applicant = (await getProfile(uid)).identity.full_name?.trim();
+  if (!applicant) return { skipped: "no name to sign with" };
+  const letters = await lettersAsked(uid), byId = new Map(wanting.map((a) => [a.id, a]));
+  const asks = whoWrites({ apps: wanting, people: people.map((r) => r.email!), asked: letters.map((l) => ({ to: l.to_email ?? "", apps: l.apps })) });
+  let drafted = 0;
+  for (const [email, ids] of asks) {
+    const referee = people.find((r) => r.email === email)!;
+    const theirs = letters.filter((l) => l.to_email?.toLowerCase() === email.toLowerCase());
+    // one that's still waiting to be read, as we wrote it, takes the new schools in
+    const waiting = theirs.find((l) => l.status === "draft" && l.ours);
+    const apps = wanting.filter((a) => ids.includes(a.id) || waiting?.apps.includes(a.id));
+    const letter = refereeLetter({ applicant, referee, apps, wrote: theirs.some((l) => ["scheduled", "sent"].includes(l.status)) });
+    let id = waiting?.id ?? null;
+    if (waiting) {
+      const { data } = await db.from("messages").update({ subject: letter.subject, body: letter.body }).eq("id", waiting.id).eq("status", "draft").select("id");
+      if (data?.length) await db.from("threads").update({ subject: letter.subject }).eq("id", waiting.thread_id);
+      else id = null; // sent this minute
+    }
+    if (!id) {
+      const { data: t, error: terr } = await db.from("threads").insert({ user_id: uid, application_id: byId.get(ids[0])!.id, subject: letter.subject, status: "draft" }).select("id").single();
+      if (terr) throw new Error(terr.message);
+      const { data: msg, error } = await db.from("messages").insert({ user_id: uid, thread_id: t.id, direction: "out", subject: letter.subject, body: letter.body, to_email: email, purpose: "reference_request", status: "draft" }).select("id").single();
+      if (error) throw new Error(error.message);
+      id = msg.id as string;
+    }
+    for (const app of ids) await logEvent({ userId: uid, actor: "agent:closer", action: "references.requested", applicationId: app, context: { referee: referee.name, message: id, mark: markOf(letter.body) } });
+    // it waits in Messages for the applicant's yes (lib/outbox askToSend)
+    if (id !== waiting?.id) await schedule(uid, id, "agent").catch(() => null);
+    drafted++;
+  }
+  if (drafted) await refreshDocAsks(uid).catch(() => {});
+  return { drafted };
+}
 
 export const closer: Record<string, Handler> = {
-  // ask the applicant's recommenders for a reference, early, with what it's for and when it's due
-  "closer.reference_requests": async (job) => {
-    const { applicationId, count = 2 } = job.payload as { applicationId: string; count?: number };
-    const db = admin();
-    const { app, program, school } = await appContext(job.user_id, applicationId);
-    const { data: recs } = await db.from("recommenders").select("name, email, title, organization, relationship").eq("user_id", job.user_id).order("created_at");
-    const usable = (recs ?? []).filter((r) => r.email);
-    if (!usable.length) {
-      await logEvent({ userId: job.user_id, actor: "agent:closer", action: "references.missing", applicationId, context: { needed: count } });
-      // applications can't be submitted without references: ask for the referees instead of skipping in silence
-      await notify({
-        userId: job.user_id,
-        key: "referees",
-        kind: "setup",
-        urgent: true,
-        title: "Add your referees so applications aren't held up",
-        body: `${program.name} at ${school.name} asks for ${count} reference${count === 1 ? "" : "s"}. Add each referee's name and email; the agents ask them for you, with the deadline, and you can see every request before it goes.`,
-        href: "/profile?tab=details",
-        actionLabel: "Add referees",
-        email: true,
-      }).catch(() => {});
-      return { skipped: "no recommenders with an email on file" };
-    }
-    await resolve(job.user_id, "referees").catch(() => {});
-    // don't ask the same person twice for the same application
-    const { data: already } = await db.from("messages").select("to_email, threads!inner(application_id)").eq("user_id", job.user_id).eq("purpose", "reference_request").eq("threads.application_id", applicationId);
-    const asked = new Set((already ?? []).map((m) => String(m.to_email).toLowerCase()));
-    const profile = await getProfile(job.user_id);
-    const award = program.degree === "Scholarship";
-    const due = (app as { target_deadline?: string | null }).target_deadline ?? null;
-    let saved = 0;
-    for (const r of usable.filter((x) => !asked.has(String(x.email).toLowerCase())).slice(0, count)) {
-      const { output, runId } = await runStructured({
-        userId: job.user_id,
-        agent: "closer",
-        jobId: job.id,
-        tier: "cheap",
-        promptVersion: "reference-request-v1",
-        system: `draft a short, warm email from the applicant to someone who knows their work, asking for a reference. under 150 words. say what it's for, the deadline, that the system or the applicant will send the link or form, and offer a short summary of what to highlight. no flattery, no pressure, easy to say no. sign with the applicant's name. facts about the applicant only from the fact sheet.`,
-        prompt: `applicant: ${profile.identity.full_name ?? "the applicant"}
-referee: ${r.name}${r.title ? `, ${r.title}` : ""}${r.organization ? ` at ${r.organization}` : ""}${r.relationship ? ` (${r.relationship})` : ""}
-for: ${award ? `the ${program.name} scholarship from ${school.name}` : `${program.name} at ${school.name}`}
-deadline: ${due ?? "not confirmed yet"}
-fact sheet: ${JSON.stringify(await safeFactSheet(job.user_id, profile)).slice(0, 6000)}`,
-        schema: RefOut,
-        maxTokens: 800,
-      });
-      const { data: t, error: terr } = await db.from("threads").insert({ user_id: job.user_id, application_id: applicationId, subject: output.subject, status: "draft" }).select("id").single();
-      if (terr) throw new Error(terr.message);
-      const { data: msg, error } = await db
-        .from("messages")
-        .insert({ user_id: job.user_id, thread_id: t.id, direction: "out", subject: output.subject, body: output.body, to_email: r.email, purpose: "reference_request", status: "draft" })
-        .select("id")
-        .single();
-      if (error) throw new Error(error.message);
-      // it waits in Messages for the applicant's yes (lib/outbox askToSend)
-      await schedule(job.user_id, msg.id as string, "agent").catch(() => null);
-      await logEvent({ userId: job.user_id, actor: "agent:closer", action: "references.requested", applicationId, agentRunId: runId, context: { referee: r.name } });
-      saved++;
-    }
-    if (saved) await refreshDocAsks(job.user_id).catch(() => {});
-    return { drafted: saved };
-  },
+  // ask the applicant's referees for their letters: one email for each person, about every application that takes letters,
+  // with its dates. a letter with its blanks filled in (lib/referees), so it goes on while the AI is paused
+  "closer.reference_requests": (job) => inTurn(job.user_id, () => writeLetters(job)),
 
   // after a program application goes in: find the school's separate scholarship forms and start them
   "closer.school_scholarships": async (job) => {
@@ -291,6 +300,9 @@ fact sheet: ${JSON.stringify(await safeFactSheet(job.user_id, profile)).slice(0,
     const profile = await getProfile(job.user_id);
     const { program, school } = await appContext(job.user_id, applicationId);
     if (program.app_fee_usd === 0) return { skipped: "no application fee" };
+    // written only when the school's own rules let somebody like them ask (lib/fee-waiver)
+    const { way } = wayIn(program.fee_waiver, { citizenship: profile.identity.citizenship });
+    if (way !== "ask") return { skipped: `no letter to write: ${way}` };
     if (await alreadyDrafted(job.user_id, applicationId, ["fee_waiver"])) return { skipped: "a fee waiver request is already drafted for this application" };
     const brief = await schoolBrief(school.id).catch(() => "");
 

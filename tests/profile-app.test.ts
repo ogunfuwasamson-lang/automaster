@@ -21,11 +21,11 @@ describe("the app's profile: a referee's letter", () => {
   const bello = { name: "Dr Grace Bello", email: "bello@example.com" };
   it("says when they were asked, who's waiting, and where the thread is", () => {
     const l = letterOf(bello, [
-      { id: "m2", thread_id: "t2", to_email: "bello@example.com", status: "sent", sent_at: "2026-12-19T09:00:00Z", threads: { application_id: "a2" } },
-      { id: "m1", thread_id: "t1", to_email: "Bello@example.com", status: "sent", sent_at: "2026-12-18T09:00:00Z", threads: { application_id: "a1" } },
-      { id: "m0", thread_id: "t0", to_email: "bello@example.com", status: "sent", sent_at: "2026-11-02T09:00:00Z", threads: { application_id: "dropped" } },
-      { id: "m3", thread_id: "t2", to_email: "bello@example.com", status: "draft", sent_at: null, threads: { application_id: "a2" } },
-      { id: "x", thread_id: "t9", to_email: "someone@example.com", status: "sent", sent_at: "2026-12-20T09:00:00Z", threads: { application_id: "a3" } },
+      { id: "m2", thread_id: "t2", to_email: "bello@example.com", status: "sent", sent_at: "2026-12-19T09:00:00Z", apps: ["a2"] },
+      { id: "m1", thread_id: "t1", to_email: "Bello@example.com", status: "sent", sent_at: "2026-12-18T09:00:00Z", apps: ["a1"] },
+      { id: "m0", thread_id: "t0", to_email: "bello@example.com", status: "sent", sent_at: "2026-11-02T09:00:00Z", apps: ["dropped"] },
+      { id: "m3", thread_id: "t2", to_email: "bello@example.com", status: "draft", sent_at: null, apps: ["a2"] },
+      { id: "x", thread_id: "t9", to_email: "someone@example.com", status: "sent", sent_at: "2026-12-20T09:00:00Z", apps: ["a3"] },
     ], new Set(["a1", "a2", "a3"]), []);
     // the last time they were asked, the two open applications it was for, and the reminder waiting to go
     expect(l).toEqual({ in: false, asked: "2026-12-19T09:00:00Z", schools: 2, talk: "t2", draft: "m3" });
@@ -62,7 +62,7 @@ describe("the app's profile: questions answered by hand", () => {
 
 describe("the app's documents: a referee who's gone quiet", () => {
   const bello = { id: "r1", name: "Dr Grace Bello", email: "bello@example.com" };
-  const m = (id: string, app: string, status: string, sent_at: string | null) => ({ id, thread_id: `t-${app}`, to_email: "Bello@example.com", status, sent_at, threads: { application_id: app } });
+  const m = (id: string, app: string, status: string, sent_at: string | null) => ({ id, thread_id: `t-${app}`, to_email: "Bello@example.com", status, sent_at, apps: [app] });
   const going = new Map<string, string | null>([["a1", "2027-01-20"], ["a2", "2026-12-29"], ["a3", null]]);
   const now = Date.parse("2026-12-24T12:00:00Z");
   const asked = [m("m1", "a1", "sent", "2026-12-18T09:00:00Z"), m("m2", "a2", "sent", "2026-12-17T09:00:00Z"), m("m0", "gone", "sent", "2026-11-02T09:00:00Z")];

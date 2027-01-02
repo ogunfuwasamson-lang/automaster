@@ -57,10 +57,14 @@ import { DeleteApplication } from "./delete-application";
 import { DocChecklist } from "./doc-checklist";
 import { EssayTabs, type EssayData } from "./essay-editor";
 import { Milestones } from "./milestones";
+import { waiverLine, wayIn } from "@/lib/fee-waiver";
+import { askWords } from "@/lib/referees";
+import { refereesOn, refereesShort } from "@/lib/referees-data";
 import { PrepareButton } from "./prepare-button";
 import { RunHistory } from "./run-history";
 import { RunnerPanel } from "./runner-panel";
 import { AccountCard } from "./account-card";
+import { RefereesCard } from "./referees-card";
 import { WhatsLeft } from "./whats-left";
 
 export const dynamic = "force-dynamic";
@@ -361,6 +365,13 @@ export default async function ApplicationPage({
   const door = doorOf({ status: app.status, closed: gone, award: p.degree === "Scholarship", school: short, st: rs });
   const accountCard =
     door && !signed ? <AccountCard id={id} site={door.site} url={door.url} email={await accountEmail(auth.user.id).catch(() => null)} confirm={door.confirm && CONFIRM[door.confirm]} page={p.url && !p.url.includes(door.host) ? p.url : null} /> : null;
+  // the people who can write their references, asked for from the day it starts (lib/referees)
+  const people = before && !gone ? await refereesOn(auth.user.id).catch(() => []) : [];
+  const shortOf = before && !gone ? ((await refereesShort(auth.user.id, [id], me?.goals.study_level ?? null, people).catch(() => null))?.get(id) ?? null) : null;
+  const refereesCard = shortOf ? (
+    <RefereesCard {...askWords(shortOf, { school: short, level: me?.goals.study_level ?? null, award: p.degree === "Scholarship" })} more={shortOf.more} grad={me?.goals.study_level !== "undergraduate"} start={people.filter((r) => !r.email).map((r) => ({ name: r.name, relationship: r.relationship }))} />
+  ) : null;
+  const papers = docs?.rows.map((r) => (r.id === "references" && refereesCard && r.alt ? { ...r, alt: { ...r.alt, href: "#references" } } : r)) ?? [];
   const programme = p.name.split(" (")[0];
 
   const essaysBlock = essayData.length ? (
@@ -390,6 +401,8 @@ export default async function ApplicationPage({
                 ? "Other dates apply to some applicants, so check which is yours"
                 : "Not confirmed on the school's own page, so check it"
               : null;
+  // whether their rules give a way to have the fee waived (lib/fee-waiver)
+  const way = wayIn(p.fee_waiver, { citizenship: me?.identity.citizenship });
   const waiver = p.app_fee_usd && app.fee_waiver_status ? (app.fee_waiver_status === "granted" ? "Waived" : app.fee_waiver_status === "denied" ? "They kept it" : "Your agents asked for a waiver") : null;
   const fact = "flex min-h-[58px] items-center justify-between gap-4 border-t border-soft-line py-3 first:border-t-0";
 
@@ -448,6 +461,7 @@ export default async function ApplicationPage({
             )}
 
             {app.status === "preparing" && accountCard}
+            {app.status === "preparing" && refereesCard}
 
             {["packet_approved", "submitted"].includes(app.status) && (
               <div id="portal" className="scroll-mt-24">
@@ -466,6 +480,7 @@ export default async function ApplicationPage({
                   loginEmail={((loginRows ?? [])[0] as { login_email?: string } | undefined)?.login_email ?? null}
                   missing={sheet?.missing ?? []}
                   reason={rs.reason ?? null}
+                  waiver={["form", "automatic"].includes(way.way) ? waiverLine(way) : null}
                   mode={(app as { runner_mode?: string }).runner_mode ?? "cloud"}
                   pausedAll={pausedAll}
                   afterResume={pausedAll && yourTurn(portalView) ? portalSentence({ ...portalView, pausedAll: false }) : null}
@@ -520,8 +535,9 @@ export default async function ApplicationPage({
               essaysApproved={approved}
             />
             {app.status === "ready_for_review" && accountCard}
+            {app.status !== "preparing" && refereesCard}
 
-            {docs && !decided && <DocChecklist userId={auth.user.id} rows={docs.rows} done={docs.done} total={docs.total} letter={letter} />}
+            {docs && !decided && <DocChecklist userId={auth.user.id} rows={papers} done={docs.done} total={docs.total} letter={letter} />}
 
             {convos.length > 0 && (
               <Section title="Emails">
@@ -592,6 +608,7 @@ export default async function ApplicationPage({
                   account: before ? (madeIt(rs) ? "made" : door ? "open" : null) : null,
                   fee: p.app_fee_usd,
                   waiver: app.fee_waiver_status,
+                  way: way.way,
                   deadline: app.target_deadline,
                 })}
               />
@@ -631,6 +648,7 @@ export default async function ApplicationPage({
                     <dd className="text-right">
                       <span className={`font-semibold tabular ${app.fee_waiver_status === "granted" ? "line-through decoration-2" : ""}`}>{p.app_fee_usd ? `$${p.app_fee_usd}` : "None"}</span>
                       {waiver && <span className={`block text-[14.5px] ${app.fee_waiver_status === "granted" ? "font-semibold text-go" : "text-muted"}`}>{waiver}</span>}
+                      {!waiver && before && waiverLine(way) && <span className="block max-w-[30ch] text-[14.5px] leading-[1.35] text-muted">{waiverLine(way)}</span>}
                     </dd>
                   </div>
                 )}

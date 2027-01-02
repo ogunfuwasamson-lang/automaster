@@ -1,6 +1,8 @@
 import "server-only";
 import { admin } from "@/lib/supabase/admin";
 import { getProfile } from "@/lib/profile-store";
+import { lettersIn } from "@/lib/referees";
+import { lettersAsked } from "@/lib/referees-data";
 import { docChecklist, docCount, inSentence, requirementsFromBrief, type AppNeeds, type DocRow, type HeldDocs } from "@/lib/doc-checklist";
 import type { Profile } from "@/lib/profile";
 import { notify, resolve } from "@/lib/notify";
@@ -42,19 +44,14 @@ export async function appNeeds(userId: string, appIds: string[], profile?: Profi
   const out = new Map<string, AppNeeds>();
   if (!appIds.length) return out;
   const db = admin();
-  const [p, { data: apps }, { data: planned }, { data: refMsgs }] = await Promise.all([
+  const [p, { data: apps }, { data: planned }, letters] = await Promise.all([
     profile ? Promise.resolve(profile) : getProfile(userId),
     db.from("applications").select("id, programs(degree, test_policy)").eq("user_id", userId).in("id", appIds),
     db.from("events").select("application_id, context, created_at").eq("user_id", userId).eq("action", "application.planned").in("application_id", appIds).order("created_at", { ascending: false }),
-    db.from("messages").select("threads!inner(application_id)").eq("user_id", userId).eq("purpose", "reference_request").in("threads.application_id", appIds),
+    lettersAsked(userId),
   ]);
-  const plan = new Map<string, { references?: number; requirements?: string[] }>();
-  for (const e of planned ?? []) if (!plan.has(e.application_id as string)) plan.set(e.application_id as string, (e.context ?? {}) as { references?: number; requirements?: string[] });
-  const asked = new Map<string, number>();
-  for (const m of (refMsgs ?? []) as unknown as { threads: { application_id: string } | null }[]) {
-    const id = m.threads?.application_id;
-    if (id) asked.set(id, (asked.get(id) ?? 0) + 1);
-  }
+  const plan = new Map<string, { references?: number | null; no_references?: boolean; requirements?: string[] }>();
+  for (const e of planned ?? []) if (!plan.has(e.application_id as string)) plan.set(e.application_id as string, (e.context ?? {}) as { references?: number | null; no_references?: boolean; requirements?: string[] });
   // plans made before requirements were stored with the event: read them from the positioning brief
   const older = [...plan.entries()].filter(([, c]) => !c.requirements).map(([id]) => id);
   const briefs = new Map<string, string>();
@@ -70,8 +67,10 @@ export async function appNeeds(userId: string, appIds: string[], profile?: Profi
       award: a.programs?.degree === "Scholarship",
       testPolicy: a.programs?.test_policy ?? null,
       englishRoute: p.english.route,
-      references: c ? (typeof c.references === "number" ? c.references : null) : null,
-      refsRequested: asked.get(a.id) ?? 0,
+      references: lettersIn(c),
+      planned: !!c,
+      refsRequested: letters.filter((l) => l.apps.includes(a.id)).length,
+      refsSent: letters.filter((l) => l.apps.includes(a.id) && ["scheduled", "sent"].includes(l.status)).length,
       requirements: c?.requirements ?? requirementsFromBrief(briefs.get(a.id)),
     });
   }

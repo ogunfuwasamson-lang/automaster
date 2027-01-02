@@ -1,6 +1,8 @@
 // one application's remaining steps, in order, with who does each: the applicant, the agents, or the school.
 // built from what's already stored; nothing new is tracked for it.
 
+import { waiverStep, type Way } from "@/lib/fee-waiver";
+
 export type Who = "you" | "agents" | "school";
 export type PlanStep = { key: string; label: string; who: Who; state: "done" | "now" | "next"; detail?: string; href?: string };
 
@@ -17,6 +19,7 @@ export type PlanInput = {
   account?: "open" | "made" | null; // their account on the school's site: theirs to make, or made (lib/open-door)
   fee: number | null;
   waiver: string | null;
+  way?: Way; // the way the school's own rules give (lib/fee-waiver)
   deadline: string | null;
 };
 
@@ -49,8 +52,9 @@ export function planFor(a: PlanInput): PlanStep[] {
   if (a.attested) done.add("sign");
 
   // a waiver nobody asked for has nothing to save once the form is in
-  if (a.fee && a.fee > 0 && (!submitted || a.waiver)) {
-    steps.push({ key: "waiver", label: `Ask the school to waive the $${a.fee} fee`, who: "agents", detail: a.waiver === "granted" ? "waived" : a.waiver === "denied" ? "declined" : a.waiver === "requested" ? "asked, waiting for the school" : undefined });
+  const ask = a.fee && a.fee > 0 ? waiverStep(a.waiver ? "ask" : a.way, a.fee) : null;
+  if (ask && (!submitted || a.waiver)) {
+    steps.push({ key: "waiver", ...ask, detail: a.waiver === "granted" ? "waived" : a.waiver === "denied" ? "declined" : a.waiver === "requested" ? "asked, waiting for the school" : undefined });
     if (a.waiver) done.add("waiver");
   }
 

@@ -18,6 +18,7 @@ import { ESSAY, essayIn, FORMS } from "@/lib/essay-questions";
 
 export { notForApplicant } from "@/lib/question-filter";
 import { notForApplicant } from "@/lib/question-filter";
+import { bySoonest } from "@/lib/need-by";
 
 // questions a portal asked that the profile can't answer. the interviewer pops up and asks them; answers are
 // kept in the profile, so no school asks twice.
@@ -34,7 +35,7 @@ export const qkeyOf = (q: string) =>
 const DETAIL_KEYS = new Set(PORTAL_DETAIL_FIELDS.map((f) => f.key as string));
 const detailKey = (k?: string) => (!k ? null : k.startsWith("dob_") ? "date_of_birth" : DETAIL_KEYS.has(k) ? k : null);
 
-export type OpenQuestion = { id: string; question: string; options: string[]; field_type: string | null; sheet_key: string | null; school: string | null; application_id: string | null };
+export type OpenQuestion = { id: string; question: string; options: string[]; field_type: string | null; sheet_key: string | null; school: string | null; application_id: string | null; closes: string | null };
 
 // the option on this form that says the same as an earlier answer ("English" -> "English (Anglais)")
 export function matchOption(value: string, options: string[]): string | null {
@@ -140,8 +141,8 @@ export async function openQuestions(userId: string): Promise<OpenQuestion[]> {
     .order("created_at")
     .limit(40);
   if (error) return [];
-  const turn = (r: { field_type: string | null; applications: unknown }) => (r.field_type === ESSAY ? ((r.applications as { target_deadline?: string | null } | null)?.target_deadline ?? "9999") : "");
-  return [...(data ?? [])].sort((a, b) => turn(a).localeCompare(turn(b))).map((r) => ({
+  const rows = (data ?? []).map((r) => ({ ...r, essay: r.field_type === ESSAY, closes: (r.applications as unknown as { target_deadline?: string | null } | null)?.target_deadline ?? null }));
+  return bySoonest(rows, new Date().toISOString().slice(0, 10)).map((r) => ({
     id: r.id,
     question: r.question,
     options: (r.options as string[]) ?? [],
@@ -149,6 +150,7 @@ export async function openQuestions(userId: string): Promise<OpenQuestion[]> {
     sheet_key: r.sheet_key,
     application_id: r.application_id,
     school: (r.applications as unknown as { programs: { schools: { name: string } } } | null)?.programs?.schools?.name ?? null,
+    closes: r.closes, // the day that school closes
   }));
 }
 

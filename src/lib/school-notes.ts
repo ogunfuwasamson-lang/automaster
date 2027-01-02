@@ -16,7 +16,8 @@ const plain = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/
 const names = (s: string, own: string[]) => own.some((w) => ` ${plain(s)} `.includes(` ${w} `));
 
 export function schoolOnly(text: string | null | undefined, own: string[] = []): string | null {
-  const s = (text ?? "").trim();
+  // a bracket about one person goes on its own: the sentence around it can be the school's rule
+  const s = (text ?? "").replace(/\s*\([^()]*\)/g, (m) => (aboutOne(m) || names(m, own) ? "" : m)).trim();
   if (!s) return null;
   if (!aboutOne(s) && !names(s, own)) return s;
   const kept = s.split(STATEMENTS).filter((x) => x && !aboutOne(x) && !names(x, own)).join(" ").trim();

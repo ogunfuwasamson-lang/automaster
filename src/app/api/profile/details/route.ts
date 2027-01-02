@@ -8,7 +8,7 @@ import { NEVER_FILL } from "@/lib/fillsheet";
 import { DetailsSchema } from "@/lib/details-schema";
 import { birthdayProblem } from "@/lib/form-basics";
 import { kickoff } from "@/lib/kickoff";
-import { enqueue } from "@/lib/queue";
+import { writeToReferees } from "@/lib/referees-data";
 
 export const runtime = "nodejs";
 
@@ -57,12 +57,7 @@ export async function POST(req: NextRequest) {
   await logEvent({ userId: uid, actor: "user", action: "profile.details_saved", context: referees ? { recommenders: referees.length } : { fields: Object.keys(details).length } });
   // referees with an email are on file now: applications that were waiting for them get their requests drafted
   // (the closer never asks the same person twice for the same application)
-  if (referees?.some((r) => r.email)) {
-    const { data: waiting } = await db.from("applications").select("id").eq("user_id", uid).in("status", ["preparing", "ready_for_review", "packet_approved"]).limit(20);
-    for (const a of waiting ?? []) {
-      await enqueue({ userId: uid, agent: "closer", task: "reference_requests", payload: { applicationId: a.id }, idempotencyKey: `refs:${a.id}:${new Date().toISOString().slice(0, 10)}` }).catch(() => null);
-    }
-  }
+  if (referees?.some((r) => r.email)) await writeToReferees(uid);
   const resumed = await resumeAfterProfileChange(uid, "form details");
   const k = await kickoff(uid, "details").catch(() => null);
   return NextResponse.json({ ok: true, resumed, shortlist: k?.shortlist ?? false, missing: k?.missing ?? [] });

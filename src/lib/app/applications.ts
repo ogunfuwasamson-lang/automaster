@@ -7,6 +7,7 @@ import { daysLeft, essayCount, NOT_ESSAYS, schoolBook, sentence, todayIso, type 
 import { admin } from "@/lib/supabase/admin";
 import { admissionState } from "@/lib/admission-state";
 import { planFor } from "@/lib/app-plan";
+import { waiverLine, wayIn } from "@/lib/fee-waiver";
 import { toAsk } from "@/lib/ask";
 import { ATTESTATION } from "@/lib/attest";
 import { paymentNeeded } from "@/lib/billing";
@@ -33,7 +34,7 @@ import { turnOf, type Turn } from "@/lib/who-next";
 // dates and the sentences come from the same lib/ rules as the website's pages
 
 type RawSchool = { id: string; name: string; city: string | null; country: string | null; state?: string | null; region?: string | null };
-type Program = { id: string; name: string; degree: string | null; url: string | null; app_fee_usd: number | null; deadlines: Round[] | null; schools: RawSchool };
+type Program = { id: string; name: string; degree: string | null; url: string | null; app_fee_usd: number | null; fee_waiver: string | null; deadlines: Round[] | null; schools: RawSchool };
 type State = RunView & { reason?: string | null; paused?: boolean; last_url?: string; phoneBack?: boolean; confirmed?: string };
 
 export type Action = { label: string; href: string };
@@ -165,7 +166,7 @@ export function opening(text: string, max = 150): string {
 }
 
 const COLS =
-  "id, status, target_deadline, angle, portal_url, attested_at, submitted_at, packet_snapshot, runner_status, runner_note, runner_updated_at, runner_state, runner_mode, fee_waiver_status, fee_waived_usd, programs(id, name, degree, url, app_fee_usd, deadlines, schools(id, name, city, state, country, region)), artifacts(id, kind, title, prompt, word_limit, current_version, artifact_versions(id, version, content, author, critique, user_approved_at, created_at))";
+  "id, status, target_deadline, angle, portal_url, attested_at, submitted_at, packet_snapshot, runner_status, runner_note, runner_updated_at, runner_state, runner_mode, fee_waiver_status, fee_waived_usd, programs(id, name, degree, url, app_fee_usd, fee_waiver, deadlines, schools(id, name, city, state, country, region)), artifacts(id, kind, title, prompt, word_limit, current_version, artifact_versions(id, version, content, author, critique, user_approved_at, created_at))";
 
 async function loadOne({ sb, user }: Auth, id: string) {
   if (!isId(id)) return null;
@@ -238,6 +239,7 @@ export async function applicationView(auth: Auth, id: string) {
   const left = essays.length - approved;
   const questions = (asked.data ?? []).map((q) => toAsk({ id: q.id as string, question: q.question as string, options: (q.options as string[]) ?? [], field_type: q.field_type as string | null, school: school.short, application_id: id }));
   const days = daysLeft(a.target_deadline, today);
+  const way = wayIn(a.programs.fee_waiver, { citizenship: me?.identity.citizenship });
   const before = ["preparing", "ready_for_review", "packet_approved"].includes(a.status);
   const due = award ? null : pickDeadline(p.deadlines, today, applicantOf(me), p.schools);
   const turn = turnOf({ status: a.status, runnerStatus: a.runner_status, reason: st.reason ?? null, note: a.runner_note, paused, essaysTotal: essays.length, essaysApproved: approved, essaysReady: essays.filter((e) => e.state === "ready").length, closed: before && (!!closed || (days !== null && days < 0)), asked: questions.length });
@@ -279,7 +281,8 @@ export async function applicationView(auth: Auth, id: string) {
     planning,
     answers: countAnswers(groups),
     documents: docs ? { done: docs.done, total: docs.total, missing: docs.missing.length, rows: docs.rows } : null,
-    fee: { usd: p.app_fee_usd, waiver: a.fee_waiver_status, waived: a.fee_waived_usd },
+    // way: how the school's own rules let them have it waived, if they do, and the words it comes from (lib/fee-waiver)
+    fee: { usd: p.app_fee_usd, waiver: a.fee_waiver_status, waived: a.fee_waived_usd, way: way.way, said: waiverLine(way) },
     questions,
     // the school's own form: where it stands, and who has it
     form: ["packet_approved", "submitted"].includes(a.status)
@@ -310,7 +313,7 @@ export async function applicationView(auth: Auth, id: string) {
     sign: ["preparing", "ready_for_review"].includes(a.status) && left === 0 && (essays.length > 0 || a.status === "ready_for_review"),
     // the first page of every form: asked once, before the first signature
     basics: ["preparing", "ready_for_review"].includes(a.status) ? basicsFor(details, names, me?.identity.country_of_residence ?? null) : [],
-    steps: planFor({ status: a.status, essaysTotal: essays.length, essaysApproved: approved, essaysWorking: essays.some((e) => e.state === "working") || busy.length > 0, attested: !!a.attested_at, runnerStatus: ourSide(view) ? "running" : a.runner_status, runnerNote: portalSentence(view), openQuestions: questions.filter((q) => !q.essay).length, essayQuestions: questions.filter((q) => q.essay).length, fee: p.app_fee_usd, waiver: a.fee_waiver_status, deadline: a.target_deadline }),
+    steps: planFor({ status: a.status, essaysTotal: essays.length, essaysApproved: approved, essaysWorking: essays.some((e) => e.state === "working") || busy.length > 0, attested: !!a.attested_at, runnerStatus: ourSide(view) ? "running" : a.runner_status, runnerNote: portalSentence(view), openQuestions: questions.filter((q) => !q.essay).length, essayQuestions: questions.filter((q) => q.essay).length, fee: p.app_fee_usd, waiver: a.fee_waiver_status, way: way.way, deadline: a.target_deadline }),
     told: told.map((t) => ({ id: t.id, text: t.text, at: t.at })),
     mail: msgs.length ? { thread: msgs[msgs.length - 1].thread, sent: msgs.filter((m) => m.direction === "out" && m.status === "sent").length, replies: msgs.filter((m) => m.direction === "in").length, unread: msgs.filter((m) => m.direction === "in" && !m.read_at).length, toRead: msgs.filter((m) => m.direction === "out" && ["draft", "pending_approval", "failed"].includes(m.status)).length } : null,
     // the newest letter about this application that waits for them: staying on a waitlist, asking what was missing

@@ -31,6 +31,7 @@ export function RunnerPanel(props: {
   signupUrl?: string | null;
   liveUrl: string | null;
   fee: number | null;
+  waiver?: string | null; // their own words on asking for it to be waived, in the form or as it's paid (lib/fee-waiver)
   attested: boolean;
   hasLogin: boolean;
   loginEmail?: string | null;
@@ -313,6 +314,7 @@ export function RunnerPanel(props: {
             </div>
           ) : reason === "payment" || reason === "verification" || reason === "login" ? (
             <>
+              {reason === "payment" && props.waiver ? <p className="text-[16px] leading-[1.45]">Before you pay, look for their fee waiver. {props.waiver}</p> : null}
               <div>{siteLink}</div>
               <p className="text-[15.5px] leading-[1.45] text-muted">
                 Do that one step on {school}&apos;s site{hasLogin ? ", signing in with your login below" : ""}. The agents check back and carry on.

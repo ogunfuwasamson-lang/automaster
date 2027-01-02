@@ -13,6 +13,7 @@ import { firstThing, homeTurns, waitingList, type WaitApp, type WaitItem } from 
 import { openQuestions } from "@/lib/portal-questions";
 import { ourSide } from "@/lib/portal-progress";
 import { doorOf, type DoorState } from "@/lib/open-door";
+import { refereesOn, refereesShort } from "@/lib/referees-data";
 import { dashboardNudge } from "@/lib/nudge";
 import { loadProfile } from "@/lib/profile";
 import { describe, actorLabel } from "@/lib/activity";
@@ -137,14 +138,16 @@ export const waitingNow = cache(async ({ sb, user }: Auth) => {
 
 // the website's list of what waits for them, and how many things that is: the number beside Home on every page
 export async function turnsNow(auth: Auth) {
-  const [now, ai] = await Promise.all([waitingNow(auth), aiStatus().catch(() => ({ down: false, since: null }))]);
+  const [now, ai, people, levelQ] = await Promise.all([waitingNow(auth), aiStatus().catch(() => ({ down: false, since: null })), refereesOn(auth.user.id).catch(() => null), auth.sb.from("profiles").select("level:profile->goals->>study_level").eq("id", auth.user.id).maybeSingle()]);
   const today = todayIso();
+  const going = now.apps.filter((a) => ["preparing", "ready_for_review", "packet_approved"].includes(a.status) && (daysLeft(a.target_deadline, today) ?? 0) >= 0).map((a) => a.id);
+  const short = people ? await refereesShort(auth.user.id, going, ((levelQ.data as { level?: string | null } | null)?.level ?? null) as "undergraduate" | "masters" | "phd" | null, people).catch(() => null) : null;
   const byId = new Map(now.apps.map((a) => [a.id, a]));
   const all = homeTurns(
     now.rows.map((r) => {
       const a = byId.get(r.id)!;
       const days = daysLeft(a.target_deadline, today);
-      return { ...r, closed: days !== null && days < 0, paused: !!a.runner_state?.paused, door: a.status === "packet_approved" ? null : (doorOf({ status: a.status, award: a.programs.degree === "Scholarship", school: r.school, st: a.runner_state })?.site ?? null), essaysReady: a.status === "preparing" ? essayCount(a.artifacts).ready : 0 };
+      return { ...r, closed: days !== null && days < 0, paused: !!a.runner_state?.paused, door: a.status === "packet_approved" ? null : (doorOf({ status: a.status, award: a.programs.degree === "Scholarship", school: r.school, st: a.runner_state })?.site ?? null), essaysReady: a.status === "preparing" ? essayCount(a.artifacts).ready : 0, referees: short?.get(r.id) ?? null };
     }),
     now.setup,
     now.mails,
