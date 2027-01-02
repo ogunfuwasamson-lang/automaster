@@ -1,0 +1,76 @@
+{
+  "id": "2027-01-02-b",
+  "format": "grid",
+  "modelled_on": "ReelFarm library: \"How to study smart...\" (807.9K views), 2x2 photo grid hook, then clean cards with arrow bullets",
+  "title": "AI masters in Europe closing between 5 and 31 January",
+  "caption": "artificial intelligence master's in europe with deadlines between 5 and 31 january 🤖 dates and rules from each programme's official page, checked by ivyward between 26 november and 19 december 2026. dates can move, so check the page before you apply\n\n#artificialintelligence #machinelearning #mastersabroad #studyineurope #studyinnetherlands #studyinfinland #internationalstudents #studytok",
+  "facts": "Ivyward find_programmes (artificial intelligence, Europe, master's), 2 Jan 2027: Aalto University Master's Programme in Machine Learning, Data Science and Artificial Intelligence, MSc (Tech), Finland, next deadline 5 Jan 2027, tuition USD 18,600 a year, full funding possible, GRE unknown (checked 28 Nov 2026); TU Delft MSc Data Science and Artificial Intelligence Technology, Netherlands, 15 Jan 2027, GRE required, full funding rare, tuition not listed (checked 19 Dec 2026); Radboud University MSc Artificial Intelligence, Machine Learning and Neural Computing, Netherlands, 31 Jan 2027, English-medium letter accepted, GRE and funding unknown (checked 26 Nov 2026). Left out (no official page in the data): Chalmers AI (15 Jan), University of Amsterdam MSc AI (31 Jan), PSL AI and Society (24 Feb). features.ts finding-programs (free shortlist).",
+  "photos": "Unsplash (Unsplash License): Anne Nygård (circuit board), Tony Marinescu (data centre), Markus Spiske (code on a monitor), Cash Macanaya (robot and human hands)",
+  "alt": [
+    "Four photos: a close-up of a circuit board, rows of white server cabinets in a data centre, code on a screen, and a robot hand reaching toward a human hand, with the text: AI masters in Europe closing 5 to 31 January",
+    "Finland, Aalto University: Master's in Machine Learning, Data Science and Artificial Intelligence, closes 5 January 2027. Tuition is about 18,600 US dollars a year. Full funding is possible.",
+    "Netherlands, TU Delft: MSc Data Science and Artificial Intelligence Technology, closes 15 January 2027. The GRE is required. Full funding is rare.",
+    "Netherlands, Radboud University: MSc Artificial Intelligence, Machine Learning and Neural Computing, closes 31 January 2027. An English-medium letter is accepted.",
+    "Do this now: open each official page, check the deadline for your start date, check the GRE and English rules, and ask about funding before you pay a fee."
+  ],
+  "slides": [
+    {
+      "type": "hook",
+      "text": "AI masters in europe closing *5 to 31 january*",
+      "images": [
+        "https://images.unsplash.com/photo-1651340675491-6fb0bfb5c4ea?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600",
+        "https://images.unsplash.com/photo-1784652852605-6945598f2af3?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600",
+        "https://images.unsplash.com/photo-1576836165612-8bc9b07e7778?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600",
+        "https://images.unsplash.com/photo-1680783954745-3249be59e527?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+      ]
+    },
+    {
+      "type": "card",
+      "title": "finland: aalto university",
+      "kicker": "machine learning, data science and artificial intelligence, MSc (tech)",
+      "items": [
+        "closes *5 january 2027*",
+        "tuition about $18,600 a year",
+        "full funding is possible"
+      ],
+      "note": "the soonest one on this list",
+      "bodySize": 46
+    },
+    {
+      "type": "card",
+      "title": "netherlands: TU delft",
+      "kicker": "MSc data science and artificial intelligence technology",
+      "items": [
+        "closes *15 january 2027*",
+        "the GRE is required",
+        "full funding is rare"
+      ],
+      "note": "check the GRE rule on the official page first",
+      "bodySize": 46
+    },
+    {
+      "type": "card",
+      "title": "netherlands: radboud university",
+      "kicker": "MSc artificial intelligence: machine learning and neural computing",
+      "items": [
+        "closes *31 january 2027*",
+        "english-medium letter accepted"
+      ],
+      "note": "the latest deadline on this list",
+      "bodySize": 46
+    },
+    {
+      "type": "card",
+      "title": "do this now",
+      "kicker": "before you apply anywhere",
+      "items": [
+        "open each programme's official page",
+        "check the deadline for *your* start date",
+        "check the GRE and english rules",
+        "ask about funding before you pay a fee"
+      ],
+      "note": "a free shortlist of programmes on tryivyward.com",
+      "bodySize": 44
+    }
+  ]
+}

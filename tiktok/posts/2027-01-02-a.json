@@ -1,0 +1,83 @@
+{
+  "id": "2027-01-02-a",
+  "format": "tips",
+  "modelled_on": "ReelFarm library: \"8 BRUTALLY honest premed tips that no advisor will tell you\" (10.9M views, 790K saves)",
+  "accent": "#ffd166",
+  "title": "7 honest tips for your statement of purpose before a January deadline",
+  "caption": "january deadline and your statement of purpose isn't done? a strong one answers three questions with evidence: what you want to study and why, what you've already done that prepares you, and why this programme is the right next step. keep to each programme's word limit, usually 500 to 1,000 words, and rewrite the fit part for every school ✍️ from ivyward's statement of purpose guide. check each school's own prompt and AI rules before you submit\n\n#statementofpurpose #sop #mastersabroad #gradschool #phdapplication #studyabroad #internationalstudents #studytok",
+  "facts": "Site guide tryivyward.com/guides/statement-of-purpose-guide (src/content/guides/sop.ts on main, updated 31 Oct 2026; page 200 on 2 Jan 2027): a strong statement answers three questions with evidence (what and why, preparation, why this programme); structure: direction in one paragraph, preparation in two or three paragraphs on your strongest experiences with what you did, what came of it (numbers where you can) and what it taught you, fit (two or three faculty, specific courses, labs, centres; impossible to swap in another school's name), short goals paragraph; PhD: name faculty you'd like to work with; mistakes: opening with a quote or childhood memory, listing achievements instead of explaining one or two in depth, generic praise ('world-renowned', 'prestigious'), claims you can't support (committees notice when statement and CV don't match), ignoring the word limit or prompt, same statement with the name changed; word limit usually 500 to 1,000 words; some schools ask applicants to disclose or limit AI help, read each school's policy. features.ts essays: drafts from facts in your profile, never invented ones; every claim checked against your documents; you edit, approve and sign.",
+  "photos": "Unsplash (Unsplash License): Hannah Olinger (journaling over coffee), Kelly Sikkema (blank notebook and pens), Eugene Chystiakov (writing by hand at night), visualsoflukas (man working at a laptop), Jason Leung (library aisle), Nathan Dumlao (red pen on paper), an.nemopo (laptop on a desk at night)",
+  "alt": [
+    "A hand writing on paper beside a window, with the text: 7 honest tips for your statement of purpose. January deadlines are close.",
+    "Tip 1: answer three questions. What you want to study and why, what you've already done that prepares you, and why this programme. Photo of a blank notebook and pens on a dark desk.",
+    "Tip 2: skip the childhood story. Open with the question or field you want to work on, or the role you're building towards. Photo of a hand writing in a notebook at night.",
+    "Tip 3: go deep on two or three things. A thesis, a project, a job: what you did, what came of it, with numbers where you can, and what it taught you. Photo of a man working at a laptop in a dark room.",
+    "Tip 4: make the fit paragraph impossible to swap. Name two or three faculty, specific courses, labs or centres. For a PhD, name who you'd like to work with. Photo of a library aisle with sunlight through a window.",
+    "Tip 5: drafts from your own facts, with Ivyward's essays page on a phone.",
+    "Tip 6: cut what sinks strong applicants. Generic praise like world-renowned, claims your CV can't back, going over the word limit, which is usually 500 to 1,000 words. Photo of a red pen on a page.",
+    "Tip 7: check each school's AI rules. Some schools ask you to disclose or limit AI help with essays. Read each school's policy before you submit. Photo of a laptop on a desk at night."
+  ],
+  "slides": [
+    {
+      "type": "hook",
+      "text": "7 *honest* tips for your statement of purpose",
+      "sub": "january deadlines are close.",
+      "image": "https://images.unsplash.com/photo-1517971071642-34a2d3ecc9cd?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "1. answer three questions",
+      "body": "what you want to study, and why.\nwhat you've already done that prepares you.\nwhy this programme is the right next step.",
+      "image": "https://images.unsplash.com/photo-1623697899811-f2403f50685e?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "2. skip the childhood story",
+      "body": "no quote, no \"since i was young\".\nopen with the question or field you want to work on, or the role you're building towards.",
+      "image": "https://images.unsplash.com/photo-1587135991058-8816b028691f?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "3. go deep on 2 or 3 things",
+      "body": "a thesis, a project, a job.\nwhat you did, what came of it (numbers if you can), and what it taught you.\ndon't just list everything.",
+      "image": "https://images.unsplash.com/flagged/photo-1575227057258-50cb9bffb1af?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "4. make fit impossible to swap",
+      "body": "name 2 or 3 faculty, specific courses, labs or centres.\nfor a PhD, name who you'd like to work with.\nif another school's name fits, rewrite it.",
+      "image": "https://images.unsplash.com/photo-1764728671460-34931d8261f5?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "app",
+      "heading": "5. drafts from your own facts",
+      "labels": [
+        "written from facts in your profile",
+        "every claim checked against your documents",
+        "you edit, approve and sign"
+      ],
+      "image": {
+        "shot": {
+          "url": "https://tryivyward.com/features/essays",
+          "width": 390,
+          "height": 693,
+          "scale": 3,
+          "scrollY": 0,
+          "wait": 1500
+        }
+      }
+    },
+    {
+      "type": "tip",
+      "heading": "6. cut what sinks strong applicants",
+      "body": "\"world-renowned\", \"prestigious\".\nclaims your CV can't back.\ngoing over the word limit (usually 500 to 1,000 words).",
+      "image": "https://images.unsplash.com/photo-1581442616656-2d868c1f0128?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    },
+    {
+      "type": "tip",
+      "heading": "7. check each school's AI rules",
+      "body": "some schools ask you to disclose or limit AI help with essays.\nread each school's policy before you submit.",
+      "image": "https://images.unsplash.com/photo-1685517913166-1b97a48b8d0c?crop=entropy&cs=srgb&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=85&w=1600"
+    }
+  ]
+}
