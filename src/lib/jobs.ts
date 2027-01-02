@@ -14,18 +14,21 @@ import type { Job } from "@/lib/queue";
 import { runnerWaitWhy } from "@/lib/portal-progress";
 import { MAIL_AGENT, REPORT_AGENT, pooled } from "@/lib/mail-batch";
 import { aiDown } from "@/lib/ai-health";
+import { FREE_WORK } from "@/lib/free-work";
 import { PAUSED } from "@/lib/requeue";
 
 
 // claim and run due jobs. backoff on failure: 1m, 5m, 25m.
 export async function drain(worker: string, max = 5, onlyAgent: "runner" | "whatsapp" | "mail" | "report" | null = null, parallel = 0) {
   const db = admin();
-  // while the AI is down nothing is taken from the general queue. every button an applicant presses starts a drain, and
-  // each one tried the oldest job, was refused, and sent it half an hour back: the papers that had waited longest slowly
-  // lost their place (25 dec 2026). a test call that works (ensureAiWorks) opens it again
-  if (!onlyAgent && (await aiDown().catch(() => false))) return [];
-  // browser jobs only run where chromium is bundled (/api/runner/work)
-  const { data: jobs, error } = await db.rpc("claim_jobs_for", { worker, max_jobs: max, only_agent: onlyAgent });
+  // while the AI is down only work that doesn't need it is taken from the general queue (lib/free-work). every button an
+  // applicant presses starts a drain, and each one tried the oldest job, was refused, and sent it half an hour back: the
+  // papers that had waited longest slowly lost their place (25 dec 2026). a test call that works (ensureAiWorks) opens
+  // it again
+  const free = !onlyAgent && (await aiDown().catch(() => false));
+  // browser jobs only run where chromium is bundled (/api/runner/work). what closes first is taken first
+  // (supabase/migrations/0061)
+  const { data: jobs, error } = free ? await db.rpc("claim_free_jobs", { worker, max_jobs: max, tasks: FREE_WORK }) : await db.rpc("claim_jobs_for", { worker, max_jobs: max, only_agent: onlyAgent });
   if (error) throw new Error(`claim_jobs failed: ${error.message}`);
 
   // run claimed jobs in parallel so one slow agent call doesn't push the rest past the function timeout; a mail

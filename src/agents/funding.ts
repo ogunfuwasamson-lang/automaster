@@ -4,6 +4,7 @@ import type { Handler } from "./index";
 import { admin } from "@/lib/supabase/admin";
 import { runStructured } from "@/lib/llm";
 import { safeFetch } from "@/lib/net-guard";
+import { aiDown } from "@/lib/ai-health";
 import { needsExpert, nextCheckAt, quoteOnPage, readable, robotsAllows, statusFor, textHash, verifiedChanges, type Proposal } from "@/lib/funding-check";
 
 // the funding catalog's quarterly recheck (founder's call, 4 dec 2026). the catalog is collected from official sources
@@ -158,6 +159,8 @@ export const funding: Record<string, Handler> = {
       .neq("status", "discontinued")
       .eq("review_state", "auto_verified")
       .lt("checked_at", new Date(now.getTime() - STALE_DAYS * DAY).toISOString());
+    // reading the pages again needs the AI: while it's stopped, today's are left for the day it's back
+    if (await aiDown().catch(() => false)) return { due: 0, queued: 0, later: "the AI is stopped" };
     const due: string[] = [];
     for (let from = 0; due.length < PER_DAY; from += 1000) {
       const { data } = await db

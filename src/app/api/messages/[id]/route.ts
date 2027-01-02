@@ -4,7 +4,7 @@ import { requireUser } from "@/lib/supabase/server";
 import { releaseRequest } from "@/lib/wallet";
 import { admin } from "@/lib/supabase/admin";
 import { logEvent, recordOutcome } from "@/lib/events";
-import { cancel, schedule, sendDue, sendNow, sentOrGone } from "@/lib/outbox";
+import { cancel, schedule, sendDue, sendNow, sentOrGone, waiverAsked } from "@/lib/outbox";
 import { learnWaiver } from "@/lib/school-memory";
 
 // outreach drafts: the applicant edits, then sends through their connected gmail (with a short undo),
@@ -61,6 +61,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     await db.from("messages").update({ status: "sent", sent_at: new Date().toISOString() }).eq("id", id);
     await releaseRequest(uid, id); // they sent it themselves
     await db.from("threads").update({ status: "open" }).eq("id", m.thread_id);
+    await waiverAsked(uid, applicationId, m.purpose as string | null).catch(() => {});
     await sentOrGone(uid, applicationId, m.purpose as string | null).catch(() => {});
     const eventId = await logEvent({ userId: uid, actor: "user", action: "email.sent", applicationId, channel: "email", context: { purpose: m.purpose, messageId: id } });
     await recordOutcome({ userId: uid, eventId, applicationId: applicationId ?? undefined, kind: "proxy", label: "sent", source: "user" });

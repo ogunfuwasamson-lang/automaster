@@ -1,5 +1,5 @@
-// while the AI is down nobody loses their place in line: nothing is taken from the general queue, and work the AI refused
-// goes back exactly where it was (25 dec 2026: every button an applicant pressed sent the oldest waiting paper half an
+// while the AI is down nobody loses their place in line: nothing that needs it is taken from the general queue, and work the
+// AI refused goes back exactly where it was (25 dec 2026: every button an applicant pressed sent the oldest waiting paper half an
 // hour back, behind work that had come later)
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { memoryDb } from "./support/memory-db";
@@ -14,7 +14,7 @@ vi.mock("@/lib/kickoff", () => ({ shortlistFinished: async () => {} }));
 vi.mock("@/lib/credit", () => ({ applicationOverCeiling: async () => false, inBackground: (f: () => unknown) => f(), recordCreditCycle: async () => {} }));
 vi.mock("@/agents", () => {
   const does = async (job: { id: string }) => (S.tried.push(job.id), S.work());
-  return { HANDLERS: { "intake.extract": does, "whatsapp.answer": does } };
+  return { HANDLERS: { "intake.extract": does, "whatsapp.answer": does, "advisor.destinations": does } };
 });
 
 import { drain } from "@/lib/jobs";
@@ -32,9 +32,11 @@ beforeEach(() => {
   S.tried = [];
   S.work = async () => ({ ok: true });
   S.tables = { jobs: [job("later", "intake", "extract", at(-5)), job("paper", "intake", "extract", FRONT), job("message", "whatsapp", "answer", at(-1))], billing_settings: [], ripcords: [] };
-  // the database's own rule for who's next (0008_cloud_runner.sql)
-  const claim = async (_: string, a: { max_jobs: number; only_agent: string | null }) => {
-    const due = S.tables.jobs.filter((j) => j.status === "queued" && String(j.run_at) <= new Date().toISOString() && (a.only_agent ? j.agent === a.only_agent : j.agent !== "runner"));
+  // the database's own rules for what may be taken (0061): a queue of its own or the general one, and while the AI is down
+  // only the work named in lib/free-work
+  const claim = async (fn: string, a: { max_jobs: number; only_agent?: string | null; tasks?: string[] }) => {
+    const mayTake = (j: Row) => (fn === "claim_free_jobs" ? a.tasks!.includes(`${j.agent}.${j.task}`) : a.only_agent ? j.agent === a.only_agent : j.agent !== "runner");
+    const due = S.tables.jobs.filter((j) => j.status === "queued" && String(j.run_at) <= new Date().toISOString() && mayTake(j));
     const mine = due.sort((x, y) => String(x.run_at).localeCompare(String(y.run_at))).slice(0, a.max_jobs);
     mine.forEach((j) => Object.assign(j, { status: "running", attempts: (j.attempts as number) + 1, locked_at: new Date().toISOString() }));
     return { data: mine.map((j) => ({ ...j })), error: null };
@@ -43,11 +45,19 @@ beforeEach(() => {
 });
 
 describe("while the AI is down", () => {
-  it("takes nothing from the general queue, whatever anyone presses", async () => {
+  it("takes nothing that needs it from the general queue, whatever anyone presses", async () => {
     says("ai_tripped_at", at(-20));
     says("ai_paused_until", at(-5)); // between one pause ending and the next check, too
     expect(await drain("inline-upload", 2)).toEqual([]);
     expect(S.tried).toEqual([]);
+    expect(paper()).toMatchObject({ status: "queued", run_at: FRONT, attempts: 0 });
+  });
+  // 256 pieces of advice on where to apply use no AI, and stood still for two weeks (31 dec 2026)
+  it("still does the work that needs none of it", async () => {
+    says("ai_tripped_at", at(-20));
+    S.tables.jobs.push(job("advice", "advisor", "destinations", at(-3)));
+    await drain("worker", 5);
+    expect(S.tried).toEqual(["advice"]);
     expect(paper()).toMatchObject({ status: "queued", run_at: FRONT, attempts: 0 });
   });
   it("starts with whoever has waited longest once a test call works", async () => {

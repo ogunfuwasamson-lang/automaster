@@ -318,6 +318,17 @@ describe("every stage", () => {
 });
 
 describe("what waits for them", () => {
+  // the founder's own page, 2 jan 2027: "Read three essays for Georgetown" and "Read four essays for Georgetown"
+  it("says which programme, when one school is there twice", () => {
+    const at = school("Georgetown");
+    const two = [app("a", { school: at, programme: "MS Business Analytics" }), app("b", { school: at, programme: "MS Finance" }), app("c", { school: school("Halden") })];
+    const asks = [ask("approve:c", { applicationId: "c", days: 9 }), ask("approve:a", { applicationId: "a", days: 9 }), ask("approve:b", { applicationId: "b" })];
+    const s = screen({ apps: two, asks });
+    expect((part(s, "needs-you")?.rows ?? []).map((r) => r.detail)).toEqual(["MS Business Analytics", "MS Finance"]);
+    expect(screen({ apps: two, asks: [asks[1]] }).hero.lines[0]).toBe("MS Business Analytics.");
+    // once, or the other one turned down: how long it takes says more
+    for (const apps of [[two[0], two[2]], [two[0], { ...two[1], status: "rejected" }, two[2]]]) expect(part(screen({ apps, asks: asks.slice(0, 2) }), "needs-you")?.rows?.[0].detail).toBe("About 2 minutes");
+  });
   const w = (id: string, more: Partial<HomeWait> = {}): HomeWait => ({ id, school: `${id} University`, status: "packet_approved", runnerStatus: "needs_you", reason: "missing", note: null, essaysTotal: 2, essaysApproved: 2, attested: true, ...more });
   const keys = (x: { key: string }[]) => x.map((i) => i.key);
 

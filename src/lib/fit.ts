@@ -83,3 +83,17 @@ export function screen(p: Profile, f: ProgramFactsLite, today: string): { verdic
   // departmental awards, outside scholarships). funding realism is shown as information only.
   return { verdict, reasons };
 }
+// how well a programme fits, out of 10, as the research agent wrote it ("8", "7.5 out of 10", "80%"). nothing when it gave
+// no number: that used to be saved as 0, and 683 programmes on 202 students' lists said "Fit 0 out of 10" (31 dec 2026).
+// pure, so it's tested
+export function fitOf(said: string | null | undefined): number | null {
+  const m = (said ?? "").match(/\d+(\.\d+)?/);
+  if (!m) return null;
+  const n = parseFloat(m[0]), ten = n > 10 && n <= 100 ? n / 10 : n;
+  return ten >= 1 && ten <= 10 ? Math.round(ten * 10) / 10 : null;
+}
+
+// how hard it is to get in, for this person. "unknown" is an answer of its own: with only three to choose from, the agent
+// wrote "reach" whenever the page didn't say, and 93% of what it scored was called a long shot
+export const TIERS = ["reach", "target", "safety", "unknown"] as const;
+export const tierOf = (said: string | null | undefined): "reach" | "target" | "safety" | null => (said === "reach" || said === "target" || said === "safety" ? said : null);

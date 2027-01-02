@@ -191,13 +191,20 @@ const scored = (fit: number | null): fit is number => fit !== null && fit >= 6;
 // "Read 2 pieces for Halden" is how the list counts them; on the page they're essays
 const titleOf = (a: Ask) => a.title.replace(/^Read (\d+) pieces? for /, (_, n: string) => `Read ${n === "1" ? "an essay" : `${word(Number(n))} essays`} for `);
 
+// two programmes at one school: "Read three essays for Georgetown" twice doesn't say which is which, so the programme does
+function whichOf(a: Ask, i: HomeInput): string | null {
+  const mine = i.apps.find((x) => x.id === a.applicationId);
+  const twin = mine?.programme && i.apps.some((x) => x.id !== mine.id && x.school.short === mine.school.short && !DONE.includes(x.status));
+  return twin ? clip(mine.programme!, 54) : null;
+}
+
 // one line under the title: how long it takes, and when it closes. why it's asked is on the page it opens
 function askRow(a: Ask, i: HomeInput): Row {
   const d = i.decisions[a.key];
   const plain = a.kind === "late" || a.kind === "paused";
   const q = questionOf(a, i);
   const open = !plain && a.days !== null && a.days >= 0;
-  const first = d ? a.body : (q ?? (plain ? a.body : open ? about(a.minutes) : (about(a.minutes) ?? a.body)));
+  const first = d ? a.body : (q ?? whichOf(a, i) ?? (plain ? a.body : open ? about(a.minutes) : (about(a.minutes) ?? a.body)));
   const closing = open ? closes(a.days)!.replace(/^It /, "") : null;
   return {
     key: a.key,
@@ -395,7 +402,8 @@ function idlePart(i: HomeInput, asks: Ask[]): Part[] {
 function heroOf(a: Ask, i: HomeInput, look: Look): Hero {
   const d = i.decisions[a.key];
   const q = questionOf(a, i);
-  const first = q ? `“${q}”` : a.body ? stop(a.body) : null;
+  const which = d ? null : whichOf(a, i);
+  const first = q ? `“${q}”` : which ? stop(which) : a.body ? stop(a.body) : null;
   const then = [a.kind === "late" || a.kind === "paused" ? null : about(a.minutes), closes(a.days)].filter(Boolean).map((x) => stop(x!)).join(" ");
   return {
     backdrop: { look: a.school?.look ?? look },
