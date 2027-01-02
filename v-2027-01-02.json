@@ -1,0 +1,33 @@
+{
+  "id": "v-2027-01-02",
+  "kind": "hook-demo",
+  "title": "a scholarship you never applied for, and a fee to release it",
+  "caption": "an email says you won a scholarship you never applied for, and you just need to pay a fee to release the money? real scholarships don't charge you to apply or to receive the money, and nobody can guarantee admission or a visa. find the scholarship yourself on the official university or government site, contact them with details from that site, and check the sender's email domain 🚩 from ivyward's guide to scholarship and admission scams\n\n#scholarshipscam #scholarships #studyabroad #fullyfunded #mastersabroad #internationalstudents #studytok",
+  "ai_people": true,
+  "facts": "Site guide tryivyward.com/guides/scholarship-and-admission-scams (src/content/guides/more.ts on main; page 200 on 2 Jan 2027): real scholarships don't charge you to apply or to receive the money, don't guarantee an award, and are announced on official university or government websites; warning signs: a fee to apply for, process or 'release' a scholarship, an award you never applied for, guaranteed admission or visa, emails from free accounts instead of the institution's domain, pressure to pay within hours, requests for bank logins, card numbers or passport scans by email; check: find the scholarship on the official site by searching yourself, contact the office using details from that site, check the sender's domain; real universities do charge application fees, paid on their own site. features.ts: none claimed beyond the free deadline list on the end card.",
+  "sources": "hook still: MiniMax image-01 (Monid), an AI person reacting to a situation, claims nothing about himself; hook clip: Kling 2.6 i2v 720p 5 s (Monid)",
+  "segments": [
+    {
+      "type": "clip",
+      "seconds": 5,
+      "url": "https://v16-kling-fdl.klingai.com/bs2/upload-ylab-stunt-sgp/muse/926143054183661598/VIDEO/20270102/8ea4e9829a108473cdbeeaa602b56fe5-6c1444c6-05f3-49fd-b14d-f036338810c7_c2pa.mp4?cacheKey=ChtzZWN1cml0eS5rbGluZy5tZXRhX2VuY3J5cHQSsAHvSwLdUmZEZKMfShTyfx9kPT8LwSHwU0O58KSNq-SxOxDHokbYau_nSEBhN4QPeHorOUguaZ3wjPaCl2_YQfj5iy0tqsdwBnCzcLkUqOV9fReRXs0ltbDSfoS_B8bCznhKvyYd59g6_p9blcSbDChvIPPltk1GJWHkfow9v2KLfYDCFlFrxk7sKYiZN4lxhSKv2X7zx7Qk5RvGvJry1OiJujzqdvEbwQc19-FeHRE8HRoSxWNjcgh9zqt_zDfpYBGATs3tIiAo4BsMpXpIMquE8cYy4qpppc6dwbBUmFSH5HYzycPzZSgFMAE&x-kcdn-pid=112781&ksSecret=7636fc6e0600ab65f40e37de03263c2e&ksTime=6b601be7",
+      "text": "pov: you \"won\" a scholarship you never applied for. just pay a fee to release it 🤨"
+    },
+    {
+      "type": "scroll",
+      "seconds": 9,
+      "url": "https://tryivyward.com/guides/scholarship-and-admission-scams",
+      "text": "real scholarships don't charge you to apply or to get the money. check the official site yourself",
+      "textPos": "bottom",
+      "from": 0,
+      "speed": 200
+    },
+    {
+      "type": "card",
+      "seconds": 2.5,
+      "text": "Ivyward",
+      "sub": "every deadline in one place, free, on tryivyward.com"
+    }
+  ],
+  "seconds": 16.52
+}
