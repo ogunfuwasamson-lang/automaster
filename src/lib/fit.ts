@@ -47,6 +47,10 @@ export function noTestEntry(level: string, f: Pick<ProgramFactsLite, "country" |
   return where && !TESTED_COURSE.test(f.program_name ?? "");
 }
 
+// the reasons below, as they're kept with an application. they're true on the day they're written: the page works them out
+// again from today's facts (lib/chance), so an old one isn't shown
+export const SCREEN_REASON = /^(requires an admissions test|test policy not confirmed|doesn't accept your medium-of-instruction|english waiver policy not confirmed|the deadline for your start passed|all deadlines for this cycle|dates for your start aren't out|deadlines not confirmed)/i;
+
 export function screen(p: Profile, f: ProgramFactsLite, today: string): { verdict: Verdict; reasons: string[] } {
   const reasons: string[] = [];
   let verdict: Verdict = "shortlisted";

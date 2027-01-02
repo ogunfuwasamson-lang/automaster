@@ -3,6 +3,7 @@ import { admin } from "@/lib/supabase/admin";
 import { loadProfile, searchFields } from "@/lib/profile";
 import { levelDoubt } from "@/lib/level-check";
 import { calledFrom } from "@/lib/names";
+import { CHANCE_COLUMNS, chanceOf, factsOf, type ChanceFacts } from "@/lib/chance";
 import { cleanName, cleanSchool } from "@/lib/match-rules";
 import { tuitionFree } from "@/lib/tuition";
 import { offline } from "@/lib/offline";
@@ -29,7 +30,7 @@ import { SITE } from "@/lib/site";
 export const LISTED = ["shortlisted", "researching", "preparing", "ready_for_review", "packet_approved"];
 const PLACED = ["admitted", "accepted", "waitlisted", "enrolled"];
 
-type AppRow = { id: string; status: string; fit_score: number | null; target_deadline: string | null; created_at: string; programs: { id: string; name: string; degree: string | null; deadlines: Round[] | null; funding_signals: { full_funding_realistic?: string; summary?: string | null } | null; schools: { name: string; country: string | null } | null } | null };
+type AppRow = { id: string; status: string; target_deadline: string | null; created_at: string; programs: (Omit<ChanceFacts, "school"> & { id: string; deadlines: Round[] | null; funding_signals: { full_funding_realistic?: string; summary?: string | null } | null; schools: { name: string; country: string | null; region: string | null } | null }) | null };
 
 // how sure we are of the day (lib/deadline). one no school row has is the student's own, or the school has changed it since
 const trust = (rounds: Round[] | null, day: string | null) => (day ? (standing(rounds, day) ?? { sure: false, form: false }) : {});
@@ -40,7 +41,7 @@ export async function bestFor(userId: string, now = new Date()): Promise<{ best:
   const today = now.toISOString().slice(0, 10);
   const [{ data: row, error }, { data: apps }, awards] = await Promise.all([
     db.from("profiles").select("full_name, billing_country, profile, portal_details").eq("id", userId).single(),
-    db.from("applications").select("id, status, fit_score, target_deadline, created_at, programs(id, name, degree, deadlines, funding_signals, schools(name, country))").eq("user_id", userId).order("created_at").limit(300),
+    db.from("applications").select(`id, status, target_deadline, created_at, programs(id, ${CHANCE_COLUMNS}, schools(name, country, region))`).eq("user_id", userId).order("created_at").limit(300),
     openAwards(now.getTime()),
   ]);
   if (error) throw new Error(`best matches: ${error.message}`);
@@ -62,7 +63,7 @@ export async function bestFor(userId: string, now = new Date()): Promise<{ best:
           country: a.programs!.schools?.country ?? null,
           deadline: read?.date ?? a.target_deadline,
           ...(read?.date ? { sure: true, moved: !!a.target_deadline && a.target_deadline !== read.date } : { ...trust(a.programs!.deadlines, a.target_deadline), ...(read?.doubt ? { sure: false } : {}) }),
-          fit: a.fit_score,
+          band: chanceOf(p, factsOf(a.programs!), today).band,
           funding: fundingWords(a.programs!.funding_signals?.full_funding_realistic, tuitionFree(a.programs!)),
           free: tuitionFree(a.programs!),
         }))
@@ -74,7 +75,7 @@ export async function bestFor(userId: string, now = new Date()): Promise<{ best:
       const more = (await instantMatches(userId, 6).catch(() => []))
         .map((m) => ({ m, read: checkedDate(m.programId, today) }))
         .filter((x) => !x.read?.out)
-        .map(({ m, read }): BestProgramme => ({ id: null, name: m.program, school: cleanSchool(m.school), country: m.country, ...(read?.date ? { deadline: read.date, sure: true } : { deadline: m.deadline?.date ?? null, sure: read?.doubt ? false : m.deadline?.sure, form: m.deadline?.form, some: m.deadline?.some }), fit: 60, free: m.tuition === 0, funding: m.tuition === 0 ? fundingWords(null, true) : m.funding === "fully funded option" ? fundingWords("likely") : m.funding ? fundingWords("possible") : null }))
+        .map(({ m, read }): BestProgramme => ({ id: null, name: m.program, school: cleanSchool(m.school), country: m.country, ...(read?.date ? { deadline: read.date, sure: true } : { deadline: m.deadline?.date ?? null, sure: read?.doubt ? false : m.deadline?.sure, form: m.deadline?.form, some: m.deadline?.some }), band: m.chance?.band ?? null, free: m.tuition === 0, funding: m.tuition === 0 ? fundingWords(null, true) : m.funding === "fully funded option" ? fundingWords("likely") : m.funding ? fundingWords("possible") : null }))
         .filter((m) => !programmes.some((x) => x.school.toLowerCase() === m.school.toLowerCase()));
       programmes = [...programmes, ...pickProgrammes(more, today, 2 - programmes.length)];
     }

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Check, LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
@@ -7,7 +7,7 @@ import { chipClass } from "@/components/ui/chip";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/field";
 import { CITIZENSHIPS } from "@/lib/open-scholarships";
-import { passportHint, type SharpenQuestion } from "@/lib/sharpen";
+import { passportHint, type SharpenKey, type SharpenQuestion } from "@/lib/sharpen";
 
 type Open = { name: string; href: string; note: string };
 type State = { next: SharpenQuestion | null; done: number; total: number; scholarships: Open[] };
@@ -88,23 +88,29 @@ export function OpenScholarships({ items, citizenship }: { items: Open[]; citize
 }
 
 // "Sharpen your matches" for a signed-in applicant (lib/sharpen): one question at a time, each answer saved and the
-// matches re-ranked (onAnswered). shown on the setup matches screen and as a daily task on the dashboard.
-export function SharpenCard({ onAnswered, framed = true }: { onAnswered?: () => void; framed?: boolean }) {
+// matches re-ranked (onAnswered). shown on the setup matches screen and as a daily task on the dashboard. only: just these
+// questions, for a page that can't say much without them (the shortlist)
+export function SharpenCard({ onAnswered, framed = true, only }: { onAnswered?: () => void; framed?: boolean; only?: SharpenKey[] }) {
+  // one they pass over doesn't come straight back: english has no "never ask again" of its own, so it asked twice
+  const passed = useRef<SharpenKey[]>([]);
+  const wanted = only?.join(",") ?? "";
+  const api = () => `/api/profile/sharpen?${new URLSearchParams({ ...(wanted ? { only: wanted } : {}), ...(passed.current.length ? { skip: passed.current.join(",") } : {}) })}`;
   const [s, setS] = useState<State | null>(null);
   const [busy, setBusy] = useState(false);
   const [shown, setShown] = useState(0); // questions answered in this sitting, for the "updated" note
 
   useEffect(() => {
-    fetch("/api/profile/sharpen")
+    fetch(`/api/profile/sharpen${wanted ? `?only=${wanted}` : ""}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => j && setS(j))
       .catch(() => {});
-  }, []);
+  }, [wanted]);
 
   async function answer(value: string) {
     if (!s?.next) return;
     setBusy(true);
-    const r = await fetch("/api/profile/sharpen", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ key: s.next.key, value }) }).catch(() => null);
+    if (value === "skip") passed.current.push(s.next.key);
+    const r = await fetch(api(), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ key: s.next.key, value }) }).catch(() => null);
     const j = r?.ok ? ((await r.json()) as State) : null;
     setBusy(false);
     if (!j) {
@@ -117,15 +123,18 @@ export function SharpenCard({ onAnswered, framed = true }: { onAnswered?: () => 
   }
 
   if (!s) return null;
-  if (!s.next && !shown && !s.scholarships.length) return null; // nothing to ask and nothing to show
+  const awards = only ? [] : s.scholarships;
+  if (!s.next && !shown && !awards.length) return null; // nothing to ask and nothing to show
   const body = (
     <div className="space-y-4">
       {s.next ? (
         <div>
-          <p className="mb-2 flex items-center gap-2 text-[15.5px] text-muted">
-            {s.done + 1} of {s.total}, to sharpen your list
-            {busy && <LoaderCircle className="size-4 animate-spin" aria-hidden />}
-          </p>
+          {!only && (
+            <p className="mb-2 flex items-center gap-2 text-[15.5px] text-muted">
+              {s.done + 1} of {s.total}, to sharpen your list
+              {busy && <LoaderCircle className="size-4 animate-spin" aria-hidden />}
+            </p>
+          )}
           <SharpenQuestionView key={s.next.key} q={s.next} busy={busy} onAnswer={answer} />
         </div>
       ) : (
@@ -134,8 +143,8 @@ export function SharpenCard({ onAnswered, framed = true }: { onAnswered?: () => 
           That&apos;s everything. Your list and your scholarships use it from now on.
         </p>
       )}
-      {shown > 0 && s.next && <p className="text-[15.5px] font-semibold text-go">Saved. Your list is up to date.</p>}
-      <OpenScholarships items={s.scholarships} />
+      {shown > 0 && s.next && !only && <p className="text-[15.5px] font-semibold text-go">Saved. Your list is up to date.</p>}
+      <OpenScholarships items={awards} />
     </div>
   );
   return framed ? (

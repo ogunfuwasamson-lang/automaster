@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { matchesFor } from "@/lib/matches";
-import { REGIONS } from "@/lib/profile";
+import { emptyProfile, REGIONS, type Profile } from "@/lib/profile";
 import { cleanSchool, type StudyLevel } from "@/lib/match-rules";
-import { BUDGET } from "@/lib/sharpen";
+import { applySharpen, BUDGET, type SharpenKey } from "@/lib/sharpen";
 import { RateLimiter } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/link-limits";
 
@@ -28,7 +28,10 @@ export async function GET(req: NextRequest) {
   const need = ["full", "partial", "self"].includes(n) ? (n as "full" | "partial" | "self") : null;
   const budget = Object.hasOwn(BUDGET, q.get("budget") ?? "") ? BUDGET[q.get("budget")!] : null;
   const prefs = { need, budget, avoidTests: q.get("tests") === "avoid", waiver: q.get("english") === "waiver" };
-  const matches = (await matchesFor({ level, fields, regions, ...prefs }).catch(() => [])).map((m) => ({
+  // once they've said how their grades are, each one says how likely it is, and the list is a mix
+  const grades = q.get("grades");
+  const who = grades && ["first", "upper_second", "lower_second", "third"].includes(grades) ? answersOf(level, q) : undefined;
+  const matches = (await matchesFor({ level, fields, regions, ...prefs }, 6, who).catch(() => [])).map((m) => ({
     programId: m.programId,
     school: cleanSchool(m.school),
     program: m.program,
@@ -38,6 +41,14 @@ export async function GET(req: NextRequest) {
     awards: m.awards,
     tuition: m.tuition,
     englishWaiver: m.englishWaiver,
+    chance: m.chance,
   }));
   return NextResponse.json({ matches }, { headers: { "cache-control": "public, max-age=300" } });
+}
+
+// what they tapped, in the shape an account keeps it. nothing is stored
+function answersOf(level: StudyLevel | null, q: URLSearchParams): Profile {
+  const blank = emptyProfile();
+  const keys: SharpenKey[] = ["funding", "budget", "english", "tests", "grades"];
+  return keys.reduce((p, k) => (q.get(k) && q.get(k) !== "skip" ? applySharpen(p, k, q.get(k)!) : p), { ...blank, goals: { ...blank.goals, study_level: level } });
 }

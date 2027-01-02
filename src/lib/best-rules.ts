@@ -1,13 +1,14 @@
 // the two programmes and the two scholarships a student should start with, and how the email and the WhatsApp message
 // say it (founder, 28 dec 2026: "the top 2 schools and scholarships they qualify for", asking them to log in and act).
 // facts only: what's on file about each one, its real closing date, and what we couldn't check. pure, so it's tested.
+import type { Band } from "@/lib/chance-words";
 import type { Block } from "@/lib/email-layout";
 import { shortName } from "@/lib/school-name";
 
 // sure false: the school's own page hasn't confirmed the date. form: the date is only its scholarships'. some: others
 // apply on another day (lib/deadline standing). moved: we've just read this day on the school's page, and their list
 // still shows another one (lib/checked-dates)
-export type BestProgramme = { id: string | null; name: string; school: string; country: string | null; deadline: string | null; sure?: boolean; form?: boolean; some?: boolean; moved?: boolean; free?: boolean; fit: number | null; funding: string | null };
+export type BestProgramme = { id: string | null; name: string; school: string; country: string | null; deadline: string | null; sure?: boolean; form?: boolean; some?: boolean; moved?: boolean; free?: boolean; band: Band | null; funding: string | null };
 export type BestAward = { id: string; name: string; sponsor: string | null; at?: string | null; where?: string | null; deadline: string | null; opens: string | null; place?: string | null; full: boolean; amountUsd: number | null; off?: number | null; pays?: string | null; headsUp?: string | null; shut?: boolean; covers: string[]; who: string | null; score: number; needs?: string | null; only?: string | null; nominated?: boolean; anytime?: boolean; automatic?: boolean; outside?: string | null };
 export type Best = {
   first: string | null;
@@ -34,17 +35,18 @@ const clip = (s: string, n: number) => {
 const RUSH_DAYS = 14;
 const rushed = (day: string | null, today: string) => !!day && daysTo(day, today) < RUSH_DAYS;
 
-// a fit is out of ten. one nobody has scored (most of a list from the checked library), or that came back as 0 because no
-// number was found, counts as an ordinary match: below one that scored 7, above one that scored 5
-const fitOf = (fit: number | null) => (!fit ? 60 : fit <= 10 ? fit * 10 : fit);
+// how likely it is for them (lib/chance). one we can't judge yet counts as an ordinary match: below a possible one, above an
+// ambitious one
+const LIKELY: Record<Band, number> = { likely: 90, possible: 72, ambitious: 45 };
+const likelihood = (band: Band | null) => (band ? LIKELY[band] : 60);
 
-// the first two worth starting: still open for at least a few days, the best fit first (a list from the checked library
-// has no scores: its own order counts), one with a closing date the school confirms ahead of one without, and two
+// the first two worth starting: still open for at least a few days, the likeliest first (between two that are equally
+// likely, the list's own order counts), one with a closing date the school confirms ahead of one without, and two
 // different schools
 export function pickProgrammes(rows: BestProgramme[], today: string, n = 2): BestProgramme[] {
   const left = (r: BestProgramme) => (r.deadline ? daysTo(r.deadline, today) : null);
   const open = rows.filter((r) => left(r) === null || left(r)! >= 4);
-  const worth = (r: BestProgramme) => fitOf(r.fit) + (r.free ? 6 : 0) + (left(r) === null ? 0 : r.sure === false || r.form ? 3 : left(r)! <= 120 ? 12 : 6) - (rushed(r.deadline, today) ? 15 : 0);
+  const worth = (r: BestProgramme) => likelihood(r.band) + (r.free ? 6 : 0) + (left(r) === null ? 0 : r.sure === false || r.form ? 3 : left(r)! <= 120 ? 12 : 6) - (rushed(r.deadline, today) ? 15 : 0);
   const ranked = open.map((r, i) => ({ r, i })).sort((a, b) => worth(b.r) - worth(a.r) || a.i - b.i).map((x) => x.r);
   const out: BestProgramme[] = [];
   // "TU Delft" and "Delft University of Technology" are one school

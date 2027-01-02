@@ -15,6 +15,7 @@ import { isSignWord, isStop, maskEmail, newCode, sameNumber } from "@/lib/whatsa
 import * as F from "@/lib/whatsapp-flow";
 import { tuitionText } from "@/lib/tuition";
 import { cleanSchool } from "@/lib/match-rules";
+import { bandOrder, CHANCE_COLUMNS, chanceOf, factsOf, type ChanceFacts } from "@/lib/chance";
 import { essayFor } from "@/lib/school-name";
 
 // starting on WhatsApp and everything after it (founder, 26 nov 2026: "build all"): sign-up with an email code, the
@@ -566,19 +567,26 @@ async function noShortlist(phone: string): Promise<string> {
 
 // ---- the shortlist, one programme, starting it ----
 
-type AppRow = { id: string; status: string; target_deadline: string | null; programs: { name: string; schools: { name: string } | null } | null };
-const appOf = (a: AppRow): F.ShortApp => ({ id: a.id, school: cleanSchool(a.programs?.schools?.name ?? "A school"), program: a.programs?.name ?? "", deadline: a.target_deadline, status: a.status });
+type Facts = Omit<ChanceFacts, "school"> & { schools: ChanceFacts["school"] | null };
+type AppRow = { id: string; status: string; target_deadline: string | null; programs: Facts | null };
+const SCHOOL = "schools(name, country, region)";
+const today = () => new Date().toISOString().slice(0, 10);
 
 export async function sendShortlist(userId: string, phone: string): Promise<number> {
   const { data, count } = await db()
     .from("applications")
-    .select("id, status, target_deadline, programs(name, schools(name))", { count: "exact" })
+    .select(`id, status, target_deadline, programs(${CHANCE_COLUMNS}, ${SCHOOL})`, { count: "exact" })
     .eq("user_id", userId)
     .in("status", ["shortlisted", "preparing"])
-    .order("fit_score", { ascending: false, nullsFirst: false })
     .order("target_deadline", { ascending: true, nullsFirst: false })
-    .limit(10);
-  const apps = ((data ?? []) as unknown as AppRow[]).map(appOf);
+    .limit(200);
+  // the likeliest first, and in each kind what closes soonest: the same order as the page
+  const profile = await getProfile(userId), day = today();
+  const left = (d: string | null) => (d ? Math.round((Date.parse(d) - Date.parse(day)) / 86_400_000) : null);
+  const apps = ((data ?? []) as unknown as AppRow[])
+    .map((a): F.ShortApp => ({ id: a.id, school: cleanSchool(a.programs?.schools?.name ?? "A school"), program: a.programs?.name ?? "", deadline: a.target_deadline, status: a.status, chance: a.programs ? chanceOf(profile, factsOf(a.programs), day) : null }))
+    .sort((a, b) => bandOrder({ band: a.chance?.band ?? null, days: left(a.deadline) }, { band: b.chance?.band ?? null, days: left(b.deadline) }))
+    .slice(0, 10);
   if (!apps.length) return 0;
   await send(phone, F.shortlistOut(apps, count ?? apps.length));
   await logEvent({ userId, actor: "agent:whatsapp", action: "whatsapp.shortlist_sent", channel: "whatsapp", context: { shown: apps.length } }).catch(() => "");
@@ -588,7 +596,7 @@ export async function sendShortlist(userId: string, phone: string): Promise<numb
 async function showApp(userId: string, phone: string, id: string): Promise<string> {
   const { data } = await db()
     .from("applications")
-    .select("id, status, target_deadline, fit_reasoning, programs(name, degree, app_fee_usd, fee_waiver, tuition_usd, duration_months, funding_signals, url, schools(name))")
+    .select(`id, status, target_deadline, programs(${CHANCE_COLUMNS}, app_fee_usd, fee_waiver, url, ${SCHOOL})`)
     .eq("id", id)
     .eq("user_id", userId)
     .maybeSingle();
@@ -596,7 +604,7 @@ async function showApp(userId: string, phone: string, id: string): Promise<strin
     await sendText(phone, "I can't find that programme any more. Type *shortlist* to see what's on it now.");
     return "gone";
   }
-  const p = (data.programs ?? null) as unknown as { name: string; degree: string | null; app_fee_usd: number | null; fee_waiver: string | null; tuition_usd: number | null; duration_months: number | null; funding_signals: { summary?: string | null; tuition_basis?: string | null } | null; url: string | null; schools: { name: string } | null } | null;
+  const p = (data.programs ?? null) as unknown as (Facts & { app_fee_usd: number | null; fee_waiver: string | null; url: string | null }) | null;
   await send(
     phone,
     F.appOut({
@@ -609,7 +617,7 @@ async function showApp(userId: string, phone: string, id: string): Promise<strin
       fee: p?.app_fee_usd ?? null,
       waiver: !!p?.fee_waiver && !/^(no|none|false)$/i.test(p.fee_waiver),
       tuition: p ? tuitionText(p) : null,
-      why: (data.fit_reasoning as string | null) ?? null,
+      chance: p ? chanceOf(await getProfile(userId), factsOf(p), today()) : null,
       url: p?.url ?? null,
     }),
   );

@@ -1,5 +1,6 @@
 import "server-only";
 import { admin } from "@/lib/supabase/admin";
+import { CHANCE_COLUMNS, chanceOf, factsOf } from "@/lib/chance";
 import { enqueue } from "@/lib/queue";
 import { logEvent } from "@/lib/events";
 import { getProfile } from "@/lib/profile-store";
@@ -150,31 +151,35 @@ export async function shortlistFinished(userId: string): Promise<void> {
   });
 }
 
-// the shortlist's nearest deadlines go straight into preparation, so nobody waits on a click to start. at most 3 in
-// progress at once (preparing or approved), each one's credits set aside as it starts (lib/wallet), and never past
+// the shortlist's nearest deadlines go straight into preparation, so nobody waits on a click to start: the ones they could
+// well get first, and an ambitious one only when there's nothing else (lib/chance). at most 3 in progress at once (preparing or approved), each one's credits set aside as it starts (lib/wallet), and never past
 // the plan's application limit
 export async function autoPrepare(userId: string): Promise<number> {
   const db = admin();
   // someone just exploring gets a shortlist, not essays: drafting starts when they pick a programme themselves
-  if ((await getProfile(userId)).goals.applying === "exploring") return 0;
+  const profile = await getProfile(userId);
+  if (profile.goals.applying === "exploring") return 0;
   // the free tier drafts nothing until the agents are unlocked
   if (await isLocked(userId)) return 0;
   const { count: active } = await db.from("applications").select("id", { count: "exact", head: true }).eq("user_id", userId).in("status", ["preparing", "ready_for_review", "packet_approved"]);
   const room = 3 - (active ?? 0);
   if (room <= 0) return 0;
-  const { data: picks } = await db
+  const { data: list } = await db
     .from("applications")
-    .select("id, program_id")
+    .select(`id, program_id, programs(${CHANCE_COLUMNS}, schools(name, country, region))`)
     .eq("user_id", userId)
     .eq("status", "shortlisted")
     .or(`target_deadline.is.null,target_deadline.gte.${dayKey()}`) // never one whose date has passed
     .order("target_deadline", { ascending: true, nullsFirst: false })
-    .limit(room + 5);
+    .limit(60);
+  type Pick = { id: string; program_id: string; programs: Parameters<typeof factsOf>[0] | null };
+  const hard = (a: Pick) => Number(!!a.programs && chanceOf(profile, factsOf(a.programs), dayKey()).band === "ambitious");
+  const picks = ((list ?? []) as unknown as Pick[]).sort((a, b) => hard(a) - hard(b)).slice(0, room + 5);
   let n = 0;
-  for (const a of picks ?? []) {
+  for (const a of picks) {
     if (n >= room) break;
     // the nearest deadline is the likeliest to be a wrong or closed one: checked against the school's rounds first
-    if (await closedNow(a.id as string).catch(() => null)) continue;
+    if (await closedNow(a.id).catch(() => null)) continue;
     if (await checkLimit(userId, "application")) break;
     // its credits are set aside first: no credits, no start (the applicant hears once, lib/wallet)
     if (await holdApplication(userId, a.id)) {
@@ -188,7 +193,7 @@ export async function autoPrepare(userId: string): Promise<number> {
     }
     await enqueue({ userId, agent: "strategist", task: "plan", payload: { applicationId: a.id }, idempotencyKey: `auto-prepare:${a.id}` });
     await logEvent({ userId, actor: "system", action: "application.prepare_requested", applicationId: a.id, programId: a.program_id, context: { auto: true } });
-    await askForChromeFirst(userId, a.id as string).catch(() => {});
+    await askForChromeFirst(userId, a.id).catch(() => {});
     n++;
   }
   // every portal emails a code or a link on the way: without gmail, each one waits for the applicant

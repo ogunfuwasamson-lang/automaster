@@ -5,6 +5,7 @@ import { askMaker, homeData, soonestFirst, turnsNow, type Ask } from "@/lib/app/
 import type { Auth } from "@/lib/app/http";
 import { brief, daysLeft, essayCount, todayIso, type Book } from "@/lib/app/shared";
 import { pickProgrammes, type BestProgramme } from "@/lib/best-rules";
+import { CHANCE_COLUMNS, chanceOf, factsOf, type ChanceFacts } from "@/lib/chance";
 import { applicantOf, pickDeadline, standing, type Round } from "@/lib/deadline";
 import { calendarAccount, gcalReady } from "@/lib/gcal";
 import type { HomeApp, HomeAward, HomeInput, HomeMatch, HomeMove, HomeOffer, Note } from "@/lib/home-screen";
@@ -20,7 +21,7 @@ import { turnOf } from "@/lib/who-next";
 // lib/home-screen turns it into the page
 
 type School = Parameters<Book["of"]>[0];
-type Listed = { id: string; fit_score: number | null; target_deadline: string | null; programs: { name: string; degree: string | null; tuition_usd: number | null; duration_months: number | null; deadlines: Round[] | null; funding_signals: FeeRow["funding_signals"]; schools: School & { region?: string | null } } | null };
+type Listed = { id: string; target_deadline: string | null; programs: Omit<ChanceFacts, "school"> & { degree: string | null; tuition_usd: number | null; duration_months: number | null; deadlines: Round[] | null; funding_signals: FeeRow["funding_signals"]; schools: School & { region?: string | null } } | null };
 type Matched = { id: string; status: string | null; fit: string | null; funding_opportunities: { name: string; sponsor: string | null; amount_note: string | null; amount_usd: number | null; full_funding: boolean | null; deadline: string | null } | null };
 
 const OPEN = ["shortlisted", "preparing", "ready_for_review", "packet_approved"];
@@ -63,7 +64,7 @@ export async function loadHome(auth: Auth, o: { snooze: number | null; read?: st
   const [d, turns, listedQ, awardsQ, didQ, comingQ, waitingQ] = await Promise.all([
     homeData(auth, o.snooze),
     turnsNow(auth),
-    sb.from("applications").select("id, fit_score, target_deadline, programs(name, degree, tuition_usd, duration_months, deadlines, funding_signals, schools(id, name, city, country, region))", { count: "exact" }).eq("status", "shortlisted").order("created_at").limit(200),
+    sb.from("applications").select(`id, target_deadline, programs(${CHANCE_COLUMNS}, schools(id, name, city, country, region))`, { count: "exact" }).eq("status", "shortlisted").order("created_at").limit(200),
     sb.from("user_funding").select("id, status, fit, funding_opportunities(name, sponsor, amount_note, amount_usd, full_funding, deadline)").limit(500),
     sb.from("events").select("id, actor, action, created_at, context, application_id").gte("created_at", since).neq("actor", "user").not("action", "like", "guard.%").order("created_at", { ascending: false }).limit(200),
     // from the schools' emails: what's coming up, and forms the agents are filling in or need help with
@@ -108,16 +109,17 @@ export async function loadHome(auth: Auth, o: { snooze: number | null; read?: st
   // ---- what they could start ----
   const who = applicantOf(profile);
   const listed = ((listedQ.data ?? []) as unknown as Listed[]).filter((r) => r.programs?.schools && r.programs.degree !== "Scholarship");
+  const chances = new Map(listed.map((r) => [r.id, chanceOf(profile, factsOf(r.programs!), today)]));
   const matchOf = (r: Listed): HomeMatch => {
     const p = r.programs!, day = r.target_deadline;
     const due = day ? null : pickDeadline(p.deadlines, today, who, p.schools);
     const s = day ? standing(p.deadlines, day) : null;
-    return { id: r.id, school: book.of(p.schools), programme: cleanName(p.name), fit: r.fit_score === null ? null : Number(r.fit_score), date: day, days: daysLeft(day, today), sure: !day || (!!s && s.sure && !s.form), note: due ? (due.state === "rolling" ? "No fixed date" : "Date not out yet") : null, cost: costOf(p) };
+    return { id: r.id, school: book.of(p.schools), programme: cleanName(p.name), chance: chances.get(r.id) ?? null, date: day, days: daysLeft(day, today), sure: !day || (!!s && s.sure && !s.form), note: due ? (due.state === "rolling" ? "No fixed date" : "Date not out yet") : null, cost: costOf(p) };
   };
   // the same order as the email and the WhatsApp message that say which to start with (lib/best-rules)
   const rows = listed.map((r): BestProgramme => {
     const p = r.programs!, s = r.target_deadline ? (standing(p.deadlines, r.target_deadline) ?? { sure: false, form: false }) : {};
-    return { id: r.id, name: p.name, school: cleanSchool(p.schools.name), country: p.schools.country ?? null, deadline: r.target_deadline, ...s, fit: r.fit_score === null ? null : Number(r.fit_score), funding: null, free: tuitionFree(p) };
+    return { id: r.id, name: p.name, school: cleanSchool(p.schools.name), country: p.schools.country ?? null, deadline: r.target_deadline, ...s, band: chances.get(r.id)?.band ?? null, funding: null, free: tuitionFree(p) };
   });
   const listedBy = new Map(listed.map((r) => [r.id, r]));
   const matches = pickProgrammes(rows, today, 8).map((r) => matchOf(listedBy.get(r.id!)!));
@@ -132,7 +134,7 @@ export async function loadHome(auth: Auth, o: { snooze: number | null; read?: st
 
   // ---- new since yesterday ----
   const fresh = {
-    programmes: d.view.fresh.programmes.map((p): HomeMatch => ({ id: p.id, school: p.school, programme: cleanName(p.programme), fit: p.fit, date: p.deadline, days: daysLeft(p.deadline, today), sure: true, note: null })),
+    programmes: d.view.fresh.programmes.map((p): HomeMatch => ({ id: p.id, school: p.school, programme: cleanName(p.programme), chance: p.chance, date: p.deadline, days: daysLeft(p.deadline, today), sure: true, note: null })),
     awards: d.view.fresh.awards.map((a): HomeAward => ({ id: a.id, name: a.name, amount: brief(a.amount, 46), date: a.deadline, days: daysLeft(a.deadline, today) })),
     more: d.view.fresh.upcoming,
   };

@@ -7,7 +7,8 @@ import { admin } from "@/lib/supabase/admin";
 import { runStructured } from "@/lib/llm";
 import { research } from "@/lib/research";
 import { getProfile } from "@/lib/profile-store";
-import { profileBrief, REGIONS, levelOf } from "@/lib/profile";
+import { profileBrief, REGIONS, levelOf, type Profile } from "@/lib/profile";
+import { asStored, forEveryone, ownWords, schoolOnly } from "@/lib/school-notes";
 import { searchableRegions, usStudyBlocked } from "@/lib/us-visa-suspension";
 import { levelGuide, programChecklist, levelName } from "@/lib/levels";
 import { withSystemDeadlines } from "@/lib/system-deadlines";
@@ -15,13 +16,17 @@ import { logEvent } from "@/lib/events";
 import { enqueue } from "@/lib/queue";
 import { userPlan } from "@/lib/budget";
 import { asPrepaid, creditPolicy, tierFor } from "@/lib/credit";
-import { balance, chargeCheck } from "@/lib/wallet";
+import { balance, holdCheck, releaseCheck, settleCheck } from "@/lib/wallet";
 import { searchSize } from "@/lib/credit-prices";
 import { BudgetExceeded } from "@/lib/budget";
 import { NO_CREDITS_REASON } from "@/lib/credit-rules";
 import { daySlot, researchAt } from "@/lib/drop";
 import { applicantOf, dateOf, pickDeadline, type Applicant } from "@/lib/deadline";
+import { CHANCE_COLUMNS, chanceOf, countBands, factsOf, mix, shortOf } from "@/lib/chance";
 import { fitOf, screen, TIERS, tierOf } from "@/lib/fit";
+import { ruleIn } from "@/lib/page-facts";
+import { look, TRUSTED } from "@/lib/page-read";
+import { blanks, noteOf, stillUnknown } from "@/lib/still-unknown";
 import { canTransition, type AppStatus } from "@/lib/app-state";
 import { findInstitution, isDefunct, linkSchool, registryBrief } from "@/lib/institutions";
 import { namesFor } from "@/lib/programme-name";
@@ -46,10 +51,11 @@ you find programs worth applying to, and you are honest about admissions odds an
 
 strategy: admissions first. the goal is as many good admits as possible, then the platform's closer agent works each admit for money (merit reconsideration, assistantships offered after admission, departmental awards, competing offers, outside scholarships). most schools never publish full-funding odds, so funding is information you report, NOT a reason to skip a program. never leave out a strong program because funding isn't advertised.
 
-order of search, always:
-1. start at the top: the region's highest-ranked universities (QS/THE/ARWU world top ~100, plus the strongest national names). for each, look for programs at the applicant's level, in their fields and degree types, that fit their constraints. top schools often have programs people miss: specialised degrees, programs without a required admissions test or with waivers, joint and interdisciplinary programs.
-2. then strong schools just below that, which often fund more generously.
-3. then accessible options with good funding odds.
+build a list this applicant could really win places from, judged on their own grades, English, tests and money:
+- likely (about a third): their grades meet or beat what the programme asks for, they have or can soon have the English and tests it wants, and it's within their budget or there is money they could get. solid universities that take most people who meet the rules. for someone who needs full funding: no tuition, or funding most admitted students get.
+- possible (about a third): they meet the rules, but places or money are competitive.
+- ambitious (about a third, never more): schools that take few people whatever their grades. top schools often have programmes people miss: specialised degrees, programmes without a required admissions test or with waivers, joint and interdisciplinary ones.
+a famous name is not a reason to call a programme likely. when you can't tell how hard it is to get in, call it possible.
 don't default to an MBA (or any single degree) unless the applicant's degree types include it.
 
 search the web and use official university pages, not rankings blogs or agents' sites.`;
@@ -62,7 +68,7 @@ export const Candidates = z.object({
       program: z.string(),
       degree: z.string(),
       url: z.string(),
-      band: z.enum(["top", "strong", "accessible"]),
+      chance: z.enum(["likely", "possible", "ambitious"]), // for this applicant
       ranking_note: z.string(), // e.g. "QS world #12" or "top 5 in Germany"
       why: z.string(),
       funding_angle: z.string(),
@@ -78,6 +84,8 @@ const PROGRAM_SYSTEM = `you are the recon agent researching ONE program (bachelo
 use the program's official pages first (admissions, requirements, tuition, deadlines, scholarships/assistantships, international students). fetch them. cite what you use.
 money: give amounts in USD (convert approximately) and mention the original currency in the notes.
 report facts exactly as the school states them, with dates in YYYY-MM-DD. for each deadline round, give the term it admits for (intake): some programmes start only in one term (a summer or january start), and the application must be for that term, whatever the applicant would prefer. note any instruction about which term or application cycle to choose in the portal in portal_notes. when a fact isn't stated anywhere you found, say "not found", never guess.
+the lowest grades they ask for matter as much as the tests: give the degree class, GPA or percentage in the page's own words.
+the notes on tests, english, fees, waivers, funding, rounds and the portal are kept for everybody who looks at this programme: there, say only what the school says. nothing about this applicant, and never their name, country, degree, school, employer or budget. how they stand against a rule goes in the fit, the angle and the red flags.
 then judge fit for this applicant honestly: tier (reach/target/safety) and a 0-10 fit score are about ADMISSION odds, not funding. red flags are things that block admission.
 also report funding levers that open up after admission: whether admits get considered for merit aid automatically, whether assistantships are posted after admission, whether aid can be appealed or reconsidered, and who to contact.`;
 
@@ -99,6 +107,8 @@ export const ProgramFacts = z.object({
   english_notes: z.string(),
   toefl_min: z.string(),
   ielts_min: z.string(),
+  // the lowest degree class, GPA or percentage it asks for, in the page's words ("Second class upper", "GPA 3.0/4.0"). "" when not stated
+  grade_required: z.string(),
   app_fee_usd: z.string(),
   fee_waiver_notes: z.string(),
   tuition_usd_total: z.string(),
@@ -136,6 +146,11 @@ const num = (s: string) => {
   const m = s.replace(/[,$\s]/g, "").match(/\d+(\.\d+)?/);
   return m ? Math.round(parseFloat(m[0])) : null;
 };
+// an IELTS score keeps its half: 6.5 was being saved as 7
+const band = (s: string) => {
+  const n = Number(/\d(?:[.,]\d)?/.exec(s ?? "")?.[0]?.replace(",", "."));
+  return n >= 4 && n <= 9 ? n : null;
+};
 const iso = (s: string) => (/^\d{4}-\d{2}-\d{2}$/.test(s.trim()) ? s.trim() : null);
 
 // a school that was merged into another keeps its old name as an alias of the kept one ("UNSW Sydney" is the
@@ -148,7 +163,9 @@ async function mergedInto(slug: string): Promise<{ id: string; slug: string; nam
   return (kept as { id: string; slug: string; name: string } | null) ?? null;
 }
 
-export async function upsertProgram(f: ProgramFacts, sources: string[]) {
+// who: the applicant it was researched for. nothing about them is kept on the programme (lib/school-notes)
+export async function upsertProgram(found: ProgramFacts, sources: string[], who?: Profile) {
+  const f = forEveryone(found, who ? ownWords(who, [found.school_name, found.program_name, found.school_city, found.school_state, found.country]) : []);
   const db = admin();
   const merged = await mergedInto(slugify(f.school_name)).catch(() => null);
   const slug = merged?.slug ?? slugify(f.school_name);
@@ -171,6 +188,10 @@ export async function upsertProgram(f: ProgramFacts, sources: string[]) {
     .single();
   if (serr) throw new Error(`school upsert: ${serr.message}`);
 
+  // "not found" this time isn't a change of rule: what an earlier look found on the school's pages stays
+  const { data: known } = await db.from("programs").select("test_policy, ielts_min, toefl_min, funding_signals").eq("school_id", school.id).eq("name", f.program_name).eq("degree", f.degree).maybeSingle();
+  const was = (known?.funding_signals ?? {}) as { english_moi_waiver?: string; grade?: unknown };
+  const grade = ruleIn(f.grade_required ?? "") ?? was.grade ?? null;
   const { data: program, error: perr } = await db
     .from("programs")
     .upsert(
@@ -180,9 +201,9 @@ export async function upsertProgram(f: ProgramFacts, sources: string[]) {
         degree: f.degree,
         url: f.program_url || null,
         stem_designated: f.stem_designated === "unknown" ? null : f.stem_designated === "yes",
-        test_policy: f.test_policy,
-        toefl_min: num(f.toefl_min),
-        ielts_min: num(f.ielts_min),
+        test_policy: f.test_policy === "unknown" && known?.test_policy ? known.test_policy : f.test_policy,
+        toefl_min: num(f.toefl_min) ?? known?.toefl_min ?? null,
+        ielts_min: band(f.ielts_min) ?? known?.ielts_min ?? null,
         tuition_usd: feeNumber(f.tuition_usd_total),
         duration_months: num(f.duration_months),
         app_fee_usd: num(f.app_fee_usd),
@@ -192,8 +213,9 @@ export async function upsertProgram(f: ProgramFacts, sources: string[]) {
           tuition_basis: f.tuition_basis,
           full_funding_realistic: f.full_funding_realistic,
           summary: f.funding_summary,
-          english_moi_waiver: f.english_moi_waiver,
+          english_moi_waiver: f.english_moi_waiver === "unknown" && was.english_moi_waiver ? was.english_moi_waiver : f.english_moi_waiver,
           english_notes: f.english_notes,
+          ...(grade ? { grade } : {}),
           test_notes: f.test_notes,
           post_study_work: f.post_study_work,
           ranking_note: f.ranking_note,
@@ -348,7 +370,13 @@ export const recon: Record<string, Handler> = {
     const profile = await getProfile(job.user_id);
     const db = admin();
     const { data: row } = await db.from("profiles").select("target_term").eq("id", job.user_id).single();
-    const { data: existing } = await db.from("applications").select("programs(name, schools(name))").eq("user_id", job.user_id);
+    const { data: existing } = await db.from("applications").select(`status, programs(${CHANCE_COLUMNS}, schools(name, country, region))`).eq("user_id", job.user_id);
+    // what their list has already, so the search makes up what it's short of (lib/chance)
+    const bands = countBands(
+      ((existing ?? []) as unknown as { status: string; programs: Parameters<typeof factsOf>[0] | null }[])
+        .filter((a) => a.programs && a.status !== "dropped" && a.programs.degree !== "Scholarship")
+        .map((a) => chanceOf(profile, factsOf(a.programs!), today()).band),
+    );
     const already = (existing ?? [])
       .map((a) => {
         const p = a.programs as unknown as { name: string; schools: { name: string } } | null;
@@ -370,7 +398,7 @@ ${profileBrief(profile, row?.target_term)}
 today is ${today()}. target intake: ${row?.target_term ?? "fall-2027"}.
 ${already.length ? `already on their list (don't repeat):\n${already.join("\n")}\n` : ""}
 find ${count} ${levelName(levelOf(profile))} programs in ${REGIONS[region]} that match their fields and degree types and respect their ADMISSION constraints (admissions tests, english route, deadlines). report funding signals, but don't filter on them.
-work top-down: roughly half from the region's top-ranked universities, then strong, then accessible. give each its ranking context and official url.
+${shortOf(bands)} say for each whether it's likely, possible or ambitious for this applicant, and why in one line. give each its official url, and its ranking if the page states one.
 finish with honest strategy notes for this region: which of their constraints cost them the most admits here, what would open more, and where post-admission funding pushes tend to work (e.g. schools known to reconsider merit aid or post assistantships after admission).`,
       maxSearches: 4,
       maxFetches: 2,
@@ -381,15 +409,15 @@ finish with honest strategy notes for this region: which of their constraints co
       agent: "recon",
       jobId: job.id,
       tier: "cheap",
-      promptVersion: "discover-parse-v2",
-      system: "turn research notes into structured data. only include programs the notes actually name. keep urls exactly as written; empty string when none. band: top = world top ~100 or a national flagship; strong = well-ranked below that; accessible = the rest.",
+      promptVersion: "discover-parse-v3",
+      system: "turn research notes into structured data. only include programs the notes actually name. keep urls exactly as written; empty string when none. chance: what the notes say about this applicant's chances there; \"possible\" when they don't say.",
       prompt: `research notes:\n${found.text}\n\nsources seen:\n${found.sources.join("\n")}`,
       schema: Candidates,
       maxTokens: 8000,
     });
 
-    const order = { top: 0, strong: 1, accessible: 2 } as const;
-    const picks = [...output.candidates].sort((a, b) => order[a.band] - order[b.band]).slice(0, count);
+    // likely, possible and ambitious by turns, so the first few to arrive are already a mix
+    const picks = mix(output.candidates, (c) => c.chance, count);
     const pl = job.payload as { first?: boolean; spread?: boolean; slot?: number; regions?: number };
     const firstRun = !!pl.first;
     const { data: tzRow } = pl.spread ? await db.from("profiles").select("timezone").eq("id", job.user_id).maybeSingle() : { data: null };
@@ -425,11 +453,13 @@ finish with honest strategy notes for this region: which of their constraints co
   "recon.research_program": async (job) => {
     const p = job.payload as ProgramPayload;
     // checking a programme costs a credit, once per job (a retry isn't charged again); programmes from the checked
-    // library (the free shortlist's fit checks) cost nothing (lib/credit-prices)
-    const paid = !p.library_id ? await chargeCheck(job.user_id, job.id) : null;
+    // library (the free shortlist's fit checks) cost nothing (lib/credit-prices). it's set aside while the check runs
+    const paid = !p.library_id ? await holdCheck(job.user_id, job.id) : null;
     if (paid === "none") throw new BudgetExceeded(NO_CREDITS_REASON, "research");
     // a check that took its credit runs even when that was the last one (lib/credit asPrepaid)
     const done = await (paid ? asPrepaid(() => researchProgram(job, p)) : researchProgram(job, p));
+    // a clear answer spends it. no programme found, or a rule that's still unknown after a second look, gives it back
+    if (paid) await (done.verdict === "skipped" || done.unknown?.length ? releaseCheck(job.user_id, job.id, done.applicationId) : settleCheck(job.user_id, job.id));
     if (p.asked) await tellAsked(job.user_id, job.id, done);
     return done;
   },
@@ -442,7 +472,7 @@ type ProgramPayload = {
   asked?: boolean; // they added it themselves and are waiting to hear, whichever way it went
 };
 
-type Checked = { verdict: string; reason?: string; tier?: string; applicationId?: string; school?: string; reasons?: string[] };
+type Checked = { verdict: string; unknown?: string[]; reason?: string; tier?: string; applicationId?: string; school?: string; reasons?: string[] };
 async function tellAsked(userId: string, jobId: string, r: Checked) {
   const on = !!r.applicationId && r.verdict !== "dropped";
   await notify({
@@ -497,7 +527,7 @@ ${profileBrief(profile, row?.target_term)}
 
 ${levelGuide(levelOf(profile))}
 
-find and report: degree type and length; ${programChecklist(levelOf(profile))}; admissions tests (GRE/GMAT/other) required, optional or waivable, and waiver rules; english requirements and whether a medium-of-instruction letter from ${undergrad} is accepted; application fee and fee waiver options; tuition; post-study work rights for internationals in that country; every application round with its date and whether it's the priority/scholarship round; every scholarship, assistantship or fellowship open to international students (and to ${profile.identity.citizenship ?? "their"} citizens specifically) in this program, with amounts; how to apply (portal). then judge this applicant's fit: one number from 1 to 10 (10: they meet everything it asks with room to spare; 5: something important is missing; 1: they can't be admitted), and in one line what they meet and what's missing. say "reach", "target" or "safety" only when the page shows how selective it is (its admission rate, or the grades and scores of the people it takes): otherwise say you don't know.\n${p.url ? "read the starting url first, then the fees, funding and how-to-apply pages it links to. search only for what those pages don't answer." : ""}`,
+find and report: degree type and length; ${programChecklist(levelOf(profile))}; admissions tests (GRE/GMAT/other) required, optional or waivable, and waiver rules; the lowest degree class, GPA or percentage it asks for, as written; english requirements and whether a medium-of-instruction letter from ${undergrad} is accepted; application fee and fee waiver options; tuition; post-study work rights for internationals in that country; every application round with its date and whether it's the priority/scholarship round; every scholarship, assistantship or fellowship open to international students (and to ${profile.identity.citizenship ?? "their"} citizens specifically) in this program, with amounts; how to apply (portal). then judge this applicant's fit: one number from 1 to 10 (10: they meet everything it asks with room to spare; 5: something important is missing; 1: they can't be admitted), and in one line what they meet and what's missing. say "reach", "target" or "safety" only when the page shows how selective it is (its admission rate, or the grades and scores of the people it takes): otherwise say you don't know.\n${p.url ? "read the starting url first, then the fees, funding and how-to-apply pages it links to. search only for what those pages don't answer." : ""}`,
       // the programme's own page is already known: read it (and the pages it links) and search once for what's missing
       maxSearches: p.url ? 1 : 2,
       maxFetches: 4,
@@ -509,7 +539,7 @@ find and report: degree type and length; ${programChecklist(levelOf(profile))}; 
       jobId: job.id,
       tier: "cheap",
       promptVersion: "program-parse-v2",
-      system: `turn research notes into structured program data. use only what the notes say. "unknown" or "" when the notes don't say. dates as YYYY-MM-DD; if a date has no year, assume the ${row?.target_term ?? "fall-2027"} cycle. fit judgement comes from the notes' assessment: fit_score is its number from 1 to 10, or "" when it gives none, and tier is "unknown" unless the notes show how selective the programme is. when admission is rolling with no closing date, add one deadline row with round "rolling admission", date "" and the intake.`,
+      system: `turn research notes into structured program data. use only what the notes say. "unknown" or "" when the notes don't say. dates as YYYY-MM-DD; if a date has no year, assume the ${row?.target_term ?? "fall-2027"} cycle. the programme's own fields (every _notes field, funding_summary, the rounds and the funding) hold what the school says and nothing about the applicant. fit judgement comes from the notes' assessment: fit_score is its number from 1 to 10, or "" when it gives none, and tier is "unknown" unless the notes show how selective the programme is. when admission is rolling with no closing date, add one deadline row with round "rolling admission", date "" and the intake.`,
       prompt: `${cached ? "stored program facts (judge fit for THIS applicant from them):" : "research notes:"}\n${found.text}${
         cached ? `\n\napplicant:\n${profileBrief(profile, row?.target_term)}` : ""
       }`,
@@ -520,6 +550,21 @@ find and report: degree type and length; ${programChecklist(levelOf(profile))}; 
     // a closing date set by the application system (UCAS for UK bachelor's courses) when the course pages gave none
     if (levelOf(profile) === "undergraduate")
       facts.deadlines = withSystemDeadlines(facts.deadlines, { school: facts.school_name, program: facts.program_name, country: facts.country, region: facts.region, term: row?.target_term ?? profile.goals.target_term ?? null });
+    // one more look for a rule the research didn't bring back, on the school's own pages and without a model (lib/page-read)
+    if (TRUSTED && stillUnknown(profile, asSettled(facts)).length) {
+      const site = [p.url, facts.program_url, inst?.website ?? "", inst?.domain ? `https://${inst.domain}` : ""].filter((u) => /^https?:/i.test(u));
+      const seen = await look({ name: facts.program_name || p.program, degree: facts.degree, url: facts.program_url || p.url || null, sources: found.sources, sites: site.map((u) => new URL(u).hostname), held: null }).catch(() => null);
+      const more = seen ? blanks({ ...facts, grade: ruleIn(facts.grade_required) }, seen) : null;
+      if (more) {
+        if (more.test_policy) facts.test_policy = more.test_policy;
+        if (more.english_moi_waiver) facts.english_moi_waiver = more.english_moi_waiver;
+        if (more.ielts_min) facts.ielts_min = String(more.ielts_min);
+        if (more.toefl_min) facts.toefl_min = String(more.toefl_min);
+        if (more.grade && seen?.grade) facts.grade_required = seen.grade.said;
+        facts.test_notes = noteOf(facts.test_notes, more.notes.test) ?? "";
+        facts.english_notes = noteOf(facts.english_notes, more.notes.english) ?? "";
+      }
+    }
     // named for what it is, or for what was asked: never saved as "" or "unknown" (lib/programme-name)
     if (!cached) {
       const names = namesFor({ school: facts.school_name, program: facts.program_name }, { school: p.school, program: p.program });
@@ -539,7 +584,7 @@ find and report: degree type and length; ${programChecklist(levelOf(profile))}; 
     }
     // facts reused from the shared store are not re-verified: writing them back would stamp them as checked today,
     // and a deadline that changed would never be looked at again
-    const { schoolId, programId } = cached ? { schoolId: cached.schoolId, programId: cached.programId } : await upsertProgram(facts, found.sources);
+    const { schoolId, programId } = cached ? { schoolId: cached.schoolId, programId: cached.programId } : await upsertProgram(facts, found.sources, profile);
     if (inst) await linkSchool(schoolId, inst).catch(() => {});
     const { verdict, reasons } = screen(profile, facts, today());
     // the deadline that applies to this applicant: their start, and the rounds open to someone with their passport
@@ -558,9 +603,12 @@ find and report: degree type and length; ${programChecklist(levelOf(profile))}; 
       reasoning: facts.fit_reasoning,
       context: { tier: facts.tier, fit: facts.fit_score, funding: facts.full_funding_realistic, reasons, sources: found.sources.slice(0, 10), cached: !!cached, registry: inst ? `${inst.registry}:${inst.registry_id}` : null },
     });
-    return { verdict, tier: facts.tier, applicationId: appId, school: facts.school_name, reasons };
+    // dropped is a clear answer whatever else is unknown
+    return { verdict, tier: facts.tier, applicationId: appId, school: facts.school_name, reasons, unknown: verdict === "dropped" ? [] : stillUnknown(profile, asSettled(facts)) };
   }
 }
+
+const asSettled = (f: ProgramFacts) => ({ test_policy: f.test_policy, english_moi_waiver: f.english_moi_waiver, ielts_min: f.ielts_min, toefl_min: f.toefl_min, deadlines: f.deadlines, country: f.country, region: f.region, program_name: f.program_name });
 
 // ---------------------------------------------------------------------------
 // scholarships: hunt by every eligibility hook in the profile, not just nationality
@@ -672,7 +720,7 @@ first list every eligibility hook you see in this profile. then search for schol
       kind: "external",
       amount_note: x.amount_note || null,
       deadline: iso(x.deadline),
-      eligibility: x.requirements || null,
+      eligibility: schoolOnly(x.requirements, ownWords(profile, [x.name, x.sponsor])),
       intl_eligible: x.intl_eligible === "unknown" ? null : x.intl_eligible === "yes",
       url: x.url || null,
       verified_at: new Date().toISOString(),
@@ -730,6 +778,6 @@ async function cachedProgramNotes(school: string, program: string, libraryId?: s
     [sch, prog] = [s, p];
   }
   const { data: funding } = await db.from("funding_opportunities").select("name, kind, amount_note, intl_eligible, deadline, url, eligibility").eq("program_id", prog.id);
-  const text = JSON.stringify({ school: sch, program: prog, funding: funding ?? [] });
+  const text = JSON.stringify({ school: sch, program: asStored(prog), funding: (funding ?? []).map((x) => ({ ...x, eligibility: schoolOnly(x.eligibility as string | null) })) });
   return { text, sources: (prog.source_urls as string[]) ?? [], schoolId: sch.id as string, programId: prog.id as string };
 }

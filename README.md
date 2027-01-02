@@ -12,9 +12,10 @@ runbook is [scripts/funding/README.md](scripts/funding/README.md).
 
 ## strategy: admissions first
 
-1. **get as many good admits as possible.** recon searches each region you pick from its top-ranked
-   universities down, and only holds a programme back for things that block admission (a required test
-   you won't take, english proof you can't meet, closed deadlines). funding is shown, never used as a filter.
+1. **get as many good admits as possible.** recon searches each region you pick for a balanced list: about a third
+   likely, a third possible and a third ambitious for you, judged on your grades, english, tests and money. it only
+   holds a programme back for things that block admission (a required test you won't take, english proof you can't
+   meet, closed deadlines).
 2. **then work every admit for money.** the closer agent goes after merit reconsideration, assistantships posted after
    admission, departmental awards, competing offers, and outside scholarships matched to the applicant's own hooks
    (field, employers, awards, ventures, region, citizenship). the funding catalog (below) is matched first.
@@ -25,7 +26,8 @@ runbook is [scripts/funding/README.md](scripts/funding/README.md).
 |---|---|---|
 | core | schema, autonomy policy, job queue, agent runtime, event log, tests | live |
 | intake | doc upload, extraction, the profile interview, one-tap "sharpen your matches" cards, and every profile line answered or changed by hand on the profile page (no AI needed) | live |
-| recon | instant matches from the checked library, then shortlist research; one rule for which deadline is yours, rechecked every night | live |
+| recon | instant matches from the checked library, then shortlist research; each programme is likely, possible or ambitious for you, with the reason in words instead of a score (`lib/chance.ts`, no model); one rule for which deadline is yours, rechecked every night. a check that can't settle the test rule, the closing date or the english proof gives its credit back | live |
+| schools' own pages | read again without a model, every week for what closes within 60 days and every month for the rest: what they ask for, and whether the closing date we show is still printed. only a page whose dates have moved goes to a small model call (under $5 a month) (`lib/page-read.ts`) | live; what's read only fills blanks once `TRUSTED` is on |
 | writing | a plan that looks for the school's own question first, a few questions to the applicant, then the writer and the red team; tailored CVs that can only use the applicant's own facts | live |
 | closer | fee waivers, post-admission funding, outreach; sends through the applicant's Gmail | live |
 | the applicant's account | each school's form is found while the essays are being written, and the applicant makes their account there: the link, their email and a password that fits the site's rules, in two minutes. no model is asked, so it goes on while the AI is paused | live |

@@ -70,7 +70,7 @@ const home: T.Home = {
   decisions: [],
   agents: { count: 3, tasks: 3, paused: false, pausedAt: null, down: false, lines },
   finding: null,
-  fresh: { programmes: [{ id: "harbourview", school: hb, programme: "Management in Analytics", fit: 8, deadline: "2027-02-15" }], awards: [{ id: "aldermere", name: "Aldermere Scholarship", amount: "Full costs", deadline: "2027-01-06" }], upcoming: 3 },
+  fresh: { programmes: [{ id: "harbourview", school: hb, programme: "Management in Analytics", fit: 8, chance: { band: "likely", line: "You meet the grade and English rules." }, deadline: "2027-02-15" }], awards: [{ id: "aldermere", name: "Aldermere Scholarship", amount: "Full costs", deadline: "2027-01-06" }], upcoming: 3 },
   deadlines: [due(ht, "2026-12-29", "packet_approved"), due(kb, "2026-12-31", "ready_for_review"), due(co, "2027-01-03", "preparing"), due(as, "2027-01-11", "preparing"), due(ri, "2027-01-22", "packet_approved")],
   journey: { stage: "apply", label: "Apply", title: "Writing and signing", done: 3, total: 10 },
   move: null,
@@ -398,7 +398,7 @@ const receipt: T.Receipt = {
 };
 
 // ---- shortlist ----
-const match = (school: School, programme: string, degree: string, fit: number, date: string, usd: number, o: Partial<T.Match> = {}): T.Match => ({ id: school.id, programId: `p-${school.id}`, school, region: null, programme, degree, status: "shortlisted", tier: null, fit, deadline: { date, days: days(date), note: null }, tuition: { usd, per: "year" }, funding: null, noEnglishTest: true, freeToApply: false, own: false, check: null, checks: 0, line: null, ...o });
+const match = (school: School, programme: string, degree: string, fit: number, date: string, usd: number, o: Partial<T.Match> = {}): T.Match => ({ id: school.id, programId: `p-${school.id}`, school, region: null, programme, degree, status: "shortlisted", tier: null, fit, chance: { band: "likely", line: "You meet the grade and English rules.", few: false, parts: [{ topic: "grades", state: "met", title: "Your grades are enough", detail: "They ask for a GPA of 3.0. Yours: 3.6 out of 4." }, { topic: "english", state: "met", title: "Your IELTS 7.5 is enough", detail: "They ask for 7." }, { topic: "test", state: "met", title: "No GRE or GMAT", detail: null }, { topic: "money", state: "open", title: "Full funding", detail: "We haven't found any here yet." }] }, deadline: { date, days: days(date), note: null }, tuition: { usd, per: "year" }, funding: null, noEnglishTest: true, freeToApply: false, own: false, check: null, checks: 0, line: null, ...o });
 const mHb = match(hb, "Management in Analytics", "Master of Management", 8, "2027-02-15", 31_000, { funding: "likely", region: "canada" });
 const award = (id: string, name: string, sponsor: string, amount: string, deadline: string, o: Partial<T.Award> = {}): T.Award => ({ id, name, sponsor, amount, countries: [], levels: ["masters"], deadline, days: days(deadline), fit: null, status: null, label: "Not started", applicationId: null, won: null, ...o });
 const awards: T.Award[] = [

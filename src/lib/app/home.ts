@@ -6,6 +6,7 @@ import { decisionOf, inOrder, type DecisionRow } from "@/lib/app/decide";
 import { brief, daysLeft, essayCount, firstNameOf, initialsOf, schoolBook, todayIso, type ArtRow, type Book, type School } from "@/lib/app/shared";
 import { aiStatus } from "@/lib/ai-health";
 import { billingState } from "@/lib/billing";
+import { CHANCE_COLUMNS, chanceOf, factsOf, type Chance, type ChanceFacts } from "@/lib/chance";
 import type { Task } from "@/lib/today";
 import { loadToday } from "@/lib/today-data";
 import { firstThing, homeTurns, waitingList, type WaitApp, type WaitItem } from "@/lib/waiting";
@@ -15,6 +16,9 @@ import { doorOf, type DoorState } from "@/lib/open-door";
 import { dashboardNudge } from "@/lib/nudge";
 import { loadProfile } from "@/lib/profile";
 import { describe, actorLabel } from "@/lib/activity";
+
+// the word and the reason, without the parts a list has no room for
+const wordOf = (c: Chance): Pick<Chance, "band" | "line"> => ({ band: c.band, line: c.line });
 
 // Home, and what stands behind it. homeData reads it once; homeView words it for a phone, and the website's own page
 // (lib/home-data, then lib/home-screen) words it for a browser
@@ -200,7 +204,7 @@ export async function homeData(auth: Auth, snooze: number | null = null) {
     loadToday(uid).catch(() => null),
     aiStatus().catch(() => ({ down: false, since: null })),
     billingState(uid).catch(() => null),
-    sb.from("applications").select("id, fit_score, target_deadline, created_at, programs(name, degree, tuition_usd, schools(id, name, city, country))").gte("created_at", since).in("status", ["shortlisted", "researching"]).order("fit_score", { ascending: false, nullsFirst: false }).limit(20),
+    sb.from("applications").select(`id, fit_score, target_deadline, created_at, programs(${CHANCE_COLUMNS}, schools(id, name, city, country, region))`).gte("created_at", since).in("status", ["shortlisted", "researching"]).order("fit_score", { ascending: false, nullsFirst: false }).limit(20),
     sb.from("user_funding").select("id, created_at, funding_opportunities(name, amount_note, deadline)").gte("created_at", since).limit(20),
     sb.from("jobs").select("id", { count: "exact", head: true }).eq("agent", "recon").eq("task", "research_program").eq("status", "queued").gt("run_at", new Date(now.getTime() + 15 * 60_000).toISOString()),
     shortlistRun(sb, now),
@@ -262,9 +266,9 @@ export async function homeData(auth: Auth, snooze: number | null = null) {
     agents: { count: lines.length, tasks: work.count, paused, pausedAt: (cords.data?.[0]?.created_at as string | undefined) ?? null, down: ai.down, lines: lines.slice(0, 4) },
     finding: run,
     fresh: {
-      programmes: ((freshApps.data ?? []) as unknown as { id: string; fit_score: number | null; target_deadline: string | null; programs: { name: string; degree: string | null; tuition_usd: number | null; schools: Parameters<Book["of"]>[0] } | null }[])
+      programmes: ((freshApps.data ?? []) as unknown as { id: string; fit_score: number | null; target_deadline: string | null; programs: (Omit<ChanceFacts, "school"> & { schools: Parameters<Book["of"]>[0] & { region?: string | null } }) | null }[])
         .filter((a) => a.programs && a.programs.degree !== "Scholarship")
-        .map((a) => ({ id: a.id, school: book.of(a.programs!.schools), programme: a.programs!.name.split(" (")[0], fit: a.fit_score == null ? null : Number(a.fit_score), deadline: a.target_deadline })),
+        .map((a) => ({ id: a.id, school: book.of(a.programs!.schools), programme: a.programs!.name.split(" (")[0], fit: a.fit_score == null ? null : Number(a.fit_score), chance: wordOf(chanceOf(profile, factsOf(a.programs!), today)), deadline: a.target_deadline })),
       awards: ((freshAwards.data ?? []) as unknown as { id: string; funding_opportunities: { name: string; amount_note: string | null; deadline: string | null } | null }[]).filter((x) => x.funding_opportunities).map((x) => ({ id: x.id, name: x.funding_opportunities!.name, amount: x.funding_opportunities!.amount_note, deadline: x.funding_opportunities!.deadline })),
       upcoming: later.count ?? 0,
     },

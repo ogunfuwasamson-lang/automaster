@@ -15,6 +15,7 @@ import { runnerWaitWhy } from "@/lib/portal-progress";
 import { MAIL_AGENT, REPORT_AGENT, pooled } from "@/lib/mail-batch";
 import { aiDown } from "@/lib/ai-health";
 import { FREE_WORK } from "@/lib/free-work";
+import { releaseCheck } from "@/lib/wallet";
 import { PAUSED } from "@/lib/requeue";
 
 
@@ -40,6 +41,11 @@ export async function drain(worker: string, max = 5, only: "runner" | "whatsapp"
   return parallel > 0 ? pooled(list, parallel, run) : Promise.all(list.map(run));
 }
 
+// a programme's check that won't finish: what it set aside goes back (lib/wallet)
+const creditBack = async (job: Job) => {
+  if (job.agent === "recon" && job.task === "research_program") await releaseCheck(job.user_id, job.id).catch(() => 0);
+};
+
 // the agents that work on one application (planning, essays, reviews, fee waivers, the portal)
 const APPLICATION_AGENTS = new Set(["strategist", "writer", "redteam", "closer", "runner"]);
 
@@ -53,6 +59,7 @@ async function runOne(job: Job, general: boolean): Promise<{ id: string; ok: boo
       const { data: cords } = await db.from("ripcords").select("scope_kind, scope_value").eq("user_id", job.user_id).eq("active", true);
       if ((cords ?? []).some((c) => c.scope_kind === "all" || (c.scope_kind === "agent" && c.scope_value === job.agent))) {
         await db.from("jobs").update({ status: "cancelled", last_error: PAUSED, finished_at: new Date().toISOString() }).eq("id", job.id);
+        await creditBack(job);
         return { id: job.id, ok: false, error: "paused" };
       }
     }
@@ -129,6 +136,7 @@ async function runOne(job: Job, general: boolean): Promise<{ id: string; ok: boo
       return { id: job.id, ok: false, error: "billing: waiting for api credit" };
     }
     const dead = job.attempts >= job.max_attempts;
+    if (dead) await creditBack(job);
     await db
       .from("jobs")
       .update({

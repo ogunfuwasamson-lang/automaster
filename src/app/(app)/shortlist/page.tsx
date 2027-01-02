@@ -9,17 +9,21 @@ import { userPlan } from "@/lib/budget";
 import { inviteCode, shareProps } from "@/lib/share-data";
 import { Empty, Notice, PageHeader } from "@/components/ui/page";
 import { Filters } from "@/components/ui/chip";
+import { Balance } from "@/components/apps/chance";
 import { ProgrammeCard } from "@/components/apps/programme-card";
+import { balanceLine, countBands, type Band } from "@/lib/chance";
 import { AwardCard } from "@/components/apps/award-card";
 import { ShareAsk } from "@/components/growth/share-school";
 import { AutoRefresh, AutoScholarships, Preferences, ReconButton, ScholarshipButton } from "./controls";
+import { AskFirst } from "./ask";
 import { StrategyNotes } from "./notes";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Shortlist" };
 
+const KINDS: Band[] = ["likely", "possible", "ambitious"];
 type View = "shortlisted" | "checking" | "scholarships" | "dropped";
-type Search = { region?: string; view?: string; level?: string; country?: string };
+type Search = { region?: string; view?: string; level?: string; country?: string; kind?: string };
 
 // the programmes and scholarships they could start, checked against official pages. the same list as in the phone apps
 // (lib/app/explore); one programme is at /shortlist/<id>
@@ -40,7 +44,7 @@ export default async function Shortlist({ searchParams }: { searchParams: Promis
   const finding = list.finding, lookingForAwards = !!looking?.length;
 
   const here = (m: { region: string | null }) => !sp.region || m.region === sp.region;
-  // one whose date has passed goes last, whatever it scored
+  // one whose date has passed goes last, however likely it was
   const late = (m: { deadline: { days: number | null } }) => Number(m.deadline.days !== null && m.deadline.days < 0);
   const inOrder = <T extends { deadline: { days: number | null } }>(xs: T[]) => [...xs].sort((a, b) => late(a) - late(b));
   const programmes = {
@@ -67,6 +71,12 @@ export default async function Shortlist({ searchParams }: { searchParams: Promis
   const countries = [...new Set(list.awards.flatMap((a) => a.countries))].sort((a, b) => countryName(a).localeCompare(countryName(b)));
   const awards = list.awards.filter((a) => (!sp.level || a.levels.includes(sp.level)) && (!sp.country || a.countries.includes(sp.country)));
   const shown = view === "scholarships" ? [] : programmes[view].filter(here);
+  // what's likely first. without their grades nothing can be said about any: that's asked once, above the list
+  const bands = countBands(shown.map((m) => m.chance.band)), judged = view !== "dropped" && bands.likely + bands.possible + bands.ambitious > 0;
+  const kind = judged && KINDS.includes(sp.kind as Band) && bands[sp.kind as Band] ? (sp.kind as Band) : null;
+  const cards = kind ? shown.filter((m) => m.chance.band === kind) : shown;
+  const balance = judged ? balanceLine(bands) : null;
+  const asks = view === "dropped" ? [] : shown.flatMap((m) => m.chance.parts.flatMap((x) => (x.ask ? [x.ask] : [])));
   const anything = list.programmes.length + list.dropped.length > 0;
 
   // what the agents learned about each place, newest first
@@ -156,13 +166,22 @@ export default async function Shortlist({ searchParams }: { searchParams: Promis
           <Empty thing="medal" title="No scholarships yet" body="Your agents look for funding that fits your profile, and where you're from." action={<ScholarshipButton running={lookingForAwards} size="lg" />} />
         )
       ) : shown.length ? (
-        <ul className="grid gap-x-5 gap-y-8 md:grid-cols-2 lg:grid-cols-3 lg:gap-y-10">
-          {shown.map((m) => (
-            <li key={m.id}>
-              <ProgrammeCard m={m} />
-            </li>
-          ))}
-        </ul>
+        <div className="space-y-7 lg:space-y-9">
+          {asks.includes("grades") || asks.includes("funding") ? <AskFirst only={["grades", "funding", "budget"]} /> : null}
+          {judged && (
+            <div>
+              <Balance counts={bands} on={kind} href={(k) => href(view, { region: sp.region, kind: k ?? undefined })} />
+              {balance && <p className="mt-3 max-w-[66ch] px-1 text-[16.5px] leading-[1.45]">{balance} Choose Find more, and your agents look for those first.</p>}
+            </div>
+          )}
+          <ul className="grid gap-x-5 gap-y-8 md:grid-cols-2 lg:grid-cols-3 lg:gap-y-10">
+            {cards.map((m) => (
+              <li key={m.id}>
+                <ProgrammeCard m={m} />
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : !anything && !finding ? (
         <Empty thing="telescope" title="Find where you fit" body="Your agents read the schools' own pages for deadlines, fees, tests and funding. It takes a few minutes for each place." action={<ReconButton running={false} hasRows={false} size="lg" />} />
       ) : (

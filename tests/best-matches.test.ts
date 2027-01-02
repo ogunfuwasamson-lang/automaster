@@ -4,37 +4,37 @@ import { matchesNudge, rankNudges, TEMPLATES } from "@/lib/whatsapp-rules";
 import { emailHtml } from "@/lib/email-layout";
 
 const today = "2026-12-29";
-const prog = (p: Partial<BestProgramme>): BestProgramme => ({ id: "a1", name: "MSc Public Health", school: "University of Leeds", country: "United Kingdom", deadline: "2027-01-15", fit: null, funding: null, ...p });
+const prog = (p: Partial<BestProgramme>): BestProgramme => ({ id: "a1", name: "MSc Public Health", school: "University of Leeds", country: "United Kingdom", deadline: "2027-01-15", band: null, funding: null, ...p });
 const award = (a: Partial<BestAward>): BestAward => ({ id: "f1", name: "Stipendium Hungaricum 2027/2028", sponsor: "Government of Hungary", deadline: "2027-02-01", opens: null, full: true, amountUsd: null, covers: ["tuition", "stipend"], who: "For citizens of Ethiopia and some other countries.", score: 9, ...a });
 
 describe("the two programmes", () => {
-  it("takes the best fit at two different schools, and never one about to close", () => {
+  it("takes the likeliest at two different schools, and never one about to close", () => {
     const rows = [
-      prog({ id: "late", school: "Closing", deadline: "2026-12-31", fit: 99 }),
-      prog({ id: "low", school: "Low fit", fit: 40 }),
-      prog({ id: "top", school: "Top", fit: 92 }),
-      prog({ id: "top2", school: "top", name: "MSc Epidemiology", fit: 90 }),
-      prog({ id: "second", school: "Second", fit: 80 }),
+      prog({ id: "late", school: "Closing", deadline: "2026-12-31", band: "likely" }),
+      prog({ id: "low", school: "Long way", band: "ambitious" }),
+      prog({ id: "top", school: "Top", band: "likely" }),
+      prog({ id: "top2", school: "top", name: "MSc Epidemiology", band: "likely" }),
+      prog({ id: "second", school: "Second", band: "possible" }),
     ];
     expect(pickProgrammes(rows, today).map((r) => r.id)).toEqual(["top", "second"]);
   });
-  it("keeps the library's own order when nothing has a score, with a known date first", () => {
+  it("keeps the library's own order when nothing can be judged, with a known date first", () => {
     const rows = [prog({ id: "x", school: "X", deadline: null }), prog({ id: "y", school: "Y" }), prog({ id: "z", school: "Z" })];
     expect(pickProgrammes(rows, today).map((r) => r.id)).toEqual(["y", "z"]);
   });
   it("puts one with time to apply before one that suits as well but closes within two weeks", () => {
-    const rows = [prog({ id: "soon", school: "Soon", deadline: "2027-01-08", fit: 85 }), prog({ id: "b", school: "B", deadline: "2027-01-31", fit: 84 }), prog({ id: "c", school: "C", deadline: "2027-02-15", fit: 80 })];
+    const rows = [prog({ id: "soon", school: "Soon", deadline: "2027-01-08", band: "possible" }), prog({ id: "b", school: "B", deadline: "2027-01-31", band: "possible" }), prog({ id: "c", school: "C", deadline: "2027-02-15", band: "possible" })];
     expect(pickProgrammes(rows, today).map((r) => r.id)).toEqual(["b", "c"]);
-    // far the better match still leads, and one that closes soon beats having nothing
-    expect(pickProgrammes([...rows, prog({ id: "best", school: "Best", deadline: "2027-01-09", fit: 99 })], today).map((r) => r.id)).toEqual(["b", "best"]);
+    // a likelier one still leads, and one that closes soon beats having nothing
+    expect(pickProgrammes([...rows, prog({ id: "best", school: "Best", deadline: "2027-01-09", band: "likely" })], today).map((r) => r.id)).toEqual(["best", "b"]);
     expect(pickProgrammes(rows.slice(0, 1), today).map((r) => r.id)).toEqual(["soon"]);
   });
   it("knows one university by both of its names", () => {
-    const rows = [prog({ id: "a", school: "TU Delft", fit: 90 }), prog({ id: "b", school: "Delft University of Technology", fit: 89 }), prog({ id: "c", school: "Lund University", fit: 60 })];
+    const rows = [prog({ id: "a", school: "TU Delft", band: "likely" }), prog({ id: "b", school: "Delft University of Technology", band: "likely" }), prog({ id: "c", school: "Lund University", band: "possible" })];
     expect(pickProgrammes(rows, today).map((r) => r.id)).toEqual(["a", "c"]);
   });
   it("puts one whose date the school confirms before one we only think closes then", () => {
-    const rows = [prog({ id: "a", school: "A", fit: 80, deadline: "2027-02-01", sure: false }), prog({ id: "b", school: "B", fit: 78, deadline: "2027-02-01" }), prog({ id: "c", school: "C", fit: 77, deadline: "2027-02-01", form: true })];
+    const rows = [prog({ id: "a", school: "A", band: "possible", deadline: "2027-02-01", sure: false }), prog({ id: "b", school: "B", band: "possible", deadline: "2027-02-01" }), prog({ id: "c", school: "C", band: "possible", deadline: "2027-02-01", form: true })];
     expect(pickProgrammes(rows, "2026-12-30").map((r) => r.id)).toEqual(["b", "a"]);
   });
   it("says to go by a date just read on the school's page when their own list still shows another", () => {
@@ -48,7 +48,7 @@ describe("the two programmes", () => {
     );
   });
   it("puts one with no tuition to pay ahead of one that suits as well", () => {
-    const rows = [prog({ id: "fee", school: "A", fit: 82 }), prog({ id: "other", school: "B", fit: 81 }), prog({ id: "free", school: "University of Potsdam", fit: 78, free: true, funding: "No tuition to pay, only a contribution each semester" })];
+    const rows = [prog({ id: "fee", school: "A", band: "possible" }), prog({ id: "other", school: "B", band: "possible" }), prog({ id: "free", school: "University of Potsdam", band: "possible", free: true, funding: "No tuition to pay, only a contribution each semester" })];
     expect(pickProgrammes(rows, today).map((r) => r.id)).toEqual(["free", "fee"]);
   });
   it("offers a second one at the same school only when there's nothing else", () => {

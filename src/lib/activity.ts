@@ -30,6 +30,8 @@ const LABELS: Record<string, string> = {
   "program.dropped": "dropped a programme",
   "free.library_shortlist": "put checked programmes on your shortlist",
   "application.deadline_changed": "updated a deadline",
+  "credits.check_returned": "gave you a credit back: the school's pages didn't answer everything",
+  "library.dates_updated": "updated a programme's closing dates from its own page",
   "scholarship.started": "started a scholarship application",
   "references.requested": "drafted a request to a referee",
   "advice.destinations": "suggested more countries to study in",

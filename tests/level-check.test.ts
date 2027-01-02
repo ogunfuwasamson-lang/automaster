@@ -36,7 +36,7 @@ describe("a level that doesn't fit the degree", () => {
     expect(levelDoubt(p(null, [e("Bachelor of Arts", "2025-06")]), today)).toBeNull();
   });
   it("is said in the email, in both its forms, and nowhere when there's no doubt", () => {
-    const b: Best = { first: "Ada", awards: [], setup: false, programmes: [{ id: "a1", name: "BSc Economics", school: "University of Leeds", country: "United Kingdom", deadline: "2027-01-29", fit: 80, funding: null }] };
+    const b: Best = { first: "Ada", awards: [], setup: false, programmes: [{ id: "a1", name: "BSc Economics", school: "University of Leeds", country: "United Kingdom", deadline: "2027-01-29", band: "possible", funding: null }] };
     const doubt = levelDoubt(p("undergraduate", [e("Bachelor of Arts", "2025-06")]), today);
     const said = JSON.stringify(bestEmail({ ...b, doubt }, today, "https://tryivyward.com").blocks);
     expect(said).toContain("Is an undergraduate place what you want?");
