@@ -1,8 +1,9 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Mic, Volume2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { useDictation } from "@/components/ui/use-dictation";
 
 const sentence = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 
@@ -11,21 +12,13 @@ const sentence = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 type Feedback = { good: string; improve: string; risk: string } | null;
 type Turn = { q: string; a?: string; fb?: Feedback };
 
-type Rec = { start: () => void; stop: () => void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onend: (() => void) | null; lang: string; interimResults: boolean };
-
 export function PracticeChat({ kind, applicationId, title }: { kind: "visa" | "school"; applicationId: string | null; title: string }) {
   const [session, setSession] = useState<string | null>(null);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [answer, setAnswer] = useState("");
   const [busy, setBusy] = useState(false);
   const [summary, setSummary] = useState<string | null>(null);
-  const [listening, setListening] = useState(false);
-  const rec = useRef<Rec | null>(null);
-  const [canListen, setCanListen] = useState(false);
-  useEffect(() => {
-    const w = window as unknown as { SpeechRecognition?: new () => Rec; webkitSpeechRecognition?: new () => Rec };
-    setCanListen(!!(w.SpeechRecognition ?? w.webkitSpeechRecognition));
-  }, []);
+  const { can: canListen, listening, toggle: listen } = useDictation((said) => setAnswer((x) => `${x} ${said}`.trim()));
 
   const speak = (text: string) => {
     try {
@@ -49,24 +42,6 @@ export function PracticeChat({ kind, applicationId, title }: { kind: "visa" | "s
     });
     if (json.done) setSummary(json.summary ?? "");
     setAnswer("");
-  }
-
-  function listen() {
-    const w = window as unknown as { SpeechRecognition?: new () => Rec; webkitSpeechRecognition?: new () => Rec };
-    const R = w.SpeechRecognition ?? w.webkitSpeechRecognition;
-    if (!R) return;
-    if (listening) {
-      rec.current?.stop();
-      return;
-    }
-    const r = new R();
-    r.lang = "en-US";
-    r.interimResults = false;
-    r.onresult = (e) => setAnswer((x) => `${x} ${Array.from(e.results).map((res) => res[0].transcript).join(" ")}`.trim());
-    r.onend = () => setListening(false);
-    rec.current = r;
-    setListening(true);
-    r.start();
   }
 
   if (!turns.length)

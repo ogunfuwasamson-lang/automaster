@@ -15,6 +15,8 @@ import { emailHtml } from "@/lib/email-layout";
 import { sendSystem, systemMailReady } from "@/lib/mailer";
 import { ensureAiWorks, isOutage } from "@/lib/ai-health";
 import { yourTurn } from "@/lib/portal-progress";
+import { FORMS } from "@/lib/essay-questions";
+import { essayWaiting } from "@/lib/essay-ask";
 import { counted } from "@/lib/caught";
 import { cleanSchool } from "@/lib/match-rules";
 
@@ -319,10 +321,11 @@ async function lastActive(userId: string): Promise<string | null> {
 // (lib/whatsapp-rules PreNudge). each piece is a small query; a failure leaves that piece out
 async function preNudgeFor(userId: string, apps: { status: string }[], next: string | null, tz: string, now: Date): Promise<PreNudge> {
   const school = (r: { programs?: unknown }) => cleanSchool((r.programs as { schools?: { name?: string } } | null)?.schools?.name ?? "your school");
-  const [{ data: stuck }, { count: parked }, { data: fresh }] = await Promise.all([
+  const [{ data: stuck }, { count: parked }, { data: fresh }, essay] = await Promise.all([
     db().from("applications").select("id, target_deadline, runner_mode, runner_note, runner_state, programs(schools(name))").eq("user_id", userId).eq("status", "packet_approved").eq("runner_status", "needs_you").order("target_deadline", { ascending: true, nullsFirst: false }).limit(5),
     db().from("jobs").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("status", "queued").ilike("last_error", "budget:%credits%"),
     db().from("applications").select("id, submitted_at, programs(schools(name))").eq("user_id", userId).in("status", ["submitted", "under_review"]).gte("submitted_at", new Date(now.getTime() - 3 * 86_400_000).toISOString()).order("submitted_at", { ascending: false }).limit(1),
+    essayWaiting(userId, now.toISOString().slice(0, 10)),
   ]);
   let credits = (parked ?? 0) > 0;
   // a checkout they opened in the last week that never completed, and nothing bought since (founder, 6 dec 2026:
@@ -346,7 +349,7 @@ async function preNudgeFor(userId: string, apps: { status: string }[], next: str
       credits = true;
       continue;
     }
-    const { count: open } = await db().from("portal_questions").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("application_id", a.id).eq("status", "open");
+    const { count: open } = await db().from("portal_questions").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("application_id", a.id).eq("status", "open").or(FORMS);
     // a check to pass in the live browser; a site that refuses cloud browsers outright needs their Chrome (a step)
     const check = a.runner_mode === "cloud" && !/refuses cloud browsers/i.test(note) && (reason === "captcha" || /live browser|bot check|captcha|robot|human/i.test(note));
     form = { appId: a.id as string, school: school(a), kind: open ? "questions" : check ? "check" : "step", count: open ?? 0, deadline: (a.target_deadline as string | null) ?? null };
@@ -360,7 +363,7 @@ async function preNudgeFor(userId: string, apps: { status: string }[], next: str
   // their best matches, emailed in the last few days: the same four things here (lib/best-matches)
   const { data: told } = await db().from("events").select("context").eq("user_id", userId).eq("action", "matches.sent").gte("created_at", new Date(now.getTime() - 4 * 86_400_000).toISOString()).order("created_at", { ascending: false }).limit(1).maybeSingle();
   const best = (told?.context as unknown as PreNudge["best"]) ?? null;
-  return { form, credits, submitted: f ? { appId: f.id as string, school: school(f) } : null, weekly: week ? { week: localDay, ...week } : null, best };
+  return { form, essay, credits, submitted: f ? { appId: f.id as string, school: school(f) } : null, weekly: week ? { week: localDay, ...week } : null, best };
 }
 
 // a template Meta hasn't been sent goes for its review by itself, once (it used to wait for someone to press the button

@@ -13,23 +13,6 @@ export function withinLimit(text: string, limit: number | null): { ok: boolean; 
   return { ok: true, words, note: "" };
 }
 
-export const MAX_ROUNDS = 2; // two passes catch most issues; a third rarely pays for itself
-
-export type Verdict = "pass" | "revise";
-
-// the loop stops when the red team passes it with no unsupported claims and it fits the limit,
-// or after MAX_ROUNDS so the user isn't kept waiting on perfection.
-export function nextStep(args: {
-  round: number;
-  verdict: Verdict;
-  unsupportedClaims: number;
-  fits: boolean;
-}): "ready" | "revise" {
-  if (args.round >= MAX_ROUNDS) return "ready";
-  if (args.verdict === "pass" && args.unsupportedClaims === 0 && args.fits) return "ready";
-  return "revise";
-}
-
 // phrases that make admissions readers (and ai detectors) wince. the red team gets this list.
 export const CLICHES = [
   "ever since i was a child",

@@ -52,9 +52,9 @@ empty `304`.
 | path | what it draws |
 | --- | --- |
 | `home`, `journey`, `updates`, `agents` | the first screen, the map of the whole way, what happened, who's working on what |
-| `applications`, `applications/{id}` | the passes, each with how far it has got (`steps`: which of the five, and how much of it), and how many wait because a school's site turns automated browsers away (`blocked`); one application, with its essays, documents, fee, questions and form |
+| `applications`, `applications/{id}` | the passes, each with how far it has got (`steps`: which of the five, and how much of it), and how many wait because a school's site turns automated browsers away (`blocked`); one application, with its essays (`asks`: questions to answer before it's written; `lines`: lines that aren't in their profile), documents, fee, questions (`essay` when the agents ask it, not the school) and form |
 | `applications/{id}/packet`, `/plan`, `/record` | what they read before signing, with what would stop a signature (`left` essays unread, `basics` every form asks for, `closed` when its round has closed, `noEssays` when there are none to read: "none", or "unsure" where the school's pages didn't settle it, and then `approve_packet` needs `noEssay: true` once they've looked), so the phone says so before it asks for a fingerprint; the angle behind the essays; what the school received |
-| `essays/{id}`, `drafts/{id}` | one essay; one letter, with what sending it costs |
+| `essays/{id}`, `drafts/{id}` | one essay, with its check: `claims` (lines that aren't in their profile: it can't be approved until they're changed or out), `strong` (false when it's true but could be stronger) and `cut` (lines the agents took out); one letter, with what sending it costs |
 | `messages`, `messages/{id}` | the talks with schools; one of them |
 | `shortlist`, `programmes/{id}`, `scholarships/{id}` | what fits, and why; a programme also has every round its page prints (`rounds`) |
 | `move` | offers first; then money, visa, travel, the city |

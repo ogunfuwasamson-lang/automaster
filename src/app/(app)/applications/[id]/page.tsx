@@ -31,6 +31,7 @@ import { applicantOf, pickDeadline, standing } from "@/lib/deadline";
 import { closedNow } from "@/lib/deadline-check";
 import { windowLine } from "@/lib/decision-watch";
 import { noEssays } from "@/lib/no-essays";
+import { ESSAY, essayIn, theirTurn, waitsForThem } from "@/lib/essay-questions";
 import { basicsToAsk } from "@/lib/form-basics";
 import type { PortalDetails } from "@/lib/portal-fields";
 import { CREDITS } from "@/lib/credit-prices";
@@ -132,7 +133,7 @@ export default async function ApplicationPage({
     // portal questions this application is waiting on (missing table before its migration: none)
     admin()
       .from("portal_questions")
-      .select("id, question, options, field_type")
+      .select("id, question, options, field_type, sheet_key")
       .eq("user_id", auth.user.id)
       .eq("application_id", id)
       .eq("status", "open")
@@ -201,6 +202,7 @@ export default async function ApplicationPage({
       artifactId?: string;
       versionId?: string;
     };
+    if (waitsForThem(pl)) return false; // a draft that waits for their answers: the agents aren't at work on it
     return (
       pl.applicationId === id ||
       essays.some(
@@ -265,6 +267,9 @@ export default async function ApplicationPage({
     sending: allMsgs.filter((m) => m.status === "scheduled").length,
   };
 
+  // what a school's form asks, and what the agents ask before they write (lib/essay-ask)
+  const essayAsks = (asked ?? []).filter((q) => q.field_type === ESSAY);
+  const formAsks = (asked ?? []).filter((q) => q.field_type !== ESSAY);
   const essayData: EssayData[] = essays.map((e) => {
     const cur =
       e.artifact_versions.find((v) => v.version === e.current_version) ?? null;
@@ -280,6 +285,7 @@ export default async function ApplicationPage({
       critique: (cur?.critique ?? null) as EssayData["critique"],
       marks: marksOf(cur?.content ?? "", cur?.critique as Critique | null),
       approved: !!cur?.user_approved_at,
+      asked: essayAsks.filter((q) => essayIn(q.sheet_key as string | null) === e.id).length,
       versions: e.artifact_versions.length,
       working: busy.some((j) => {
         const pl = (j.payload ?? {}) as {
@@ -332,19 +338,21 @@ export default async function ApplicationPage({
   const art = ART[at.look];
   const pieces = essayData.filter((e) => e.kind !== "video_or_interview");
   const approved = pieces.filter((e) => e.approved).length, left = pieces.length - approved;
-  const ready = pieces.filter((e) => !e.approved && e.critique?.status === "ready").length;
-  const questions = (asked ?? []).map((q) => toAsk({ id: q.id as string, question: q.question as string, options: (q.options as string[]) ?? [], field_type: q.field_type as string | null, school: short, application_id: id }));
+  const ready = pieces.filter((e) => !e.approved && theirTurn(e.critique)).length;
+  const askHere = (q: NonNullable<typeof asked>[number]) => toAsk({ id: q.id as string, question: q.question as string, options: (q.options as string[]) ?? [], field_type: q.field_type as string | null, school: short, application_id: id });
+  const questions = formAsks.map(askHere);
+  const waiting = questions.length + essayAsks.length;
   const signed = app.status === "packet_approved";
   const before = ["preparing", "ready_for_review", "packet_approved"].includes(app.status);
   // the school has answered, or they've let it go: no papers to add and no steps left here. a yes carries on in Your move
   const decided = ["admitted", "accepted", "rejected", "declined", "withdrawn"].includes(app.status);
   const gone = before && (!!closed || (days !== null && days < 0));
-  const turn = turnOf({ status: app.status, runnerStatus: app.runner_status, reason: rs.reason ?? null, note: app.runner_note, paused: runPaused, essaysTotal: pieces.length, essaysApproved: approved, essaysReady: ready, closed: gone });
+  const turn = turnOf({ status: app.status, runnerStatus: app.runner_status, reason: rs.reason ?? null, note: app.runner_note, paused: runPaused, essaysTotal: pieces.length, essaysApproved: approved, essaysReady: ready, closed: gone, asked: waiting });
   const words = formWords({ runnerStatus: app.runner_status ?? "idle", reason: rs.reason ?? null, school: short, fee: p.app_fee_usd, sentence: portalLine, stages: portalStages(portalView), ours, paused: runPaused, pausedAll, resting: !!rs.resting && app.runner_status === "ready" });
-  const headline = signed && !questions.length && !gone ? words.heading : headlineFor({ status: app.status, essays: pieces.length, left, ready, questions: questions.length, line: turn.text, school: short, planning: strategizing, closed: gone });
-  const sub = signed ? (questions.length ? "Answer, and your agents carry on with the form." : words.line) : sent && !["admitted", "accepted"].includes(app.status) ? windowLine({ status: app.status, level: me ? levelOf(me) : "masters", submittedAt: app.submitted_at, deadline: app.target_deadline }, today) : lineFor(app.status, portalView, turn.text, pieces.length, left, short);
+  const headline = signed && !questions.length && !gone ? words.heading : headlineFor({ status: app.status, essays: pieces.length, left, ready, questions: waiting, line: turn.text, school: short, planning: strategizing, closed: gone });
+  const sub = signed ? (questions.length ? "Answer, and your agents carry on with the form." : words.line) : sent && !["admitted", "accepted"].includes(app.status) ? windowLine({ status: app.status, level: me ? levelOf(me) : "masters", submittedAt: app.submitted_at, deadline: app.target_deadline }, today) : lineFor(app.status, portalView, turn.text, pieces.length, left, short, waiting);
   // once it's signed, the box right under this one has the button
-  const act = signed || gone ? null : actionFor({ id, url: app.portal_url ?? p.url, status: app.status, reason: rs.reason ?? null, who: turn.who, ready, left, asked: questions.length, closed: gone });
+  const act = signed || gone ? null : actionFor({ id, url: app.portal_url ?? p.url, status: app.status, reason: rs.reason ?? null, who: turn.who, ready, left, asked: waiting, closed: gone });
   const toRead = app.status === "ready_for_review" && left > 0;
   const programme = p.name.split(" (")[0];
 
@@ -423,6 +431,14 @@ export default async function ApplicationPage({
               </div>
             )}
             {questions.length > 0 && <QuestionsCard one title={`${short} is asking`} questions={questions} />}
+            {essayAsks.length > 0 && (
+              <QuestionsCard
+                title={essayAsks.length === 1 ? "One question for your essay" : "A few questions for your essay"}
+                note="Your agents write from your answers, so the essay is about you."
+                questions={essayAsks.map(askHere)}
+                under={Object.fromEntries(essayAsks.map((q) => [q.id as string, essays.length > 1 ? (essays.find((e) => e.id === essayIn(q.sheet_key as string | null))?.title ?? null) : null]))}
+              />
+            )}
 
             {["packet_approved", "submitted"].includes(app.status) && (
               <div id="portal" className="scroll-mt-24">
@@ -452,7 +468,7 @@ export default async function ApplicationPage({
                   resting={!!rs.resting && app.runner_status === "ready"}
                   isAdmin={isAdmin}
                   signupUrl={signupUrl}
-                  questions={(asked ?? []).map((q) => q.question as string)}
+                  questions={formAsks.map((q) => q.question as string)}
                   mailConnected={mailOk}
                   pageSaid={[...new Set([...(rs.debug?.errors ?? []), ...(rs.debug?.complaints ?? [])].map((x) => x.trim()).filter((x) => x.length > 8))]}
                 />
@@ -549,6 +565,7 @@ export default async function ApplicationPage({
                   runnerStatus: ours ? "running" : app.runner_status,
                   runnerNote: portalLine,
                   openQuestions: questions.length,
+                  essayQuestions: essayAsks.length,
                   fee: p.app_fee_usd,
                   waiver: app.fee_waiver_status,
                   deadline: app.target_deadline,

@@ -15,6 +15,7 @@ import { isSignWord, isStop, maskEmail, newCode, sameNumber } from "@/lib/whatsa
 import * as F from "@/lib/whatsapp-flow";
 import { tuitionText } from "@/lib/tuition";
 import { cleanSchool } from "@/lib/match-rules";
+import { essayFor } from "@/lib/school-name";
 
 // starting on WhatsApp and everything after it (founder, 26 nov 2026: "build all"): sign-up with an email code, the
 // setup questions, the shortlist in the chat, starting an application, files, the quick form questions, and the
@@ -643,11 +644,12 @@ async function setCard(phone: string, userId: string, flow: Flow | null, card: s
   await saveFlow(phone, flow?.step ?? "done", { ...(flow?.state ?? { linked: true }), card }, userId);
 }
 
-type CardLike = { id: string | null; question: string; options: string[]; kind: "choice" | "search" | "yes_no" | "date" | "text"; school?: string | null; why?: string | null; topic?: string | null };
+type CardLike = { id: string | null; question: string; options: string[]; kind: "choice" | "search" | "yes_no" | "date" | "text"; school?: string | null; why?: string | null; topic?: string | null; essay?: boolean };
 function cardOut(c: CardLike, lead?: string): F.Out {
-  const head = [lead, c.topic ? `*${c.topic}*` : c.school ? `*${c.school}*` : null, c.question, c.why ? `_${c.why}_` : null].filter(Boolean).join("\n");
+  const topic = c.topic ?? (c.essay ? essayFor(cleanSchool(c.school ?? "")) : c.school);
+  const head = [lead, topic ? `*${topic}*` : null, c.question, c.why ? `_${c.why}_` : null].filter(Boolean).join("\n");
   const out = F.askOut(head, c, (_o, i) => F.cardId(c.id!, i), F.cardId(c.id!, "skip"));
-  return out.kind === "text" ? { kind: "text", body: `${head}\n\nType your answer, or type *skip*.` } : out;
+  return out.kind === "text" ? { kind: "text", body: `${head}\n\n${c.essay ? "Type it in your own words" : "Type your answer"}, or type *skip*.` } : out;
 }
 
 async function sendCard(userId: string, phone: string, lead?: string): Promise<string> {
@@ -660,7 +662,7 @@ async function sendCard(userId: string, phone: string, lead?: string): Promise<s
     return "no cards";
   }
   await setCard(phone, userId, flow, s.card.id);
-  await send(phone, cardOut(s.card, lead ?? `${s.left} quick question${s.left === 1 ? "" : "s"} for your forms. Here's the first:`));
+  await send(phone, cardOut(s.card, lead ?? (s.card.source === "essay" ? "Before your agents write:" : `${s.left} quick question${s.left === 1 ? "" : "s"} for your forms. Here's the first:`)));
   return "card";
 }
 
@@ -808,6 +810,11 @@ export async function signInLink(userId: string, next = "/dashboard"): Promise<s
 export async function mirror(userId: string, m: { text: string; key?: string }): Promise<boolean> {
   const { data: c } = await db().from("whatsapp_contacts").select("phone, status, last_inbound_at").eq("user_id", userId).maybeSingle();
   if (!c?.phone || c.status !== "active" || !c.last_inbound_at || Date.now() - Date.parse(c.last_inbound_at as string) > 23.5 * 3600_000) return false;
+  // questions before an essay: the first one, here, where they can answer it
+  if (/^essay-(questions|more):/.test(m.key ?? "")) {
+    await sendCard(userId, c.phone as string, F.waText(m.text).split("\n").slice(0, 2).join("\n"));
+    return true;
+  }
   // the shortlist is ready: the list itself, not a link to it
   if (m.key?.startsWith("shortlist-ready:") && (await sendShortlist(userId, c.phone as string))) return true;
   // an application is written: the PDF to read and the Sign button, not a link to the website

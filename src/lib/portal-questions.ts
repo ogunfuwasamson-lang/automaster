@@ -14,6 +14,7 @@ import { profileBrief } from "@/lib/profile";
 import { detailsBrief, type PortalDetails } from "@/lib/portal-fields";
 import { runStructured } from "@/lib/llm";
 import { acceptInferred, answerable, Inferred, INFER_SYSTEM, inferPrompt } from "@/lib/profile-answers";
+import { ESSAY, essayIn, FORMS } from "@/lib/essay-questions";
 
 export { notForApplicant } from "@/lib/question-filter";
 import { notForApplicant } from "@/lib/question-filter";
@@ -46,7 +47,7 @@ export function matchOption(value: string, options: string[]): string | null {
 export async function recordQuestions(userId: string, applicationId: string, questions: PortalQuestion[] | undefined) {
   if (!questions?.length) return 0;
   const db = admin();
-  const { data: past, error } = await db.from("portal_questions").select("qkey, question, status, answer").eq("user_id", userId).limit(2000);
+  const { data: past, error } = await db.from("portal_questions").select("qkey, question, status, answer").eq("user_id", userId).or(FORMS).limit(2000);
   if (error) return 0; // table not there yet
   const have = new Set((past ?? []).filter((x) => x.status === "open").map((x) => x.qkey));
   const triedBefore = new Set((past ?? []).filter((x) => x.status === "answered").map((x) => x.qkey));
@@ -107,7 +108,7 @@ export async function recordQuestions(userId: string, applicationId: string, que
   if (!asked) return 0;
   await logEvent({ userId, actor: "agent:runner", action: "runner.questions", applicationId, context: { count: asked } });
   // one notice for all of them, pointing at the card where they can be answered with a tap
-  const { count } = await db.from("portal_questions").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("status", "open");
+  const { count } = await db.from("portal_questions").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("status", "open").or(FORMS);
   const n = count ?? asked;
   await notify({ userId, key: "portal-questions", kind: "setup", urgent: true, title: `Your schools are asking ${n} question${n === 1 ? "" : "s"}`, body: "An application form is paused until they're answered. Most take one tap.", href: "/dashboard#questions", actionLabel: "Answer them" }).catch(() => {});
   return asked;
@@ -129,16 +130,18 @@ async function fromProfile(userId: string, applicationId: string, profile: Await
   return acceptInferred(output, questions, `${brief}\n${details}\n${school}`);
 }
 
+// what a school's form waits for comes first, then the essays, the school that closes soonest first
 export async function openQuestions(userId: string): Promise<OpenQuestion[]> {
   const { data, error } = await admin()
     .from("portal_questions")
-    .select("id, question, options, field_type, sheet_key, application_id, applications(programs(schools(name)))")
+    .select("id, question, options, field_type, sheet_key, application_id, applications(target_deadline, programs(schools(name)))")
     .eq("user_id", userId)
     .eq("status", "open")
     .order("created_at")
-    .limit(20);
+    .limit(40);
   if (error) return [];
-  return (data ?? []).map((r) => ({
+  const turn = (r: { field_type: string | null; applications: unknown }) => (r.field_type === ESSAY ? ((r.applications as { target_deadline?: string | null } | null)?.target_deadline ?? "9999") : "");
+  return [...(data ?? [])].sort((a, b) => turn(a).localeCompare(turn(b))).map((r) => ({
     id: r.id,
     question: r.question,
     options: (r.options as string[]) ?? [],
@@ -157,6 +160,13 @@ export async function answerQuestion(userId: string, id: string, answer: string 
   if (!q || q.status !== "open") return false;
   const value = (answer ?? "").trim().slice(0, 2000);
   await db.from("portal_questions").update({ status: value ? "answered" : "dismissed", answer: value || null, answered_at: new Date().toISOString() }).eq("id", id);
+  // for an essay: kept as their story, in their words, and the essay is written once they're done. never a form's answer
+  const essay = essayIn(q.sheet_key as string | null);
+  if (essay) {
+    const { essayAnswered } = await import("@/lib/essay-ask");
+    await essayAnswered(userId, essay, q.question as string, value);
+    return true;
+  }
   if (!value) {
     await clearNoticeIfDone(userId);
     await carryOnIfAnswered(userId, q.application_id as string | null);
@@ -181,7 +191,7 @@ export async function answerQuestion(userId: string, id: string, answer: string 
 async function carryOnIfAnswered(userId: string, applicationId: string | null) {
   if (!applicationId) return;
   const db = admin();
-  const { count } = await db.from("portal_questions").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("application_id", applicationId).eq("status", "open");
+  const { count } = await db.from("portal_questions").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("application_id", applicationId).eq("status", "open").or(FORMS);
   if (count) return;
   const { data: app } = await db.from("applications").select("status, runner_status").eq("id", applicationId).maybeSingle();
   if (app?.status !== "packet_approved" || !["needs_you", "failed"].includes(app.runner_status as string)) return;
@@ -191,6 +201,6 @@ async function carryOnIfAnswered(userId: string, applicationId: string | null) {
 }
 
 async function clearNoticeIfDone(userId: string) {
-  const { count } = await admin().from("portal_questions").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("status", "open");
+  const { count } = await admin().from("portal_questions").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("status", "open").or(FORMS);
   if (!count) await resolve(userId, "portal-questions").catch(() => {});
 }

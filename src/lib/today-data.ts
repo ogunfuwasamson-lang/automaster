@@ -11,11 +11,13 @@ import { journeyMap, type JourneyMap } from "@/lib/journey-map";
 import { VERIFIED } from "@/lib/admission-rules";
 import { usStudyBlocked } from "@/lib/us-visa-suspension";
 import { cleanSchool } from "@/lib/match-rules";
+import { essayWaiting } from "@/lib/essay-ask";
+import { counted } from "@/lib/caught";
 
 // everything today's task looks at, for one applicant (the dashboard and the morning email)
 export async function loadToday(userId: string): Promise<{ task: Task | null; journey: Journey; map: JourneyMap; input: TodayInput; move?: import("@/lib/move-data").MoveData | null }> {
   const db = admin();
-  const [{ data: prof }, { data: docs }, { data: apps }, { data: mail }, { data: verified }, { data: marks }] = await Promise.all([
+  const [{ data: prof }, { data: docs }, { data: apps }, { data: mail }, { data: verified }, { data: marks }, essay] = await Promise.all([
     db.from("profiles").select("profile, portal_details").eq("id", userId).single(),
     db.from("documents").select("kind").eq("user_id", userId),
     db.from("applications").select("id, status, target_deadline, runner_status, aid_offered, programs(name, degree, schools(name, country))").eq("user_id", userId).not("status", "in", "(dropped,withdrawn)").limit(300),
@@ -23,6 +25,7 @@ export async function loadToday(userId: string): Promise<{ task: Task | null; jo
     db.from("outcomes").select("application_id").eq("user_id", userId).eq("label", VERIFIED),
     // the journey's ticks (api/journey) and the steps that tick themselves, oldest first so the latest wins
     db.from("events").select("action, application_id, context").eq("user_id", userId).in("action", ["journey.step", "scholarships.school_checked"]).order("created_at", { ascending: true }).limit(2000),
+    essayWaiting(userId).catch(counted("essayWaiting", null)),
   ]);
   const details = (prof?.portal_details ?? {}) as PortalDetails;
   const profile = loadProfile(prof?.profile);
@@ -62,6 +65,7 @@ export async function loadToday(userId: string): Promise<{ task: Task | null; jo
     story: story ? { open: story.next.length } : null,
     nextChapter: quick ? { id: quick.chapter.id, title: quick.chapter.title, open: quick.next.length } : null,
     appDoc,
+    essay,
     sharpenOpen: sharpenState(profile, (details as Record<string, string | undefined>).passport_country ?? null).open.length,
   };
   const ok = new Set((verified ?? []).map((v) => v.application_id as string));

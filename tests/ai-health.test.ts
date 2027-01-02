@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { z } from "zod";
-import { repairEnums, thinkingFor } from "@/lib/llm";
+import { olderModel, repairEnums, settingsFor } from "@/lib/llm";
 import { isAccountError } from "@/lib/ai-health";
 import { isBillingError } from "@/lib/jobs";
 
@@ -64,9 +64,23 @@ describe("a region the list doesn't have", () => {
 
 describe("the thinking setting per model", () => {
   it("never sends opus the setting it refuses", () => {
-    expect(thinkingFor("claude-opus-5-5", undefined)).toEqual({});
-    expect(thinkingFor("claude-opus-5-5", "high")).toEqual({ thinking: { type: "adaptive" } });
-    expect(thinkingFor("claude-sonnet-5-5", undefined)).toEqual({ thinking: { type: "between_tools" } });
-    expect(thinkingFor("claude-haiku-5-5", "high")).toEqual({});
+    expect(settingsFor("claude-opus-5-5")).toEqual({ thinking: {}, effort: {}, room: 0 });
+    expect(settingsFor("claude-opus-5-5", "high")).toMatchObject({ thinking: { thinking: { type: "adaptive" } }, effort: { effort: "high" } });
+    expect(settingsFor("claude-sonnet-5-5")).toMatchObject({ thinking: { thinking: { type: "between_tools" } }, effort: {} });
+    expect(settingsFor("claude-haiku-5-5", "high")).toEqual({ thinking: {}, effort: {}, room: 0 });
+  });
+  // 5.6 always thinks, and answers "off" with an error: every essay would have gone to the model before it
+  it("always lets the newest ones think, with room for it", () => {
+    for (const model of ["claude-sonnet-5-6", "claude-opus-5-6"]) {
+      expect(settingsFor(model)).toEqual({ thinking: { thinking: { type: "adaptive" } }, effort: { effort: "low" }, room: 6000 });
+      expect(settingsFor(model, "medium")).toEqual({ thinking: { thinking: { type: "adaptive" } }, effort: { effort: "medium" }, room: 12_000 });
+    }
+  });
+  it("lets the model before answer when a new one won't take the request, and never for an empty account", () => {
+    expect(olderModel("claude-sonnet-5-6", { status: 400, message: "not supported for this model" })).toBe("claude-sonnet-5-5");
+    expect(olderModel("claude-opus-5-6", { status: 404, message: "model not found" })).toBe("claude-opus-5-5");
+    expect(olderModel("claude-opus-5-6", { status: 529, message: "overloaded" })).toBeNull();
+    expect(olderModel("claude-sonnet-5-5", { status: 400, message: "not supported" })).toBeNull();
+    expect(olderModel("claude-opus-5-6", Object.assign(new Error("400 Your credit balance is too low to access the Anthropic API."), { status: 400 }))).toBeNull();
   });
 });

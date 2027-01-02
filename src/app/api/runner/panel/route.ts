@@ -3,6 +3,7 @@ import * as z from "zod/v4";
 import { createHash } from "node:crypto";
 import { admin } from "@/lib/supabase/admin";
 import { loadApp, loadSheet, runnerUser } from "@/lib/runner";
+import { ESSAY } from "@/lib/essay-questions";
 import { answerQuestion, openQuestions, notForApplicant } from "@/lib/portal-questions";
 import { logEvent } from "@/lib/events";
 import { learn } from "@/lib/school-memory";
@@ -50,7 +51,7 @@ export async function GET(req: NextRequest) {
 
   // the panel: what the agents are waiting on for this application, and the newest version of the extension
   const application = req.nextUrl.searchParams.get("application");
-  const qs = (await openQuestions(uid)).filter((q) => !application || q.application_id === application);
+  const qs = (await openQuestions(uid)).filter((q) => q.field_type !== ESSAY && (!application || q.application_id === application)); // beside a form: what it asks
   return NextResponse.json({ latest: EXTENSION_VERSION, questions: qs.map((q) => ({ id: q.id, question: q.question, options: q.options, school: q.school })) }, { headers: { "cache-control": "no-store" } });
 }
 

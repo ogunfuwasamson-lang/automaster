@@ -10,6 +10,11 @@ describe("whose turn it is", () => {
     expect(turnOf(a({ status: "ready_for_review", essaysApproved: 1 }))).toEqual({ who: "you", text: "read and approve 1 essay" });
     expect(turnOf(a({ status: "ready_for_review", essaysApproved: 2 }))).toEqual({ who: "you", text: "sign it" });
   });
+  it("the applicant's while an essay waits for their answers, before any reading", () => {
+    expect(turnOf(a({ asked: 3 }))).toEqual({ who: "you", text: "answer 3 questions for your essay" });
+    expect(turnOf(a({ asked: 1, essaysReady: 1 }))).toEqual({ who: "you", text: "answer 1 question for your essay" });
+    expect(turnOf(a({ asked: 1, status: "ready_for_review", essaysApproved: 2 }))).toEqual({ who: "you", text: "sign it" });
+  });
   it("says what the form needs, and never blames the applicant for our problems", () => {
     expect(turnOf(a({ status: "packet_approved", runnerStatus: "needs_you", reason: "missing" }))).toEqual({ who: "you", text: "add a few details" });
     expect(turnOf(a({ status: "packet_approved", runnerStatus: "needs_you", reason: "stuck" })).who).toBe("agents");

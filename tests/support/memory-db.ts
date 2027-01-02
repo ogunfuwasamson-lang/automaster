@@ -42,7 +42,14 @@ export function memoryDb(tables: Record<string, Row[]>, serial: string[] = []) {
       lt: (k: string, v: unknown) => (tests.push((r) => cmp(get(r, k), v) < 0), q),
       lte: (k: string, v: unknown) => (tests.push((r) => cmp(get(r, k), v) <= 0), q),
       ilike: (k: string, v: string) => (tests.push((r) => new RegExp(`^${v.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/%/g, ".*")}$`, "i").test(String(get(r, k) ?? ""))), q),
-      or: () => q,
+      like: (k: string, v: string) => (tests.push((r) => new RegExp(`^${v.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/%/g, ".*")}$`).test(String(get(r, k) ?? ""))), q),
+      contains: (k: string, v: Row) => (tests.push((r) => Object.entries(v).every(([key, want]) => JSON.stringify((get(r, k) as Row | null)?.[key]) === JSON.stringify(want))), q),
+      // only the one that leaves out a kind of question (lib/portal-questions FORMS); any other is taken as met
+      or: (s: string) => {
+        const not = s?.match(/^field_type\.is\.null,field_type\.neq\.(\w+)$/)?.[1];
+        if (not) tests.push((r) => r.field_type !== not);
+        return q;
+      },
       order: (k: string, o?: { ascending?: boolean }) => ((sort = { k, up: o?.ascending !== false }), q),
       limit: (m: number) => ((max = m), q),
       range: () => q,

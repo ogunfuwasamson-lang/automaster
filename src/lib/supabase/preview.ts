@@ -101,17 +101,40 @@ const withState = <T extends object>(a: T, st: Record<string, unknown>) => ({ ..
 // which stage of the signed-in pages to show (AM_PREVIEW_STAGE). nothing set: applications under way.
 //   start, cv: a list and nothing started; cv: no papers and few credits either.  finding, none: no list yet, or none found
 //   quiet: nothing waits for them.  paused: they paused everything.  down: the agents rest on our side
+//   essays: questions before one essay, a line in another that isn't in the profile, one for last year's question
 //   offers, move: after an admission (0041), two offers to choose between, or one accepted and the move under way
-const STAGES = ["start", "cv", "finding", "none", "quiet", "paused", "down", "offers", "move"] as const;
+const STAGES = ["start", "cv", "finding", "none", "quiet", "paused", "down", "essays", "offers", "move"] as const;
 type Stage = (typeof STAGES)[number];
 const STAGE: Stage | null = STAGES.find((x) => x === process.env.AM_PREVIEW_STAGE) ?? null;
 const NEW = STAGE === "start" || STAGE === "cv" || STAGE === "finding" || STAGE === "none"; // nothing started
+
+// an essay with one thing in its last check changed
+const piece = (title: string, version: number, o: { prompt?: string; limit?: number | null; text?: string; critique?: Record<string, unknown>; approved?: boolean } = {}) => {
+  const a = art("essay", title, !!o.approved, version);
+  const [v] = a.artifact_versions;
+  return { ...a, prompt: o.prompt ?? a.prompt, word_limit: o.limit === undefined ? a.word_limit : o.limit, artifact_versions: version ? [{ ...v, content: o.text ?? v.content, critique: { ...v.critique, ...o.critique } }] : [] };
+};
+const ESSAYS = [
+  piece("Why Questrom", 0, { prompt: "What do you want to do after your MBA, and why is Questrom the right place to prepare for it? (500 words)" }),
+  piece("Leadership", 2, {
+    prompt: "Tell us about a time you led people through a change. (400 words)",
+    limit: 400,
+    text: "In 2023 our biggest merchants stopped answering our calls. I took three colleagues to Alaba market and we sat in their shops for a week.\n\nI trained 40 agents in one weekend. We rewrote the sign-up form on a shop counter, with the owners correcting us, and by the end of the month they were signing each other up.",
+    critique: { status: "blocked", unsupported_claims: ["“I trained 40 agents in one weekend.” We have 12 agents in your profile."], lines: ["I trained 40 agents in one weekend."], issues: [] },
+  }),
+  piece("Career goals", 3, {
+    prompt: "Last year's question. This year's isn't out yet. What are your short-term and long-term career goals? (300 words)",
+    limit: 300,
+    critique: { strong: false, cut: ["We won the national fintech award in 2022."], issues: [{ severity: "low", issue: "the ending is abrupt", fix: "close on what you will build after the programme" }] },
+  }),
+  piece("Optional essay", 2, { prompt: "Is there anything else we should know? (200 words)", limit: 200, critique: { strong: true, issues: [] }, approved: true }),
+];
 
 const UNDER_WAY = [
   withState(app("a1", { name: "University of Edinburgh", country: "United Kingdom" }, "MSc Finance and Technology", "packet_approved", 7, "needs_you", "add your country of birth in Profile, under Details for application forms, then choose Try again"), { reason: "missing", portal: { ok: true }, signedIn: true, formPages: ["a"] }),
   app("a2", { name: "Rice University, Jones School", country: "United States" }, "MBA, Full-time", "ready_for_review", 9),
   withState(app("a3", { name: "University of Toronto, Rotman", country: "Canada" }, "Master of Financial Risk Management", "packet_approved", 12, "needs_you", "this portal blocks cloud browsers. Open the live browser to get past the check yourself, or let it run in your Chrome"), { reason: "blocked", portal: { ok: true } }),
-  app("a4", { name: "Boston University Questrom", country: "United States" }, "Full-time MBA", "preparing", 20, "idle", null, [art("essay", "Why Questrom", false), art("short_answer", "Leadership", true)]),
+  app("a4", { name: "Boston University Questrom", country: "United States" }, "Full-time MBA", "preparing", 20, "idle", null, STAGE === "essays" ? ESSAYS : [art("essay", "Why Questrom", false), art("short_answer", "Leadership", true)]),
   withState(app("a5", { name: "Imperial College Business School", country: "United Kingdom" }, "MSc Innovation, Entrepreneurship and Management", "packet_approved", 31, "running"), { portal: { ok: true }, signedIn: true, formPages: ["a", "b", "c"], stepOf: { at: 4, of: 7 }, uploads: ["cv"] }),
   // stopped on our side: the applicant sees "Ivyward is working on…", the operator gets the note
   withState(app("a9", { name: "HEC Montréal", country: "Canada" }, "MSc Global Supply Chain Management", "packet_approved", 25, "needs_you", "can't find the next step on this page; open the portal and move to the next section"), { reason: "stuck", portal: { ok: true }, signedIn: true, formPages: ["a", "b"] }),
@@ -361,6 +384,12 @@ if (STAGE === "finding")
     { id: "j1", status: "done", agent: "recon", task: "discover", created_at: ago(9), run_at: ago(9), result: { regions: ["canada", "uk", "us"] } },
     ...Array.from({ length: 12 }, (_, n) => ({ id: `jr${n}`, status: n < 4 ? "done" : "queued", agent: "recon", task: "research_program", payload: {}, last_error: null, created_at: ago(5), run_at: ago(5) })),
   ];
+if (STAGE === "essays") {
+  const applications = { status: "preparing", target_deadline: day(20), programs: { name: "Full-time MBA", degree: "MBA", schools: { name: "Boston University Questrom" } } };
+  TABLES.portal_questions = ["Which merchant from your years at Paystack do you still think about, and what happened with them?", "What did you try that didn't work, and what did you do next?", "What made you look at Questrom, and not another school in Boston?"].map((question, n) => ({ id: `q${n}`, user_id: "u1", application_id: "a4", question, field_type: "essay", options: [], sheet_key: "essay:Why Questrom-essay", status: "open", created_at: ago(90), applications }));
+  TABLES.jobs = [...TABLES.jobs, { id: "jh", status: "queued", agent: "writer", task: "draft", payload: { artifactId: "Why Questrom-essay", round: 1, hold: true }, run_at: new Date(Date.now() + 2 * 86_400_000).toISOString(), last_error: null, created_at: ago(90) }];
+  TABLES.notifications = [{ id: "n0", kind: "setup", dedupe_key: "essay-questions:a4", title: "3 short questions before your Boston essay", body: "Your agents write from your answers, so the essay is about you. A few lines for each is enough, and your first draft comes after.", href: "/applications/a4#questions", action_label: "Answer them", urgent: true, created_at: ago(90), read_at: null, resolved_at: null }, ...TABLES.notifications];
+}
 if (STAGE === "paused") TABLES.ripcords = [{ id: "r1", active: true, scope_kind: "all", created_at: ago(60 * 24 * 4) }];
 if (STAGE === "down") TABLES.billing_settings = [{ key: "ai_tripped_at", value: ago(60) }, { key: "ai_probe_ok_at", value: ago(60 * 24 * 13) }];
 
@@ -478,8 +507,10 @@ class Query implements PromiseLike<{ data: unknown; count: number | null; error:
   like(col: string, v: string) {
     return this.ilike(col, v);
   }
-  or() {
-    return this;
+  // only the one that leaves out questions asked for an essay (lib/portal-questions FORMS)
+  or(q = "") {
+    const not = q.match(/^field_type\.is\.null,field_type\.neq\.(\w+)$/)?.[1];
+    return not ? this.filter((r) => r.field_type !== not) : this;
   }
   gte() {
     return this;

@@ -1,4 +1,5 @@
 import { inSentence } from "@/lib/doc-checklist";
+import { answering } from "@/lib/essay-questions";
 
 // "today's task": the one small thing that moves an applicant closest to their first submission, and the path
 // there as steps. the dashboard leads with it and the morning email names it. pure, so both agree.
@@ -14,6 +15,7 @@ export interface TodayInput {
   sharpenOpen?: number; // "sharpen your matches" questions left (lib/sharpen)
   // the application being prepared with the nearest deadline that's still missing documents (lib/doc-checklist)
   appDoc?: { appId: string; school: string; deadline: string | null; label: string; missing: number } | null;
+  essay?: { appId: string; school: string; count: number; deadline: string | null } | null; // an essay that waits for their answers (lib/essay-ask)
 }
 
 export interface Task {
@@ -76,6 +78,11 @@ export function todaysTask(i: TodayInput, today = new Date().toISOString().slice
       // founder, 30 nov 2026: 104 of 147 new accounts never uploaded anything; many applicants have no CV yet
       alt: { href: `/dashboard?chat=open&say=${encodeURIComponent(NO_CV_PROMPT)}`, label: "No CV? Answer a few questions instead" },
     };
+  // an essay waits for what only they can say. nothing is written until they answer, or a few days have passed
+  if (i.essay) {
+    const q = i.essay, one = q.count === 1;
+    return { id: `ask:${q.appId}`, title: `Answer ${one ? "one question" : `${q.count} questions`} for your ${short(q.school)} essay`, why: "Your agents write it from your answers, so it's about you. A few lines for each is enough.", minutes: answering(q.count), href: `/applications/${q.appId}#questions`, cta: one ? "Answer it" : "Answer them" };
+  }
   const preparing = i.apps.some((a) => PREPARING.includes(a.status));
   // the facts that decide which programmes and scholarships fit, before anything for the forms
   if (i.sharpenOpen && i.sharpenOpen > 0)

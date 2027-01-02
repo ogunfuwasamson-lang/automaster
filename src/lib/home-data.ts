@@ -84,6 +84,7 @@ export async function loadHome(auth: Auth, o: { snooze: number | null; read?: st
   const asks = inOrder(mine[0] ?? null, mine.slice(1), d.decisions, today);
 
   // ---- their applications ----
+  const asked = new Map(d.now.rows.map((r) => [r.id, r.questions ?? 0]));
   const apps = d.now.apps.map((a): HomeApp => {
     const e = essayCount(a.artifacts);
     const v = { status: a.status, runnerStatus: a.runner_status, reason: a.runner_state?.reason ?? null, note: a.runner_note };
@@ -93,7 +94,7 @@ export async function loadHome(auth: Auth, o: { snooze: number | null; read?: st
       school: book.of(a.programs.schools),
       programme: cleanName(a.programs.name) || null,
       status: a.status,
-      turn: turnOf({ ...v, paused: !!a.runner_state?.paused, essaysTotal: e.total, essaysApproved: e.done, essaysReady: a.status === "preparing" ? e.ready : 0, closed: days !== null && days < 0 }).who,
+      turn: turnOf({ ...v, paused: !!a.runner_state?.paused, essaysTotal: e.total, essaysApproved: e.done, essaysReady: a.status === "preparing" ? e.ready : 0, closed: days !== null && days < 0, asked: asked.get(a.id) ?? 0 }).who,
       day: a.target_deadline,
       days,
       sent: a.submitted_at?.slice(0, 10) ?? null,

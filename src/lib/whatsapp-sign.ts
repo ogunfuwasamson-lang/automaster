@@ -9,6 +9,7 @@ import { approvePacket, askForChrome, NON_ESSAY } from "@/lib/approve-packet";
 import { sendButtons, sendDocument, sendList, sendText } from "@/lib/whatsapp";
 import { signOfferText } from "@/lib/whatsapp-rules";
 import { counted } from "@/lib/caught";
+import { dropHeld } from "@/lib/essay-ask";
 
 // reading and signing a written application in WhatsApp (founder, 30 nov 2026: 7 applications sat written and
 // unsigned, because signing meant reading a long page on a phone and being signed in on the website). the whole
@@ -168,6 +169,7 @@ export async function reviseChosen(userId: string, phone: string, appId: string,
 async function revise(userId: string, phone: string, r: Ready, ids: string[], notes: string): Promise<string> {
   let n = 0;
   for (const artifactId of ids) {
+    await dropHeld(userId, artifactId).catch(counted("whatsappSend", undefined)); // a draft waiting for an answer gives way
     const { count } = await db().from("jobs").select("id", { count: "exact", head: true }).eq("user_id", userId).in("agent", ["writer", "redteam"]).in("status", ["queued", "running"]).contains("payload", { artifactId });
     if (count) continue;
     await enqueue({ userId, agent: "writer", task: "draft", payload: { artifactId, round: 1, userNotes: notes } });

@@ -7,7 +7,7 @@ import { LoaderCircle, X } from "lucide-react";
 import { Interview } from "@/app/(app)/interview/interview";
 
 type History = { sessionId: string | null; turns: { role: "agent" | "user"; content: string }[] };
-type Question = { id: string; question: string; school: string | null; applicationId: string | null };
+type Question = { id: string; question: string; school: string | null; applicationId: string | null; essay?: boolean };
 
 const SEEN = "am.q.seen";
 const seen = (): string[] => {
@@ -27,7 +27,8 @@ const markSeen = (ids: string[]) => {
 
 // "Ask Ivyward" (the interviewer) lives in a panel that opens from any page: the button in the header, the middle tab on
 // a phone (both in app/(app)/nav), or any link with ?chat=open. it also pops up by itself when an agent stops on a question in a
-// form that the profile doesn't answer, and shows it as a card (lib/cards).
+// form that the profile doesn't answer, and shows it as a card (lib/cards). not over the application's own page, which has the
+// question on it, and not for the questions before an essay: those are the day's task (lib/today).
 export function ChatDock() {
   const params = useSearchParams();
   const path = usePathname();
@@ -63,7 +64,9 @@ export function ChatDock() {
       if (!r?.ok) return;
       const qs = ((await r.json()).questions ?? []) as Question[];
       setQuestions(qs);
-      const fresh = qs.filter((q) => !seen().includes(q.id));
+      const here = qs.filter((q) => q.applicationId && path === `/applications/${q.applicationId}`);
+      if (here.length) markSeen(here.map((q) => q.id));
+      const fresh = qs.filter((q) => !q.essay && !seen().includes(q.id));
       if (allowPop && fresh.length && !open && !path.startsWith("/onboarding")) {
         markSeen(qs.map((q) => q.id));
         setKickoff(true);

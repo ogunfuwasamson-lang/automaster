@@ -4,9 +4,12 @@ import { answerQuestion, openQuestions } from "@/lib/portal-questions";
 import { toAsk, type Ask } from "@/lib/ask";
 import { afterDetailAnswer, saveDetail } from "@/lib/detail-answers";
 import { answerSharpen, cardState, isSharpenId } from "@/lib/cards";
+import { essayFor } from "@/lib/school-name";
+import { cleanSchool } from "@/lib/match-rules";
 import { logEvent } from "@/lib/events";
 
-const nextLine = (q: Ask, first: boolean) => `${first ? "" : "Next, "}${q.school ?? "A school"} asks: ${q.question}`;
+const nextLine = (q: Ask) => `Next, ${q.essay ? `for ${essay(q.school)}` : `${q.school ?? "a school"} asks`}: ${q.question}`;
+const essay = (school: string | null) => essayFor(cleanSchool(school ?? "")).replace(/^Y/, "y");
 
 // a tapped (or typed) answer to a card: straight into the profile, no AI needed, then the next question. ids: a
 // portal question (uuid), a form question ("d:<key>"), or a match fact ("s:<key>", lib/cards). from the chat in the
@@ -34,18 +37,23 @@ export async function answerCard(
     const waiting = await openQuestions(uid);
     if (waiting[0]) {
       next = toAsk(waiting[0]);
-      reply = `Saved. One a school is waiting on first: ${next.school ?? "a school"} asks: ${next.question}`;
+      reply = next.essay ? `Saved. ${nextLine(next)}` : `Saved. One a school is waiting on first: ${next.school ?? "a school"} asks: ${next.question}`;
     } else {
       const a = await afterDetailAnswer(uid, id.slice(2));
       next = a.next;
       reply = a.reply;
     }
   } else {
+    const was = (await openQuestions(uid)).find((q) => q.id === id);
     const ok = await answerQuestion(uid, id, answer?.trim() ? answer : null);
     if (!ok) return { ok: false, error: "that question was already answered", status: 409 };
     left = await openQuestions(uid);
     next = left[0] ? toAsk(left[0] as Parameters<typeof toAsk>[0]) : null;
-    reply = next ? nextLine(next, false) : "That's everything. The agents are carrying on with your applications now.";
+    reply = next
+      ? nextLine(next)
+      : was && toAsk(was).essay
+        ? `That's everything. Your agents write ${essay(was.school)} next, and you read it before anything is sent.`
+        : "That's everything. The agents are carrying on with your applications now.";
   }
   // counted, to see how much of the profile now fills from cards rather than the conversation
   await logEvent({

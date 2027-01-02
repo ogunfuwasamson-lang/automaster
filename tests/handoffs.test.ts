@@ -156,6 +156,12 @@ describe("an application's remaining steps", () => {
     expect(p.find((s) => s.state === "now")).toMatchObject({ key: "approve", who: "you", detail: "1 of 3 approved" });
     expect(p.filter((s) => s.state === "done").map((s) => s.key)).toEqual(["research", "write", "waiver"]);
   });
+  it("has the questions before an essay as the applicant's step, and the writing after them", () => {
+    const p = planFor({ ...base, status: "preparing", essayQuestions: 3 });
+    expect(p.slice(0, 3).map((s) => [s.key, s.who, s.state])).toEqual([["research", "agents", "done"], ["answers", "you", "now"], ["write", "agents", "next"]]);
+    expect(p[1]).toMatchObject({ label: "Answer 3 questions for your essay", href: "#questions" });
+    expect(planFor({ ...base, status: "submitted", attested: true, essayQuestions: 1 }).some((s) => s.key === "answers")).toBe(false);
+  });
   it("hands the portal back to the applicant when the agents are stuck, and shows open questions first", () => {
     const p = planFor({ ...base, status: "packet_approved", essaysApproved: 3, attested: true, runnerStatus: "needs_you", runnerNote: "a bot check on the sign-up page", openQuestions: 2, waiver: null });
     expect(p.find((s) => s.state === "now")?.key).toBe("questions");

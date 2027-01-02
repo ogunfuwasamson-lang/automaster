@@ -26,7 +26,7 @@ runbook is [scripts/funding/README.md](scripts/funding/README.md).
 | core | schema, autonomy policy, job queue, agent runtime, event log, tests | live |
 | intake | doc upload, extraction, the profile interview, one-tap "sharpen your matches" cards, and every profile line answered or changed by hand on the profile page (no AI needed) | live |
 | recon | instant matches from the checked library, then shortlist research; one rule for which deadline is yours, rechecked every night | live |
-| writing | strategist, writer, red team; tailored CVs that can only use the applicant's own facts | live |
+| writing | a plan that looks for the school's own question first, a few questions to the applicant, then the writer and the red team; tailored CVs that can only use the applicant's own facts | live |
 | closer | fee waivers, post-admission funding, outreach; sends through the applicant's Gmail | live |
 | cloud runner | finds the application form, creates the account, fills, uploads and submits signed packets from our servers | live |
 | chrome extension | the same engine in the applicant's own browser, for people without the app or who prefer a computer; on the Chrome Web Store since 2 nov 2026 | live |
@@ -54,9 +54,10 @@ runbook is [scripts/funding/README.md](scripts/funding/README.md).
   `deploy/agent37/cron.mjs` calls `/api/worker` every minute (supabase `pg_cron` can stay on as a backup ping); new
   jobs also get kicked inline with `after()`. recurring passes (retention, learning, prices, the library, funding
   rechecks, the move, pay nudges, WhatsApp, creator pay, deadlines, reminders for signed applications) run on their own clock: `src/lib/worker-schedule.ts`.
-- **claude** via `@anthropic-ai/sdk` structured outputs, four tiers (`src/lib/llm.ts`): haiku 5.5 for research and
-  parsing, sonnet 5.5 for writing and chat, opus 5.5 for the few calls where a mistake loses an application (a page
-  the other models gave up on, the last look before submit, the essays' fact check). every call is logged to
+- **claude** via `@anthropic-ai/sdk` structured outputs, six tiers (`src/lib/llm.ts`): haiku 5.5 for research and
+  parsing, sonnet 5.5 for plans and chat, sonnet 5.6 for essays, opus 5.6 for the essays' fact check, opus 5.5 for the few
+  calls where a mistake loses an application (a page the other models gave up on, the last look before submit). when one
+  of the newest won't take a request, the model before it answers and the founder is told. every call is logged to
   `agent_runs` with its cost.
 - **events** table is append-only (trigger-enforced). it's the audit log and the learning data.
 
@@ -88,7 +89,24 @@ hard floors enforced in the database, not just the app:
 - a creator's sign-up marked as not genuine pays nothing (`0058`)
 
 in the app: a signed application's essays can't change under the signature. editing one reopens the application, and it's
-signed again (`lib/signed.ts`).
+signed again (`lib/signed.ts`). an essay with a line in it that isn't in the applicant's profile can't be approved or
+signed: they change the line, or take it out with one tap.
+
+### how an essay is written
+
+`agents/writer.ts`, with its rules in `lib/essay-questions.ts`:
+
+1. **the school's own question comes first**, as a search of its own. when this year's isn't out, the essay says so above
+   it, and the applicant can paste the question from the school's form.
+2. **the agents ask before they write**: up to five short questions an essay and six an application, only what the profile
+   doesn't hold, never about something private, and never the same thing twice. they're asked on the application's page, in
+   Ask Ivyward, on WhatsApp and in the phone apps. each answer is kept as one of their stories, in their own words.
+3. **it waits, but not for ever**: three days, less when the school closes sooner, and not at all when it closes tomorrow.
+   the last answer starts the writing.
+4. **the check has two results.** true: everything in it is in the profile. strong: an admissions reader would be
+   convinced. one that isn't true is never called ready: it's written again twice, then the lines that aren't in the
+   profile are taken out and shown. when something is missing, the agents ask for it (twice at most) instead of writing
+   the same thing again. one that's true but not strong is handed over, and says what would make it stronger.
 
 ripcords (`ripcords` table) stop everything, one agent, one capability, or one school until released.
 
@@ -103,6 +121,7 @@ Ivyward's own WhatsApp number (Meta's Cloud API; webhook at `/api/whatsapp/webho
   (`lib/setup-steps.ts`).
 - **updates**: a message when something needs the applicant, about that one thing, at most one Ivyward starts a day,
   never while they're using the site (`lib/whatsapp-rules.ts`). STOP turns them off.
+- **questions before an essay**: one at a time in the chat, answered in their own words (`lib/essay-ask.ts`).
 - **signing**: a written application arrives as a PDF with a Sign button (`lib/whatsapp-sign.ts`). the button signs the
   text in that PDF: if anything was rewritten since, a new PDF comes instead.
 - **safety**: the `IVY-` code links one number once, then changes; the account's owner gets an email whenever a number is
@@ -338,7 +357,7 @@ TEST_DATABASE_URL=postgres://am:am@localhost/am_test npm test   # adds the datab
 
 preview the operator console without a database: `AM_PREVIEW=1 npm run dev`, then `/admin?all=1`. the signed-in pages open
 the same way, with made-up data: `AM_PREVIEW_STAGE` picks where the student is (`start`, `cv`, `finding`, `none`, `quiet`,
-`paused`, `down`, `offers`, `move`; without it, applications are under way). look at a page you change on a phone (390 px)
+`paused`, `down`, `essays`, `offers`, `move`; without it, applications are under way). look at a page you change on a phone (390 px)
 and a computer, in light and in dark.
 
 ## runbook

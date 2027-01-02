@@ -44,6 +44,7 @@ const NAMES: Record<string, string> = {
   nudgeReviews: "Sign-off reminders",
   nudgeWaiting: "Weekly reminders to come back",
   noEssays: "Handing over applications with no essays",
+  essayWaiting: "Questions waiting before an essay",
   redate: "Nightly deadline check",
   signedDue: "Reminders for signed applications",
   visaFacts: "Visa facts check reminder",

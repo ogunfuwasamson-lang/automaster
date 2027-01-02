@@ -62,7 +62,7 @@ audit's fixes, migrations to 0058).
 | `interviewer.ts` | The profile interview; asks the questions portals raised |
 | `curator.ts` | Keeps one clean profile from many sources |
 | `recon.ts` | Finds and researches programs, builds the shortlist, scholarships |
-| `writer.ts` | Strategist → writer → red team loop for essays |
+| `writer.ts` | Essays: the strategist (the school's own question first), a few questions to the applicant, the writer, the red team, and back to the writer or the applicant |
 | `closer.ts` | Fee waivers before applying; funding after admission |
 | `runner.ts` | The cloud runner job: finds the portal, creates the account, fills, uploads, submits |
 | `learning.ts` | Learns from edits and outcomes (per applicant and shared lessons) |
@@ -301,7 +301,9 @@ Questions and documents:
 | File | Role |
 |---|---|
 | `lib/app-state.ts`, `lib/app-plan.ts` | The application statuses and allowed moves (the database trigger is the source of truth); one application's remaining steps and who does each |
-| `lib/prepare.ts`, `lib/writing.ts`, `lib/levels.ts` | Starting an application (strategist, then drafts); word limits and rounds; how admissions and funding work at each level |
+| `lib/prepare.ts`, `lib/writing.ts`, `lib/levels.ts` | Starting an application (strategist, then drafts); word limits, clichés and holes in a draft; how admissions and funding work at each level |
+| `lib/essay-questions.ts` | The rules for asking before an essay is written: which questions are worth sending, how long an essay waits, what a check means (true, and strong), taking a line out, and whose question the essay answers (this year's, last year's, or none published). Pure |
+| `lib/essay-ask.ts` | Those questions kept, asked and answered: rows in `portal_questions` with the type `essay`, the draft that waits for them, and closing them once the application is signed |
 | `lib/approve-packet.ts`, `lib/attest.ts` | Signing: the attestation over every piece as it stands (website or WhatsApp); refuses a closed round or missing basics |
 | `lib/no-essays.ts` | A school that asks for nothing to be written: its application is handed over to sign once its plan is finished. Where the school's pages didn't settle it, the applicant looks first and says so. An hourly pass finds any still waiting |
 | `lib/signed.ts` | A signed application's essays don't change under the signature: editing one reopens it, and it's signed again |
@@ -506,6 +508,7 @@ accounts are listed in `lib/team.ts`. Staff verdicts on catalog records are save
 | `mcp.test.ts`, `public-paths.test.ts`, `middleware-public.test.ts`, `csp.test.ts`, `rate-limit.test.ts`, `redact.test.ts` | The MCP server, public addresses, the script policy, limits, redaction |
 | `school-ask.test.ts` | What a school still waits for, whatever came after it, and saying it's done |
 | `no-essays.test.ts` | Applications to schools that ask for no essays: handed over, signed, and never before their plan is finished |
+| `essay-questions.test.ts`, `essay-flow.test.ts` | Asking before writing: which questions, how long it waits, what a check means, taking lines out; and the whole way from the plan to the signature, with the agents' answers made up |
 | `deadline.test.ts`, `form-basics.test.ts`, `programme-name.test.ts`, `payments.test.ts`, `outbox-once.test.ts`, `who-next.test.ts` | The deadline rule, signing basics, names, payments in one step, no email sent twice, whose turn |
 | `visa-facts.test.ts` | The visa money is the same in the app and the guides; every country's steps |
 | `tuition.test.ts` | A year's fee or the whole programme's; never a year read as a price |

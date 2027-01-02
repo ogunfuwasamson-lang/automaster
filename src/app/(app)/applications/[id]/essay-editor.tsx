@@ -1,14 +1,15 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, CircleAlert, CircleCheck, LoaderCircle, Lock, PenLine } from "lucide-react";
+import { Check, CircleAlert, CircleCheck, LoaderCircle, Lock, PenLine, Scissors } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Clamp } from "@/components/ui/clamp";
-import { Textarea } from "@/components/ui/field";
+import { Input, Textarea } from "@/components/ui/field";
 import { h2Class } from "@/components/ui/page";
 import { pieces, type Mark } from "@/lib/essay-marks";
 import type { EssayLock } from "@/lib/signed";
+import { fromOf, unmatched } from "@/lib/essay-questions";
 
 export interface EssayData {
   id: string;
@@ -28,24 +29,37 @@ export interface EssayData {
     summary?: string;
     hit_round_cap?: boolean;
     edited_by_user?: boolean;
+    strong?: boolean; // the checker would send it as it is. false: it's true, and it could be stronger
+    cut?: string[]; // lines we took out, because we couldn't find them in what they've told us
   } | null;
   marks: Mark[]; // the words a fact stands behind, and the ones a suggestion is about
   approved: boolean;
+  asked: number; // questions the agents need answered before they write it, or write it again (lib/essay-ask)
   versions: number;
   working: boolean;
 }
 
 const words = (t: string) => (t.trim().match(/\S+/g) ?? []).length;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-type State = "working" | "approved" | "fix" | "ready" | "review" | "waiting";
-const claimsOf = (e: EssayData) => (e.critique?.edited_by_user ? [] : (e.critique?.unsupported_claims ?? []));
-const stateOf = (e: EssayData): State => (e.working ? "working" : e.approved ? "approved" : !e.version ? "waiting" : claimsOf(e).length ? "fix" : e.critique?.edited_by_user || e.critique?.status === "ready" || e.critique?.hit_round_cap ? "ready" : "review");
+type State = "working" | "approved" | "fix" | "ready" | "asked" | "review" | "waiting";
+const claimsOf = (e: EssayData) => unmatched({ author: e.author, critique: e.critique });
+function stateOf(e: EssayData): State {
+  const c = e.critique ?? {};
+  if (e.working) return "working";
+  if (e.approved) return "approved";
+  // while it's being written again, what the last check found isn't theirs to change
+  if (e.version && claimsOf(e).length && (c.status === "blocked" || c.status === "ready" || c.hit_round_cap)) return "fix";
+  if (e.version && (c.edited_by_user || c.status === "ready" || c.hit_round_cap)) return "ready";
+  if (e.asked) return "asked";
+  return e.version ? "review" : "waiting";
+}
 
 const PILL: Record<State, { text: string; className: string }> = {
   working: { text: "Being written", className: "bg-[var(--quiet)] text-muted" },
   approved: { text: "Approved", className: "bg-go/12 text-go" },
   fix: { text: "Check it", className: "bg-signal text-white dark:text-neutral-950" },
   ready: { text: "Read it", className: "bg-ink text-on-ink" },
+  asked: { text: "Needs your answer", className: "bg-signal text-white dark:text-neutral-950" },
   review: { text: "Being checked", className: "bg-[var(--quiet)] text-muted" },
   waiting: { text: "Not started", className: "bg-[var(--quiet)] text-muted" },
 };
@@ -97,6 +111,7 @@ function Essay({ e, lock, place }: { e: EssayData; lock: EssayLock; place: strin
           </Clamp>
         </div>
       )}
+      {open && fromOf(e.prompt) !== "this_year" && <SchoolsQuestion busy={!!busy || e.working} onSave={(question, limit) => act({ action: "question", question, limit }, "question", "Saved. Your agents write it for this question next")} />}
     </>
   );
 
@@ -106,7 +121,18 @@ function Essay({ e, lock, place }: { e: EssayData; lock: EssayLock; place: strin
         {head}
         <p className="mt-4 flex items-center gap-2 text-[16px]">
           {e.working ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : null}
-          {e.working ? "Your agents are writing the first draft." : "No draft yet."}
+          {e.working ? (
+            "Your agents are writing the first draft."
+          ) : e.asked ? (
+            <span>
+              <a href="#questions" className="font-semibold underline underline-offset-4">
+                {e.asked === 1 ? "Answer the question" : "Answer the questions"}
+              </a>{" "}
+              and your agents write it from what you say.
+            </span>
+          ) : (
+            "No draft yet."
+          )}
         </p>
       </article>
     );
@@ -153,7 +179,7 @@ function Essay({ e, lock, place }: { e: EssayData; lock: EssayLock; place: strin
             <li className="flex gap-3">
               <CircleAlert className="mt-0.5 size-5 shrink-0 text-stop" aria-hidden />
               <span>
-                <span className="font-semibold">{claims.length === 1 ? "One line isn't in your profile." : `${claims.length} lines aren't in your profile.`}</span> Correct or remove {claims.length === 1 ? "it" : "them"} before you approve.
+                <span className="font-semibold">{claims.length === 1 ? "One line isn't in your profile." : `${claims.length} lines aren't in your profile.`}</span> Change {claims.length === 1 ? "it" : "them"}, or take {claims.length === 1 ? "it" : "them"} out, before you approve.
                 <span className="mt-2 block space-y-1.5">
                   {claims.map((u) => (
                     <span key={u} className="block rounded-[14px] bg-surface px-3 py-2 text-[15px]">
@@ -161,19 +187,38 @@ function Essay({ e, lock, place }: { e: EssayData; lock: EssayLock; place: strin
                     </span>
                   ))}
                 </span>
+                {open && !editing && (
+                  <Button variant="secondary" className="mt-3" disabled={!!busy || e.working || dirty} onClick={() => act({ action: "cut", version: e.version }, "cut", "Taken out")}>
+                    {busy === "cut" ? "Taking it out…" : claims.length === 1 ? "Take it out" : "Take them out"}
+                  </Button>
+                )}
               </span>
             </li>
           ) : (
             <li className="flex gap-3">
               <CircleCheck className="mt-0.5 size-5 shrink-0 text-go" aria-hidden />
-              <span>{c.edited_by_user ? "Your own words." : "Every claim is in your profile."}</span>
+              <span>{c.edited_by_user ? "Your own words." : c.strong ? "Every claim is in your profile, and it's strong as it is." : "Every claim is in your profile."}</span>
+            </li>
+          )}
+          {!!c.cut?.length && !c.edited_by_user && (
+            <li className="flex gap-3">
+              <Scissors className="mt-0.5 size-5 shrink-0 text-muted" aria-hidden />
+              <details className="min-w-0 flex-1">
+                <summary className="cursor-pointer list-none font-semibold underline decoration-current/30 underline-offset-4 [&::-webkit-details-marker]:hidden">{c.cut.length === 1 ? "One line taken out" : `${c.cut.length} lines taken out`}</summary>
+                <p className="mt-1.5 text-[15px] text-muted">We couldn&apos;t find {c.cut.length === 1 ? "it" : "them"} in what you&apos;ve told us. If it&apos;s true, write it back in your own words.</p>
+                {c.cut.map((u) => (
+                  <p key={u} className="mt-1.5 rounded-[14px] bg-surface px-3 py-2 text-[15px]">
+                    {u}
+                  </p>
+                ))}
+              </details>
             </li>
           )}
           {issues.slice(0, 4).map((i, n) => (
             <li key={n} className="flex gap-3">
               <span aria-hidden className="mt-1 size-4 shrink-0 rounded-[5px] bg-[#ffc44d]" />
               <span>
-                <span className="font-semibold">{n === 0 ? (issues.length === 1 ? "One suggestion. " : `${Math.min(4, issues.length)} suggestions. `) : ""}</span>
+                <span className="font-semibold">{n === 0 ? (c.strong === false ? "It could be stronger. " : issues.length === 1 ? "One suggestion. " : `${Math.min(4, issues.length)} suggestions. `) : ""}</span>
                 {cap(i.fix || i.issue).replace(/([^.!?])$/, "$1.")}
               </span>
             </li>
@@ -231,7 +276,7 @@ function Essay({ e, lock, place }: { e: EssayData; lock: EssayLock; place: strin
               </form>
             ) : (
               <>
-                <Button size="lg" disabled={e.approved || !!busy || e.working || over} title={over ? "Over the word limit" : ""} onClick={() => act({ action: "approve", version: e.version }, "approve", "Approved as yours")}>
+                <Button size="lg" disabled={e.approved || !!busy || e.working || over || claims.length > 0} title={over ? "Over the word limit" : claims.length ? "Some of it isn't in your profile yet" : ""} onClick={() => act({ action: "approve", version: e.version }, "approve", "Approved as yours")}>
                   {e.approved ? <Check className="size-5" aria-hidden /> : null}
                   {busy === "approve" ? "Approving…" : e.approved ? "Approved" : "Approve as mine"}
                 </Button>
@@ -250,6 +295,41 @@ function Essay({ e, lock, place }: { e: EssayData; lock: EssayLock; place: strin
         )}
       </aside>
     </article>
+  );
+}
+
+// the school hasn't published this year's question, or we couldn't find it. it's often only inside the application form,
+// where the student can see it: they paste it here, and the essay is written for it
+function SchoolsQuestion({ busy, onSave }: { busy: boolean; onSave: (question: string, limit: number | null) => void }) {
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState("");
+  const [limit, setLimit] = useState("");
+  const n = parseInt(limit, 10);
+  if (!open)
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="mt-1 inline-flex min-h-11 items-center text-[16px] font-semibold underline decoration-current/30 underline-offset-4 hover:decoration-current">
+        I have the school&apos;s question
+      </button>
+    );
+  return (
+    <form
+      className="mt-4 max-w-[62ch] space-y-2.5 rounded-[22px] bg-soft p-4 [--quiet:var(--surface)]"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (q.trim().length >= 12) onSave(q.trim(), n >= 50 && n <= 5000 ? n : null);
+      }}
+    >
+      <Textarea value={q} onChange={(e) => setQ(e.target.value)} rows={4} maxLength={4000} autoFocus placeholder="Paste the question from the school's form" aria-label="The school's question" className="resize-y" />
+      <div className="grid gap-2 sm:flex sm:items-center">
+        <Input value={limit} onChange={(e) => setLimit(e.target.value.replace(/\D/g, "").slice(0, 4))} inputMode="numeric" placeholder="Word limit" aria-label="Word limit, if it has one" className="sm:!w-[140px]" />
+        <Button type="submit" size="lg" disabled={busy || q.trim().length < 12}>
+          Write it for this question
+        </Button>
+        <Button type="button" size="lg" variant="ghost" onClick={() => setOpen(false)}>
+          Not now
+        </Button>
+      </div>
+    </form>
   );
 }
 

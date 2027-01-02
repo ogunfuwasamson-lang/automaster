@@ -12,6 +12,8 @@ import { BASICS, basicsMissing } from "@/lib/form-basics";
 import type { PortalDetails } from "@/lib/portal-fields";
 import { counted } from "@/lib/caught";
 import { noEssays } from "@/lib/no-essays";
+import { unmatched } from "@/lib/essay-questions";
+import { closeAsks } from "@/lib/essay-ask";
 
 // signing an application: the applicant's attestation (lib/attest) over every piece as it stands now. the website's
 // "Approve and sign" (api/applications/[id]/status) and WhatsApp's "Sign" button (lib/whatsapp-sign) both land here.
@@ -19,7 +21,7 @@ import { noEssays } from "@/lib/no-essays";
 // pieces that aren't essays the applicant signs
 export const NON_ESSAY = new Set(["strategy", "video_or_interview", "fee_plan", "funding_plan"]);
 
-type Art = { id: string; kind: string; title: string; current_version: number; artifact_versions: { version: number; user_approved_at: string | null; content: string }[] };
+type Art = { id: string; kind: string; title: string; current_version: number; artifact_versions: { version: number; user_approved_at: string | null; content: string; author?: string | null; critique?: unknown }[] };
 
 export async function approvePacket(
   uid: string,
@@ -29,7 +31,7 @@ export async function approvePacket(
   const db = admin();
   const { data: app } = await db
     .from("applications")
-    .select("id, status, program_id, artifacts(id, kind, title, current_version, artifact_versions(version, user_approved_at, content))")
+    .select("id, status, program_id, artifacts(id, kind, title, current_version, artifact_versions(version, user_approved_at, content, author, critique))")
     .eq("id", id)
     .eq("user_id", uid)
     .maybeSingle();
@@ -43,6 +45,10 @@ export async function approvePacket(
     if (none === "unsure" && !opts.noEssay) return { ok: false, error: "we couldn't confirm whether this school wants an essay. look at its application page first, then tick the box" };
   }
   const current = (a: Art) => a.artifact_versions.find((v) => v.version === a.current_version);
+  // they're about to sign that every fact in it is true: a line we can't find in what they told us is changed or taken out
+  // first (lib/essay-questions)
+  const doubtful = essays.filter((a) => unmatched(current(a)).length);
+  if (doubtful.length) return { ok: false, error: `something in ${doubtful.map((a) => `"${a.title}"`).join(" and ")} isn't in your profile. open the application, and change those lines or take them out first` };
   let pending = essays.filter((a) => !current(a)?.user_approved_at);
   // WhatsApp sends the whole packet as one document and one tap signs it: that tap approves each piece as it stands
   if (pending.length && opts.approveEssays) {
@@ -77,6 +83,7 @@ export async function approvePacket(
   if (error) return { ok: false, error: error.message };
   const runner = grant?.mode === "auto";
   if (runner) await queueRunner(uid, id);
+  await closeAsks(uid, id).catch(counted("signing", undefined));
   await resolve(uid, new RegExp(`^review(-due)?:${id}`)).catch(counted("signing", undefined));
   const { count: waiting } = await db.from("applications").select("id", { count: "exact", head: true }).eq("user_id", uid).eq("status", "ready_for_review").neq("id", id);
   if (!waiting) await resolve(uid, /^review-waiting:/).catch(counted("signing", undefined));

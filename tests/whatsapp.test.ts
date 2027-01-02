@@ -57,6 +57,12 @@ describe("before submission: every kind of stop", () => {
     const c = rankNudges({ apps: [], appDoc: null }, null, "Amaka", day, live, {}, { form: { appId: "s", school: "McGill University", kind: "check", deadline: "2026-12-10" } });
     expect(c[0]).toMatchObject({ key: "check:s", template: TEMPLATES.check, path: "applications/s", urgent: true });
   });
+  it("questions before an essay, twice at most: it's written without them in the end", () => {
+    const essay = { appId: "e", school: "University of Toronto", count: 4, deadline: "2027-01-15" };
+    const r = rankNudges({ apps: [], appDoc: null }, null, "Amaka", day, live, {}, { essay });
+    expect(r[0]).toMatchObject({ key: "essay:e", template: TEMPLATES.essay, params: ["Amaka", "University of Toronto", "4 short answers"], quickReplies: ["questions"], urgent: false, repeat: { times: 2 } });
+    expect(rankNudges({ apps: [], appDoc: null }, null, "Amaka", day, live, {}, { essay: { ...essay, count: 1, deadline: "2026-12-10" } })[0]).toMatchObject({ params: ["Amaka", "University of Toronto", "one short answer"], urgent: true });
+  });
   it("deadlines on every open application, at 14, 7, 3 and 1 days", () => {
     const at = (d: string) => rankNudges({ apps: [app({ id: "p", status: "preparing", deadline: d })], appDoc: null }, null, "Amaka", day, live)[0]?.key;
     expect(at("2026-12-20")).toBe("deadline:p:14");

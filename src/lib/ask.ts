@@ -1,6 +1,8 @@
 // a question with the right control for it: buttons for a short list, a search for a long one, yes/no, a date,
 // or a text box. shared by the chat and the "your schools are asking" card (no server imports here).
 
+import { ESSAY } from "@/lib/essay-questions";
+
 export type AskKind = "choice" | "search" | "yes_no" | "date" | "text";
 export interface Ask {
   id: string | null; // a portal question's id (answered directly, no AI); null for Ivyward AI's own question
@@ -9,6 +11,7 @@ export interface Ask {
   kind: AskKind;
   options: string[];
   applicationId?: string | null;
+  essay?: boolean; // asked for an essay before it's written (lib/essay-questions), not by a school's form
 }
 
 const PLACEHOLDER = /^\s*(--|—|-)|^\s*(select|choose|please)\b|^\s*$/i;
@@ -39,5 +42,5 @@ export function askKind(fieldType: string | null | undefined, options: string[])
 export function toAsk(q: { id: string; question: string; options: string[]; field_type: string | null; school: string | null; application_id?: string | null }): Ask {
   const kind = askKind(q.field_type, q.options);
   const options = kind === "yes_no" && !cleanOptions(q.options).length ? ["Yes", "No"] : cleanOptions(q.options);
-  return { id: q.id, school: q.school, question: q.question, kind, options, applicationId: q.application_id ?? null };
+  return { id: q.id, school: q.school, question: q.question, kind, options, applicationId: q.application_id ?? null, ...(q.field_type === ESSAY ? { essay: true } : {}) };
 }
