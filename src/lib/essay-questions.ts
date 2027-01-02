@@ -45,6 +45,15 @@ export function questionsFor(raw: Wanted[], essays: Piece[], before: string[] = 
   return out;
 }
 
+// three questions that help any essay, for when nothing can be planned because the agents rest: asked once, and kept as
+// their stories like every other answer. the plan asks its own when it's made
+export const START = "start";
+const STARTERS = {
+  undergraduate: ["What first got you interested in the subject you want to study, and what did you do next?", "What have you done outside class that you're proud of, and what was your part in it?", "What do you hope to do in the first few years after you graduate?"],
+  later: ["What happened that made you choose your field, and what did you do next?", "Which piece of work or study are you proudest of, and what was your part in it?", "What do you want to do in the first few years after this degree, and where?"],
+};
+export const startersFor = (level?: string | null): string[] => (level === "undergraduate" ? STARTERS.undergraduate : STARTERS.later);
+
 // how many minutes answering takes: a few lines each, and some thought
 export const answering = (n: number) => Math.min(15, 3 * n);
 

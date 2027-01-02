@@ -8,7 +8,9 @@ import { updateProfile } from "@/lib/profile-store";
 import { shortName } from "@/lib/school-name";
 import { cleanSchool } from "@/lib/match-rules";
 import { essayLock } from "@/lib/signed";
-import { ESSAY, essayIn, essayKey, writeAt } from "@/lib/essay-questions";
+import { ESSAY, essayIn, essayKey, START, startersFor, writeAt } from "@/lib/essay-questions";
+import { aiStatus } from "@/lib/ai-health";
+import { chunks, every } from "@/lib/paging";
 
 // the questions the agents ask before they write an essay, and the one they ask when something is missing: kept, asked,
 // answered, and the essay written from the answers (rules in lib/essay-questions). they're rows in portal_questions, so
@@ -22,10 +24,11 @@ export async function ownAnswers(userId: string): Promise<OwnAnswer[]> {
   return (data ?? []).flatMap((r) => (r.answer ? [{ question: r.question as string, answer: r.answer as string, essay: essayIn(r.sheet_key as string) ?? "", at: r.answered_at as string }] : []));
 }
 
-// every question asked for an essay, answered or not: nobody is asked the same thing twice
+// every question asked for an essay, answered or not: nobody is asked the same thing twice. a starter nobody answered
+// (askStarters) is the one exception: the plan may still want to know
 export async function askedBefore(userId: string): Promise<string[]> {
-  const { data } = await admin().from("portal_questions").select("question").eq("user_id", userId).eq("field_type", ESSAY).order("created_at", { ascending: false }).limit(300);
-  return (data ?? []).map((r) => r.question as string);
+  const { data } = await admin().from("portal_questions").select("question, sheet_key, status").eq("user_id", userId).eq("field_type", ESSAY).order("created_at", { ascending: false }).limit(300);
+  return (data ?? []).filter((r) => !(r.sheet_key === essayKey(START) && r.status === "dismissed")).map((r) => r.question as string);
 }
 
 // the notices about them end with the application, which is how the home page knows they're the same step (lib/waiting)
@@ -38,7 +41,7 @@ async function toldToday(userId: string): Promise<boolean> {
 }
 
 // ask them. again: the draft is there, and one thing is missing
-export async function askForEssays(a: { userId: string; applicationId: string; questions: { artifactId: string; ask: string }[]; school: string; again?: boolean }): Promise<number> {
+export async function askForEssays(a: { userId: string; applicationId: string; questions: { artifactId: string; ask: string }[]; school: string; again?: boolean; starters?: boolean }): Promise<number> {
   const db = admin();
   let asked = 0, last = "";
   // one by one: a question that's open already (a unique index) costs only itself
@@ -56,14 +59,57 @@ export async function askForEssays(a: { userId: string; applicationId: string; q
     key: a.again ? `essay-more:${last}:${a.applicationId}` : `essay-questions:${a.applicationId}`,
     kind: "setup",
     urgent: true,
-    title: a.again ? `One more question for your ${school} essay` : asked === 1 ? `One question before your ${school} essay` : `${asked} short questions before your ${school} essay`,
-    body: a.again ? "Everything in the draft is true. It needs an example only you can give. A few lines is enough." : "Your agents write from your answers, so the essay is about you. A few lines for each is enough, and your first draft comes after.",
+    title: a.starters ? `${asked === 1 ? "One question" : `${asked} questions`} for your ${school} essay` : a.again ? `One more question for your ${school} essay` : asked === 1 ? `One question before your ${school} essay` : `${asked} short questions before your ${school} essay`,
+    body: a.starters ? "Your agents are resting, and it's on our side. Answer now, and your essay can be written from your own words as soon as they're back. A few lines for each is enough." : a.again ? "Everything in the draft is true. It needs an example only you can give. A few lines is enough." : "Your agents write from your answers, so the essay is about you. A few lines for each is enough, and your first draft comes after.",
     href: `/applications/${a.applicationId}#questions`,
     actionLabel: asked === 1 ? "Answer it" : "Answer them",
     email: !(await toldToday(a.userId).catch(() => false)),
   }).catch(() => {});
   await logEvent({ userId: a.userId, actor: a.again ? "agent:redteam" : "agent:strategist", action: "essay.asked", applicationId: a.applicationId, context: { questions: asked, again: !!a.again } });
   return asked;
+}
+
+// nobody can be asked anything while the agents rest, because the questions come with the plan. so three that help any essay
+// are asked instead, once, for the application that closes first: when they're back, it's written from the answers.
+// for students with nothing of their own on file, whose application hasn't been planned
+const REST = 6 * 3_600_000; // a short pause isn't worth a message
+export async function askStarters(now = new Date(), most = 60): Promise<number> {
+  const ai = await aiStatus();
+  if (!ai.down || (ai.since && now.getTime() - Date.parse(ai.since) < REST)) return 0;
+  if (now.getUTCHours() < 7 || now.getUTCHours() > 17) return 0; // in the day, where most of them are
+  const db = admin();
+  type Row = { id: string; user_id: string; target_deadline: string | null; programs: { name: string; degree: string | null; schools: { name: string } } | null; artifacts: { kind: string; current_version: number }[] | null };
+  const rows = await every<Row>((a, b) => db.from("applications").select("id, user_id, target_deadline, programs(name, degree, schools(name)), artifacts(kind, current_version)").eq("status", "preparing").order("id").range(a, b) as never);
+  const soonest = new Date(now.getTime() + 2 * 86_400_000).toISOString().slice(0, 10);
+  const next = new Map<string, Row>();
+  for (const r of rows) {
+    if (!r.programs || (r.artifacts ?? []).some((x) => x.kind === "strategy" && x.current_version > 0) || (r.target_deadline && r.target_deadline < soonest)) continue;
+    const cur = next.get(r.user_id);
+    if (!cur || (r.target_deadline ?? "9999") < (cur.target_deadline ?? "9999")) next.set(r.user_id, r);
+  }
+  let told = 0;
+  for (const ids of chunks([...next.keys()], 100)) {
+    const [{ data: people }, { data: asked }, { data: paused }] = await Promise.all([
+      db.from("profiles").select("id, profile, is_admin").in("id", ids),
+      db.from("portal_questions").select("user_id").eq("field_type", ESSAY).in("user_id", ids).limit(1000),
+      db.from("ripcords").select("user_id").eq("active", true).eq("scope_kind", "all").in("user_id", ids),
+    ]);
+    const skip = new Set([...(asked ?? []), ...(paused ?? [])].map((r) => r.user_id as string));
+    for (const p of people ?? []) {
+      const profile = (p.profile ?? {}) as { stories?: { summary?: string }[]; goals?: { study_level?: string } };
+      if (p.is_admin || skip.has(p.id as string) || (profile.stories ?? []).filter((s) => (s.summary ?? "").length > 60).length > 1) continue;
+      if (told >= most) return told;
+      const r = next.get(p.id as string)!;
+      if (await askForEssays({ userId: r.user_id, applicationId: r.id, questions: startersFor(profile.goals?.study_level).map((ask) => ({ artifactId: START, ask })), school: r.programs!.schools.name, starters: true })) told++;
+    }
+  }
+  return told;
+}
+
+// the plan is here, with questions of its own: starters nobody has answered give way
+export async function dropStarters(userId: string): Promise<void> {
+  const { data } = await admin().from("portal_questions").update({ status: "dismissed", answered_at: new Date().toISOString() }).eq("user_id", userId).eq("sheet_key", essayKey(START)).eq("status", "open").select("application_id");
+  for (const id of new Set((data ?? []).map((r) => r.application_id as string))) await resolve(userId, waiting(id)).catch(() => {});
 }
 
 // a draft that waits for the student. one for each essay: an older one gives way
@@ -133,11 +179,18 @@ const MOST_DRAFTS = 10; // after this many versions it's theirs to change, not o
 
 // an answer, or "skip": kept with their stories, and the essay goes on. straight away after the last one, a little later
 // while some are still open
-export async function essayAnswered(userId: string, artifactId: string, question: string, answer: string): Promise<void> {
+export async function essayAnswered(userId: string, q: { essay: string; question: string; applicationId: string | null }, answer: string): Promise<void> {
   const db = admin();
+  const { essay: artifactId, question } = q;
   if (answer.split(/\s+/).length >= 8) {
     const title = question.replace(/\s*\?+\s*$/, "").slice(0, 90);
     await updateProfile(userId, (p) => ({ ...p, stories: [...p.stories.filter((s) => s.title !== title), { title, summary: answer, metrics: [] }] }));
+  }
+  if (artifactId === START) {
+    await logEvent({ userId, actor: "user", action: "essay.answered", applicationId: q.applicationId, context: { starter: true, skipped: !answer, words: answer ? answer.split(/\s+/).length : 0 } });
+    const { count } = await db.from("portal_questions").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("sheet_key", essayKey(START)).eq("status", "open");
+    if (!count && q.applicationId) await resolve(userId, waiting(q.applicationId)).catch(() => {});
+    return;
   }
   const { data: art } = await db.from("artifacts").select("id, current_version, application_id, applications(status, target_deadline)").eq("id", artifactId).eq("user_id", userId).maybeSingle();
   const app = art?.applications as unknown as { status: string; target_deadline: string | null } | null;

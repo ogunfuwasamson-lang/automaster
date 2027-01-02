@@ -19,6 +19,7 @@ import { aiDown, aiPausedUntil, ensureAiWorks } from "@/lib/ai-health";
 import { pauseExpiryWhileDown } from "@/lib/wallet";
 import { reconcileCheckouts } from "@/lib/billing";
 import { nudgeReviews, nudgeWaiting, readyWithoutEssays } from "@/lib/review-ready";
+import { askStarters } from "@/lib/essay-ask";
 import { redateApplications, remindSigned } from "@/lib/deadline-check";
 import { sendPayNudges } from "@/lib/nudge";
 import { warnIfCreditLow } from "@/lib/credit";
@@ -64,6 +65,7 @@ async function handle(req: NextRequest) {
   if (await due("visaFacts")) await remindVisaFacts(now).catch(caught("visaFacts", false));
   if (await due("nudgeWaiting")) await nudgeWaiting().catch(caught("nudgeWaiting", 0));
   if (await due("noEssays")) await readyWithoutEssays().catch(caught("noEssays", 0));
+  if (await due("starters")) await askStarters(now).catch(caught("starters", 0));
   // one message when something needs an applicant who has gone quiet (lib/whatsapp-server)
   if (await due("whatsapp")) await sweepWhatsApp().catch(caught("whatsapp", null));
   if (await due("telegram")) await keepTelegram().catch(caught("telegram", false));

@@ -103,6 +103,8 @@ signed: they change the line, or take it out with one tap.
    Ask Ivyward, on WhatsApp and in the phone apps. each answer is kept as one of their stories, in their own words.
 3. **it waits, but not for ever**: three days, less when the school closes sooner, and not at all when it closes tomorrow.
    the last answer starts the writing.
+   while the agents rest no plan can be made, so students with nothing of their own on file are asked three questions that
+   help any essay instead, once (`askStarters`, hourly in the day).
 4. **the check has two results.** true: everything in it is in the profile. strong: an admissions reader would be
    convinced. one that isn't true is never called ready: it's written again twice, then the lines that aren't in the
    profile are taken out and shown. when something is missing, the agents ask for it (twice at most) instead of writing

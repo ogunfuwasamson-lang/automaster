@@ -164,7 +164,7 @@ export async function answerQuestion(userId: string, id: string, answer: string 
   const essay = essayIn(q.sheet_key as string | null);
   if (essay) {
     const { essayAnswered } = await import("@/lib/essay-ask");
-    await essayAnswered(userId, essay, q.question as string, value);
+    await essayAnswered(userId, { essay, question: q.question as string, applicationId: q.application_id as string | null }, value);
     return true;
   }
   if (!value) {

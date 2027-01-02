@@ -4,6 +4,7 @@ import { answerQuestion, openQuestions } from "@/lib/portal-questions";
 import { toAsk, type Ask } from "@/lib/ask";
 import { afterDetailAnswer, saveDetail } from "@/lib/detail-answers";
 import { answerSharpen, cardState, isSharpenId } from "@/lib/cards";
+import { aiStatus } from "@/lib/ai-health";
 import { essayFor } from "@/lib/school-name";
 import { cleanSchool } from "@/lib/match-rules";
 import { logEvent } from "@/lib/events";
@@ -52,7 +53,7 @@ export async function answerCard(
     reply = next
       ? nextLine(next)
       : was && toAsk(was).essay
-        ? `That's everything. Your agents write ${essay(was.school)} next, and you read it before anything is sent.`
+        ? `That's everything. Your agents write ${essay(was.school)} ${(await aiStatus().catch(() => ({ down: false }))).down ? "as soon as they're back" : "next"}, and you read it before anything is sent.`
         : "That's everything. The agents are carrying on with your applications now.";
   }
   // counted, to see how much of the profile now fills from cards rather than the conversation

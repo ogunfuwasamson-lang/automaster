@@ -5,7 +5,7 @@ import { memoryDb } from "./support/memory-db";
 
 type Row = Record<string, unknown>;
 type Call = { agent: string; system: string; prompt: string; cachePrefix?: string };
-const S = vi.hoisted(() => ({ db: null as unknown as ReturnType<typeof import("./support/memory-db").memoryDb>, told: [] as Record<string, unknown>[], done: [] as (string | RegExp)[], calls: [] as Call[], says: {} as Record<string, unknown[]>, later: [] as Promise<unknown>[] }));
+const S = vi.hoisted(() => ({ db: null as unknown as ReturnType<typeof import("./support/memory-db").memoryDb>, told: [] as Record<string, unknown>[], done: [] as (string | RegExp)[], calls: [] as Call[], says: {} as Record<string, unknown[]>, later: [] as Promise<unknown>[], ai: { down: false, since: null as string | null } }));
 
 // the joins the code asks for, as the database would hand them over
 const nest = (rows: Row[] | undefined, k: string, find: (r: Row) => unknown) =>
@@ -28,6 +28,7 @@ vi.mock("@/lib/supabase/server", () => ({ requireUser: async () => ({ user: { id
 vi.mock("@/lib/notify", () => ({ notify: async (n: Record<string, unknown>) => void S.told.push(n), resolve: async (_: string, key: string | RegExp) => void S.done.push(key) }));
 vi.mock("@/lib/events", () => ({ logEvent: async () => "e" }));
 vi.mock("@/lib/requeue", () => ({ resumeAfterProfileChange: async () => 0 }));
+vi.mock("@/lib/ai-health", () => ({ aiStatus: async () => S.ai }));
 vi.mock("@/lib/jobs", () => ({ drain: async () => {} }));
 vi.mock("@/lib/queue", () => ({
   enqueue: async (j: { userId: string; agent: string; task: string; payload?: Row; runAt?: Date; idempotencyKey?: string }) => {
@@ -55,8 +56,8 @@ import { NextRequest } from "next/server";
 import { writer } from "@/agents/writer";
 import { POST } from "@/app/api/artifacts/[id]/route";
 import { approvePacket } from "@/lib/approve-packet";
-import { essayWaiting } from "@/lib/essay-ask";
-import { essayKey, waitsForThem } from "@/lib/essay-questions";
+import { askStarters, essayWaiting } from "@/lib/essay-ask";
+import { essayKey, START, startersFor, waitsForThem } from "@/lib/essay-questions";
 import { answerQuestion } from "@/lib/portal-questions";
 
 const NOW = new Date("2027-01-04T09:00:00Z");
@@ -104,7 +105,7 @@ const act = async (id: string, body: Row) => {
 
 beforeEach(() => {
   vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
-  Object.assign(S, { told: [], done: [], calls: [], says: {}, later: [] });
+  Object.assign(S, { told: [], done: [], calls: [], says: {}, later: [], ai: { down: false, since: null } });
   S.db = memoryDb({
     applications: [{ id: "app", user_id: "ada", status: "preparing", target_deadline: "2027-02-15", program_id: "p", angle: null, fit_reasoning: null, programs: { id: "p", name: "MSc Hydrology", degree: "MSc", url: "https://harbourview.example/hydrology", schools: { id: "s", name: "Harbourview University", country: "Canada" } } }],
     profiles: [{ id: "ada", target_term: "fall-2027", portal_details: basics, updated_at: "x", profile: { identity: { full_name: "Ada Obi" }, goals: { study_level: "masters" } } }],
@@ -208,6 +209,53 @@ describe("their answers", () => {
     t().jobs.length = 0;
     await answerQuestion("ada", "late", RIVER);
     expect(queued("writer")).toEqual([]);
+  });
+});
+
+describe("while the agents rest", () => {
+  const resting = (since = hours(-200)) => void (S.ai = { down: true, since });
+  const other = (id: string, o: Row) => t().applications.push({ ...t().applications[0], ...o, id });
+  it("asks three questions that help any essay, once, for the application that closes first", async () => {
+    other("soon", { target_deadline: "2027-01-12" });
+    other("tomorrow", { target_deadline: "2027-01-05" });
+    resting();
+    expect(await askStarters(NOW)).toBe(1);
+    expect(t().portal_questions.map((q) => [q.application_id, q.sheet_key, q.question])).toEqual(startersFor("masters").map((q) => ["soon", essayKey(START), q]));
+    expect(S.told).toEqual([expect.objectContaining({ key: "essay-questions:soon", title: "3 questions for your Harbourview essay", email: true, body: expect.stringContaining("Your agents are resting, and it's on our side") })]);
+    expect(await askStarters(NOW)).toBe(0);
+  });
+  it("leaves alone whoever has told their stories, has a plan, or paused; and everybody at night, or when the agents work", async () => {
+    resting();
+    expect(await askStarters(new Date("2027-01-04T22:00:00Z"))).toBe(0);
+    resting(hours(-1));
+    expect(await askStarters(NOW)).toBe(0); // a pause of an hour
+    S.ai = { down: false, since: null };
+    expect(await askStarters(NOW)).toBe(0);
+    resting();
+    t().ripcords = [{ user_id: "ada", active: true, scope_kind: "all" }];
+    expect(await askStarters(NOW)).toBe(0);
+    t().ripcords = [];
+    const profile = t().profiles[0].profile as Row;
+    profile.stories = [{ title: "a", summary: RIVER }, { title: "b", summary: BOARD }];
+    expect(await askStarters(NOW)).toBe(0);
+    profile.stories = [];
+    t().artifacts.push({ id: "s", application_id: "app", user_id: "ada", kind: "strategy", current_version: 1 });
+    expect(await askStarters(NOW)).toBe(0);
+    expect(S.told).toEqual([]);
+  });
+  it("keeps the answers, and the plan asks only what's still missing", async () => {
+    resting();
+    await askStarters(NOW);
+    const [one, two] = t().portal_questions;
+    await answerQuestion("ada", one.id as string, RIVER);
+    expect(closed("essay-questions:app")).toBe(false);
+    S.ai = { down: false, since: null };
+    // the first is asked again in the plan's words, and dropped; the second nobody answered, so the plan may ask it
+    await planned({ essays: [PLAN.essays[0]], questions: [{ essay: "Statement of purpose", ask: String(one.question) }, { essay: "Statement of purpose", ask: String(two.question) }] });
+    expect(closed("essay-questions:app")).toBe(true);
+    const open = t().portal_questions.filter((q) => q.status === "open");
+    expect(open.map((q) => [q.question, q.sheet_key])).toEqual([[two.question, essayKey(art("Statement of purpose").id as string)]]);
+    expect((t().profiles[0].profile as { stories: { summary: string }[] }).stories.map((s) => s.summary)).toEqual([RIVER]);
   });
 });
 

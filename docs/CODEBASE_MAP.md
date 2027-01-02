@@ -303,7 +303,7 @@ Questions and documents:
 | `lib/app-state.ts`, `lib/app-plan.ts` | The application statuses and allowed moves (the database trigger is the source of truth); one application's remaining steps and who does each |
 | `lib/prepare.ts`, `lib/writing.ts`, `lib/levels.ts` | Starting an application (strategist, then drafts); word limits, clichés and holes in a draft; how admissions and funding work at each level |
 | `lib/essay-questions.ts` | The rules for asking before an essay is written: which questions are worth sending, how long an essay waits, what a check means (true, and strong), taking a line out, and whose question the essay answers (this year's, last year's, or none published). Pure |
-| `lib/essay-ask.ts` | Those questions kept, asked and answered: rows in `portal_questions` with the type `essay`, the draft that waits for them, and closing them once the application is signed |
+| `lib/essay-ask.ts` | Those questions kept, asked and answered: rows in `portal_questions` with the type `essay`, the draft that waits for them, three starter questions while the agents rest, and closing them once the application is signed |
 | `lib/approve-packet.ts`, `lib/attest.ts` | Signing: the attestation over every piece as it stands (website or WhatsApp); refuses a closed round or missing basics |
 | `lib/no-essays.ts` | A school that asks for nothing to be written: its application is handed over to sign once its plan is finished. Where the school's pages didn't settle it, the applicant looks first and says so. An hourly pass finds any still waiting |
 | `lib/signed.ts` | A signed application's essays don't change under the signature: editing one reopens it, and it's signed again |

@@ -17,7 +17,7 @@ import { askForMissingDocs } from "@/lib/doc-data";
 import { markReadyForReview } from "@/lib/review-ready";
 import { NOT_AN_ESSAY, withinLimit, clichesIn, CLICHES, disputedFigures, maskDisputed, placeholdersIn } from "@/lib/writing";
 import { afterCheck, cutSentences, essayKey, promptSaying, questionsFor, waitsFor, type From } from "@/lib/essay-questions";
-import { answeredSince, askedBefore, askForEssays, dropHeld, holdDraft, openAsks, ownAnswers, tellOfLines } from "@/lib/essay-ask";
+import { answeredSince, askedBefore, askForEssays, dropHeld, dropStarters, holdDraft, openAsks, ownAnswers, tellOfLines } from "@/lib/essay-ask";
 import { closedNow, sayClosed } from "@/lib/deadline-check";
 
 // strategist -> a few questions to the applicant -> writer -> red team -> (writer -> red team)* -> ready for the user.
@@ -272,6 +272,7 @@ research the program closely enough to position this applicant specifically.`,
       maxSearches: 1,
       maxFetches: 2,
     });
+    await dropStarters(job.user_id).catch(() => {});
     const before = await askedBefore(job.user_id).catch(() => []);
 
     const { output: plan, runId } = await runStructured({
