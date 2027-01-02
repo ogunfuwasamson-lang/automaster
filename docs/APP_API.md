@@ -76,7 +76,8 @@ enough · `404` not theirs, or gone · `409` already being done · `410` too lat
 ## writing
 
 Almost everything goes through the website's own routes: signing an application is `POST /api/approvals/{id}`, answering a
-question `POST /api/questions`, a letter `POST /api/messages/{id}`, and so on. Nothing is submitted without a signed packet,
+question `POST /api/questions`, a letter `POST /api/messages/{id}` (and `{action: "done"}` for a school's request they've
+dealt with without writing back), and so on. Nothing is submitted without a signed packet,
 whoever asks: the database refuses it too.
 
 Only the apps send these:

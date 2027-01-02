@@ -3,6 +3,7 @@ import type { Auth } from "@/lib/app/http";
 import { askAbout, decisionOf, type DecisionRow } from "@/lib/app/decide";
 import { appsBehind, brief, schoolBook, sentence, type Book, type School, isId } from "@/lib/app/shared";
 import { lookOf } from "@/lib/app/looks";
+import { openAsk } from "@/lib/school-ask";
 import { sharedMail } from "@/lib/mail-trust";
 import { ELSEWHERE, WAITING } from "@/lib/followups";
 import { admin } from "@/lib/supabase/admin";
@@ -144,23 +145,22 @@ export async function messagesView(auth: Auth) {
     const last = t.messages[t.messages.length - 1];
     const sending = t.messages.find((m) => m.direction === "out" && m.status === "scheduled") ?? null;
     const draft = [...t.messages].reverse().find((m) => m.direction === "out" && DRAFT.includes(m.status)) ?? null;
-    const ask = [...t.messages].reverse().find((m) => m.direction === "in" && m.action_needed) ?? null;
-    const answered = !!ask && t.messages.some((m) => m.direction === "out" && ["sent", "scheduled"].includes(m.status) && when(m) > when(ask));
-    const shown = sending ?? (ask && !answered ? ask : last);
+    const ask = openAsk(t.messages);
+    const shown = sending ?? ask ?? last;
     return {
       id: t.threads[0],
       school: t.school,
       name: t.name,
       applicationId: t.applicationId,
       title: says(shown),
-      detail: became(shown, !!ask && !answered),
+      detail: became(shown, !!ask),
       at: when(shown),
       unread: t.messages.some((m) => m.direction === "in" && !m.read_at),
       count: t.messages.length,
       incoming: last.direction === "in",
       sending: sending ? { id: sending.id, at: sending.send_after, purpose: sending.purpose } : null,
       draft: draft ? { id: draft.id, purpose: draft.purpose, failed: draft.status === "failed" } : null,
-      action: ask && !answered ? { text: sentence(ask.action_needed!), due: ask.due_date } : null,
+      action: ask ? { text: sentence(ask.action_needed!), due: ask.due_date } : null,
       replies: t.messages.filter((m) => m.direction === "in").length,
     };
   });

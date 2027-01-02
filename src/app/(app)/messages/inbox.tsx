@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import type { Look } from "@/lib/app/looks";
 import { ART, cutOf } from "@/lib/look-art";
 import { shortDay } from "@/lib/home-screen";
+import { openAsk } from "@/lib/school-ask";
 import { useMounted } from "@/components/use-mounted";
 import { Band, skyPill } from "@/components/ui/band";
 import { Button, buttonClass } from "@/components/ui/button";
@@ -77,10 +78,7 @@ const at = (m: InboxMsg) => m.sent_at ?? m.created_at;
 const unread = (m: InboxMsg) => m.direction === "in" && m.read_at === null;
 const waiting = (m: InboxMsg) => ["draft", "pending_approval", "failed"].includes(m.status) && m.direction === "out";
 const last = (t: InboxThread) => t.messages[t.messages.length - 1];
-// what a school asked for and nobody has answered yet
-const asks = (t: InboxThread) => [...t.messages].reverse().find((m) => m.direction === "in" && m.action_needed) ?? null;
-const answered = (t: InboxThread, m: InboxMsg) => t.messages.some((x) => x.direction === "out" && x.status === "sent" && at(x) > at(m));
-const needsYou = (t: InboxThread) => t.messages.some(waiting) || (!!asks(t) && !answered(t, asks(t)!));
+const needsYou = (t: InboxThread) => t.messages.some(waiting) || !!openAsk(t.messages);
 const DAY = 86_400_000;
 const bare = (s: string | null | undefined) => (s ?? "").replace(/^\s*((re|fwd?)\s*:\s*)+/i, "").trim();
 const flat = (s: string) => s.replace(/\s+/g, " ").trim();
@@ -90,7 +88,7 @@ function short(iso: string) {
   const d = new Date(iso), diff = Date.now() - d.getTime();
   if (diff < 60_000) return "Now";
   if (diff < 3_600_000) return `${Math.round(diff / 60_000)} min`;
-  if (new Date().toDateString() === d.toDateString()) return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  if (new Date().toDateString() === d.toDateString()) return d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
   if (diff < 6 * DAY) return d.toLocaleDateString("en-GB", { weekday: "short" });
   return d.toLocaleDateString("en-GB", { month: "short", day: "numeric" });
 }
@@ -262,7 +260,7 @@ export function MessagesApp({ threads: initial, initialId, canSend, email, detai
 }
 
 function Lead({ t, onOpen }: { t: InboxThread; onOpen: () => void }) {
-  const art = ART[t.look!], m = asks(t), draft = t.messages.find(waiting);
+  const art = ART[t.look!], m = openAsk(t.messages), draft = t.messages.find(waiting);
   const by = m?.due_date ? `by ${shortDay(m.due_date)}` : null;
   return (
     <button type="button" onClick={onOpen} style={{ ["--sky" as string]: art.sky }} className={`relative isolate mt-4 block w-full overflow-hidden rounded-[26px] bg-[var(--sky)] p-4 text-left transition-transform hover:-translate-y-0.5 ${art.light ? "text-[#14111c]" : "text-white"}`}>
@@ -279,16 +277,32 @@ function Lead({ t, onOpen }: { t: InboxThread; onOpen: () => void }) {
 
 // one school's conversation: what it means for them, anything waiting for their yes, and the emails, newest first
 function Conversation({ t, chosen, canSend, email, detail, onBack, onChange }: { t: InboxThread; chosen: boolean; canSend: boolean; email: string | null; detail?: SchoolDetail; onBack: () => void; onChange: () => void }) {
-  const sent = t.messages.filter((m) => !waiting(m)).reverse();
+  // what they still want from the applicant comes first, however many newsletters came after it
+  const todo = openAsk(t.messages);
+  const letters = t.messages.filter((m) => !waiting(m)).reverse();
+  const sent = todo ? [todo, ...letters.filter((m) => m !== todo)] : letters;
   const drafts = t.messages.filter(waiting);
   const [all, setAll] = useState(false);
+  const [doing, setDoing] = useState(false);
+  async function done(m: InboxMsg) {
+    setDoing(true);
+    try {
+      await post(`/api/messages/${m.id}`, { action: "done" });
+      toast.success("Done. It's off your list");
+      onChange();
+    } catch (e) {
+      toast.error(capital(e instanceof Error ? e.message : "Couldn't save that"));
+    }
+    setDoing(false);
+  }
   const shown = all || sent.length <= 3 ? sent : sent.slice(0, 2);
-  const latestIn = sent.find((m) => m.direction === "in");
+  const latestIn = letters.find((m) => m.direction === "in");
+  const about = todo ?? latestIn;
   const l = last(t);
   const quiet = l.direction === "out" && l.status === "sent" ? Math.floor((Date.now() - Date.parse(at(l))) / DAY) : 0;
   const replyTo = latestIn?.from_email ?? t.contactEmail ?? [...t.messages].reverse().find((m) => m.direction === "out")?.to_email ?? "";
-  const todo = latestIn?.action_needed && !answered(t, latestIn) ? latestIn : null;
-  const title = bare(t.subject ?? l.subject) || "No subject";
+  // the same name as in the list: what they ask for, else the letter that waits to be read, else the newest
+  const title = bare(todo?.subject ?? drafts[0]?.subject ?? t.subject ?? l.subject) || "No subject";
   const did = detail ? [...detail.followups.map((f) => ({ key: `f${f.title}`, text: f.title, note: f.status === "done" ? "Done" : f.status === "needs_you" ? "Needs you" : "Your agents are on it", hot: f.status === "needs_you", at: f.at })), ...detail.timeline.map((e) => ({ key: `e${e.at}${e.text}`, text: capital(e.text), note: null, hot: false, at: e.at }))].slice(0, 6) : [];
   return (
     <article aria-label={`${t.school}: ${title}`}>
@@ -308,17 +322,21 @@ function Conversation({ t, chosen, canSend, email, detail, onBack, onChange }: {
         title={title}
       />
       <div className="space-y-6 px-5 pt-5 md:px-0 md:pt-6">
-        {latestIn && (latestIn.summary || todo) && (
+        {about && (about.summary || todo) && (
           <div className="px-1">
-            {latestIn.summary && <p className="max-w-[62ch] text-[18px] leading-[1.45] lg:text-[19px]">{latestIn.summary}</p>}
+            {about.summary && <p className="max-w-[62ch] text-[18px] leading-[1.45] lg:text-[19px]">{about.summary}</p>}
             {todo ? (
-              <p className="mt-3 flex flex-wrap items-center gap-2">
-                <Tag tone="signal">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-[20px] bg-[color-mix(in_oklab,var(--signal)_9%,var(--background))] px-5 py-3.5 [--quiet:var(--surface)]">
+                <p className="min-w-0 flex-1 basis-[240px] text-[16.5px] font-semibold leading-[1.35]">
                   {capital(todo.action_needed!)}
-                  {todo.due_date ? `, by ${shortDay(todo.due_date)}` : ""}
-                </Tag>
-              </p>
-            ) : latestIn.direction === "in" && !drafts.length ? (
+                  {todo.due_date ? <span className="font-normal text-muted">, by {shortDay(todo.due_date)}</span> : null}
+                </p>
+                <Button variant="secondary" disabled={doing} onClick={() => void done(todo)}>
+                  <Check className="size-[18px]" aria-hidden />
+                  {doing ? "Saving…" : "I've done it"}
+                </Button>
+              </div>
+            ) : !drafts.length ? (
               <p className="mt-3 flex items-center gap-2.5 text-[16px] font-semibold">
                 <span aria-hidden className="grid size-7 place-items-center rounded-full bg-go text-white dark:text-neutral-950">
                   <Check className="size-4" strokeWidth={3} />
@@ -397,7 +415,7 @@ function Letter({ m, school, me, title, defaultOpen, onChange }: { m: InboxMsg; 
           {m.status === "scheduled" && (
             <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-soft-line pt-4 text-[15.5px]">
               <Clock className="size-[18px] text-muted" aria-hidden />
-              <span className="flex-1">{m.send_after && Date.parse(m.send_after) > Date.now() ? <>Goes out at <When iso={m.send_after} f={(x) => new Date(x).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })} /></> : "Going out now"}</span>
+              <span className="flex-1">{m.send_after && Date.parse(m.send_after) > Date.now() ? <>Goes out at <When iso={m.send_after} f={(x) => new Date(x).toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit" })} /></> : "Going out now"}</span>
               <Button
                 variant="secondary"
                 disabled={busy}
