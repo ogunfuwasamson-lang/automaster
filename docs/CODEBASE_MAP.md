@@ -38,8 +38,8 @@ audit's fixes, migrations to 0058).
    (`/api/worker/drain`). Morning digests and reminders are `mail` jobs with their own drain
    (`/api/worker/drain?only=mail`, `lib/mail-batch.ts`): 100 a call, 3 sent at a time. No AI writes them, so they keep
    going while AI is paused; everything else waits. While the AI provider refuses calls (`aiDown()`), only
-   work with no model in it is claimed from the general queue (`lib/free-work.ts`), and a job it refused goes back where it
-   was, so nobody loses their place. The Monday reports are `report` jobs (`?only=report`): a model
+   work with no model in it is claimed from the general queue (`lib/free-work.ts`), ten a minute by the worker itself, and a
+   job it refused goes back where it was, so nobody loses their place. The Monday reports are `report` jobs (`?only=report`): a model
    writes them, for people with an application in progress or here in the last 14 days (`lib/weekly-recipients.ts`).
    Gmail is read every 5
    minutes for applicants a school or sponsor may write to soon, hourly for the rest (`lib/inbox-cadence.ts`), or

@@ -1,6 +1,7 @@
 // while the AI is down nobody loses their place in line: nothing that needs it is taken from the general queue, and work the
 // AI refused goes back exactly where it was (25 dec 2026: every button an applicant pressed sent the oldest waiting paper half an
 // hour back, behind work that had come later)
+import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { memoryDb } from "./support/memory-db";
 
@@ -59,6 +60,15 @@ describe("while the AI is down", () => {
     await drain("worker", 5);
     expect(S.tried).toEqual(["advice"]);
     expect(paper()).toMatchObject({ status: "queued", run_at: FRONT, attempts: 0 });
+  });
+  // the every-minute worker stopped before its drain for as long as the pause lasted, so none of it ran (2 jan 2027)
+  it("and the worker does it every minute, without waiting for the pause to end", async () => {
+    S.tables.jobs.push(job("advice", "advisor", "destinations", at(-3)));
+    await drain("free", 10, "free");
+    expect(S.tried).toEqual(["advice"]);
+    const worker = readFileSync("src/app/api/worker/route.ts", "utf8");
+    const paused = worker.slice(worker.indexOf("if (pausedUntil > Date.now())"));
+    expect(paused.slice(0, paused.indexOf("return NextResponse"))).toContain('drain("free", 10, "free")');
   });
   it("starts with whoever has waited longest once a test call works", async () => {
     says("ai_tripped_at", at(-20));

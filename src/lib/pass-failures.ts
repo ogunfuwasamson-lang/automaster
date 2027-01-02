@@ -64,6 +64,7 @@ const NAMES: Record<string, string> = {
   calendarSync: "Calendar sync",
   calendarAsk: "Calendar invitation",
   aiCheck: "AI provider check",
+  freeWork: "Work that needs no AI, while it's paused",
   payments: "After a payment",
   reconcileCheckouts: "Checking unfinished payments",
   fileCopies: "Second copies of applicants' files",

@@ -275,7 +275,7 @@ everyone gets the whole product; what differs is how they pay (`lib/geo-pricing.
 - the funding catalog's rechecks have their own allowance (`FUNDING_DAILY_USD`, `FUNDING_MONTHLY_USD`).
 - when the provider account fails or runs out, the AI pauses everywhere (`lib/ai-health.ts`) and the operator gets a
   warning before the credit runs out; queued work waits and resumes after a test call passes, and work that needs no AI
-  goes on (`lib/free-work.ts`). a Monday report that waited three days is dropped. applicants are told on
+  goes on, ten a minute (`lib/free-work.ts`). a Monday report that waited three days is dropped. applicants are told on
   their home, credits and payment pages, pay prompts stop, and the days it's down don't count towards a pack's 30.
 - a payment and its credits are saved in one database step (`record_payment`, `0054`), and every hour checkouts that never
   reported back are looked up, so nobody who paid is left without credits.
