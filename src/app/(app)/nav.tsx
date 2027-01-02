@@ -93,8 +93,7 @@ const MENU: [string, string, Thing][] = [
 ];
 
 // enough: how many applications their credits pay for
-export function UserMenu({ name, email, paused, credits = null, enough = 0 }: { name: string; email: string; paused: boolean; credits?: number | null; enough?: number }) {
-  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || email[0]?.toUpperCase() || "A";
+export function UserMenu({ name, email, initials, paused, credits = null, enough = 0 }: { name: string; email: string; initials: string; paused: boolean; credits?: number | null; enough?: number }) {
   const line = "flex min-h-11 cursor-pointer items-center rounded-2xl px-3.5 text-[16px] font-medium outline-none transition-colors data-[highlighted]:bg-soft";
   return (
     <Menu.Root>

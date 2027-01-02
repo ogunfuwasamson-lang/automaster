@@ -15,6 +15,7 @@ import { headers } from "next/headers";
 import { admin } from "@/lib/supabase/admin";
 import { balance } from "@/lib/wallet";
 import { turnsNow } from "@/lib/app/home";
+import { initialsOf } from "@/lib/app/shared";
 import { CREDITS } from "@/lib/credit-prices";
 
 // the signed-in app is private: keep it out of search results
@@ -69,7 +70,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             ) : null}
             <AskButton />
             <NotificationBell initialUnread={notices} />
-            <UserMenu name={name} email={user.email ?? ""} paused={paused} credits={credits} enough={Math.floor((credits ?? 0) / CREDITS.application)} />
+            <UserMenu name={name} email={user.email ?? ""} initials={initialsOf(name, user.email)} paused={paused} credits={credits} enough={Math.floor((credits ?? 0) / CREDITS.application)} />
           </div>
         </>
       }

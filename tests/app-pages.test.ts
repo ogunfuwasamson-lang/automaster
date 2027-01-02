@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { agentLines } from "@/lib/app/agent-lines";
 import { pieces, type Mark } from "@/lib/essay-marks";
 import { fitWords } from "@/lib/fit-words";
 import { formWords, type FormState } from "@/lib/form-words";
@@ -58,4 +59,15 @@ describe("the marks in an essay", () => {
 it("says a fit in words, and never guesses one", () => {
   expect([9, 8, 7, 5, 3].map(fitWords)).toEqual(["A strong fit", "A strong fit", "A good fit", "A stretch", "A long shot"]);
   expect([null, 0].map(fitWords)).toEqual(["Not scored yet", "Not scored yet"]);
+});
+
+describe("what the agents are doing", () => {
+  const school = { short: "Concordia" } as never;
+  const form = (status: string, app: object = {}) => agentLines([{ agent: "runner", task: "run", status, applicationId: "a" }], [{ id: "a", school, ...app }])[0].detail;
+  // "Just started" was under every form that waited its turn, even while the agents rested
+  it("only calls a form started once it is", () => {
+    expect(form("queued")).toBeNull();
+    expect(form("running")).toBe("Just started");
+    expect(form("queued", { at: 2, of: 6 })).toBe("Page 2 of 6");
+  });
 });

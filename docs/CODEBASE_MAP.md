@@ -246,6 +246,7 @@ The engine hooks the extension uses: `onFilled` (each answer put in), `beforeNex
 | `lib/reply-notice.ts` | What the bell and the phone say when a school has written: who, never what. Pure, tested |
 | `lib/doc-facts.ts` | What was read in a document, as short lines for its page: the degree, the average, the dates |
 | `lib/followups.ts` | What a school email asks for: dates on the calendar, and forms the agents fill in once the applicant has said yes (`fill_form` in `approvals`). An email they paste or share while the agents can't read it is kept, and read by the `system.pasted` job as soon as they can (`readPasted`) |
+| `lib/school-ask.ts` | What a school asked for in an email, while it still waits for the applicant: one rule for the website and the phone apps |
 | `lib/mail-trust.ts` | Did this email come from who it says: shared mail services, and what Google confirmed about the sender |
 | `lib/outbox.ts`, `lib/mime.ts` | Outgoing mail: the agents' drafts wait for the applicant's yes (one notice per application), then an undo window |
 | `lib/mailer.ts`, `lib/ses.ts` | Ivyward's own email through up to four providers (Unosend, Resend, Brevo, SES), the next tried when one refuses |
@@ -503,6 +504,7 @@ accounts are listed in `lib/team.ts`. Staff verdicts on catalog records are save
 | `funding-*.test.ts` | The funding catalog's rules, rechecks, public pages and the student's statuses |
 | `creator-terms.test.ts`, `credit-rules.test.ts`, `bachs.test.ts`, `nudge-rules.test.ts` | Creator pay, credits and backstops, payments, pay nudges |
 | `mcp.test.ts`, `public-paths.test.ts`, `middleware-public.test.ts`, `csp.test.ts`, `rate-limit.test.ts`, `redact.test.ts` | The MCP server, public addresses, the script policy, limits, redaction |
+| `school-ask.test.ts` | What a school still waits for, whatever came after it, and saying it's done |
 | `no-essays.test.ts` | Applications to schools that ask for no essays: handed over, signed, and never before their plan is finished |
 | `deadline.test.ts`, `form-basics.test.ts`, `programme-name.test.ts`, `payments.test.ts`, `outbox-once.test.ts`, `who-next.test.ts` | The deadline rule, signing basics, names, payments in one step, no email sent twice, whose turn |
 | `visa-facts.test.ts` | The visa money is the same in the app and the guides; every country's steps |

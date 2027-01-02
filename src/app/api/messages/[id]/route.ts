@@ -16,6 +16,7 @@ const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("send_now") }),
   z.object({ action: z.literal("cancel") }),
   z.object({ action: z.literal("discard") }),
+  z.object({ action: z.literal("done") }), // a school's request: they've done it, without writing back
   z.object({ action: z.literal("log_reply"), outcome: z.enum(["replied", "waived", "aid_increased", "declined", "no_reply"]) }),
 ]);
 
@@ -27,11 +28,19 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   const { id } = await ctx.params;
   const uid = auth.user.id;
   const db = admin();
-  const { data: m } = await db.from("messages").select("id, thread_id, purpose, status, threads(application_id)").eq("id", id).eq("user_id", uid).maybeSingle();
+  const { data: m } = await db.from("messages").select("id, thread_id, purpose, status, direction, action_needed, threads(application_id)").eq("id", id).eq("user_id", uid).maybeSingle();
   if (!m) return NextResponse.json({ error: "not found" }, { status: 404 });
   const applicationId = (m.threads as unknown as { application_id: string | null } | null)?.application_id ?? null;
   const b = parsed.data;
 
+  if (b.action === "done") {
+    if (m.direction !== "in") return NextResponse.json({ error: "not a school's email" }, { status: 400 });
+    const asked = m.action_needed as string | null;
+    const { error } = await db.from("messages").update({ action_needed: null }).eq("id", id);
+    if (error) return NextResponse.json({ error: "couldn't save that" }, { status: 400 });
+    await logEvent({ userId: uid, actor: "user", action: "email.ask_done", applicationId, context: { messageId: id, asked } });
+    return NextResponse.json({ ok: true });
+  }
   if (b.action === "save") {
     await db.from("messages").update({ subject: b.subject, body: b.body, to_email: b.to_email || null }).eq("id", id);
     await db.from("threads").update({ subject: b.subject }).eq("id", m.thread_id);
