@@ -13,6 +13,7 @@ import { slugify } from "@/lib/directory";
 import { SCREEN_REASON } from "@/lib/fit";
 import { logEvent } from "@/lib/events";
 import { isLocked } from "@/lib/free-tier";
+import { asStored, schoolOnly } from "@/lib/school-notes";
 import { matchRank, statusLabel, studentStatusOf, tally } from "@/lib/funding-status";
 import { drain } from "@/lib/jobs";
 import { checkLimit } from "@/lib/limits";
@@ -199,7 +200,7 @@ export async function programmeView(auth: Auth, applicationId: string) {
   // one the library holds that isn't on their list yet (a first match, during setup): the same page, with nothing to start
   const r = (data as unknown as Raw | null) ?? (await fromLibrary(applicationId));
   if (!r) return null;
-  const p = r.programs;
+  const p = (r.programs = asStored(r.programs));
   const today = todayIso();
   const [book, prof, docs, bill, locked, code] = await Promise.all([
     schoolBook(sb),
@@ -261,7 +262,7 @@ export async function scholarshipView({ sb, user }: Auth, id: string) {
   return {
     ...awardOf(x, todayIso()),
     why: (x.why ?? "").split("\n").map((l) => l.replace(/^[-•⚑]\s*/, "").trim()).filter(Boolean).map(sentence),
-    eligibility: [offline(o.url, todayIso()) ? AWARD_OFFLINE : null, o.eligibility].filter(Boolean).join(" ") || null,
+    eligibility: [offline(o.url, todayIso()) ? AWARD_OFFLINE : null, schoolOnly(o.eligibility)].filter(Boolean).join(" ") || null,
     openTo: o.intl_eligible,
     covers: list(o.covers),
     needs: list(o.requirements),

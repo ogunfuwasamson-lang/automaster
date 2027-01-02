@@ -7,7 +7,8 @@ import { admin } from "@/lib/supabase/admin";
 import { runStructured } from "@/lib/llm";
 import { research } from "@/lib/research";
 import { getProfile } from "@/lib/profile-store";
-import { profileBrief, REGIONS, levelOf } from "@/lib/profile";
+import { profileBrief, REGIONS, levelOf, type Profile } from "@/lib/profile";
+import { asStored, forEveryone, ownWords, schoolOnly } from "@/lib/school-notes";
 import { searchableRegions, usStudyBlocked } from "@/lib/us-visa-suspension";
 import { levelGuide, programChecklist, levelName } from "@/lib/levels";
 import { withSystemDeadlines } from "@/lib/system-deadlines";
@@ -84,6 +85,7 @@ use the program's official pages first (admissions, requirements, tuition, deadl
 money: give amounts in USD (convert approximately) and mention the original currency in the notes.
 report facts exactly as the school states them, with dates in YYYY-MM-DD. for each deadline round, give the term it admits for (intake): some programmes start only in one term (a summer or january start), and the application must be for that term, whatever the applicant would prefer. note any instruction about which term or application cycle to choose in the portal in portal_notes. when a fact isn't stated anywhere you found, say "not found", never guess.
 the lowest grades they ask for matter as much as the tests: give the degree class, GPA or percentage in the page's own words.
+the notes on tests, english, fees, waivers, funding, rounds and the portal are kept for everybody who looks at this programme: there, say only what the school says. nothing about this applicant, and never their name, country, degree, school, employer or budget. how they stand against a rule goes in the fit, the angle and the red flags.
 then judge fit for this applicant honestly: tier (reach/target/safety) and a 0-10 fit score are about ADMISSION odds, not funding. red flags are things that block admission.
 also report funding levers that open up after admission: whether admits get considered for merit aid automatically, whether assistantships are posted after admission, whether aid can be appealed or reconsidered, and who to contact.`;
 
@@ -161,7 +163,9 @@ async function mergedInto(slug: string): Promise<{ id: string; slug: string; nam
   return (kept as { id: string; slug: string; name: string } | null) ?? null;
 }
 
-export async function upsertProgram(f: ProgramFacts, sources: string[]) {
+// who: the applicant it was researched for. nothing about them is kept on the programme (lib/school-notes)
+export async function upsertProgram(found: ProgramFacts, sources: string[], who?: Profile) {
+  const f = forEveryone(found, who ? ownWords(who, [found.school_name, found.program_name, found.school_city, found.school_state, found.country]) : []);
   const db = admin();
   const merged = await mergedInto(slugify(f.school_name)).catch(() => null);
   const slug = merged?.slug ?? slugify(f.school_name);
@@ -535,7 +539,7 @@ find and report: degree type and length; ${programChecklist(levelOf(profile))}; 
       jobId: job.id,
       tier: "cheap",
       promptVersion: "program-parse-v2",
-      system: `turn research notes into structured program data. use only what the notes say. "unknown" or "" when the notes don't say. dates as YYYY-MM-DD; if a date has no year, assume the ${row?.target_term ?? "fall-2027"} cycle. fit judgement comes from the notes' assessment: fit_score is its number from 1 to 10, or "" when it gives none, and tier is "unknown" unless the notes show how selective the programme is. when admission is rolling with no closing date, add one deadline row with round "rolling admission", date "" and the intake.`,
+      system: `turn research notes into structured program data. use only what the notes say. "unknown" or "" when the notes don't say. dates as YYYY-MM-DD; if a date has no year, assume the ${row?.target_term ?? "fall-2027"} cycle. the programme's own fields (every _notes field, funding_summary, the rounds and the funding) hold what the school says and nothing about the applicant. fit judgement comes from the notes' assessment: fit_score is its number from 1 to 10, or "" when it gives none, and tier is "unknown" unless the notes show how selective the programme is. when admission is rolling with no closing date, add one deadline row with round "rolling admission", date "" and the intake.`,
       prompt: `${cached ? "stored program facts (judge fit for THIS applicant from them):" : "research notes:"}\n${found.text}${
         cached ? `\n\napplicant:\n${profileBrief(profile, row?.target_term)}` : ""
       }`,
@@ -580,7 +584,7 @@ find and report: degree type and length; ${programChecklist(levelOf(profile))}; 
     }
     // facts reused from the shared store are not re-verified: writing them back would stamp them as checked today,
     // and a deadline that changed would never be looked at again
-    const { schoolId, programId } = cached ? { schoolId: cached.schoolId, programId: cached.programId } : await upsertProgram(facts, found.sources);
+    const { schoolId, programId } = cached ? { schoolId: cached.schoolId, programId: cached.programId } : await upsertProgram(facts, found.sources, profile);
     if (inst) await linkSchool(schoolId, inst).catch(() => {});
     const { verdict, reasons } = screen(profile, facts, today());
     // the deadline that applies to this applicant: their start, and the rounds open to someone with their passport
@@ -716,7 +720,7 @@ first list every eligibility hook you see in this profile. then search for schol
       kind: "external",
       amount_note: x.amount_note || null,
       deadline: iso(x.deadline),
-      eligibility: x.requirements || null,
+      eligibility: schoolOnly(x.requirements, ownWords(profile, [x.name, x.sponsor])),
       intl_eligible: x.intl_eligible === "unknown" ? null : x.intl_eligible === "yes",
       url: x.url || null,
       verified_at: new Date().toISOString(),
@@ -774,6 +778,6 @@ async function cachedProgramNotes(school: string, program: string, libraryId?: s
     [sch, prog] = [s, p];
   }
   const { data: funding } = await db.from("funding_opportunities").select("name, kind, amount_note, intl_eligible, deadline, url, eligibility").eq("program_id", prog.id);
-  const text = JSON.stringify({ school: sch, program: prog, funding: funding ?? [] });
+  const text = JSON.stringify({ school: sch, program: asStored(prog), funding: (funding ?? []).map((x) => ({ ...x, eligibility: schoolOnly(x.eligibility as string | null) })) });
   return { text, sources: (prog.source_urls as string[]) ?? [], schoolId: sch.id as string, programId: prog.id as string };
 }

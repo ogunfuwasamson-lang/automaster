@@ -17,6 +17,7 @@ import { destinationFor } from "@/lib/destinations";
 import { draftEmail, draftReady } from "@/lib/drafts";
 import { moveOn } from "@/lib/move-switches";
 import { askDecisions } from "@/lib/decision-watch-server";
+import { schoolOnly } from "@/lib/school-notes";
 import { toBlocks } from "./intake";
 import { syncMoveDates } from "@/lib/move-calendar";
 import type { MoveFacts, OfferFacts } from "@/lib/move-types";
@@ -289,7 +290,7 @@ find awards still open in the next 12 months that this student can apply for now
       if (!url || !a.name.trim()) continue;
       if (DATE.test(a.deadline) && a.deadline < day()) continue;
       let { data: opp } = await db.from("funding_opportunities").select("id").eq("url", url).limit(1).maybeSingle();
-      if (!opp) ({ data: opp } = await db.from("funding_opportunities").insert({ school_id: null, name: a.name.slice(0, 200), kind: "external", amount_note: a.amount_note.slice(0, 200) || null, amount_usd: a.amount_usd > 0 ? Math.round(a.amount_usd) : null, deadline: DATE.test(a.deadline) ? a.deadline : null, eligibility: a.eligibility.slice(0, 500) || null, intl_eligible: true, url, verified_at: new Date().toISOString() }).select("id").single());
+      if (!opp) ({ data: opp } = await db.from("funding_opportunities").insert({ school_id: null, name: a.name.slice(0, 200), kind: "external", amount_note: a.amount_note.slice(0, 200) || null, amount_usd: a.amount_usd > 0 ? Math.round(a.amount_usd) : null, deadline: DATE.test(a.deadline) ? a.deadline : null, eligibility: schoolOnly(a.eligibility)?.slice(0, 500) ?? null, intl_eligible: true, url, verified_at: new Date().toISOString() }).select("id").single());
       if (!opp) continue;
       const { error } = await db.from("user_funding").upsert({ user_id: job.user_id, opportunity_id: opp.id, application_id: id, status: "identified" }, { onConflict: "user_id,opportunity_id", ignoreDuplicates: true });
       if (!error) added++;

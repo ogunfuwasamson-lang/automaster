@@ -4,6 +4,7 @@
 // the message is about the programme only: never the sharer's fit, status or profile, never their name, never a
 // promise of admission, never Ivyward's own prices. deadlines move, so it points to the page with the official link.
 import { pickDeadline, usableDates, type Round } from "@/lib/deadline";
+import { asStored } from "@/lib/school-notes";
 import { tuitionText } from "@/lib/tuition";
 
 export type ShareProgram = {
@@ -60,7 +61,8 @@ const TESTS: Record<string, string> = { required: "GRE/GMAT required", not_requi
 // research notes say "not found" rather than leaving the field empty: those aren't facts to pass on
 const NOT_FOUND = /not found|unknown|unclear|no (official )?information|conflicting/i;
 
-export function shareFacts(p: ShareProgram, today: string): ShareFacts {
+export function shareFacts(row: ShareProgram, today: string): ShareFacts {
+  const p = asStored(row);
   const scholarship = p.degree === "Scholarship";
   const rows = p.deadlines ?? [];
   // shared with a friend abroad: the rounds open to them (lib/deadline)
