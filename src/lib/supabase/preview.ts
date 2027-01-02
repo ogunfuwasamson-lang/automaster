@@ -183,7 +183,7 @@ const MOVE_DRAFTS: Record<string, unknown>[] = STAGE === "move" ? [{ id: "m3", d
 const TABLES: Record<string, Record<string, unknown>[]> = {
   ...MOVE_TABLES,
   outcomes: ADMITS.map((a) => ({ application_id: a.id, label: "admission_verified" })),
-  profiles: [{ id: "u1", profile: PROFILE, portal_details: { email: "ada@example.com", phone: "+234 800 000 0000", city: "Lagos", country: "Nigeria" }, fee_envelope_cents: 20000, digest_enabled: true, is_admin: true, plan: "pro", email: "ada@example.com", monthly_budget_usd: null, created_at: ago(9000) }],
+  profiles: [{ id: "u1", profile: PROFILE, portal_details: { email: "ada@example.com", phone: "+234 800 000 0000", city: "Lagos", country: "Nigeria" }, fee_envelope_cents: 20000, digest_enabled: true, is_admin: true, plan: "pro", billing_country: "NG", email: "ada@example.com", monthly_budget_usd: null, created_at: ago(9000) }],
   documents: [
     { id: "d1", kind: "cv", filename: "Ada-Okafor-CV.pdf", status: "extracted", extracted: { summary: "CV with 7 years in fintech partnerships and business development." }, created_at: ago(5000) },
     { id: "d2", kind: "transcript", filename: "UNILAG-transcript.pdf", status: "extracting", extracted: null, created_at: ago(2) },
@@ -252,13 +252,28 @@ const TABLES: Record<string, Record<string, unknown>[]> = {
   notifications: [
     { id: "n1", kind: "setup", title: "Fill in your form details", body: "Every application form asks for these: phone (with country code), date of birth, address line 1, city, country.", href: "/profile?tab=details&setup=1", action_label: "Fill in details", urgent: true, created_at: ago(3), read_at: null, resolved_at: null },
     { id: "n2", kind: "setup", title: "Add your transcript", body: "Almost every application asks for it, and agents read your grades and courses from it.", href: "/documents", action_label: "Upload transcript", urgent: false, created_at: ago(3), read_at: null, resolved_at: null },
+    { id: "n3", kind: "info", title: "Edinburgh wrote to you", body: "They ask for your transcript by Friday. Your reply is ready to read.", href: "/messages", action_label: "Read it", urgent: false, created_at: ago(200), read_at: ago(100), resolved_at: null },
+    { id: "n4", kind: "reminder", title: "Rice is ready to sign", body: null, href: "/applications/a2", action_label: "Open the application", urgent: false, created_at: ago(1500), read_at: ago(1400), resolved_at: null },
   ],
+  // the page an applicant shares with family (app/p/[token])
+  progress_links: [{ id: "pl1", user_id: "u1", token: "sample-progress-link-0001", created_at: ago(5000), revoked_at: null }],
   grants: [
     { capability: "research", mode: "auto", undo_seconds: 0 },
     { capability: "draft", mode: "auto", undo_seconds: 0 },
     { capability: "email.new_contact", mode: "approve", undo_seconds: 600 },
     { capability: "submit", mode: "auto", undo_seconds: 0 },
     { capability: "sign", mode: "approve", undo_seconds: 0 },
+  ],
+  credit_grants: [
+    { user_id: "u1", source: "pack", amount: 60, remaining: 15, expires_at: new Date(Date.now() + 18 * 86_400_000).toISOString(), reference: "pack_1", created_at: ago(60 * 24 * 12) },
+    { user_id: "u1", source: "invite", amount: 10, remaining: 10, expires_at: null, reference: "invite_1", created_at: ago(60 * 24 * 20) },
+    { user_id: "u1", source: "grant", amount: 25, remaining: 0, expires_at: null, reference: "welcome", created_at: ago(60 * 24 * 40) },
+  ],
+  credit_uses: [
+    { user_id: "u1", kind: "application", ref: "a1", amount: 10, status: "held", created_at: ago(60 * 24 * 2), settled_at: null },
+    ...Array.from({ length: 5 }, (_, i) => ({ user_id: "u1", kind: "check", ref: `c${i}`, amount: 1, status: "spent", created_at: ago(60 * 24 * 5 + i), settled_at: null })),
+    { user_id: "u1", kind: "application", ref: "a6", amount: 10, status: "spent", created_at: ago(60 * 24 * 11), settled_at: ago(60 * 24 * 9) },
+    { user_id: "u1", kind: "application", ref: "a8", amount: 10, status: "released", created_at: ago(60 * 24 * 14), settled_at: ago(60 * 24 * 13) },
   ],
   mail_accounts: [{ email: "ada@example.com", status: "active", last_error: null }],
   runner_tokens: [],

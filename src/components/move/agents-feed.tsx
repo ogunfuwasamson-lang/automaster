@@ -1,62 +1,45 @@
-import Link from "next/link";
-import { Bot } from "lucide-react";
 import type { FeedLine } from "@/lib/move-feed";
+import { Section } from "@/components/ui/page";
+import { softClass } from "@/components/ui/soft";
+import Link from "next/link";
 
-// what the agents did, newest first, and what they're on now (redesign, 4 dec 2026): the agents' work made visible.
-// on the Move page its links to the page's own tabs are plain anchors, so the tab switches without a navigation
-export function AgentsFeed({ feed, onIt, limit = 5, bare = false, inPage = false }: { feed: FeedLine[]; onIt: string[]; limit?: number; bare?: boolean; inPage?: boolean }) {
-  const lines = feed.slice(0, limit);
-  const row = (f: FeedLine) => (
-    <>
-      <span className="mt-[7px] size-1.5 shrink-0 rounded-full bg-neutral-400" aria-hidden />
+// what the agents are on now, and what they did, newest first. links to the page's own tabs are plain anchors, so the
+// tab switches without loading the page again
+export function AgentsFeed({ feed, onIt, limit = 5 }: { feed: FeedLine[]; onIt: string[]; limit?: number }) {
+  const row = (f: FeedLine, n: number) => (
+    <span className={`flex min-h-[64px] items-center gap-4 py-3 ${n || onIt.length ? "border-t border-soft-line" : ""}`}>
       <span className="min-w-0 flex-1">
-        <span className="block text-[14px] leading-snug font-medium">{f.what}</span>
-        <span className="block text-[13px] leading-snug text-muted">{f.note}</span>
+        <span className="block text-[16px] font-semibold leading-[1.3] underline-offset-4 group-hover:underline">{f.what}</span>
+        {f.note ? <span className="mt-0.5 block text-[15px] leading-[1.35] text-muted">{f.note}</span> : null}
       </span>
-      <span className="shrink-0 text-[12px] whitespace-nowrap text-muted tabular">{f.when}</span>
-    </>
+      <span className="shrink-0 text-[15px] text-muted">{f.when}</span>
+    </span>
   );
-  const body = (
-    <>
-      <ol className="divide-y divide-line/70">
-        {lines.map((f) => (
+  return (
+    <Section title="Your agents">
+      <ul className={`${softClass} px-4 md:px-5`}>
+        {onIt.slice(0, 4).map((x, n) => (
+          <li key={x} className={`flex min-h-[56px] items-center gap-3.5 py-3 text-[16px] font-semibold leading-[1.3] ${n ? "border-t border-soft-line" : ""}`}>
+            <span aria-hidden className="size-2.5 shrink-0 animate-pulse rounded-full bg-go ring-4 ring-go/20" />
+            <span className="sr-only">Now: </span>
+            {x}
+          </li>
+        ))}
+        {feed.slice(0, limit).map((f, n) => (
           <li key={f.what + f.when}>
-            {inPage && f.href.startsWith("/move#") ? (
-              <a href={f.href.slice(5)} className="flex gap-3 py-2.5 hover:opacity-80">
-                {row(f)}
+            {f.href.startsWith("/move#") ? (
+              <a href={f.href.slice(5)} className="group block">
+                {row(f, n)}
               </a>
             ) : (
-              <Link href={f.href} className="flex gap-3 py-2.5 hover:opacity-80">
-                {row(f)}
+              <Link href={f.href} className="group block">
+                {row(f, n)}
               </Link>
             )}
           </li>
         ))}
-        {!lines.length && <li className="py-2.5 text-[14px] text-muted">Your agents&apos; work shows here as it happens.</li>}
-      </ol>
-      {onIt.length > 0 && (
-        <div className="mt-2 border-t border-line pt-3">
-          <p className="mb-1.5 text-[12px] font-semibold text-neutral-700 dark:text-neutral-300">On it now</p>
-          <ul className="space-y-1.5">
-            {onIt.slice(0, 4).map((x) => (
-              <li key={x} className="flex items-center gap-2 text-[13.5px] text-neutral-700 dark:text-neutral-300">
-                <span className="size-2 shrink-0 animate-pulse rounded-full bg-go ring-4 ring-go/15" aria-hidden />
-                {x}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </>
-  );
-  if (bare) return body;
-  return (
-    <section aria-labelledby="agents-did" className="rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5">
-      <h2 id="agents-did" className="mb-1 flex items-center gap-2 text-[16px] font-semibold">
-        <Bot className="size-4 text-muted" aria-hidden />
-        What your agents did
-      </h2>
-      {body}
-    </section>
+        {!feed.length && !onIt.length && <li className="py-5 text-[16px] text-muted">What they do for your move shows here.</li>}
+      </ul>
+    </Section>
   );
 }

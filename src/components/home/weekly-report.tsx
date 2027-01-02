@@ -1,11 +1,10 @@
 "use client";
 import { Fragment, useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import * as Dialog from "@radix-ui/react-dialog";
-import { ArrowUp, House, X } from "lucide-react";
-import { Mark } from "@/components/wordmark";
-import { Button } from "@/components/ui/button";
+import { ArrowUp, X } from "lucide-react";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { ThingPic } from "@/components/ui/soft";
 
 export interface ReportItem {
   title: string;
@@ -39,19 +38,24 @@ function Rich({ text }: { text: string }) {
   );
 }
 
-// the report itself: headline, what's working, the few things holding the season back, the numbers, the close
+// the report itself: headline, the numbers, what's working, the few things holding the season back, the close
 export function ReportBody({ id, r, onDismiss }: { id: string; r: WeeklyReport; onDismiss?: (i: number) => void }) {
   const [hidden, setHidden] = useState<number[]>(r.dismissed ?? []);
   const items = r.items.map((it, i) => ({ it, i })).filter(({ i }) => !hidden.includes(i));
   return (
-    <article className="px-6 py-8 sm:px-11 sm:py-10">
-      <h2 className="font-serif text-[28px] leading-[1.18] sm:text-[36px]">{r.headline}</h2>
-      <div className="my-7 flex items-center justify-center gap-3 text-line" aria-hidden>
-        <span className="h-px w-10 bg-current" />
-        <span className="text-[13px] tracking-[0.3em] text-muted">•••</span>
-        <span className="h-px w-10 bg-current" />
-      </div>
-      <div className="space-y-4 text-[16px] leading-[1.7] text-neutral-700 dark:text-neutral-300">
+    <article>
+      <h2 className="max-w-[24ch] text-balance font-serif text-[34px] leading-[1.06] md:text-[46px]">{r.headline}</h2>
+      {r.stats.length > 0 && (
+        <dl className="mt-6 grid grid-cols-2 gap-2.5 md:grid-cols-4">
+          {r.stats.map((s) => (
+            <div key={s.label} className="flex flex-col-reverse justify-end rounded-[22px] bg-soft px-4 pb-4 pt-3.5">
+              <dt className="mt-1.5 text-[15px] leading-[1.25] text-muted">{s.label}</dt>
+              <dd className="font-serif text-[36px] leading-none tabular">{s.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      <div className="mt-7 max-w-[66ch] space-y-4 text-[17px] leading-[1.55]">
         <p>
           <Rich text={r.working} />
         </p>
@@ -60,55 +64,38 @@ export function ReportBody({ id, r, onDismiss }: { id: string; r: WeeklyReport; 
         </p>
       </div>
       {items.length > 0 && (
-        <ol className="mt-6 space-y-3">
+        <ol className="mt-7 space-y-3">
           {items.map(({ it, i }, n) => (
-            <li key={i} className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
-              <div className="flex gap-4">
-                <span className="w-5 shrink-0 pt-0.5 font-serif text-[17px] text-brand">{n + 1}.</span>
-                <div className="min-w-0">
-                  <h3 className="text-[17px] font-semibold leading-snug">{it.title}</h3>
-                  <p className="mt-2 text-[15px] leading-[1.7] text-neutral-600 dark:text-neutral-400">
-                    <Rich text={it.body} />
-                  </p>
-                  <div className="mt-4 flex flex-wrap items-center gap-4">
-                    <Link href={href(it.action)} className="inline-flex h-10 items-center rounded-lg bg-brand px-4 text-[14px] font-semibold text-white transition-opacity hover:opacity-90 dark:text-neutral-950">
-                      {it.label}
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setHidden((h) => [...h, i]);
-                        onDismiss?.(i);
-                        fetch(`/api/reports/${id}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ dismiss: i }) }).catch(() => {});
-                      }}
-                      className="tap gap-1.5 text-[14px] text-muted hover:text-foreground"
-                    >
-                      <X className="size-3.5" aria-hidden /> Not relevant
-                    </button>
-                  </div>
+            <li key={i} className="flex gap-4 rounded-[26px] bg-soft p-5 [--quiet:var(--surface)] md:gap-5 md:p-7">
+              <span className="w-6 shrink-0 font-serif text-[30px] leading-none text-brand">{n + 1}</span>
+              <div className="min-w-0">
+                <h3 className="text-[18.5px] font-[650] leading-[1.25]">{it.title}</h3>
+                <p className="mt-1.5 max-w-[60ch] text-[16.5px] leading-[1.5]">
+                  <Rich text={it.body} />
+                </p>
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <ButtonLink href={href(it.action)}>{it.label}</ButtonLink>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => {
+                      setHidden((h) => [...h, i]);
+                      onDismiss?.(i);
+                      fetch(`/api/reports/${id}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ dismiss: i }) }).catch(() => {});
+                    }}
+                  >
+                    Not for me
+                  </Button>
                 </div>
               </div>
             </li>
           ))}
         </ol>
       )}
-      <dl className="mt-8 grid grid-cols-2 border-y border-line sm:grid-cols-4">
-        {r.stats.map((s, i) => (
-          <div key={s.label} className={`py-4 ${i % 2 ? "pl-5" : "pr-5"} sm:px-5 ${i ? "sm:border-l sm:border-line" : "sm:pl-0"} ${i % 2 ? "border-l border-line" : ""} ${i >= 2 ? "border-t border-line sm:border-t-0" : ""}`}>
-            <dt className="sr-only">{s.label}</dt>
-            <dd>
-              <span className="block font-serif text-[30px] leading-none tabular">{s.value}</span>
-              <span className="mt-2 block text-[13px] leading-snug text-muted">{s.label}</span>
-            </dd>
-          </div>
-        ))}
-      </dl>
-      <p className="mt-7 text-[16px] leading-[1.7] text-neutral-700 dark:text-neutral-300">
+      <p className="mt-7 max-w-[66ch] text-[17px] leading-[1.55]">
         <Rich text={r.closing} />
       </p>
-      <p className="mt-6 text-[14px] text-muted">
-        <span className="text-foreground">Ivyward AI</span>, next report {nice(r.next_on)}
-      </p>
+      <p className="mt-5 text-[15.5px] text-muted">The next one comes on {nice(r.next_on)}.</p>
     </article>
   );
 }
@@ -143,32 +130,26 @@ export function WeeklyReportDialog({ id, r }: { id: string; r: WeeklyReport }) {
   return (
     <Dialog.Root open={open} onOpenChange={(o) => (o ? setOpen(true) : close())}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px]" />
-        <Dialog.Content onOpenAutoFocus={(e) => e.preventDefault()} className="fixed inset-x-0 bottom-0 top-6 z-50 mx-auto flex max-w-[880px] flex-col overflow-hidden rounded-t-2xl border border-line bg-background shadow-lift sm:inset-x-4 sm:bottom-6 sm:rounded-2xl">
-          <header className="flex items-center gap-3 border-b border-line bg-surface px-5 py-4 sm:px-7">
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand/10">
-              <Mark className="size-5" />
-            </span>
+        <Dialog.Overlay className="sheet-shade fixed inset-0 z-50 bg-black/45" />
+        <Dialog.Content onOpenAutoFocus={(e) => e.preventDefault()} className="sheet fixed inset-x-0 bottom-0 top-5 z-50 flex flex-col overflow-hidden rounded-t-[28px] bg-surface outline-none md:inset-x-auto md:bottom-6 md:left-1/2 md:top-6 md:w-[min(920px,calc(100vw-48px))] md:-translate-x-1/2 md:rounded-[32px]">
+          <header className="flex items-center gap-3 px-5 pb-3 pt-4 md:px-10 md:pt-7">
+            <ThingPic thing="calendar" size={52} />
             <div className="min-w-0 flex-1">
-              <Dialog.Title className="text-[15px] font-semibold">Ivyward AI</Dialog.Title>
-              <Dialog.Description className="truncate text-[13px] text-muted">Your weekly report, {nice(r.week_of)}</Dialog.Description>
+              <Dialog.Title className="text-[18px] font-[650] leading-tight">Your week</Dialog.Title>
+              <Dialog.Description className="text-[15px] text-muted">{nice(r.week_of)}</Dialog.Description>
             </div>
-            <Link href="/reports" onClick={() => markSeen(id)} className="hidden text-[14px] text-muted hover:text-foreground sm:block">
+            <ButtonLink href="/reports" variant="secondary" className="max-md:hidden">
               Past reports
-            </Link>
-            <Dialog.Close className="grid size-9 place-items-center rounded-lg text-muted hover:bg-neutral-100 hover:text-foreground dark:hover:bg-neutral-800" aria-label="Close">
-              <X className="size-4" aria-hidden />
+            </ButtonLink>
+            <Dialog.Close className="grid size-11 shrink-0 place-items-center rounded-full bg-soft transition-colors hover:bg-soft-line/70" aria-label="Close">
+              <X className="size-5" aria-hidden />
             </Dialog.Close>
           </header>
-          <p className="border-b border-line bg-neutral-50 px-5 py-2.5 text-[13px] leading-snug text-muted sm:px-7 dark:bg-neutral-900/50">
-            <House className="mr-1.5 inline size-3.5 -translate-y-px" aria-hidden />
-            Reopen it any time from your <span className="font-medium text-foreground">home page</span>. Also sent to your inbox.
-          </p>
-          <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-8 pt-4 md:px-10 md:pb-12">
             <ReportBody id={id} r={r} />
           </div>
           <form
-            className="flex items-center gap-3 border-t border-line bg-surface px-4 py-3 sm:px-7"
+            className="px-4 pb-[calc(14px+env(safe-area-inset-bottom))] pt-2 md:px-10 md:pb-7"
             onSubmit={(e) => {
               e.preventDefault();
               const t = ask.trim();
@@ -178,15 +159,12 @@ export function WeeklyReportDialog({ id, r }: { id: string; r: WeeklyReport }) {
               router.push(`/dashboard?chat=open&say=${encodeURIComponent(`About my weekly report: ${t}`.slice(0, 500))}`);
             }}
           >
-            <div className="flex h-11 min-w-0 flex-1 items-center rounded-xl border border-line bg-background pl-4 pr-1.5 focus-within:border-neutral-400">
-              <input value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="Ask me anything about this week…" className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-neutral-400" aria-label="Ask Ivyward AI about this report" />
-              <button type="submit" disabled={!ask.trim()} className="grid size-8 place-items-center rounded-lg text-brand disabled:text-neutral-300" aria-label="Ask">
-                <ArrowUp className="size-4" aria-hidden />
+            <div className="flex min-h-[54px] items-center rounded-full bg-soft pl-5 pr-1.5 focus-within:shadow-[inset_0_0_0_2px_var(--foreground)]">
+              <input value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="Ask about this week" className="min-w-0 flex-1 bg-transparent text-[16.5px] outline-none placeholder:text-muted" aria-label="Ask about this report" />
+              <button type="submit" disabled={!ask.trim()} className="grid size-11 place-items-center rounded-full bg-ink text-on-ink transition-opacity disabled:opacity-30" aria-label="Ask">
+                <ArrowUp className="size-5" aria-hidden />
               </button>
             </div>
-            <button type="button" onClick={close} className="tap shrink-0 px-2 text-[14px] text-muted hover:text-foreground">
-              Dismiss
-            </button>
           </form>
         </Dialog.Content>
       </Dialog.Portal>
@@ -212,7 +190,7 @@ export function ReportButton() {
         router.refresh();
       }}
     >
-      {busy ? "Writing your report…" : "Get this week's report"}
+      {busy ? "Writing it…" : "Write this week's report"}
     </Button>
   );
 }

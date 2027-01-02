@@ -1,12 +1,12 @@
 "use client";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Camera, UploadCloud } from "lucide-react";
+import { Camera, FileUp, LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
 import { uploadDocument } from "@/lib/upload-client";
+import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/field";
 import { DOC_KINDS, guessKind } from "@/lib/doc-kinds";
-import { DocTrust } from "@/components/docs/upload-button";
 import { DriveImport } from "./drive-import";
 import { READABLE_ACCEPT } from "@/lib/readable-file";
 
@@ -50,48 +50,33 @@ export function Uploader({ userId, pickerKey = "" }: { userId: string; pickerKey
         setOver(false);
         upload(e.dataTransfer.files);
       }}
-      className={`rounded-3xl border-2 border-dashed p-6 transition-colors sm:p-8 ${over ? "border-accent bg-accent/[0.06]" : "border-accent/25 bg-surface shadow-card"}`}
+      className={`rounded-[28px] p-5 transition-[background-color,box-shadow] [--quiet:var(--surface)] md:flex md:items-center md:justify-between md:gap-10 md:p-8 ${over ? "bg-soft-line shadow-[inset_0_0_0_2px_var(--foreground)]" : "bg-soft"}`}
     >
-      <div className="flex flex-col items-center gap-4 text-center">
-        <span className="bg-hero-gradient grid size-14 place-items-center rounded-2xl text-white">
-          <UploadCloud className={`size-6 ${busy ? "animate-bounce" : ""}`} aria-hidden />
-        </span>
-        <div>
-          <p className="font-bold">{busy ? `Uploading ${busy}…` : "Drop files here"}</p>
-          <p className="mt-0.5 text-sm text-muted">PDF, Word, photos or text, up to 10 MB each. Several at once is fine: your agents work out which is which.</p>
-        </div>
-        <div className="flex w-full max-w-md flex-col gap-2 sm:flex-row">
-          <Select value={kind} onChange={(e) => setKind(e.target.value)} aria-label="What kind of document">
-            <option value="auto">Not sure: let your agents work it out</option>
-            {KINDS.map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </Select>
-          <button
-            type="button"
-            onClick={() => input.current?.click()}
-            disabled={!!busy}
-            className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl bg-ink px-4 text-sm font-semibold text-on-ink shadow-[0_8px_20px_-6px_rgb(15_18_34/0.35)] disabled:opacity-45"
-          >
-            Choose files
-          </button>
-          <button
-            type="button"
-            onClick={() => cam.current?.click()}
-            disabled={!!busy}
-            className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-4 text-sm font-semibold sm:hidden"
-          >
-            <Camera className="size-4" aria-hidden />
-            Take a photo
-          </button>
-          <DriveImport userId={userId} kind={kind === "auto" ? "other" : kind} onDone={() => router.refresh()} pickerKey={pickerKey} />
-        </div>
-        <input ref={cam} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => upload(e.target.files)} />
-        <DocTrust className="max-w-md" />
-        <input ref={input} type="file" multiple accept={READABLE_ACCEPT} className="hidden" onChange={(e) => upload(e.target.files)} />
+      <div className="min-w-0">
+        <h2 className="font-serif text-[27px] leading-[1.08] md:text-[34px]">{busy ? "Adding it" : <><span className="max-md:hidden">Drop your files here</span><span className="md:hidden">Add your files</span></>}</h2>
+        <p className="mt-1.5 max-w-[46ch] text-[16px] leading-[1.4] text-muted">{busy ? busy : "PDF, Word or photos, up to 10 MB each. Add several at once: your agents work out which is which."}</p>
       </div>
+      <div className="mt-5 grid shrink-0 gap-2 md:mt-0 md:w-[330px]">
+        <Button size="lg" disabled={!!busy} onClick={() => input.current?.click()}>
+          {busy ? <LoaderCircle className="size-[18px] animate-spin" aria-hidden /> : <FileUp className="size-[18px]" aria-hidden />}
+          Choose files
+        </Button>
+        <Button size="lg" variant="secondary" disabled={!!busy} onClick={() => cam.current?.click()} className="md:hidden">
+          <Camera className="size-[18px]" aria-hidden />
+          Take a photo
+        </Button>
+        <DriveImport userId={userId} kind={kind === "auto" ? "other" : kind} onDone={() => router.refresh()} pickerKey={pickerKey} />
+        <Select value={kind} onChange={(e) => setKind(e.target.value)} aria-label="What kind of document" className="!h-11 !rounded-full !bg-transparent text-[15.5px] text-muted">
+          <option value="auto">Work out what it is for me</option>
+          {KINDS.map(([v, l]) => (
+            <option key={v} value={v}>
+              {l}
+            </option>
+          ))}
+        </Select>
+      </div>
+      <input ref={cam} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => upload(e.target.files)} />
+      <input ref={input} type="file" multiple accept={READABLE_ACCEPT} className="hidden" onChange={(e) => upload(e.target.files)} />
     </div>
   );
 }

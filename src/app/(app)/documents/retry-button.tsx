@@ -9,7 +9,6 @@ export function RetryButton({ id }: { id: string }) {
   const router = useRouter();
   return (
     <Button
-      size="sm"
       variant="secondary"
       disabled={busy}
       onClick={async () => {
@@ -18,8 +17,8 @@ export function RetryButton({ id }: { id: string }) {
         router.refresh();
       }}
     >
-      <RotateCcw className="size-3.5" aria-hidden />
-      {busy ? "Retrying…" : "Try again"}
+      <RotateCcw className="size-4" aria-hidden />
+      {busy ? "Trying…" : "Try again"}
     </Button>
   );
 }

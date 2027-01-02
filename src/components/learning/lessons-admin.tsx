@@ -102,33 +102,34 @@ export function LessonsAdmin({ proposed, active, retired, personal }: { proposed
   );
 }
 
+const ABOUT: Record<string, string> = { writer: "Essays", recon: "Shortlist", closer: "Emails", runner: "Forms", strategist: "Essays", interviewer: "Interviews" };
+
 export function MyLessons({ lessons }: { lessons: { id: string; agent: string; text: string }[] }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
-  if (!lessons.length) return <p className="text-sm text-muted">Nothing yet. As you edit essays and sort your shortlist, the agents learn how you write and what you want, and it shows here.</p>;
+  if (!lessons.length) return <p className="text-[16px] leading-[1.45] text-muted">Nothing yet. As you edit essays and sort your shortlist, your agents learn how you write and what you want. It shows here.</p>;
   return (
-    <ul className="space-y-2">
-      {lessons.map((l) => (
-        <li key={l.id} className="flex items-start gap-3 text-sm">
-          <span className="min-w-0 flex-1">
-            <span className="mr-2 text-xs text-muted">{l.agent === "writer" ? "Essays" : l.agent === "recon" ? "Shortlist" : l.agent}</span>
+    <ul>
+      {lessons.map((l, n) => (
+        <li key={l.id} className={`flex items-start gap-4 py-3.5 ${n ? "border-t border-line" : "pt-0"}`}>
+          <span className="min-w-0 flex-1 text-[16.5px] leading-[1.4]">
             {l.text}
+            <span className="mt-0.5 block text-[15px] text-muted">{ABOUT[l.agent] ?? "Your applications"}</span>
           </span>
           <Button
-            size="sm"
-            variant="ghost"
+            variant="secondary"
             disabled={busy === l.id}
             onClick={async () => {
               setBusy(l.id);
               const r = await fetch(`/api/lessons/${l.id}`, { method: "DELETE" });
               if (r.ok) {
-                toast.success("Removed. The agents won't use it again.");
+                toast.success("Forgotten");
                 router.refresh();
               } else toast.error("Couldn't remove it");
               setBusy(null);
             }}
           >
-            Remove
+            Forget it
           </Button>
         </li>
       ))}

@@ -1,10 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Check, LoaderCircle, SlidersHorizontal } from "lucide-react";
+import { Check, LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
 import { chipClass } from "@/components/ui/chip";
 import { Button } from "@/components/ui/button";
+import { Input, Select } from "@/components/ui/field";
 import { CITIZENSHIPS } from "@/lib/open-scholarships";
 import { passportHint, type SharpenQuestion } from "@/lib/sharpen";
 
@@ -18,10 +19,10 @@ export function SharpenQuestionView({ q, busy, onAnswer }: { q: SharpenQuestion;
   const hint = passportHint(country === "other" ? other : country);
   return (
     <div>
-      <p className="text-[17px] font-bold leading-snug tracking-[-0.02em]">{q.ask}</p>
-      <p className="mt-1 text-[13.5px] leading-relaxed text-muted">{q.why}</p>
+      <p className="max-w-[28ch] text-balance font-serif text-[25px] leading-[1.1] md:text-[30px]">{q.ask}</p>
+      <p className="mt-1.5 max-w-[56ch] text-[16px] leading-[1.4] text-muted">{q.why}</p>
       {q.options.length ? (
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-4 flex flex-wrap gap-2">
           {q.options.map((o) => (
             <button key={o.value} type="button" disabled={busy} onClick={() => onAnswer(o.value)} className={chipClass(false, "md")}>
               {o.label}
@@ -30,19 +31,14 @@ export function SharpenQuestionView({ q, busy, onAnswer }: { q: SharpenQuestion;
         </div>
       ) : (
         <form
-          className="mt-3 flex flex-wrap items-center gap-2"
+          className="mt-4 flex flex-wrap items-center gap-2"
           onSubmit={(e) => {
             e.preventDefault();
             const v = country === "other" ? other.trim() : country;
             if (v) onAnswer(v);
           }}
         >
-          <select
-            value={country}
-            onChange={(e) => setCountry(e.target.value)}
-            aria-label="Your passport"
-            className="h-10 rounded-lg border border-line bg-surface px-3 text-[14.5px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-          >
+          <Select value={country} onChange={(e) => setCountry(e.target.value)} aria-label="Your passport" className="!w-auto min-w-[220px] max-sm:!w-full">
             <option value="">Choose a country</option>
             {CITIZENSHIPS.map((c) => (
               <option key={c} value={c}>
@@ -50,27 +46,21 @@ export function SharpenQuestionView({ q, busy, onAnswer }: { q: SharpenQuestion;
               </option>
             ))}
             <option value="other">Another country</option>
-          </select>
+          </Select>
           {country === "other" && (
-            <input
-              value={other}
-              onChange={(e) => setOther(e.target.value)}
-              placeholder="Country"
-              aria-label="Country"
-              className="h-10 w-44 rounded-lg border border-line bg-surface px-3 text-[14.5px]"
-            />
+            <Input value={other} onChange={(e) => setOther(e.target.value)} placeholder="Country" aria-label="Country" className="!w-[200px] max-sm:!w-full" />
           )}
-          <Button type="submit" variant="secondary" disabled={busy || !(country === "other" ? other.trim() : country)}>
+          <Button type="submit" size="lg" disabled={busy || !(country === "other" ? other.trim() : country)}>
             Save
           </Button>
           {hint && (
-            <p className="basis-full text-[13.5px] leading-relaxed text-signal" role="status">
+            <p className="basis-full text-[16px] leading-[1.45] text-signal" role="status">
               {hint}
             </p>
           )}
         </form>
       )}
-      <button type="button" disabled={busy} onClick={() => onAnswer("skip")} className="mt-3 text-[13px] text-muted underline decoration-current/30 underline-offset-4 hover:text-foreground">
+      <button type="button" disabled={busy} onClick={() => onAnswer("skip")} className="mt-2 inline-flex min-h-11 items-center text-[15.5px] font-semibold text-muted hover:text-foreground">
         Skip this one
       </button>
     </div>
@@ -80,19 +70,19 @@ export function SharpenQuestionView({ q, busy, onAnswer }: { q: SharpenQuestion;
 export function OpenScholarships({ items, citizenship }: { items: Open[]; citizenship?: string | null }) {
   if (!items.length) return null;
   return (
-    <div className="rounded-xl bg-go/[0.06] p-4 ring-1 ring-go/20">
-      <p className="text-[14px] font-semibold">{citizenship ? `Big scholarships open to citizens of ${citizenship}` : "Big scholarships open to you"}</p>
-      <ul className="mt-2 space-y-1.5">
+    <div className="rounded-[22px] bg-[color-mix(in_oklab,var(--go)_10%,var(--background))] p-5">
+      <p className="text-[17px] font-[650] leading-[1.3]">{citizenship ? `Big scholarships open to citizens of ${citizenship}` : "Big scholarships open to you"}</p>
+      <ul className="mt-2 space-y-2">
         {items.map((s) => (
-          <li key={s.href} className="text-[13.5px] leading-snug">
-            <Link href={s.href} target="_blank" className="font-medium text-foreground underline decoration-current/25 underline-offset-4 hover:text-brand">
+          <li key={s.href} className="text-[16px] leading-[1.4]">
+            <Link href={s.href} target="_blank" className="font-semibold underline-offset-4 hover:underline">
               {s.name}
             </Link>
-            <span className="text-muted">: {s.note}</span>
+            <span className="text-muted">, {s.note}</span>
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-[12.5px] text-muted">Your agents check each one against your profile and add the ones that fit to your shortlist.</p>
+      <p className="mt-2.5 text-[15.5px] leading-[1.4] text-muted">Your agents check each one against your profile, and add the ones that fit.</p>
     </div>
   );
 }
@@ -128,35 +118,31 @@ export function SharpenCard({ onAnswered, framed = true }: { onAnswered?: () => 
 
   if (!s) return null;
   if (!s.next && !shown && !s.scholarships.length) return null; // nothing to ask and nothing to show
-  const pct = Math.round((s.done / Math.max(1, s.total)) * 100);
   const body = (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="flex items-center gap-2 text-[14px] font-semibold">
-          <SlidersHorizontal className="size-4 text-brand" aria-hidden />
-          {s.next ? "Sharpen your matches" : "Your matches are sharpened"}
-        </p>
-        <span className="flex items-center gap-2 text-[12.5px] text-muted">
-          Match profile {s.done} of {s.total}
-          <span className="inline-block h-1.5 w-16 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800" aria-hidden>
-            <span className="block h-full rounded-full bg-brand transition-[width] duration-500" style={{ width: `${pct}%` }} />
-          </span>
-        </span>
-      </div>
       {s.next ? (
-        <div className="relative">
+        <div>
+          <p className="mb-2 flex items-center gap-2 text-[15.5px] text-muted">
+            {s.done + 1} of {s.total}, to sharpen your list
+            {busy && <LoaderCircle className="size-4 animate-spin" aria-hidden />}
+          </p>
           <SharpenQuestionView key={s.next.key} q={s.next} busy={busy} onAnswer={answer} />
-          {busy && <LoaderCircle className="absolute right-0 top-0 size-4 animate-spin text-muted" aria-hidden />}
         </div>
       ) : (
-        <p className="flex items-center gap-2 text-[14px] text-muted">
-          <Check className="size-4 text-go" aria-hidden />
-          Your agents use all of this for fit scores and the scholarship hunt.
+        <p className="flex items-center gap-2.5 text-[16.5px] leading-[1.4]">
+          <Check className="size-5 shrink-0 text-go" strokeWidth={2.8} aria-hidden />
+          That&apos;s everything. Your list and your scholarships use it from now on.
         </p>
       )}
-      {shown > 0 && s.next && <p className="text-[12.5px] text-go">Saved. Your matches are updated.</p>}
+      {shown > 0 && s.next && <p className="text-[15.5px] font-semibold text-go">Saved. Your list is up to date.</p>}
       <OpenScholarships items={s.scholarships} />
     </div>
   );
-  return framed ? <section className="rounded-2xl border border-line bg-surface p-5 shadow-card" aria-label="Sharpen your matches">{body}</section> : body;
+  return framed ? (
+    <section className="rounded-[28px] bg-soft p-5 [--quiet:var(--surface)] md:p-8" aria-label="A few quick questions">
+      {body}
+    </section>
+  ) : (
+    body
+  );
 }

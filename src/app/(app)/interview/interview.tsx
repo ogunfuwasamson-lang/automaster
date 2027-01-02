@@ -3,11 +3,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import * as Popover from "@radix-ui/react-popover";
-import { ArrowUp, BookOpenText, Mic, RotateCcw, Settings2, Sparkles, Square } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ArrowUp, ChevronRight, Mic, Square, SquarePen, Volume2 } from "lucide-react";
+import { buttonClass } from "@/components/ui/button";
 import { AskControls } from "@/components/questions/ask-controls";
 import type { Ask } from "@/lib/ask";
 import { Field, Select } from "@/components/ui/field";
+import { softClass, ThingPic } from "@/components/ui/soft";
+import { SwitchRow } from "@/components/ui/switch";
+import { bigOf, type Thing } from "@/lib/look-art";
 import { QuickCards } from "@/components/chat/quick-cards";
 import { ReportAnswer } from "@/components/chat/report-answer";
 
@@ -67,11 +70,10 @@ const LANGS = [
   ["en-GB", "English (UK)"],
 ] as const;
 
+// fills the chat panel (components/chat/chat-dock)
 export function Interview({
   initialSessionId,
   initialTurns,
-  initialCompleteness,
-  embedded = false,
   kickoff = false,
   say: firstMessage = null,
   onTurn,
@@ -79,17 +81,13 @@ export function Interview({
 }: {
   initialSessionId: string | null;
   initialTurns: Turn[];
-  initialCompleteness: number;
-  embedded?: boolean; // inside the chat panel: fills it, no page chrome
-  kickoff?: boolean; // opened with a message to send, or because portal questions are waiting (shown as cards)
+  kickoff?: boolean; // opened with a message to send, or because a form's questions are waiting (shown as cards)
   say?: string | null; // a message the applicant typed elsewhere (the home page box): sent straight away
-  waiting?: { id: string; question: string; school: string | null }[]; // shown as cards now (lib/cards); kept for callers
   onTurn?: () => void;
   onLeave?: () => void; // they went to another page from here: the panel over it closes
 }) {
   const [sessionId, setSessionId] = useState(initialSessionId);
   const [turns, setTurns] = useState<Turn[]>(initialTurns);
-  const [pct, setPct] = useState(initialCompleteness);
   // set when the conversation wraps up: the agents have started, and this is where the applicant goes next
   const [done, setDone] = useState<{ next: string | null } | null>(null);
   const [phase, setPhase] = useState<Phase>("idle");
@@ -117,15 +115,10 @@ export function Interview({
   // (or when a school's form is waiting) below a conversation
   const [showCards, setShowCards] = useState(false);
   const [cardsLeft, setCardsLeft] = useState(0);
-  const [storiesOpen, setStoriesOpen] = useState(0);
   useEffect(() => {
     void fetch("/api/questions/next", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
-      .then((j: { left?: number; storiesOpen?: number } | null) => {
-        if (!j) return;
-        setCardsLeft(j.left ?? 0);
-        setStoriesOpen(j.storiesOpen ?? 0);
-      })
+      .then((j: { left?: number } | null) => j && setCardsLeft(j.left ?? 0))
       .catch(() => {});
   }, []);
 
@@ -299,7 +292,6 @@ export function Interview({
       if (!res.ok) throw new Error(data.error ?? res.statusText);
       setSessionId(data.sessionId);
       setTurns((t) => [...t, { role: "agent", content: data.reply, ask: data.ask ?? null }]);
-      setPct(data.completeness);
       if (data.wrapUp) setDone({ next: data.next ?? null });
       onTurn?.();
       say(data.reply, () => {
@@ -362,53 +354,52 @@ export function Interview({
   const status =
     phase === "listening"
       ? handsFree
-        ? `Listening. Sends after a ${pauseMs / 1000} second pause, or tap to send now.`
+        ? `Listening. It sends after a ${pauseMs / 1000} second pause. Tap to send now.`
         : "Listening. Tap to send."
       : phase === "speaking"
-        ? "Speaking. Tap the mic to interrupt."
-        : phase === "thinking"
-          ? "Thinking…"
-          : "";
+        ? "Speaking. Tap the microphone to stop it."
+        : "";
+
+  const ideas: { thing: Thing; title: string; detail: string; say: string }[] = [
+    { thing: "calendar", title: "What should I do next?", detail: "Where you stand, and what needs you this week", say: "What should I do next on my applications?" },
+    { thing: "book", title: "Work on my stories", detail: "The moments your essays are written from", say: "Let's work on my essay stories." },
+  ];
+  const tool = "grid size-11 place-items-center rounded-full bg-soft transition-colors hover:bg-soft-line/70 data-[state=open]:bg-soft-line/70";
 
   return (
-    <div className={embedded ? "flex h-full min-h-0 flex-col px-4 pt-4 sm:px-6" : "mx-auto flex min-h-[calc(100dvh-13rem)] max-w-3xl flex-col rounded-2xl border border-line bg-surface px-4 pt-6 shadow-card sm:px-8 sm:pt-8 lg:min-h-[calc(100dvh-10rem)]"}>
-      <header className={`flex flex-wrap items-end justify-between gap-3 pb-4 ${embedded ? "pr-10" : ""}`}>
-        <div>
-          {embedded ? <h2 className="text-lg font-bold tracking-[-0.03em]">Ask Ivyward</h2> : <h1 className="text-3xl font-bold tracking-[-0.045em] sm:text-4xl">Ask Ivyward</h1>}
-          <div className={`flex items-center gap-3 text-sm text-muted ${embedded ? "mt-1.5" : "mt-3"}`}>
-            <span className="h-1.5 w-28 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
-              <span className="block h-full rounded-full bg-bar-gradient transition-[width] duration-700" style={{ width: `${pct}%` }} />
-            </span>
-            Profile {pct}% complete
-          </div>
-          {started && !showCards && cardsLeft > 0 ? (
-            <button type="button" onClick={() => setShowCards(true)} className="mt-1.5 text-[13px] font-semibold text-brand hover:underline">
-              {cardsLeft} quick question{cardsLeft === 1 ? "" : "s"} for your forms: answer them
+    <div className="flex h-full min-h-0 flex-col">
+      <header className="flex items-center justify-between gap-3 pb-2.5 pl-5 pr-[62px] pt-3 sm:pl-6">
+        <h2 className="truncate font-serif text-[26px] leading-[44px]">Ask Ivyward</h2>
+        <div className="flex items-center gap-1.5">
+          {started && (
+            <button
+              type="button"
+              aria-label="New conversation"
+              title="New conversation"
+              className={tool}
+              onClick={() => {
+                finish(false);
+                window.speechSynthesis?.cancel();
+                setSessionId(null);
+                setTurns([]);
+                setShowCards(false);
+                setPhase("idle");
+              }}
+            >
+              <SquarePen className="size-5" aria-hidden />
             </button>
-          ) : null}
-        </div>
-        <div className="flex items-center gap-2">
+          )}
           <Popover.Root>
-            <Popover.Trigger asChild>
-              <Button variant="ghost" size="sm" aria-label="Voice settings">
-                <Settings2 className="size-4" aria-hidden />
-                Voice
-              </Button>
+            <Popover.Trigger className={tool} aria-label="Voice settings" title="Voice settings">
+              <Volume2 className="size-5" aria-hidden />
             </Popover.Trigger>
             <Popover.Portal>
-              <Popover.Content align="end" sideOffset={6} className="z-[70] w-80 space-y-4 rounded-3xl border border-line bg-surface shadow-card p-4 text-sm shadow-lg">
-                <label className="flex items-center justify-between gap-3">
-                  Read replies out loud
-                  <input type="checkbox" className="size-4 accent-[var(--color-foreground)]" checked={speak} onChange={(e) => toggle("am.speak", e.target.checked, setSpeak)} />
-                </label>
-                <label className="flex items-center justify-between gap-3">
-                  <span>
-                    Hands-free
-                    <span className="block text-xs text-muted">Listens again after it speaks</span>
-                  </span>
-                  <input type="checkbox" className="size-4 accent-[var(--color-foreground)]" checked={handsFree} onChange={(e) => toggle("am.handsfree", e.target.checked, setHandsFree)} />
-                </label>
-                <Field label="Send after you pause for">
+              <Popover.Content align="end" sideOffset={8} collisionPadding={12} className="menu-pop pop z-[70] max-h-[var(--radix-popover-content-available-height)] w-[min(360px,calc(100vw-24px))] space-y-4 overflow-y-auto p-5 outline-none [--quiet:var(--soft)]">
+                <div>
+                  <SwitchRow title="Read answers aloud" on={speak} onChange={(v) => toggle("am.speak", v, setSpeak)} />
+                  <SwitchRow title="Hands-free" detail="It listens again after it speaks" on={handsFree} onChange={(v) => toggle("am.handsfree", v, setHandsFree)} />
+                </div>
+                <Field label="Send after I pause for">
                   <Select
                     value={pauseMs}
                     onChange={(e) => {
@@ -424,7 +415,7 @@ export function Interview({
                     ))}
                   </Select>
                 </Field>
-                <Field label="Your accent, for recognition">
+                <Field label="My accent">
                   <Select
                     value={lang}
                     onChange={(e) => {
@@ -458,130 +449,89 @@ export function Interview({
               </Popover.Content>
             </Popover.Portal>
           </Popover.Root>
-          {started && (
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => {
-                finish(false);
-                window.speechSynthesis?.cancel();
-                setSessionId(null);
-                setTurns([]);
-                setShowCards(false);
-                setPhase("idle");
-              }}
-            >
-              <RotateCcw className="size-3.5" aria-hidden />
-              New session
-            </Button>
-          )}
         </div>
       </header>
 
-      <section className={`flex-1 space-y-4 border-t border-line py-6 ${embedded ? "min-h-0 overflow-y-auto" : ""}`} aria-live="polite">
+      <section className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 pb-5 pt-2 sm:px-6" aria-live="polite">
         {!started && (
-          <div className="space-y-4">
-            <p className="text-[14.5px] leading-relaxed text-muted">
-              Ask anything about admissions or your applications, or tell your agents what to do. The questions forms ask are quick cards: tap and they&apos;re saved.
-            </p>
-            <QuickCards onAnswered={onTurn} onState={(x) => setCardsLeft(x.left)} />
-            <div className="grid gap-2">
-              <button
-                type="button"
-                disabled={phase === "thinking"}
-                onClick={() => void send("Let's work on my essay stories.", false)}
-                className="flex items-start gap-3 rounded-2xl border border-line px-4 py-3 text-left transition-colors hover:border-foreground/30 disabled:opacity-50"
-              >
-                <BookOpenText className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
-                <span>
-                  <span className="block text-[14.5px] font-semibold">Work on your essay stories</span>
-                  <span className="block text-[13px] leading-snug text-muted">
-                    A short conversation about the moments your essays are written from{storiesOpen ? `: ${storiesOpen} to go` : ""}. Talk or type.
-                  </span>
-                </span>
-              </button>
-              <button
-                type="button"
-                disabled={phase === "thinking"}
-                onClick={() => void send("What should I do next on my applications?", false)}
-                className="flex items-start gap-3 rounded-2xl border border-line px-4 py-3 text-left transition-colors hover:border-foreground/30 disabled:opacity-50"
-              >
-                <Sparkles className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
-                <span>
-                  <span className="block text-[14.5px] font-semibold">What should I do next?</span>
-                  <span className="block text-[13px] leading-snug text-muted">Where your applications stand, and what needs you this week.</span>
-                </span>
-              </button>
+          <>
+            <div className="flex items-center justify-between gap-4 pb-1">
+              <p className="max-w-[24ch] text-balance font-serif text-[32px] leading-[1.06]">What can we help you with?</p>
+              <img src={bigOf("chat")} alt="" className="h-[104px] w-auto shrink-0" />
             </div>
-          </div>
+            <QuickCards onAnswered={onTurn} onState={(x) => setCardsLeft(x.left)} />
+            <div className={`px-4 ${softClass} [&>button:first-child_.line]:border-t-0`}>
+              {ideas.map((i) => (
+                <button key={i.title} type="button" disabled={phase === "thinking"} onClick={() => void send(i.say, false)} className="group flex w-full items-stretch gap-3.5 text-left disabled:opacity-50">
+                  <span className="flex shrink-0 items-center">
+                    <ThingPic thing={i.thing} />
+                  </span>
+                  <span className="line flex min-h-[72px] min-w-0 flex-1 items-center gap-3 border-t border-soft-line py-3">
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[16.5px] font-semibold leading-[1.25] decoration-1 underline-offset-4 group-hover:underline">{i.title}</span>
+                      <span className="mt-0.5 block text-[15px] leading-[1.35] text-muted">{i.detail}</span>
+                    </span>
+                    <ChevronRight className="size-[18px] shrink-0 text-muted" aria-hidden />
+                  </span>
+                </button>
+              ))}
+            </div>
+          </>
         )}
         <AnimatePresence initial={false}>
           {turns.map((t, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2 }}
-              className={t.role === "user" ? "flex justify-end" : "flex gap-3"}
-            >
-              {t.role === "agent" && (
-                <span className="bg-hero-gradient mt-1 grid size-8 shrink-0 place-items-center rounded-xl text-[11px] font-bold text-white" aria-hidden>
-                  am
-                </span>
+            <motion.div key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }} className={t.role === "user" ? "flex justify-end" : ""}>
+              {t.role === "user" ? (
+                <p className="max-w-[86%] whitespace-pre-wrap rounded-[22px] rounded-br-[6px] bg-ink px-[18px] py-3 text-[16.5px] leading-[1.45] text-on-ink [overflow-wrap:anywhere]">{t.content}</p>
+              ) : (
+                <>
+                  <p className="w-fit max-w-[94%] whitespace-pre-wrap rounded-[22px] rounded-bl-[6px] bg-soft px-[18px] py-3 text-[16.5px] leading-[1.5] [overflow-wrap:anywhere]">{t.content}</p>
+                  <ReportAnswer text={t.content} where="ask" />
+                  {t.ask && i === turns.length - 1 && phase !== "thinking" && (
+                    <div className="mt-2 [--quiet:var(--soft)]">
+                      <AskControls ask={t.ask} onAnswer={(v) => void tap(t.ask!, v)} />
+                    </div>
+                  )}
+                </>
               )}
-              <div className={t.role === "user" ? "contents" : "min-w-0 max-w-[85%] flex-1"}>
-                <p
-                  className={`whitespace-pre-wrap text-[15px] leading-relaxed ${
-                    t.role === "user" ? "max-w-[85%] rounded-[20px] rounded-br-md bg-hero-gradient px-4 py-2.5 text-white" : "pt-1"
-                  }`}
-                >
-                  {t.content}
-                </p>
-                {t.role === "agent" && <ReportAnswer text={t.content} where="ask" />}
-                {t.role === "agent" && t.ask && i === turns.length - 1 && phase !== "thinking" && (
-                  <div className="mt-3">
-                    <AskControls ask={t.ask} onAnswer={(v) => void tap(t.ask!, v)} />
-                  </div>
-                )}
-              </div>
             </motion.div>
           ))}
         </AnimatePresence>
         {interim && (
           <div className="flex justify-end">
-            <p className="max-w-[85%] rounded-2xl rounded-br-md border border-dashed border-neutral-400 px-4 py-2.5 text-[15px] text-muted">{interim}</p>
+            <p className="max-w-[86%] rounded-[22px] rounded-br-[6px] border-2 border-dashed border-soft-line px-4 py-2.5 text-[16.5px] leading-[1.45] text-muted">{interim}</p>
           </div>
         )}
         {phase === "thinking" && started && (
-          <div className="flex items-center gap-3">
-            <span className="bg-hero-gradient grid size-8 place-items-center rounded-xl text-[11px] font-bold text-white" aria-hidden>
-              am
-            </span>
-            <span className="flex gap-1" aria-label="Thinking">
-              {[0, 1, 2].map((i) => (
-                <span key={i} className="size-1.5 animate-bounce rounded-full bg-neutral-400" style={{ animationDelay: `${i * 120}ms` }} />
-              ))}
-            </span>
-          </div>
+          <p className="flex w-fit gap-1.5 rounded-[22px] rounded-bl-[6px] bg-soft px-5 py-[18px]" role="status" aria-label="Thinking">
+            {[0, 1, 2].map((i) => (
+              <span key={i} className="size-2 animate-bounce rounded-full bg-muted" style={{ animationDelay: `${i * 120}ms` }} />
+            ))}
+          </p>
         )}
         {started && showCards && phase !== "thinking" ? <QuickCards onAnswered={onTurn} onState={(x) => setCardsLeft(x.left)} /> : null}
+        {started && !showCards && cardsLeft > 0 && phase === "idle" ? (
+          <button type="button" onClick={() => setShowCards(true)} className={buttonClass("secondary", "md", "[--quiet:var(--soft)]")}>
+            {cardsLeft === 1 ? "Answer 1 quick question for your forms" : `Answer ${cardsLeft} quick questions for your forms`}
+          </button>
+        ) : null}
         {done && (
-          <div className="mt-4 rounded-2xl border border-go/25 bg-go/[0.05] p-4">
-            <p className="font-medium">Your agents are on it.</p>
-            <p className="mt-1 text-[13.5px] leading-relaxed text-muted">
-              {done.next ? "They're building your shortlist now. One more thing: the contact and address details every application form asks for." : "They're building your shortlist now. You'll get a notification when it's ready."}
+          <div className={`p-5 ${softClass}`}>
+            <p className="font-serif text-[24px] leading-[1.12]">Your agents are on it</p>
+            <p className="mt-1.5 text-[16px] leading-[1.4] text-muted">
+              {done.next ? "They're building your shortlist. One more thing: the contact and address details every application form asks for." : "They're building your shortlist. We'll tell you when it's ready."}
             </p>
-            <a href={done.next ?? "/dashboard"} className="mt-3 inline-flex h-9 items-center rounded-lg bg-ink px-4 text-[13.5px] font-medium text-on-ink hover:opacity-90">
-              {done.next ? "Fill in your form details" : "Go to home"}
+            <a href={done.next ?? "/dashboard"} className={buttonClass("primary", "md", "mt-4")}>
+              {done.next ? "Add your details" : "Go to Home"}
             </a>
           </div>
         )}
         <div ref={bottom} />
       </section>
 
-      {err && (
-        <p className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-stop/40 bg-stop/8 px-3 py-2 text-sm" role="alert">
-          <span>
+      <footer className="px-4 pb-[calc(env(safe-area-inset-bottom)+14px)] pt-2 sm:px-5">
+        {err && (
+          <p className="mb-2.5 rounded-[20px] bg-stop/10 px-4 py-3 text-[15.5px] leading-[1.4]" role="alert">
             {err.charAt(0).toUpperCase() + err.slice(1)}
             {paused && (
               <>
@@ -591,67 +541,64 @@ export function Interview({
                 </Link>
               </>
             )}
-          </span>
-          {/* what they said is already saved: this asks for the reply again without making them retype it */}
-          {phase !== "thinking" && !/limit/i.test(err) && (
-            <button type="button" className="tap font-semibold underline underline-offset-4" onClick={() => send(null, false)}>
-              Try again
-            </button>
-          )}
-        </p>
-      )}
-
-      <footer className={embedded ? "-mx-4 border-t border-line bg-surface px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-2 sm:-mx-6 sm:px-6" : "sticky bottom-24 -mx-4 rounded-b-[28px] border-t border-line bg-surface/95 px-4 pb-4 pt-2 backdrop-blur sm:-mx-8 sm:px-8 lg:bottom-0"}>
-        <p className="mb-2 h-4 text-xs text-muted">{status}</p>
-        <div className="flex items-end gap-2">
+            {/* what they said is already saved: this asks for the reply again without making them retype it */}
+            {phase !== "thinking" && !/limit/i.test(err) && (
+              <>
+                {" "}
+                <button type="button" className="tap font-semibold underline underline-offset-4" onClick={() => send(null, false)}>
+                  Try again
+                </button>
+              </>
+            )}
+          </p>
+        )}
+        {status ? (
+          <p className="mb-2 px-2 text-[15px] text-muted" role="status">
+            {status}
+          </p>
+        ) : null}
+        <form
+          className="flex items-end gap-1.5 rounded-[28px] bg-soft p-1.5 focus-within:shadow-[inset_0_0_0_2px_var(--foreground)]"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const t = draft.trim();
+            if (!t || phase === "thinking") return;
+            finish(false);
+            window.speechSynthesis?.cancel();
+            setDraft("");
+            void send(t, false);
+          }}
+        >
+          <textarea
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                (e.currentTarget.form as HTMLFormElement).requestSubmit();
+              }
+            }}
+            rows={1}
+            aria-label="Your message"
+            placeholder={started ? "Reply" : "Ask anything"}
+            className="max-h-40 min-h-11 min-w-0 flex-1 resize-none bg-transparent px-3.5 py-[10px] text-[16.5px] leading-[24px] outline-none field-sizing-content placeholder:text-muted"
+          />
           {voiceOk && (
             <button
+              type="button"
               onClick={micTap}
               disabled={phase === "thinking"}
               aria-label={phase === "listening" ? "Stop and send" : "Talk"}
-              className={`relative grid size-12 shrink-0 place-items-center rounded-full transition disabled:opacity-40 ${
-                phase === "listening" ? "bg-stop text-white" : "bg-hero-gradient text-white hover:-translate-y-px"
-              }`}
+              className={`relative grid size-11 shrink-0 place-items-center rounded-full transition disabled:opacity-40 ${phase === "listening" ? "bg-stop text-white" : "hover:bg-soft-line/70"}`}
             >
               {phase === "listening" && <span className="absolute inset-0 animate-ping rounded-full bg-stop/40" aria-hidden />}
-              {phase === "listening" ? <Square className="relative size-4 fill-current" /> : <Mic className="size-5" />}
+              {phase === "listening" ? <Square className="relative size-4 fill-current" /> : <Mic className="size-[22px]" />}
             </button>
           )}
-          <form
-            className="flex flex-1 items-end gap-2 rounded-[20px] border border-line bg-background p-1.5 transition-shadow focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/12"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const t = draft.trim();
-              if (!t || phase === "thinking") return;
-              finish(false);
-              window.speechSynthesis?.cancel();
-              setDraft("");
-              void send(t, false);
-            }}
-          >
-            <textarea
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault();
-                  (e.currentTarget.form as HTMLFormElement).requestSubmit();
-                }
-              }}
-              rows={1}
-              aria-label="Your answer"
-              placeholder={started ? (voiceOk ? "Reply, or ask anything" : "Reply, or ask anything (voice works in Chrome)") : "Ask anything, or tell your agents what to do"}
-              className="max-h-40 min-h-9 flex-1 resize-none bg-transparent px-2.5 py-2 text-[15px] outline-none field-sizing-content"
-            />
-            <button
-              disabled={phase === "thinking" || !draft.trim()}
-              aria-label="Send"
-              className="grid size-9 shrink-0 place-items-center rounded-full bg-ink text-on-ink transition disabled:opacity-30"
-            >
-              <ArrowUp className="size-4" />
-            </button>
-          </form>
-        </div>
+          <button disabled={phase === "thinking" || !draft.trim()} aria-label="Send" className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-on-ink transition disabled:opacity-30">
+            <ArrowUp className="size-5" />
+          </button>
+        </form>
       </footer>
     </div>
   );

@@ -43,10 +43,25 @@ export function pictureOf(b: Backdrop): Picture {
 }
 
 export const crestOf = (look: Look) => `${AT}/crest/${ART[look].file}.webp`;
+// the landmark by itself, with nothing behind it: it stands at the edge of a card in the school's colour
+export const cutOf = (look: Look) => `${AT}/cut/${ART[look].file}.webp`;
 
-export const THINGS = ["book", "calendar", "cap", "card", "chat", "coins", "docs", "envelope", "gift", "handset", "idcard", "magnifier", "medal", "mic", "passport", "pen", "plane", "postbox", "suitcase"] as const;
+// objects: small beside a row, and large at the top of the page that's about one of them
+export const THINGS = [
+  "backpack", "bell", "book", "briefcase", "calendar", "cap", "card", "chat", "coins", "cups", "docs", "envelope", "gift", "globe", "handset", "home", "hourglass", "idcard",
+  "key", "laptop", "magnifier", "medal", "mic", "passport", "pen", "phone", "pin", "plane", "postbox", "seal", "shield", "suitcase", "telescope", "umbrella",
+] as const;
 export type Thing = (typeof THINGS)[number];
 export const thingOf = (t: Thing) => `${AT}/thing/${t}.webp`;
+export const bigOf = (t: Thing) => `${AT}/big/${t}.webp`;
+
+// pictures with a page of their own: the gate at dawn (signing in), a yes from a school, the new city's streets, the
+// whole road from above, the badge their profile hangs on, and the coins
+export const PLACES = { dawn: `${AT}/scene/gate-dawn.webp`, yes: `${AT}/scene/yes.webp`, street: `${AT}/scene/street.webp`, journey: `${AT}/scene/journey.webp`, badge: `${AT}/scene/badge.webp`, stacks: `${AT}/scene/stacks.webp`, pile: `${AT}/scene/pile.webp` };
+
+// the places people choose to study in, each with a landscape of its own. the other regions have none: a globe stands in
+const PLACE: Record<string, string> = { canada: "#8f1f35", uk: "#1a3c8d", us: "#0c5a48", europe: "#8f5007", australia_nz: "#005f72" };
+export const placeOf = (region: string | null | undefined) => (region && PLACE[region] ? { picture: `${AT}/place/${region}.webp`, ground: PLACE[region] } : null);
 
 // the object beside something the student can do, by what kind of thing it is (the same ones the apps show)
 export function thingFor(kind: string): Thing {
@@ -96,6 +111,27 @@ export function thingFor(kind: string): Thing {
       return "card";
   }
 }
+
+// the object beside an update, by where it leads: what kind it is says little (most are just "info")
+const LEADS: [RegExp, Thing][] = [
+  [/[?&]chat=open/, "chat"],
+  [/^\/(api\/mail|messages)/, "envelope"],
+  [/^\/api\/calendar|^\/reports/, "calendar"],
+  [/^\/applications\/.+(offer|decision)/, "postbox"],
+  [/^\/applications/, "pen"],
+  [/^\/documents/, "docs"],
+  [/^\/(shortlist|programs)/, "telescope"],
+  [/^\/(scholarships|funding)/, "medal"],
+  [/^\/profile/, "idcard"],
+  [/^\/credits/, "coins"],
+  [/^\/(logins|unlock)/, "key"],
+  [/^\/connect-chrome/, "laptop"],
+  [/^\/move/, "suitcase"],
+  [/^\/practice/, "mic"],
+  [/^\/agents/, "home"],
+  [/^\/settings/, "shield"],
+];
+export const thingAt = (href: string | null | undefined): Thing => LEADS.find(([at]) => at.test(href ?? ""))?.[1] ?? "bell";
 
 // the road: ten stops on a computer; on a phone they're five steps and one stretch of the picture
 export const STEPS = ["Shortlist", "Apply", "A yes", "Visa", "First day"] as const;

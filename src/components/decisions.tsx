@@ -33,24 +33,23 @@ export function Decisions({ items }: { items: Decision[] }) {
 
   if (!items.length) return null;
   return (
-    <ul className="grid gap-2">
+    <ul className="divide-y divide-signal/15">
       {items.map((d) => {
         const [yes, no, done] = wordsFor(d.kind);
         return (
-          <li key={d.id} className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 sm:flex-row sm:items-start">
-            <span className="mt-1.5 hidden size-2 shrink-0 rounded-full bg-signal sm:block" aria-hidden />
+          <li key={d.id} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-start">
             <div className="min-w-0 flex-1">
-              <p className="font-medium">{d.title}</p>
-              {d.summary && <p className="mt-0.5 text-sm text-muted">{d.summary}</p>}
+              <p className="text-[17px] font-semibold leading-[1.3]">{d.title}</p>
+              {d.summary && <p className="mt-0.5 text-[15.5px] leading-[1.4] text-muted">{d.summary}</p>}
               {d.payload.link && (
-                <a href={d.payload.link} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-sm text-foreground underline underline-offset-4">
-                  {d.payload.linkLabel ?? "Open the email"} <ExternalLink className="size-3.5" aria-hidden />
+                <a href={d.payload.link} target="_blank" rel="noreferrer" className="mt-1 inline-flex min-h-9 items-center gap-1.5 text-[15.5px] font-semibold underline underline-offset-4">
+                  {d.payload.linkLabel ?? "Open the email"} <ExternalLink className="size-4" aria-hidden />
                 </a>
               )}
               {d.kind === "decision_check" && (
                 <div className="mt-3 flex flex-wrap gap-2">
                   {(d.payload.options ?? []).map((o, n) => (
-                    <Button key={o} size="sm" variant={n === 0 ? "signal" : "secondary"} disabled={busy === d.id} onClick={() => decide(d.id, "approve", d.payload.ids?.[n] ?? o)}>
+                    <Button key={o} variant={n === 0 ? "signal" : "secondary"} disabled={busy === d.id} onClick={() => decide(d.id, "approve", d.payload.ids?.[n] ?? o)}>
                       {o}
                     </Button>
                   ))}
@@ -60,7 +59,7 @@ export function Decisions({ items }: { items: Decision[] }) {
                 <div className="mt-3 space-y-2">
                   <div className="flex flex-wrap gap-2">
                     {(d.payload.options ?? []).map((o) => (
-                      <Button key={o} size="sm" variant="secondary" disabled={busy === d.id} onClick={() => decide(d.id, "approve", o, "Saved to your profile")} className="h-auto min-h-8 whitespace-normal py-1.5 text-left">
+                      <Button key={o} variant="secondary" disabled={busy === d.id} onClick={() => decide(d.id, "approve", o, "Saved to your profile")} className="h-auto whitespace-normal py-2 text-left">
                         {o}
                       </Button>
                     ))}
@@ -73,16 +72,18 @@ export function Decisions({ items }: { items: Decision[] }) {
                       if (v) decide(d.id, "approve", v, "Saved to your profile");
                     }}
                   >
-                    <Input value={custom[d.id] ?? ""} onChange={(e) => setCustom((c) => ({ ...c, [d.id]: e.target.value }))} placeholder="Neither. The right answer is…" className="h-8" />
-                    <Button size="sm" disabled={busy === d.id || !custom[d.id]?.trim()}>Save</Button>
+                    <Input value={custom[d.id] ?? ""} onChange={(e) => setCustom((c) => ({ ...c, [d.id]: e.target.value }))} placeholder="Neither. Type the right one" />
+                    <Button size="lg" type="submit" disabled={busy === d.id || !custom[d.id]?.trim()}>
+                      Save
+                    </Button>
                   </form>
                 </div>
               )}
             </div>
             {d.kind !== "fact_confirm" && d.kind !== "decision_check" && (
               <div className="flex shrink-0 gap-2">
-                <Button size="sm" variant={d.kind === "record_decision" ? "signal" : "primary"} disabled={busy === d.id} onClick={() => decide(d.id, "approve", undefined, done)}>{yes}</Button>
-                <Button size="sm" variant="ghost" disabled={busy === d.id} onClick={() => decide(d.id, "reject")}>{no}</Button>
+                <Button variant={d.kind === "record_decision" ? "signal" : "primary"} disabled={busy === d.id} onClick={() => decide(d.id, "approve", undefined, done)}>{yes}</Button>
+                <Button variant="secondary" disabled={busy === d.id} onClick={() => decide(d.id, "reject")}>{no}</Button>
               </div>
             )}
           </li>

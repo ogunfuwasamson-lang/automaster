@@ -45,7 +45,7 @@ export function GoogleButton({ next, onError, fallback }: { next: string; onErro
           window.location.assign(`/auth/done${next.startsWith("/") && !next.startsWith("//") ? `?next=${encodeURIComponent(next)}` : ""}`);
         },
       });
-      const dark = document.documentElement.classList.contains("dark") || window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const dark = document.documentElement.dataset.theme === "dark";
       g.accounts.id.renderButton(box.current, { type: "standard", theme: dark ? "filled_black" : "outline", size: "large", text: "continue_with", shape: "pill", logo_alignment: "center", width: Math.min(400, Math.max(240, box.current.clientWidth)) });
       setReady(true);
     };
@@ -71,7 +71,7 @@ export function GoogleButton({ next, onError, fallback }: { next: string; onErro
     <div className="relative min-h-11" aria-busy={busy}>
       <div ref={box} className={`flex justify-center [color-scheme:light] ${busy ? "pointer-events-none opacity-50" : ""}`} />
       {!ready && <div className="absolute inset-0 animate-pulse rounded-full bg-neutral-100 dark:bg-neutral-800" aria-hidden />}
-      {busy && <p className="mt-2 text-center text-sm text-muted" role="status">Signing you in…</p>}
+      {busy && <p className="mt-2 text-center text-[15px] text-muted" role="status">Signing you in…</p>}
     </div>
   );
 }

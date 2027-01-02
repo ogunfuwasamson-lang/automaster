@@ -1,10 +1,13 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarPlus, Copy, Link2, ShieldAlert, ShieldCheck } from "lucide-react";
+import { CalendarPlus, Check, Copy } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Select, Textarea } from "@/components/ui/field";
+import { Chip } from "@/components/ui/chip";
+import { Textarea } from "@/components/ui/field";
+import { Panel } from "@/components/ui/page";
+import { Switch } from "@/components/ui/switch";
 
 async function post(url: string, body: Record<string, unknown>) {
   const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
@@ -23,37 +26,8 @@ export function ScamCheck({ shieldOn, gmail }: { shieldOn: boolean; gmail: boole
   const [on, setOn] = useState(shieldOn);
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-line p-4">
-        <span className="min-w-0 flex-1 text-[13.5px] leading-relaxed">
-          <span className="flex items-center gap-1.5 font-semibold">
-            {on ? <ShieldCheck className="size-4 text-go" aria-hidden /> : <ShieldAlert className="size-4 text-muted" aria-hidden />}
-            Scam shield {on ? "is on" : "is off"}
-          </span>
-          <span className="text-muted">
-            {gmail ? "When it's on, your agents check emails about scholarships, admissions, visas and housing from senders that aren't your schools, and warn you about scams. Nothing is ever replied to." : "Connect your email in Settings and your agents can check incoming emails for scams too."}
-          </span>
-        </span>
-        {gmail && (
-          <Button
-            size="sm"
-            variant={on ? "secondary" : "primary"}
-            onClick={async () => {
-              try {
-                await post("/api/move", { action: "scam_shield", on: !on });
-                setOn(!on);
-                toast.success(on ? "Scam shield off" : "Scam shield on");
-                router.refresh();
-              } catch (e) {
-                toast.error(e instanceof Error ? e.message : "Couldn't change it");
-              }
-            }}
-          >
-            {on ? "Turn off" : "Turn on"}
-          </Button>
-        )}
-      </div>
       <form
-        className="space-y-2"
+        className="space-y-3"
         onSubmit={async (e) => {
           e.preventDefault();
           setBusy(true);
@@ -66,26 +40,46 @@ export function ScamCheck({ shieldOn, gmail }: { shieldOn: boolean; gmail: boole
           setBusy(false);
         }}
       >
-        <div className="flex flex-wrap items-center gap-2 text-[13.5px]">
-          <span className="font-semibold">Not sure about something?</span>
-          <Select value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} className="h-8 w-auto">
-            <option value="email">An email</option>
-            <option value="letter">A letter</option>
-            <option value="listing">A housing listing</option>
-          </Select>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="What it is">
+          {([["email", "An email"], ["letter", "A letter"], ["listing", "A room or flat"]] as const).map(([k, label]) => (
+            <Chip key={k} on={kind === k} onClick={() => setKind(k)}>
+              {label}
+            </Chip>
+          ))}
         </div>
-        <Textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste it here, with the sender's address if it's an email." />
-        <Button size="sm" disabled={busy || text.trim().length < 40}>
-          {busy ? "Checking…" : "Check it"}
-        </Button>
+        <Textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} aria-label="What it says" placeholder="Paste it here, with the sender's address if it's an email" />
+        <Button disabled={busy || text.trim().length < 40}>{busy ? "Checking…" : "Check it"}</Button>
       </form>
       {r && (
-        <div className={`rounded-2xl border p-4 text-[13.5px] leading-relaxed ${r.verdict === "likely_scam" ? "border-stop/40" : r.verdict === "suspicious" ? "border-signal/40" : "border-go/30"}`}>
-          <p className={`font-semibold ${r.verdict === "likely_scam" ? "text-stop" : r.verdict === "suspicious" ? "text-signal" : "text-go"}`}>{r.verdict === "likely_scam" ? "This looks like a scam" : r.verdict === "suspicious" ? "Be careful with this one" : "Nothing alarming found"}</p>
-          <p className="mt-1">{r.why}</p>
-          <p className="mt-1 text-muted">{r.advice}</p>
-        </div>
+        <Panel tone={r.verdict === "likely_scam" ? "stop" : r.verdict === "suspicious" ? "signal" : "go"} className="p-5 text-[16px] leading-[1.45]">
+          <p className="font-serif text-[24px] leading-[1.1]">{r.verdict === "likely_scam" ? "This looks like a scam" : r.verdict === "suspicious" ? "Be careful with this one" : "Nothing alarming in it"}</p>
+          <p className="mt-2">{r.why}</p>
+          <p className="mt-1.5">{r.advice}</p>
+        </Panel>
       )}
+      <div className="flex items-center gap-4 border-t border-line pt-4">
+        <p className="min-w-0 flex-1 text-[16px] leading-[1.4]">
+          <span className="block font-semibold">Scam shield</span>
+          <span className="text-muted">{gmail ? "Your agents check emails about money, visas and rooms from people who aren't your schools, and warn you." : "Link your Gmail in Settings, and your agents check your emails for scams too."}</span>
+        </p>
+        {gmail && (
+          <Switch
+            label="Scam shield"
+            on={on}
+            onChange={async (next) => {
+              setOn(next);
+              try {
+                await post("/api/move", { action: "scam_shield", on: next });
+                toast.success(next ? "Scam shield is on" : "Scam shield is off");
+                router.refresh();
+              } catch (e) {
+                setOn(!next);
+                toast.error(e instanceof Error ? e.message : "Couldn't change it");
+              }
+            }}
+          />
+        )}
+      </div>
     </div>
   );
 }
@@ -96,24 +90,36 @@ export function ShareProgress({ token, site }: { token: string | null; site: str
   const [t, setT] = useState(token);
   const url = t ? `${site}/p/${t}` : null;
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-line p-4 text-[13.5px]">
-      <Link2 className="size-4 text-muted" aria-hidden />
-      <span className="min-w-0 flex-1 leading-relaxed">
-        <span className="block font-semibold">Keep your family or sponsor in the loop</span>
-        <span className="text-muted">A page that shows how far your move has come: your school, the dates and the steps done. No emails, documents or amounts.</span>
-        {url && <span className="mt-1 block break-all font-mono text-[12px]">{url}</span>}
-      </span>
+    <div className="space-y-4">
+      <p className="text-[16px] leading-[1.45]">One page with your school, the dates and the steps you&apos;ve done. No emails, papers or amounts of money.</p>
       {url ? (
-        <span className="flex gap-2">
-          <Button size="sm" variant="secondary" onClick={() => navigator.clipboard.writeText(url).then(() => toast.success("Link copied"), () => toast.error("Couldn't copy"))}>
-            <Copy className="size-3.5" aria-hidden /> Copy
+        <>
+          <div className="flex items-center gap-1.5 rounded-full bg-soft p-1.5 pl-5 [--quiet:var(--surface)]">
+            <input readOnly value={url.replace(/^https?:\/\//, "")} aria-label="Your link" className="min-w-0 flex-1 bg-transparent text-[16px] outline-none" onFocus={(e) => e.currentTarget.select()} />
+            <Button onClick={() => navigator.clipboard.writeText(url).then(() => toast.success("Link copied"), () => toast.error("Couldn't copy"))}>
+              <Copy className="size-[18px]" aria-hidden /> Copy
+            </Button>
+          </div>
+          <Button
+            variant="secondary"
+            onClick={async () => {
+              await post("/api/move", { action: "progress_link", make: false }).catch(() => null);
+              setT(null);
+              router.refresh();
+            }}
+          >
+            Turn the link off
           </Button>
-          <Button size="sm" variant="ghost" onClick={async () => { await post("/api/move", { action: "progress_link", make: false }).catch(() => null); setT(null); router.refresh(); }}>
-            Switch off
-          </Button>
-        </span>
+        </>
       ) : (
-        <Button size="sm" onClick={async () => { const j = await post("/api/move", { action: "progress_link", make: true }).catch(() => null); if (j?.token) setT(j.token); }}>
+        <Button
+          size="lg"
+          className="w-full"
+          onClick={async () => {
+            const j = await post("/api/move", { action: "progress_link", make: true }).catch(() => null);
+            if (j?.token) setT(j.token);
+          }}
+        >
           Make a link
         </Button>
       )}
@@ -127,7 +133,7 @@ export function SaveEvent({ pickId }: { pickId: string }) {
     <button
       type="button"
       disabled={done}
-      className="inline-flex items-center gap-1 text-[12.5px] font-medium text-brand underline-offset-2 hover:underline disabled:text-go disabled:no-underline"
+      className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full bg-[var(--quiet)] px-4 text-[15px] font-semibold transition-opacity hover:opacity-75 disabled:text-go disabled:opacity-100"
       onClick={async () => {
         try {
           await post("/api/move", { action: "save_event", pickId });
@@ -138,8 +144,8 @@ export function SaveEvent({ pickId }: { pickId: string }) {
         }
       }}
     >
-      <CalendarPlus className="size-3.5" aria-hidden />
-      {done ? "In your calendar" : "Add to my calendar"}
+      {done ? <Check className="size-[17px]" strokeWidth={2.6} aria-hidden /> : <CalendarPlus className="size-[17px]" aria-hidden />}
+      {done ? "It's in" : "Add it"}
     </button>
   );
 }
@@ -149,14 +155,13 @@ export function DraftButton({ kind, label, reason }: { kind: "deposit_waiver" | 
   const [busy, setBusy] = useState(false);
   return (
     <Button
-      size="sm"
       variant="secondary"
       disabled={busy}
       onClick={async () => {
         setBusy(true);
         try {
           await post("/api/move", { action: "draft", kind, ...(reason ? { reason } : {}) });
-          toast.success("Drafting it. It'll wait for you in Messages.");
+          toast.success("Your agents are writing it. It waits for you in Messages");
         } catch (e) {
           toast.error(e instanceof Error ? e.message : "Couldn't start it");
         }

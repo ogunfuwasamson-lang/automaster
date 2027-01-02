@@ -26,7 +26,7 @@ export const DETAIL_GROUPS: { id: string; title: string; why: string; fields: De
   {
     id: "contact",
     title: "Contact and identity",
-    why: "Every portal starts here.",
+    why: "Every form starts here.",
     fields: [
       { key: "legal_first_name", label: "Legal first name", hint: "Exactly as on your passport" },
       { key: "legal_middle_name", label: "Middle name(s)", hint: "Leave empty if you have none" },
@@ -47,7 +47,7 @@ export const DETAIL_GROUPS: { id: string; title: string; why: string; fields: De
   {
     id: "address",
     title: "Address",
-    why: "Your permanent address. Portals send offers and visa letters here.",
+    why: "Your permanent address. Offers and visa letters go here.",
     fields: [
       { key: "address_line1", label: "Address line 1", required: true },
       { key: "address_line2", label: "Address line 2" },
@@ -82,7 +82,7 @@ export const DETAIL_GROUPS: { id: string; title: string; why: string; fields: De
   {
     id: "languages",
     title: "Languages",
-    why: "Portals ask these to decide English test requirements.",
+    why: "These decide whether you need an English test.",
     fields: [
       { key: "first_language", label: "First language" },
       { key: "home_language", label: "Language spoken most at home" },
@@ -93,7 +93,7 @@ export const DETAIL_GROUPS: { id: string; title: string; why: string; fields: De
   {
     id: "study_plans",
     title: "How you want to study",
-    why: "Portals ask this on the first page, and it filters programs.",
+    why: "Asked on the first page, and it decides which programmes fit.",
     fields: [
       { key: "study_mode", label: "How you want to study", kind: "select", options: ["On campus", "Online", "Hybrid", "Any of these"] },
       { key: "attendance", label: "Full-time or part-time", kind: "select", options: ["Full-time", "Part-time", "Either"] },

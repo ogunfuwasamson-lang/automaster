@@ -106,9 +106,9 @@ queues the planner each day), and every email, booking and offer reply waits for
 | `lib/whatsapp-after.ts` | The WhatsApp nudges after an admission (reply due, late step, fare drop, a sponsor replied) |
 | `lib/drafts.ts`, `lib/markdown-safe.ts` | Draft helpers; model-written markdown rendered without raw HTML or unsafe links |
 | `lib/move-switch-rules.ts`, `lib/move-switches.ts`, `app/admin/move-switches.tsx` | Operator switches to turn each part off |
-| `app/(app)/move/page.tsx` | The Your move page: a boarding pass (`components/move/boarding-pass.tsx`), the offers folded into a line once one is accepted (`offer-line.tsx`), then tabs (`move-tabs.tsx`, synced to the address's hash so `/move#travel` links keep working): Overview (`this-week.tsx`, `agents-feed.tsx`, `road.tsx`), Money (`money.tsx`, `sponsors.tsx`), Visa, Travel (`travel.tsx`: Book on each flight asks (a) or (b)), Settling in, City; the scam check and share link below |
+| `app/(app)/move/page.tsx` | The Your move page. Before an offer is accepted: the offers side by side (`components/move/offer-compare.tsx`) and the plan for the one that costs least. After: the new city with the days to the first class, a ticket with the dates that matter (`ticket.tsx`), any school still waiting for an answer (`offer-line.tsx`), then tabs (`move-tabs.tsx`, synced to the address's hash so `/move#travel` links keep working): Overview (`this-week.tsx`, `agents-feed.tsx`, `road.tsx`), Money (`money.tsx`, `sponsors.tsx`), Visa, Travel (`travel.tsx`: Book on each flight asks (a) or (b)), Settling in, City; the scam check and the family link below (`tools.tsx`) |
 | `app/(app)/practice/`, `components/move/practice-chat.tsx` | The mock interview |
-| `app/p/[token]/page.tsx` | The progress page an applicant shares (`progress_links`): no emails, documents or amounts; not indexed |
+| `app/p/[token]/page.tsx` | The page an applicant shares with family (`progress_links`): where they're going, the days left and the steps done; no emails, documents or amounts; not indexed |
 | `app/api/move`, `app/api/sponsors`, `app/api/scam-check`, `app/api/practice`, `app/api/admin/move` | Their API routes |
 
 The move's agents (planner, sponsor, visa, travel, city, practice, scam; `isMoveAgent()` in `lib/pricing.ts`) spend
@@ -326,15 +326,18 @@ Questions and documents:
 | `lib/today.ts`, `lib/today-data.ts` | Today's task: the one small thing that moves the applicant closest to a submission (the dashboard leads with it, the morning email names it) |
 | `lib/home-screen.ts` | What the home page shows at every stage: before the first application, while the agents search, under way, a quiet day, paused, resting on our side, offers, the move. It decides the one thing the page opens with, the list beside it, the schools as cards (what each one waits for, and how far along five steps it is), and the boxes under them: the agents at work, next dates, what's new. A fit is claimed only from a real score, a date only when a school's page confirms it, and nothing is asked twice. Pure, tested (`tests/home-screen.test.ts`) |
 | `lib/home-data.ts` | Reads the facts for it, on top of `lib/app/home.ts` (the same answer the phone apps get) |
-| `lib/look-art.ts` | The pictures: each school's landmark and colour, the scenes, the objects beside a task, and the stretch of road an applicant is on. The files are in `public/site/home` and are the phone apps' own drawings |
+| `lib/look-art.ts` | The pictures: each school's landmark and colour, the scenes, the places to study in, the objects beside a task or an update (`thingFor`, `thingAt`), and the stretch of road an applicant is on. The files are in `public/site/home` and are the phone apps' own drawings |
 | `lib/waiting.ts` | One list of what's waiting on the applicant, each with one button. `homeTurns()` is the website's, and the number beside Home in the menu is its length; `firstThing()` picks the one the apps open with |
-| `lib/who-next.ts`, `components/ui/turn.tsx` | Whose turn it is on an application (you, the agents, the school), in one line |
+| `lib/who-next.ts` | Whose turn it is on an application (you, the agents, the school), in one line |
+| `lib/form-words.ts`, `lib/essay-marks.ts`, `lib/fit-words.ts` | The words on an application's own page: the heading once it's signed and what the applicant has to do on the form, the marks in an essay (what a fact stands behind, what a suggestion is about), how well a programme fits. Pure, tested (`tests/app-pages.test.ts`) |
 | `lib/journey-map.ts`, `lib/journey-steps.ts` | The whole journey from profile to first day in school, as a map; the steps after an admission by destination |
 | `lib/ask-cards.ts` | The cards under an answer from Ivyward AI in the apps: the applications it's about, or the letter that's waiting |
 | `lib/assistant.ts`, `lib/chat-routing.ts` | Ivyward AI's view of the season and the actions it hands to the agents; which model a chat turn goes to |
 | `app/(app)/dashboard`, `app/(app)/agents`, `app/(app)/journey` | Home; what the agents are doing now, what goes out soon, what they did in the last day, and the button that pauses them; the whole road from the profile to the first day |
-| `components/home/`, `components/chat/` | Home's parts: the opening in the school's colour (`hero.tsx`), a school as a card (`card.tsx`) in a row that scrolls (`shelf.tsx`), the lists, the agents' box and the road (`parts.tsx`), what's answered on the page itself (`act.tsx`), the weekly report, the map on `/journey`. The chat dock opens from "Ask Ivyward" in the header, and from the middle tab on a phone |
-| `app/(app)/layout.tsx`, `nav.tsx`, `shell.tsx` | The frame of every signed-in page: the menu with its numbers, the account menu (profile, credits, the agents, settings), and on a phone the tabs at the foot. On Home the header lies over the picture |
+| `components/home/` | Home's parts: the opening in the school's colour (`hero.tsx`), a school as a card (`card.tsx`) in a row that scrolls (`shelf.tsx`), the lists, the agents' box and the road (`parts.tsx`), what's answered on the page itself (`act.tsx`), the weekly report, the map on `/journey` |
+| `components/chat/`, `app/(app)/interview/interview.tsx` | Ask Ivyward: the panel that opens from the header, and from the middle tab on a phone (`chat-dock.tsx`), the conversation, the quick questions answered with a tap (`quick-cards.tsx`), and a way to say an answer was wrong (`report-answer.tsx`) |
+| `components/ui/` | What every signed-in page is made of: the picture a page opens with (`band.tsx`), its title, sections, empty and notice boxes (`page.tsx`), lists on soft grey (`soft.tsx`, `open-row.tsx`), what opens over a page (`sheet.tsx`), steps in order (`steps.tsx`), buttons, chips, fields and switches, and the shapes shown while a page loads (`skeleton.tsx`) |
+| `app/(app)/layout.tsx`, `nav.tsx`, `shell.tsx` | The frame of every signed-in page: the menu with its numbers, the account menu (credits, profile, the agents, school logins, documents, settings), the updates (`components/notifications/bell.tsx`), and on a phone the tabs at the foot. On a page that opens with a picture the header lies over it (`globals.css`, `.app-page`) |
 | `components/billing/after-paying.tsx` | What the credits page says after a payment, and that the agents are paused when they are |
 
 ## WhatsApp
@@ -349,7 +352,7 @@ Questions and documents:
 | `lib/whatsapp-rules.ts`, `lib/whatsapp-after.ts` | When Ivyward messages first (one thing, at most one a day, never while they're on the site) and the message templates; the nudges after an admission |
 | `lib/whatsapp-sign.ts` | A written application as a PDF with a Sign button that signs that text and no other (`packetMark()`) |
 | `lib/setup-steps.ts` | Web setup's screens by number, and the countries where WhatsApp is blocked. The WhatsApp step can be skipped since 23 Dec 2026 |
-| `components/whatsapp/link-whatsapp.tsx`, `app/onboarding/wizard.tsx` | The linking card and the setup wizard |
+| `components/whatsapp/link-whatsapp.tsx`, `app/onboarding/wizard.tsx` | Linking a number, and the setup's five screens: what they're applying for, where, the first matches with their papers, WhatsApp, Gmail and the calendar |
 | `agents/whatsapp.ts` | Work too slow for the webhook |
 
 ## Telegram
@@ -414,7 +417,7 @@ Questions and documents:
 | `lib/site-tools.ts`, `lib/site-content.ts`, `lib/start-email.ts` | The sums behind those tools (paperwork, usual scholarship windows, move planner, receipt), what they show from the library, and the email typed on the homepage, kept in the browser until the sign-in page picks it up |
 | `public/site/` | The public site's photos, illustrations and app screens |
 | `app/features/` | One page per thing the agents do (`lib/features.ts`), each with a coded demo (`components/landing/feature-demo.tsx`) |
-| `components/landing/` | Shared public-site pieces: the header, phone menu and footer (`site-chrome.tsx`, `site-links.tsx`, `site-menu.tsx`, `site-nav.ts`, `social-icons.tsx`), the campus drawing (`campus-ink.tsx`), the feature pages' tour views (`product-tour.tsx`) and the Gmail, Calendar and Chrome cards (`connect-demos.tsx`) |
+| `components/landing/` | Shared public-site pieces: the header, phone menu and footer (`site-chrome.tsx`, `site-links.tsx`, `site-menu.tsx`, `site-nav.ts`, `social-icons.tsx`), the feature pages' tour views (`product-tour.tsx`) and the Gmail, Calendar and Chrome cards (`connect-demos.tsx`) |
 | `app/guides`, `app/universities`, `app/scholarships`, `app/glossary`, `app/study-abroad` | The library (`src/content/`, `lib/markdown.ts`, `lib/library-md.ts`) |
 | `app/schools/` | Public school directory, one page per institution (`lib/directory.ts`, `lib/institutions.ts`; what each says about applying from abroad, by country: `lib/directory-copy.ts`) |
 | `app/programmes/` | Public programme lists by destination, field and kind, from the checked library (`lib/programme-pages.ts`, `lib/programme-data.ts`, public fields only), own sitemap |
@@ -436,11 +439,17 @@ the search term people type (llms.txt, structured data keywords) or a school's o
 
 ## The signed-in app (`src/app/(app)/`)
 
-`dashboard`, `applications` (and `[id]` with the runner panel), `shortlist`, `documents`, `interview`, `profile`,
-`messages`, `logins`, `reports`, `settings` (Gmail, Chrome, controls), `connect-chrome`, `get-app`, `move` and `practice` (after an
-admission). The shortlist's Funding tab (`?view=scholarships`) lists matched awards soonest deadline first, filters by
-level and destination, and lets the student mark each one (applying, applied, awarded with the amount, not awarded,
-not for me: `lib/funding-status.ts`, `api/funding/[id]`). Onboarding is `app/onboarding/`;
+Every page opens the same way: a school's own picture in its colour (an application, a programme, a scholarship, the move), or
+a title with one object beside it, then lists on soft grey. The pieces are in `components/ui/`, the pictures in
+`lib/look-art.ts`. Nothing to read is smaller than 14px (numbers on a badge and names under a tab aside), and every page is
+made for light and dark.
+
+`dashboard`, `applications` (and `[id]` with its essays, papers and the form), `shortlist` (`[id]` is one programme,
+`awards/[id]` one scholarship), `documents`, `profile`, `messages`, `logins`, `reports`, `credits`, `settings` (Gmail,
+Chrome, controls), `connect-chrome`, `get-app`, `move` and `practice` (after an admission); `interview` opens the chat. The
+cards a list and a page share are in `components/apps/`. The shortlist's Scholarships tab (`?view=scholarships`) lists
+matched awards soonest deadline first, and lets the student mark each one (applying, applied, awarded with the amount,
+not awarded, not for me: `lib/funding-status.ts`, `api/funding/[id]`). Setting up is `app/onboarding/`;
 sign-in is `app/login/` and `app/auth/`.
 
 ## Operator console (`src/app/admin/`)

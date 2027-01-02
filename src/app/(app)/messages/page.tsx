@@ -1,14 +1,12 @@
 import { confirmReturn } from "@/lib/billing";
-import { yourTurn } from "@/lib/portal-progress";
-import { Mail } from "lucide-react";
 import { requireUser } from "@/lib/supabase/server";
 import { admin } from "@/lib/supabase/admin";
 import { gmailConfigured } from "@/lib/gmail";
 import { PageHeader, Empty } from "@/components/ui/page";
 import { ButtonLink } from "@/components/ui/button";
 import { MessagesApp, type InboxMsg, type InboxThread, type SchoolDetail } from "./inbox";
+import { schoolBook } from "@/lib/app/shared";
 import { describe } from "@/lib/activity";
-import { plainNote } from "@/lib/plain-note";
 import { PasteEmail } from "./paste-email";
 
 export const dynamic = "force-dynamic";
@@ -16,14 +14,14 @@ export const metadata = { title: "Messages" };
 
 const BASE = "id, direction, subject, body, status, to_email, purpose, send_after, sent_at, created_at, last_error";
 const RICH = `${BASE}, summary, from_email, from_name, action_needed, due_date, read_at`;
-const THREAD = (cols: string) => `id, subject, created_at, application_id, contacts(email), applications(programs(schools(name))), messages(${cols})`;
+const THREAD = (cols: string) => `id, subject, created_at, application_id, contacts(email), applications(programs(schools(id, name, city, country))), messages(${cols})`;
 
 type Row = {
   id: string;
   subject: string | null;
   application_id: string | null;
   contacts: { email: string } | null;
-  applications: { programs: { schools: { name: string } } } | null;
+  applications: { programs: { schools: { id: string; name: string; city?: string | null; country?: string | null } } } | null;
   messages: Partial<InboxMsg>[];
 };
 
@@ -39,16 +37,20 @@ export default async function Messages({ searchParams }: { searchParams: Promise
   // the inbox migration adds sender, summary and read state; until it runs, read without them
   const rich = await auth.sb.from("threads").select(THREAD(RICH)).order("created_at", { ascending: false }).limit(300);
   const res = rich.error ? await auth.sb.from("threads").select(THREAD(BASE)).order("created_at", { ascending: false }).limit(300) : rich;
-  const { data: acct } = await admin().from("mail_accounts").select("email, status").eq("user_id", auth.user.id).maybeSingle();
+  const [{ data: acct }, book] = await Promise.all([admin().from("mail_accounts").select("email, status").eq("user_id", auth.user.id).maybeSingle(), schoolBook(auth.sb)]);
   const canSend = gmailConfigured() && acct?.status === "active";
 
   const perThread = ((res.data ?? []) as unknown as Row[])
-    .map((th) => ({
+    .map((th) => {
+      const own = th.applications?.programs?.schools;
+      const school = own ? book.of(own) : book.at(th.contacts?.email ?? (th.messages ?? []).find((x) => x.from_email)?.from_email);
+      return {
       id: th.id,
       subject: th.subject,
       applicationId: th.application_id,
       // a conversation with no school behind it (an email to a sponsor) is named after the person it's to
-      school: th.applications?.programs?.schools?.name ?? th.contacts?.email?.split("@")[1] ?? (th.messages ?? []).find((x) => x.to_email)?.to_email ?? "School",
+      look: school?.look ?? null,
+      school: school?.name ?? th.contacts?.email?.split("@")[1] ?? (th.messages ?? []).find((x) => x.to_email)?.to_email ?? "School",
       personal: !th.application_id && !th.contacts,
       contactEmail: th.contacts?.email ?? null,
       threadIds: [th.id],
@@ -78,7 +80,8 @@ export default async function Messages({ searchParams }: { searchParams: Promise
           }),
         )
         .sort((a, b) => (a.sent_at ?? a.created_at).localeCompare(b.sent_at ?? b.created_at)),
-    }))
+      };
+    })
     .filter((th) => th.messages.length);
 
   // one conversation per school: every thread with the same application (or the same school) reads as one,
@@ -103,31 +106,18 @@ export default async function Messages({ searchParams }: { searchParams: Promise
   const schoolList = [...new Map((appRows ?? []).map((a) => [a.id, { id: a.id as string, name: (a.programs as unknown as { schools: { name: string } }).schools.name }])).values()].sort((a, b) => a.name.localeCompare(b.name));
   const openId = t ? threads.find((x) => x.threadIds.includes(t))?.id ?? null : null;
 
-  // the panel beside a conversation: where the application with that school stands, what the agents are doing
-  // about its emails, and the timeline
+  // what the agents did about each school's emails
   const appIds = [...new Set(threads.map((x) => x.applicationId).filter((x): x is string => !!x))];
   const details: Record<string, SchoolDetail> = {};
   if (appIds.length) {
-    const db = admin();
-    const [{ data: apps }, { data: logins }, ups, { data: evs }] = await Promise.all([
-      auth.sb.from("applications").select("id, status, target_deadline, portal_url, runner_status, runner_note, reason:runner_state->>reason, programs(name, degree, app_fee_usd, fee_waiver)").in("id", appIds),
-      db.from("portal_accounts").select("application_id").eq("user_id", auth.user.id).in("application_id", appIds),
+    const [{ data: apps }, ups, { data: evs }] = await Promise.all([
+      auth.sb.from("applications").select("id, programs(name)").in("id", appIds),
       auth.sb.from("followups").select("application_id, title, kind, status, event_start").in("application_id", appIds).order("created_at", { ascending: false }).limit(60),
       auth.sb.from("events").select("application_id, actor, action, created_at, context").in("application_id", appIds).not("action", "like", "guard.%").order("created_at", { ascending: false }).limit(300),
     ]);
     for (const a of apps ?? []) {
-      const p = a.programs as unknown as { name: string; degree: string | null; app_fee_usd: number | null; fee_waiver: string | null };
       details[a.id] = {
-        program: p.name,
-        status: a.status,
-        runner: a.runner_status,
-        // the agents' own note only when the next step is the applicant's; our side's stops are the operator's
-        runnerNote: yourTurn({ status: a.status, runnerStatus: a.runner_status, reason: (a as { reason?: string | null }).reason ?? null, note: a.runner_note }) ? plainNote(a.runner_note) : null,
-        deadline: a.target_deadline,
-        fee: p.app_fee_usd,
-        waiver: p.fee_waiver,
-        portalUrl: a.portal_url,
-        hasLogin: (logins ?? []).some((l) => l.application_id === a.id),
+        program: (a.programs as unknown as { name: string }).name,
         followups: ((ups.error ? [] : ups.data) ?? []).filter((f) => f.application_id === a.id).slice(0, 5).map((f) => ({ title: f.title, kind: f.kind, status: f.status, at: f.event_start })),
         timeline: (evs ?? [])
           .filter((e) => e.application_id === a.id)
@@ -138,27 +128,27 @@ export default async function Messages({ searchParams }: { searchParams: Promise
     }
   }
 
-  return (
-    <div>
-      <PageHeader
-        title="Messages"
-        description={acct?.email && canSend ? `Sent from ${acct.email}` : "Emails to and from your schools"}
-        actions={
-          <div className="flex flex-wrap gap-2">
-            <PasteEmail schools={schoolList} />
-            {!canSend ? <ButtonLink href="/settings" variant="accent"><Mail className="size-4" aria-hidden /> Connect Gmail</ButtonLink> : null}
-          </div>
-        }
-      />
-      {threads.length ? (
-        <MessagesApp threads={threads} initialId={openId} canSend={canSend} email={acct?.email ?? null} details={details} />
-      ) : (
-        <Empty
-          icon={<Mail className="size-5" />}
-          title="No emails yet"
-          body="When agents email a school for you (fee waivers, funding questions) or a school replies, the whole conversation shows up here."
-        />
-      )}
-    </div>
+  const header = (
+    <PageHeader
+      title="Messages"
+      actions={
+        <>
+          {!canSend && (
+            <ButtonLink href="/settings" variant={threads.length ? "primary" : "secondary"}>
+              Connect Gmail
+            </ButtonLink>
+          )}
+          <PasteEmail schools={schoolList} />
+        </>
+      }
+    />
   );
+  if (!threads.length)
+    return (
+      <>
+        {header}
+        <Empty thing="envelope" title="No emails yet" body="When your agents write to a school for you, or a school replies, the whole conversation is here." />
+      </>
+    );
+  return <MessagesApp header={header} threads={threads} initialId={openId} canSend={canSend} email={acct?.email ?? null} details={details} />;
 }

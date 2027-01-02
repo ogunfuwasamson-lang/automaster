@@ -27,16 +27,16 @@ export function TellAgents({ id, initial, autoFocus = false }: { id: string; ini
   };
   return (
     <div className="space-y-2">
-      <label htmlFor={`tell-${id}`} className="block text-sm font-semibold leading-snug">
-        Note for the agents <span className="font-normal text-muted">(anything about this application, in your words)</span>
+      <label htmlFor={`tell-${id}`} className="block text-[16px] font-semibold leading-snug">
+        A note for your agents
       </label>
       {items.length > 0 && (
         <ul className="space-y-1.5" aria-label="What you've told the agents">
           {items.map((i) => (
-            <li key={i.id} className="flex items-start gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-sm">
+            <li key={i.id} className="flex items-center gap-2 rounded-[16px] bg-surface py-1.5 pl-4 pr-1.5 text-[15.5px]">
               <span className="min-w-0 flex-1 break-words">{i.text}</span>
-              <button type="button" disabled={busy} onClick={() => call("DELETE", { id: i.id })} aria-label={`Remove: ${i.text}`} className="grid size-6 shrink-0 place-items-center rounded-full text-muted hover:bg-neutral-100 hover:text-foreground dark:hover:bg-neutral-800">
-                <X className="size-3.5" aria-hidden />
+              <button type="button" disabled={busy} onClick={() => call("DELETE", { id: i.id })} aria-label={`Remove: ${i.text}`} className="grid size-10 shrink-0 place-items-center rounded-full text-muted hover:bg-soft hover:text-foreground">
+                <X className="size-4" aria-hidden />
               </button>
             </li>
           ))}
@@ -54,7 +54,7 @@ export function TellAgents({ id, initial, autoFocus = false }: { id: string; ini
         }}
       >
         <Input id={`tell-${id}`} value={text} maxLength={300} onChange={(e) => setText(e.target.value)} placeholder="For example: skip the optional diversity section" enterKeyHint="send" autoFocus={autoFocus} />
-        <Button type="submit" disabled={busy || text.trim().length < 3}>
+        <Button type="submit" size="lg" disabled={busy || text.trim().length < 3}>
           Send
         </Button>
       </form>

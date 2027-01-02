@@ -1,10 +1,11 @@
-import { Check, Lock } from "lucide-react";
+import { Check } from "lucide-react";
+import { softClass } from "@/components/ui/soft";
 import type { MoveTask, Owner } from "@/lib/move-plan";
 
 // the road from today to the first day (redesign, 4 dec 2026): every part of the move on one timeline, month by
 // month, with who owns each step. it reads left to right on a wide screen and top to bottom on a phone
 
-export const OWNER_DOT: Record<Owner, string> = { you: "bg-brand", agents: "bg-neutral-400", school: "bg-teal-700", embassy: "bg-stone-500" };
+export const OWNER_DOT: Record<Owner, string> = { you: "bg-brand", agents: "bg-[#6a5bd0]", school: "bg-[#0a7d8c]", embassy: "bg-[#b07a10]" };
 export const OWNER_NAME: Record<Owner, string> = { you: "You", agents: "Your agents", school: "The school", embassy: "The embassy" };
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -38,29 +39,29 @@ export function Road({ tasks, today, land, city }: { tasks: MoveTask[]; today: s
   const list = [...months].sort(([a], [b]) => a.localeCompare(b));
 
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="-mb-3 gap-3 sm:columns-2 lg:columns-3">
       {list.map(([m, stops]) => (
-        <div key={m} className="rounded-2xl border border-line bg-surface p-4 pb-2 shadow-card">
-          <h3 className="label-mono mb-1 !text-neutral-600 dark:!text-neutral-400">
+        <div key={m} className={`${softClass} mb-3 break-inside-avoid px-5 pb-3 pt-4`}>
+          <h3 className="font-serif text-[23px] leading-tight">
             {MONTHS[Number(m.slice(5, 7)) - 1]}
             {m.slice(0, 4) !== year ? ` ${m.slice(0, 4)}` : ""}
           </h3>
-          <ol>
+          <ol className="mt-1.5">
             {stops.map((s) =>
               s.today ? (
-                <li key="today" className="py-1.5">
-                  <span className="inline-block rounded-full bg-foreground px-2.5 py-0.5 text-[11px] font-bold text-background">Today, {s.day} {MONTHS[Number(today.slice(5, 7)) - 1].slice(0, 3)}</span>
+                <li key="today" className="py-2">
+                  <span className="inline-flex min-h-8 items-center rounded-full bg-ink px-3.5 text-[14.5px] font-semibold text-on-ink">Today</span>
                 </li>
               ) : (
-                <li key={s.key} className={`flex items-start gap-2.5 border-t border-line/60 py-2 ${s.state === "waiting" ? "opacity-60" : ""}`}>
-                  <span className={`flex w-7 shrink-0 flex-col text-[14px] leading-tight font-bold tabular ${s.state === "late" ? "text-stop" : s.state === "done" ? "text-muted" : ""}`}>
+                <li key={s.key} className={`flex items-start gap-3 py-2 ${s.state === "waiting" ? "text-muted" : ""}`}>
+                  <span className={`w-8 shrink-0 text-[17px] font-bold leading-[1.3] tabular ${s.state === "late" ? "text-stop" : s.state === "done" ? "text-muted" : ""}`}>
                     {s.day}
-                    {s.from && <span className="font-mono text-[10px] font-normal text-muted uppercase">{s.from}</span>}
+                    {s.from && <span className="block text-[14px] font-normal leading-none text-muted">{s.from}</span>}
                   </span>
-                  <span className="flex min-w-0 flex-1 items-start gap-2">
-                    {s.state === "done" ? <Check className="mt-[3px] size-3.5 shrink-0 text-go" role="img" aria-label="Done" /> : s.state === "waiting" ? <Lock className="mt-[3px] size-3.5 shrink-0 text-muted" role="img" aria-label="Later" /> : <span className={`mt-[6px] size-2 shrink-0 rounded-full ${OWNER_DOT[s.owner]}`} title={OWNER_NAME[s.owner]} aria-hidden />}
+                  <span className="min-w-0 flex-1 text-[16px] leading-[1.35]">
+                    {s.state === "done" ? <Check className="mr-1.5 inline size-4 -translate-y-px text-go" strokeWidth={3} role="img" aria-label="Done" /> : <span className={`mr-2 inline-block size-2 -translate-y-px rounded-full ${OWNER_DOT[s.owner]} ${s.state === "waiting" ? "opacity-50" : ""}`} aria-hidden />}
                     <span className="sr-only">{OWNER_NAME[s.owner]}: </span>
-                    <span className={`line-clamp-2 text-[13.5px] leading-snug ${s.state === "done" ? "text-muted line-through decoration-neutral-300" : s.state === "milestone" ? "font-semibold" : ""}`}>{s.title}</span>
+                    <span className={s.state === "done" ? "text-muted" : s.state === "milestone" ? "font-[650]" : ""}>{s.title}</span>
                   </span>
                 </li>
               ),
@@ -74,9 +75,9 @@ export function Road({ tasks, today, land, city }: { tasks: MoveTask[]; today: s
 
 export function OwnerKey() {
   return (
-    <span className="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-neutral-700 dark:text-neutral-300">
+    <span className="flex flex-wrap gap-x-5 gap-y-1 text-[15px] text-muted">
       {(Object.keys(OWNER_NAME) as Owner[]).map((o) => (
-        <span key={o} className="inline-flex items-center gap-1.5">
+        <span key={o} className="inline-flex items-center gap-2">
           <span className={`size-2 rounded-full ${OWNER_DOT[o]}`} aria-hidden />
           {OWNER_NAME[o]}
         </span>

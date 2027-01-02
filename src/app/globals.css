@@ -34,8 +34,9 @@
   --board: #18181b;
   --flap: #ffffff;
   --wash: #3f3f46; /* the ink-wash drawings */
-  --soft: #f4f4f8; /* what someone else has in hand, on the home page */
+  --soft: #f4f4f8; /* quiet panels: what someone else has in hand, lists, chips */
   --soft-line: #dddbe5;
+  --quiet: var(--soft); /* a second button or a chip: grey on white, white on a grey panel (components/ui/soft) */
 }
 
 :root[data-theme="dark"] {
@@ -191,20 +192,30 @@ select:focus-visible {
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
 }
 
-/* the signed-in home page (app/(app)/shell): plain white, and on a phone the header lies over the picture, in words that
-   read on it. a light sky (the gold temple, a clear day) gets dark ones */
-.app-home {
-  background: var(--background);
+/* every signed-in page (app/(app)/shell): plain white, large soft corners, no shadows, and nothing smaller than is easy to
+   read on a phone. set on the root, so a dialog or a menu opened from a page has them too */
+:root:has(.app-page) {
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-3xl: 26px;
+  --card-shadow: none;
+  --text-xs: 0.84375rem;
+  --text-sm: 0.9375rem;
 }
-:root:not([data-theme="dark"]) .app-home {
+:root:not([data-theme="dark"]):has(.app-page) {
   --background: #ffffff;
 }
-.app-home .app-head {
+.app-page {
+  background: var(--background);
+}
+.app-page .app-head {
   border-color: transparent;
   background: var(--background);
 }
+/* a page that opens with a picture (a school, the city, the coins): on a phone the picture runs to the top and the header
+   lies over it, in words that read on it. a light sky (the gold temple, a clear day) gets dark ones */
 @media (max-width: 767px) {
-  .app-home .app-head {
+  .app-page:has([data-sky]) .app-head {
     position: absolute;
     inset: 0 0 auto;
     background: none;
@@ -212,35 +223,35 @@ select:focus-visible {
     -webkit-backdrop-filter: none;
     color: #fff;
   }
-  .app-home:has([data-sky="light"]) .app-head {
+  .app-page:has([data-sky="light"]) .app-head {
     color: #14111c;
   }
-  [data-theme="dark"] .app-home:has([data-busy]) .app-head {
+  [data-theme="dark"] .app-page:has([data-busy]) .app-head {
     color: #f4f4f5;
   }
-  .app-home .app-head .text-brand,
-  .app-home .app-tools > button {
+  .app-page:has([data-sky]) .app-head .text-brand,
+  .app-page:has([data-sky]) .app-tools > button {
     color: inherit;
   }
-  .app-home .app-tools {
+  .app-page:has([data-sky]) .app-tools {
     border-radius: 999px;
     background: rgb(255 255 255 / 0.17);
     padding: 2px;
   }
-  .app-home:has([data-sky="light"]) .app-tools {
+  .app-page:has([data-sky="light"]) .app-tools {
     background: rgb(255 255 255 / 0.55);
   }
-  .app-home .app-me {
+  .app-page:has([data-sky]) .app-me {
     background: #fff;
     color: #14111c;
   }
-  .app-home .app-dot {
+  .app-page:has([data-sky]) .app-dot {
     background: #ffc44d;
   }
-  .app-home:has([data-sky="light"]) .app-dot {
+  .app-page:has([data-sky="light"]) .app-dot {
     background: #b93c0a;
   }
-  .app-home .app-paused {
+  .app-page:has([data-sky]) .app-paused {
     display: none;
   }
 }
@@ -252,6 +263,12 @@ select:focus-visible {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
+}
+.app-page .label-mono {
+  font-family: inherit;
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 /* the small tracked label above landing sections ("/ how it works") */
@@ -293,6 +310,35 @@ select:focus-visible {
 @keyframes menu-pop {
   from { opacity: 0; transform: scale(0.96) translateY(-4px); }
   to { opacity: 1; transform: none; }
+}
+
+/* the box itself: the account menu, the updates, the chat's settings */
+.pop {
+  border-radius: 28px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px rgb(20 17 28 / 0.07), 0 28px 70px -18px rgb(20 17 28 / 0.38);
+}
+[data-theme="dark"] .pop {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12), 0 28px 70px -18px rgb(0 0 0 / 0.9);
+}
+
+/* something that opens over the page (components/ui/sheet): up from the edge on a phone, a quick fade on a computer */
+.sheet-shade {
+  animation: shade 0.2s ease-out;
+}
+.sheet {
+  animation: sheet-up 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (min-width: 768px) {
+  .sheet {
+    animation: shade 0.18s ease-out;
+  }
+}
+@keyframes shade {
+  from { opacity: 0; }
+}
+@keyframes sheet-up {
+  from { transform: translateY(40px); opacity: 0; }
 }
 
 /* kept for older markup */

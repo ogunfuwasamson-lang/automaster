@@ -46,7 +46,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   // on a computer: the opening with the list beside it, the schools right across, then up to three in a row, the same
   // height. on a phone the same things follow each other
   return (
-    <div className="lg:grid lg:grid-cols-6 lg:gap-x-5 lg:gap-y-8">
+    <div className="md:-mt-6 lg:grid lg:grid-cols-6 lg:gap-x-5 lg:gap-y-8">
       <HomeCount n={s.count} />
       <FindQuestion id={sp.decide ?? null} />
       {s.finding && <AutoRefresh every={30_000} />}

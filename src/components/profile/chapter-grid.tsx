@@ -1,61 +1,58 @@
 import Link from "next/link";
-import { Check, MessagesSquare, Rows3 } from "lucide-react";
+import { Check } from "lucide-react";
 import type { ChapterState } from "@/lib/profile-chapters";
+import { bigOf, type Thing } from "@/lib/look-art";
+import { Section } from "@/components/ui/page";
+import { Tag } from "@/components/ui/chip";
 
-// the application profile as chapters: each one a stamp in a passport, filled as it's answered
+const PICTURE: Record<string, Thing> = { basics: "idcard", home: "home", plans: "calendar", school: "book", family: "cups", travel: "passport", money: "coins", beyond: "medal", story: "mic", background: "globe", fineprint: "seal" };
+
+// the questions application forms ask, in short chapters: answered once, and the agents fill every form with them
 export function ChapterGrid({ states, readiness }: { states: ChapterState[]; readiness: number }) {
   const done = states.filter((s) => s.total && !s.next.length).length;
   return (
-    <section className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 className="text-[28px] font-bold leading-tight tracking-[-0.035em]">Your application profile</h2>
-          <p className="mt-1.5 max-w-xl text-[15px] text-muted">
-            The questions application forms ask, in short chapters. Answer each once and the agents fill every form with it. Tap through the cards; the story chapters are a short conversation.
-          </p>
-        </div>
-        <div className="text-right">
-          <p className="font-serif text-[40px] leading-none tabular">{readiness}%</p>
-          <p className="mt-1 text-[12.5px] font-semibold text-muted">ready for forms · {done} of {states.length} chapters</p>
-        </div>
-      </div>
-      <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {states.map((s, i) => {
-          const complete = s.total > 0 && !s.next.length;
-          const say = `/dashboard?chat=open&say=${encodeURIComponent(`Let's do my profile chapter: ${s.chapter.title}`)}`;
+    <Section
+      title="What forms ask"
+      action={
+        <span className="text-[15px] text-muted tabular">
+          {done} of {states.length} done
+        </span>
+      }
+      description={`Answer once, and your agents fill every form with it. ${readiness}% is ready.`}
+    >
+      <ol className="grid grid-cols-2 gap-2.5 md:gap-3 xl:grid-cols-3">
+        {states.map((s) => {
+          const complete = s.total > 0 && !s.next.length, story = s.chapter.style === "story";
           return (
-            <li key={s.chapter.id} className={`relative flex flex-col rounded-2xl border p-4 ${complete ? "border-accent/40 bg-accent/5" : "border-line bg-surface"}`}>
+            <li key={s.chapter.id} className="group relative flex min-h-[164px] flex-col overflow-hidden rounded-[24px] bg-soft p-4 md:min-h-[210px] md:rounded-[26px] md:p-5 [--quiet:var(--surface)]">
               <div className="flex items-start justify-between gap-3">
-                <p className="text-[12px] font-bold text-muted tabular">Chapter {i + 1}</p>
+                <img src={bigOf(PICTURE[s.chapter.id] ?? "docs")} alt="" loading="lazy" className="h-[52px] w-auto max-w-[84px] md:h-[64px] md:max-w-[96px] object-contain object-left" />
                 {complete ? (
-                  <span className="grid size-9 -rotate-12 place-items-center rounded-full border-2 border-accent text-accent" aria-label="Done">
-                    <Check className="size-4" aria-hidden />
+                  <span role="img" aria-label="Done" className="grid size-8 place-items-center rounded-full bg-go text-white dark:text-neutral-950">
+                    <Check className="size-[18px]" strokeWidth={2.8} aria-hidden />
                   </span>
                 ) : (
-                  <span className="text-[12.5px] font-semibold text-muted tabular">{s.done} of {s.total}</span>
+                  <Tag>
+                    <span className="tabular">{`${s.done} of ${s.total}`}</span>
+                  </Tag>
                 )}
               </div>
-              <h3 className="mt-1 text-[17px] font-bold tracking-[-0.02em]">{s.chapter.title}</h3>
-              <p className="mt-1 flex-1 text-[13.5px] leading-snug text-muted">{s.chapter.blurb}</p>
-              <div className="mt-3 h-1 overflow-hidden rounded-full bg-line" aria-hidden>
-                <div className="bg-bar-gradient h-full rounded-full" style={{ width: `${s.total ? (100 * s.done) / s.total : 100}%` }} />
-              </div>
-              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[13px] font-semibold">
-                <Link href={`/profile/chapters/${s.chapter.id}`} className="inline-flex items-center gap-1.5 text-accent hover:underline">
-                  <Rows3 className="size-3.5" aria-hidden />
-                  {complete ? "Review answers" : s.chapter.style === "story" ? "Write answers" : "Quick cards"}
+              <h3 className="mt-auto pt-4 text-[17px] md:mt-0 md:text-[18px] font-[650] leading-[1.2] tracking-[-0.01em]">
+                {/* the whole card opens it */}
+                <Link href={`/profile/chapters/${s.chapter.id}`} className="underline-offset-4 after:absolute after:inset-0 group-hover:underline">
+                  {s.chapter.title}
                 </Link>
-                {!complete && s.chapter.style === "story" && (
-                  <a href={say} className="inline-flex items-center gap-1.5 text-muted hover:text-foreground">
-                    <MessagesSquare className="size-3.5" aria-hidden />
-                    Talk it through
-                  </a>
-                )}
-              </div>
+              </h3>
+              <p className="mt-1 text-[15px] leading-[1.35] text-muted max-md:hidden">{s.chapter.blurb}</p>
+              {!complete && story && (
+                <a href={`/dashboard?chat=open&say=${encodeURIComponent(`Let's do my profile chapter: ${s.chapter.title}`)}`} className="relative mt-3 hidden min-h-10 items-center self-start rounded-full bg-[var(--quiet)] px-4 text-[15px] font-semibold hover:opacity-80 md:inline-flex">
+                  Talk it through
+                </a>
+              )}
             </li>
           );
         })}
       </ol>
-    </section>
+    </Section>
   );
 }

@@ -1,76 +1,66 @@
+import { notFound, redirect } from "next/navigation";
+import Link from "next/link";
+import { CalendarCheck, CalendarPlus, ExternalLink, FileCheck2 } from "lucide-react";
 import { planFor } from "@/lib/app-plan";
 import { ourSide, portalSentence, portalStages, yourTurn, type RunView } from "@/lib/portal-progress";
 import { accountUrls } from "@/lib/portal-platforms";
-import { CvButton } from "./cv-button";
-import { WhatsLeft } from "./whats-left";
+import { actionFor, factsIn, headlineFor, lineFor, quotedIn } from "@/lib/app/applications";
+import { schoolBook } from "@/lib/app/shared";
+import { formWords } from "@/lib/form-words";
+import { longDay, stepsOf } from "@/lib/home-screen";
+import { ART } from "@/lib/look-art";
 import { essayLock } from "@/lib/signed";
-import { DocChecklist } from "./doc-checklist";
 import { checklistFor } from "@/lib/doc-data";
 import { englishLetterEmail } from "@/lib/doc-checklist";
 import { getProfile } from "@/lib/profile-store";
+import { levelOf } from "@/lib/profile";
 import { instructions } from "@/lib/instructions";
 import { previewMode } from "@/lib/supabase/preview";
 import { canReadMail } from "@/lib/gmail";
 import { calendarAccount, gcalReady } from "@/lib/gcal";
-import { ShareAsk, ShareButton } from "@/components/growth/share-school";
 import { inviteCode, shareProps } from "@/lib/share-data";
 import type { ShareProgram } from "@/lib/share-school";
-import { QuestionsCard } from "@/components/questions/questions-card";
 import { toAsk } from "@/lib/ask";
-import Link from "next/link";
-import {
-  CalendarCheck,
-  CalendarPlus,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  ExternalLink,
-  LoaderCircle,
-  Mail,
-} from "lucide-react";
-import { StatusPill, daysUntil } from "@/components/ui/status";
-import { Empty, Notice, Section } from "@/components/ui/page";
-import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
-import { EssayTabs, type EssayData } from "./essay-editor";
-import { AngleCard } from "./angle";
-import { AutoRefresh } from "../../shortlist/controls";
-import { PrepareButton } from "./prepare-button";
-import { Milestones } from "./milestones";
 import { admissionState } from "@/lib/admission-state";
 import { admin } from "@/lib/supabase/admin";
-import { RunnerPanel } from "./runner-panel";
 import { appStoreUrl } from "@/lib/app-store";
-import { RunHistory } from "./run-history";
-import { DeleteApplication } from "./delete-application";
-import { PayToSubmit } from "@/components/billing/pay";
 import { confirmReturn, paymentNeeded } from "@/lib/billing";
 import { loadSheet } from "@/lib/runner";
 import { applicantOf, pickDeadline, standing } from "@/lib/deadline";
 import { closedNow } from "@/lib/deadline-check";
+import { windowLine } from "@/lib/decision-watch";
 import { noEssays } from "@/lib/no-essays";
 import { basicsToAsk } from "@/lib/form-basics";
 import type { PortalDetails } from "@/lib/portal-fields";
 import { CREDITS } from "@/lib/credit-prices";
-import { ClosedCard } from "./closed-card";
 import { cleanSchool } from "@/lib/match-rules";
+import { turnOf } from "@/lib/who-next";
+import { Steps } from "@/components/home/card";
+import { Band, skyPill, Under } from "@/components/ui/band";
+import { ButtonLink } from "@/components/ui/button";
+import { daysUntil } from "@/components/ui/status";
+import { Empty, h2Class, Section } from "@/components/ui/page";
+import { ActionIcon, actionRow, actionWords, softClass, SoftList, SoftRow, ThingPic } from "@/components/ui/soft";
+import { Tag } from "@/components/ui/chip";
+import { PayToSubmit } from "@/components/billing/pay";
+import { ShareAsk, ShareButton } from "@/components/growth/share-school";
+import { QuestionsCard } from "@/components/questions/questions-card";
+import { AutoRefresh } from "../../shortlist/controls";
+import { AngleCard, Brief } from "./angle";
+import { ClosedCard } from "./closed-card";
+import { CvButton } from "./cv-button";
+import { DeleteApplication } from "./delete-application";
+import { DocChecklist } from "./doc-checklist";
+import { EssayTabs, type EssayData } from "./essay-editor";
+import { Milestones } from "./milestones";
+import { PrepareButton } from "./prepare-button";
+import { RunHistory } from "./run-history";
+import { RunnerPanel } from "./runner-panel";
+import { WhatsLeft } from "./whats-left";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Application" };
-
-const JOURNEY = ["Plan", "Essays", "Sign", "Submit", "Decision"];
-const JOURNEY_STEP: Record<string, number> = {
-  shortlisted: 0,
-  preparing: 1,
-  ready_for_review: 1,
-  packet_approved: 3,
-  submitted: 4,
-  under_review: 4,
-  interview: 4,
-  waitlisted: 4,
-  admitted: 5,
-  rejected: 5,
-};
 
 interface Version {
   id: string;
@@ -112,11 +102,12 @@ export default async function ApplicationPage({
     { data: asked },
     { data: cords },
     { data: me0 },
+    book,
   ] = await Promise.all([
     auth.sb
       .from("applications")
       .select(
-        "id, status, target_deadline, angle, portal_url, attested_at, runner_status, runner_note, runner_updated_at, runner_live_url, runner_state, runner_mode, fee_waiver_status, programs(id, name, degree, url, app_fee_usd, duration_months, tuition_usd, test_policy, ielts_min, toefl_min, fee_waiver, deadlines, verified_at, schools(name, city, state, country)), artifacts(id, kind, title, prompt, word_limit, current_version, artifact_versions(id, version, content, author, critique, user_approved_at, created_at))",
+        "id, status, target_deadline, angle, portal_url, attested_at, runner_status, runner_note, runner_updated_at, runner_live_url, runner_state, runner_mode, submitted_at, fee_waiver_status, programs(id, name, degree, url, app_fee_usd, duration_months, tuition_usd, test_policy, ielts_min, toefl_min, fee_waiver, deadlines, verified_at, schools(id, name, city, state, country)), artifacts(id, kind, title, prompt, word_limit, current_version, artifact_versions(id, version, content, author, critique, user_approved_at, created_at))",
       )
       .eq("id", id)
       .maybeSingle(),
@@ -150,8 +141,12 @@ export default async function ApplicationPage({
     auth.sb.from("ripcords").select("id").eq("active", true).eq("scope_kind", "all").limit(1),
     // operators also see the agents' own notes, the run history and a retry
     auth.sb.from("profiles").select("is_admin, portal_details").eq("id", auth.user.id).maybeSingle(),
+    // what each of their schools is called and looks like (lib/app/looks)
+    schoolBook(auth.sb),
   ]);
   if (!app) notFound();
+  // not started: the programme's own page says how well it fits, and has the button that starts it
+  if (["researching", "shortlisted", "dropped"].includes(app.status)) redirect(`/shortlist/${id}${sp.calendar ? `?calendar=${encodeURIComponent(sp.calendar)}` : ""}`);
   const pausedAll = !!cords?.length;
   // the documents this school needs, and the english-letter email from their own degree details
   const [docs, me] = await Promise.all([checklistFor(auth.user.id, id).catch(() => null), getProfile(auth.user.id).catch(() => null)]);
@@ -186,7 +181,7 @@ export default async function ApplicationPage({
     degree: string;
     url: string | null;
     app_fee_usd: number | null;
-    schools: { name: string; city: string | null; state: string | null; country: string | null };
+    schools: { id: string; name: string; city: string | null; state: string | null; country: string | null };
   } & Omit<ShareProgram, "school">;
   // sharing this programme with a friend (never the applicant's own details), with their invite code in the link
   const share = !["researching", "dropped", "withdrawn"].includes(app.status) ? shareProps({ ...p, school: p.schools }, await inviteCode(auth.user.id)) : null;
@@ -283,6 +278,7 @@ export default async function ApplicationPage({
       content: cur?.content ?? "",
       author: cur?.author ?? "",
       critique: (cur?.critique ?? null) as EssayData["critique"],
+      marks: marksOf(cur?.content ?? "", cur?.critique as Critique | null),
       approved: !!cur?.user_approved_at,
       versions: e.artifact_versions.length,
       working: busy.some((j) => {
@@ -298,7 +294,6 @@ export default async function ApplicationPage({
     };
   });
 
-  const step = JOURNEY_STEP[app.status] ?? 0;
   const portal = (me0 as { portal_details?: unknown } | null)?.portal_details ?? null;
   const isAdmin = !!(me0 as { is_admin?: boolean } | null)?.is_admin;
   // where the agents stand on the portal: one line of milestones and one sentence (lib/portal-progress)
@@ -329,507 +324,321 @@ export default async function ApplicationPage({
     ? { ask, start: { legal_first_name: names[0] ?? "", legal_last_name: names.length > 1 ? names[names.length - 1] : "", country: me?.identity.country_of_residence ?? "" } }
     : null;
 
-  const toRead = app.status === "ready_for_review" && essayData.length > 0;
   // nothing to write for this school, and whether its own pages said so (lib/no-essays)
   const none = ["preparing", "ready_for_review"].includes(app.status) && !previewMode() ? await noEssays(id).catch(() => null) : null;
-  const docsBlock = docs && (
-        <DocChecklist
-          userId={auth.user.id}
-          school={p.degree === "Scholarship" ? p.name : cleanSchool(p.schools.name)}
-          deadline={app.target_deadline}
-          rows={docs.rows}
-          done={docs.done}
-          total={docs.total}
-          letter={letter}
-        />
-      );
-  const essaysBlock = (essayData.length > 0 || !busy.length) && (
-        <Section
-          id="essays"
-          title="Essays and answers"
-          description={
-            essayData.length ? (
-              <>
-                Drafts are a starting point: make them your own words, then
-                approve. Approving means &ldquo;this is mine and every fact in
-                it is true.&rdquo;
-              </>
-            ) : undefined
-          }
-        >
-          {essayData.length ? (
-            <EssayTabs essays={essayData} lock={essayLock(app.status)} applicationId={app.id} />
-          ) : (
-            <Empty
-              title="No essays yet"
-              body="Prepare this application and the strategist finds out what it asks for: essays, short answers, documents."
-              action={
-                <PrepareButton id={id} replan={false} busy={strategizing} />
-              }
-            />
-          )}
-        </Section>
-      );
+
+  // ---- what the page opens with ----
+  const at = book.of(p.schools), short = p.degree === "Scholarship" ? p.name : at.short;
+  const art = ART[at.look];
+  const pieces = essayData.filter((e) => e.kind !== "video_or_interview");
+  const approved = pieces.filter((e) => e.approved).length, left = pieces.length - approved;
+  const ready = pieces.filter((e) => !e.approved && e.critique?.status === "ready").length;
+  const questions = (asked ?? []).map((q) => toAsk({ id: q.id as string, question: q.question as string, options: (q.options as string[]) ?? [], field_type: q.field_type as string | null, school: short, application_id: id }));
+  const signed = app.status === "packet_approved";
+  const before = ["preparing", "ready_for_review", "packet_approved"].includes(app.status);
+  // the school has answered, or they've let it go: no papers to add and no steps left here. a yes carries on in Your move
+  const decided = ["admitted", "accepted", "rejected", "declined", "withdrawn"].includes(app.status);
+  const gone = before && (!!closed || (days !== null && days < 0));
+  const turn = turnOf({ status: app.status, runnerStatus: app.runner_status, reason: rs.reason ?? null, note: app.runner_note, paused: runPaused, essaysTotal: pieces.length, essaysApproved: approved, essaysReady: ready, closed: gone });
+  const words = formWords({ runnerStatus: app.runner_status ?? "idle", reason: rs.reason ?? null, school: short, fee: p.app_fee_usd, sentence: portalLine, stages: portalStages(portalView), ours, paused: runPaused, pausedAll, resting: !!rs.resting && app.runner_status === "ready" });
+  const headline = signed && !questions.length && !gone ? words.heading : headlineFor({ status: app.status, essays: pieces.length, left, ready, questions: questions.length, line: turn.text, school: short, planning: strategizing, closed: gone });
+  const sub = signed ? (questions.length ? "Answer, and your agents carry on with the form." : words.line) : sent && !["admitted", "accepted"].includes(app.status) ? windowLine({ status: app.status, level: me ? levelOf(me) : "masters", submittedAt: app.submitted_at, deadline: app.target_deadline }, today) : lineFor(app.status, portalView, turn.text, pieces.length, left, short);
+  // once it's signed, the box right under this one has the button
+  const act = signed || gone ? null : actionFor({ id, url: app.portal_url ?? p.url, status: app.status, reason: rs.reason ?? null, who: turn.who, ready, left, asked: questions.length, closed: gone });
+  const toRead = app.status === "ready_for_review" && left > 0;
+  const programme = p.name.split(" (")[0];
+
+  const essaysBlock = essayData.length ? (
+    <EssayTabs essays={essayData} lock={essayLock(app.status)} applicationId={app.id} school={short} />
+  ) : app.status === "shortlisted" ? (
+    <Empty thing="pen" title="Not started yet" body="Your agents find out what it asks for, then write the first drafts from your profile. You read and sign." action={<PrepareButton id={id} replan={false} busy={strategizing} size="lg" />} />
+  ) : null;
+
+  const when = app.target_deadline
+    ? longDay(app.target_deadline)
+    : due?.state === "not_out"
+      ? "Not out yet"
+      : due?.state === "rolling"
+        ? "No fixed date"
+        : "Not found yet";
+  const about =
+    due?.state === "not_out" && !app.target_deadline
+      ? `This year's was ${longDay(due.like.date)}`
+      : due?.state === "rolling" && !app.target_deadline
+        ? "Until places run out, so apply early"
+        : days !== null && days < 0 && !sent
+          ? "Passed"
+          : due?.state === "closed" && due.later?.date === app.target_deadline
+            ? `For ${due.later?.start ?? "the next start"}`
+            : !sent && p.degree !== "Scholarship" && standing(p.deadlines, app.target_deadline)?.sure === false
+              ? standing(p.deadlines, app.target_deadline)?.some
+                ? "Other dates apply to some applicants, so check which is yours"
+                : "Not confirmed on the school's own page, so check it"
+              : null;
+  const waiver = p.app_fee_usd && app.fee_waiver_status ? (app.fee_waiver_status === "granted" ? "Waived" : app.fee_waiver_status === "denied" ? "They kept it" : "Your agents asked for a waiver") : null;
+  const fact = "flex min-h-[58px] items-center justify-between gap-4 border-t border-soft-line py-3 first:border-t-0";
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8">
+    <div style={{ ["--sky" as string]: art.sky, ["--on-sky" as string]: art.light ? "#14111c" : "#ffffff" }}>
       {busy.length > 0 && <AutoRefresh every={15000} />}
-      <header className="space-y-3">
-        <Link
-          href="/applications"
-          className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground"
-        >
-          <ChevronLeft className="size-4" aria-hidden />
-          Applications
-        </Link>
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="min-w-0">
-            {p.degree === "Scholarship" && (
-              <p className="label-mono mb-2 !text-brand">
-                Scholarship application
+      <Band
+        sky={{ look: at.look }}
+        back={{ href: "/applications", label: "Applications" }}
+        tools={share ? <ShareButton s={share} className={skyPill} /> : null}
+        over={p.degree === "Scholarship" ? "Scholarship application" : null}
+        title={p.degree === "Scholarship" ? p.name : at.name.length > 38 ? at.short : at.name}
+        under={p.degree === "Scholarship" ? `Awarded by ${p.schools.name}` : [`${programme}${p.degree && !programme.toLowerCase().includes(p.degree.toLowerCase()) ? `, ${p.degree}` : ""}`, p.schools.country].filter(Boolean).join(", ")}
+      >
+        <div className="flex items-start justify-between gap-5">
+          <h2 className={`min-w-0 max-w-[17ch] text-balance font-serif leading-[1.08] ${headline.length > 44 ? "text-[24px] lg:text-[28px]" : "text-[28px] lg:text-[33px]"}`}>{headline}</h2>
+          {before && days !== null && days >= 0 && (
+            <p className="shrink-0 text-right leading-none">
+              <span className={`block text-[46px] font-[650] leading-[0.86] tracking-[-0.045em] tabular lg:text-[54px] ${days <= 7 ? "text-signal" : ""}`}>{days}</span>
+              <span className="mt-1.5 block text-[14.5px] text-muted">{days === 1 ? "day left" : "days left"}</span>
+            </p>
+          )}
+        </div>
+        {!["shortlisted", "rejected", "declined", "withdrawn"].includes(app.status) && <Steps {...stepsOf({ status: app.status, essays: { total: pieces.length, done: approved }, form: (rs as { stepOf?: { at: number; of: number } | null }).stepOf ?? null })} className="mt-4" />}
+        {sub && <p className="mt-4 max-w-[54ch] text-pretty text-[16px] leading-[1.42] text-muted">{sub}</p>}
+        {act && (
+          <div className="mt-4">
+            <ButtonLink href={act.href.replace(/#form$/, "#portal")} size="lg" className="max-md:w-full" external={/^https?:/.test(act.href)}>
+              {act.label}
+            </ButtonLink>
+          </div>
+        )}
+      </Band>
+
+      <Under>
+        {toRead && <div className="mb-10 lg:mb-14">{essaysBlock}</div>}
+
+        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-x-12">
+          <div className="min-w-0 space-y-8">
+            {closed && <ClosedCard id={id} line={closed.line} later={closed.later} today={today} />}
+
+            {/* signed: the one thing in the way comes first. a payment waits while something else is theirs to do */}
+            {pay && pay.kind !== "request" && !otherStep && (
+              <div id="pay" className="scroll-mt-24">
+                <PayToSubmit applicationId={id} kind={pay.kind} label={pay.label} school={short} highlight={!!sp.pay} note={pay.note.replace(/^ready to submit: /, "")} />
+              </div>
+            )}
+            {questions.length > 0 && <QuestionsCard one title={`${short} is asking`} questions={questions} />}
+
+            {["packet_approved", "submitted"].includes(app.status) && (
+              <div id="portal" className="scroll-mt-24">
+                <RunnerPanel
+                  appUrl={rs.phoneRefused ? null : appStoreUrl()}
+                  told={told}
+                  id={id}
+                  status={app.status}
+                  runnerStatus={app.runner_status}
+                  note={app.runner_note}
+                  portalUrl={app.portal_url ?? p.url}
+                  fee={p.app_fee_usd}
+                  attested={!!app.attested_at}
+                  liveUrl={app.runner_live_url}
+                  hasLogin={!!logins}
+                  loginEmail={((loginRows ?? [])[0] as { login_email?: string } | undefined)?.login_email ?? null}
+                  missing={sheet?.missing ?? []}
+                  reason={rs.reason ?? null}
+                  mode={(app as { runner_mode?: string }).runner_mode ?? "cloud"}
+                  pausedAll={pausedAll}
+                  afterResume={pausedAll && yourTurn(portalView) ? portalSentence({ ...portalView, pausedAll: false }) : null}
+                  paused={runPaused}
+                  school={short}
+                  stages={portalStages(portalView)}
+                  sentence={portalLine}
+                  ours={ours}
+                  resting={!!rs.resting && app.runner_status === "ready"}
+                  isAdmin={isAdmin}
+                  signupUrl={signupUrl}
+                  questions={(asked ?? []).map((q) => q.question as string)}
+                  mailConnected={mailOk}
+                  pageSaid={[...new Set([...(rs.debug?.errors ?? []), ...(rs.debug?.complaints ?? [])].map((x) => x.trim()).filter((x) => x.length > 8))]}
+                />
+              </div>
+            )}
+            {pay && otherStep && (
+              <p className="text-[15.5px] text-muted">
+                When that&apos;s done, sending it uses {CREDITS.application} credits. You can add them any time in{" "}
+                <Link href="/credits" className="font-semibold text-foreground underline underline-offset-4">
+                  Credits
+                </Link>
+                .
               </p>
             )}
-            <h1 className="text-[26px] font-bold leading-tight tracking-[-0.04em] sm:text-[30px]">
-              {p.degree === "Scholarship" ? p.name : cleanSchool(p.schools.name)}
-            </h1>
-            <p className="mt-2 text-[15px] text-muted">
-              {p.degree === "Scholarship" ? (
-                <>Awarded by {p.schools.name}</>
-              ) : (
-                <>
-                  {p.name}
-                  {p.degree &&
-                  !p.name.toLowerCase().includes(p.degree.toLowerCase())
-                    ? `, ${p.degree}`
-                    : ""}
-                  {p.schools.country ? ` in ${p.schools.country}` : ""}
-                </>
-              )}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <StatusPill status={app.status} runner={runPaused ? "paused" : ours ? "ours" : rs.resting && app.runner_status === "ready" ? "resting" : app.runner_status} />
-            {["shortlisted", "preparing", "ready_for_review"].includes(
-              app.status,
-            ) && (
-              <PrepareButton
-                id={id}
-                replan={!!brief}
-                busy={strategizing}
-                size="sm"
-              />
-            )}
-            {p.degree !== "Scholarship" && !["researching", "withdrawn", "rejected"].includes(app.status) && <CvButton id={id} has={hasCv} />}
-            {share && <ShareButton s={share} pill />}
-            {app.attested_at && (
-              <a
-                href={`/api/applications/${id}/record`}
-                className="tap rounded-full border border-line px-3 text-[13px] font-medium hover:bg-neutral-50 dark:hover:bg-neutral-900"
-                download
-              >
-                Record (PDF)
-              </a>
-            )}
-            <DeleteApplication
+
+            <Milestones
               id={id}
-              school={p.degree === "Scholarship" ? p.name : cleanSchool(p.schools.name)}
+              userId={auth.user.id}
+              school={short}
+              admission={admission}
+              closed={!!closed}
+              basics={basics}
+              noEssays={none}
+              page={p.url}
               status={app.status}
+              essaysTotal={pieces.length}
+              essaysApproved={approved}
             />
-          </div>
-        </div>
-        <dl className="flex flex-wrap gap-x-8 gap-y-2 border-y border-line py-3 text-sm">
-          <div>
-            <dt className="text-xs text-muted">Deadline</dt>
-            <dd
-              className={`font-medium tabular ${days !== null && days >= 0 && days <= 7 && step < 3 ? "text-stop" : ""}`}
-            >
-              {app.target_deadline
-                ? new Date(
-                    app.target_deadline + "T00:00:00Z",
-                  ).toLocaleDateString(undefined, {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric",
-                    timeZone: "UTC",
-                  })
-                : due?.state === "not_out"
-                  ? "Not out yet"
-                  : due?.state === "rolling"
-                    ? "No fixed date"
-                    : "Not found yet"}
-              {days !== null && days >= 0 ? (
-                <span className="font-normal text-muted">
-                  {" "}
-                  (
-                  {days === 0
-                    ? "today"
-                    : `${days} day${days === 1 ? "" : "s"} left`}
-                  )
-                </span>
-              ) : null}
-              {due?.state === "not_out" && !app.target_deadline ? (
-                <span className="font-normal text-muted"> (this year&apos;s was {shortDay(due.like.date)})</span>
-              ) : due?.state === "rolling" && !app.target_deadline ? (
-                <span className="font-normal text-muted"> (until places run out, so apply early)</span>
-              ) : days !== null && days < 0 && !sent ? (
-                <span className="font-normal text-stop"> (passed)</span>
-              ) : due?.state === "closed" && due.later?.date === app.target_deadline ? (
-                <span className="font-normal text-muted"> for {due.later?.start ?? "the next start"}</span>
-              ) : !sent && p.degree !== "Scholarship" && standing(p.deadlines, app.target_deadline)?.sure === false ? (
-                <span className="font-normal text-muted">{standing(p.deadlines, app.target_deadline)?.some ? " other dates apply to some applicants, so check which is yours" : " not confirmed on the school's own page, so check it"}</span>
-              ) : null}
-              {calendarOn === true || sp.calendar === "connected" ? (
-                <span className="ml-2 inline-flex items-center gap-1 text-[13px] font-normal text-muted">
-                  <CalendarCheck className="size-3.5 text-go" aria-hidden /> on your calendar
-                </span>
-              ) : calendarOn === false ? (
-                <a href={`/api/calendar/connect?then=${encodeURIComponent(`/applications/${id}`)}`} className="ml-2 inline-flex items-center gap-1 text-[13px] font-medium text-brand underline-offset-4 hover:underline">
-                  <CalendarPlus className="size-3.5" aria-hidden /> Remind me
-                </a>
-              ) : null}
-            </dd>
-          </div>
-          {p.app_fee_usd != null && (
-            <div>
-              <dt className="text-xs text-muted">Application fee</dt>
-              <dd className="font-medium tabular">
-                {p.app_fee_usd ? `$${p.app_fee_usd}` : "None"}
-                {p.app_fee_usd && app.fee_waiver_status ? (
-                  <span
-                    className={`ml-2 text-[13px] font-normal ${app.fee_waiver_status === "granted" ? "text-go" : "text-muted"}`}
-                  >
-                    {app.fee_waiver_status === "granted"
-                      ? "waived"
-                      : app.fee_waiver_status === "denied"
-                        ? "waiver refused"
-                        : "waiver asked for"}
-                  </span>
-                ) : null}
-              </dd>
-            </div>
-          )}
-          {p.url && (
-            <div>
-              <dt className="text-xs text-muted">Programme</dt>
-              <dd>
-                <a
-                  href={p.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 font-medium underline-offset-4 hover:underline"
-                >
-                  Programme page <ExternalLink className="size-3.5" aria-hidden />
-                </a>
-              </dd>
-            </div>
-          )}
-        </dl>
-        <ol
-          className="grid grid-cols-5 gap-1.5"
-          aria-label="Application progress"
-        >
-          {JOURNEY.map((label, i) => (
-            <li key={label} aria-current={i === step ? "step" : undefined}>
-              <span
-                className={`block h-1.5 rounded-full ${i < step ? "bg-bar-gradient" : i === step ? "bg-accent/35 animate-pulse" : "bg-neutral-200 dark:bg-neutral-800"}`}
-              />
-              <span
-                className={`mt-1.5 block text-xs ${i === step ? "font-semibold text-foreground" : i < step ? "text-foreground" : "text-muted"}`}
-              >
-                {label}
-              </span>
-            </li>
-          ))}
-        </ol>
-      </header>
 
-      {closed && <ClosedCard id={id} line={closed.line} later={closed.later} today={today} />}
+            {docs && !decided && <DocChecklist userId={auth.user.id} rows={docs.rows} done={docs.done} total={docs.total} letter={letter} />}
 
-      {busy.length > 0 && (
-        <Notice tone="plain">
-          <span className="flex items-start gap-2">
-            <LoaderCircle
-              className="mt-0.5 size-4 shrink-0 animate-spin"
-              aria-hidden
-            />
-            <span>
-              {strategizing
-                ? "The strategist is reading the programme's application pages and planning your angle."
-                : `The writer and reviewer are working on ${new Set(busy.map((j) => j.agent)).size > 1 ? "drafts" : "a draft"}. Each draft goes through up to 3 rounds before it reaches you.`}{" "}
-              This page updates on its own.
-            </span>
-          </span>
-        </Notice>
-      )}
-
-      {/* signed: the one thing in the way comes first. a payment waits while something else is theirs to do */}
-      {pay && pay.kind !== "request" && !otherStep && (
-        <div id="pay" className="scroll-mt-24">
-        <PayToSubmit
-          applicationId={id}
-          kind={pay.kind}
-          label={pay.label}
-          school={p.degree === "Scholarship" ? p.name : cleanSchool(p.schools.name)}
-          highlight={!!sp.pay}
-          note={pay.note.replace(/^ready to submit: /, "")}
-        />
-        </div>
-      )}
-
-      {["packet_approved", "submitted"].includes(app.status) && (
-        <div id="portal" className="scroll-mt-24">
-          <RunnerPanel
-            appUrl={rs.phoneRefused ? null : appStoreUrl()}
-            told={told}
-            id={id}
-            status={app.status}
-            runnerStatus={app.runner_status}
-            note={app.runner_note}
-            portalUrl={app.portal_url ?? p.url}
-            fee={p.app_fee_usd}
-            attested={!!app.attested_at}
-            liveUrl={app.runner_live_url}
-            hasLogin={!!logins}
-            loginEmail={((loginRows ?? [])[0] as { login_email?: string } | undefined)?.login_email ?? null}
-            missing={sheet?.missing ?? []}
-            reason={
-              (
-                (app as { runner_state?: { reason?: string } }).runner_state ??
-                {}
-              ).reason ?? null
-            }
-            mode={(app as { runner_mode?: string }).runner_mode ?? "cloud"}
-            pausedAll={pausedAll}
-            afterResume={pausedAll && yourTurn(portalView) ? portalSentence({ ...portalView, pausedAll: false }) : null}
-            paused={
-              app.runner_status === "idle" &&
-              !!(
-                (app as { runner_state?: { paused?: boolean } }).runner_state ??
-                {}
-              ).paused
-            }
-            school={school}
-            stages={portalStages(portalView)}
-            sentence={portalLine}
-            ours={ours}
-            resting={!!rs.resting && app.runner_status === "ready"}
-            isAdmin={isAdmin}
-            signupUrl={signupUrl}
-            questions={(asked ?? []).map((q) => q.question as string)}
-            mailConnected={mailOk}
-            pageSaid={(() => {
-              const d = (
-                (
-                  app as {
-                    runner_state?: {
-                      debug?: { errors?: string[]; complaints?: string[] };
-                    };
-                  }
-                ).runner_state ?? {}
-              ).debug;
-              return [
-                ...new Set(
-                  [...(d?.errors ?? []), ...(d?.complaints ?? [])]
-                    .map((x) => x.trim())
-                    .filter((x) => x.length > 8),
-                ),
-              ];
-            })()}
-          />
-        </div>
-      )}
-
-      {pay && otherStep && <p className="px-1 text-[13px] text-muted">When that&apos;s done, submitting uses {CREDITS.application} credits. You can add them any time in <Link href="/credits" className="underline underline-offset-4">Credits</Link>.</p>}
-
-      {(asked ?? []).length > 0 && (
-        <div id="questions" className="scroll-mt-24">
-        <QuestionsCard
-          title={`${cleanSchool(p.schools.name)} is asking`}
-          questions={(asked ?? []).map((q) =>
-            toAsk({
-              id: q.id as string,
-              question: q.question as string,
-              options: (q.options as string[]) ?? [],
-              field_type: q.field_type as string | null,
-              school: p.schools.name,
-              application_id: id,
-            }),
-          )}
-        />
-        </div>
-      )}
-
-      <WhatsLeft
-        steps={planFor({
-          status: app.status,
-          essaysTotal: essayData.filter((e) => e.kind !== "video_or_interview")
-            .length,
-          essaysApproved: essayData.filter(
-            (e) => e.kind !== "video_or_interview" && e.approved,
-          ).length,
-          essaysWorking: essayData.some((e) => e.working) || busy.length > 0,
-          attested: !!app.attested_at,
-          runnerStatus: ours ? "running" : app.runner_status,
-          runnerNote: portalLine,
-          openQuestions: asked?.length ?? 0,
-          fee: p.app_fee_usd,
-          waiver: app.fee_waiver_status,
-          deadline: app.target_deadline,
-        })}
-      />
-
-      {/* written and waiting to be read: the essays, then the signature, then the papers. otherwise the papers first */}
-      {toRead && essaysBlock}
-
-      <Milestones
-        id={id}
-        userId={auth.user.id}
-        admission={admission}
-        closed={!!closed}
-        basics={basics}
-        noEssays={none}
-        page={p.url}
-        status={app.status}
-        essaysTotal={
-          essayData.filter((e) => e.kind !== "video_or_interview").length
-        }
-        essaysApproved={
-          essayData.filter((e) => e.kind !== "video_or_interview" && e.approved)
-            .length
-        }
-      />
-
-      {docsBlock}
-
-      {isAdmin && ["packet_approved", "submitted"].includes(app.status) && (
-        <RunHistory
-          userId={auth.user.id}
-          applicationId={id}
-          checkin={
-            (
-              (
-                app as {
-                  runner_state?: {
-                    checkin?: {
-                      summary?: string;
-                      missing?: string[];
-                      references?: string;
-                      at?: number;
-                      signedOut?: boolean;
-                    };
-                  };
-                }
-              ).runner_state ?? {}
-            ).checkin ?? null
-          }
-        />
-      )}
-
-      {briefText && (
-        <AngleCard
-          angle={(app as { angle?: string | null }).angle ?? null}
-          brief={briefText}
-          school={p.schools.name}
-        />
-      )}
-
-      {!toRead && essaysBlock}
-
-      {convos.length > 0 && (
-        <Link
-          href={`/messages?t=${convos[0].id}`}
-          className="group flex flex-wrap items-center gap-4 rounded-3xl border border-line bg-surface p-5 shadow-card transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-lift"
-        >
-          <span className="bg-hero-gradient grid size-11 shrink-0 place-items-center rounded-2xl text-white">
-            <Mail className="size-5" aria-hidden />
-          </span>
-          <span className="min-w-0 flex-1 basis-[calc(100%-4rem)] sm:basis-0">
-            <span className="block font-bold">
-              Emails with {p.schools.name.split(",")[0]}
-            </span>
-            <span className="block truncate text-[13px] text-muted">
-              Latest:{" "}
-              {convos[0].subject ??
-                convos[0].messages.at(-1)!.subject ??
-                "(no subject)"}
-            </span>
-          </span>
-          <span className="flex flex-wrap gap-1.5 text-[11.5px] font-bold">
-            {mailStats.sent > 0 && (
-              <span className="rounded-lg bg-accent/10 px-2 py-1 text-accent">
-                {mailStats.sent} sent
-              </span>
-            )}
-            {mailStats.replies > 0 && (
-              <span className="rounded-lg bg-go/10 px-2 py-1 text-go">
-                {mailStats.replies}{" "}
-                {mailStats.replies === 1 ? "reply" : "replies"}
-              </span>
-            )}
-            {mailStats.drafts > 0 && (
-              <span className="rounded-lg bg-neutral-100 px-2 py-1 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
-                {mailStats.drafts} to review
-              </span>
-            )}
-            {mailStats.sending > 0 && (
-              <span className="rounded-lg bg-neutral-100 px-2 py-1 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
-                {mailStats.sending} sending
-              </span>
-            )}
-          </span>
-          <span className="inline-flex items-center gap-1 text-[13px] font-bold text-accent">
-            Open in Messages{" "}
-            <ChevronRight
-              className="size-4 transition-transform group-hover:translate-x-0.5"
-              aria-hidden
-            />
-          </span>
-        </Link>
-      )}
-
-      {(feePlan || fundingPlan) && (
-        <Section
-          title="Fees and funding"
-          description="Plans from the funding agent. Any emails it drafts wait for you in Messages."
-        >
-          {(
-            [
-              ["Funding plan after admission", fundingPlan],
-              ["Application fee", feePlan],
-            ] as [string, string | null][]
-          ).map(([title, text]) =>
-            text ? (
-              <details
-                key={title}
-                className="group rounded-3xl border border-line bg-surface shadow-card"
-                open={title.startsWith("Funding")}
-              >
-                <summary className="flex cursor-pointer select-none items-center justify-between px-5 py-4 font-medium">
-                  {title}
-                  <ChevronDown
-                    className="size-4 text-muted transition-transform group-open:rotate-180"
-                    aria-hidden
+            {convos.length > 0 && (
+              <Section title="Emails">
+                <SoftList>
+                  <SoftRow
+                    href={`/messages?t=${convos[0].id}`}
+                    picture={<ThingPic thing="envelope" />}
+                    title={convos[0].subject ?? convos[0].messages.at(-1)!.subject ?? `With ${short}`}
+                    detail={[mailStats.sent ? `${mailStats.sent} sent` : null, mailStats.replies ? `${mailStats.replies} ${mailStats.replies === 1 ? "reply" : "replies"}` : null, mailStats.sending ? `${mailStats.sending} going out soon` : null].filter(Boolean).join(", ") || `With ${short}`}
+                    side={mailStats.drafts > 0 ? <Tag tone="signal">{mailStats.drafts} to read</Tag> : null}
                   />
-                </summary>
-                <div className="whitespace-pre-wrap border-t border-line px-5 py-4 text-sm leading-relaxed">
-                  {text}
-                </div>
-              </details>
-            ) : null,
-          )}
-        </Section>
-      )}
+                </SoftList>
+              </Section>
+            )}
 
-      {share && sent && (
-        <ShareAsk
-          s={share}
-          storageKey={`iv_share_ask_app_${id}`}
-          title={`Your ${share.school} application is in. Know someone who'd want to apply too?`}
-          body="Send them the deadline, fees and requirements, with a link to apply. If they join through it and finish setup, you both get one application free."
-        />
-      )}
+            {briefText && <AngleCard angle={app.angle ?? null} brief={briefText} school={short} />}
+
+            {(feePlan || fundingPlan) && (
+              <Section title="Fees and funding">
+                <div className={`${softClass} px-5`}>
+                  {(
+                    [
+                      ["Your funding plan", fundingPlan],
+                      ["The application fee", feePlan],
+                    ] as [string, string | null][]
+                  ).map(([title, text]) =>
+                    text ? (
+                      <details key={title} className="group border-t border-soft-line first:border-t-0" open={title.startsWith("Your funding")}>
+                        <summary className="flex min-h-[60px] cursor-pointer select-none list-none items-center justify-between text-[16.5px] font-semibold [&::-webkit-details-marker]:hidden">
+                          {title}
+                          <span className="text-[15px] font-normal text-muted group-open:hidden">Read it</span>
+                        </summary>
+                        <div className="pb-5">
+                          <Brief text={text} />
+                        </div>
+                      </details>
+                    ) : null,
+                  )}
+                </div>
+              </Section>
+            )}
+
+            {isAdmin && ["packet_approved", "submitted"].includes(app.status) && <RunHistory userId={auth.user.id} applicationId={id} checkin={(app as { runner_state?: { checkin?: Parameters<typeof RunHistory>[0]["checkin"] } }).runner_state?.checkin ?? null} />}
+
+            {share && sent && (
+              <ShareAsk
+                s={share}
+                storageKey={`iv_share_ask_app_${id}`}
+                title="Know someone who'd want to apply too?"
+                body={`Send them ${share.school}'s deadline, fees and requirements. If they join through your link and finish setup, you both get one application free.`}
+              />
+            )}
+          </div>
+
+          <aside className="mt-8 space-y-5 lg:mt-0">
+            {!decided && (
+              <WhatsLeft
+                steps={planFor({
+                  status: app.status,
+                  essaysTotal: pieces.length,
+                  essaysApproved: approved,
+                  essaysWorking: essayData.some((e) => e.working) || busy.length > 0,
+                  attested: !!app.attested_at,
+                  runnerStatus: ours ? "running" : app.runner_status,
+                  runnerNote: portalLine,
+                  openQuestions: questions.length,
+                  fee: p.app_fee_usd,
+                  waiver: app.fee_waiver_status,
+                  deadline: app.target_deadline,
+                })}
+              />
+            )}
+
+            <section aria-labelledby="about-h" className={`${softClass} px-5 pb-2 pt-3`}>
+              <h2 id="about-h" className={`flex min-h-11 items-center ${h2Class}`}>
+                The details
+              </h2>
+              <dl className="text-[16px]">
+                {app.submitted_at && sent && (
+                  <div className={fact}>
+                    <dt className="text-muted">Sent</dt>
+                    <dd className="font-semibold tabular">{longDay(app.submitted_at.slice(0, 10))}</dd>
+                  </div>
+                )}
+                {/* a date nobody found is worth saying only while the form is still to send */}
+                <div className={`${fact} ${(sent || decided) && !app.target_deadline ? "hidden" : ""}`}>
+                  <dt className="text-muted">{days !== null && days < 0 ? "Closed" : "Closes"}</dt>
+                  <dd className="text-right">
+                    <span className={`font-semibold tabular ${days !== null && days >= 0 && days <= 7 && before ? "text-signal" : ""}`}>{when}</span>
+                    {about && <span className="block max-w-[26ch] text-[14.5px] leading-[1.3] text-muted">{about}</span>}
+                    {calendarOn === true || sp.calendar === "connected" ? (
+                      <span className="mt-0.5 flex items-center justify-end gap-1.5 text-[14.5px] text-muted">
+                        <CalendarCheck className="size-4 text-go" aria-hidden /> On your calendar
+                      </span>
+                    ) : calendarOn === false ? (
+                      <a href={`/api/calendar/connect?then=${encodeURIComponent(`/applications/${id}`)}`} className="mt-0.5 inline-flex items-center gap-1.5 text-[14.5px] font-semibold underline decoration-current/30 underline-offset-4 hover:decoration-current">
+                        <CalendarPlus className="size-4" aria-hidden /> Remind me
+                      </a>
+                    ) : null}
+                  </dd>
+                </div>
+                {p.app_fee_usd != null && (
+                  <div className={fact}>
+                    <dt className="text-muted">Application fee</dt>
+                    <dd className="text-right">
+                      <span className={`font-semibold tabular ${app.fee_waiver_status === "granted" ? "line-through decoration-2" : ""}`}>{p.app_fee_usd ? `$${p.app_fee_usd}` : "None"}</span>
+                      {waiver && <span className={`block text-[14.5px] ${app.fee_waiver_status === "granted" ? "font-semibold text-go" : "text-muted"}`}>{waiver}</span>}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+              <ul className="border-t border-soft-line [&>li+li]:border-t [&>li+li]:border-soft-line">
+                {p.url && (
+                  <li>
+                    <a href={p.url} target="_blank" rel="noreferrer" className={actionRow}>
+                      <ActionIcon icon={ExternalLink} />
+                      <span className={actionWords}>The programme&apos;s page</span>
+                    </a>
+                  </li>
+                )}
+                {p.degree !== "Scholarship" && app.status !== "researching" && !decided && (
+                  <li>
+                    <CvButton id={id} has={hasCv} />
+                  </li>
+                )}
+                {app.attested_at && (
+                  <li>
+                    <a href={`/api/applications/${id}/record`} className={actionRow} download>
+                      <ActionIcon icon={FileCheck2} />
+                      <span className={actionWords}>{sent ? "What the school received" : "What you signed"} (PDF)</span>
+                    </a>
+                  </li>
+                )}
+                {["preparing", "ready_for_review"].includes(app.status) && (
+                  <li>
+                    <PrepareButton id={id} replan={!!brief} busy={strategizing} row />
+                  </li>
+                )}
+                <li>
+                  <DeleteApplication id={id} school={short} status={app.status} />
+                </li>
+              </ul>
+            </section>
+          </aside>
+        </div>
+
+        {!toRead && essaysBlock && <div className="mt-10 lg:mt-14">{essaysBlock}</div>}
+      </Under>
     </div>
   );
 }
 
-const shortDay = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+// the words in an essay a fact in their profile stands behind, and the ones a suggestion is about
+type Critique = { claims?: { claim?: string; basis?: string }[]; issues?: { issue?: string; fix?: string }[]; edited_by_user?: boolean };
+function marksOf(text: string, c: Critique | null): EssayData["marks"] {
+  if (!text || !c || c.edited_by_user) return [];
+  const notes = (c.issues ?? []).slice(0, 4).flatMap((i) => quotedIn(text, `${i.issue ?? ""} ${i.fix ?? ""}`) ?? []);
+  return [...notes.map((t) => ({ text: t, kind: "note" as const })), ...factsIn(text, c.claims ?? []).map((f) => ({ text: f.text, kind: "fact" as const, from: f.from }))];
+}
