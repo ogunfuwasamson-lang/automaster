@@ -13,6 +13,7 @@ export type PlanInput = {
   runnerStatus: string | null;
   runnerNote: string | null;
   openQuestions: number;
+  essayQuestions?: number; // what the agents need to know before they write (lib/essay-ask)
   fee: number | null;
   waiver: string | null;
   deadline: string | null;
@@ -31,8 +32,9 @@ export function planFor(a: PlanInput): PlanStep[] {
 
   // a school that asks for no essays has nothing to write or read (lib/no-essays): it's ready with none
   const none = !a.essaysTotal && past(a.status, "preparing");
+  if (a.essayQuestions && !submitted && !a.attested) steps.push({ key: "answers", label: `Answer ${a.essayQuestions} question${a.essayQuestions === 1 ? "" : "s"} for your essay`, who: "you", href: "#questions" });
   if (!none) steps.push({ key: "write", label: a.essaysTotal ? `Write and check ${a.essaysTotal} ${a.essaysTotal === 1 ? "essay" : "essays"}` : "Write and check the essays", who: "agents" });
-  if (a.essaysTotal && !a.essaysWorking) done.add("write");
+  if (a.essaysTotal && !a.essaysWorking && !a.essayQuestions) done.add("write");
 
   if (!none) steps.push({ key: "approve", label: "Read and approve the essays", who: "you", detail: a.essaysTotal ? `${a.essaysApproved} of ${a.essaysTotal} approved` : undefined, href: "#essays" });
   if (a.attested || (a.essaysTotal > 0 && a.essaysApproved >= a.essaysTotal)) done.add("approve");

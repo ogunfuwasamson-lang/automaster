@@ -72,3 +72,6 @@ export function shortNames(names: string[]): Map<string, string> {
   const short = by(shortName, all), plain = by(first, all);
   return new Map(all.map((n) => [n, short.get(shortName(n))!.size === 1 ? shortName(n) : plain.get(first(n))!.size === 1 ? first(n) : n.trim()]));
 }
+
+/** What the questions for an essay are asked under: "Your Toronto essay". The name as it's cleaned (lib/match-rules cleanSchool). */
+export const essayFor = (school: string | null | undefined) => `Your ${school ? `${shortName(school)} ` : ""}essay`;

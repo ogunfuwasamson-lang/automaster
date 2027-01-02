@@ -21,6 +21,7 @@ import { fitFile, type Want } from "@/lib/file-fit";
 import { keyExpired } from "@/lib/key-age";
 import { bearerOf } from "@/lib/bearer";
 import { caught } from "@/lib/caught";
+import { FORMS } from "@/lib/essay-questions";
 
 // the extension authenticates with a personal key (Authorization: Bearer amr_...). we keep only its hash. the phone apps
 // send the applicant's own sign-in the same way (lib/bearer)
@@ -88,7 +89,7 @@ async function sheetOf(userId: string, applicationId: string, app: NonNullable<A
     db.from("documents").select("id, kind, filename").eq("user_id", userId).eq("status", "extracted").order("created_at"),
     db.auth.admin.getUserById(userId),
     db.from("mail_accounts").select("email, status").eq("user_id", userId).maybeSingle(),
-    db.from("portal_questions").select("question, answer").eq("user_id", userId).eq("application_id", applicationId).eq("status", "answered").order("answered_at", { ascending: true }),
+    db.from("portal_questions").select("question, answer").eq("user_id", userId).eq("application_id", applicationId).eq("status", "answered").or(FORMS).order("answered_at", { ascending: true }),
   ]);
   // the target term sometimes lives only on the profile row ("fall-2027"), not in the interview profile
   if (!profile.goals.target_term && prof?.target_term) profile.goals.target_term = prof.target_term;

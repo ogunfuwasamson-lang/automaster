@@ -509,7 +509,16 @@ export function Interview({
             ))}
           </p>
         )}
-        {started && showCards && phase !== "thinking" ? <QuickCards onAnswered={onTurn} onState={(x) => setCardsLeft(x.left)} /> : null}
+        {started && showCards && phase !== "thinking" ? (
+          <QuickCards
+            onAnswered={onTurn}
+            onState={(x) => {
+              setCardsLeft(x.left);
+              // the question comes after the chat has scrolled: bring its box and its button into view too
+              setTimeout(() => bottom.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 200);
+            }}
+          />
+        ) : null}
         {started && !showCards && cardsLeft > 0 && phase === "idle" ? (
           <button type="button" onClick={() => setShowCards(true)} className={buttonClass("secondary", "md", "[--quiet:var(--soft)]")}>
             {cardsLeft === 1 ? "Answer 1 quick question for your forms" : `Answer ${cardsLeft} quick questions for your forms`}

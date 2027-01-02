@@ -2,6 +2,7 @@ import { calledFrom } from "@/lib/names";
 import "server-only";
 import { looksFor, lookOf, type Look } from "@/lib/app/looks";
 import { daysTo } from "@/lib/deadline";
+import { theirTurn } from "@/lib/essay-questions";
 import { decidesIn } from "@/lib/decision-words";
 import { cleanSchool } from "@/lib/match-rules";
 import { shortName, shortNames } from "@/lib/school-name";
@@ -83,7 +84,7 @@ export function essayCount(arts: ArtRow[] | null | undefined): { total: number; 
   const essays = (arts ?? []).filter((x) => !NOT_ESSAYS.includes(x.kind));
   const cur = (x: ArtRow) => x.artifact_versions.find((v) => v.version === x.current_version);
   const done = essays.filter((x) => cur(x)?.user_approved_at).length;
-  return { total: essays.length, done, ready: essays.filter((x) => !cur(x)?.user_approved_at && cur(x)?.critique?.status === "ready").length };
+  return { total: essays.length, done, ready: essays.filter((x) => !cur(x)?.user_approved_at && theirTurn(cur(x)?.critique)).length };
 }
 
 // what to call them: what they told the forms, else what their full name says (lib/names), else nothing

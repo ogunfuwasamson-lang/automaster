@@ -40,7 +40,7 @@ file you need. This page is the rules.
 - **The home page** says what `src/lib/home-screen.ts` decides: change the words or the order there, with a test, not in the
   components.
 - See signed-in screens without an account: `AM_PREVIEW=1 npm run dev` (`AM_PREVIEW_STAGE` is `start`, `cv`, `finding`, `none`,
-  `quiet`, `paused`, `down`, `offers` or `move`; `/admin?all=1` for the operator console).
+  `quiet`, `paused`, `down`, `essays`, `offers` or `move`; `/admin?all=1` for the operator console).
 
 ## Words
 

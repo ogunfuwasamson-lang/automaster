@@ -71,7 +71,7 @@ export function alertsFor(notices: Notice[], p: PushPrefs): { send: Alert[]; dro
 // FORM takes a yes or a no there and then, because the alert names the site the form is on
 export function categoryOf(n: Pick<Notice, "dedupe_key" | "href">): string {
   if (/^(sign|review-due|review-waiting):/.test(n.dedupe_key)) return "SIGN";
-  if (/^(answer|questions|run|phone):/.test(n.dedupe_key)) return "ANSWER";
+  if (/^(answer|questions|run|phone|essay-questions|essay-more):/.test(n.dedupe_key)) return "ANSWER";
   if (/^(draft|send):/.test(n.dedupe_key)) return "DRAFT";
   if (/^followup:/.test(n.dedupe_key) && decidesIn(n.href)) return "FORM";
   return "OPEN";

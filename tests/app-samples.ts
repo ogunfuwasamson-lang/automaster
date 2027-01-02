@@ -157,8 +157,8 @@ const applications: T.Applications = {
 };
 
 const essays: T.Application["essays"] = [
-  { id: "kb-goals", title: "Career goals", kind: "essay", words: 487, limit: 500, opening: "I sell what others choose to build. I'd like to choose.", state: "approved" },
-  { id: "kb-why", title: "Why this programme", kind: "essay", words: 412, limit: 500, opening: "In 2021 a trader in Yaba market lost a day's sales", state: "ready" },
+  { id: "kb-goals", title: "Career goals", kind: "essay", words: 487, limit: 500, opening: "I sell what others choose to build. I'd like to choose.", state: "approved", lines: 0, asks: 0 },
+  { id: "kb-why", title: "Why this programme", kind: "essay", words: 412, limit: 500, opening: "In 2021 a trader in Yaba market lost a day's sales", state: "ready", lines: 0, asks: 0 },
 ];
 const docRow = (id: string, label: string, state: T.DocRow["state"], detail?: string, kind: string | undefined = id): T.DocRow => ({ id, label, unlocks: "", state, detail, kind });
 const rows: T.DocRow[] = [docRow("cv", "CV", "done", "okafor-cv.pdf"), docRow("transcript", "Transcript", "done", "eastgate-transcript.pdf"), docRow("reference_letter", "One reference", "done", "From Femi Adeyemi"), docRow("degree_certificate", "Degree certificate", "missing", "Scan it"), { ...docRow("reference_two", "Dr Bello's reference", "agents", "Asked on Friday", "reference_letter"), alt: { label: "Remind", href: "/messages?m=m-bello" } }];
@@ -281,6 +281,8 @@ const essay: T.Essay = {
     passed: true,
     summary: "Every claim checks out",
     claims: 0,
+    strong: true,
+    cut: [],
     facts: [
       { text: "In 2021", from: "Your story, The day the card machines went quiet" },
       { text: "I ran partnerships", from: "Your CV, Partnerships Lead at Marketlane since March 2019" },
@@ -315,7 +317,7 @@ const essayGoals: T.Essay = {
   text: "I sell what others choose to build. I'd like to choose.\n\nIn nine months my team of six signed 340 merchants to a backup payment line. We were good at it because we knew every trader by name. But each quarter the product arrived finished, and my job was to make it fit.\n\nAfter Kingsbridge I want to manage a payments product from its first sketch. Later I'd like to run a payments company across West Africa.",
   words: 487,
   state: "approved",
-  check: { passed: true, summary: "Every claim checks out", claims: 0, facts: [{ text: "signed 340 merchants", from: "Your story, 340 merchants in nine months" }], suggestions: [] },
+  check: { passed: true, summary: "Every claim checks out", claims: 0, strong: true, cut: [], facts: [{ text: "signed 340 merchants", from: "Your story, 340 merchants in nine months" }], suggestions: [] },
   next: { id: "kb-why", title: "Why this programme" },
   last: false,
 };

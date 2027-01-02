@@ -8,8 +8,8 @@ import type { Ask } from "@/lib/ask";
 
 // the questions with a fixed form, one card at a time inside the chat panel (lib/cards). each tap is saved straight
 // to the profile and the next card comes at once: no AI call, no waiting for a reply.
-type Card = Ask & { source: "portal" | "sharpen" | "detail"; why: string | null; topic: string | null };
-type State = { card: Card | null; left: number; readiness: number; storiesOpen: number };
+type Card = Ask & { source: "portal" | "essay" | "sharpen" | "detail"; why: string | null; topic: string | null };
+type State = { card: Card | null; left: number; essays?: number; readiness: number; storiesOpen: number };
 
 export function QuickCards({ onAnswered, onState }: { onAnswered?: () => void; onState?: (s: State) => void }) {
   const [s, setS] = useState<State | null>(null);
@@ -69,7 +69,7 @@ export function QuickCards({ onAnswered, onState }: { onAnswered?: () => void; o
     <section className={`p-5 ${softClass}`} aria-label="Quick question">
       <div className="flex items-baseline justify-between gap-3 text-[15px]">
         <span className={`min-w-0 truncate font-semibold ${c.source === "portal" ? "text-signal" : "text-muted"}`}>{c.source === "portal" ? `${c.topic ?? "A school"} is waiting` : c.topic}</span>
-        <span className="shrink-0 tabular text-muted">{s.left} left</span>
+        <span className="shrink-0 tabular text-muted">{c.source === "essay" ? (s.essays ?? 1) : s.left} left</span>
       </div>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={c.id ?? c.question} initial={reduce ? false : { opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={reduce ? undefined : { opacity: 0, x: -16 }} transition={{ duration: 0.16 }}>

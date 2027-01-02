@@ -7,6 +7,9 @@ import { applyPatch, getProfile } from "@/lib/profile-store";
 import { US_SUSPENSION_CHECKED, usStudyBlocked, usSuspensionNote } from "@/lib/us-visa-suspension";
 import { logEvent } from "@/lib/events";
 import { answerQuestion, openQuestions } from "@/lib/portal-questions";
+import { ESSAY } from "@/lib/essay-questions";
+import { essayFor } from "@/lib/school-name";
+import { cleanSchool } from "@/lib/match-rules";
 import { kickoff } from "@/lib/kickoff";
 import { research } from "@/lib/research";
 import { runActions, seasonOverview } from "@/lib/assistant";
@@ -145,7 +148,10 @@ ${detailsBrief(row?.portal_details as PortalDetails | null, "all") || "(none yet
 documents on file: ${(docs ?? []).map((d) => (d.extracted as { kind?: string } | null)?.kind ?? d.filename).join(", ") || "none"}
 
 portal questions the agents are waiting on (on the cards in the app; record an answer only if they give one here):
-${questions.map((q) => `- [${q.id}] ${q.school ?? "a school"} asks: "${q.question}"${q.options.length ? ` (options: ${q.options.slice(0, 25).join(" / ")})` : ""}${q.field_type === "date" ? " (a date)" : ""}`).join("\n") || "(none)"}
+${questions.filter((q) => q.field_type !== ESSAY).map((q) => `- [${q.id}] ${q.school ?? "a school"} asks: "${q.question}"${q.options.length ? ` (options: ${q.options.slice(0, 25).join(" / ")})` : ""}${q.field_type === "date" ? " (a date)" : ""}`).join("\n") || "(none)"}
+
+what the agents need to hear before they write their essays (before any other story question: ask one at a time, as it stands or a little warmer, and record the answer in portal_answers. a short or vague answer gets one follow-up, "what happened next?" or "what changed?", and then it's recorded):
+${questions.filter((q) => q.field_type === ESSAY).map((q) => `- [${q.id}] for ${essayFor(cleanSchool(q.school ?? "")).replace(/^Y/, "y")}: "${q.question}"`).join("\n") || "(none)"}
 
 ${overview}
 
@@ -218,7 +224,9 @@ ${userText ? `they just said: ${userText}` : transcript.length ? "they came back
       continue;
     }
     if (!valid.has(a.id)) continue;
-    if (await answerQuestion(userId, a.id, a.skip ? null : a.answer).catch(() => false)) answered++;
+    // for an essay, what they said and not our summary of it: the essay is written in their words
+    const said = userText && questions.find((q) => q.id === a.id)?.field_type === ESSAY && userText.length > a.answer.length ? userText : a.answer;
+    if (await answerQuestion(userId, a.id, a.skip ? null : said).catch(() => false)) answered++;
   }
 
   let updated = answered ? await getProfile(userId) : profile;

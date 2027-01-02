@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { journey, todaysTask, type TodayInput } from "@/lib/today";
 import { parseGoal } from "@/lib/goal-parse";
+import { firstThing, waitingList, type WaitItem } from "@/lib/waiting";
 
 const base: TodayInput = { apps: [], hasCv: false, hasTranscript: false, basicsMissing: 3, gmail: false, story: { open: 12 }, nextChapter: { id: "home", title: "Where you're from", open: 13 } };
 
@@ -12,6 +13,22 @@ describe("today's task", () => {
     const t = todaysTask({ ...base, apps: [{ id: "a", school: "UCL", status: "ready_for_review", deadline: "2027-02-01" }, { id: "b", school: "University of Toronto, Rotman", status: "ready_for_review", deadline: "2027-01-05" }] });
     expect(t?.id).toBe("sign:b");
     expect(t?.title).toBe("Read and sign your University of Toronto application");
+  });
+  it("has the questions for an essay before anything else but a signature, and says them once", () => {
+    const essay = { appId: "a", school: "University of Toronto, Rotman", count: 3, deadline: "2027-02-01" };
+    const i = { ...base, hasCv: true, essay, apps: [{ id: "a", school: "University of Toronto, Rotman", status: "preparing", deadline: "2027-02-01" }] };
+    const task = todaysTask(i, "2027-01-04");
+    expect(task).toMatchObject({ id: "ask:a", title: "Answer 3 questions for your University of Toronto essay", href: "/applications/a#questions", minutes: 9, cta: "Answer them" });
+    expect(todaysTask({ ...i, essay: { ...essay, count: 1 } }, "2027-01-04")).toMatchObject({ title: "Answer one question for your University of Toronto essay", cta: "Answer it" });
+    expect(todaysTask({ ...i, apps: [...i.apps, { id: "b", school: "UCL", status: "ready_for_review", deadline: null }] }, "2027-01-04")?.id).toBe("sign:b");
+    // the notice about the same questions isn't a second thing to do
+    const notice = { key: "essay-questions:a", title: "3 short questions before your Toronto essay", href: "/applications/a#questions", action: "Answer them", urgent: true } as unknown as WaitItem;
+    const other = { ...notice, key: "docs:b" };
+    expect(firstThing([notice, other], task)).toEqual({ task, rest: [other] });
+    const app = { id: "a", school: "University of Toronto, Rotman", status: "preparing", runnerStatus: null, reason: null, note: null, essaysTotal: 2, essaysApproved: 0, attested: false, questions: 3 };
+    const setup = [{ id: "n1", title: notice.title, href: notice.href, action_label: "Answer them", urgent: true }, { id: "n2", title: "Add your transcript", href: "/documents" }];
+    expect(waitingList([app], setup).map((w) => w.title)).toEqual(["Answer 3 questions for your University of Toronto, Rotman essay", "Add your transcript"]);
+    expect(waitingList([app], setup)[0].minutes).toBe(9);
   });
   it("then the basics, the transcript, a story while essays are written, gmail, then a quick chapter", () => {
     expect(todaysTask({ ...base, hasCv: true })?.id).toBe("basics");

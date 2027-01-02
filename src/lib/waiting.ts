@@ -1,10 +1,11 @@
 // the dashboard's one list of what's waiting on the applicant: each thing once, each with one button. stops on our
 // side (a portal page the agents can't get past) aren't on it: the operator has those. pure.
 import { ownDeviceAsk } from "@/lib/app-store";
+import { answering } from "@/lib/essay-questions";
 import { yourTurn } from "@/lib/portal-progress";
 import type { Task } from "@/lib/today";
 
-export type WaitItem = { key: string; title: string; body?: string; href: string; action: string; school?: string; urgent?: boolean };
+export type WaitItem = { key: string; title: string; body?: string; href: string; action: string; school?: string; urgent?: boolean; minutes?: number };
 
 export type WaitApp = {
   id: string;
@@ -38,6 +39,8 @@ export function appWaiting(a: WaitApp): WaitItem | null {
     const left = a.essaysTotal - a.essaysApproved;
     if (left > 0 && a.status === "ready_for_review") return { key: `approve:${a.id}`, school: a.school, title: `Read and approve ${ESSAY(left)} for ${a.school}`, href: `${at}#essays`, action: "Review" };
     if (left <= 0 && !a.attested) return { key: `sign:${a.id}`, school: a.school, title: `Sign ${a.school}'s application packet`, body: "After you sign, the agents find the application form and submit.", href: `${at}#sign`, action: "Sign", urgent: true };
+    // what the agents need before they write (lib/essay-ask): nothing is written until it's answered, or the time is up
+    if (a.status === "preparing" && a.questions) return { key: `ask:${a.id}`, school: a.school, title: `Answer ${a.questions === 1 ? "a question" : `${a.questions} questions`} for your ${a.school} essay`, body: "Your agents write it from your answers", href: `${at}#questions`, action: "Answer", minutes: answering(a.questions) };
     return null;
   }
   if (a.status !== "packet_approved") return null;
@@ -88,7 +91,9 @@ export function waitingList(apps: WaitApp[], setup: WaitSetup[] = []): WaitItem[
 
 function withSetup(items: WaitItem[], setup: WaitSetup[]): WaitItem[] {
   const device = items.some((i) => /^\/(connect-chrome|get-app)/.test(i.href));
+  const there = new Set(items.map((i) => i.href));
   for (const n of setup) {
+    if (n.href && /^\/applications\/.*#(questions|essays)$/.test(n.href) && there.has(n.href)) continue; // the application's own step says it
     if (device && /chrome|\/get-app/i.test(`${n.title} ${n.href ?? ""}`)) continue;
     items.push({ key: `setup:${n.id}`, title: n.title, body: n.body ?? undefined, href: n.href ?? "/dashboard", action: n.action_label ?? "Open", urgent: !!n.urgent });
   }
@@ -130,9 +135,9 @@ const MINUTES: Record<string, number> = { sign: 3, approve: 10, draft: 5, ask: 2
 
 export function firstThing(waiting: WaitItem[], task: Task | null): { task: Task | null; rest: WaitItem[] } {
   const top = waiting[0];
-  // reading and signing an application is already today's task: it isn't an interruption
-  const signing = task?.id.startsWith("sign:") ? task.id.slice(5) : null;
-  const stopped = top?.urgent && !(signing && top.key.endsWith(`:${signing}`));
+  // reading and signing an application, or answering for its essay, is already today's task: it isn't an interruption
+  const same = task?.id.match(/^(?:sign|ask):(.+)$/)?.[1] ?? null;
+  const stopped = top?.urgent && !(same && top.key.endsWith(`:${same}`));
   if (top && (stopped || !task)) {
     const kind = top.key.split(":")[0];
     return {
@@ -140,5 +145,5 @@ export function firstThing(waiting: WaitItem[], task: Task | null): { task: Task
       rest: waiting.slice(1),
     };
   }
-  return { task, rest: signing ? waiting.filter((w) => !w.key.endsWith(`:${signing}`)) : waiting };
+  return { task, rest: same ? waiting.filter((w) => !w.key.endsWith(`:${same}`)) : waiting };
 }

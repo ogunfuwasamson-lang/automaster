@@ -37,9 +37,9 @@ export function programChecklist(level: StudyLevel): string {
 
 // the written pieces you usually see at this level, for the strategist's fallback
 export function defaultEssay(level: StudyLevel): { kind: string; title: string; prompt: string; limit: string } {
-  if (level === "undergraduate") return { kind: "personal_statement", title: "personal statement", prompt: "no published prompt found: personal statement about who you are, what you want to study and why", limit: "650" };
-  if (level === "phd") return { kind: "statement_of_purpose", title: "research statement", prompt: "no published prompt found: research statement covering research experience, interests, fit with faculty, and goals", limit: "1000" };
-  return { kind: "statement_of_purpose", title: "statement of purpose", prompt: "no published prompt found: statement of purpose covering background, goals and fit", limit: "1000" };
+  if (level === "undergraduate") return { kind: "personal_statement", title: "personal statement", prompt: "A base personal statement: who you are, what you want to study, and why.", limit: "650" };
+  if (level === "phd") return { kind: "statement_of_purpose", title: "research statement", prompt: "A base research statement: your research so far, the questions you want to work on, the people here who work on them, and what comes after.", limit: "1000" };
+  return { kind: "statement_of_purpose", title: "statement of purpose", prompt: "A base statement of purpose: your background, your goals, and why this programme.", limit: "1000" };
 }
 
 export const levelName = (level: StudyLevel) => LEVEL_LABEL[level];

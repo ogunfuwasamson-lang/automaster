@@ -1,9 +1,10 @@
 "use client";
 import { useMemo, useState } from "react";
-import { Check, LoaderCircle, Search } from "lucide-react";
+import { Check, LoaderCircle, Mic, Search } from "lucide-react";
 import type { Ask } from "@/lib/ask";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/field";
+import { Input, Textarea } from "@/components/ui/field";
+import { useDictation } from "@/components/ui/use-dictation";
 
 // the answer controls for one question: buttons for a short list, a search for a long one, yes/no, a date, or a
 // text box. every question can also take a typed answer ("Other") or be skipped as not applying.
@@ -74,7 +75,9 @@ export function AskControls({ ask, onAnswer, busy, compact }: { ask: Ask; onAnsw
         </form>
       )}
 
-      {other && (
+      {ask.essay && <Story busy={busy} onAnswer={choose} />}
+
+      {other && !ask.essay && (
         <form
           className="flex gap-2"
           onSubmit={(e) => {
@@ -97,10 +100,39 @@ export function AskControls({ ask, onAnswer, busy, compact }: { ask: Ask; onAnsw
         )}
         {portal && (
           <button type="button" disabled={busy} onClick={() => choose(null)} className="min-h-9 font-medium text-muted underline decoration-current/30 underline-offset-4 hover:text-foreground disabled:opacity-50">
-            Doesn&apos;t apply to me
+            {ask.essay ? "Skip this one" : <>Doesn&apos;t apply to me</>}
           </button>
         )}
       </div>
     </div>
+  );
+}
+
+// an answer an essay is written from: room for a few lines, typed or spoken
+function Story({ busy, onAnswer }: { busy?: boolean; onAnswer: (answer: string) => void }) {
+  const [text, setText] = useState("");
+  const { can, listening, toggle } = useDictation((said) => setText((x) => `${x} ${said}`.trim()), true);
+  return (
+    <form
+      className="space-y-2.5"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (text.trim()) onAnswer(text.trim());
+      }}
+    >
+      <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={4} maxLength={2000} placeholder="What happened, in your own words. A few lines is enough" aria-label="Your answer" className="resize-y" />
+      <div className="flex flex-wrap items-center gap-2">
+        <Button type="submit" size="lg" disabled={!text.trim() || busy}>
+          {busy ? <LoaderCircle className="size-[18px] animate-spin" aria-hidden /> : null}
+          Save
+        </Button>
+        {can && (
+          <Button type="button" size="lg" variant={listening ? "danger" : "secondary"} onClick={toggle} aria-pressed={listening}>
+            <Mic className="size-5" aria-hidden />
+            {listening ? "Listening. Tap to stop" : "Say it instead"}
+          </Button>
+        )}
+      </div>
+    </form>
   );
 }

@@ -12,8 +12,9 @@ export type TurnApp = {
   paused?: boolean;
   essaysTotal: number;
   essaysApproved: number;
-  essaysReady: number; // written, checked, waiting to be read
+  essaysReady: number; // written, checked, waiting to be read (or with a line only they can settle)
   closed?: boolean; // the date it was for has passed
+  asked?: number; // questions the agents need answered before they write its essays (lib/essay-ask)
 };
 
 const n = (k: number, one: string, many = `${one}s`) => `${k} ${k === 1 ? one : many}`;
@@ -44,6 +45,8 @@ export function turnOf(a: TurnApp): Turn {
   if (before && a.closed) return { who: "you", text: a.status === "packet_approved" ? "the date has passed: check with the school" : "the date has passed: choose what to do" };
   switch (a.status) {
     case "preparing":
+      // answers first: the agents can't write without them, and only wait so long. a written essay keeps
+      if (a.asked) return { who: "you", text: `answer ${n(a.asked, "question")} for your essay` };
       if (a.essaysReady > 0) return { who: "you", text: `read ${n(a.essaysReady, "essay")}` };
       return { who: "agents", text: a.essaysTotal ? "writing your essays" : "finding out what it asks for" };
     case "ready_for_review": {

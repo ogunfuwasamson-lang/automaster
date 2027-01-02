@@ -32,6 +32,8 @@ export const TEMPLATES = {
   // their best matches (lib/best-matches): {{1}}, {{2}} the programmes, {{3}} the scholarships, {{4}} the first closing
   // date; button: the shortlist. Ivyward submits it itself; until Meta approves it, the weekly update carries the same
   matches: "closest_matches_update",
+  // before an essay is written (lib/essay-ask): {{1}}, {{2}} school, {{3}} "4 short answers"; quick reply "Answer here"
+  essay: "essay_questions",
 } as const;
 
 // templates Ivyward submits to Meta itself (agents/whatsapp "templates"): what each says, with an example for review.
@@ -136,6 +138,13 @@ export const TEMPLATE_DEFS: TemplateDef[] = [
     example: ["Abebe", "MSc Public Health at the University of Leeds and MSc Global Health at Karolinska Institutet", "Stipendium Hungaricum (closes 1 February) and SI Global Professionals (closes 24 February)", "15 January 2027"],
     url: { text: "Open my shortlist", example: "shortlist" },
   },
+  {
+    name: TEMPLATES.essay,
+    category: "UTILITY",
+    body: "Hi {{1}}, your agents are ready to write your {{2}} essay. They need {{3}} from you first, so that it's about you. Tap Answer here and I'll ask them one at a time.",
+    example: ["Abebe", "University of Toronto", "4 short answers"],
+    quickReplies: ["Answer here"],
+  },
 ];
 
 // ---- linking by their number (lib/whatsapp-server connectByMessage) ----
@@ -207,6 +216,7 @@ const daysTo = (iso: string, today: string) => Math.round((Date.parse(`${iso.sli
 export type PreNudge = {
   // a signed application whose form is waiting on them: questions to answer, a bot check, or another step
   form?: { appId: string; school: string; kind: "questions" | "check" | "step"; count?: number; deadline: string | null } | null;
+  essay?: { appId: string; school: string; count: number; deadline: string | null } | null; // what the agents need before they write
   credits?: boolean; // agent work stopped until the account has credits
   submitted?: { appId: string; school: string } | null; // submitted in the last few days
   weekly?: { week: string; summary: string; next: string } | null; // Sunday evening, where they are
@@ -262,6 +272,9 @@ export function rankNudges(i: Pick<TodayInput, "apps" | "appDoc">, pendingAdmiss
   // written applications to read and sign, nearest deadline first (in the chat as a PDF when it's open)
   const sign = i.apps.filter((a) => a.status === "ready_for_review").sort((a, b) => (a.deadline ?? "9999").localeCompare(b.deadline ?? "9999"))[0];
   if (sign) out.push({ key: `sign:${sign.id}`, template: TEMPLATES.sign, params: [name, clean(short(sign.school))], path: null, urgent: false, repeat: { times: 3, everyDays: 3 }, appId: sign.id });
+  // an essay that waits for their answers. it's written without them after a few days, so twice is enough
+  const e = pre.essay;
+  if (e && has(TEMPLATES.essay)) out.push({ key: `essay:${e.appId}`, template: TEMPLATES.essay, params: [name, clean(short(e.school)), e.count === 1 ? "one short answer" : `${e.count} short answers`], path: null, urgent: !!e.deadline && daysTo(e.deadline, today) >= 0 && daysTo(e.deadline, today) <= 7, quickReplies: ["questions"], repeat: { times: 2, everyDays: 1 } });
   for (const a of open.filter((x) => daysTo(x.deadline!, today) > 3)) out.push(deadline(a));
   if (pre.credits && has(TEMPLATES.credits)) out.push({ key: "credits", template: TEMPLATES.credits, params: [name], path: "credits", urgent: false, repeat: { times: 2, everyDays: 4 } });
   // a move step that's late or due within three days (a visa appointment to book, the deposit, the tuition)

@@ -168,7 +168,7 @@ export function askMaker(apps: HomeApp[], book: Book, today = todayIso(), web = 
       body: taskLine(key, task?.why ?? item?.body),
       action: task?.cta ?? item?.action ?? "Open",
       href: w.href,
-      minutes: task?.minutes ?? MINUTES[kind] ?? 2,
+      minutes: task?.minutes ?? item?.minutes ?? MINUTES[kind] ?? 2,
       urgent: !!item?.urgent,
       school: a ? book.of(a.programs.schools) : null,
       applicationId: a?.id ?? null,

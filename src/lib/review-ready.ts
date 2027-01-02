@@ -19,6 +19,8 @@ export async function markReadyForReview(userId: string, applicationId: string, 
     current_version: (a.current_version as number) ?? 0,
     versions: ((a.artifact_versions ?? []) as { version: number; author: string | null; critique: { status?: string } | null }[]).map((v) => ({ version: v.version, author: v.author, status: v.critique?.status ?? null })),
   }));
+  // true, and not as strong as it could be: said with the rest, so they know before they read (lib/essay-questions)
+  const weak = (arts ?? []).filter((a) => ((a.artifact_versions ?? []) as { version: number; critique: { strong?: boolean } | null }[]).find((v) => v.version === a.current_version)?.critique?.strong === false).length;
   // a school that asks for no essays is ready as soon as its plan is
   const none = pieces.some((x) => !NOT_AN_ESSAY.has(x.kind)) ? null : await noEssays(applicationId, opts.job);
   if (!none && !essaysReady(pieces)) return false;
@@ -39,7 +41,7 @@ export async function markReadyForReview(userId: string, applicationId: string, 
         ? `${p.schools.name} asks for no essays for ${p.name}. Check what goes with your application, then sign so the agents can submit.`
         : none
           ? `Your agents found nothing to write for ${p.name}, but couldn't confirm it. Look at the school's application page: if it asks for no essay, sign and the agents submit it. If it does ask for one, tell your agents first.`
-          : `The essays for ${p.name} are drafted and fact-checked. Read them, make them yours, then approve and sign so the agents can submit.`
+          : `The essays for ${p.name} are written, and every claim in them is in your profile.${weak ? ` ${weak === 1 ? "One of them" : `${weak} of them`} could be stronger, and we show you how.` : ""} Read them, make them yours, then approve and sign so the agents can submit.`
     }${days != null && days >= 0 ? ` Deadline: ${app.target_deadline} (${days === 0 ? "today" : `${days} day${days === 1 ? "" : "s"} left`}).` : ""}`,
     href: `/applications/${applicationId}`,
     actionLabel: "Review and sign",

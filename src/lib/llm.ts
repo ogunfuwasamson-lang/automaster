@@ -7,7 +7,8 @@ import type * as z from "zod/v4";
 import { admin } from "@/lib/supabase/admin";
 import { assertBudget } from "@/lib/budget";
 import { costOf } from "@/lib/pricing";
-import { assertAiAvailable, tripAi } from "@/lib/ai-health";
+import { assertAiAvailable, isAccountError, tripAi } from "@/lib/ai-health";
+import { alert } from "@/lib/alerts";
 import { regionOfCountry } from "@/lib/admission-rules";
 
 // model tiers, chosen for a $25/user/month budget:
@@ -16,14 +17,25 @@ import { regionOfCountry } from "@/lib/admission-rules";
 // - cheap: web research loops and turning notes into structured data. this is where the tokens go,
 //          so it runs on haiku (~20x cheaper than sonnet).
 // - expert: the few calls where a mistake loses an application: a portal page the other models gave up on, the last
-//           look before Submit, the fact check on essays. opus, thinking.
+//           look before Submit. opus, thinking.
+// - essay, check: the essay, and the check of it: the newest of each, at the same price as the two above (agents, step 2)
 export const MODELS = {
   expert: process.env.AGENT_MODEL_EXPERT ?? "claude-opus-5-5",
   write: process.env.AGENT_MODEL_WRITE ?? "claude-sonnet-5-5",
   chat: process.env.AGENT_MODEL_CHAT ?? "claude-sonnet-5-5",
   cheap: process.env.AGENT_MODEL_CHEAP ?? "claude-haiku-5-5",
+  essay: process.env.AGENT_MODEL_ESSAY ?? "claude-sonnet-5-6",
+  check: process.env.AGENT_MODEL_CHECK ?? "claude-opus-5-6",
 } as const;
 export type Tier = keyof typeof MODELS;
+
+// the one before, for a model that's new to us: when the service won't take a request as we send it (a name or a setting it
+// doesn't know), this one answers instead and the founder is told. an account out of credit is something else
+const BEFORE: Record<string, string> = { "claude-opus-5-6": "claude-opus-5-5", "claude-sonnet-5-6": "claude-sonnet-5-5" };
+export function olderModel(model: string, e: unknown): string | null {
+  const status = (e as { status?: number } | null)?.status;
+  return (status === 400 || status === 404) && !isAccountError(e) ? (BEFORE[model] ?? null) : null;
+}
 
 let client: Anthropic | null = null;
 export function llm() {
@@ -89,7 +101,7 @@ export async function runStructured<S extends z.ZodType>(args: RunArgs<S>): Prom
   await assertAiAvailable();
   await assertBudget(args.userId, args.agent);
   const db = admin();
-  const model = MODELS[args.tier ?? "write"];
+  let model: string = MODELS[args.tier ?? "write"];
   // what the agents have learned that applies to this call
   const learned = args.lessons === false ? { ids: [], text: "" } : await lessonsFor({ agent: args.agent, task: taskOf(args.promptVersion), topic: args.topic ?? null, userId: args.userId });
   if (learned.text) args = { ...args, system: `${args.system}\n\n${learned.text}` };
@@ -127,7 +139,7 @@ export async function runStructured<S extends z.ZodType>(args: RunArgs<S>): Prom
   try {
     // stream so long outputs never hit http timeouts; parse ourselves so failures say why.
     // an answer cut off by the token limit comes back as unparseable json: ask once more with room to finish.
-    let limit = (args.maxTokens ?? 8000) + (args.think && !model.includes("haiku") ? { low: 2000, medium: 6000, high: 12000 }[args.think] : 0);
+    let limit = (args.maxTokens ?? 8000) + settingsFor(model, args.think).room;
     for (let attempt = 0; ; attempt++) {
       try {
         msg = await llm()
@@ -136,37 +148,48 @@ export async function runStructured<S extends z.ZodType>(args: RunArgs<S>): Prom
             max_tokens: limit,
             system: cachedSystem(args.system),
             messages: [{ role: "user", content }],
-            // sonnet/opus 5.5 think by default (and it eats max_tokens): off unless the call asks for it, at the depth
-            // it asks for. haiku doesn't take the setting, and opus refuses "between_tools" (25 nov 2026: two
-            // application-site searches failed on it), so opus without a depth gets no setting at all.
-            ...thinkingFor(model, args.think),
+            ...settingsFor(model, args.think).thinking,
             // only the schema goes to the model; parsing is ours (below), so a label that comes back as "Reach" or
             // "United States" is repaired instead of failing the whole call
-            output_config: { format: { type: "json_schema" as const, schema: zodOutputFormat(args.schema).schema }, ...(args.think && !model.includes("haiku") ? { effort: args.think } : {}) },
+            output_config: { format: { type: "json_schema" as const, schema: zodOutputFormat(args.schema).schema }, ...settingsFor(model, args.think).effort },
           })
           .finalMessage();
-        if (msg.stop_reason === "max_tokens" && attempt === 0) throw new Error("Failed to parse structured output: cut off");
+        // the newest models also say when an answer came out in the wrong shape: the same second try
+        if (["max_tokens", "schema_enforcement_failed"].includes(String(msg.stop_reason)) && attempt === 0) throw new Error("Failed to parse structured output: cut off");
         break;
       } catch (e) {
+        const older = olderModel(model, e);
+        if (older) {
+          await alert("model-refused", `${model} wouldn't take a request: ${older} answered instead`, { agent: args.agent, what_it_said: String((e as { message?: string })?.message ?? e).slice(0, 300) }).catch(() => {});
+          model = older;
+          await db.from("agent_runs").update({ model }).eq("id", run.id);
+          attempt--;
+          continue;
+        }
         if (attempt === 0 && /Failed to parse structured output|max_tokens/i.test(String(e))) {
           if (msg) earlier = msg.usage;
           msg = null;
-          limit = Math.min(16_000, Math.max(limit * 3, 2000));
+          limit = Math.min(32_000, Math.max(limit * 3, 2000));
           continue;
         }
         throw e;
       }
     }
     if (!msg) throw new Error("no response from the model");
-    const text = msg.content.map((b) => (b.type === "text" ? b.text : "")).join("");
+    const texts = msg.content.flatMap((b) => (b.type === "text" ? [b.text] : []));
     if (msg.stop_reason !== "end_turn") {
       throw new Error(`model stopped early (stop_reason=${msg.stop_reason}, ${msg.usage.output_tokens} output tokens)`);
     }
     let json: unknown;
     try {
-      json = JSON.parse(text);
+      json = JSON.parse(texts.join(""));
     } catch (pe) {
-      throw new Error(`unparseable output (${String(pe)}); tail: ${text.slice(-200)}`);
+      // a word or two said before the answer: the answer is the last of them
+      try {
+        json = JSON.parse(texts.at(-1) ?? "");
+      } catch {
+        throw new Error(`unparseable output (${String(pe)}); tail: ${(texts.at(-1) ?? "").slice(-200)}`);
+      }
     }
     let checked = args.schema.safeParse(json);
     if (!checked.success) checked = args.schema.safeParse(repairEnums(json, checked.error.issues));
@@ -183,11 +206,19 @@ export async function runStructured<S extends z.ZodType>(args: RunArgs<S>): Prom
   }
 }
 
-// the thinking setting each model takes (see the call above)
-export function thinkingFor(model: string, think: unknown): { thinking?: { type: "adaptive" | "between_tools" } } {
-  if (model.includes("haiku")) return {};
-  if (think) return { thinking: { type: "adaptive" } };
-  return model.includes("sonnet") ? { thinking: { type: "between_tools" } } : {};
+type Depth = "low" | "medium" | "high";
+// how each model is asked to think, and the room it needs for that on top of its answer (thinking is billed as output, and
+// counts toward max_tokens).
+// - haiku doesn't take the setting.
+// - sonnet and opus 5.5 think by default: off unless the call asks for it, at the depth it asks for. opus refuses
+//   "between_tools" (25 nov 2026: two application-site searches failed on it), so without a depth it gets no setting.
+// - 5.6 always thinks, and refuses every other setting. "low" is the least of it, for a call that asks for none
+//   (platform.claude.com/docs, migration guide for sonnet 5.6, read 2 jan 2027)
+export function settingsFor(model: string, think?: Depth): { thinking: { thinking?: { type: "adaptive" | "between_tools" } }; effort: { effort?: Depth }; room: number } {
+  if (model.includes("haiku")) return { thinking: {}, effort: {}, room: 0 };
+  if (/-5-6$/.test(model)) return { thinking: { thinking: { type: "adaptive" } }, effort: { effort: think ?? "low" }, room: { low: 6000, medium: 12_000, high: 16_000 }[think ?? "low"] };
+  if (think) return { thinking: { thinking: { type: "adaptive" } }, effort: { effort: think }, room: { low: 2000, medium: 6000, high: 12_000 }[think] };
+  return { thinking: model.includes("sonnet") ? { thinking: { type: "between_tools" } } : {}, effort: {}, room: 0 };
 }
 
 // labels the model wrote slightly differently ("Reach", "United States", "not required"): map each one onto the

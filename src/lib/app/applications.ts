@@ -2,6 +2,7 @@ import "server-only";
 import { nameParts, type NameParts } from "@/lib/names";
 import type { Auth } from "@/lib/app/http";
 import { answersOf, countAnswers, lookAgain } from "@/lib/app/answers";
+import { essayKey, theirTurn, unmatched, waitsForThem } from "@/lib/essay-questions";
 import { daysLeft, essayCount, NOT_ESSAYS, schoolBook, sentence, todayIso, type ArtRow, type School, isId } from "@/lib/app/shared";
 import { admin } from "@/lib/supabase/admin";
 import { admissionState } from "@/lib/admission-state";
@@ -58,6 +59,7 @@ export function actionFor(a: { id: string; url?: string | null; status: string; 
   if (a.who !== "you") return a.asked > 0 ? to("#questions", "Answer it") : null;
   if (a.closed) return to("", "Choose what to do");
   if (a.asked > 0 && a.status === "packet_approved") return to("#questions", "Answer it");
+  if (a.asked > 0 && a.status === "preparing") return to("#questions", a.asked === 1 ? "Answer it" : "Answer them");
   if (a.status === "preparing" || a.status === "ready_for_review") return a.left > 0 ? to("#essays", "Read it") : to("#sign", "Sign it");
   if (a.status === "interview") return to("", "Pick a time");
   if (a.status === "admitted") return { label: "Answer them", href: "/move" };
@@ -114,7 +116,7 @@ export async function applicationsView({ sb, user }: Auth) {
     const before = ["preparing", "ready_for_review", "packet_approved"].includes(a.status);
     const closed = before && days !== null && days < 0;
     const n = open.get(a.id) ?? 0;
-    const turn = turnOf({ status: a.status, runnerStatus: a.runner_status, reason: st.reason ?? null, note: a.runner_note, paused: a.runner_status === "idle" && !!st.paused, essaysTotal: e.total, essaysApproved: e.done, essaysReady: e.ready, closed });
+    const turn = turnOf({ status: a.status, runnerStatus: a.runner_status, reason: st.reason ?? null, note: a.runner_note, paused: a.runner_status === "idle" && !!st.paused, essaysTotal: e.total, essaysApproved: e.done, essaysReady: e.ready, closed, asked: n });
     return {
       id: a.id,
       school: book.of(a.programs.schools),
@@ -150,7 +152,7 @@ export async function applicationsView({ sb, user }: Auth) {
 }
 
 type Version = { id: string; version: number; content: string; author: string; critique: Critique | null; user_approved_at: string | null; created_at: string };
-type Critique = { status?: string; round?: number; score?: number; summary?: string; claims?: { claim?: string; basis?: string }[]; unsupported_claims?: unknown[]; issues?: { severity?: string; issue?: string; fix?: string }[]; hit_round_cap?: boolean; edited_by_user?: boolean };
+type Critique = { status?: string; round?: number; score?: number; summary?: string; claims?: { claim?: string; basis?: string }[]; unsupported_claims?: unknown[]; issues?: { severity?: string; issue?: string; fix?: string }[]; hit_round_cap?: boolean; edited_by_user?: boolean; strong?: boolean; cut?: unknown[] };
 type Art = { id: string; kind: string; title: string; prompt: string | null; word_limit: number | null; current_version: number; artifact_versions: Version[] };
 
 const words = (s: string) => (s.match(/\S+/g) ?? []).length;
@@ -170,7 +172,8 @@ async function loadOne({ sb, user }: Auth, id: string) {
   if (!data) return null;
   const a = data as unknown as { id: string; status: string; target_deadline: string | null; angle: string | null; portal_url: string | null; attested_at: string | null; submitted_at: string | null; runner_status: string | null; runner_note: string | null; runner_updated_at: string | null; runner_state: State | null; runner_mode: string | null; fee_waiver_status: string | null; fee_waived_usd: number | null; programs: Program; artifacts: Art[] };
   const { data: jobs } = await sb.from("jobs").select("agent, payload").in("agent", ["strategist", "writer", "redteam", "closer"]).in("status", ["queued", "running"]).eq("user_id", user.id).limit(200);
-  const busy = ((jobs ?? []) as { agent: string; payload: { applicationId?: string; artifactId?: string; versionId?: string } | null }[]).filter((j) => j.payload?.applicationId === id || a.artifacts.some((e) => e.id === j.payload?.artifactId || e.artifact_versions.some((v) => v.id === j.payload?.versionId)));
+  // a draft that waits for the student's answers isn't the agents at work (lib/essay-questions)
+  const busy = ((jobs ?? []) as { agent: string; payload: { applicationId?: string; artifactId?: string; versionId?: string } | null }[]).filter((j) => !waitsForThem(j.payload) && (j.payload?.applicationId === id || a.artifacts.some((e) => e.id === j.payload?.artifactId || e.artifact_versions.some((v) => v.id === j.payload?.versionId))));
   return { a, busy };
 }
 
@@ -189,9 +192,10 @@ function essayOf(e: Art, busy: { payload: { artifactId?: string; versionId?: str
     words: words(text),
     limit: e.word_limit,
     opening: text ? opening(text) : null,
-    state: (cur?.user_approved_at ? "approved" : working ? "working" : !text ? "waiting" : c?.status === "ready" || c?.hit_round_cap || cur?.author === "user" ? "ready" : "checking") as "approved" | "working" | "waiting" | "ready" | "checking",
+    state: (cur?.user_approved_at ? "approved" : working ? "working" : !text ? "waiting" : theirTurn(c) || c?.hit_round_cap || cur?.author === "user" ? "ready" : "checking") as "approved" | "working" | "waiting" | "ready" | "checking",
     text,
     critique: c,
+    lines: unmatched(cur), // said in it, and not in what they've told us
   };
 }
 
@@ -206,7 +210,7 @@ export async function applicationView(auth: Auth, id: string) {
   const signed = a.status === "packet_approved";
   const [book, asked, cords, prof, me, docs, told, pay, mailOk, threads, admission, calendar, closed, sheet, account] = await Promise.all([
     schoolBook(sb),
-    admin().from("portal_questions").select("id, question, options, field_type").eq("user_id", user.id).eq("application_id", id).eq("status", "open").order("created_at"),
+    admin().from("portal_questions").select("id, question, options, field_type, sheet_key").eq("user_id", user.id).eq("application_id", id).eq("status", "open").order("created_at"),
     sb.from("ripcords").select("id").eq("active", true).eq("scope_kind", "all").limit(1),
     sb.from("profiles").select("portal_details").eq("id", user.id).maybeSingle(),
     getProfile(user.id).catch(() => null),
@@ -235,7 +239,7 @@ export async function applicationView(auth: Auth, id: string) {
   const days = daysLeft(a.target_deadline, today);
   const before = ["preparing", "ready_for_review", "packet_approved"].includes(a.status);
   const due = award ? null : pickDeadline(p.deadlines, today, applicantOf(me), p.schools);
-  const turn = turnOf({ status: a.status, runnerStatus: a.runner_status, reason: st.reason ?? null, note: a.runner_note, paused, essaysTotal: essays.length, essaysApproved: approved, essaysReady: essays.filter((e) => e.state === "ready").length, closed: before && (!!closed || (days !== null && days < 0)) });
+  const turn = turnOf({ status: a.status, runnerStatus: a.runner_status, reason: st.reason ?? null, note: a.runner_note, paused, essaysTotal: essays.length, essaysApproved: approved, essaysReady: essays.filter((e) => e.state === "ready").length, closed: before && (!!closed || (days !== null && days < 0)), asked: questions.length });
   const who = questions.length && turn.who === "agents" ? "you" : turn.who;
   const details = (prof.data?.portal_details ?? {}) as PortalDetails;
   const names = nameParts(me?.identity.full_name, me?.identity.citizenship);
@@ -260,14 +264,14 @@ export async function applicationView(auth: Auth, id: string) {
     who,
     // the big line, and what comes after it
     headline: headlineFor({ status: a.status, essays: essays.length, left, ready: essays.filter((e) => e.state === "ready").length, questions: questions.length, line: turn.text, school: school.short, planning, closed: !!closed }),
-    line: lineFor(a.status, view, turn.text, essays.length, left, school.short),
+    line: lineFor(a.status, view, turn.text, essays.length, left, school.short, questions.length),
     action: actionFor({ id, url: a.portal_url ?? p.url, status: a.status, reason: st.reason ?? null, who, ready: essays.filter((e) => e.state === "ready").length, left, asked: questions.length, closed: !!closed }),
     deadline: { date: a.target_deadline, days: before ? days : null, state: a.target_deadline ? "set" : due?.state === "not_out" ? "not_out" : due?.state === "rolling" ? "rolling" : "unknown", like: due?.state === "not_out" ? due.like.date : null },
     closed: closed ? { line: closed.line, next: closed.later ? { date: closed.later.date, start: closed.later.start } : null } : null,
     decision: heard,
     sentAt: a.submitted_at,
     signedAt: a.attested_at,
-    essays: essays.map((e) => ({ id: e.id, title: e.title, kind: e.kind, words: e.words, limit: e.limit, opening: e.opening, state: e.state })),
+    essays: essays.map((e) => ({ id: e.id, title: e.title, kind: e.kind, words: e.words, limit: e.limit, opening: e.opening, state: e.state, lines: e.lines.length, asks: (asked.data ?? []).filter((q) => q.sheet_key === essayKey(e.id)).length })),
     lock: essayLock(a.status),
     plan: planText ? { angle: a.angle, ready: true } : { angle: a.angle, ready: false },
     planning,
@@ -301,7 +305,7 @@ export async function applicationView(auth: Auth, id: string) {
     sign: ["preparing", "ready_for_review"].includes(a.status) && left === 0 && (essays.length > 0 || a.status === "ready_for_review"),
     // the first page of every form: asked once, before the first signature
     basics: ["preparing", "ready_for_review"].includes(a.status) ? basicsFor(details, names, me?.identity.country_of_residence ?? null) : [],
-    steps: planFor({ status: a.status, essaysTotal: essays.length, essaysApproved: approved, essaysWorking: essays.some((e) => e.state === "working") || busy.length > 0, attested: !!a.attested_at, runnerStatus: ourSide(view) ? "running" : a.runner_status, runnerNote: portalSentence(view), openQuestions: questions.length, fee: p.app_fee_usd, waiver: a.fee_waiver_status, deadline: a.target_deadline }),
+    steps: planFor({ status: a.status, essaysTotal: essays.length, essaysApproved: approved, essaysWorking: essays.some((e) => e.state === "working") || busy.length > 0, attested: !!a.attested_at, runnerStatus: ourSide(view) ? "running" : a.runner_status, runnerNote: portalSentence(view), openQuestions: questions.filter((q) => !q.essay).length, essayQuestions: questions.filter((q) => q.essay).length, fee: p.app_fee_usd, waiver: a.fee_waiver_status, deadline: a.target_deadline }),
     told: told.map((t) => ({ id: t.id, text: t.text, at: t.at })),
     mail: msgs.length ? { thread: msgs[msgs.length - 1].thread, sent: msgs.filter((m) => m.direction === "out" && m.status === "sent").length, replies: msgs.filter((m) => m.direction === "in").length, unread: msgs.filter((m) => m.direction === "in" && !m.read_at).length, toRead: msgs.filter((m) => m.direction === "out" && ["draft", "pending_approval", "failed"].includes(m.status)).length } : null,
     // the newest letter about this application that waits for them: staying on a waitlist, asking what was missing
@@ -331,6 +335,7 @@ export function headlineFor(x: { status: string; essays: number; left: number; r
     case "ready_for_review":
       // ready with no essays: the school asks for none (lib/no-essays)
       if (!x.left && (x.essays || x.status === "ready_for_review")) return "Ready for your signature";
+      if (x.questions && x.status === "preparing") return x.questions === 1 ? "One question before your essay" : `${sentence(num(x.questions))} questions before your essay`;
       if (x.ready) return x.left === 1 && x.essays > 1 ? "Read the last essay, then sign" : x.ready === 1 ? "Read the essay, then sign" : `Read ${num(x.ready)} essays, then sign`;
       return x.planning || !x.essays ? `Finding out what ${x.school} asks for` : "Your essays are being written";
     case "packet_approved":
@@ -353,8 +358,9 @@ export function headlineFor(x: { status: string; essays: number; left: number; r
   }
 }
 
-export function lineFor(status: string, view: Parameters<typeof portalSentence>[0], turn: string, essays: number, left: number, school: string): string {
+export function lineFor(status: string, view: Parameters<typeof portalSentence>[0], turn: string, essays: number, left: number, school: string, questions = 0): string {
   if (["packet_approved", "submitted", "under_review"].includes(status)) return portalSentence(view);
+  if (status === "preparing" && questions) return "Then your agents write it, and you read it.";
   if (["preparing", "ready_for_review"].includes(status)) return !left && (essays || status === "ready_for_review") ? `Once you sign, your agents take it to ${school}.` : essays ? "Sign, and your agents send it." : "Essays, short answers and documents. We'll tell you when there's something to read.";
   return sentence(`${turn}.`);
 }
@@ -463,7 +469,7 @@ export async function essayView({ sb, user }: Auth, artifactId: string) {
   ]);
   if (!app.data) return null;
   const x = app.data as unknown as { id: string; status: string; programs: { name: string; degree: string | null; schools: RawSchool }; artifacts: (ArtRow & { id: string; title: string })[] };
-  const o = essayOf(e, (jobs.data ?? []) as never);
+  const o = essayOf(e, (jobs.data ?? []).filter((j) => !waitsForThem(j.payload)) as never);
   const wishes = ((asks.data ?? []) as { context: { title?: string; notes?: string } | null; created_at: string }[]).filter((w) => w.context?.title === e.title && w.context?.notes);
   const all = x.artifacts.filter((y) => !NOT_ESSAYS.includes(y.kind)).sort((p, q) => p.title.localeCompare(q.title));
   const done = (y: ArtRow) => !!y.artifact_versions.find((v) => v.version === y.current_version)?.user_approved_at;
@@ -489,7 +495,9 @@ export async function essayView({ sb, user }: Auth, artifactId: string) {
       ? {
           passed: o.critique.status === "ready",
           summary: o.critique.summary ?? null,
-          claims: o.critique.unsupported_claims?.length ?? 0,
+          claims: o.lines.length,
+          strong: o.critique.strong ?? null, // true and as good as we can make it; false: true, and could be stronger
+          cut: (o.critique.cut ?? []).map(String), // lines we took out, because they aren't in what they've told us
           facts: factsIn(o.text, o.critique.claims ?? []),
           suggestions: (o.critique.issues ?? []).filter((i) => i.fix || i.issue).slice(0, 4).map((i) => ({ text: (i.fix || i.issue)!, serious: ["critical", "major", "high"].includes(i.severity ?? ""), about: quotedIn(o.text, `${i.issue ?? ""} ${i.fix ?? ""}`) })),
         }

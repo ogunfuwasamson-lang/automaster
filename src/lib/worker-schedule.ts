@@ -41,6 +41,8 @@ export const SCHEDULE = {
   nudgeWaiting: { period: "hour", at: 5 },
   // applications whose school asks for no essays, with nothing left to wait for (lib/no-essays)
   noEssays: { period: "hour", at: 35 },
+  // while the agents rest: three questions for the essays they'll write when they're back (lib/essay-ask)
+  starters: { period: "hour", at: 45 },
   // WhatsApp updates for applicants who have gone quiet
   whatsapp: { period: "hour", at: 20 },
   // the one-time ask to connect a calendar, at 9am the applicant's time

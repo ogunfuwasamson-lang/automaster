@@ -12,6 +12,7 @@ vi.mock("@/lib/supabase/admin", () => ({
       const q: Record<string, unknown> = {};
       q.select = () => q;
       q.eq = () => q;
+      q.or = () => q;
       q.limit = () => Promise.resolve({ data: [], error: null });
       q.insert = (r: unknown) => {
         if (Array.isArray(r)) return Promise.resolve({ error: { message: "duplicate key value violates unique constraint" } });
