@@ -161,8 +161,8 @@ export async function remindSigned(): Promise<number> {
       urgent: true,
       title: `${school} closes ${when} and your application isn't in yet`,
       body: `${why}${wait}fill in the school's application form yourself. Your essays and details are on the application page, ready to copy, and one tap there tells us it's done.`,
-      href: `/applications/${r.id}#portal`,
-      actionLabel: "Finish this application",
+      href: `/applications/${r.id}/send`,
+      actionLabel: "Send it yourself",
       email: true,
     }).catch(() => {});
     list.push(`${school}, ${when} (${r.runner_status ?? "idle"}${r.runner_note ? `: ${r.runner_note.slice(0, 90)}` : ""}) /applications/${r.id}`);

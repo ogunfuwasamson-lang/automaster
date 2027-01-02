@@ -71,6 +71,7 @@ const app = (id: string, s: { name: string; country: string }, prog: string, sta
   target_deadline: due === null ? null : day(due),
   portal_url: null,
   attested_at: status === "packet_approved" ? ago(1000) : null,
+  packet_approved_at: status === "packet_approved" ? ago(1000) : null,
   runner_status: runner,
   runner_note: note,
   runner_updated_at: ago(30),
@@ -566,7 +567,7 @@ export function previewClient() {
   return {
     from: (t: string) => new Query(t),
     rpc: async (name: string) => ({ data: RPC[name]?.() ?? null, error: null }),
-    auth: { getUser: async () => ({ data: { user: PREVIEW_USER }, error: null }) },
+    auth: { getUser: async () => ({ data: { user: PREVIEW_USER }, error: null }), admin: { getUserById: async () => ({ data: { user: PREVIEW_USER }, error: null }) } },
     storage: { from: () => ({ createSignedUrl: async () => ({ data: null, error: null }), list: async () => ({ data: [], error: null }) }) },
   };
 }
