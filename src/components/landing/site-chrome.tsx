@@ -175,7 +175,7 @@ export function SiteFooter() {
             ))}
           </div>
           <div className="last">
-            <span>Ivyward is a product of Flolyt</span>
+            <span>Ivyward is a product of Flolyt Technology Limited</span>
             <span>Ivyward can’t promise an admission, a scholarship or a visa. Schools and governments decide.</span>
             <span className="langs">
               {LANGUAGES.map(([href, lang, label]) => (

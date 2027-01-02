@@ -9,9 +9,9 @@ export const metadata = {
 
 export default function Privacy() {
   return (
-    <LegalPage title="Privacy policy" updated="25 December 2026">
+    <LegalPage title="Privacy policy" updated="2 January 2027">
       <section>
-        <p>Ivyward runs university applications for you with AI agents. This page explains what we collect on the website and in the Ivyward apps for iPhone and Android, why, and what control you have. We don&apos;t sell your data, and we don&apos;t use it to advertise to you.</p>
+        <p>Ivyward runs university applications for you with AI agents. This page explains what we collect on the website and in the Ivyward apps for iPhone and Android, why, and what control you have. We don&apos;t sell your data, and we don&apos;t use it to advertise to you. Ivyward is run by Flolyt Technology Limited, a company registered in Nigeria (RC 9040168), which is responsible for the information on this page.</p>
       </section>
       <section>
         <h2>What we keep</h2>
