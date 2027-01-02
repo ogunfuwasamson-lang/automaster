@@ -63,7 +63,7 @@ audit's fixes, migrations to 0058).
 | `curator.ts` | Keeps one clean profile from many sources |
 | `recon.ts` | Finds and researches programs, builds the shortlist, scholarships |
 | `writer.ts` | Essays: the strategist (the school's own question first), a few questions to the applicant, the writer, the red team, and back to the writer or the applicant |
-| `closer.ts` | Fee waivers before applying; funding after admission |
+| `closer.ts` | The emails to referees (`reference_requests`, no model: `lib/referees.ts`); a letter asking for the fee to be waived, only where the school's own rules let somebody like them ask (`lib/fee-waiver.ts`); funding after admission |
 | `runner.ts` | The cloud runner job: finds the portal, creates the account, fills, uploads, submits |
 | `learning.ts` | Learns from edits and outcomes (per applicant and shared lessons) |
 | `system.ts` | Smoke test and housekeeping tasks |
@@ -77,7 +77,7 @@ audit's fixes, migrations to 0058).
 | `travel.ts` | Flights, first nights, cars and the daily fare watch (Monid, booking-site links as the fallback); `buildTrip()` makes a Jinko payment link when the applicant chooses one |
 | `city.ts` | The city guide and the weekly events picks (`rankForThem()` puts their field first) |
 | `practice.ts` | Prepares a mock visa or admissions interview |
-| `funding.ts` (matching: `lib/funding-catalog.ts`, `lib/funding-match.ts`, used first by `recon.scholarships`) | The funding catalog's quarterly recheck (`funding.sweep` daily, `funding.recheck` per record): unchanged pages cost nothing, changed ones are re-read by Haiku, big changes checked by Opus; helpers in `lib/funding-check.ts`; allowance in `lib/budget` |
+| `funding.ts` (matching: `lib/funding-catalog.ts`, `lib/funding-match.ts`, `lib/award-search.ts`) | One student's scholarships from the catalogue, with no model (`funding.awards`): `recon.scholarships` searches the web, and is paid for, only when that finds fewer than 12 they could win, at most once a month. The funding catalog's quarterly recheck (`funding.sweep` daily, `funding.recheck` per record): unchanged pages cost nothing, changed ones are re-read by Haiku, big changes checked by Opus; helpers in `lib/funding-check.ts`; allowance in `lib/budget` |
 
 ## After an admission (`0041_after_admission.sql`)
 
@@ -310,6 +310,9 @@ Questions and documents:
 | `lib/page-read.ts`, `lib/page-facts.ts`, `lib/page-links.ts`, `lib/still-unknown.ts`, `lib/dates-read.ts` | A school's own pages, read again without a model: English scores, test rule, grades, the closing dates printed, each with its sentence (kept in `school_knowledge`, kind `page_read`). Every week for a programme on somebody's list that closes within 60 days, every month otherwise. A page that prints other dates than ours goes to `library.read_dates`, a small model call on just those lines. `TRUSTED` says whether the answers may fill what a programme's record is missing |
 | `lib/school-notes.ts` | What's kept on a programme or an award is there for everybody, so it says what the school says. A sentence about one applicant is left out as the research is saved, read back and shown; how they stand goes on their own application |
 | `lib/open-door.ts`, `lib/school-account.ts` | The account on a school's site, made by the applicant while their essays are written: when it's asked and under which name (UCAS, GradCAS or the school), the email and password they get, "I've made it", and the half-hourly pass that finds each school's form with no model (`runner.find_form`) |
+| `lib/referees.ts`, `lib/referees-data.ts` | The people who write a student's references: how many to name (the school's own number, or what's usual until it's known), when that's asked, and the email that asks them. One email for each person, about every application that takes letters, from a fixed letter and no model; a new school joins the email that's still waiting to be read (`closer.reference_requests`). Nothing goes until the student has read it and pressed send |
+| `lib/fee-waiver.ts` | Does a school's own rule give this person a way to have its fee waived: a letter, its own form or payment page, an event, by itself, or none. Decides whether a letter is written, the step on the application and the line under the fee |
+| `lib/need-by.ts` | Which school needs an answer and by when: the line under every quick question, what Ivyward AI is told, and the order they're asked in |
 | `lib/send-pack.ts`, `lib/sheet-file.ts` | An application sent by the applicant's own hand (`applications/[id]/send`): every answer in the order forms ask for it, from the same sheet the agents fill forms from; and its files, an essay as a PDF or a paper made small enough |
 | `lib/signed.ts` | A signed application's essays don't change under the signature: editing one reopens it, and it's signed again |
 | `lib/deadline.ts` | The only place that decides which of a programme's dates is the applicant's (open, closed, rolling, not out, unknown). `standing` says how far a date can be trusted before a message states it: the school's own page has it, or only another site does, and whether it's just a scholarship form's. Pure, tested |
@@ -535,6 +538,8 @@ accounts are listed in `lib/team.ts`. Staff verdicts on catalog records are save
 | `app-api.test.ts`, `profile-app.test.ts`, `own-programme.test.ts` | Every answer the app reads, against a real database; goals and details; a programme they found themselves |
 | `apple.test.ts`, `push.test.ts` | Purchases, refunds, renewals and forged notes; which notices become alerts, their words, quiet hours |
 | `profile-questions.test.ts` | Every gap on the profile can be answered by hand, at every level; what's on the application form and the referees named aren't gaps |
+| `referees.test.ts`, `referee-letters.test.ts` | Who still has to be named and what's wrong with an address; the letter for one school, several, and one more; each person asked once about each school, with no model; names given in the chat kept on file |
+| `fee-waiver.test.ts`, `award-search.test.ts`, `need-by.test.ts` | The ways schools word a waiver; the free catalogue before a paid search; the school and the date with every question |
 | `app-start.test.ts`, `app-reads.test.ts`, `status-names.test.ts` | The app opening for new accounts and for people already at work; a paper that waits, odd or old profiles; no question asks the database for a status it doesn't have |
 | `import-loops.test.ts` | No two files need each other to load |
 | `docs.test.ts` | These docs: every module is on this map, every file they name exists, the newest migration is mentioned |

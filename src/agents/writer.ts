@@ -13,6 +13,8 @@ import { sortWork, levelOf, LEVEL_LABEL, type Profile } from "@/lib/profile";
 import { levelGuide, defaultEssay } from "@/lib/levels";
 import { logEvent } from "@/lib/events";
 import { enqueue } from "@/lib/queue";
+import { wayIn } from "@/lib/fee-waiver";
+import { countOf } from "@/lib/referees";
 import { askForMissingDocs } from "@/lib/doc-data";
 import { markReadyForReview } from "@/lib/review-ready";
 import { NOT_AN_ESSAY, withinLimit, clichesIn, CLICHES, disputedFigures, maskDisputed, placeholdersIn } from "@/lib/writing";
@@ -114,7 +116,7 @@ export const Plan = z.object({
   // what to ask the applicant before anything is written (lib/essay-questions picks the ones worth sending)
   questions: z.array(z.object({ essay: z.string(), ask: z.string() })),
   other_requirements: z.array(z.string()), // cv format, references count, portfolio, writing sample...
-  references_needed: z.string(), // digits: how many recommendation letters/referees the application asks for; "" if none or unknown
+  references_needed: z.string(), // digits: how many recommendation letters/referees the application asks for; "0" when a page says none, "" when no page says
   brief: z.object({
     narrative: z.string(),
     angle: z.string(),
@@ -282,7 +284,7 @@ research the program closely enough to position this applicant specifically.`,
       tier: "write",
       think: "medium",
       promptVersion: "plan-v2",
-      system: `turn the research notes into a structured application plan.${award ? " this is a scholarship application: list its own essays, and put eligibility conditions (e.g. 'needs a university offer first'), interview stages and the referee rules in other_requirements." : ""} references_needed: how many recommendation letters or referees it asks for, as digits ("" if none or unknown). essays: only ones the notes say this application asks for; prompt text verbatim where the notes have it; word_limit as digits ("" if none; convert character limits to roughly words/6 and say so in the title). from: "this_year" only when an official page shows this question for this intake or for the round that's open now; "last_year" when the page shows it for an earlier one. if the notes found no question at all, include one ${fallback.kind} titled "${fallback.title}" with prompt "${fallback.prompt}", word_limit "${fallback.limit}" and from "none". asks_for_writing: "no" only when an official page lists what to send with the application and there's nothing to write in it: then essays is empty.
+      system: `turn the research notes into a structured application plan.${award ? " this is a scholarship application: list its own essays, and put eligibility conditions (e.g. 'needs a university offer first'), interview stages and the referee rules in other_requirements." : ""} references_needed: how many recommendation letters or referees it asks for, as digits ("0" only when an official page lists what to send and letters aren't in it, or says it takes none; "" when no page says). essays: only ones the notes say this application asks for; prompt text verbatim where the notes have it; word_limit as digits ("" if none; convert character limits to roughly words/6 and say so in the title). from: "this_year" only when an official page shows this question for this intake or for the round that's open now; "last_year" when the page shows it for an earlier one. if the notes found no question at all, include one ${fallback.kind} titled "${fallback.title}" with prompt "${fallback.prompt}", word_limit "${fallback.limit}" and from "none". asks_for_writing: "no" only when an official page lists what to send with the application and there's nothing to write in it: then essays is empty.
 questions: what to ask the applicant before anything is written. an essay needs real moments, and only they know them. for each essay three to five when the fact sheet is thin, fewer when it holds most of what's needed, none when it holds it all; six at most over all the essays, the most useful first. essay: that essay's title. ask: one thing, at most 25 words, plain English for someone reading it on a phone in their second language, and about them, not about the school: something that happened and what they did, what changed because of it (a number if they have one), why this subject, what they want to do after. use what the fact sheet says, so it's easy to answer ("You kept the clinic's records for two years. What did you change that people still use?"). never ask for what the fact sheet already says, for something they'd have to look up, or about private matters (health, faith, politics, family troubles).${before.length ? ` they've been asked these already, so don't ask them again:\n${before.slice(0, 40).map((q) => `- ${q}`).join("\n")}\n` : ""}
 brief: use only facts from this fact sheet ("[disputed figure]" = unconfirmed, don't use):\n${sheetText}. why_this_program must name real, specific things from the notes; if the notes have none, say "research didn't find program specifics" instead of inventing.`,
       prompt: `what the application asks them to write:\n${question.text}\n\nresearch notes:\n${found.text}`,
@@ -353,8 +355,10 @@ brief: use only facts from this fact sheet ("[disputed figure]" = unconfirmed, d
     }
     const queued = toWrite.length;
 
-    // money before submitting: look for an application fee waiver (scholarships don't charge one)
-    if (!award)
+    // money before submitting: a letter asking for the fee to be waived, only where the school's own rules let somebody like
+    // them ask (lib/fee-waiver)
+    const { data: fee } = award ? { data: null } : await db.from("programs").select("app_fee_usd, fee_waiver").eq("id", program.id).maybeSingle();
+    if (fee && fee.app_fee_usd !== 0 && wayIn(fee.fee_waiver as string | null, { citizenship: profile.identity.citizenship }).way === "ask")
       await enqueue({
         userId: job.user_id,
         agent: "closer",
@@ -364,8 +368,8 @@ brief: use only facts from this fact sheet ("[disputed figure]" = unconfirmed, d
         parentJobId: job.id,
       });
     // referees: ask the applicant's recommenders in good time, with the deadline and what it's for
-    const refs = parseInt(plan.references_needed, 10) || 0;
-    if (refs > 0)
+    const refs = countOf(plan.references_needed);
+    if (refs)
       await enqueue({
         userId: job.user_id,
         agent: "closer",
@@ -385,7 +389,7 @@ brief: use only facts from this fact sheet ("[disputed figure]" = unconfirmed, d
       agentRunId: runId,
       reasoning: plan.brief.narrative,
       // the documents page and the per-application checklist (lib/doc-data) read these
-      context: { essays: plan.essays.length, drafting: queued, asked, prompts: ({ this_year: "yes", last_year: "last_cycle", none: "unknown" } as const)[current], references: refs, requirements: plan.other_requirements.slice(0, 12) },
+      context: { essays: plan.essays.length, drafting: queued, asked, prompts: ({ this_year: "yes", last_year: "last_cycle", none: "unknown" } as const)[current], references: refs, no_references: refs === 0, requirements: plan.other_requirements.slice(0, 12) },
     });
     // the documents this school needs that aren't on file yet: asked for by name, school and deadline
     await askForMissingDocs(job.user_id, applicationId).catch(() => {});

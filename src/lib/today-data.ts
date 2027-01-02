@@ -48,7 +48,7 @@ export async function loadToday(userId: string): Promise<{ task: Task | null; jo
       if (!n) continue;
       const { missing } = docCount(docChecklist(n, held));
       if (missing.length) {
-        appDoc = { appId: a.id, school: cleanSchool(a.programs!.schools.name), deadline: a.target_deadline, label: missing[0].label, missing: missing.length };
+        appDoc = { appId: a.id, school: cleanSchool(a.programs!.schools.name), deadline: a.target_deadline, label: missing[0].label, missing: missing.length, row: missing[0].id };
         break;
       }
     }

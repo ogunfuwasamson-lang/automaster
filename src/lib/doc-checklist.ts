@@ -3,6 +3,8 @@
 // we only ever asked in general. asked for by school and deadline, with what each one unlocks, they get done.
 // pure, so the application page, today's task and the notifications agree.
 
+import { refereesNeeded } from "@/lib/referees";
+
 export type RowState = "done" | "missing" | "agents" | "optional";
 
 export interface DocRow {
@@ -27,8 +29,10 @@ export interface AppNeeds {
   award: boolean; // a scholarship application rather than a degree
   testPolicy: string | null; // the programme's GRE/GMAT policy
   englishRoute: "test" | "waiver" | "undecided" | null;
-  references: number | null; // what the agents found the application asks for; null = not planned yet
-  refsRequested: number; // reference requests the agents have drafted or sent for this application
+  references: number | null; // how many letters the school's own pages ask for; null: no page said, or not planned yet
+  planned?: boolean; // the agents have read what this application asks for
+  refsRequested: number; // emails to referees that speak for this application, sent or waiting to be read
+  refsSent?: number; // the ones that have gone
   requirements: string[]; // "other requirements" from the agents' plan
 }
 
@@ -67,23 +71,30 @@ export function docChecklist(a: AppNeeds, h: HeldDocs): DocRow[] {
   if (grad && !a.award && a.testPolicy === "required")
     rows.push({ id: "admissions_test", label: "GRE or GMAT result", unlocks: "This programme requires it.", state: h.admissionsTest ? "done" : "missing", kind: "test_score", alt: { label: "Not taking one? Your agents can find similar programmes without it.", href: "/shortlist" } });
   // references: the school collects them from the referees; the agents ask the referees
-  const n = a.references ?? (grad ? 2 : 1);
+  const n = refereesNeeded(a.level, a.references);
   const uploaded = h.kinds.reference_letter ?? 0;
-  const refState: RowState = a.refsRequested >= n || uploaded >= n ? "done" : h.referees >= n ? "agents" : "missing";
-  rows.push({
+  const unsaid = a.references == null && !!a.planned; // they looked, and no page gives a number: good to have, and nothing waits for it
+  const refState: RowState = (a.refsSent ?? 0) >= n || uploaded >= n ? "done" : a.refsRequested >= n || h.referees >= n ? "agents" : unsaid ? "optional" : "missing";
+  if (n) rows.push({
     id: "references",
-    label: `${n} reference${n === 1 ? "" : "s"}`,
+    label: unsaid ? "References" : `${n} reference${n === 1 ? "" : "s"}`,
     unlocks: "Schools ask your referees directly. Your agents write to them for you, with the deadline.",
     state: refState,
     detail:
       refState === "done"
-        ? a.refsRequested
-          ? `Your agents have asked ${a.refsRequested} referee${a.refsRequested === 1 ? "" : "s"}.`
+        ? a.refsSent
+          ? `You've asked ${a.refsSent} ${a.refsSent === 1 ? "person" : "people"}.`
           : undefined
         : refState === "agents"
-          ? "Your referees are on file. Your agents ask them once the application is planned."
-          : `${h.referees ? `${h.referees} of ${n} on file. ` : ""}Add each referee's name and email.${a.references == null ? " Usually " + n + "; your agents confirm when they plan this application." : ""}`,
-    alt: refState === "missing" ? { label: "Add referees", href: "/profile?tab=details" } : undefined,
+          ? a.refsRequested >= n
+            ? `The ${n === 1 ? "email is" : "emails are"} written. Read ${n === 1 ? "it" : "them"}, and press send.`
+            : unsaid
+            ? "Your referees are on file, if this school asks for them."
+            : "Your referees are on file. Your agents ask them once the application is planned."
+          : unsaid
+            ? `Most schools ask for ${n === 1 ? "one" : "two"}. This one's pages don't say.`
+            : `${h.referees ? `${h.referees} of ${n} on file. ` : ""}Add each referee's name and email.${a.references == null ? " Usually " + n + "; your agents confirm when they plan this application." : ""}`,
+    alt: refState === "missing" || (unsaid && refState === "optional") ? { label: "Add referees", href: "/profile?tab=details" } : refState === "agents" && a.refsRequested >= n ? { label: "Open Messages", href: "/messages" } : undefined,
   });
   const reqs = a.requirements.join(" ").toLowerCase();
   if (/bank|financ|proof of funds|sponsor|affidavit/.test(reqs))

@@ -80,7 +80,7 @@ export async function loadHome(auth: Auth, o: { snooze: number | null; read?: st
   const items = turns.items.map(askOf).map((a): Ask => (a.kind === "offer" && pending && a.applicationId === pending.id ? { ...a, title: `Confirm your ${a.school!.short} offer`, body: "Add the letter, and your agents start on funding and your visa", action: "Add the letter", href: `/applications/${pending.id}#admission`, minutes: 2 } : a));
   // a paper a school needs before anything can be sent is theirs too, though no application has stopped for it yet
   const task = d.today?.task ?? null;
-  if (task?.id.startsWith("doc:") && !items.some((a) => a.applicationId === task.id.slice(4))) items.push(askOf(task));
+  if (task?.id.startsWith("doc:") && !items.some((a) => a.applicationId === task.id.slice(4) && (a.kind !== "referees" || task.href.endsWith("#references")))) items.push(askOf(task));
   const mine = soonestFirst(items);
   const asks = inOrder(mine[0] ?? null, mine.slice(1), d.decisions, today);
 

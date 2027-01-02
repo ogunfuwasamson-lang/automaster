@@ -14,7 +14,7 @@ export interface TodayInput {
   nextChapter: { id: string; title: string; open: number } | null; // the next quick chapter with questions left
   sharpenOpen?: number; // "sharpen your matches" questions left (lib/sharpen)
   // the application being prepared with the nearest deadline that's still missing documents (lib/doc-checklist)
-  appDoc?: { appId: string; school: string; deadline: string | null; label: string; missing: number } | null;
+  appDoc?: { appId: string; school: string; deadline: string | null; label: string; missing: number; row?: string } | null;
   essay?: { appId: string; school: string; count: number; deadline: string | null } | null; // an essay that waits for their answers (lib/essay-ask)
 }
 
@@ -90,6 +90,8 @@ export function todaysTask(i: TodayInput, today = new Date().toISOString().slice
   // a document a school needs before the agents can submit: named, with the school
   if (i.appDoc) {
     const d = i.appDoc;
+    // letters come from people, and they take weeks: nothing to photograph (lib/referees)
+    if (d.row === "references") return { id: `doc:${d.appId}`, title: `Name the people who can write your ${short(d.school)} ${/^1\b/.test(d.label) ? "reference" : "references"}`, why: "Letters take weeks, so ask early. Your agents write the emails, and you read each one before it goes.", minutes: 2, href: `/applications/${d.appId}#references`, cta: "Add them" };
     const what = inSentence(d.label);
     return { id: `doc:${d.appId}`, title: `Add your ${what} for ${short(d.school)}`, why: `Your agents can't submit without it${d.missing > 1 ? `, and ${d.missing - 1} more after it` : ""}. A photo from your phone works.`, minutes: 2, href: `/applications/${d.appId}#documents`, cta: "Add it" };
   }

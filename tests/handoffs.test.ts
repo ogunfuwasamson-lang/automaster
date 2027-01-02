@@ -163,7 +163,7 @@ describe("an application's remaining steps", () => {
     expect(planFor({ ...base, status: "submitted", attested: true, essayQuestions: 1 }).some((s) => s.key === "answers")).toBe(false);
   });
   it("hands the portal back to the applicant when the agents are stuck, and shows open questions first", () => {
-    const p = planFor({ ...base, status: "packet_approved", essaysApproved: 3, attested: true, runnerStatus: "needs_you", runnerNote: "a bot check on the sign-up page", openQuestions: 2, waiver: null });
+    const p = planFor({ ...base, status: "packet_approved", essaysApproved: 3, attested: true, runnerStatus: "needs_you", runnerNote: "a bot check on the sign-up page", openQuestions: 2, waiver: null, way: "ask" });
     expect(p.find((s) => s.state === "now")?.key).toBe("questions");
     expect(p.find((s) => s.key === "submit")).toMatchObject({ who: "you", detail: "a bot check on the sign-up page" });
     expect(p.find((s) => s.key === "waiver")?.state).toBe("next");

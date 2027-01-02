@@ -10,9 +10,12 @@ import { answerQuestion, openQuestions } from "@/lib/portal-questions";
 import { ESSAY } from "@/lib/essay-questions";
 import { essayFor } from "@/lib/school-name";
 import { cleanSchool } from "@/lib/match-rules";
+import { closes } from "@/lib/need-by";
+import { closingNext } from "@/lib/cards";
 import { kickoff } from "@/lib/kickoff";
 import { research } from "@/lib/research";
 import { runActions, seasonOverview } from "@/lib/assistant";
+import { addReferees } from "@/lib/referees-data";
 import { toAsk, type Ask } from "@/lib/ask";
 import { detailsBrief, type PortalDetails } from "@/lib/portal-fields";
 import { CHAPTERS, chapterStates, detailAsk, fieldFor, formReadiness, type Level } from "@/lib/profile-chapters";
@@ -29,6 +32,8 @@ export const TurnOut = z.object({
   mode: z.enum(["gaps", "stories", "answer", "wrap_up"]),
   // answers to the portal questions listed in the prompt, by id. skip = they said it doesn't apply / won't answer
   portal_answers: z.array(z.object({ id: z.string(), answer: z.string(), skip: z.boolean() })),
+  // people they've just named who can write for them (a lecturer, a manager). "" for what they didn't say
+  referees: z.array(z.object({ name: z.string(), email: z.string(), relationship: z.string(), organization: z.string(), title: z.string() })),
   // the question this reply asks, so it can be answered with a tap: a portal question's id (its own options are
   // used, exactly as the form words them), or "" with up to 8 short choices of your own for a question with clear
   // options. "" and [] when the reply asks nothing or the answer is open-ended.
@@ -79,8 +84,9 @@ how you sound:
 
 hard rules:
 - when your own question has a few clear answers (an intake, a degree level, yes or no, which of their programs), put them in choices (2 to 8, short) so they can tap one; leave choices empty for open questions.
+- say what a question is for: the school whose form or essay needs the answer, and the day it closes, both as given below ("Lakemoor's form asks for this, and it closes on 9 January"). when it's for every form, name the application that closes first. no school or date that isn't given.
 - never ask the same thing twice. if the transcript shows you asked it and they answered anything, it's closed. unclear answers ("depends", "any") go in notes, and the gap key in skipped_gaps.
-- when they name recommenders, set recommenders.count_lined_up and put names and roles in recommenders.notes.
+- when they name someone who can write a reference, put each person in referees, in their words, and set recommenders.count_lined_up. no email yet: ask for it, one person at a time. the agents write to that person, and the student reads the email before it goes. they can also add people on any of their applications.
 - never ask what the profile, the profile details or the documents already answer, in any wording: before every question, check all three. if something conflicts, confirm it once.
 - never ask for passport numbers, ID numbers, bank details, or passwords.
 - put the id of every application the reply is about in about, most pressing first: the app shows those as cards they can tap, so the reply needn't list what each one needs.
@@ -139,6 +145,10 @@ export async function interviewTurn(userId: string, sessionId: string, userText:
   // they asked for a chapter by name (the buttons in setup and on the profile do): that comes before the gaps
   const wantsChapter = !!asked && chapterNow.chapter?.chapter.id === asked.id;
 
+  const now = new Date().toISOString().slice(0, 10);
+  const by = (iso: string | null) => (closes(iso, now) ? ` (${closes(iso, now)})` : "");
+  const soonest = await closingNext(userId, now).catch(() => null);
+
   const prompt = `profile:
 ${profileBrief(profile, row?.target_term)}
 
@@ -148,10 +158,10 @@ ${detailsBrief(row?.portal_details as PortalDetails | null, "all") || "(none yet
 documents on file: ${(docs ?? []).map((d) => (d.extracted as { kind?: string } | null)?.kind ?? d.filename).join(", ") || "none"}
 
 portal questions the agents are waiting on (on the cards in the app; record an answer only if they give one here):
-${questions.filter((q) => q.field_type !== ESSAY).map((q) => `- [${q.id}] ${q.school ?? "a school"} asks: "${q.question}"${q.options.length ? ` (options: ${q.options.slice(0, 25).join(" / ")})` : ""}${q.field_type === "date" ? " (a date)" : ""}`).join("\n") || "(none)"}
+${questions.filter((q) => q.field_type !== ESSAY).map((q) => `- [${q.id}] ${q.school ? cleanSchool(q.school) : "a school"}${by(q.closes)} asks: "${q.question}"${q.options.length ? ` (options: ${q.options.slice(0, 25).join(" / ")})` : ""}${q.field_type === "date" ? " (a date)" : ""}`).join("\n") || "(none)"}
 
 what the agents need to hear before they write their essays (before any other story question: ask one at a time, as it stands or a little warmer, and record the answer in portal_answers. a short or vague answer gets one follow-up, "what happened next?" or "what changed?", and then it's recorded):
-${questions.filter((q) => q.field_type === ESSAY).map((q) => `- [${q.id}] for ${essayFor(cleanSchool(q.school ?? "")).replace(/^Y/, "y")}: "${q.question}"`).join("\n") || "(none)"}
+${questions.filter((q) => q.field_type === ESSAY).map((q) => `- [${q.id}] for ${essayFor(cleanSchool(q.school ?? "")).replace(/^Y/, "y")}${by(q.closes)}: "${q.question}"`).join("\n") || "(none)"}
 
 ${overview}
 
@@ -166,7 +176,7 @@ ${waiting || "(nothing: ask what they'd like their agents to do next, or offer t
 application profile (${formReadiness(details, level)}% ready for forms; the quick chapters are on cards). story chapter in progress: ${chapterNow.chapter ? `"${chapterNow.chapter.chapter.title}" (${chapterNow.chapter.done} of ${chapterNow.chapter.total} done)` : "(all done)"}
 ${chapterNow.questions.map((f) => `- [d:${f.key}] ${f.ask ?? f.label}${f.options?.length ? ` (options: ${f.options.join(" / ")})` : ""}${f.kind === "date" ? " (a date)" : ""}${f.hint ? ` (hint: ${f.hint})` : ""}`).join("\n") || "(nothing open)"}
 
-${wantsChapter ? `they asked to do the chapter "${chapterNow.chapter!.chapter.title}" now: ask its questions above, in order, starting with the first. leave the gaps below for after the chapter.\n\n` : asked ? `they asked for the chapter "${asked.title}": its questions are quick cards in the app (they'll see them above the reply box). say so in one line and offer the story questions or anything else.\n\n` : ""}gaps, highest priority first:
+${wantsChapter ? `they asked to do the chapter "${chapterNow.chapter!.chapter.title}" now: ask its questions above, in order, starting with the first. leave the gaps below for after the chapter.\n\n` : asked ? `they asked for the chapter "${asked.title}": its questions are quick cards in the app (they'll see them above the reply box). say so in one line and offer the story questions or anything else.\n\n` : ""}${soonest ? `the application of theirs that closes first: ${soonest.school}, which ${closes(soonest.closes, now)}.\n\n` : ""}gaps, highest priority first:
 ${gaps.map((g, i) => `${i + 1}. [${g.key}] ${g.ask}`).join("\n") || "(none: move to stories, or wrap up)"}
 
 conversation so far (oldest first):
@@ -236,6 +246,10 @@ ${userText ? `they just said: ${userText}` : transcript.length ? "they came back
     updated = await applyPatch(userId, patch, { actor: "agent:interviewer", label: "interview", agentRunId: runId });
   }
 
+  // people who can write for them go on file, not only in the notes: nobody could be written to from those
+  const people = output.referees ?? [];
+  const named = people.length ? await addReferees(userId, people, channel === "whatsapp" ? "whatsapp" : "chat").catch(() => null) : null;
+
   // what the reply asks, with the control that fits it
   const stillOpen = questions.filter((q) => !(output.portal_answers ?? []).some((a) => a.id === q.id));
   const portalQ = stillOpen.find((q) => q.id === output.asks_portal_question);
@@ -255,7 +269,7 @@ ${userText ? `they just said: ${userText}` : transcript.length ? "they came back
     action: "interview.turn",
     agentRunId: runId,
     channel: viaVoice ? "voice" : channel === "whatsapp" ? "whatsapp" : "text",
-    context: { sessionId, patched: patchKeys, mode: output.mode, light, portalAnswers: answered, chapterAnswers, lookup: output.lookup || null, actions: done },
+    context: { sessionId, patched: patchKeys, mode: output.mode, light, portalAnswers: answered, chapterAnswers, referees: named ? named.added + named.updated : 0, lookup: output.lookup || null, actions: done },
   });
 
   // the conversation is done: the agents start now, and whatever they still need becomes a notification

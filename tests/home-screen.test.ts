@@ -342,6 +342,12 @@ describe("what waits for them", () => {
   it("lists an essay to read and an interview to get ready for", () => {
     expect(homeTurns([w("a", { status: "preparing", runnerStatus: "idle", essaysApproved: 0, essaysReady: 2 }), w("b", { status: "interview", runnerStatus: "idle" })]).map((x) => x.title)).toEqual(["Read 2 essays for a University", "Get ready for your b University interview"]);
   });
+  it("asks once for the people who write references, for the soonest application that's short of them", () => {
+    const short = { need: 2, more: 2, sure: true };
+    const writing = { status: "preparing", runnerStatus: "idle", essaysApproved: 0, referees: short };
+    const items = homeTurns([w("a", { ...writing, closed: true }), w("b", writing), w("c", { ...writing, referees: { need: 1, more: 1, sure: false } })]).filter((x) => x.key.startsWith("referees"));
+    expect(items).toMatchObject([{ key: "referees:b", title: "Name two people for your references", body: "b University asks for two. Letters take weeks, so ask early", href: "/applications/b#references" }]);
+  });
   it("offers stop being a question once one is accepted", () => {
     expect(homeTurns([w("a", { status: "admitted" }), w("b", { status: "accepted" })])).toEqual([]);
   });

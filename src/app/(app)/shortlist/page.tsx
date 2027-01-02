@@ -38,7 +38,7 @@ export default async function Shortlist({ searchParams }: { searchParams: Promis
     userPlan(auth.user.id),
     auth.sb.from("events").select("context, created_at").eq("action", "recon.discovered").order("created_at", { ascending: false }).limit(6),
     auth.sb.from("profiles").select("profile").single(),
-    auth.sb.from("jobs").select("id").eq("agent", "recon").eq("task", "scholarships").in("status", ["queued", "running"]).limit(1),
+    auth.sb.from("jobs").select("id").in("agent", ["recon", "funding"]).in("task", ["scholarships", "awards"]).in("status", ["queued", "running"]).limit(1),
   ]);
   const prof = loadProfile(profRow?.profile);
   const finding = list.finding, lookingForAwards = !!looking?.length;

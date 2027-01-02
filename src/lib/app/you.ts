@@ -23,6 +23,7 @@ import { answerOf, questionFor } from "@/lib/profile-questions";
 import { CHAPTERS, chapterQuestions, chapterStates, formReadiness, skippedKeys, type Level } from "@/lib/profile-chapters";
 import type { DetailField, DetailKind, PortalDetails } from "@/lib/portal-fields";
 import { pushPrefs } from "@/lib/push-rules";
+import { lettersAsked } from "@/lib/referees-data";
 import { GROUP_SIZE, inviteUrl, referralCode, referralStats } from "@/lib/referrals";
 import { creditHistory } from "@/lib/wallet";
 import { whatsappState } from "@/lib/whatsapp-server";
@@ -31,13 +32,13 @@ import { loadTailoredCv } from "@/lib/tailored-cv";
 // the applicant's own things: documents, profile, credits, settings, saved logins, weekly reports
 
 export async function documentsView({ sb, user }: Auth) {
-  const [book, down, docsQ, appsQ, recsQ, askedQ] = await Promise.all([
+  const [book, down, docsQ, appsQ, recsQ, asked] = await Promise.all([
     schoolBook(sb),
     aiDown().catch(() => false),
     sb.from("documents").select("id, kind, filename, status, mime_type, extracted, created_at").order("created_at", { ascending: false }).limit(200),
     sb.from("applications").select("id, target_deadline, programs(name, degree, schools(id, name, city, country))").in("status", ["preparing", "ready_for_review", "packet_approved"]).order("target_deadline", { ascending: true, nullsFirst: false }).limit(12),
     sb.from("recommenders").select("id, name, email").not("email", "is", null).order("created_at"),
-    sb.from("messages").select("id, to_email, status, sent_at, thread_id, threads!inner(application_id)").eq("purpose", "reference_request").eq("direction", "out").order("created_at", { ascending: false }).limit(200),
+    lettersAsked(user.id).catch(() => []),
   ]);
   const docs = (docsQ.data ?? []) as { id: string; kind: string; filename: string; status: string; mime_type: string | null; extracted: Record<string, unknown> | null; created_at: string }[];
   const apps = (appsQ.data ?? []) as unknown as { id: string; target_deadline: string | null; programs: { name: string; schools: { id: string; name: string; city: string | null; country: string | null } } }[];
@@ -52,7 +53,6 @@ export async function documentsView({ sb, user }: Auth) {
     }
   // and a referee who was asked and has gone quiet
   const letters = docs.filter((d) => d.kind === "reference_letter" && d.status === "extracted").map((d) => JSON.stringify(d.extracted ?? ""));
-  const asked = (askedQ.data ?? []) as unknown as Asked[];
   const talks = [...new Set(asked.filter((m) => m.status === "sent").map((m) => m.thread_id))];
   const { data: replies } = talks.length ? await sb.from("messages").select("thread_id").eq("direction", "in").in("thread_id", talks).limit(500) : { data: [] };
   const quiet = toRemind((recsQ.data ?? []) as Referee[], asked, new Map(apps.map((a) => [a.id, a.target_deadline])), letters, new Set((replies ?? []).map((m) => m.thread_id as string)));
@@ -139,7 +139,8 @@ export function toldIn(titles: string[], drafts: { essay: string; stories: strin
   return out;
 }
 
-type Asked = { id: string; to_email: string | null; status: string; sent_at: string | null; thread_id: string; threads: { application_id: string | null } | null };
+// apps: the applications one email speaks for (lib/referees-data)
+type Asked = { id: string; to_email: string | null; status: string; sent_at: string | null; thread_id: string; apps: string[] };
 // where each referee's letter stands: asked when, by how many schools, whether it's here, and a reminder waiting for a yes
 export function letterOf(r: { name: string; email: string | null }, asked: Asked[], going: Set<string>, letters: string[]) {
   const last = r.name.toLowerCase().split(/\s+/).at(-1) ?? "";
@@ -150,7 +151,7 @@ export function letterOf(r: { name: string; email: string | null }, asked: Asked
   return {
     in: held,
     asked: sent.map((m) => m.sent_at!).sort().at(-1) ?? null,
-    schools: new Set(sent.map((m) => m.threads?.application_id).filter((x) => x && going.has(x))).size,
+    schools: new Set(sent.flatMap((m) => m.apps).filter((x) => going.has(x))).size,
     talk: (sent[0] ?? mine[0])?.thread_id ?? null,
     draft: mine.find((m) => m.status === "draft")?.id ?? null,
   };
@@ -164,10 +165,10 @@ export function toRemind(referees: Referee[], asked: Asked[], going: Map<string,
   return referees.flatMap((r) => {
     if (!r.email || letterOf(r, asked, new Set(going.keys()), letters)?.in) return [];
     const mine = asked
-      .filter((m) => m.status === "sent" && m.sent_at && m.to_email?.toLowerCase() === r.email!.toLowerCase() && going.has(m.threads?.application_id ?? "") && !answered.has(m.thread_id))
+      .filter((m) => m.status === "sent" && m.sent_at && m.to_email?.toLowerCase() === r.email!.toLowerCase() && m.apps.some((x) => going.has(x)) && !answered.has(m.thread_id))
       .sort((a, b) => b.sent_at!.localeCompare(a.sent_at!));
     if (!mine.length || now - Date.parse(mine[0].sent_at!) < QUIET_DAYS * 86_400_000) return [];
-    const theirs = [...new Set(mine.map((m) => m.threads!.application_id!))];
+    const theirs = [...new Set(mine.flatMap((m) => m.apps).filter((x) => going.has(x)))];
     return [{
       id: `reference-${r.id}`,
       kind: "reference_letter",
@@ -220,7 +221,7 @@ export async function profileView({ sb, user }: Auth) {
     schoolBook(sb),
     sb.from("events").select("application_id, context, artifact_versions(artifact_id, artifacts(current_version))").in("action", ["artifact.drafted", "artifact.revised"]).order("created_at", { ascending: false }).limit(300),
     sb.from("applications").select("id, status, programs(schools(id, name, city, country))").neq("status", "dropped").limit(500),
-    sb.from("messages").select("id, to_email, status, sent_at, thread_id, threads!inner(application_id)").eq("purpose", "reference_request").eq("direction", "out").order("created_at", { ascending: false }).limit(200),
+    lettersAsked(user.id).catch(() => []),
     sb.from("documents").select("extracted").eq("kind", "reference_letter").eq("status", "extracted").limit(20),
     // what the agents have learned about how they like things (never what's learned across people)
     admin().from("lessons").select("id, agent, text").eq("scope", "user").eq("user_id", user.id).eq("status", "active").order("created_at", { ascending: false }).limit(60),
@@ -278,7 +279,7 @@ export async function profileView({ sb, user }: Auth) {
       }),
     })),
     details: { you: YOU.map((k) => field(basicField(k)!, d)), reach: REACH.map((k) => field(basicField(k)!, d)) },
-    referees: (recs.data ?? []).map((r) => ({ id: r.id as string, name: r.name as string, email: (r.email as string | null) ?? null, title: (r.title as string | null) ?? null, organization: (r.organization as string | null) ?? null, relationship: (r.relationship as string | null) ?? null, phone: (r.phone as string | null) ?? null, letter: letterOf({ name: r.name as string, email: (r.email as string | null) ?? null }, (asked.data ?? []) as unknown as Asked[], open, held) })),
+    referees: (recs.data ?? []).map((r) => ({ id: r.id as string, name: r.name as string, email: (r.email as string | null) ?? null, title: (r.title as string | null) ?? null, organization: (r.organization as string | null) ?? null, relationship: (r.relationship as string | null) ?? null, phone: (r.phone as string | null) ?? null, letter: letterOf({ name: r.name as string, email: (r.email as string | null) ?? null }, asked, open, held) })),
     chapters: chapterStates(d, level).map((s) => ({ id: s.chapter.id, title: s.chapter.title, blurb: s.chapter.blurb, style: s.chapter.style, done: s.done, total: s.total })),
     gaps: gaps.slice(0, 6).map((g) => ({ key: g.key, ask: questionFor(g.key, level)?.ask ?? g.ask })),
     questions: questionsOf(p, gaps.map((g) => g.key)),

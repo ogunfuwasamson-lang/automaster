@@ -14,11 +14,12 @@ export async function POST() {
     .from("jobs")
     .select("id", { count: "exact", head: true })
     .eq("user_id", auth.user.id)
-    .eq("agent", "recon")
-    .eq("task", "scholarships")
+    .in("task", ["scholarships", "awards"])
+    .in("agent", ["recon", "funding"])
     .in("status", ["queued", "running"]);
   if (count) return NextResponse.json({ error: "already hunting" }, { status: 409 });
-  await enqueue({ userId: auth.user.id, agent: "recon", task: "scholarships" });
+  // the checked catalogue first, which takes seconds and no model. it asks for a wider search itself when it finds too little
+  await enqueue({ userId: auth.user.id, agent: "funding", task: "awards" });
   after(() => drain("inline-scholarships", 1).catch(() => {}));
   return NextResponse.json({ ok: true });
 }

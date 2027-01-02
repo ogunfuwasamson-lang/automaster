@@ -5,6 +5,9 @@ import { admin } from "@/lib/supabase/admin";
 import { runStructured } from "@/lib/llm";
 import { safeFetch } from "@/lib/net-guard";
 import { aiDown } from "@/lib/ai-health";
+import { awardsDone, enough, fromCatalogue, searchedLately } from "@/lib/award-search";
+import { getProfile } from "@/lib/profile-store";
+import { enqueue } from "@/lib/queue";
 import { needsExpert, nextCheckAt, quoteOnPage, readable, robotsAllows, statusFor, textHash, verifiedChanges, type Proposal } from "@/lib/funding-check";
 
 // the funding catalog's quarterly recheck (founder's call, 4 dec 2026). the catalog is collected from official sources
@@ -193,6 +196,15 @@ export const funding: Record<string, Handler> = {
   },
 
   // one record, read again on its source page
+  // one student's scholarships, from the catalogue and with no model. the web is searched only when it finds too little
+  // (lib/award-search)
+  "funding.awards": async (job) => {
+    const found = await fromCatalogue(job.user_id, await getProfile(job.user_id));
+    if (enough(found) || (await searchedLately(job.user_id))) return awardsDone(job.user_id, found);
+    await enqueue({ userId: job.user_id, agent: "recon", task: "scholarships", idempotencyKey: `scholarships:${job.user_id}:${new Date().toISOString().slice(0, 10)}`, parentJobId: job.id });
+    return { catalog: found.length, searching: true };
+  },
+
   "funding.recheck": async (job) => {
     const db = admin();
     const id = String(job.payload.id ?? "");
