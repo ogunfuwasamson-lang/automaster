@@ -1,566 +1,109 @@
-import Link from "next/link";
-import { calledFrom } from "@/lib/names";
-import { redirect } from "next/navigation";
-import {
-  ArrowRight,
-  Banknote,
-  Compass,
-  Globe,
-  Inbox,
-  Mail,
-  PenLine,
-  Search,
-  ShieldCheck,
-  Sparkles,
-  UserRound,
-  CalendarCheck,
-  Plane,
-  Stamp,
-  MapPin,
-  HandCoins,
-  Mic,
-  ShieldAlert,
-} from "lucide-react";
-import { requireUser } from "@/lib/supabase/server";
-import { userPlan } from "@/lib/budget";
-import { loadProfile } from "@/lib/profile";
-import { describe, actorLabel } from "@/lib/activity";
-import { Decisions, type Decision } from "@/components/decisions";
-import { daysUntil, sentence } from "@/components/ui/status";
-import { Card, Notice, Empty } from "@/components/ui/page";
-import { ButtonLink } from "@/components/ui/button";
-import { Stagger, Rise } from "@/components/motion/reveal";
-import { DeadlineCard } from "@/components/home/deadline-card";
-import { AskBox } from "@/components/home/ask-box";
-import { CampusInk } from "@/components/landing/campus-ink";
-import { AppList, SchoolTile, type AppRow } from "@/components/home/app-list";
-import { StopButton, RetryRunner } from "./controls";
-import { ShortlistProgress, type ShortlistRun } from "@/components/home/shortlist-progress";
-import { openQuestions } from "@/lib/portal-questions";
-import { firstThing, waitingList, type WaitItem } from "@/lib/waiting";
-import { turnOf } from "@/lib/who-next";
-import { aiStatus } from "@/lib/ai-health";
-import { ourSide } from "@/lib/portal-progress";
-import { LocalTime } from "@/components/ui/local-time";
-import { ReportButton, ReportCard, WeeklyReportDialog, type WeeklyReport } from "@/components/home/weekly-report";
 import { Suspense } from "react";
 import { cookies } from "next/headers";
-import { dashboardNudge } from "@/lib/nudge";
+import { redirect } from "next/navigation";
+import Link from "next/link";
+import { requireUser } from "@/lib/supabase/server";
+import { loadHome } from "@/lib/home-data";
+import { homeScreen, type Note } from "@/lib/home-screen";
+import { HomeHero, Pass } from "@/components/home/hero";
+import { Part, Road } from "@/components/home/parts";
+import { FindQuestion, HomeCount } from "@/components/home/act";
+import { WeeklyReportDialog, type WeeklyReport } from "@/components/home/weekly-report";
 import { NudgeCard } from "@/components/billing/nudge-card";
-import { UpgradeLink } from "@/components/billing/pay";
-import { billingState } from "@/lib/billing";
-import { NewForYou, type FreshAward, type FreshProgram } from "@/components/home/new-for-you";
-import { TodayCard } from "@/components/home/today-card";
-import { JourneyMap } from "@/components/home/journey-map";
-import { loadToday } from "@/lib/today-data";
-import { calendarAccount, gcalReady } from "@/lib/gcal";
-import { WhatsAppChannel } from "@/components/growth/whatsapp-channel";
-import { MovePanel } from "@/components/move/move-panel";
-import { AppsLine } from "@/components/move/apps-line";
-import { cleanSchool } from "@/lib/match-rules";
+import { AutoRefresh } from "@/app/(app)/shortlist/controls";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Home" };
 
-type Prog = { name: string; schools: { name: string; country: string | null } };
-type Art = { kind: string; current_version: number; artifact_versions: { version: number; user_approved_at: string | null }[] };
-const NOT_ESSAYS = ["strategy", "fee_plan", "funding_plan", "video_or_interview"];
+type Search = { calendar?: string; dates?: string; decide?: string };
 
-const ACTOR_ICON: Record<string, [typeof Mail, string]> = {
-  inbox: [Mail, "text-neutral-700 bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300"],
-  writer: [PenLine, "text-neutral-700 bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300"],
-  redteam: [ShieldCheck, "text-neutral-700 bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300"],
-  runner: [Globe, "text-neutral-700 bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300"],
-  recon: [Search, "text-neutral-700 bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300"],
-  strategist: [Compass, "text-neutral-700 bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300"],
-  closer: [Banknote, "text-neutral-700 bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300"],
-  you: [UserRound, "text-neutral-600 bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300"],
-  // after an admission
-  planner: [CalendarCheck, "text-neutral-700 bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300"],
-  travel: [Plane, "text-neutral-700 bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300"],
-  visa: [Stamp, "text-neutral-700 bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300"],
-  city: [MapPin, "text-neutral-700 bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300"],
-  sponsor: [HandCoins, "text-neutral-700 bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300"],
-  practice: [Mic, "text-neutral-700 bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300"],
-  scam: [ShieldAlert, "text-neutral-700 bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300"],
-};
+// back from Google after connecting their calendar
+const calendarNote = (sp: Search): Note | null =>
+  sp.calendar === "connected"
+    ? { tone: "go", text: `Google Calendar is connected. Your ${Number(sp.dates) > 0 ? `${Number(sp.dates)} ` : ""}dates are going on it now, with reminders a week, two days and a day before.` }
+    : sp.calendar === "declined"
+      ? { text: "Nothing was added to your calendar. You can connect it any time in Settings." }
+      : sp.calendar === "error" || sp.calendar === "expired"
+        ? { tone: "stop", text: "Google Calendar didn't connect. Try again from Settings." }
+        : null;
 
-function when(iso: string) {
-  const d = new Date(iso);
-  const mins = Math.round((Date.now() - d.getTime()) / 60_000);
-  if (mins < 1) return "just now";
-  if (mins < 60) return `${mins} min ago`;
-  if (mins < 24 * 60) return `${Math.round(mins / 60)} h ago`;
-  return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
-}
+const TONE = { go: "bg-go/12 text-go", stop: "bg-stop/10 text-stop", plain: "bg-soft text-foreground" };
 
-// what the agents found in the last day, and how much is still to come on later mornings (lib/drop)
-async function loadFresh(sb: NonNullable<Awaited<ReturnType<typeof requireUser>>>["sb"]): Promise<{ programs: FreshProgram[]; awards: FreshAward[]; upcoming: number }> {
-  const since = new Date(Date.now() - 24 * 3600_000).toISOString();
-  const [{ data: apps }, awardsQ, { count: upcoming }] = await Promise.all([
-    sb.from("applications").select("id, fit_score, target_deadline, created_at, programs(name, degree, schools(name, country))").gte("created_at", since).in("status", ["shortlisted", "researching", "preparing"]).order("fit_score", { ascending: false, nullsFirst: false }).limit(12),
-    sb.from("user_funding").select("id, created_at, funding_opportunities(name, amount_note, deadline)").gte("created_at", since).limit(40),
-    sb.from("jobs").select("id", { count: "exact", head: true }).eq("agent", "recon").eq("task", "research_program").eq("status", "queued").gt("run_at", new Date(Date.now() + 15 * 60_000).toISOString()),
-  ]);
-  const programs = ((apps ?? []) as unknown as { id: string; fit_score: number | null; target_deadline: string | null; programs: { name: string; degree: string | null; schools: { name: string; country: string | null } } | null }[])
-    .filter((a) => a.programs && a.programs.degree !== "Scholarship")
-    .map((a) => ({ id: a.id, school: cleanSchool(a.programs!.schools.name), program: a.programs!.name.split(" (")[0], country: a.programs!.schools.country, deadline: a.target_deadline, fit: a.fit_score == null ? null : Number(a.fit_score) }));
-  const awards = ((awardsQ.error ? [] : awardsQ.data ?? []) as unknown as { id: string; funding_opportunities: { name: string; amount_note: string | null; deadline: string | null } | null }[])
-    .filter((a) => a.funding_opportunities)
-    .map((a) => ({ id: a.id, name: a.funding_opportunities!.name, amount: a.funding_opportunities!.amount_note, deadline: a.funding_opportunities!.deadline }));
-  return { programs, awards, upcoming: upcoming ?? 0 };
-}
-
-// what's waiting on them, each with one button
-function WaitRows({ items }: { items: WaitItem[] }) {
-  return (
-    <ul className="divide-y divide-dashed divide-line rounded-2xl border border-line">
-      {items.map((w) => (
-        <li key={w.key} className="flex items-center gap-3 p-3.5">
-          {/* the school's tile only where there's room for it */}
-          <span className="hidden shrink-0 sm:block">{w.school ? <SchoolTile name={w.school} size="sm" /> : <span className={`ml-1 block size-2 rounded-full ${w.urgent ? "bg-signal" : "bg-neutral-300 dark:bg-neutral-600"}`} aria-hidden />}</span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-sm font-bold leading-snug">{w.title}</span>
-            {w.body && <span className="mt-0.5 line-clamp-2 block text-[13px] leading-snug text-muted">{w.body}</span>}
-          </span>
-          {/* the dark button is the first task's; these are the next ones */}
-          <ButtonLink href={w.href} size="sm" variant="secondary" className="shrink-0">
-            {w.action}
-          </ButtonLink>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function greeting() {
-  // the server runs in UTC; most applicants are a few hours either side, so keep it broad
-  const h = new Date().getUTCHours() + 1;
-  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
-}
-
-// the shortlist run in progress, if any: the latest planner job and the recon jobs queued since
-async function loadShortlistRun(sb: NonNullable<Awaited<ReturnType<typeof requireUser>>>["sb"]): Promise<ShortlistRun | null> {
-  const { data: jobs } = await sb.from("jobs").select("task, status, created_at, run_at, result").eq("agent", "recon").neq("task", "scholarships").order("created_at", { ascending: false }).limit(80);
-  const soon = new Date(Date.now() + 15 * 60_000).toISOString();
-  // research waiting for a later morning (lib/drop) isn't part of today's run
-  const list = ((jobs ?? []) as { task: string; status: string; created_at: string; run_at: string; result: { regions?: string[] } | null }[]).filter((j) => j.status !== "queued" || j.run_at <= soon);
-  const plan = list.find((j) => j.task === "discover");
-  if (!plan) return null;
-  const run = list.filter((j) => j.created_at >= plan.created_at);
-  const open = (j: { status: string }) => j.status === "queued" || j.status === "running";
-  if (!run.some(open)) return null;
-  const regionJobs = run.filter((j) => j.task === "discover_region");
-  const programs = run.filter((j) => j.task === "research_program");
-  return {
-    planning: open(plan),
-    regions: plan.result?.regions?.length ?? (regionJobs.length || 1),
-    regionsLeft: regionJobs.filter(open).length,
-    programsTotal: programs.length,
-    programsDone: programs.filter((j) => !open(j)).length,
-  };
-}
-
-export default async function Dashboard({ searchParams }: { searchParams: Promise<{ calendar?: string; dates?: string }> }) {
+// the signed-in home page. what it says at each stage is lib/home-screen; the facts come from lib/home-data
+export default async function Dashboard({ searchParams }: { searchParams: Promise<Search> }) {
   const sp = await searchParams;
   const auth = await requireUser();
   if (!auth) return null;
-  const { sb, user } = auth;
-  const { plan } = await userPlan(user.id);
+  const jar = await cookies();
+  const snooze = Number(jar.get("iw_nudge_snooze")?.value) || null;
+  const { input, nudge, weekly } = await loadHome(auth, { snooze, read: jar.get("iw_report_seen")?.value ?? null, notice: calendarNote(sp) });
+  if (input.stage === "setup") redirect("/onboarding");
+  const s = homeScreen(input);
+  const side = s.parts.find((p) => p.slot === "side") ?? null;
+  const wide = s.parts.filter((p) => p.slot === "wide");
+  const thirds = s.parts.filter((p) => p.slot === "third");
 
-  const [
-    { data: prof },
-    { count: docCount },
-    { data: approvals },
-    { data: apps },
-    { data: drafts },
-    { data: outgoing },
-    { count: draftMails },
-    { data: events },
-    { data: cords },
-    { data: waitingJobs },
-    { count: working },
-  ] = await Promise.all([
-    sb.from("profiles").select("profile, portal_details, is_admin").single(),
-    sb.from("documents").select("id", { count: "exact", head: true }),
-    sb.from("approvals").select("id, title, kind, summary, payload").eq("status", "pending").order("urgency", { ascending: false }).limit(12),
-    sb
-      .from("applications")
-      .select("id, status, target_deadline, attested_at, runner_status, runner_note, reason:runner_state->>reason, phoneRefused:runner_state->>phoneRefused, resting:runner_state->>resting, programs(name, app_fee_usd, schools(name, country)), artifacts(kind, current_version, artifact_versions(version, user_approved_at))")
-      .not("status", "in", "(researching,dropped,withdrawn)")
-      .order("target_deadline", { ascending: true, nullsFirst: false }),
-    sb.from("events").select("id, application_id, context, created_at").eq("action", "artifact.ready_for_user").order("created_at", { ascending: false }).limit(4),
-    sb.from("messages").select("id, subject, to_email, send_after").eq("status", "scheduled").order("send_after"),
-    sb.from("messages").select("id", { count: "exact", head: true }).eq("direction", "out").in("status", ["draft", "pending_approval", "failed"]),
-    sb.from("events").select("id, actor, action, created_at, context").not("action", "like", "guard.%").order("created_at", { ascending: false }).limit(8),
-    sb.from("ripcords").select("id").eq("active", true).eq("scope_kind", "all").limit(1),
-    sb.from("jobs").select("last_error").eq("status", "queued").or('last_error.ilike."budget:%",last_error.ilike."hold:%"').limit(500),
-    // what the agents are doing now: running, or due now (not work parked for a later day)
-    sb.from("jobs").select("id", { count: "exact", head: true }).in("status", ["queued", "running"]).lte("run_at", new Date().toISOString()),
-  ]);
-
-  const [shortlistRun, fresh, today, ai] = await Promise.all([
-    loadShortlistRun(sb),
-    loadFresh(sb).catch(() => ({ programs: [], awards: [], upcoming: 0 })),
-    loadToday(user.id).catch(() => null),
-    aiStatus().catch(() => ({ down: false, since: null })),
-  ]);
-  const move = today?.move ?? null;
-  const setupQ = await sb.from("notifications").select("id, title, body, href, action_label, urgent, dedupe_key").eq("kind", "setup").is("resolved_at", null).order("urgent", { ascending: false }).limit(6);
-  // the calendar ask isn't something waiting on them: the deadline card offers it, the bell and one email carry it
-  const setupTodo = setupQ.error ? [] : (setupQ.data ?? []).filter((n) => n.dedupe_key !== "calendar:connect");
-  // follow-ups from school emails: events coming up, and forms the agents are doing or need help with
-  const upQ = await sb.from("followups").select("id, title, school, kind, status, event_start, deadline, url, why, result_note, application_id").or(`event_start.gte.${new Date().toISOString()},status.in.(queued,working,needs_you)`).order("event_start", { ascending: true, nullsFirst: false }).limit(6);
-  const upcoming = upQ.error ? [] : (upQ.data ?? []);
-  const { data: weekly } = await sb.from("digests").select("id, content, created_at").eq("content->>kind", "weekly").order("created_at", { ascending: false }).limit(1).maybeSingle();
-  const report = weekly && (weekly.content as { kind?: string }).kind === "weekly" ? weekly : null;
-  const unreadQ = await sb.from("messages").select("id", { count: "exact", head: true }).eq("direction", "in").is("read_at", null);
-  const unread = unreadQ.error ? 0 : (unreadQ.count ?? 0);
-  const p = loadProfile(prof?.profile);
-  if (!p.goals.study_level && !docCount && !apps?.length) redirect("/onboarding");
-
-  // the name they asked to be called on forms wins; otherwise the first word of their name
-  const first = calledFrom(prof?.portal_details, p.identity.full_name, p.identity.citizenship) ?? "";
-  const paused = !!cords?.length;
-  // work waiting: for a submission credit (free accounts), for next month's research, for a check by the team (one
-  // application past its ceiling), or on the monthly backstop (lib/credit-rules)
-  const waitingErr = (waitingJobs ?? []).map((j) => String(j.last_error ?? ""));
-  const forCredit = (e: string) => /^budget: (the agents|starter|this month's free allowance)/.test(e);
-  const lockedWait = waitingErr.filter(forCredit).length;
-  const researchWait = waitingErr.filter((e) => e.startsWith("budget: this month's programme research")).length;
-  const ceilingWait = waitingErr.filter((e) => e.startsWith("budget: this application is waiting")).length;
-  const parked = waitingErr.filter((e) => e.startsWith("budget:") && !forCredit(e) && !e.startsWith("budget: this month's programme research") && !e.startsWith("budget: this application is waiting")).length;
-  const heldToday = waitingErr.filter((e) => e.startsWith("hold: busy")).length;
-  const list = apps ?? [];
-  const isAdmin = !!(prof as { is_admin?: boolean } | null)?.is_admin;
-  const pending = (approvals ?? []) as Decision[];
-  const schoolOf = (a: (typeof list)[number]) => cleanSchool((a.programs as unknown as Prog).schools.name);
-  const essaysOf = (a: (typeof list)[number]) => {
-    const essays = ((a.artifacts ?? []) as unknown as Art[]).filter((x) => !NOT_ESSAYS.includes(x.kind));
-    return { total: essays.length, done: essays.filter((x) => x.artifact_versions.find((v) => v.version === x.current_version)?.user_approved_at).length };
-  };
-  // stops on our side: the operator has them; the applicant sees "Ivyward on it", not a task
-  const view = (a: (typeof list)[number]) => ({ status: a.status, runnerStatus: a.runner_status, reason: (a as { reason?: string | null }).reason ?? null, note: a.runner_note });
-  const oursIds = new Set(list.filter((a) => ourSide(view(a))).map((a) => a.id));
-  const asks = await openQuestions(auth.user.id).catch(() => []);
-  const asked = new Map<string, number>();
-  for (const q of asks) if (q.application_id) asked.set(q.application_id, (asked.get(q.application_id) ?? 0) + 1);
-  // the one list of what's waiting on the applicant, each with one button
-  const waiting: WaitItem[] = waitingList(
-    list.map((a) => {
-      const e = essaysOf(a);
-      return { id: a.id, school: schoolOf(a), status: a.status, runnerStatus: a.runner_status, reason: (a as { reason?: string | null }).reason ?? null, phoneRefused: (a as { phoneRefused?: string | null }).phoneRefused === "true", note: a.runner_note, essaysTotal: e.total, essaysApproved: e.done, attested: !!(a as { attested_at?: string | null }).attested_at, fee: (a.programs as unknown as { app_fee_usd?: number | null }).app_fee_usd ?? null, questions: asked.get(a.id) ?? 0 };
-    }),
-    setupTodo,
-  );
-  // new drafts on applications that aren't already on the list
-  for (const d of drafts ?? []) {
-    const a = list.find((x) => x.id === d.application_id);
-    if (!a || waiting.some((w) => w.key.endsWith(`:${a.id}`))) continue;
-    waiting.push({ key: `draft:${a.id}`, school: schoolOf(a), title: `Read a new draft for ${schoolOf(a)}: ${(d.context as { title?: string })?.title ?? "essay"}`, body: `Ready ${when(d.created_at)}`, href: `/applications/${a.id}#essays`, action: "Read" });
-  }
-  const waitingIds = new Set(waiting.map((w) => w.key.split(":")[1]));
-  const needsCount = pending.length + waiting.length;
-  // the screen opens with one thing to do; the rest of the list follows it
-  const lead = move?.plan ? { task: null, rest: waiting } : firstThing(waiting, today?.task ?? null);
-
-  const rows: AppRow[] = list
-    .filter((a) => a.status !== "rejected")
-    .map((a) => {
-      const pr = a.programs as unknown as Prog;
-      const essays = ((a.artifacts ?? []) as unknown as Art[]).filter((x) => !NOT_ESSAYS.includes(x.kind));
-      const done = essays.filter((x) => x.artifact_versions.find((v) => v.version === x.current_version)?.user_approved_at).length;
-      const isStuck = waitingIds.has(a.id) && a.status === "packet_approved";
-      return {
-        id: a.id,
-        school: cleanSchool(pr.schools.name),
-        program: pr.name,
-        status: a.status,
-        turn: turnOf({ ...view(a), essaysTotal: essays.length, essaysApproved: done, essaysReady: a.status === "preparing" && (drafts ?? []).some((d) => d.application_id === a.id) ? Math.max(0, essays.length - done) : 0, closed: !!a.target_deadline && (daysUntil(a.target_deadline) ?? 0) < 0 }),
-        deadline: a.target_deadline,
-        days: daysUntil(a.target_deadline),
-        done,
-        total: essays.length,
-        group: isStuck || a.status === "ready_for_review" ? "needs" : a.status === "preparing" ? "writing" : a.status === "packet_approved" ? "signed" : "other",
-      };
-    });
-
-  const next = list.find((a) => (daysUntil(a.target_deadline) ?? -1) >= 0 && ["shortlisted", "preparing", "ready_for_review", "packet_approved"].includes(a.status));
-  const nextDays = next ? daysUntil(next.target_deadline) : null;
-  // deadlines still to come on the list, and whether they're on google calendar (null: calendar isn't set up here)
-  const dated = list.filter((a) => (daysUntil(a.target_deadline) ?? -1) >= 0 && ["shortlisted", "preparing", "ready_for_review", "packet_approved"].includes(a.status)).length;
-  const calendar = gcalReady() && dated ? { on: !!(await calendarAccount(user.id).catch(() => null)), dates: dated } : null;
-  const calNotice = sp.calendar === "connected" ? `Google Calendar connected. Ivyward is adding your ${Number(sp.dates) > 0 ? `${Number(sp.dates)} ` : ""}dates now, each with reminders a week, two days and a day before.` : sp.calendar === "declined" ? "You cancelled on Google's screen, so nothing was connected." : sp.calendar === "error" || sp.calendar === "expired" ? "Couldn't connect Google Calendar. Try again." : null;
-  const snooze = Number((await cookies()).get("iw_nudge_snooze")?.value) || null;
-  const payNudge = await dashboardNudge(user.id, snooze).catch(() => null);
-  // "Upgrade" on the limit notice opens the payment page itself: a pack where packs are sold, Pro elsewhere
-  const payKind: "pack" | "pro" = parked && plan.id === "free" ? ((await billingState(user.id).catch(() => null))?.pricing.model === "pack" ? "pack" : "pro") : "pro";
-
+  // on a computer: the opening with the list beside it, the schools right across, then up to three in a row, the same
+  // height. on a phone the same things follow each other
   return (
-    <Stagger className="relative space-y-6">
-      {report && (
+    <div className="lg:grid lg:grid-cols-6 lg:gap-x-5 lg:gap-y-8">
+      <HomeCount n={s.count} />
+      <FindQuestion id={sp.decide ?? null} />
+      {s.finding && <AutoRefresh every={30_000} />}
+      {weekly && (
         <Suspense>
-          <WeeklyReportDialog id={report.id} r={report.content as WeeklyReport} />
+          <WeeklyReportDialog id={weekly.id as string} r={weekly.content as WeeklyReport} />
         </Suspense>
       )}
-      <CampusInk className="pointer-events-none absolute -top-10 left-1/2 hidden h-[420px] w-screen max-w-none -translate-x-1/2 opacity-50 sm:block" />
-      <Rise>
-        <header className="relative flex flex-wrap items-end justify-between gap-x-6 gap-y-3 sm:pt-2">
-          <div className="min-w-0">
-            <h1 className="text-[30px] leading-[1.08] sm:text-[44px]">
-              {greeting()}
-              {first ? `, ${first}` : ""}.
-            </h1>
-            <p className="mt-1.5 text-[15px] text-muted sm:text-[16px]">
-              {move?.plan?.accepted && move.plan.countdown && move.plan.countdown.days >= 0
-                ? `${move.plan.countdown.label} in ${move.plan.countdown.days} day${move.plan.countdown.days === 1 ? "" : "s"}. ${move.plan.status.text}`
-                : move?.plan && !move.plan.accepted
-                  ? "You have an offer to answer. Your agents compared them for you."
-                  : next && nextDays !== null
-                    ? `${cleanSchool((next.programs as unknown as Prog).schools.name).split(",")[0]} closes ${nextDays === 0 ? "today" : `in ${nextDays} day${nextDays === 1 ? "" : "s"}`}.`
-                    : "No deadlines coming up yet."}
-            </p>
+
+      <HomeHero hero={s.hero} className={side ? "lg:col-span-4" : "lg:col-span-full"} />
+
+      <div className={`relative -mt-7 flex flex-col gap-8 rounded-t-[28px] bg-background px-4 pb-4 md:mt-6 md:grid md:grid-cols-2 md:gap-x-5 md:gap-y-8 md:rounded-none md:bg-transparent md:p-0 lg:contents ${s.hero.pass ? "pt-0" : "pt-5"}`}>
+        {s.hero.pass && <Pass pass={s.hero.pass} className="-mt-[108px] md:hidden" />}
+
+        {s.notes.length > 0 && (
+          <ul className="grid gap-2 md:col-span-full lg:order-first">
+            {s.notes.map((x) => (
+              <li key={x.text} role={x.tone === "go" ? "status" : undefined} className={`rounded-[18px] px-4 py-3 text-[15px] leading-snug ${TONE[x.tone ?? "plain"]}`}>
+                {x.text}
+                {x.link && (
+                  <>
+                    {" "}
+                    <Link href={x.link.href} className="font-semibold underline decoration-current/40 underline-offset-4">
+                      {x.link.label}
+                    </Link>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {side && <Part part={side} className="md:col-span-full lg:col-span-2" />}
+        {wide.map((p) => (
+          <Part key={p.id} part={p} className="min-w-0 md:col-span-full" />
+        ))}
+        {thirds.map((p, n) => (
+          <Part key={p.id} part={p} className={SPAN[span(thirds.length, n)]} />
+        ))}
+
+        {nudge && (
+          <div className="md:col-span-full">
+            <NudgeCard angle={nudge.angle} headline={nudge.headline} body={nudge.body} cta={nudge.cta} kind={nudge.kind} href={nudge.href} />
           </div>
-          <span className={`inline-flex items-center gap-2 text-[13px] ${paused ? "text-stop" : "text-muted"}`}>
-            <span className={`size-1.5 rounded-full ${paused ? "bg-stop" : ai.down ? "bg-signal" : working ? "animate-pulse bg-go" : "bg-neutral-400"}`} aria-hidden />
-            {paused ? "You paused the agents" : ai.down ? "Agents are paused on our side" : working ? `Agents are on ${working} task${working === 1 ? "" : "s"}` : "Agents are standing by"}
-            <span className="h-3 w-px bg-line" aria-hidden />
-            <StopButton paused={paused} compact />
-          </span>
-        </header>
-      </Rise>
-
-      {calNotice && (
-        <Rise>
-          <Notice tone={sp.calendar === "connected" ? "go" : "stop"}>{calNotice}</Notice>
-        </Rise>
-      )}
-
-      {/* after a confirmed admission the move leads (the offers, then the plan); before it, today's task */}
-      {move?.plan ? (
-        <Rise>
-          <MovePanel m={move} from={(prof?.portal_details as { city?: string } | null)?.city || move.citizenship} />
-        </Rise>
-      ) : (
-        today && (
-          <Rise>
-            <TodayCard task={lead.task} journey={today.journey} hideJourney />
-          </Rise>
-        )
-      )}
-
-      {(lead.rest.length > 0 || pending.length > 0) && (
-        <Rise>
-          <Card className="scroll-mt-24 p-5 sm:p-6" id="needs-you">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="flex items-center gap-2.5 text-lg font-bold tracking-[-0.02em]">
-                {lead.task ? "Then" : "Waiting for you"}
-                <span className="grid h-6 min-w-6 place-items-center rounded-full bg-signal/12 px-2 text-xs font-bold text-signal tabular">{lead.rest.length + pending.length}</span>
-              </h2>
-              {isAdmin && <RetryRunner count={oursIds.size} />}
-            </div>
-            <div className="space-y-3">
-              {lead.rest.length ? <WaitRows items={lead.rest.slice(0, 3)} /> : null}
-              {lead.rest.length > 3 ? (
-                <details className="group">
-                  <summary className="tap cursor-pointer select-none list-none text-[14px] font-semibold text-brand hover:underline">
-                    <span className="group-open:hidden">Show {lead.rest.length - 3} more</span>
-                    <span className="hidden group-open:inline">Show fewer</span>
-                  </summary>
-                  <div className="mt-2">
-                    <WaitRows items={lead.rest.slice(3)} />
-                  </div>
-                </details>
-              ) : null}
-              <Decisions items={pending} />
-            </div>
-          </Card>
-        </Rise>
-      )}
-
-      {(paused || ai.down || !!parked || !!lockedWait || !!researchWait || !!ceilingWait || !!heldToday) && (
-        <Rise className="space-y-2">
-          {paused && <Notice tone="stop">Agents are paused. Nothing runs, sends or submits until you resume. Emails you approved yourself still go out.</Notice>}
-          {parked ? (
-            <Notice>
-              You&apos;ve reached this month&apos;s limit for some agent work. {parked} task{parked > 1 ? "s" : ""} pick up again on the 1st.
-              {plan.id === "free" ? (
-                <>
-                  {" "}
-                  <UpgradeLink kind={payKind} />{" "}
-                  to continue now.
-                </>
-              ) : null}
-            </Notice>
-          ) : null}
-          {lockedWait ? (
-            <Notice>
-              Your free shortlist is ready. For the agents to prepare and submit an application, you need a submission credit:{" "}
-              <Link href="/unlock" className="font-semibold underline underline-offset-4">
-                buy a pack, or invite a friend
-              </Link>{" "}
-              and you both get one free.
-            </Notice>
-          ) : null}
-          {researchWait ? <Notice tone="plain">This month&apos;s programme research is done. {researchWait} more programme{researchWait > 1 ? "s are" : " is"} checked next month; your applications carry on.</Notice> : null}
-          {ceilingWait ? <Notice tone="plain">One of your applications is waiting for a quick check by the Ivyward team. Nothing is lost; it carries on after.</Notice> : null}
-          {heldToday ? <Notice tone="plain">The agents are busy today. {heldToday} task{heldToday > 1 ? "s" : ""} pick up again tomorrow; nothing is lost.</Notice> : null}
-          {ai.down && !paused ? (
-            <Notice tone="plain">
-              The agents are paused on our side{ai.since ? ` since ${new Date(ai.since).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" })}` : ""}, and start again on their own. Your work is saved. You can still read, approve and sign.
-            </Notice>
-          ) : null}
-        </Rise>
-      )}
-
-      {report && <ReportCard id={report.id} r={report.content as WeeklyReport} created={report.created_at} />}
-
-      {payNudge && !ai.down && (
-        <Rise>
-          <NudgeCard angle={payNudge.angle} headline={payNudge.headline} body={payNudge.body} cta={payNudge.cta} kind={payNudge.kind} href={payNudge.href} />
-        </Rise>
-      )}
-
-      {shortlistRun && (
-        <Rise>
-          <ShortlistProgress run={shortlistRun.planning ? { ...shortlistRun, regions: p.preferences.regions?.length || 1 } : shortlistRun} />
-        </Rise>
-      )}
-
-      <Rise>
-        <div className="grid items-start gap-4 lg:grid-cols-12">
-          <div className="min-w-0 space-y-4 lg:col-span-8">
-          <Card className="p-5 sm:p-6">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-lg font-bold tracking-[-0.02em]">Your applications</h2>
-              <Link href="/applications" className="tap text-[13px] font-bold text-brand hover:underline">
-                See all
-              </Link>
-            </div>
-            {rows.length ? (
-              <AppList rows={rows} />
-            ) : (
-              <Empty title="No applications yet" body="Build your shortlist, then prepare the programmes you like." action={<ButtonLink href="/shortlist">Open shortlist</ButtonLink>} />
-            )}
-          </Card>
-      {(fresh.programs.length > 0 || fresh.awards.length > 0 || (fresh.upcoming > 0 && !shortlistRun)) && (
-          <NewForYou programs={fresh.programs} awards={fresh.awards} upcoming={fresh.upcoming} />
-      )}
-          </div>
-
-          <div className="min-w-0 space-y-4 lg:col-span-4">
-            {next && next.target_deadline ? (
-              <DeadlineCard
-                id={next.id}
-                school={cleanSchool((next.programs as unknown as Prog).schools.name)}
-                program={(next.programs as unknown as Prog).name}
-                deadline={next.target_deadline}
-                blocker={waiting.find((w) => w.key.endsWith(`:${next.id}`))?.title ?? null}
-                said={!!lead.task && lead.task.id.endsWith(`:${next.id}`)}
-                calendar={calendar}
-              />
-            ) : null}
-            {upcoming.length > 0 && (
-              <Card className="p-5 sm:p-6">
-                <h2 className="mb-1 text-lg font-bold tracking-[-0.02em]">Coming up</h2>
-                <p className="mb-2 text-[12.5px] text-muted">From your schools&apos; emails. Ivyward AI handles these and reminds you.</p>
-                <ul>
-                  {upcoming.map((f) => {
-                    // a form waiting for their yes is asked above; one on a site that isn't the school's is opened from the email
-                    const link = f.status === "needs_you" && f.url && !/^(waiting for your yes|opens on )/.test(f.result_note ?? "") ? f.url : null;
-                    const state = f.status === "working" || f.status === "queued" ? "Agents on it" : f.status === "needs_you" ? "Needs you" : f.result_note ? sentence(f.result_note) : "Done";
-                    return (
-                      <li key={f.id} className="border-b border-dashed border-line py-3 last:border-0">
-                        <a href={link ? link : f.application_id ? `/applications/${f.application_id}` : "/messages"} target={link ? "_blank" : undefined} rel="noreferrer" className="group block">
-                          <span className="flex items-baseline justify-between gap-3">
-                            <span className="min-w-0 text-[13.5px] font-medium leading-snug group-hover:underline">{f.school ? `${f.school}: ` : ""}{f.title}</span>
-                            <span className={`shrink-0 text-[11.5px] font-medium ${f.status === "needs_you" ? "text-signal" : f.status === "done" ? "text-go" : "text-muted"}`}>{state}</span>
-                          </span>
-                          <span className="mt-0.5 block text-[12px] text-muted">
-                            {f.event_start ? <LocalTime iso={f.event_start} /> : f.deadline ? `Due ${new Date(`${f.deadline}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}` : ""}
-                            {f.why ? `${f.event_start || f.deadline ? ". " : ""}${f.why}` : ""}
-                            {f.status === "needs_you" && f.result_note ? ` ${sentence(f.result_note)}.` : ""}
-                          </span>
-                        </a>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </Card>
-            )}
-            <Card className="p-5 sm:p-6">
-              <div className="mb-1 flex items-center justify-between">
-                <h2 className="text-lg font-bold tracking-[-0.02em]">Agent activity</h2>
-                <Link href="/settings" className="text-[13px] font-bold text-brand hover:underline">
-                  Autonomy
-                </Link>
-              </div>
-              {events?.length ? (
-                <ul>
-                  {events.slice(0, 5).map((e) => {
-                    const text = describe(e);
-                    if (!text) return null;
-                    const who = actorLabel(e.actor);
-                    const [Icon, tone] = ACTOR_ICON[e.actor === "user" ? "you" : e.actor.replace(/^agent:/, "")] ?? [Sparkles, "text-neutral-700 bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300"];
-                    return (
-                      <li key={e.id} className="flex gap-3 border-b border-dashed border-line py-3 last:border-0">
-                        <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${tone}`}>
-                          <Icon className="size-4" aria-hidden />
-                        </span>
-                        <span className="min-w-0">
-                          <span className="block text-[13.5px] font-medium leading-snug">{sentence(text)}</span>
-                          <span className="text-xs text-muted">
-                            {who === "you" ? "You" : `${sentence(who)} agent`}, {when(e.created_at)}
-                          </span>
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              ) : (
-                <p className="py-6 text-center text-sm text-muted">Nothing yet. Activity shows up here as agents work.</p>
-              )}
-            </Card>
-
-            {unread || outgoing?.length || draftMails ? (
-            <Link href="/messages" className="group block rounded-3xl border border-line bg-surface p-5 shadow-card transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-lift sm:p-6">
-              <div className="flex items-center gap-3">
-                <span className="bg-hero-gradient relative grid size-11 shrink-0 place-items-center rounded-2xl text-white">
-                  <Inbox className="size-5" aria-hidden />
-                  {unread > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-signal px-1 text-[10.5px] font-bold ring-2 ring-surface">{unread}</span>}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-lg font-bold tracking-[-0.02em]">Messages</span>
-                  <span className="block text-[13px] text-muted">{[unread && `${unread} new ${unread === 1 ? "reply" : "replies"}`, outgoing?.length && `${outgoing.length} sending soon`, draftMails && `${draftMails} to review`].filter(Boolean).join(", ")}</span>
-                </span>
-                <ArrowRight className="size-4 text-muted transition-transform group-hover:translate-x-0.5" aria-hidden />
-              </div>
-            </Link>
-            ) : null}
-            <WhatsAppChannel variant="compact" />
-            <div className="flex justify-center">
-              <ReportButton hasReport={!!report} />
-            </div>
-          </div>
+        )}
+        <div className="min-w-0 md:col-span-full">
+          <Road stage={s.road} />
         </div>
-      </Rise>
-
-      {/* once an offer is accepted the move card is the one picture of progress: the application map folds into a line */}
-      {move?.plan?.accepted ? (
-        <Rise>
-          <AppsLine m={move} />
-        </Rise>
-      ) : (
-        today && (
-          <Rise>
-            <JourneyMap map={today.map} userId={user.id} />
-          </Rise>
-        )
-      )}
-
-      <Rise className="hidden sm:block">
-        <AskBox />
-      </Rise>
-    </Stagger>
+      </div>
+    </div>
   );
+}
+
+// three in a row; two share it, and one alone has all of it. four are two and two
+const SPAN = { third: "lg:col-span-2", last: "md:col-span-full lg:col-span-2", half: "lg:col-span-3", all: "md:col-span-full" };
+function span(n: number, k: number): keyof typeof SPAN {
+  if (n === 1) return "all";
+  if (n === 2 || n === 4) return "half";
+  return n === 3 && k === 2 ? "last" : "third"; // a tablet has two across, so the third takes its own row
 }

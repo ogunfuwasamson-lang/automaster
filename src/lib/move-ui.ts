@@ -14,7 +14,6 @@ export const dueLabel = (due: string) => {
 };
 
 export type TileStatus = "late" | "needs" | "later" | "ok";
-export const TILE_LABEL: Record<TileStatus, string> = { late: "Late", needs: "Needs you", later: "Later", ok: "On track" };
 export type Tile = { track: Track; label: string; hash: string; status: TileStatus; main: string; detail: string };
 
 const usd = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;

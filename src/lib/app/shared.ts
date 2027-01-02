@@ -100,7 +100,10 @@ export function brief(text: string | null | undefined, most = 72): string | null
   if (first.length <= most) return first || null;
   const start = first.slice(0, most);
   const at = Math.max(start.lastIndexOf(": "), start.lastIndexOf("; "));
-  const cut = at >= 20 ? at : start.lastIndexOf(", ");
+  let cut = at >= 20 ? at : start.lastIndexOf(", ");
+  // never ends inside a bracket: "CAD 23,448 to live on (for one person"
+  const open = first.slice(0, Math.max(0, cut)).lastIndexOf("(");
+  if (open > 0 && !first.slice(open, cut).includes(")")) cut = first.slice(0, open).trimEnd().length;
   return cut >= 20 ? first.slice(0, cut) : null;
 }
 

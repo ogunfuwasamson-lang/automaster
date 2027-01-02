@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import { createClient, isAuthRetryableFetchError } from "@supabase/supabase-js";
@@ -34,7 +35,9 @@ function bearerClient(token: string) {
   }) as unknown as Awaited<ReturnType<typeof serverClient>>;
 }
 
-export async function requireUser() {
+// asked once for a page: its frame and the page itself get the same answer, and what either reads can be shared
+// (lib/app/home waitingNow)
+export const requireUser = cache(async () => {
   if (previewMode()) return { sb: previewClient() as unknown as Awaited<ReturnType<typeof serverClient>>, user: PREVIEW_USER };
   const token = bearerOf(await headers());
   const sb = token ? bearerClient(token) : await serverClient();
@@ -44,4 +47,4 @@ export async function requireUser() {
   if (error && isAuthRetryableFetchError(error)) throw new Error(`sign-in check unavailable: ${error.message}`);
   if (error || !data.user) return null;
   return { sb, user: data.user };
-}
+});

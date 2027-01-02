@@ -83,13 +83,45 @@ export function appWaiting(a: WaitApp): WaitItem | null {
 
 // the whole list: applications first (most urgent first), then setup asks the applications don't already cover
 export function waitingList(apps: WaitApp[], setup: WaitSetup[] = []): WaitItem[] {
-  const items = apps.map(appWaiting).filter((x): x is WaitItem => !!x);
+  return withSetup(apps.map(appWaiting).filter((x): x is WaitItem => !!x), setup);
+}
+
+function withSetup(items: WaitItem[], setup: WaitSetup[]): WaitItem[] {
   const device = items.some((i) => /^\/(connect-chrome|get-app)/.test(i.href));
   for (const n of setup) {
     if (device && /chrome|\/get-app/i.test(`${n.title} ${n.href ?? ""}`)) continue;
     items.push({ key: `setup:${n.id}`, title: n.title, body: n.body ?? undefined, href: n.href ?? "/dashboard", action: n.action_label ?? "Open", urgent: !!n.urgent });
   }
   return items.sort((a, b) => Number(!!b.urgent) - Number(!!a.urgent));
+}
+
+// the website's home page (lib/home-screen): the same list, and the steps that used to show only as a word beside an
+// application: essays to read, an interview to prepare for, an offer to answer, one they paused. an application whose
+// date has passed asks only what to do about that, because signing it now does nothing. apps come soonest date first
+export type HomeWait = WaitApp & { closed?: boolean; paused?: boolean; essaysReady?: number };
+export function homeTurns(apps: HomeWait[], setup: WaitSetup[] = [], mails = 0): WaitItem[] {
+  const before = (a: HomeWait) => ["preparing", "ready_for_review", "packet_approved"].includes(a.status);
+  const items: WaitItem[] = [], last: WaitItem[] = [];
+  for (const a of apps) {
+    const at = `/applications/${a.id}`, own = { school: a.school };
+    if (before(a) && a.closed) {
+      last.push({ key: `late:${a.id}`, ...own, title: `${a.school}'s date has passed`, body: a.status === "packet_approved" ? "Ask the school if it still takes applications, or move to the next start" : "Move it to the next start, or let it go", href: at, action: "See options" });
+      continue;
+    }
+    if (before(a) && a.paused) {
+      last.push({ key: `paused:${a.id}`, ...own, title: `You paused ${a.school}`, body: "Your agents carry on when you resume it", href: `${at}#portal`, action: "Open" });
+      continue;
+    }
+    const w = appWaiting(a);
+    if (w) items.push(w);
+    else if (a.status === "preparing" && a.essaysReady) items.push({ key: `draft:${a.id}`, ...own, title: `Read ${a.essaysReady === 1 ? "an essay" : `${a.essaysReady} essays`} for ${a.school}`, body: "Written and checked, ready for you", href: `${at}#essays`, action: "Read" });
+    else if (a.status === "interview") items.push({ key: `practice:${a.id}`, ...own, title: `Get ready for your ${a.school} interview`, body: "Seven questions, one at a time", href: `/practice?app=${a.id}`, action: "Practise" });
+  }
+  const offers = apps.filter((a) => a.status === "admitted");
+  if (offers.length && !apps.some((a) => a.status === "accepted"))
+    items.unshift({ key: `offer:${offers[0].id}`, school: offers[0].school, title: offers.length > 1 ? "Choose between your offers" : `Answer ${offers[0].school}'s offer`, href: offers.length > 1 ? "/move#offers" : `/applications/${offers[0].id}#admission`, action: offers.length > 1 ? "Compare them" : "See the offer", urgent: true });
+  if (mails) items.push({ key: "mail:drafts", title: mails === 1 ? "Read an email before it goes" : `Read ${mails} emails before they go`, body: "Your agents wrote them. Nothing is sent until you say so", href: "/messages", action: "Read" });
+  return [...withSetup(items, setup), ...last];
 }
 
 // the home screen opens with one thing to do: the most urgent item waiting on them, or today's task (lib/today) when

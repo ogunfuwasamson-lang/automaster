@@ -30,7 +30,7 @@ runbook is [scripts/funding/README.md](scripts/funding/README.md).
 | closer | fee waivers, post-admission funding, outreach; sends through the applicant's Gmail | live |
 | cloud runner | finds the application form, creates the account, fills, uploads and submits signed packets from our servers | live |
 | chrome extension | the same engine in the applicant's own browser, for people without the app or who prefer a computer; on the Chrome Web Store since 2 nov 2026 | live |
-| dashboard | one task first, then what else is waiting on you; whose turn it is on every application (you, the agents or the school); the journey map, the stop button, morning email. it says so when the agents are paused on our side | live |
+| home | opens with the one thing that's yours today, in that school's colours, for every stage from the first match to the days before the first class; then what else waits for you, what the agents and the schools have, what's new, and the road to the first day. the agents have a page of their own (`/agents`, with the stop button), and so does the whole road (`/journey`). it says so when the agents are resting on our side. morning email | live |
 | iPhone and Android apps | their own API (`/api/app/v1`), alerts, a card that follows a form as it's filled in, credits and Pro through Apple and Google Play, Sign in with Apple, and a school's form filled in on the phone itself; each app is in a repository of its own | server ready (migration 0059, then the keys below); neither app is in its store yet |
 | WhatsApp | sign up and set up in the chat, updates when something needs you, sign an application from the phone | live |
 | Telegram | a bot for Telegram ads: three questions, programmes that fit, and a button to sign up | live once `TELEGRAM_BOT_TOKEN` is set |
@@ -182,7 +182,7 @@ three weeks. an admission counts once the school's email or letter backs it. onc
 
 - **offers**: each one's cost a year after aid, the reply date, what the country allows for work. accepting or
   declining is always the applicant's tap (`decide.offer`); the decline email to the other schools is drafted for them.
-- **the move plan** (`/move`, and a card on the dashboard): four tracks (funding and fees, visa, travel and housing,
+- **the move plan** (`/move`, and the home page once an offer is accepted): four tracks (funding and fees, visa, travel and housing,
   settling in) worked back from the first day, with who does each task and by when. the planner refreshes it daily;
   documents and school emails tick tasks on their own; WhatsApp and the calendar carry the dates.
 - **funding**: the gap after aid, budget and pledges; scholarships for admitted students; deposit waiver and deferral
@@ -331,7 +331,9 @@ npm test                     # vitest; browser tests skip without chromium
 TEST_DATABASE_URL=postgres://am:am@localhost/am_test npm test   # adds the database rules (db.test.ts)
 ```
 
-preview the operator console without a database: `AM_PREVIEW=1 npm run dev`, then `/admin?all=1`.
+preview the operator console without a database: `AM_PREVIEW=1 npm run dev`, then `/admin?all=1`. the signed-in pages open
+the same way, with made-up data: `AM_PREVIEW_STAGE` picks where the student is (`start`, `cv`, `finding`, `none`, `quiet`,
+`paused`, `down`, `offers`, `move`; without it, applications are under way).
 
 ## runbook
 

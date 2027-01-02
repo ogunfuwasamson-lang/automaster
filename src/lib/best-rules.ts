@@ -34,13 +34,17 @@ const clip = (s: string, n: number) => {
 const RUSH_DAYS = 14;
 const rushed = (day: string | null, today: string) => !!day && daysTo(day, today) < RUSH_DAYS;
 
+// a fit is out of ten. one nobody has scored (most of a list from the checked library), or that came back as 0 because no
+// number was found, counts as an ordinary match: below one that scored 7, above one that scored 5
+const fitOf = (fit: number | null) => (!fit ? 60 : fit <= 10 ? fit * 10 : fit);
+
 // the first two worth starting: still open for at least a few days, the best fit first (a list from the checked library
 // has no scores: its own order counts), one with a closing date the school confirms ahead of one without, and two
 // different schools
 export function pickProgrammes(rows: BestProgramme[], today: string, n = 2): BestProgramme[] {
   const left = (r: BestProgramme) => (r.deadline ? daysTo(r.deadline, today) : null);
   const open = rows.filter((r) => left(r) === null || left(r)! >= 4);
-  const worth = (r: BestProgramme) => (r.fit ?? 70) + (r.free ? 6 : 0) + (left(r) === null ? 0 : r.sure === false || r.form ? 3 : left(r)! <= 120 ? 12 : 6) - (rushed(r.deadline, today) ? 15 : 0);
+  const worth = (r: BestProgramme) => fitOf(r.fit) + (r.free ? 6 : 0) + (left(r) === null ? 0 : r.sure === false || r.form ? 3 : left(r)! <= 120 ? 12 : 6) - (rushed(r.deadline, today) ? 15 : 0);
   const ranked = open.map((r, i) => ({ r, i })).sort((a, b) => worth(b.r) - worth(a.r) || a.i - b.i).map((x) => x.r);
   const out: BestProgramme[] = [];
   // "TU Delft" and "Delft University of Technology" are one school

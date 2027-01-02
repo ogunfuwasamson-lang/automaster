@@ -4,12 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import * as Menu from "@radix-ui/react-dropdown-menu";
-import { House, Send, ListChecks, Mail, UserRound, FolderOpen, Settings, LogOut, CirclePause, ChevronDown, KeyRound, MessageSquareText, MessagesSquare, Sparkles, Plane } from "lucide-react";
+import { House, Send, ListChecks, Mail, UserRound, FolderOpen, Settings, LogOut, CirclePause, Coins, KeyRound, MessageCircle, MessageSquareText, Sparkles, Plane } from "lucide-react";
 import { ThemeSwitch } from "@/components/theme";
 import { openFeedback } from "@/components/support/userjot";
 
 // "Your move" appears once a school has admitted them (move); on a phone it takes the shortlist's tab (busy). the bar
-// holds four and "Ask" in the middle; the profile is in the account menu there
+// holds four and "Ask" in the middle. the profile is in the account menu
 const ITEMS = [
   { href: "/dashboard", label: "Home", icon: House, mobile: true },
   { href: "/move", label: "Your move", icon: Plane, mobile: true, move: true },
@@ -17,34 +17,45 @@ const ITEMS = [
   { href: "/shortlist", label: "Shortlist", icon: ListChecks, mobile: true, busy: true },
   { href: "/messages", label: "Messages", icon: Mail, mobile: true },
   { href: "/documents", label: "Documents", icon: FolderOpen, mobile: false },
-  { href: "/profile", label: "Profile", icon: UserRound, mobile: false },
 ];
 const isOn = (path: string, href: string) => path === href || path.startsWith(href + "/");
 const shown = (hasMove: boolean, mobile: boolean) => ITEMS.filter((i) => (!i.move || hasMove) && (!mobile || (i.mobile && !(hasMove && i.busy))));
 
-// desktop: pill nav with a sliding ink indicator
+// a number the page itself can correct: Home says how many things it shows, the chat how many questions wait
+function useCount(event: string, first = 0): number {
+  const [n, setN] = useState(first);
+  useEffect(() => setN(first), [first]);
+  useEffect(() => {
+    const on = (e: Event) => setN(Number((e as CustomEvent).detail) || 0);
+    window.addEventListener(event, on);
+    return () => window.removeEventListener(event, on);
+  }, [event]);
+  return n;
+}
+
+const Badge = ({ n, className = "" }: { n: number; className?: string }) => (
+  <span aria-hidden className={`grid place-items-center rounded-full bg-signal text-center font-[650] tabular text-white dark:text-neutral-950 ${className}`}>
+    {n > 99 ? "99+" : n}
+  </span>
+);
+
+// a computer's menu: pills, with a number where something waits
 export function TopNav({ needsYou, unread = 0, hasMove = false }: { needsYou: number; unread?: number; hasMove?: boolean }) {
   const path = usePathname();
+  const mine = useCount("ivw:home-count", needsYou);
   return (
-    <nav aria-label="Main" className="hidden h-16 items-stretch gap-1 lg:flex">
+    <nav aria-label="Main" className="hidden flex-1 items-center gap-0.5 lg:flex">
       {shown(hasMove, false).map(({ href, label }) => {
         const on = isOn(path, href);
+        const n = href === "/dashboard" ? mine : href === "/messages" ? unread : 0;
         return (
-          <Link key={href} href={href} aria-current={on ? "page" : undefined} className={`relative flex items-center px-3 text-sm transition-colors ${on ? "text-foreground" : "text-muted hover:text-foreground"}`}>
-            {on && <motion.span layoutId="nav-line" className="absolute inset-x-3 -bottom-px h-[2px] bg-ink" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
-            <span className="relative flex items-center gap-2">
+          <Link key={href} href={href} aria-current={on ? "page" : undefined} className={`relative inline-flex min-h-11 items-center gap-[7px] rounded-full px-3.5 text-[16px] transition-colors ${on ? "font-[650] text-foreground" : "text-muted hover:text-foreground"}`}>
+            {on && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-soft-line/45" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+            <span className="relative">
               {label}
-              {href === "/dashboard" && needsYou > 0 ? (
-                <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-signal px-1 text-[10.5px] font-semibold tabular text-white" aria-label={`${needsYou} need you`}>
-                  {needsYou}
-                </span>
-              ) : null}
-              {href === "/messages" && unread > 0 ? (
-                <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand px-1 text-[10.5px] font-semibold tabular text-white dark:text-neutral-950" aria-label={`${unread} unread`}>
-                  {unread}
-                </span>
-              ) : null}
+              {n > 0 && <span className="sr-only">{href === "/messages" ? `, ${n} unread` : `, ${n} for you`}</span>}
             </span>
+            {n > 0 && <Badge n={n} className="relative h-5 min-w-5 px-[5px] text-[12.5px]" />}
           </Link>
         );
       })}
@@ -52,22 +63,39 @@ export function TopNav({ needsYou, unread = 0, hasMove = false }: { needsYou: nu
   );
 }
 
-export function UserMenu({ name, email, paused, needsYou = 0 }: { name: string; email: string; paused: boolean; needsYou?: number }) {
+// the chat, from any page on a computer. on a phone it's the middle tab
+export function AskButton() {
+  const asks = useCount("ivw:chat-count");
+  return (
+    <button type="button" onClick={() => window.dispatchEvent(new Event("ivw:open-chat"))} className="mr-1 hidden min-h-11 items-center gap-2.5 rounded-full bg-soft-line/45 pl-[15px] pr-[18px] text-[16px] font-semibold transition-colors hover:bg-soft-line/80 lg:inline-flex">
+      <MessageCircle className="size-5" strokeWidth={1.9} aria-hidden />
+      Ask Ivyward
+      {asks > 0 && (
+        <>
+          <span className="sr-only">, {asks} waiting for you</span>
+          <Badge n={asks} className="h-5 min-w-5 px-[5px] text-[12.5px]" />
+        </>
+      )}
+    </button>
+  );
+}
+
+export function UserMenu({ name, email, paused, needsYou = 0, credits = null, low = false }: { name: string; email: string; paused: boolean; needsYou?: number; credits?: number | null; low?: boolean }) {
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || email[0]?.toUpperCase() || "A";
   const items: [string, string, string, typeof Settings, string][] = [
     ["/profile", "Profile", "Your record and form details", UserRound, "border border-line text-muted"],
+    ["/agents", "Your agents", "What they're doing, and what they did", Sparkles, "border border-line text-muted"],
     ["/logins", "School logins", "Accounts agents made for you", KeyRound, "border border-line text-muted"],
     ["/documents", "Documents", "CV, transcripts, certificates", FolderOpen, "border border-line text-muted"],
     ["/settings", "Settings", "Gmail, autonomy, fees", Settings, "border border-line text-muted"],
   ];
   return (
     <Menu.Root>
-      <Menu.Trigger className="group flex items-center gap-2 rounded-lg p-1 pr-2 outline-none transition-colors hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-focus data-[state=open]:bg-neutral-100 dark:hover:bg-neutral-800 dark:data-[state=open]:bg-neutral-800" aria-label={`${initials}, account menu`}>
-        <span className="relative grid size-8 place-items-center rounded-full bg-hero-gradient text-[12px] font-semibold text-white">
+      <Menu.Trigger className="grid size-11 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-focus" aria-label={`${initials}, account menu`}>
+        <span className="app-me relative grid size-10 place-items-center rounded-full bg-ink text-[14px] font-[650] text-on-ink lg:size-11 lg:text-[15px]">
           {initials}
           {paused && <span className="absolute -right-0.5 -top-0.5 size-3 rounded-full bg-stop ring-2 ring-surface" aria-hidden />}
         </span>
-        <ChevronDown className="hidden size-4 text-muted transition-transform duration-200 group-data-[state=open]:rotate-180 sm:block" aria-hidden />
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Content align="end" sideOffset={10} className="menu-pop z-50 w-[19rem] overflow-hidden rounded-xl border border-line bg-surface shadow-lift">
@@ -88,6 +116,21 @@ export function UserMenu({ name, email, paused, needsYou = 0 }: { name: string; 
               {needsYou > 0 && <span className="rounded-full bg-signal/10 px-2.5 py-1 text-[11px] font-bold text-signal">{needsYou} need you</span>}
             </div>
           </div>
+          {credits !== null && (
+            <div className="border-t border-line p-1.5">
+              <Menu.Item asChild>
+                <Link href="/credits" className="flex min-h-11 items-center gap-3 rounded-lg px-2.5 py-2 outline-none transition-colors data-[highlighted]:bg-neutral-100 dark:data-[highlighted]:bg-neutral-800">
+                  <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${low ? "bg-signal/12 text-signal" : "border border-line text-muted"}`}>
+                    <Coins className="size-4" aria-hidden />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[13.5px] font-medium tabular">{credits === 1 ? "1 credit" : `${credits} credits`}</span>
+                    <span className={`block truncate text-[11.5px] ${low ? "font-medium text-signal" : "text-muted"}`}>{low ? "Not enough to start an application" : "An application uses 10"}</span>
+                  </span>
+                </Link>
+              </Menu.Item>
+            </div>
+          )}
           <div className="border-t border-line p-1.5">
             {items.map(([href, label, hint, Icon, tone]) => (
               <Menu.Item key={href} asChild>
@@ -146,47 +189,41 @@ export function UserMenu({ name, email, paused, needsYou = 0 }: { name: string; 
   );
 }
 
-// mobile: a tab bar docked to the bottom edge, with "Ask Ivyward" in the middle (components/chat/chat-dock opens it)
+// a phone's menu, at the bottom edge, with "Ask" in the middle (components/chat/chat-dock opens it)
 export function TabBar({ needsYou, unread = 0, hasMove = false }: { needsYou: number; unread?: number; hasMove?: boolean }) {
   const path = usePathname();
-  const [asks, setAsks] = useState(0);
-  useEffect(() => {
-    const on = (e: Event) => setAsks(Number((e as CustomEvent).detail) || 0);
-    window.addEventListener("ivw:chat-count", on);
-    return () => window.removeEventListener("ivw:chat-count", on);
-  }, []);
+  const mine = useCount("ivw:home-count", needsYou);
+  const asks = useCount("ivw:chat-count");
   const tabs = shown(hasMove, true);
-  const dot = (tone: string) => <span className={`absolute right-[calc(50%-16px)] top-1.5 size-2 rounded-full ring-2 ring-surface ${tone}`} aria-hidden />;
-  const tab = ({ href, label, icon: Icon }: (typeof tabs)[number]) => {
+  const box = "relative flex min-h-12 w-full flex-col items-center justify-center gap-[3px] text-[12px] transition-colors";
+  const inside = (Icon: (typeof ITEMS)[number]["icon"], label: string, n: number, note: string, on: boolean) => (
+    <>
+      <Icon className="size-[23px]" strokeWidth={1.8} fill={on && Icon === House ? "currentColor" : "none"} aria-hidden />
+      <span>
+        {label}
+        {n > 0 && <span className="sr-only">{note}</span>}
+      </span>
+      {n > 0 && <Badge n={n} className="absolute left-[calc(50%+5px)] top-0 h-[18px] min-w-[18px] px-1 text-[11.5px] ring-2 ring-surface" />}
+    </>
+  );
+  const tab = ({ href, label, icon }: (typeof tabs)[number]) => {
     const on = isOn(path, href);
-    const note = href === "/dashboard" && needsYou > 0 ? `, ${needsYou} need you` : href === "/messages" && unread > 0 ? `, ${unread} unread` : "";
+    const n = href === "/dashboard" ? mine : href === "/messages" ? unread : 0;
     return (
       <li key={href}>
-        <Link href={href} aria-current={on ? "page" : undefined} className={`relative flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium transition-colors ${on ? "text-foreground" : "text-muted"}`}>
-          {on && <motion.span layoutId="tab-line" className="absolute inset-x-6 top-0 h-[2px] bg-ink" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
-          <Icon className="relative size-5" aria-hidden />
-          <span className="relative">
-            {label}
-            {note && <span className="sr-only">{note}</span>}
-          </span>
-          {href === "/dashboard" && needsYou > 0 ? dot("bg-signal") : null}
-          {href === "/messages" && unread > 0 ? dot("bg-brand") : null}
+        <Link href={href} aria-current={on ? "page" : undefined} className={`${box} ${on ? "font-[650] text-foreground" : "text-muted"}`}>
+          {inside(icon, label, n, href === "/messages" ? `, ${n} unread` : `, ${n} for you`, on)}
         </Link>
       </li>
     );
   };
   return (
     <nav aria-label="Main" className="glass fixed inset-x-0 bottom-0 z-30 border-t border-line pb-[env(safe-area-inset-bottom)] lg:hidden">
-      <ul className="grid grid-cols-5 px-1.5 py-1">
+      <ul className="mx-auto grid max-w-xl grid-cols-5 px-1.5 py-1.5">
         {tabs.slice(0, 2).map(tab)}
         <li>
-          <button type="button" onClick={() => window.dispatchEvent(new Event("ivw:open-chat"))} className="relative flex w-full flex-col items-center gap-0.5 py-2 text-[11px] font-medium text-muted">
-            <MessagesSquare className="size-5" aria-hidden />
-            <span>
-              Ask
-              <span className="sr-only"> Ivyward{asks ? `, ${asks} questions waiting` : ""}</span>
-            </span>
-            {asks > 0 ? dot("bg-signal") : null}
+          <button type="button" onClick={() => window.dispatchEvent(new Event("ivw:open-chat"))} className={`${box} text-muted`}>
+            {inside(MessageCircle, "Ask", asks, `, ${asks} waiting for you`, false)}
           </button>
         </li>
         {tabs.slice(2).map(tab)}

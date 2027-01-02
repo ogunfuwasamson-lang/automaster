@@ -51,9 +51,9 @@ export function NotificationBell({ initialUnread }: { initialUnread: number }) {
         });
       }}
     >
-      <Popover.Trigger className="relative grid size-9 place-items-center rounded-lg text-muted outline-none transition-colors hover:bg-neutral-100 hover:text-foreground focus-visible:ring-2 focus-visible:ring-focus data-[state=open]:bg-neutral-100 dark:hover:bg-neutral-800 dark:data-[state=open]:bg-neutral-800" aria-label={unread ? `${unread} new notifications` : "Notifications"}>
-        <Bell className="size-[18px]" aria-hidden />
-        {unread > 0 && <span className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-signal px-1 text-[10px] font-semibold tabular text-white ring-2 ring-surface">{unread}</span>}
+      <Popover.Trigger className="relative grid size-11 place-items-center rounded-full text-foreground outline-none transition-colors hover:bg-soft-line/45 focus-visible:ring-2 focus-visible:ring-focus data-[state=open]:bg-soft-line/45" aria-label={unread ? `Updates, ${unread} new` : "Updates"}>
+        <Bell className="size-[22px]" strokeWidth={1.9} aria-hidden />
+        {unread > 0 && <span aria-hidden className="app-dot absolute right-[11px] top-[9px] size-[9px] rounded-full bg-signal" />}
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content align="end" sideOffset={10} className="menu-pop z-50 w-[min(24rem,calc(100vw-24px))] overflow-hidden rounded-xl border border-line bg-surface shadow-lift">

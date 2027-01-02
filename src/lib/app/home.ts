@@ -1,20 +1,22 @@
 import "server-only";
+import { cache } from "react";
 import type { Auth } from "@/lib/app/http";
 import { agentLines, type AgentLine, type Work } from "@/lib/app/agent-lines";
 import { decisionOf, inOrder, type DecisionRow } from "@/lib/app/decide";
 import { brief, daysLeft, essayCount, firstNameOf, initialsOf, schoolBook, todayIso, type ArtRow, type Book, type School } from "@/lib/app/shared";
 import { aiStatus } from "@/lib/ai-health";
 import { billingState } from "@/lib/billing";
+import type { Task } from "@/lib/today";
 import { loadToday } from "@/lib/today-data";
-import { firstThing, waitingList, type WaitItem } from "@/lib/waiting";
+import { firstThing, homeTurns, waitingList, type WaitApp, type WaitItem } from "@/lib/waiting";
 import { openQuestions } from "@/lib/portal-questions";
 import { ourSide } from "@/lib/portal-progress";
 import { dashboardNudge } from "@/lib/nudge";
 import { loadProfile } from "@/lib/profile";
 import { describe, actorLabel } from "@/lib/activity";
 
-// Home, and what stands behind it. the website's own page (src/app/(app)/dashboard) reads the same tables through the
-// same rules; this is its answer for a phone
+// Home, and what stands behind it. homeData reads it once; homeView words it for a phone, and the website's own page
+// (lib/home-data, then lib/home-screen) words it for a browser
 
 export type HomeState = "paused" | "setup" | "first_night" | "busy" | "quiet" | "offers" | "move";
 export type Ask = {
@@ -34,9 +36,11 @@ export type Ask = {
   alt: { label: string; href: string } | null;
 };
 
-type HomeApp = {
+export type HomeApp = {
   id: string;
   status: string;
+  fit_score?: number | null;
+  submitted_at?: string | null;
   target_deadline: string | null;
   attested_at: string | null;
   runner_status: string | null;
@@ -100,69 +104,62 @@ export async function workingNow(sb: Auth["sb"]): Promise<{ rows: Work[]; count:
 export const workApps = (apps: Pick<HomeApp, "id" | "runner_state" | "runner_status" | "programs">[], book: Book) =>
   apps.map((a) => ({ id: a.id, school: book.of(a.programs.schools), at: a.runner_state?.stepOf?.at ?? null, of: a.runner_state?.stepOf?.of ?? null, uploads: a.runner_state?.uploads?.length ?? 0, live: a.runner_status === "running" }));
 
-export async function homeView({ sb, user }: Auth) {
-  const uid = user.id;
-  const now = new Date();
-  const today = todayIso();
-  const since = new Date(now.getTime() - 86_400_000).toISOString();
-  const [prof, docs, approvals, appsQ, draftsQ, cords, setupQ, unread, notes, weekly, work, book, todayData, ai, asks, bill, freshApps, freshAwards, later, run] = await Promise.all([
-    sb.from("profiles").select("profile, portal_details, full_name").single(),
-    sb.from("documents").select("id", { count: "exact", head: true }),
+// what waits for them, read once for a page: Home lists it, and the menu's number counts it
+export const waitingNow = cache(async ({ sb, user }: Auth) => {
+  const [approvals, appsQ, draftsQ, setupQ, asks, mails] = await Promise.all([
     sb.from("approvals").select("id, title, kind, summary, payload, urgency, application_id").eq("status", "pending").order("urgency", { ascending: false }).limit(40),
     sb
       .from("applications")
-      .select("id, status, target_deadline, attested_at, runner_status, runner_note, runner_state, programs(name, degree, app_fee_usd, schools(id, name, city, country)), artifacts(kind, current_version, artifact_versions(version, critique, user_approved_at))")
+      .select("id, status, fit_score, submitted_at, target_deadline, attested_at, runner_status, runner_note, runner_state, programs(name, degree, app_fee_usd, schools(id, name, city, country)), artifacts(kind, current_version, artifact_versions(version, critique, user_approved_at))")
       .not("status", "in", "(researching,dropped,withdrawn)")
       .order("target_deadline", { ascending: true, nullsFirst: false }),
     sb.from("events").select("id, application_id, context, created_at").eq("action", "artifact.ready_for_user").order("created_at", { ascending: false }).limit(4),
-    sb.from("ripcords").select("id, created_at").eq("active", true).eq("scope_kind", "all").order("created_at", { ascending: false }).limit(1),
     sb.from("notifications").select("id, title, body, href, action_label, urgent, dedupe_key").eq("kind", "setup").is("resolved_at", null).order("urgent", { ascending: false }).limit(6),
-    sb.from("messages").select("id", { count: "exact", head: true }).eq("direction", "in").is("read_at", null),
-    sb.from("notifications").select("id", { count: "exact", head: true }).is("read_at", null).is("resolved_at", null),
-    sb.from("digests").select("id, content, created_at").eq("content->>kind", "weekly").order("created_at", { ascending: false }).limit(1).maybeSingle(),
-    workingNow(sb),
-    schoolBook(sb),
-    loadToday(uid).catch(() => null),
-    aiStatus().catch(() => ({ down: false, since: null })),
-    openQuestions(uid).catch(() => []),
-    billingState(uid).catch(() => null),
-    sb.from("applications").select("id, fit_score, target_deadline, created_at, programs(name, degree, tuition_usd, schools(id, name, city, country))").gte("created_at", since).in("status", ["shortlisted", "researching"]).order("fit_score", { ascending: false, nullsFirst: false }).limit(20),
-    sb.from("user_funding").select("id, created_at, funding_opportunities(name, amount_note, deadline)").gte("created_at", since).limit(20),
-    sb.from("jobs").select("id", { count: "exact", head: true }).eq("agent", "recon").eq("task", "research_program").eq("status", "queued").gt("run_at", new Date(now.getTime() + 15 * 60_000).toISOString()),
-    shortlistRun(sb, now),
+    openQuestions(user.id).catch(() => []),
+    // emails the agents wrote that wait for the student to read and send
+    sb.from("messages").select("id", { count: "exact", head: true }).eq("direction", "out").in("status", ["draft", "pending_approval", "failed"]),
   ]);
-  const profile = loadProfile(prof.data?.profile);
-  const name = firstNameOf(prof.data?.portal_details, profile.identity.full_name ?? prof.data?.full_name, profile.identity.citizenship);
   const apps = (appsQ.data ?? []) as unknown as HomeApp[];
-  const paused = !!cords.data?.length;
-
   const asked = new Map<string, number>();
   for (const q of asks) if (q.application_id) asked.set(q.application_id, (asked.get(q.application_id) ?? 0) + 1);
   const setup = (setupQ.data ?? []).filter((x) => x.dedupe_key !== "calendar:connect");
-  const waiting = waitingList(
-    apps.map((a) => {
-      const e = essayCount(a.artifacts);
-      return { id: a.id, school: a.programs.schools.name, status: a.status, runnerStatus: a.runner_status, reason: a.runner_state?.reason ?? null, phoneRefused: !!a.runner_state?.phoneRefused, note: a.runner_note, essaysTotal: e.total, essaysApproved: e.done, attested: !!a.attested_at, fee: a.programs.app_fee_usd, questions: asked.get(a.id) ?? 0 };
-    }),
-    setup,
-  );
-  for (const d of draftsQ.data ?? []) {
-    const a = apps.find((x) => x.id === d.application_id);
-    if (!a || !["preparing", "ready_for_review"].includes(a.status) || waiting.some((w) => w.key.endsWith(`:${a.id}`))) continue;
-    waiting.push({ key: `draft:${a.id}`, school: a.programs.schools.name, title: `Read a new draft for ${a.programs.schools.name}: ${(d.context as { title?: string } | null)?.title ?? "essay"}`, href: `/applications/${a.id}#essays`, action: "Read it" });
-  }
+  const rows: WaitApp[] = apps.map((a) => {
+    const e = essayCount(a.artifacts);
+    return { id: a.id, school: a.programs.schools.name, status: a.status, runnerStatus: a.runner_status, reason: a.runner_state?.reason ?? null, phoneRefused: !!a.runner_state?.phoneRefused, note: a.runner_note, essaysTotal: e.total, essaysApproved: e.done, attested: !!a.attested_at, fee: a.programs.app_fee_usd, questions: asked.get(a.id) ?? 0 };
+  });
+  return { approvals: (approvals.data ?? []) as DecisionRow[], apps, drafts: draftsQ.data ?? [], setup, asks, rows, mails: mails.error ? 0 : (mails.count ?? 0) };
+});
 
+// the website's list of what waits for them, and how many things that is: the number beside Home on every page
+export async function turnsNow(auth: Auth) {
+  const [now, ai] = await Promise.all([waitingNow(auth), aiStatus().catch(() => ({ down: false, since: null }))]);
+  const today = todayIso();
+  const byId = new Map(now.apps.map((a) => [a.id, a]));
+  const all = homeTurns(
+    now.rows.map((r) => {
+      const a = byId.get(r.id)!;
+      const days = daysLeft(a.target_deadline, today);
+      return { ...r, closed: days !== null && days < 0, paused: !!a.runner_state?.paused, essaysReady: a.status === "preparing" ? essayCount(a.artifacts).ready : 0 };
+    }),
+    now.setup,
+    now.mails,
+  );
+  // a form the agents fill in on the student's own device can't be done while the agents rest
+  const items = ai.down ? all.filter((w) => !/^\/(get-app|connect-chrome)|#form$/.test(w.href)) : all;
+  return { ...now, items, count: items.length + now.approvals.length };
+}
+
+// one thing for them to do, in the words the apps and the website share. web: the website sends them to the app, or to
+// Chrome, for a school whose site only lets their own device in. the app is that device
+export function askMaker(apps: HomeApp[], book: Book, today = todayIso(), web = false) {
   const byId = new Map(apps.map((a) => [a.id, a]));
-  const move = todayData?.move ?? null;
-  const lead = move?.plan ? { task: null, rest: waiting } : firstThing(waiting, todayData?.task ?? null);
-  const askOf = (w: WaitItem | NonNullable<typeof lead.task>): Ask => {
+  return (w: WaitItem | Task): Ask => {
     const key = "key" in w ? w.key : w.id;
     const [kind, ref] = key.split(":");
     const a = byId.get(ref ?? "") ?? null;
     const task = "why" in w ? w : null;
     const item = "key" in w ? w : null;
-    // the website asks for the app (or Chrome) when a school's site only lets the student's own device in. this is the app
-    if (a && !a.runner_state?.phoneRefused && (/^\/(connect-chrome|get-app)/.test(w.href) || a.runner_state?.reason === "phone"))
+    if (!web && a && !a.runner_state?.phoneRefused && (/^\/(connect-chrome|get-app)/.test(w.href) || a.runner_state?.reason === "phone"))
       return { key, kind, title: `Finish ${book.of(a.programs.schools).short}'s form with your agents`, body: "Their site only lets your own phone in", action: "Start", href: `/applications/${a.id}#form`, minutes: 5, urgent: true, school: book.of(a.programs.schools), applicationId: a.id, deadline: a.target_deadline ?? null, days: daysLeft(a.target_deadline, today), alt: null };
     return {
       key,
@@ -180,9 +177,52 @@ export async function homeView({ sb, user }: Auth) {
       alt: task?.alt ?? null,
     };
   };
+}
+
+// snooze: when they last said "not now" to an offer of credits on the website (a cookie)
+export async function homeData(auth: Auth, snooze: number | null = null) {
+  const { sb, user } = auth;
+  const uid = user.id;
+  const now = new Date();
+  const today = todayIso();
+  const since = new Date(now.getTime() - 86_400_000).toISOString();
+  const [prof, docs, waits, cords, unread, notes, weekly, work, book, todayData, ai, bill, freshApps, freshAwards, later, run] = await Promise.all([
+    sb.from("profiles").select("profile, portal_details, full_name, is_admin").single(),
+    sb.from("documents").select("id", { count: "exact", head: true }),
+    waitingNow(auth),
+    sb.from("ripcords").select("id, created_at").eq("active", true).eq("scope_kind", "all").order("created_at", { ascending: false }).limit(1),
+    sb.from("messages").select("id", { count: "exact", head: true }).eq("direction", "in").is("read_at", null),
+    sb.from("notifications").select("id", { count: "exact", head: true }).is("read_at", null).is("resolved_at", null),
+    sb.from("digests").select("id, content, created_at").eq("content->>kind", "weekly").order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    workingNow(sb),
+    schoolBook(sb),
+    loadToday(uid).catch(() => null),
+    aiStatus().catch(() => ({ down: false, since: null })),
+    billingState(uid).catch(() => null),
+    sb.from("applications").select("id, fit_score, target_deadline, created_at, programs(name, degree, tuition_usd, schools(id, name, city, country))").gte("created_at", since).in("status", ["shortlisted", "researching"]).order("fit_score", { ascending: false, nullsFirst: false }).limit(20),
+    sb.from("user_funding").select("id, created_at, funding_opportunities(name, amount_note, deadline)").gte("created_at", since).limit(20),
+    sb.from("jobs").select("id", { count: "exact", head: true }).eq("agent", "recon").eq("task", "research_program").eq("status", "queued").gt("run_at", new Date(now.getTime() + 15 * 60_000).toISOString()),
+    shortlistRun(sb, now),
+  ]);
+  const { apps, approvals, drafts, setup } = waits;
+  const profile = loadProfile(prof.data?.profile);
+  const name = firstNameOf(prof.data?.portal_details, profile.identity.full_name ?? prof.data?.full_name, profile.identity.citizenship);
+  const paused = !!cords.data?.length;
+
+  const waiting = waitingList(waits.rows, setup);
+  for (const d of drafts) {
+    const a = apps.find((x) => x.id === d.application_id);
+    if (!a || !["preparing", "ready_for_review"].includes(a.status) || waiting.some((w) => w.key.endsWith(`:${a.id}`))) continue;
+    waiting.push({ key: `draft:${a.id}`, school: a.programs.schools.name, title: `Read a new draft for ${a.programs.schools.name}: ${(d.context as { title?: string } | null)?.title ?? "essay"}`, href: `/applications/${a.id}#essays`, action: "Read it" });
+  }
+
+  const byId = new Map(apps.map((a) => [a.id, a]));
+  const move = todayData?.move ?? null;
+  const lead = move?.plan ? { task: null, rest: waiting } : firstThing(waiting, todayData?.task ?? null);
+  const askOf = askMaker(apps, book, today);
   const first = lead.task ? askOf(lead.task) : lead.rest.length ? askOf(lead.rest[0]) : null;
   const rest = (lead.task ? lead.rest : lead.rest.slice(1)).filter((w) => w.key !== first?.key);
-  const decisions = ((approvals.data ?? []) as DecisionRow[]).map((d) => {
+  const decisions = approvals.map((d) => {
     const a = byId.get(d.application_id ?? "");
     return decisionOf(d, a ? book.of(a.programs.schools) : null);
   });
@@ -192,7 +232,7 @@ export async function homeView({ sb, user }: Auth) {
   const lines: AgentLine[] = agentLines(work.rows, workApps(apps, book), places);
   const stage = todayData?.map.current ?? null;
   const report = weekly.data ? (weekly.data.content as { headline?: string; week_of?: string }) : null;
-  const nudge = await dashboardNudge(uid, null).catch(() => null);
+  const nudge = await dashboardNudge(uid, snooze).catch(() => null);
 
   const started = apps.length > 0;
   const state: HomeState = paused
@@ -209,7 +249,7 @@ export async function homeView({ sb, user }: Auth) {
               ? "busy"
               : "quiet";
 
-  return {
+  const view = {
     today,
     name,
     initials: initialsOf(profile.identity.full_name ?? prof.data?.full_name, user.email),
@@ -240,7 +280,17 @@ export async function homeView({ sb, user }: Auth) {
     nudge: nudge ? { title: nudge.headline, body: nudge.body, href: nudge.href ?? "/credits" } : null,
     counts: { applications: apps.length, stopped: apps.filter((a) => ourSide({ status: a.status, runnerStatus: a.runner_status, reason: a.runner_state?.reason ?? null, note: a.runner_note })).length },
   };
+  return { view, now: waits, profile, details: (prof.data?.portal_details ?? {}) as Record<string, string | undefined>, staff: !!prof.data?.is_admin, book, move, today: todayData, ai, bill, work, run, nudge, decisions, weekly: weekly.data ?? null };
 }
+
+export const homeView = async (auth: Auth) => (await homeData(auth)).view;
+
+// the website lists what closes first at the top. something that has stopped the agents counts as a week nearer than it
+// is, and something with no date as a month away
+export const soonestFirst = (asks: Ask[]): Ask[] => {
+  const at = (a: Ask) => (a.kind === "offer" ? -99 : a.kind === "late" || a.kind === "paused" ? 9999 : (a.days ?? 30) - (a.urgent ? 7 : 0));
+  return asks.map((a, n) => ({ a, n })).sort((x, y) => at(x.a) - at(y.a) || x.n - y.n).map((x) => x.a);
+};
 
 // "Read and sign your Kingsbridge University application" reads better on a phone as "Read and sign Kingsbridge"
 function shorten(title: string, a: HomeApp | null, book: Book): string {

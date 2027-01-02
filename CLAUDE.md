@@ -37,8 +37,10 @@ file you need. This page is the rules.
 - **Dates**: `src/lib/deadline.ts` is the only place that picks a deadline. Everything else asks it.
 - **Whose turn it is**: `src/lib/who-next.ts` and `src/lib/portal-progress.ts`. A stop on our side is never shown as the
   applicant's task.
-- See signed-in screens without an account: `AM_PREVIEW=1 npm run dev` (`AM_PREVIEW_STAGE=offers` or `move` for the
-  screens after an admission; `/admin?all=1` for the operator console).
+- **The home page** says what `src/lib/home-screen.ts` decides: change the words or the order there, with a test, not in the
+  components.
+- See signed-in screens without an account: `AM_PREVIEW=1 npm run dev` (`AM_PREVIEW_STAGE` is `start`, `cv`, `finding`, `none`,
+  `quiet`, `paused`, `down`, `offers` or `move`; `/admin?all=1` for the operator console).
 
 ## Words
 

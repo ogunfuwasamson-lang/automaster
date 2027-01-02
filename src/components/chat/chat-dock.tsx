@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import * as Dialog from "@radix-ui/react-dialog";
 import { AnimatePresence, motion } from "motion/react";
-import { LoaderCircle, MessagesSquare, X } from "lucide-react";
+import { LoaderCircle, X } from "lucide-react";
 import { Interview } from "@/app/(app)/interview/interview";
 
 type History = { sessionId: string | null; turns: { role: "agent" | "user"; content: string }[]; completeness: number };
@@ -25,8 +25,8 @@ const markSeen = (ids: string[]) => {
   }
 };
 
-// "Ask Ivyward" (the interviewer) lives in a panel that opens from any page: a floating button, or any link with
-// ?chat=open. it also pops up by itself when an agent stops on a portal question the profile doesn't answer, and
+// "Ask Ivyward" (the interviewer) lives in a panel that opens from any page: the button in the header, the middle tab on
+// a phone (both in app/(app)/nav), or any link with ?chat=open. it also pops up by itself when an agent stops on a portal question the profile doesn't answer, and
 // shows it as a card (lib/cards).
 export function ChatDock() {
   const params = useSearchParams();
@@ -40,7 +40,7 @@ export function ChatDock() {
   // opened from the last step of setup: closing the panel, finished or not, starts the agents
   const fromSetup = useRef(false);
 
-  // the tab bar's "Ask" tab opens it, and shows how many questions are waiting
+  // the header's button and the tab open it, and show how many questions are waiting
   useEffect(() => {
     const on = () => {
       setKickoff(questions.length > 0);
@@ -119,18 +119,6 @@ export function ChatDock() {
         }
       }}
     >
-      <Dialog.Trigger asChild>
-        <button
-          // on a phone it's the middle tab of the bar at the bottom (app/(app)/nav TabBar): a floating button covered
-          // whatever was under it
-          className={`bg-hero-gradient fixed bottom-8 right-8 z-30 hidden items-center gap-2 rounded-full py-3 pl-3.5 pr-4 text-sm font-medium text-white shadow-lift transition-opacity hover:opacity-90 ${path.startsWith("/messages") ? "" : "lg:flex"}`}
-          aria-label={questions.length ? `Ask Ivyward: ${questions.length} questions waiting` : "Ask Ivyward"}
-        >
-          <MessagesSquare className="size-5" aria-hidden />
-          <span className="hidden sm:inline">Ask Ivyward</span>
-          {questions.length > 0 && <span className="grid min-w-5 place-items-center rounded-full bg-signal px-1.5 text-[11px] font-bold leading-5 text-white">{questions.length}</span>}
-        </button>
-      </Dialog.Trigger>
       <AnimatePresence>
         {open && (
           <Dialog.Portal forceMount>

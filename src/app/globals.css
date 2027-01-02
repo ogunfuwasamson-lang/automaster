@@ -34,6 +34,8 @@
   --board: #18181b;
   --flap: #ffffff;
   --wash: #3f3f46; /* the ink-wash drawings */
+  --soft: #f4f4f8; /* what someone else has in hand, on the home page */
+  --soft-line: #dddbe5;
 }
 
 :root[data-theme="dark"] {
@@ -61,6 +63,8 @@
   --board: #27272a;
   --flap: #f4f4f5;
   --wash: #d4d4d8;
+  --soft: #1c1c20;
+  --soft-line: #333339;
 }
 
 @theme inline {
@@ -80,6 +84,8 @@
   --color-on-ink: var(--on-ink);
   --color-board: var(--board);
   --color-flap: var(--flap);
+  --color-soft: var(--soft);
+  --color-soft-line: var(--soft-line);
   --shadow-card: var(--card-shadow);
   --shadow-lift: var(--lift-shadow);
 
@@ -185,6 +191,60 @@ select:focus-visible {
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
 }
 
+/* the signed-in home page (app/(app)/shell): plain white, and on a phone the header lies over the picture, in words that
+   read on it. a light sky (the gold temple, a clear day) gets dark ones */
+.app-home {
+  background: var(--background);
+}
+:root:not([data-theme="dark"]) .app-home {
+  --background: #ffffff;
+}
+.app-home .app-head {
+  border-color: transparent;
+  background: var(--background);
+}
+@media (max-width: 767px) {
+  .app-home .app-head {
+    position: absolute;
+    inset: 0 0 auto;
+    background: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    color: #fff;
+  }
+  .app-home:has([data-sky="light"]) .app-head {
+    color: #14111c;
+  }
+  [data-theme="dark"] .app-home:has([data-busy]) .app-head {
+    color: #f4f4f5;
+  }
+  .app-home .app-head .text-brand,
+  .app-home .app-tools > button {
+    color: inherit;
+  }
+  .app-home .app-tools {
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.17);
+    padding: 2px;
+  }
+  .app-home:has([data-sky="light"]) .app-tools {
+    background: rgb(255 255 255 / 0.55);
+  }
+  .app-home .app-me {
+    background: #fff;
+    color: #14111c;
+  }
+  .app-home .app-dot {
+    background: #ffc44d;
+  }
+  .app-home:has([data-sky="light"]) .app-dot {
+    background: #b93c0a;
+  }
+  .app-home .app-paused {
+    display: none;
+  }
+}
+
 /* small monospaced labels on data ("past 7 days", "days") */
 .label-mono {
   font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
@@ -206,10 +266,6 @@ select:focus-visible {
 .rise {
   animation: rise 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.stagger > .rise:nth-child(2) { animation-duration: 0.62s; }
-.stagger > .rise:nth-child(3) { animation-duration: 0.74s; }
-.stagger > .rise:nth-child(4) { animation-duration: 0.86s; }
-.stagger > .rise:nth-child(n + 5) { animation-duration: 0.98s; }
 @keyframes rise {
   from { opacity: 0.001; transform: translateY(14px); }
 }

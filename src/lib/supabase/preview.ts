@@ -98,7 +98,16 @@ const app = (id: string, s: { name: string; country: string }, prog: string, sta
 
 // the fake client doesn't read json paths: `reason` mirrors runner_state.reason, as `reason:runner_state->>reason` would
 const withState = <T extends object>(a: T, st: Record<string, unknown>) => ({ ...a, runner_state: st, reason: (st.reason as string | undefined) ?? null, resting: (st.resting as string | undefined) ?? null });
-const APPS = [
+// which stage of the signed-in pages to show (AM_PREVIEW_STAGE). nothing set: applications under way.
+//   start, cv: a list and nothing started; cv: no papers and few credits either.  finding, none: no list yet, or none found
+//   quiet: nothing waits for them.  paused: they paused everything.  down: the agents rest on our side
+//   offers, move: after an admission (0041), two offers to choose between, or one accepted and the move under way
+const STAGES = ["start", "cv", "finding", "none", "quiet", "paused", "down", "offers", "move"] as const;
+type Stage = (typeof STAGES)[number];
+const STAGE: Stage | null = STAGES.find((x) => x === process.env.AM_PREVIEW_STAGE) ?? null;
+const NEW = STAGE === "start" || STAGE === "cv" || STAGE === "finding" || STAGE === "none"; // nothing started
+
+const UNDER_WAY = [
   withState(app("a1", { name: "University of Edinburgh", country: "United Kingdom" }, "MSc Finance and Technology", "packet_approved", 7, "needs_you", "add your country of birth in Profile, under Details for application forms, then choose Try again"), { reason: "missing", portal: { ok: true }, signedIn: true, formPages: ["a"] }),
   app("a2", { name: "Rice University, Jones School", country: "United States" }, "MBA, Full-time", "ready_for_review", 9),
   withState(app("a3", { name: "University of Toronto, Rotman", country: "Canada" }, "Master of Financial Risk Management", "packet_approved", 12, "needs_you", "this portal blocks cloud browsers. Open the live browser to get past the check yourself, or let it run in your Chrome"), { reason: "blocked", portal: { ok: true } }),
@@ -113,9 +122,19 @@ const APPS = [
   app("a8", { name: "Duke Fuqua", country: "United States" }, "MMS: Foundations of Business", "researching", 70),
 ];
 
-// after an admission (0041), for screenshots: AM_PREVIEW_STAGE=offers (two confirmed offers to choose between) or
-// =move (one accepted, the move under way). without it the preview is the season before any decision
-const STAGE = process.env.AM_PREVIEW_STAGE === "move" ? "move" : process.env.AM_PREVIEW_STAGE === "offers" ? "offers" : null;
+const listed = (id: string, s: { name: string; country: string }, prog: string, due: number, fit: number | null) => ({ ...app(id, s, prog, "shortlisted", due), fit_score: fit });
+const LISTED = [
+  listed("s1", { name: "University of Toronto", country: "Canada" }, "MBA", 26, 9),
+  listed("s2", { name: "University of Edinburgh", country: "United Kingdom" }, "MSc Management", 40, 8),
+  listed("s3", { name: "Rice University", country: "United States" }, "MBA, Full-time", 52, 8),
+  listed("s4", { name: "McGill University", country: "Canada" }, "Master of Management in Analytics", 66, 7),
+  listed("s5", { name: "Lund University", country: "Sweden" }, "MSc Finance", 74, null),
+  listed("s6", { name: "University of Glasgow", country: "United Kingdom" }, "MSc International Business and Entrepreneurship", 88, null),
+  listed("s7", { name: "KU Leuven", country: "Belgium" }, "Master of Business Administration", 12, null),
+];
+const APPS = STAGE === "finding" || STAGE === "none" ? [] : NEW ? LISTED : STAGE === "quiet" ? UNDER_WAY.filter((a) => ["a5", "a6", "a7"].includes(a.id)) : UNDER_WAY;
+
+const ADMITTED = STAGE === "move" || STAGE === "offers";
 const admit = (id: string, s: { name: string; country: string; city: string }, prog: string, status: string, aid: number, acceptBy: number, facts: Record<string, unknown>) => ({
   ...app(id, { name: s.name, country: s.country }, prog, status, null, "submitted", null, []),
   aid_offered: { amount_usd: aid, note: aid ? "Merit scholarship" : "", accept_by: day(acceptBy) },
@@ -124,7 +143,7 @@ const admit = (id: string, s: { name: string; country: string; city: string }, p
   decision_at: ago(60 * 24 * 6),
   programs: { ...app(id, s, prog, status, null).programs, duration_months: 16, tuition_usd: 38000, schools: { ...school(s.name, s.country), city: s.city } },
 });
-const ADMITS = STAGE
+const ADMITS = ADMITTED
   ? [
       admit("m1", { name: "University of Toronto", country: "Canada", city: "Toronto" }, "Master of Financial Risk Management", STAGE === "move" ? "accepted" : "admitted", 12000, 9, { start_date: day(112), orientation_date: day(106), tuition_usd_year: 38000, living_usd_year: 21000, pickup: "offered", pickup_note: "Sign up on the international student centre's page by two weeks before you land.", housing_deadline: day(30), checked_at: ago(600) }),
       admit("m2", { name: "University of Edinburgh", country: "United Kingdom", city: "Edinburgh" }, "MSc Finance and Technology", "admitted", 0, 12, { start_date: day(100), tuition_usd_year: 44000, living_usd_year: 17000, checked_at: ago(900) }),
@@ -228,10 +247,10 @@ const TABLES: Record<string, Record<string, unknown>[]> = {
   ],
   followups: [
     { id: "fu1", title: "Graduate admissions webinar", school: "Brandeis University", kind: "register_event", status: "done", event_start: new Date(Date.now() + 5 * 86_400_000).toISOString(), deadline: null, url: "https://example.com", why: "Attending unlocks the application fee waiver.", result_note: "registered", application_id: "a2" },
-    { id: "fu2", title: "Claim your fee waiver", school: "University of Rochester", kind: "claim_fee_waiver", status: "working", event_start: null, deadline: "2026-11-15", url: "https://example.com", why: "Waives the $75 application fee.", result_note: null, application_id: null },
+    { id: "fu2", title: "Claim your fee waiver", school: "University of Rochester", kind: "claim_fee_waiver", status: "working", event_start: null, deadline: day(16), url: "https://example.com", why: "Waives the $75 application fee.", result_note: null, application_id: null },
   ],
   notifications: [
-    { id: "n1", kind: "setup", title: "Fill in your form details", body: "Every portal asks for these: phone (with country code), date of birth, address line 1, city, country.", href: "/profile?tab=details&setup=1", action_label: "Fill in details", urgent: true, created_at: ago(3), read_at: null, resolved_at: null },
+    { id: "n1", kind: "setup", title: "Fill in your form details", body: "Every application form asks for these: phone (with country code), date of birth, address line 1, city, country.", href: "/profile?tab=details&setup=1", action_label: "Fill in details", urgent: true, created_at: ago(3), read_at: null, resolved_at: null },
     { id: "n2", kind: "setup", title: "Add your transcript", body: "Almost every application asks for it, and agents read your grades and courses from it.", href: "/documents", action_label: "Upload transcript", urgent: false, created_at: ago(3), read_at: null, resolved_at: null },
   ],
   grants: [
@@ -313,9 +332,27 @@ const TABLES: Record<string, Record<string, unknown>[]> = {
   ],
 };
 
+// what a stage changes: nothing waits for somebody who hasn't started, or on a quiet day
+const QUIET = NEW || STAGE === "quiet";
+if (QUIET) Object.assign(TABLES, { approvals: [], followups: [], messages: [], notifications: [], jobs: [] });
+if (NEW) Object.assign(TABLES, { events: [], digests: [], threads: [], portal_accounts: [] }, { profiles: TABLES.profiles.map((p) => ({ ...p, plan: "free" })) });
+if (STAGE === "cv") {
+  TABLES.documents = [];
+  TABLES.profiles = TABLES.profiles.map((p) => ({ ...p, profile: { ...PROFILE, education: [], work: [], stories: [] } }));
+  TABLES.notifications = [{ id: "n1", kind: "setup", dedupe_key: "setup:cv", title: "Add your CV", body: "One upload: the agents build most of your profile and your forms from it, so there's less to type.", href: "/documents", action_label: "Upload CV", urgent: false, created_at: ago(30), read_at: null, resolved_at: null }];
+}
+if (STAGE === "finding")
+  TABLES.jobs = [
+    { id: "j1", status: "done", agent: "recon", task: "discover", created_at: ago(9), run_at: ago(9), result: { regions: ["canada", "uk", "us"] } },
+    ...Array.from({ length: 12 }, (_, n) => ({ id: `jr${n}`, status: n < 4 ? "done" : "queued", agent: "recon", task: "research_program", payload: {}, last_error: null, created_at: ago(5), run_at: ago(5) })),
+  ];
+if (STAGE === "paused") TABLES.ripcords = [{ id: "r1", active: true, scope_kind: "all", created_at: ago(60 * 24 * 4) }];
+if (STAGE === "down") TABLES.billing_settings = [{ key: "ai_tripped_at", value: ago(60) }, { key: "ai_probe_ok_at", value: ago(60 * 24 * 13) }];
+
 // the creator studio's database functions (supabase/migrations/0035), answered from made-up numbers
 const lagosDay = (n: number) => new Date(Date.now() + 3600_000 + n * 86_400_000).toISOString().slice(0, 10);
 const RPC: Record<string, () => unknown> = {
+  credit_balance: () => (STAGE === "cv" ? 4 : 25),
   creator_qualify: () => 0,
   creator_qualify_v2: () => 0,
   creator_pilot_tick: () => ({}),
