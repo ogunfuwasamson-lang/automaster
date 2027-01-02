@@ -19,13 +19,15 @@ import { PAUSED } from "@/lib/requeue";
 
 
 // claim and run due jobs. backoff on failure: 1m, 5m, 25m.
-export async function drain(worker: string, max = 5, onlyAgent: "runner" | "whatsapp" | "mail" | "report" | null = null, parallel = 0) {
+// "free": only the work no model does, which is also what the every-minute worker does while AI work is paused
+export async function drain(worker: string, max = 5, only: "runner" | "whatsapp" | "mail" | "report" | "free" | null = null, parallel = 0) {
   const db = admin();
+  const onlyAgent = only === "free" ? null : only;
   // while the AI is down only work that doesn't need it is taken from the general queue (lib/free-work). every button an
   // applicant presses starts a drain, and each one tried the oldest job, was refused, and sent it half an hour back: the
   // papers that had waited longest slowly lost their place (25 dec 2026). a test call that works (ensureAiWorks) opens
   // it again
-  const free = !onlyAgent && (await aiDown().catch(() => false));
+  const free = only === "free" || (!onlyAgent && (await aiDown().catch(() => false)));
   // browser jobs only run where chromium is bundled (/api/runner/work). what closes first is taken first
   // (supabase/migrations/0061)
   const { data: jobs, error } = free ? await db.rpc("claim_free_jobs", { worker, max_jobs: max, tasks: FREE_WORK }) : await db.rpc("claim_jobs_for", { worker, max_jobs: max, only_agent: onlyAgent });

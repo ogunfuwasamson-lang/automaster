@@ -116,8 +116,9 @@ async function handle(req: NextRequest) {
   await aiDown().then(pauseExpiryWhileDown).catch(caught("creditExpiry", 0));
   const pausedUntil = await aiPausedUntil().catch(caught("aiCheck", 0));
   if (pausedUntil > Date.now()) {
-    const mail = await sendDue().catch(caught("outbox", [] as unknown[]));
-    return NextResponse.json({ ran: 0, aiPausedUntil: new Date(pausedUntil).toISOString(), mail: mail.length, digests, mailDue });
+    // what calls no model goes on, ten a minute (lib/free-work): a drain that only ran once the pause was over never did
+    const [free, mail] = await Promise.all([drain("free", 10, "free").catch(caught("freeWork", [] as unknown[])), sendDue().catch(caught("outbox", [] as unknown[]))]);
+    return NextResponse.json({ ran: free.length, aiPausedUntil: new Date(pausedUntil).toISOString(), mail: mail.length, digests, mailDue });
   }
   const [results, mail] = await Promise.all([drain(`vercel-${process.env.VERCEL_REGION ?? "local"}`, 5), sendDue().catch(caught("outbox", [] as unknown[]))]);
   // more due than one drain takes (inbox checks, a busy morning): a few more drains in parallel, each its own function
