@@ -5,6 +5,7 @@ import { placeOf } from "@/lib/ahead-data";
 import { inOrder } from "@/lib/app/decide";
 import { askMaker, homeData, soonestFirst, turnsNow, type Ask } from "@/lib/app/home";
 import type { Auth } from "@/lib/app/http";
+import type { Look } from "@/lib/app/looks";
 import { brief, daysLeft, essayCount, todayIso, type Book } from "@/lib/app/shared";
 import { pickProgrammes, type BestProgramme } from "@/lib/best-rules";
 import { CHANCE_COLUMNS, chanceOf, factsOf, type ChanceFacts } from "@/lib/chance";
@@ -195,7 +196,7 @@ export async function loadHome(auth: Auth, o: { snooze: number | null; read?: st
     finding: d.run ? { planning: d.run.planning, places: d.run.places, programmes: d.run.programmes, done: d.run.programmesDone } : null,
     fresh,
     offers,
-    move: move?.plan?.accepted ? moveOf(move, details, today) : null,
+    move: move?.plan?.accepted ? moveOf(move, details, today, book.of(schoolsOf(d.now.apps).get(move.destination?.id ?? "") ?? { id: move.destination?.id ?? "", name: move.destination?.school ?? "", country: move.destination?.country }).look) : null,
     road: d.today ? (d.today.map.current?.id ?? null) : "profile",
     working: d.view.agents.down || d.view.agents.paused ? [] : d.view.agents.lines.map((l) => ({ title: l.title, detail: [l.school && !l.title.includes(l.school.short) ? l.school.short : null, l.detail].filter(Boolean).join(", ") || null })),
     did,
@@ -239,7 +240,7 @@ function offersOf(m: MoveData, apps: { id: string; programs: { schools: School }
 }
 
 const goTo = (t: MoveTask) => ((t.cta === "Open the official page" || t.cta === "Read the rules") && t.official ? { href: t.official, away: true } : { href: t.href ?? "/move", away: false });
-function moveOf(m: MoveData, details: Record<string, string | undefined>, today: string): HomeMove | null {
+function moveOf(m: MoveData, details: Record<string, string | undefined>, today: string, look: Look): HomeMove | null {
   const p = m.plan, d = m.destination;
   if (!p || !d) return null;
   const city = m.settings?.city || d.city || d.school.split(",")[0];
@@ -248,9 +249,11 @@ function moveOf(m: MoveData, details: Record<string, string | undefined>, today:
   const home = m.settings?.home_airport ?? null, there = m.settings?.dest_airport ?? null;
   return {
     city,
+    look,
     school: d.school,
     first: p.startDate,
     days: p.startDate ? daysLeft(p.startDate, today) : (p.countdown?.days ?? null),
+    unknown: !!p.guessed,
     orientation: p.orientation,
     land: p.arriveBy,
     from: home ? { code: home, city: details.city || m.citizenship || "Home" } : null,

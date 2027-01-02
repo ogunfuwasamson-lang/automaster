@@ -1,4 +1,5 @@
 import "server-only";
+import { guessStart } from "@/lib/ahead";
 import { admin } from "@/lib/supabase/admin";
 import { loadProfile } from "@/lib/profile";
 import { VERIFIED } from "@/lib/admission-rules";
@@ -93,8 +94,8 @@ export async function loadMove(userId: string, now = new Date()): Promise<MoveDa
   const since = new Date(now.getTime() - 14 * 86_400_000).toISOString().slice(0, 10);
   const [{ data: plan }, { data: docs }, { data: marks }, { data: sponsors }, { data: options }, { data: booking }, { data: watch }, { count: practice }, { data: arts }, { data: seen }, { data: recent }] = await Promise.all([
     db.from("move_plans").select("application_id, city, country, start_date, orientation_date, arrive_by, home_airport, dest_airport, booking_mode, facts").eq("application_id", id).maybeSingle(),
-    db.from("documents").select("kind").eq("user_id", userId),
-    db.from("events").select("context").eq("user_id", userId).eq("action", "journey.step").eq("application_id", id).order("created_at", { ascending: true }).limit(1000),
+    db.from("documents").select("kind, intake:extracted->offer->>intake, school:extracted->offer->>school").eq("user_id", userId),
+    db.from("events").select("context, created_at").eq("user_id", userId).eq("action", "journey.step").eq("application_id", id).order("created_at", { ascending: true }).limit(1000),
     db.from("sponsor_contacts").select("id, name, email, relationship, organization, role, ask, status, message_id, reply_summary, pledge_usd, pledge_note, last_contacted_at").eq("user_id", userId).order("created_at"),
     db.from("trip_options").select("id, kind, source, title, detail, price, currency, starts_at, ends_at, url, offer_ref, raw, chosen_at, created_at").eq("application_id", id).order("created_at", { ascending: false }).limit(60),
     db.from("trip_bookings").select("id, provider, status, pay_url, price, currency, note, created_at").eq("application_id", id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
@@ -107,12 +108,18 @@ export async function loadMove(userId: string, now = new Date()): Promise<MoveDa
   const settings = (plan as MoveSettings | null) ?? null;
   const facts = (settings?.facts ?? {}) as MoveFacts;
   const set = new Set<string>();
+  const days: Record<string, string> = {}; // the day each was first ticked
   for (const m of marks ?? []) {
     const c = (m.context ?? {}) as { key?: string; done?: boolean };
     const k = c.key?.startsWith(`${id}:`) ? c.key.slice(id.length + 1) : null;
     if (!k) continue;
-    if (c.done) set.add(k);
-    else set.delete(k);
+    if (c.done) {
+      set.add(k);
+      days[k] ??= String(m.created_at).slice(0, 10);
+    } else {
+      set.delete(k);
+      delete days[k];
+    }
   }
   const kinds = new Set((docs ?? []).map((d) => d.kind as string));
   const opts = (options ?? []) as TripOption[];
@@ -136,8 +143,12 @@ export async function loadMove(userId: string, now = new Date()): Promise<MoveDa
     : [{ data: [] }, { data: [] }];
   const acts = new Set((seen ?? []).map((e) => e.action as string));
   const sp = (sponsors ?? []) as SponsorRow[];
+  // the start the offer letter names, for the days before anyone has read the school's pages
+  const first = destination.school.toLowerCase().replace(/^the /, "").split(/[\s,]+/)[0];
+  const letter = ((docs ?? []) as unknown as { kind: string; intake?: string | null; school?: string | null }[]).filter((x) => x.kind === "admission_letter" && x.intake && (!x.school || x.school.toLowerCase().includes(first))).at(-1);
   const p = movePlan({
     today,
+    guess: guessStart(destination.country, { intake: letter?.intake, term: profile.goals.target_term, today }),
     dest: { id, school: destination.school, programme: destination.programme, country: destination.country, city, status: destRow.status, acceptBy: destination.acceptBy, acceptedAt: destRow.accepted_at ?? null, offerAt: destRow.decision_at ?? null },
     startDate: settings?.start_date ?? destination.startDate,
     orientationDate: settings?.orientation_date ?? date(destination.facts.orientation_date),
@@ -147,6 +158,7 @@ export async function loadMove(userId: string, now = new Date()): Promise<MoveDa
     passportExpiry: details.passport_expiry ?? null,
     docs: kinds,
     marks: set,
+    days,
     funding: {
       planned: acts.has("funding.plan_drafted") || (arts ?? []).some((a) => a.kind === "funding_plan"),
       awardsChecked: acts.has("funding.admit_scholarships"),

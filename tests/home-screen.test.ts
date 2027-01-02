@@ -7,7 +7,7 @@ import { brief, type School } from "@/lib/app/shared";
 import { agoOf, amountOf, costOf, helloAt, limitNotes } from "@/lib/home-data";
 import { CARD_STEPS, closes, homeScreen, onCard, type Card, type HomeApp, type HomeInput, type HomeMatch, type HomeMove, type Part, type Row, type Screen } from "@/lib/home-screen";
 import type { StageId } from "@/lib/journey-map";
-import { bigOf, crestOf, cutOf, NIGHT, pictureOf, placeOf, PLACES, roadAt, STEPS, STOPS, THINGS, thingAt, thingFor, thingOf, SCENES, type Scene } from "@/lib/look-art";
+import { bigOf, crestOf, cutOf, movingTo, NIGHT, pictureOf, placeOf, PLACES, roadAt, STEPS, STOPS, THINGS, thingAt, thingFor, thingOf, SCENES, type Scene } from "@/lib/look-art";
 import { homeTurns, type HomeWait } from "@/lib/waiting";
 
 // the signed-in home page, at every stage a student can be at. the schools and people here are made up
@@ -293,6 +293,16 @@ describe("after a yes", () => {
     expect(part(two, "others")).toMatchObject({ title: "Also your turn", count: 2 });
     expect(titles(two, "others")).toEqual(["Pay Corran's application fee", "One more offer to answer"]);
     expect(part(screen({ stage: "move", move, apps }), "others")).toMatchObject({ title: "Your other applications", rows: [{ title: "One still deciding" }] });
+  });
+  it("opens with the skyline only for the city it's of, and elsewhere with their school's landmark", () => {
+    expect(movingTo("Toronto", "blocks")).toEqual({ scene: "city" });
+    expect(movingTo("Leeds", "blocks")).toEqual({ look: "blocks" });
+    expect(screen({ stage: "move", move: { ...move, city: "Leeds", look: "blocks" }, apps: [app("a", { status: "accepted" })] }).hero.backdrop).toEqual({ look: "blocks" });
+  });
+  it("asks for the first day while nobody knows it, and never welcomes them to a city they haven't left for", () => {
+    const s = screen({ stage: "move", move: { ...move, first: null, orientation: null, land: null, days: null, unknown: true }, apps: [app("a", { status: "accepted" })] });
+    expect(s.hero).toMatchObject({ title: "You're going to Toronto", act: { do: "go", label: "Add your first day", href: "/move#start" }, pass: { dates: [] } });
+    expect(s.hero.big).toBeUndefined();
   });
   it("after the first class it's a welcome, not a minus number", () => {
     const s = screen({ stage: "move", move: { ...move, days: -3 }, apps: [app("a", { status: "accepted" })] });

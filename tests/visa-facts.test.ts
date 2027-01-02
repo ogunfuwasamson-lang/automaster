@@ -59,9 +59,9 @@ describe("the plan's proof-of-funds step", () => {
   });
   const funds = (i: MoveInput) => movePlan(i).tasks.find((t) => t.key === "visa.funds")!;
   it("says how much, for that city, with the government's page", () => {
-    expect(funds(input("United Kingdom", null, "King's College London")).detail).toMatch(/^GBP 14,130 .*£1,570/);
-    expect(funds(input("United Kingdom", "Leeds")).detail).toMatch(/^GBP 10,827/);
-    expect(funds(input("Netherlands", "Delft")).detail).toMatch(/^EUR 14,012/);
+    expect(funds(input("United Kingdom", null, "King's College London")).detail).toMatch(/^£14,130 .*£1,570/);
+    expect(funds(input("United Kingdom", "Leeds")).detail).toMatch(/^£10,827/);
+    expect(funds(input("Netherlands", "Delft")).detail).toMatch(/^€14,012/);
     expect(funds(input("Canada", "Montreal")).detail).toMatch(/Quebec sets its own/);
     expect(funds(input("United Kingdom", "Leeds")).official).toMatch(/gov\.uk/);
   });

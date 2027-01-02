@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { movePlan, dueSoon, shift, weeksOf, type MoveInput } from "@/lib/move-plan";
 import { decisionWindow, askDue, heardFrom, windowLine, type WatchApp } from "@/lib/decision-watch";
-import { compareOffers, offerRow, type Offer } from "@/lib/offers";
+import { compareOffers, fundingGap, offerRow, type Offer } from "@/lib/offers";
 import { destinationFor, roughUsd, ALL_OFFICIAL_SENDERS } from "@/lib/destinations";
 
 const base = (o: Partial<MoveInput> = {}): MoveInput => ({
@@ -81,7 +81,7 @@ describe("the move plan", () => {
   it("uses the times the official pages publish, and says when the timing is tight", () => {
     const p = movePlan(base({ today: "2027-04-25", dest: { ...base().dest, acceptBy: null }, visaTimes: { wait: "about 4 weeks", processing: "8 weeks on average" } }));
     expect(p.visa).toMatchObject({ waitWeeks: 4, processingWeeks: 8, checked: true, applyBy: "2027-05-07", risk: "tight" });
-    expect(p.status).toEqual({ tone: "soon", text: "The permit timing is tight: apply by 7 May." });
+    expect(p.status).toEqual({ tone: "soon", text: "Your permit is next: apply by 7 May." });
     expect(task(p, "visa.apply")?.detail).toBe("It takes about 8 weeks to decide after your appointment, and about 4 for a slot.");
     // on time, the flight waits for the permit
     expect(task(p, "travel.flight")).toMatchObject({ title: "Book your flight once the visa is granted", state: "waiting", due: "2027-08-04" });
@@ -91,10 +91,16 @@ describe("the move plan", () => {
     const p = movePlan(base({ today: "2027-06-20", dest: { ...base().dest, acceptBy: null } }));
     expect(p.visa.expected).toBe("2027-09-05");
     expect(p.visa.risk).toBe("late");
-    expect(task(p, "travel.flight")).toMatchObject({ title: "Book a changeable fare", state: "todo", due: "2027-07-30" });
-    expect(task(p, "travel.flight")?.detail).toMatch(/likely around 5 Sep/);
     expect(task(p, "visa.granted")).toMatchObject({ due: "2027-09-05", detail: "Later than the 30 Jul your agents planned for, at today's times." });
     expect(p.status.tone).toBe("late");
+    // before they've applied the permit is what needs them, and not a ticket
+    expect(task(p, "travel.flight")).toMatchObject({ title: "Book your flight once the visa is granted", state: "waiting" });
+    // once they have, the decision is counted from that day, whatever day it is now
+    const applied = (today: string) => movePlan(base({ today, dest: { ...base().dest, acceptBy: null }, marks: new Set(["visa.apply"]), days: { "visa.apply": "2027-06-18" } }));
+    for (const day of ["2027-06-20", "2027-07-01"]) {
+      expect(applied(day).visa.expected).toBe("2027-09-03");
+      expect(task(applied(day), "travel.flight")).toMatchObject({ title: "Book a changeable fare", state: "todo", due: "2027-07-30", detail: expect.stringMatching(/likely around 3 Sep/) });
+    }
     // once it's granted, booking is plain
     expect(task(movePlan(base({ today: "2027-06-20", marks: new Set(["visa.granted"]) })), "travel.flight")?.title).toBe("Book your flight");
   });
@@ -213,6 +219,23 @@ describe("comparing offers", () => {
     expect(c.rows.find((r) => r.id === "b")?.flags[0]).toMatch(/suspended/);
     expect(c.line).toMatch(/University of Toronto costs you the least/);
     expect(c.line).toMatch(/needs your reply in 4 days/);
+  });
+});
+
+describe("an offer whose tuition isn't known yet", () => {
+  const offer = (id: string, tuitionUsd: number | null, o: Partial<Offer> = {}): Offer => ({ id, school: id, programme: "MSc", country: "United Kingdom", city: "Leeds", status: "admitted", verified: true, aidUsd: 12000, tuitionUsd, livingUsd: null, months: 12, acceptBy: null, startDate: null, usBlocked: false, ...o });
+  it("has no yearly cost, and nobody is told their year is covered", () => {
+    const r = offerRow(offer("Leeds", null), "2027-03-01");
+    expect(r).toMatchObject({ netYearUsd: null, totalUsd: null, flags: ["Tuition still being checked"] });
+    expect(fundingGap({ netYearUsd: r.netYearUsd, budgetUsd: 20000, pledgesUsd: 0, years: 1 })).toBeNull();
+    // nor is one with no living costs, which a US school gives on its own page
+    expect(offerRow(offer("Boston University", 30000, { country: "United States", city: "Boston" }), "2027-03-01")).toMatchObject({ netYearUsd: null, flags: ["Living costs still being checked"] });
+  });
+  it("isn't the cheapest, and keeps another from being called that before it's priced", () => {
+    const two = [offer("Leeds", 30000), offer("York", 26000)];
+    expect(compareOffers(two, "2027-03-01")).toMatchObject({ cheapest: "York", line: expect.stringMatching(/^York costs you the least/) });
+    expect(compareOffers([...two, offer("Kent", null)], "2027-03-01")).toMatchObject({ cheapest: null, line: expect.stringMatching(/^Of those priced so far, York costs you the least/) });
+    expect(compareOffers([two[0], offer("Kent", null)], "2027-03-01")).toMatchObject({ cheapest: null, line: expect.stringMatching(/^Leeds: about \$/) });
   });
 });
 

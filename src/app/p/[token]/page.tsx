@@ -3,10 +3,11 @@ import { calledFrom } from "@/lib/names";
 import { notFound } from "next/navigation";
 import { Check } from "lucide-react";
 import { admin } from "@/lib/supabase/admin";
+import { bookOf } from "@/lib/app/shared";
 import { loadMove } from "@/lib/move-data";
 import { loadProfile } from "@/lib/profile";
 import { SITE } from "@/lib/site";
-import { bigOf } from "@/lib/look-art";
+import { bigOf, movingTo } from "@/lib/look-art";
 import { TRACK_THING } from "@/lib/move-ui";
 import { Band, Under } from "@/components/ui/band";
 import { Empty, Section } from "@/components/ui/page";
@@ -26,13 +27,20 @@ export default async function Progress({ params }: { params: Promise<{ token: st
   const { data: link } = await db.from("progress_links").select("user_id").eq("token", token).is("revoked_at", null).maybeSingle();
   if (!link) notFound();
   const uid = link.user_id as string;
-  const [m, { data: prof }] = await Promise.all([loadMove(uid), db.from("profiles").select("profile, portal_details").eq("id", uid).maybeSingle()]);
+  const [m, { data: prof }, { data: apps }] = await Promise.all([
+    loadMove(uid),
+    db.from("profiles").select("profile, portal_details").eq("id", uid).maybeSingle(),
+    db.from("applications").select("id, created_at, programs(schools(id, name, city, country))").eq("user_id", uid).order("created_at").limit(1000),
+  ]);
   const me = loadProfile(prof?.profile).identity;
   const first = calledFrom(prof?.portal_details, me.full_name, me.citizenship) ?? "Your student";
   const d = m.destination;
   const p = m.plan;
   const milestones = p ? p.tasks.filter((t) => ["funding.accept", "visa.doc", "visa.granted", "travel.flight", "travel.housing", "arrival.register", "arrival.first"].includes(t.key)) : [];
   const city = m.settings?.city || d?.city;
+  // the picture their school has in their own app
+  const mine = ((apps ?? []) as unknown as { id: string; created_at: string; programs: { schools: { id: string; name: string; city: string | null; country: string | null } | null } | null }[]).flatMap((a) => (a.programs?.schools ? [{ ...a.programs.schools, at: a.created_at, app: a.id }] : []));
+  const theirs = mine.find((s) => s.app === d?.id), look = theirs ? bookOf(mine).of(theirs).look : null;
   const starts = p?.startDate ? new Date(`${p.startDate}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : null;
   // the same count as on their own Home: to the first class, not to the day they land
   const days = p?.startDate ? daysUntil(p.startDate) : null;
@@ -57,7 +65,7 @@ export default async function Progress({ params }: { params: Promise<{ token: st
         {d ? (
           <>
             <Band
-              sky={{ scene: "city" }}
+              sky={movingTo(city, look)}
               over={days && days > 0 ? `${days} day${days === 1 ? "" : "s"} to the first class` : undefined}
               title={`${first} is going to ${school}`}
               under={[d.programme, city ? `in ${city}` : "", starts ? `from ${starts}` : ""].filter(Boolean).join(" ")}

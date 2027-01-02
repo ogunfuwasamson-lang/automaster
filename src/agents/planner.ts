@@ -232,16 +232,16 @@ export const planner: Record<string, Handler> = {
     const id = d.id;
     let reminded = 0;
     for (const t of dueSoon(p, today, 3)) {
-      await notify({ userId: uid, key: `move:${t.key}:${t.due}`, kind: "reminder", urgent: t.state === "late", title: t.state === "late" ? `Overdue: ${t.title}` : `Due ${t.due === today ? "today" : dayLabel(t.due!)}: ${t.title}`, body: t.detail, href: t.href ?? "/move", actionLabel: "Open your plan" }).catch(() => {});
+      await notify({ userId: uid, key: `move:${t.key}:${t.due}`, kind: "reminder", urgent: t.state === "late", title: t.state === "late" ? `Overdue: ${t.title}` : `${t.theirs ? "Due" : "On your plan for"} ${t.due === today ? "today" : dayLabel(t.due!)}: ${t.title}`, body: t.detail, href: t.href ?? "/move", actionLabel: "Open your plan" }).catch(() => {});
       reminded++;
     }
     // the move's dates on their calendar (when it's connected, calendar-sync carries them)
-    await syncMoveDates(uid, id, d.school, p.tasks).catch(() => 0);
+    if (!p.guessed) await syncMoveDates(uid, id, d.school, p.tasks).catch(() => 0);
     const arrive = p.arriveBy;
     const S = p.startDate;
     const once = (task: string, agent = "planner") => enqueue({ userId: uid, agent, task, payload: { applicationId: id }, idempotencyKey: `${agent}-${task}:${id}` });
     // flights: a first search once they're within six months of landing, then a daily check until booked
-    const flying = !!m.settings?.home_airport && !!m.settings?.dest_airport && (!arrive || today >= shift(arrive, -200)!);
+    const flying = !p.guessed && !!m.settings?.home_airport && !!m.settings?.dest_airport && (!arrive || today >= shift(arrive, -200)!);
     if (flying && (await moveOn("travel"))) {
       if (!m.trips.flights.length) await enqueue({ userId: uid, agent: "travel", task: "search", payload: { applicationId: id }, idempotencyKey: `travel-search:${id}:${week(today)}` });
       else if (!p.tasks.find((t) => t.key === "travel.flight" && t.state === "done") && (!arrive || arrive >= today)) await enqueue({ userId: uid, agent: "travel", task: "watch", payload: { applicationId: id }, idempotencyKey: `travel-watch:${id}:${today}` });

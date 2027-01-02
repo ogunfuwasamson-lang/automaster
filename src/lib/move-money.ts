@@ -47,10 +47,10 @@ export function moneyView(i: {
   const rows: MoneyRow[] = [];
 
   const deposit = task("fees.deposit");
-  if (deposit) rows.push({ key: "deposit", date: deposit.due, what: "Deposit to hold your place", note: i.waiverAsked ? "Only if the school asks for one. Your agents asked to waive or defer it." : "Only if the school asks for one.", amount: i.depositUsd ? usd(i.depositUsd) : "On your offer", done: deposit.state === "done" });
+  if (deposit) rows.push({ key: "deposit", date: deposit.due, what: "Deposit to hold your place", note: i.waiverAsked ? "Only if the school asks for one. Your agents asked to waive or defer it." : deposit.theirs ? "Only if the school asks for one." : "Only if the school asks for one. Its letter gives the day; this is when to have it ready.", amount: i.depositUsd ? usd(i.depositUsd) : "On your offer", done: deposit.state === "done" });
 
   const housing = task("travel.housing");
-  if (housing?.due) rows.push({ key: "housing", date: housing.due, what: "School housing application", note: "Any fee or deposit is on the school's housing page.", amount: "On the housing page", done: housing.state === "done" });
+  if (housing?.due) rows.push({ key: "housing", date: housing.due, what: "School housing application", note: housing.theirs ? "Any fee or deposit is on the school's housing page." : "The day it closes, and any fee, are on the school's housing page.", amount: "On the housing page", done: housing.state === "done" });
 
   // the visa's fees, added up by currency, with a rough dollar figure
   const apply = task("visa.apply") ?? task("visa.form") ?? task("visa.fee");
@@ -73,7 +73,7 @@ export function moneyView(i: {
   if (flight) rows.push({ key: "flight", date: flight.due, what: "Your flight", note: flight.title === "Book a changeable fare" ? "A fare you can change. Your agents watch prices every day." : "Your agents watch prices every day.", amount: i.cheapestFlight ? `about ${money(i.cheapestFlight.price, i.cheapestFlight.currency)}` : "Being checked", done: flight.state === "done" });
 
   const tuition = task("fees.tuition");
-  if (tuition) rows.push({ key: "tuition", date: tuition.due, what: "Tuition", note: i.tuitionUsd != null && i.aidUsd ? `${usd(i.tuitionUsd)} less ${usd(i.aidUsd)} aid, paid on the school's own page.` : "Paid on the school's own page. Keep every receipt.", amount: i.tuitionUsd != null ? `${usd(Math.max(0, i.tuitionUsd - i.aidUsd))} a year` : "On the school's page", done: tuition.state === "done" });
+  if (tuition) rows.push({ key: "tuition", date: tuition.due, what: "Tuition", note: i.tuitionUsd != null && i.aidUsd ? `${usd(i.tuitionUsd)} less ${usd(i.aidUsd)} aid, paid on the school's own page, by the day it gives.` : "Paid on the school's own page, by the day it gives. Keep every receipt.", amount: i.tuitionUsd != null ? `${usd(Math.max(0, i.tuitionUsd - i.aidUsd))} a year` : "On the school's page", done: tuition.state === "done" });
 
   rows.push({ key: "living", date: i.plan.arriveBy, what: "Living costs start", note: `Rent, food and transit in ${i.city}.`, amount: i.livingUsd ? `about ${usd(i.livingUsd / 12)} a month` : "Being checked", done: false });
 

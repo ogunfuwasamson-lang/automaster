@@ -8,7 +8,7 @@ import { destinationFor } from "@/lib/destinations";
 import { visaSteps } from "@/lib/journey-steps";
 import { loadMove } from "@/lib/move-data";
 import { dayLabel, shift, type MoveTask, type Track } from "@/lib/move-plan";
-import { trackTiles } from "@/lib/move-ui";
+import { trackTiles, visaDay, visaNote } from "@/lib/move-ui";
 import type { CityPick, TripOption } from "@/lib/move-types";
 import { MAX_SPONSORS } from "@/lib/sponsors";
 import { SITE } from "@/lib/site";
@@ -18,7 +18,6 @@ import { SITE } from "@/lib/site";
 // drawing to the phone
 
 const DRAFTS = [...new Set(["sponsor_request", "sponsor_followup", "offer_decline", "deferral_request", "deposit_waiver", "payment_plan", "loci", ...FUNDING_PURPOSES])];
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export async function moveView({ sb, user }: Auth) {
   const uid = user.id;
@@ -86,7 +85,6 @@ export async function moveView({ sb, user }: Auth) {
   const { data: awards } = await sb.from("user_funding").select("id, status, funding_opportunities(name, amount_note, deadline, url)").eq("application_id", d.id).limit(20);
   const granted = p.tasks.find((t) => t.key === "visa.granted")?.state === "done";
   const fly = m.trips.flights.find((f) => f.chosen_at && f.starts_at)?.starts_at ?? null;
-  const decision = p.visa.expected ?? p.visa.decisionBy;
   const trip = (o: TripOption) => ({ id: o.id, kind: o.kind, title: o.title, detail: o.detail, price: o.price, currency: o.currency, starts: o.starts_at, ends: o.ends_at, url: o.url, chosen: !!o.chosen_at, source: o.source,
     via: (o.raw?.via ?? []).map((v) => ({ city: v.city, code: v.code, lands: v.arrive_at || null, leaves: v.depart_at || null })), takes: o.raw?.takes ?? null, bags: o.raw?.bags ?? null, change: o.raw?.change ?? null, cancel: o.raw?.cancel ?? null });
   const pick = (c: CityPick) => ({ id: c.id, kind: c.kind, title: c.title, starts: c.starts_at, venue: c.venue, url: c.url, price: c.price_note });
@@ -104,11 +102,12 @@ export async function moveView({ sb, user }: Auth) {
       status: p.status,
       countdown: p.countdown,
       starts: p.startDate,
+      guessed: p.guessed, // the first day isn't known: what the tasks' dates are worked back from until it is
       orientation: p.orientation,
       arriveBy: p.arriveBy,
       // the pass: at most four dates that matter
       dates: [
-        granted ? { label: cap(p.visa.word), value: "Granted", date: null } : decision ? { label: `${cap(p.visa.word)} decision`, value: `about ${dayLabel(decision)}`, date: decision } : null,
+        visaDay(p),
         fly ? { label: "You fly", value: dayLabel(fly), date: fly.slice(0, 10) } : p.arriveBy ? { label: "Land by", value: dayLabel(p.arriveBy), date: p.arriveBy } : null,
         p.orientation && p.orientation !== p.startDate ? { label: "Orientation", value: dayLabel(p.orientation), date: p.orientation } : null,
         p.startDate ? { label: "First class", value: dayLabel(p.startDate), date: p.startDate } : null,
@@ -148,6 +147,8 @@ export async function moveView({ sb, user }: Auth) {
       processingWeeks: p.visa.processingWeeks,
       checked: p.visa.checked,
       risk: p.visa.risk,
+      overdue: p.visa.overdue, // the day it was likely has passed: has it come?
+      note: visaNote(p, { country: dest.name, school: d.school.split(",")[0] }), // what to do about its timing, in words
       url: dest.visaUrl,
       bookUrl: facts.visa?.book_url || dest.bookUrl || null,
       steps: p.tasks.filter((t) => t.track === "visa").map(task),

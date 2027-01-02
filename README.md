@@ -212,7 +212,9 @@ three weeks. an admission counts once the school's email or letter backs it. wha
 - **before the offer**: as soon as a student has picked a country, `/journey` shows its visa and the money to show, and
   when to start each, counted back from when courses there usually begin. passports and bank rules take weeks.
 - **the move plan** (`/move`, and the home page once an offer is accepted): four tracks (funding and fees, visa, travel and housing,
-  settling in) worked back from the first day, with who does each task and by when. the planner refreshes it daily;
+  settling in) worked back from the first day, with who does each task and by when. until the first day is known it asks for
+  it, and works back from when courses there usually start. a day we worked out is never called a school's deadline. made-up
+  students walk it a day at a time for eleven countries (`tests/move-rehearsal.test.ts`). the planner refreshes it daily;
   documents and school emails tick tasks on their own; WhatsApp and the calendar carry the dates.
 - **funding**: the gap after aid, budget and pledges; scholarships for admitted students; deposit waiver and deferral
   drafts; and requests to an employer or former boss. the applicant adds who to ask, reads each draft, and sends it
@@ -372,8 +374,9 @@ TEST_DATABASE_URL=postgres://am:am@localhost/am_test npm test   # adds the datab
 
 preview the operator console without a database: `AM_PREVIEW=1 npm run dev`, then `/admin?all=1`. the signed-in pages open
 the same way, with made-up data: `AM_PREVIEW_STAGE` picks where the student is (`start`, `cv`, `finding`, `none`, `quiet`,
-`paused`, `down`, `essays`, `offers`, `move`; without it, applications are under way). look at a page you change on a phone (390 px)
-and a computer, in light and in dark.
+`paused`, `down`, `essays`, `offers`, `move`; without it, applications are under way). with `move`, `AM_PREVIEW_MOVE` is where
+they're going (`canada`, `uk`, `us`, `germany`, `australia`, or `uk-new` for the day they say yes). look at a page you change on a
+phone (390 px) and a computer, in light and in dark.
 
 ## runbook
 

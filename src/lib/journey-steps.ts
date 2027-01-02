@@ -1,8 +1,10 @@
 // what comes after an admission, by destination country: the visa, fees, travel and the first days, as steps the
 // applicant ticks off on their journey (lib/journey-map). general rules and the official pages for each, as the
 // governments publish them (checked 22 dec 2026); amounts and dates that change are left to those pages.
+import { destinationFor } from "@/lib/destinations";
 
-export type Step = { id: string; label: string; href?: string };
+// within: days after landing to do it in, with room left before the rule's own limit. by: days after the first day of class
+export type Step = { id: string; label: string; href?: string; within?: number; by?: number };
 
 const fold = (s: string | null | undefined) => (s ?? "").toLowerCase().trim();
 
@@ -137,14 +139,7 @@ export const TRAVEL_STEPS: Step[] = [
   { id: "arrival", label: "Plan your arrival: airport pickup, first nights, a local SIM" },
 ];
 
+// the first days there, in order: the school, then what the country asks of someone who has just arrived (lib/destinations)
 export function arrivalSteps(country: string | null | undefined): Step[] {
-  const c = fold(country);
-  const extra: Step[] = /china/.test(c)
-    ? [{ id: "permit", label: "Apply for your residence permit within 30 days of arriving" }]
-    : /france/.test(c)
-      ? [{ id: "permit", label: "Validate your VLS-TS online within 3 months of arriving", href: "https://administration-etrangers-en-france.interieur.gouv.fr" }]
-      : /germany/.test(c)
-        ? [{ id: "permit", label: "Register your address and apply for your residence permit" }]
-        : [];
-  return [{ id: "register", label: "Arrive, register with your school and go to orientation" }, ...extra, { id: "first", label: "Your first day in class" }];
+  return [{ id: "register", label: "Arrive, register with your school and go to orientation" }, ...destinationFor(country).arrival, { id: "first", label: "Your first day in class" }];
 }
